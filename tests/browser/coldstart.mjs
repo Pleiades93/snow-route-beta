@@ -501,7 +501,7 @@ async function measureLibwait(run, bridge) {
     await command('Page.addScriptToEvaluateOnNewDocument', { source: '(' + observePicker.toString() + ')()' });
     const navAt = Date.now();
     await command('Page.navigate', { url });
-    let libRequestId = null, libNetworkId = null, libPausedAt = null, libHandled = false, libDoneAt = null;
+    let libRequestId = null, libNetworkId = null, libPausedAt = null, libHandled = false, libDoneAt = null, picked = false;
     const surface = { bannerAt: null, noteAt: null };
     const deadline = Date.now() + 45000;
     while (Date.now() < deadline) {
@@ -526,6 +526,10 @@ async function measureLibwait(run, bridge) {
         }
       }
       const settled = await rig.ev('!!window.__pickerAt').catch(() => false);
+      if (run.scenario === 'delayed' && !picked && settled && !libHandled) {
+        await rig.ev("loadRoute('5w'); true").catch(() => null);
+        picked = true;
+      }
       const libDone = libNetworkId !== null && rig.network.some(({ method, params }) =>
         (method === 'Network.loadingFinished' || method === 'Network.loadingFailed') && params.requestId === libNetworkId);
       if (libDone && libDoneAt === null) libDoneAt = Date.now() - navAt;
@@ -543,10 +547,20 @@ async function measureLibwait(run, bridge) {
     run.mapBooted = await rig.ev("typeof map !== 'undefined' && map !== null").catch(() => false);
     run.surface = surface;
     run.exceptions = rig.exceptions.filter(e => e.method === 'Runtime.exceptionThrown').length;
+    if (run.scenario === 'delayed' && picked) {
+      run.paintedAfterLatePick = false;
+      for (let i = 0; i < 100 && !run.paintedAfterLatePick; i++) {
+        run.paintedAfterLatePick = await rig.ev("(() => { try { return !!(window.GLP && typeof map !== 'undefined' && map && map.getSource('centres')); } catch (e) { return false; } })()").catch(() => false);
+        if (!run.paintedAfterLatePick) await new Promise(r => setTimeout(r, 150));
+      }
+      run.exceptions = rig.exceptions.filter(e => e.method === 'Runtime.exceptionThrown').length;
+    }
     if (run.scenario === 'delayed') {
       check(name + ' picker settled before the held library landed',
         run.settleMs !== null && run.libEndMs !== null && run.settleMs < run.libEndMs);
       check(name + ' map booted once the library arrived', run.mapBooted === true);
+      check(name + ' route picked during the wait paints once the library lands',
+        picked && run.paintedAfterLatePick === true);
     } else {
       check(name + ' picker settled with the library absent', run.settleMs !== null);
       check(name + ' failure surfaced loudly within the bound (banner + persistent note)',
@@ -575,6 +589,7 @@ async function runLibwait(bridge) {
       settlesMs: runs.map(run => run.settleMs ?? null),
       libEndsMs: runs.map(run => run.libEndMs ?? null),
       mapBooted: runs.map(run => run.mapBooted ?? null),
+      paintedAfterLatePick: runs.map(run => run.paintedAfterLatePick ?? null),
       surfaces: runs.map(run => run.surface ?? null),
       exceptions: runs.map(run => run.exceptions ?? null) };
   });

@@ -30,6 +30,8 @@ check('5 the wait is entered at most once', has(wait, 'if (__libWait) return;'))
 check('6 the failure bound is 15000 ms', has(wait, 'Date.now() - t0 >= 15000'));
 check('7 the failure fires the persistent note and the banner',
   has(wait, 'basemapDead = true;') && has(wait, 'noteMapState();') && has(wait, "showBanner('Map failed to load'"));
+check('8 bootMap rebuilds a route picked while the library was late',
+  has(boot, 'if (routeLoaded && window.GLP) window.GLP.rebuildRoute();'));
 
-console.log(`proof-1305: ${7 - failures}/7 passed`);
+console.log(`proof-1305: ${8 - failures}/8 passed`);
 process.exit(failures ? 1 : 0);

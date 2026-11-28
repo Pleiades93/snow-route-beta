@@ -28,6 +28,7 @@ function bootMap() {
   setTimeout(() => { if (!tilesOk) { basemapDead = true; noteMapState(); } }, 9000);
   for (const fn of __onMap) fn();
   __onMap.length = 0;
+  if (routeLoaded && window.GLP) window.GLP.rebuildRoute(); // a pick made while the library was late skipped its rebuild in loadRoute; redo it before the style loads
 } // tiles melt in (200 ms); ratio 2 = 4/9 the pixels, the fluidity win; full gestures stay on
 // the library no longer blocks the bundle: boot waits for it here; one that never comes fails loudly
 /** @returns {void} */
