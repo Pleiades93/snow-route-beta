@@ -1510,6 +1510,18 @@
    "red": "build-pages.py --check in the bare copy fails with 'minify FAIL: the pinned esbuild is not installed ... run npm ci inside scripts/' and the real push was refused: 'the prospective remote tree does not build ... minify FAIL: the pinned esbuild is not installed'.",
    "green": "With the npm ci step push.py now runs in the prospective scripts/ (exit 0), build-pages.py --check in the same bare copy passes: 'check: PASS (committed index.html and sw.js match a fresh build)'.",
    "issued": "2026-11-28 gf3p1-minify-bundle"
+  },
+  {
+   "id": "gf3p1-push-prospective-toolchain-r2",
+   "check": "scripts/push.py",
+   "kind": "mutation",
+   "files": {
+    "scripts/push.py": "c231fe83eaf8b4646c2b2dae49faee26c558d5746e0356dbdd8772ea4b301e03"
+   },
+   "mutation": "The prospective tree push.py builds (a bare copy, node_modules excluded) without the toolchain install - the pre-fix push.py behaviour, and the state this round's first push attempts met. (r2: re-issued after the step was gated on the tree declaring the toolchain - package.json + package-lock.json present - so gate fixtures with stub builds are untouched; the mutation and both observations are unchanged.)",
+   "red": "build-pages.py --check in the bare copy fails with 'minify FAIL: the pinned esbuild is not installed ... run npm ci inside scripts/' and the real push was refused: 'the prospective remote tree does not build ... minify FAIL: the pinned esbuild is not installed'. Ungated, the step also broke the push gate fixtures (synthetic trees declare no toolchain): 6 fixtures wanted exit 0, got 1.",
+   "green": "With the npm ci step push.py runs in the prospective scripts/ (exit 0), build-pages.py --check in the same bare copy passes: 'check: PASS (committed index.html and sw.js match a fresh build)'; the gate fixtures pass 209/209 with the gating.",
+   "issued": "2026-11-28 gf3p1-minify-bundle r2"
   }
  ]
 }

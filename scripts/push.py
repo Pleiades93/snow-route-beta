@@ -392,14 +392,15 @@ def preflight_prospective(root, gh, branch, resolved):
         if err:
             return err
         # The build's minifier is a pinned npm tool: a bare tree
-        # installs its toolchain first, as CI does.
-        npm = subprocess.run(["npm", "ci"], cwd=tmp / "scripts",
-                             capture_output=True, text=True, timeout=600)
-        if npm.returncode != 0:
-            tail = (npm.stdout + npm.stderr).strip().splitlines()
-            return ("the prospective remote tree does not build: npm ci failed in its "
-                    "scripts/ - the build's pinned toolchain could not be installed: "
-                    + (tail[-1] if tail else "(no output)"))
+        # declaring one installs its toolchain first, as CI does.
+        if (tmp / "scripts" / "package.json").exists() and (tmp / "scripts" / "package-lock.json").exists():
+            npm = subprocess.run(["npm", "ci"], cwd=tmp / "scripts",
+                                 capture_output=True, text=True, timeout=600)
+            if npm.returncode != 0:
+                tail = (npm.stdout + npm.stderr).strip().splitlines()
+                return ("the prospective remote tree does not build: npm ci failed in its "
+                        "scripts/ - the build's pinned toolchain could not be installed: "
+                        + (tail[-1] if tail else "(no output)"))
         proc = subprocess.run([sys.executable, str(tmp / "scripts" / "build-pages.py"), "--check"],
                               cwd=tmp, capture_output=True, text=True, timeout=300)
         if proc.returncode != 0:
