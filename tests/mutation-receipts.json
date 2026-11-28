@@ -1611,6 +1611,19 @@
    "red": "In-tree npm ci (the r4 form) exits 0 AND the payload's marker exists: branch configuration executed code during esbuild's install script despite the trusted manifest and lockfile; the first attempt also showed the preload firing (Cannot find module at internal/preload) when the path missed.",
    "green": "The trusted-directory install (local package.json + package-lock.json only, npm ci exit 0) with node_modules copied into the same poisoned prospective copy: build-pages.py --check passes and no marker exists - the branch .npmrc and payload were present throughout and never executed. Gate fixtures 209/209.",
    "issued": "2026-11-28 gf3p1-minify-bundle r5"
+  },
+  {
+   "id": "gf3p1-fixtures-minify-closure-r3",
+   "check": "scripts/gate-fixtures/run-fixtures.py",
+   "kind": "mutation",
+   "files": {
+    "scripts/gate-fixtures/run-fixtures.py": "f67881305441329c38280e1d24e81f6c935cecc09aec1895bc0c677312c668ce",
+    "scripts/push.py": "c58a1e96dfe8d4faf82e984d6ac7494084e7c09d51551a30d7a9d4addf30573d"
+   },
+   "mutation": "Removed scripts/minify_bundle.py from the instruments set in scripts/push.py (one line), leaving the closure fixture's branch-poisoned minifier helper outside the trusted closure. (r3: re-issued on the final tree - the round-3 trusted-directory edit changed scripts/push.py, one of this receipt's pinned files; the set entry the mutation toggles is byte-identical and the observations stand.)",
+   "red": "The fixtures fail exactly at the closure check: 'push: a branch-differing checker helper never executes locally (instrument closure) -> got exit (0, True), want (0, False)' - the branch minifier copy executed locally and left its marker; 208 pass, 1 fail.",
+   "green": "Set entry restored: the full fixture suite passes 209/209, the merged closure check included (exit (0, False) - push succeeds, no marker from either poisoned helper).",
+   "issued": "2026-11-28 gf3p1-minify-bundle r3"
   }
  ]
 }
