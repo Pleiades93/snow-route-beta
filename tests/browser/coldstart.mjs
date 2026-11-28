@@ -553,6 +553,11 @@ async function measureLibwait(run, bridge) {
         run.paintedAfterLatePick = await rig.ev("(() => { try { return !!(window.GLP && typeof map !== 'undefined' && map && map.getSource('centres')); } catch (e) { return false; } })()").catch(() => false);
         if (!run.paintedAfterLatePick) await new Promise(r => setTimeout(r, 150));
       }
+      run.framedAfterLatePick = false;
+      for (let i = 0; i < 80 && !run.framedAfterLatePick; i++) {
+        run.framedAfterLatePick = await rig.ev("(() => { try { return typeof map !== 'undefined' && map && map.getZoom() >= 12.6; } catch (e) { return false; } })()").catch(() => false);
+        if (!run.framedAfterLatePick) await new Promise(r => setTimeout(r, 150));
+      }
       run.exceptions = rig.exceptions.filter(e => e.method === 'Runtime.exceptionThrown').length;
     }
     if (run.scenario === 'delayed') {
@@ -561,6 +566,8 @@ async function measureLibwait(run, bridge) {
       check(name + ' map booted once the library arrived', run.mapBooted === true);
       check(name + ' route picked during the wait paints once the library lands',
         picked && run.paintedAfterLatePick === true);
+      check(name + ' route picked during the wait is framed once the library lands',
+        picked && run.framedAfterLatePick === true);
     } else {
       check(name + ' picker settled with the library absent', run.settleMs !== null);
       check(name + ' failure surfaced loudly within the bound (banner + persistent note)',
@@ -590,6 +597,7 @@ async function runLibwait(bridge) {
       libEndsMs: runs.map(run => run.libEndMs ?? null),
       mapBooted: runs.map(run => run.mapBooted ?? null),
       paintedAfterLatePick: runs.map(run => run.paintedAfterLatePick ?? null),
+      framedAfterLatePick: runs.map(run => run.framedAfterLatePick ?? null),
       surfaces: runs.map(run => run.surface ?? null),
       exceptions: runs.map(run => run.exceptions ?? null) };
   });

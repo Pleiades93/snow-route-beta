@@ -506,6 +506,67 @@
     "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
    },
    "issued": "2026-11-28 gf3p3-library-no-wait (re-issued after the Codex fix changed parts/app2.js)"
+  },
+  {
+   "id": "gf3p3-library-no-wait-r3",
+   "kind": "app",
+   "anchors": {
+    "functions": [
+     "bootMap",
+     "waitForLib"
+    ],
+    "elements": [],
+    "guards": []
+   },
+   "changed": [
+    "parts/app2.js",
+    "parts/head.html",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "id": "caller:bootMap:parts/app2.js:waitForLib",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - bootMap() is called from waitForLib in parts/app2.js",
+     "status": "covered",
+     "note": "The new re-entry: proof-1305 check 4 pins the poll re-entering bootMap when the library appears; the --libwait DELAYED boots observe the map booting after the held library lands"
+    },
+    {
+     "id": "caller:bootMap:parts/app5.js:__bootTail",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - bootMap() is called from __bootTail in parts/app5.js",
+     "status": "covered",
+     "note": "The standing caller, unchanged: every boot drive runs through it; proof-1305 check 3 pins bootMap's library guard at this seat, and the GF2 guarantee re-ran green (drive233 6/6) with the guard in place"
+    },
+    {
+     "id": "caller:waitForLib:parts/app2.js:bootMap",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - waitForLib() is called from bootMap in parts/app2.js",
+     "status": "covered",
+     "note": "The wait's only caller: proof-1305 checks 3/5 pin the guard before construction and the once-entry; drive168 (re-pointed W2) and the --libwait ABSENT boots observe the bounded failure surface at this seat"
+    }
+   ],
+   "files": {
+    "parts/app1.js": "1bfc59cdd76e825312af43a7e5390d53d048a6dbb3c2092afb4b1fc6106c471a",
+    "parts/app2.js": "0ed70749c390340ba67b589b60b067a58a03c4fee73fdc5a13e873fe33a66cda",
+    "parts/app3.js": "a7132c6c0895b9be59226eff5428289a9922bb1f83a9feb3717d5b5bea139a2e",
+    "parts/app4.js": "ab3c0ce85fa217320d2ea5cd850fde549bd768255efaa62a4a47dc7b9adf2207",
+    "parts/app5.js": "bda3639bcf0a271fa1908b493839e865c1d10f0aa2843aae63625fe9fcef5229",
+    "parts/brand-snow.js": "56628dc1a8cbba88838bcd74e4d483b20a3323bb0180c813987459c0fd316477",
+    "parts/create-cache.js": "71e37185252ee6560596d75b148f8271d3b7ec554f899d519c82834cb6e70b00",
+    "parts/create-citydata.js": "ff0010526851d6ea4fc98dab4d0d8f564642175dbfe62f27360b121864d98ed3",
+    "parts/create-fetch.js": "e92303dca2dcf323438ba055ed567bc393639c855a30d4989ac628d9fe6504fd",
+    "parts/create-packs.js": "6870ba2462fdc054360db129c613f0d8f1a4f23dac53f87f05b8a26aa3885b35",
+    "parts/create-pick.js": "e624b6d0d5e442911c562f3cbbd0463effaae1c2d9047dfe9a81727ce041c806",
+    "parts/create-save.js": "f478098758b7c58373b2b522f6d65d16f52f0fb1464f8a9bd574ea9c86f98b93",
+    "parts/data.js": "b0ba66e297ee43e1caa4339ee607775ebf38cfeafd5c15bd8c0efcc0fae75545",
+    "parts/engine.js": "fabfd153cad550e607fac4e11d6facc4ebbf029a55cb4c50ef770fc1373e9eb1",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "7e8f5d87681cd67fb76011001a80c81f4e463b3556f1bcdd0c62b09374a4fd65",
+    "parts/head.html": "fbb9d621dd00f402700be591544920336884c7ef15ce92accddd86415779ad90",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-11-28 gf3p3-library-no-wait (re-issued after the Codex framing fix)"
   }
  ]
 }

@@ -1427,6 +1427,35 @@
    "red": "proof-1305 exit 1 under each mutation, each failing exactly one check - async dropped: check 1; failure branch disabled: check 6; banner call renamed: check 7; rebuild line removed: check 8 (re-observed on the Codex-fix bytes)",
    "green": "proof-1305 on the final tree: 8/8 PASS (exit 0), and the full proofs run passes with it",
    "issued": "2026-11-28 gf3p3-library-no-wait"
+  },
+  {
+   "id": "gf3p3-proof1305-arrangement-r3",
+   "check": "tests/proof/proof-1305.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-1305.mjs": "4bf0618416702effe7cbb411e319063a3b7f3805932c0b8aa2903bffba9a4a82",
+    "parts/head.html": "fbb9d621dd00f402700be591544920336884c7ef15ce92accddd86415779ad90",
+    "parts/app2.js": "0ed70749c390340ba67b589b60b067a58a03c4fee73fdc5a13e873fe33a66cda",
+    "scripts/build-pages.py": "39dd7157da8345aed10e761eab96127a10280e74c6a7ba8d88c6a3bad71dad24"
+   },
+   "mutation": "parts/head.html: async dropped from the library tag; parts/app2.js: the wait's failure branch disabled (bound raised out of reach); parts/app2.js: the failure branch's banner call renamed; parts/app2.js: the late-pick rebuild line in bootMap removed; parts/app2.js: the late-pick framing line in bootMap removed",
+   "red": "proof-1305 exit 1 under each mutation, each failing exactly one check - async dropped: check 1; failure branch disabled: check 6; banner call renamed: check 7; rebuild line removed: check 8; framing line removed: check 9 (the last two re-observed on the Codex-fix bytes)",
+   "green": "proof-1305 on the final tree: 9/9 PASS (exit 0), and the full proofs run passes with it",
+   "issued": "2026-11-28 gf3p3-library-no-wait"
+  },
+  {
+   "id": "gf3p3-drive168-libwait-r3",
+   "check": "tests/browser/drive168.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/drive168.mjs": "2072543837d54c08c7e0e31555efbadea20d6ba1e7776ff1e34df4585da81439",
+    "parts/app2.js": "0ed70749c390340ba67b589b60b067a58a03c4fee73fdc5a13e873fe33a66cda",
+    "parts/head.html": "fbb9d621dd00f402700be591544920336884c7ef15ce92accddd86415779ad90"
+   },
+   "mutation": "the shipped state itself: base tree 6dd8452c, whose parser-blocking library tag and unguarded bootMap make a refused library throw at map creation (ReferenceError: maplibregl is not defined) with no banner ever firing; separately, on the fixed tree, the wait bound 15000 -> 15000000 makes the same W2 fail silently",
+   "red": "drive168 (final bytes) on base 6dd8452c: 7/8, exactly W2 FAIL - surfaced false, exceptions 1 (the bootMap ReferenceError); on the fixed tree under the bound mutation: 7/8, exactly W2 FAIL - surfaced false, 0 exceptions (a polite silent wait)",
+   "green": "drive168 on the framing-fix bytes: 8/8 PASS in the combined run (BROWSER TESTS PASS with drive233 6/6) - re-issued because the fix changed parts/app2.js bytes",
+   "issued": "2026-11-28 gf3p3-library-no-wait"
   }
  ]
 }
