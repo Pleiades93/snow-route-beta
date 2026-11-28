@@ -52,7 +52,7 @@ def main():
         ref = local_ref(value)
         if ref:
             refs.add(ref)
-    for value in re.findall(r"serviceWorker\.register\('([^']+)'\)", html):
+    for value in re.findall(r"serviceWorker\.register\(['\"]([^'\"]+)['\"]\)", html):
         ref = local_ref(value)
         if ref:
             refs.add(ref)

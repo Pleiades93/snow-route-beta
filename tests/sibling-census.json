@@ -567,6 +567,48 @@
     "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
    },
    "issued": "2026-11-28 gf3p3-library-no-wait (re-issued after the Codex framing fix)"
+  },
+  {
+   "id": "gf3p1-minify-bundle",
+   "kind": "machinery-exempt",
+   "reason": "Build machinery only: this round adds the build-time bundle minifier (scripts/minify_bundle.py, the pinned esbuild in scripts/package.json), wires it into scripts/build-pages.py ahead of the CSP stamp, re-points three page-text readers (proof-wording-finished-cleans, e2e-offline E25, validate-staged-tree) and coldstart's served page, and changes no parts/ surface - the one parts/ edit is the whatsnew.js release line, which carries no behaviour. There are no app anchors to enumerate; the reader census lives in the round's BUILD-STATE.md.",
+   "issued": "2026-11-28 gf3p1-minify-bundle"
+  },
+  {
+   "id": "gf3p1-minify-bundle-app",
+   "kind": "app",
+   "anchors": {
+    "functions": [
+     "WHATSNEW"
+    ],
+    "elements": [],
+    "guards": []
+   },
+   "changed": [
+    "parts/whatsnew.js"
+   ],
+   "rows": [],
+   "files": {
+    "parts/app1.js": "1bfc59cdd76e825312af43a7e5390d53d048a6dbb3c2092afb4b1fc6106c471a",
+    "parts/app2.js": "0ed70749c390340ba67b589b60b067a58a03c4fee73fdc5a13e873fe33a66cda",
+    "parts/app3.js": "a7132c6c0895b9be59226eff5428289a9922bb1f83a9feb3717d5b5bea139a2e",
+    "parts/app4.js": "ab3c0ce85fa217320d2ea5cd850fde549bd768255efaa62a4a47dc7b9adf2207",
+    "parts/app5.js": "bda3639bcf0a271fa1908b493839e865c1d10f0aa2843aae63625fe9fcef5229",
+    "parts/brand-snow.js": "56628dc1a8cbba88838bcd74e4d483b20a3323bb0180c813987459c0fd316477",
+    "parts/create-cache.js": "71e37185252ee6560596d75b148f8271d3b7ec554f899d519c82834cb6e70b00",
+    "parts/create-citydata.js": "ff0010526851d6ea4fc98dab4d0d8f564642175dbfe62f27360b121864d98ed3",
+    "parts/create-fetch.js": "e92303dca2dcf323438ba055ed567bc393639c855a30d4989ac628d9fe6504fd",
+    "parts/create-packs.js": "6870ba2462fdc054360db129c613f0d8f1a4f23dac53f87f05b8a26aa3885b35",
+    "parts/create-pick.js": "e624b6d0d5e442911c562f3cbbd0463effaae1c2d9047dfe9a81727ce041c806",
+    "parts/create-save.js": "f478098758b7c58373b2b522f6d65d16f52f0fb1464f8a9bd574ea9c86f98b93",
+    "parts/data.js": "b0ba66e297ee43e1caa4339ee607775ebf38cfeafd5c15bd8c0efcc0fae75545",
+    "parts/engine.js": "fabfd153cad550e607fac4e11d6facc4ebbf029a55cb4c50ef770fc1373e9eb1",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "c64c7ae1ed1a11e17fafb6f259d42596d4f4a8bf1d0de56e75911e7b00670a42",
+    "parts/head.html": "fbb9d621dd00f402700be591544920336884c7ef15ce92accddd86415779ad90",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-11-28 gf3p1-minify-bundle"
   }
  ]
 }

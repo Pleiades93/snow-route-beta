@@ -3,14 +3,16 @@
 
 BETA 1 form (2026-10-29): the app is a pure MapLibre GL build - the canonical
 source already carries the MapLibre tags and there is no Leaflet, no plugin
-and no raster/vector mode flip. The build applies exactly ONE scripted
-change to the source:
-  1. a Content-Security-Policy <meta> stamped by scripts/csp_stamp.py, whose
+and no raster/vector mode flip. The build applies exactly TWO scripted
+changes to the source:
+  1. minification of the bundle's inline script by scripts/minify_bundle.py
+     (the pinned esbuild; GF3 proposal 1, Beta 1.308)
+  2. a Content-Security-Policy <meta> stamped by scripts/csp_stamp.py, whose
      script/style hashes are computed from the bundle itself
 and copies src/sw.js to sw.js. It then verifies:
   * assembly - build the bundle from canonical parts/ in memory
                (scripts/assemble.py; Beta 1.94, audit F-02)
-  * parity  - stripping the stamp reproduces the source byte-for-byte
+  * parity  - stripping the stamp reproduces the minified source byte-for-byte
   * SEC-10a - the service worker's CORE integrity hashes and URLs equal the
               deployed page tags' (the two copies of the SRI data cannot drift)
   * CSP     - the bundle's stamped policy exactly matches a fresh hash
@@ -34,6 +36,7 @@ import sys
 from pathlib import Path
 
 import csp_stamp
+import minify_bundle
 
 REPO = Path(__file__).resolve().parent.parent
 SW_SRC = REPO / 'src' / 'sw.js'
@@ -49,6 +52,7 @@ def build(src_text: str) -> str:
     for needle in (GL_CSS, GL_JS):
         assert s.count(needle) == 1, f'anchor not unique/found: {needle[:60]} (count={s.count(needle)})'
     assert 'leaflet@' not in s and 'maplibre-gl-leaflet' not in s, 'Beta 1 source must not load Leaflet or the plugin'
+    s = minify_bundle.minify_document(s)
     # The stamp goes on LAST: its hashes cover the bundle's own inline
     # script/style, exactly as the browser will receive them.
     return csp_stamp.apply_stamp(s)
@@ -70,8 +74,10 @@ def verify(bundle: str, src_text: str, sw_text: str) -> None:
     assert mv, 'VERSION FAIL: CHANGELOG has no Beta entry'
     assert f'id="ver">Beta {mv.group(1)}<' in bundle, f'VERSION FAIL: the displayed version is not the CHANGELOG top entry (Beta {mv.group(1)}) - the in-app update checker compares this text; a stale label disables update detection (2026-11-01: 1.53 shipped still displaying Beta 1.52 because a label edit silently matched nothing)'
     print(f'VERSION check: PASS (displayed version == CHANGELOG top, Beta {mv.group(1)})')
-    wn = re.search(r"const WHATSNEW = \{[^\n]*\n\s*v: 'Beta (\d+\.\d+)'", bundle)
-    assert wn, "WHATSNEW FAIL: no WHATSNEW version found in the bundle - the About pane's notes lost their version stamp"
+    # WHATSNEW is read on the assembled source: parity below binds
+    # the minified bundle to this source byte-for-byte.
+    wn = re.search(r"const WHATSNEW = \{[^\n]*\n\s*v: 'Beta (\d+\.\d+)'", src_text)
+    assert wn, "WHATSNEW FAIL: no WHATSNEW version found in the assembled source - the About pane's notes lost their version stamp"
     assert wn.group(1) == mv.group(1), f"WHATSNEW FAIL: WHATSNEW.v is Beta {wn.group(1)} but this release is Beta {mv.group(1)} - the What's New entry was not replaced for this release (Beta 1.125 shipped exactly this staleness and only a registry probe noticed; since Beta 1.133 the build itself refuses it)"
     print(f'WHATSNEW check: PASS (WHATSNEW.v == Beta {mv.group(1)})')
     import release
@@ -81,8 +87,8 @@ def verify(bundle: str, src_text: str, sw_text: str) -> None:
     print(f"README counts check: PASS (README == scripts/release.py derivation: {counts['drives']} drives, {counts['drive_checks']} drive checks, {counts['e2e_checks']} e2e checks, {counts['sw_checks']} sw checks)")
     print('CSP check: PASS (stamped policy hash matches the bundle\'s own script/style)')
     r = csp_stamp.strip_stamp(bundle)
-    assert r == src_text, 'PARITY FAIL: index.html differs from source beyond the CSP stamp'
-    print('parity check: PASS (index.html == source + the CSP stamp, nothing else)')
+    assert r == minify_bundle.minify_document(src_text), 'PARITY FAIL: index.html differs from the minified source beyond the CSP stamp'
+    print('parity check: PASS (index.html == minified source + the CSP stamp, nothing else)')
     tag_hashes = set(re.findall(r'integrity="(sha384-[^"]+)"', bundle))
     core_pairs = re.findall(r"\['(https://[^']+)', '(sha384-[^']+)'\]", sw_text)
     assert len(core_pairs) == 2, f'SEC-10a: expected 2 CORE pairs in sw.js, found {len(core_pairs)}'

@@ -168,6 +168,15 @@ jobs:
         uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: '3.12'
+      - name: Set up Node (the build check runs the pinned minifier)
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5 (node24 runtime; issue #180)
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: scripts/package-lock.json
+      - name: Build toolchain (pinned esbuild for the build check)
+        working-directory: scripts
+        run: npm ci
       - name: Generate assembled source (generated, never tracked)
         run: python3 scripts/assemble.py
       - name: Build check (generated files match source; parity + integrity)

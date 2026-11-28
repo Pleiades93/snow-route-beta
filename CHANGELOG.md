@@ -1,5 +1,18 @@
 # Changelog
 
+## Beta 1.308 — 2026-11-28
+
+The app itself is now smaller to download (GF3 proposal 1, Andrew's pick 2026-11-28).
+The build compresses the app's code before stamping it: the page's download drops from
+471,096 to 341,084 bytes (gzip), about 130 KB less on the wire. Nothing in the app changes:
+the readable source files are untouched, only the shipped copy is compressed, and the build
+refuses to ship if the compression tool is missing or if it renames a name the app looks up
+by name. The startup measurement: on the slow-connection leg the picker settles at
+18.4 seconds against the 24.9-second baseline; on the fast leg there is no measurable
+change - there the download was never the wait. Plus 0 maintenance PRs since Beta 1.307.
+
+Editorial: this entry; What's New replaced with the smaller-download line; the #ver label reads Beta 1.308.
+
 ## Beta 1.307 — 2026-11-28
 
 The map library no longer holds up startup (GF3 proposal 3, Andrew's pick 2026-11-28).

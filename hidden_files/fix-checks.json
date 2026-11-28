@@ -4,13 +4,13 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "canonical_registry_sha256": "53074be694323869764c4e2650f3a57816ba0888d428860971dbabb6b5eb7a8a",
+  "canonical_registry_sha256": "9443b1b444836305ad944d35e4dd1d9eb604461968bc2e63e248f130f7c7e69a",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "69a52fd738bdbea4adf8b132f5e7980c1acfaba562d768a383a84e0732d667e2",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "canonical": 1744,
-   "included": 1712,
+   "canonical": 1751,
+   "included": 1719,
    "excluded_total": 32,
    "excluded_by_reason": {
     "command references paths outside the repo tree": 9,
@@ -8296,8 +8296,8 @@
   },
   {
    "added": "2026-11-16",
-   "file": "index.html",
-   "fix": "[Re-pinned 2026-11-24, machinery gate round: src/tracker-source.html is generated and untracked; index.html is the tracked shipped assembled output and carries the same bundle.] B-05 closure (PR #92, merge 932cfd5b; rollback: revert the merge -> Beta 1.215 at c2c5ce75 exactly). LEFTSIDE in parts/engine.js was written-never-read dead state (Graphify audit round 2026-11-14; Andrew approved removal; whole-repo census: declaration + two write sites + comment mentions, zero reads). The removal deletes the declaration share, both writes and the comment mentions; LEFTBIT - a different, live variable - keeps its declaration, write and read verbatim (its read sits in the block the LEFTSIDE assignment left; that block's other lines are byte-identical by design). Proof tests/proof/proof-leftside-removal-b05.mjs: LEFTSIDE absent from engine + both assembled outputs, LEFTBIT pinned verbatim, and canonical sha256 hashes of all eleven paint sources in two board states identical to the unmodified engine (state A 9000324c..., state B 4dbea0ea...). Gate PR #92: all four contexts SUCCESS, checks run 43888637804 conclusion success; merged tree == tested tree (266 blobs, 0 differing); live page byte-identical (sha256 3d5a15df...), #ver Beta 1.215, no LEFTSIDE. (Rolled 2026-11-20 by labelretire-1258, Beta 1.258: the subject retired or moved with the app-title retirement - this probe now pins the shipped form.) (Rolled 2026-11-20 by labelmix-1261, Beta 1.261: LEFTBIT is restored with the titles; the assembled source carries it again)",
+   "file": "parts/engine.js",
+   "fix": "[Re-pinned 2026-11-24, machinery gate round: src/tracker-source.html is generated and untracked; index.html is the tracked shipped assembled output and carries the same bundle.] B-05 closure (PR #92, merge 932cfd5b; rollback: revert the merge -> Beta 1.215 at c2c5ce75 exactly). LEFTSIDE in parts/engine.js was written-never-read dead state (Graphify audit round 2026-11-14; Andrew approved removal; whole-repo census: declaration + two write sites + comment mentions, zero reads). The removal deletes the declaration share, both writes and the comment mentions; LEFTBIT - a different, live variable - keeps its declaration, write and read verbatim (its read sits in the block the LEFTSIDE assignment left; that block's other lines are byte-identical by design). Proof tests/proof/proof-leftside-removal-b05.mjs: LEFTSIDE absent from engine + both assembled outputs, LEFTBIT pinned verbatim, and canonical sha256 hashes of all eleven paint sources in two board states identical to the unmodified engine (state A 9000324c..., state B 4dbea0ea...). Gate PR #92: all four contexts SUCCESS, checks run 43888637804 conclusion success; merged tree == tested tree (266 blobs, 0 differing); live page byte-identical (sha256 3d5a15df...), #ver Beta 1.215, no LEFTSIDE. (Rolled 2026-11-20 by labelretire-1258, Beta 1.258: the subject retired or moved with the app-title retirement - this probe now pins the shipped form.) (Rolled 2026-11-20 by labelmix-1261, Beta 1.261: LEFTBIT is restored with the titles; the assembled source carries it again) [Re-pinned 2026-11-28, GF3 proposal 1 (Beta 1.308): the shipped index.html is minified at build time and LEFTBIT - a const inside engine.js's IIFE - is renamed there, and src/tracker-source.html is generated and untracked so the push gate's prospective tree has no copy; parts/engine.js is the tracked seat where the name stands verbatim. Claim unchanged.]",
    "fix_id": "leftside-removal-b05",
    "id": "leftside-removal-b05-leftbit-absent-src",
    "pattern": "LEFTBIT",
@@ -15261,6 +15261,69 @@
    "fix_id": "gf3p3-library-no-wait",
    "id": "gf3p3-waterfall-shipped-note",
    "pattern": "Shipped as Beta 1.307 (2026-11-28)",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-28",
+   "file": "scripts/build-pages.py",
+   "fix": "GF3 proposal 1 (2026-11-28, Beta 1.308): the build minifies the shipped bundle's inline script with the pinned esbuild before the CSP stamp (scripts/minify_bundle.py inside scripts/build-pages.py), cutting the page's gzip from 471,096 to 341,084 bytes. parts/ are never minified. If this fails, the shipped page grew back or the guard went missing; restore the pinned tool, the build seat and the sentinel guard (docs/BOOT-WATERFALL.md proposal 1).",
+   "fix_id": "gf3p1-minify-bundle",
+   "id": "gf3p1-build-minifies",
+   "pattern": "s = minify_bundle.minify_document(s)",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-28",
+   "file": "scripts/package.json",
+   "fix": "GF3 proposal 1 (2026-11-28, Beta 1.308): the build minifies the shipped bundle's inline script with the pinned esbuild before the CSP stamp (scripts/minify_bundle.py inside scripts/build-pages.py), cutting the page's gzip from 471,096 to 341,084 bytes. parts/ are never minified. If this fails, the shipped page grew back or the guard went missing; restore the pinned tool, the build seat and the sentinel guard (docs/BOOT-WATERFALL.md proposal 1).",
+   "fix_id": "gf3p1-minify-bundle",
+   "id": "gf3p1-minifier-pinned",
+   "pattern": "\"esbuild\": \"0.28.2\"",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-28",
+   "file": "scripts/minify_bundle.py",
+   "fix": "GF3 proposal 1 (2026-11-28, Beta 1.308): the build minifies the shipped bundle's inline script with the pinned esbuild before the CSP stamp (scripts/minify_bundle.py inside scripts/build-pages.py), cutting the page's gzip from 471,096 to 341,084 bytes. parts/ are never minified. If this fails, the shipped page grew back or the guard went missing; restore the pinned tool, the build seat and the sentinel guard (docs/BOOT-WATERFALL.md proposal 1).",
+   "fix_id": "gf3p1-minify-bundle",
+   "id": "gf3p1-minifier-loud-failure",
+   "pattern": "minify FAIL: the pinned esbuild is not installed",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-28",
+   "file": "scripts/minify_bundle.py",
+   "fix": "GF3 proposal 1 (2026-11-28, Beta 1.308): the build minifies the shipped bundle's inline script with the pinned esbuild before the CSP stamp (scripts/minify_bundle.py inside scripts/build-pages.py), cutting the page's gzip from 471,096 to 341,084 bytes. parts/ are never minified. If this fails, the shipped page grew back or the guard went missing; restore the pinned tool, the build seat and the sentinel guard (docs/BOOT-WATERFALL.md proposal 1).",
+   "fix_id": "gf3p1-minify-bundle",
+   "id": "gf3p1-minifier-sentinel-guard",
+   "pattern": "was renamed - the shipped page",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-28",
+   "file": "tests/browser/coldstart.mjs",
+   "fix": "GF3 proposal 1 (2026-11-28, Beta 1.308): the build minifies the shipped bundle's inline script with the pinned esbuild before the CSP stamp (scripts/minify_bundle.py inside scripts/build-pages.py), cutting the page's gzip from 471,096 to 341,084 bytes. parts/ are never minified. If this fails, the shipped page grew back or the guard went missing; restore the pinned tool, the build seat and the sentinel guard (docs/BOOT-WATERFALL.md proposal 1).",
+   "fix_id": "gf3p1-minify-bundle",
+   "id": "gf3p1-coldstart-shipped-page",
+   "pattern": "readFileSync(new URL('../../index.html', import.meta.url))",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-28",
+   "file": "tests/browser/e2e-offline.mjs",
+   "fix": "GF3 proposal 1 (2026-11-28, Beta 1.308): the build minifies the shipped bundle's inline script with the pinned esbuild before the CSP stamp (scripts/minify_bundle.py inside scripts/build-pages.py), cutting the page's gzip from 471,096 to 341,084 bytes. parts/ are never minified. If this fails, the shipped page grew back or the guard went missing; restore the pinned tool, the build seat and the sentinel guard (docs/BOOT-WATERFALL.md proposal 1).",
+   "fix_id": "gf3p1-minify-bundle",
+   "id": "gf3p1-e25-minified-needle",
+   "pattern": "OFFLINE_PACK_CAP_BYTES=250*1024*1024",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-28",
+   "file": "scripts/push.py",
+   "fix": "GF3 proposal 1 (2026-11-28, Beta 1.308): the build's minifier is a pinned npm tool, so every bare-tree builder installs the toolchain before building. push.py's prospective tree is a bare copy (node_modules excluded); it now runs npm ci in the prospective scripts/ before build-pages.py --check, the same contract checks.yml carries. Without it the prospective build refused every push with the minifier's loud not-installed failure.",
+   "fix_id": "gf3p1-minify-bundle",
+   "id": "gf3p1-push-prospective-toolchain",
+   "pattern": "npm\", \"ci",
    "type": "grep_present"
   }
  ]

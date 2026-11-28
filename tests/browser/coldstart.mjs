@@ -1,5 +1,5 @@
 // Cold-start measurement: throttled and control boots of
-// the assembled app over local HTTP, observed from outside
+// the shipped app over local HTTP, observed from outside
 // (docs/COLD-START-BASELINE.md owns the protocol).
 import { once } from 'node:events';
 import fs from 'node:fs';
@@ -34,9 +34,9 @@ for (const [path, type] of [
 }
 let shell;
 try {
-  shell = gzipSync(readFileSync(new URL('../../src/tracker-source.html', import.meta.url)));
+  shell = gzipSync(readFileSync(new URL('../../index.html', import.meta.url)));
 } catch {
-  console.error('coldstart: src/tracker-source.html missing - run python3 scripts/assemble.py first');
+  console.error('coldstart: index.html missing - run python3 scripts/build-pages.py first');
   process.exit(2);
 }
 const index = { body: shell, type: 'text/html; charset=utf-8', encoding: 'gzip' };

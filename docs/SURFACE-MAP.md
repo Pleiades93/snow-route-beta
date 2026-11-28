@@ -116,6 +116,13 @@ note and the banner at 15 seconds; a route picked during
 the wait is rebuilt and framed when the map is created. No surface,
 element or snow status changed. Map reviewed; no update
 needed beyond this note.
+GF3P1 (Beta 1.308, 2026-11-28): the shipped bundle is
+minified at build time (scripts/minify_bundle.py inside
+scripts/build-pages.py); the parts sources carry only the
+What's New line, and the shipped script is a mechanical
+compaction of the same source. No surface, element or
+snow status changed. Map reviewed; no update needed
+beyond this note.
 
 ## The snow rule (one rule, app-wide)
 

@@ -1456,6 +1456,60 @@
    "red": "drive168 (final bytes) on base 6dd8452c: 7/8, exactly W2 FAIL - surfaced false, exceptions 1 (the bootMap ReferenceError); on the fixed tree under the bound mutation: 7/8, exactly W2 FAIL - surfaced false, 0 exceptions (a polite silent wait)",
    "green": "drive168 on the framing-fix bytes: 8/8 PASS in the combined run (BROWSER TESTS PASS with drive233 6/6) - re-issued because the fix changed parts/app2.js bytes",
    "issued": "2026-11-28 gf3p3-library-no-wait"
+  },
+  {
+   "id": "gf3p1-wording-proof-minify",
+   "check": "tests/proof/proof-wording-finished-cleans.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-wording-finished-cleans.mjs": "96059e32aed562c1df1ee98a48357a30982c6c286dfa29f18bac95b499569514",
+    "parts/app4.js": "ab3c0ce85fa217320d2ea5cd850fde549bd768255efaa62a4a47dc7b9adf2207",
+    "scripts/build-pages.py": "19a8838c3c85041a667fbfc614f115fc9a7eae1291c5449d9613d5cf057e89d3",
+    "scripts/minify_bundle.py": "884e1725290914598191bef84169060082f7f4bb0ddaf97c97c8b1e371b8ae70"
+   },
+   "mutation": "Restored the retired wording 'Archived run (finished ' in parts/app4.js (one literal), reassembled and rebuilt the shipped page through the new minify step.",
+   "red": "proof-wording-finished-cleans exits 1: 4 pass, 3 fail - including the page-level check 'the assembled page carries the new export line, not the old' against the minified index.html.",
+   "green": "Wording restored and page rebuilt (index.html sha256 back to 407a627b): the proof passes 7/7, the page-level checks reading the minified build included.",
+   "issued": "2026-11-28 gf3p1-minify-bundle"
+  },
+  {
+   "id": "gf3p1-checks-toolchain",
+   "check": ".github/workflows/checks.yml",
+   "kind": "mutation",
+   "files": {
+    ".github/workflows/checks.yml": "aa5887c4a4891dbc367fc37f33713afff90f3fca22b7274a09b588d28b50868a"
+   },
+   "mutation": "Moved the pinned esbuild binary out of scripts/node_modules/.bin (the state the build-and-test job is in before its new setup-node + npm ci step) and ran the build check the workflow runs first.",
+   "red": "python3 scripts/build-pages.py --check exits 1 with 'minify FAIL: the pinned esbuild is not installed ... run npm ci inside scripts/ (the build never ships an unminified page silently)' - without the workflow's toolchain step the job fails at its first check instead of building.",
+   "green": "Binary restored: build-pages.py --check exits 0; with the workflow's setup-node + npm ci step the toolchain is present before the build check runs.",
+   "issued": "2026-11-28 gf3p1-minify-bundle"
+  },
+  {
+   "id": "gf3p1-wording-proof-minify-r2",
+   "check": "tests/proof/proof-wording-finished-cleans.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-wording-finished-cleans.mjs": "96059e32aed562c1df1ee98a48357a30982c6c286dfa29f18bac95b499569514",
+    "parts/app4.js": "ab3c0ce85fa217320d2ea5cd850fde549bd768255efaa62a4a47dc7b9adf2207",
+    "scripts/build-pages.py": "0ba91f76c5997f3412661636a7a6ec3cd09f640d050aeb2528f48d5db01c7ad1",
+    "scripts/minify_bundle.py": "884e1725290914598191bef84169060082f7f4bb0ddaf97c97c8b1e371b8ae70"
+   },
+   "mutation": "Restored the retired wording 'Archived run (finished ' in parts/app4.js (one literal), reassembled and rebuilt the shipped page through the new minify step. (r2: re-issued after a PR-limits comment trim changed scripts/build-pages.py; the mutation and both observations are unchanged.)",
+   "red": "proof-wording-finished-cleans exits 1: 4 pass, 3 fail - including the page-level check 'the assembled page carries the new export line, not the old' against the minified index.html.",
+   "green": "Wording restored and page rebuilt (index.html sha256 back to 407a627b): the proof passes 7/7, the page-level checks reading the minified build included.",
+   "issued": "2026-11-28 gf3p1-minify-bundle r2"
+  },
+  {
+   "id": "gf3p1-push-prospective-toolchain",
+   "check": "scripts/push.py",
+   "kind": "mutation",
+   "files": {
+    "scripts/push.py": "7ea5f7b4639ba3f7a7a4dd27224623a42a6f096fb9ef4c987860a6212af8cb7c"
+   },
+   "mutation": "The prospective tree push.py builds (a bare copy, node_modules excluded) without the toolchain install - the pre-fix push.py behaviour, and the state this round's first push attempts met.",
+   "red": "build-pages.py --check in the bare copy fails with 'minify FAIL: the pinned esbuild is not installed ... run npm ci inside scripts/' and the real push was refused: 'the prospective remote tree does not build ... minify FAIL: the pinned esbuild is not installed'.",
+   "green": "With the npm ci step push.py now runs in the prospective scripts/ (exit 0), build-pages.py --check in the same bare copy passes: 'check: PASS (committed index.html and sw.js match a fresh build)'.",
+   "issued": "2026-11-28 gf3p1-minify-bundle"
   }
  ]
 }

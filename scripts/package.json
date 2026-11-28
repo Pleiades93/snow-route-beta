@@ -2,11 +2,12 @@
   "name": "snow-route-genstyles",
   "private": true,
   "version": "1.0.0",
-  "description": "Toolchain for genstyles.mjs - the @protomaps/basemaps version is PINNED exactly (Beta 1.95, deep audit SR-194-11): install with `npm ci` so the lockfile, never a range, decides what generates the basemaps.",
+  "description": "Toolchain for genstyles.mjs and the build's bundle minifier - the @protomaps/basemaps and esbuild versions are PINNED exactly: install with `npm ci` so the lockfile, never a range, decides what runs.",
   "dependencies": {
     "@protomaps/basemaps": "5.7.2"
   },
   "devDependencies": {
+    "esbuild": "0.28.2",
     "typescript": "5.9.3"
   }
 }

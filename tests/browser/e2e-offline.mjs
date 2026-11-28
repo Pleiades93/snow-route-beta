@@ -573,13 +573,13 @@ try {
 try {
   const idxFile = new URL('../../index.html', import.meta.url);
   const idxOrig = fs.readFileSync(idxFile, 'utf8');
-  const NEEDLE = 'OFFLINE_PACK_CAP_BYTES = 250 * 1024 * 1024';
+  const NEEDLE = 'OFFLINE_PACK_CAP_BYTES=250*1024*1024';
   if (!idxOrig.includes(NEEDLE)) throw new Error('the cap literal was not found in the built page - the variant cannot be built');
   const swF25 = new URL('../../sw.js', import.meta.url);
   const swO25 = fs.readFileSync(swF25, 'utf8');
   let e25 = null;
   try {
-    const variant25 = idxOrig.replace(NEEDLE, 'OFFLINE_PACK_CAP_BYTES = 512 * 1024');
+    const variant25 = idxOrig.replace(NEEDLE, 'OFFLINE_PACK_CAP_BYTES=512*1024');
     if (variant25 === idxOrig) throw new Error('the variant rewrite did not change the page');
     // Codex P1 on PR #21: the cap literal lives inside the page's bundled inline script, whose
     // SHA-384 is stamped into the CSP meta (scripts/csp_stamp.py) - rewriting the script without

@@ -2911,6 +2911,135 @@
     "parts/whatsnew.js": "7e8f5d87681cd67fb76011001a80c81f4e463b3556f1bcdd0c62b09374a4fd65"
    },
    "issued": "2026-11-28 gf3p3-library-no-wait (r4: re-issued after the Codex framing fix changed parts/app2.js)"
+  },
+  {
+   "id": "gf3p1-minify-bundle",
+   "kind": "no-cut",
+   "reason": "No cut: nothing is removed or restructured - the shipped bundle is mechanically compacted at build time from the same parts sources; the reader census names every behaviour's observing check.",
+   "changed": [],
+   "files": {},
+   "issued": "2026-11-28 gf3p1-minify-bundle"
+  },
+  {
+   "id": "gf3p3-library-no-wait-r5",
+   "kind": "cut",
+   "surface": "the boot's library load: whether the app bundle waits for the MapLibre script, and how map creation handles a late or missing library",
+   "cut": "the parser-blocking library tag in parts/head.html became async, and bootMap's throw on a missing library became a bounded wait (waitForLib in parts/app2.js)",
+   "changed": [
+    "parts/app2.js",
+    "parts/head.html",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "behaviour": "With the library delayed past bundle parse, the picker settles before the library lands",
+     "case": "picker settled before the held library landed",
+     "check": "tests/browser/coldstart.mjs",
+     "observes": "the settle stamp against the held library's load end in Fetch-intercepted boots (delayed scenario)"
+    },
+    {
+     "behaviour": "With the library delayed, the map boots once the library arrives",
+     "case": "map booted once the library arrived",
+     "check": "tests/browser/coldstart.mjs",
+     "observes": "the live map object after the held request is released (delayed scenario)"
+    },
+    {
+     "behaviour": "With the library absent, the failure surfaces loudly within the bound",
+     "case": "failure surfaced loudly within the bound (banner + persistent note)",
+     "check": "tests/browser/coldstart.mjs",
+     "observes": "the banner head text and the map note's visibility, polled from navigation (absent scenario)"
+    },
+    {
+     "behaviour": "With the library absent, the failure surfaces in the app's own drive battery too",
+     "case": "the failure surfaces loudly in the new world",
+     "check": "tests/browser/drive168.mjs",
+     "observes": "W2: the banner head and the persistent note inside the map-failure world, with zero boot exceptions"
+    },
+    {
+     "behaviour": "Recording proceeds with no map: the trail records every fed fix",
+     "case": "trail RECORDS with no map",
+     "check": "tests/browser/drive168.mjs",
+     "observes": "A1: the trail length against the fed GPS fixes while map stays null"
+    },
+    {
+     "behaviour": "In the all-requests-fail world the picker arms at the intro floor (the GF2 guarantee)",
+     "case": "The picker arms at the intro floor, not the six-second escape",
+     "check": "tests/browser/drive233.mjs",
+     "observes": "the arm timing in the world where every request fails, library included"
+    },
+    {
+     "behaviour": "bootMap waits instead of constructing while the library is absent",
+     "case": "bootMap waits instead of constructing while the library is absent",
+     "check": "tests/proof/proof-1305.mjs",
+     "observes": "the source order of the library guard and the map constructor inside bootMap"
+    },
+    {
+     "behaviour": "The wait polls and re-enters bootMap when the library appears",
+     "case": "the wait polls and re-enters bootMap when the library appears",
+     "check": "tests/proof/proof-1305.mjs",
+     "observes": "the interval, the presence test and the bootMap call inside waitForLib"
+    },
+    {
+     "behaviour": "The wait is entered at most once",
+     "case": "the wait is entered at most once",
+     "check": "tests/proof/proof-1305.mjs",
+     "observes": "the once-guard at waitForLib's head"
+    },
+    {
+     "behaviour": "The failure bound is 15000 ms",
+     "case": "the failure bound is 15000 ms",
+     "check": "tests/proof/proof-1305.mjs",
+     "observes": "the bound literal in the wait's failure branch"
+    },
+    {
+     "behaviour": "The failure fires the persistent note and the banner",
+     "case": "the failure fires the persistent note and the banner",
+     "check": "tests/proof/proof-1305.mjs",
+     "observes": "the basemapDead write, the noteMapState call and the showBanner call in the failure branch"
+    },
+    {
+     "behaviour": "The library tag carries async, its URL and SRI pin unchanged, and the build anchor agrees",
+     "case": "the library tag carries async, its URL and SRI pin unchanged",
+     "check": "tests/proof/proof-1305.mjs",
+     "observes": "the exact tag string in parts/head.html and in scripts/build-pages.py (checks 1 and 2)"
+    },
+    {
+     "behaviour": "The update probe still starts at or after the picker settle (the proposal 4 seat)",
+     "case": "boot update probe started at or after picker settle",
+     "check": "tests/browser/coldstart.mjs",
+     "observes": "the probe request's start against the settle stamp in warmed-profile boots (--probe mode)"
+    },
+    {
+     "behaviour": "A route picked while the library is still late paints once the library lands",
+     "check": "tests/browser/coldstart.mjs",
+     "case": "route picked during the wait paints once the library lands",
+     "observes": "the centres source in boots where loadRoute runs during the hold (delayed scenario)"
+    },
+    {
+     "behaviour": "bootMap rebuilds the selected route's geometry when it creates the map late",
+     "check": "tests/proof/proof-1305.mjs",
+     "case": "bootMap rebuilds a route picked while the library was late",
+     "observes": "the rebuild call inside bootMap, after the onMapReady flush"
+    },
+    {
+     "behaviour": "A route picked while the library is still late is framed (streets visible) once the library lands",
+     "check": "tests/browser/coldstart.mjs",
+     "case": "route picked during the wait is framed once the library lands",
+     "observes": "the camera zoom against the 12.6 streets-visible threshold after the late boot (delayed scenario)"
+    },
+    {
+     "behaviour": "bootMap frames the selected route when it creates the map late",
+     "check": "tests/proof/proof-1305.mjs",
+     "case": "bootMap frames a route picked while the library was late",
+     "observes": "the goHomeView call inside bootMap, after the rebuild"
+    }
+   ],
+   "files": {
+    "parts/app2.js": "0ed70749c390340ba67b589b60b067a58a03c4fee73fdc5a13e873fe33a66cda",
+    "parts/head.html": "fbb9d621dd00f402700be591544920336884c7ef15ce92accddd86415779ad90",
+    "parts/whatsnew.js": "c64c7ae1ed1a11e17fafb6f259d42596d4f4a8bf1d0de56e75911e7b00670a42"
+   },
+   "issued": "2026-11-28 gf3p3-library-no-wait (r5: re-issued on the gf3p1 tree - Beta 1.308 changed parts/whatsnew.js, one of this record's pinned files; rows unchanged)"
   }
  ]
 }

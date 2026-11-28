@@ -202,6 +202,22 @@ win), plus the full PR gate. Nothing here is built; Andrew picks.
    CSP/parity stamps re-derived by the build as today.
    Judged by: coldstart profile mode, picker medians both legs, plus
    the full gate.
+   Shipped as Beta 1.308 (2026-11-28): the build minifies the
+   assembled bundle's inline script with the pinned esbuild
+   (scripts/minify_bundle.py, run inside build-pages.py before the
+   CSP stamp); the parts sources stay the readable source of truth,
+   and the build refuses to ship if the tool is missing or if a name
+   the app looks up by name (the lateFn targets, derived from the
+   source at build time) does not survive. The shipped document
+   drops from 471,096 to 341,084 gzip bytes (-130,012 on the wire);
+   the waterfall re-draw puts the shell at 342,521 of 558,916
+   pre-picker bytes on the slow leg (61%, was 69%). Picker medians
+   after: slow leg 18,362 ms (baseline 24,914; the same-session
+   before read was 21,111 and both after blocks landed below its
+   range - faster, as derived); fast leg no measurable difference
+   (the after blocks bracket the same-session before read). The
+   coldstart instrument now serves the shipped page, so the GF
+   measurements read the minified build from this round on.
 
 2. **Start the map under the splash intro instead of after it.**
    Effect: `bootMap` currently waits 2,651 ms (slow) / 1,829 ms (fast)
