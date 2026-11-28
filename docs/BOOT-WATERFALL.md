@@ -257,6 +257,9 @@ win), plus the full PR gate. Nothing here is built; Andrew picks.
    unchanged; only the start time moves.
    Judged by: coldstart waterfall mode (the probe no longer appears
    before settle) with picker and map-ready medians compared.
+   Shipped as Beta 1.306 (2026-11-28): the probe starts from the
+   picker arm, behind the reveal-settle wait; the coldstart --probe
+   mode holds the seat observation.
 
 5. **Inline the MapLibre stylesheet into the shell.**
    Effect: the stylesheet is 8,314 wire bytes but a 3,022 ms span on

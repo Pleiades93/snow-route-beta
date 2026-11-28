@@ -4,13 +4,13 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "canonical_registry_sha256": "066bb7cc728f4dd5df7c7a575aceff54775488912bd1dab0cd34c153df7fedf0",
+  "canonical_registry_sha256": "a4dccdb4d484a20b7a4c7c398e31001e29465f14968414b641ee73dc39453e7f",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "69a52fd738bdbea4adf8b132f5e7980c1acfaba562d768a383a84e0732d667e2",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "canonical": 1732,
-   "included": 1700,
+   "canonical": 1737,
+   "included": 1705,
    "excluded_total": 32,
    "excluded_by_reason": {
     "command references paths outside the repo tree": 9,
@@ -15153,6 +15153,51 @@
    "fix_id": "gf3-waterfall",
    "id": "gf3-budget-null",
    "pattern": "budget: null",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-28",
+   "file": "parts/app5.js",
+   "fix": "GF3 proposal 4 (2026-11-28, Beta 1.306): the boot update probe fires from the picker arm, after the reveal settles - never at bundle eval, where it raced the service-worker registration, could never succeed on a slow link (1,500 ms abort vs a 2,000 ms round trip) and re-transferred the whole shell on mid-speed links. If this fails, the probe crept back into the boot window; restore the post-settle seat (parts/app5.js bootUpdateCheck, parts/create-save.js arm, docs/BOOT-WATERFALL.md proposal 4).",
+   "fix_id": "gf3p4-probe-out-of-boot",
+   "id": "gf3p4-probe-seat-function",
+   "pattern": "async function bootUpdateCheck()",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-28",
+   "file": "parts/create-save.js",
+   "fix": "GF3 proposal 4 (2026-11-28, Beta 1.306): the boot update probe fires from the picker arm, after the reveal settles - never at bundle eval, where it raced the service-worker registration, could never succeed on a slow link (1,500 ms abort vs a 2,000 ms round trip) and re-transferred the whole shell on mid-speed links. If this fails, the probe crept back into the boot window; restore the post-settle seat (parts/app5.js bootUpdateCheck, parts/create-save.js arm, docs/BOOT-WATERFALL.md proposal 4).",
+   "fix_id": "gf3p4-probe-out-of-boot",
+   "id": "gf3p4-probe-seat-arm-call",
+   "pattern": "requestAnimationFrame(() => bootUpdateCheck())",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-28",
+   "file": "parts/app5.js",
+   "fix": "GF3 proposal 4 (2026-11-28, Beta 1.306): the boot update probe fires from the picker arm, after the reveal settles - never at bundle eval, where it raced the service-worker registration, could never succeed on a slow link (1,500 ms abort vs a 2,000 ms round trip) and re-transferred the whole shell on mid-speed links. If this fails, the probe crept back into the boot window; restore the post-settle seat (parts/app5.js bootUpdateCheck, parts/create-save.js arm, docs/BOOT-WATERFALL.md proposal 4).",
+   "fix_id": "gf3p4-probe-out-of-boot",
+   "id": "gf3p4-probe-once-flag",
+   "pattern": "if (bootUpdateStarted) return; bootUpdateStarted = true;",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-28",
+   "file": "parts/app5.js",
+   "fix": "GF3 proposal 4 (2026-11-28, Beta 1.306): the boot update probe fires from the picker arm, after the reveal settles - never at bundle eval, where it raced the service-worker registration, could never succeed on a slow link (1,500 ms abort vs a 2,000 ms round trip) and re-transferred the whole shell on mid-speed links. If this fails, the probe crept back into the boot window; restore the post-settle seat (parts/app5.js bootUpdateCheck, parts/create-save.js arm, docs/BOOT-WATERFALL.md proposal 4).",
+   "fix_id": "gf3p4-probe-out-of-boot",
+   "id": "gf3p4-probe-no-eval-iife",
+   "pattern": "void (async () => {",
+   "type": "grep_absent"
+  },
+  {
+   "added": "2026-11-28",
+   "file": "tests/browser/coldstart.mjs",
+   "fix": "GF3 proposal 4 (2026-11-28, Beta 1.306): the boot update probe fires from the picker arm, after the reveal settles - never at bundle eval, where it raced the service-worker registration, could never succeed on a slow link (1,500 ms abort vs a 2,000 ms round trip) and re-transferred the whole shell on mid-speed links. If this fails, the probe crept back into the boot window; restore the post-settle seat (parts/app5.js bootUpdateCheck, parts/create-save.js arm, docs/BOOT-WATERFALL.md proposal 4).",
+   "fix_id": "gf3p4-probe-out-of-boot",
+   "id": "gf3p4-probe-seat-observation",
+   "pattern": "boot update probe started at or after picker settle",
    "type": "grep_present"
   }
  ]

@@ -1,5 +1,20 @@
 # Changelog
 
+## Beta 1.306 — 2026-11-28
+
+The boot update check moves out of the startup window (GF3 proposal 4, Andrew's pick 2026-11-28).
+The check used to fire while the app was still starting: on a slow connection it could never finish
+(its 1.5-second limit against a 2-second round trip), and on a medium one it re-downloaded the whole
+app in the middle of startup. It now fires once the route picker has opened and settled - the same
+check, the same one-reload-per-session guard, the same silent behaviour; only the start time moved,
+and its start no longer races the service-worker registration. A new coldstart observation mode
+proves the seat: in warmed-profile boots the probe fires exactly once per boot and always after the
+picker settles (on the old seat it always started before). The startup measurement shows no
+measurable picker difference, as expected - on the test profile the probe moved almost no bytes;
+the win is the removed contention on real connections. Plus 1 maintenance PR since Beta 1.305.
+
+Editorial: this entry; What's New replaced with the update-check line; the #ver label reads Beta 1.306.
+
 ## Beta 1.305 — 2026-11-28
 
 Snapshot-first picker (the guarantee Andrew approved 2026-11-26: menus paint from the data already on
