@@ -571,7 +571,7 @@ async function measureLibwait(run, bridge) {
     } else {
       check(name + ' picker settled with the library absent', run.settleMs !== null);
       check(name + ' failure surfaced loudly within the bound (banner + persistent note)',
-        surface.bannerAt !== null && surface.noteAt !== null && surface.noteAt <= 25000);
+        surface.bannerAt !== null && surface.noteAt !== null && surface.noteAt <= 25000 && surface.bannerAt <= 25000);
     }
     check(name + ' boot completed without page exceptions', run.exceptions === 0);
   } catch (error) {
