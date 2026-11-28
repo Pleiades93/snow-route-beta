@@ -4,13 +4,13 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "canonical_registry_sha256": "720c4d2d1da2562a3de96c96fafa239d71178bde28ec07d15ab178d9253ca39a",
+  "canonical_registry_sha256": "0121dd7c9f3ef2576839eadde549fef5cd35f850e3b96d61427535dcb6f35acf",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "69a52fd738bdbea4adf8b132f5e7980c1acfaba562d768a383a84e0732d667e2",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "canonical": 1761,
-   "included": 1729,
+   "canonical": 1769,
+   "included": 1737,
    "excluded_total": 32,
    "excluded_by_reason": {
     "command references paths outside the repo tree": 9,
@@ -15414,6 +15414,78 @@
    "fix_id": "startup-round",
    "id": "startup-minify-multi-script",
    "pattern": "out.append(minify_script(m.group(1)))",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-28",
+   "file": "tests/browser/drive184.mjs",
+   "fix": "Mutation gap fixes round A (2026-11-28): M256 - drive184 R5a pins the strict envelope reading each pack from its own keys while a route is active.",
+   "fix_id": "mutation-gaps-a",
+   "id": "mutation-gaps-a-drive184-r5a",
+   "pattern": "R5a with rt-alpha ACTIVE",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-28",
+   "file": "tests/browser/drive184.mjs",
+   "fix": "Mutation gap fixes round A (2026-11-28): M256 - drive184 R5b pins the strict envelope reading the legacy keys on a legacy-fallback boot.",
+   "fix_id": "mutation-gaps-a",
+   "id": "mutation-gaps-a-drive184-r5b",
+   "pattern": "R5b on a legacy-fallback boot",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-28",
+   "file": "tests/browser/drive136.mjs",
+   "fix": "Mutation gap fixes round A (2026-11-28): M179 - drive136 F11e pins the recovery export carrying the snapshot read from storage after a mid-run reload.",
+   "fix_id": "mutation-gaps-a",
+   "id": "mutation-gaps-a-drive136-f11e",
+   "pattern": "F11e a recovery export after a mid-run reload",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-28",
+   "file": "tests/browser/drive133.mjs",
+   "fix": "Mutation gap fixes round A (2026-11-28): N003 - drive133 S12e pins validateSnap rejecting a snapshot whose done list holds a foreign or non-string entry.",
+   "fix_id": "mutation-gaps-a",
+   "id": "mutation-gaps-a-drive133-s12e",
+   "pattern": "S12e a snapshot whose done list holds a foreign street name",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-28",
+   "file": "tests/browser/drive143.mjs",
+   "fix": "Mutation gap fixes round A (2026-11-28): M036 - drive143 X4b pins the snow log falling back to the first completion when the recorded start is later.",
+   "fix_id": "mutation-gaps-a",
+   "id": "mutation-gaps-a-drive143-x4b",
+   "pattern": "X4b (B05 mirror) a start recorded after the first completion",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-28",
+   "file": "tests/browser/drive143.mjs",
+   "fix": "Mutation gap fixes round A (2026-11-28): M069 - drive143 X9 pins the snow log printing an archived clean's street count and street lines.",
+   "fix_id": "mutation-gaps-a",
+   "id": "mutation-gaps-a-drive143-x9",
+   "pattern": "X9 an archived clean prints its street count",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-28",
+   "file": "tests/proof/proof-mut-refrun.mjs",
+   "fix": "Mutation gap fixes round A (2026-11-28): M068 - proof-mut-refrun pins the reference-clean fallback returning the newest entry when only it qualifies.",
+   "fix_id": "mutation-gaps-a",
+   "id": "mutation-gaps-a-refrun-newest",
+   "pattern": "fallback returns the newest entry when only it qualifies",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-28",
+   "file": "tests/proof/proof-mut-idb-open.mjs",
+   "fix": "Mutation gap fixes round A (2026-11-28): M052 - proof-mut-idb-open pins the create cache opening its IndexedDB at version 1.",
+   "fix_id": "mutation-gaps-a",
+   "id": "mutation-gaps-a-idb-version",
+   "pattern": "opens the cache database at version 1",
    "type": "grep_present"
   }
  ]

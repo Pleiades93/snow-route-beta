@@ -1718,6 +1718,186 @@
    "red": "PR #254 gate attempt 1, shard 1 (job 141129054988): drive132 4/6 - S1 FAIL with tc '#eceff2' (the resolved day theme at first sample, not the pinned static blue) and S5 FAIL with gap 121 ms (the tail fired at evaluation, not at animation end + breath)",
    "green": "drive132 (final bytes) on the fixed tree locally: 6/6 PASS, run on both the single-line and the wrapped forms - S1 requires the meta to carry a resolved theme value at the first sample, and S5 requires the arm-to-tail gap under the old 700 ms breath floor",
    "issued": "2026-11-28 startup-round"
+  },
+  {
+   "id": "mutation-gaps-a-m256-drive184",
+   "check": "tests/browser/drive184.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive184.mjs": "0027e89c07fade0124a0d91d7581ffdc2e0cfe55c50138588b18cf58a3be0224",
+    "parts/app4.js": "ab3c0ce85fa217320d2ea5cd850fde549bd768255efaa62a4a47dc7b9adf2207"
+   },
+   "mutation": "parts/app4.js ENVELOPE.strict ROUTE_FIELDS loop: p.id === activeRoute.id flipped to !== (the isActive line untouched)",
+   "red": "scratch copy with the mutant assembled: drive184 10/12 - R5a FAIL (5w=[\"Alpha Street\"], alpha=[\"Alpha Street\"], beta=[\"Alpha Street\"]: every pack's entry carries the active route's board) and R5b FAIL (done='[\"Velmar\"]' from the fresh slot, notes omitted: the legacy keys the route runs on are never read)",
+   "green": "drive184 on the real tree: 12/12 PASS - R5a exports with rt-alpha active and each pack keeps its own board; R5b exports from a legacy-fallback boot and reads the newer legacy values",
+   "issued": "2026-11-28 mutation-gaps-a"
+  },
+  {
+   "id": "mutation-gaps-a-m179-drive136",
+   "check": "tests/browser/drive136.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive136.mjs": "5ce2c73b854df158e9b738fe697bd342ed19baceb2c6ded460e15c99f9b5dc64",
+    "parts/app4.js": "ab3c0ce85fa217320d2ea5cd850fde549bd768255efaa62a4a47dc7b9adf2207"
+   },
+   "mutation": "parts/app4.js snapForExport: the line 'else rawSnap = lsGet(LS.snap);' deleted, so the non-strict (recovery) path never reads the stored snapshot",
+   "red": "scratch copy with the mutant assembled: drive136 25/26 - F11e FAIL with {run resumed, memSnap:true, stored:true, hasSnap:false}: the resumed state is exact, the recovery file omits the snapshot",
+   "green": "drive136 on the real tree: 26/26 PASS - F11e reloads mid-run and the recovery export carries the snapshot read from storage, stamped with the run start",
+   "issued": "2026-11-28 mutation-gaps-a"
+  },
+  {
+   "id": "mutation-gaps-a-drive136-wait-repair",
+   "check": "tests/browser/drive136.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/drive136.mjs": "5ce2c73b854df158e9b738fe697bd342ed19baceb2c6ded460e15c99f9b5dc64"
+   },
+   "mutation": "the drive's own reload waits on the base tree: three fixed sleep(3000) waits before loadRoute calls, racing the fresh page's parse",
+   "red": "pristine drive136 on this rig died at the F8 reload (drive136.mjs:76, 'page evaluation threw: ReferenceError: loadRoute is not defined') on four consecutive runs, base and edited alike; the same race killed the edited drive at the R4 read of drive184 ('upGet is not defined' class)",
+   "green": "the three waits now poll typeof loadRoute === 'function' (30000 ms) before the call: pristine drive136 with only the waits repaired passes 24/24 locally, and the extended drive passes 26/26",
+   "issued": "2026-11-28 mutation-gaps-a"
+  },
+  {
+   "id": "mutation-gaps-a-n003-drive133",
+   "check": "tests/browser/drive133.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive133.mjs": "3895a8e229df3f8343c8b77701505a1ca966498e96bbdf3753297d60f02938b8",
+    "parts/app1.js": "1bfc59cdd76e825312af43a7e5390d53d048a6dbb3c2092afb4b1fc6106c471a"
+   },
+   "mutation": "parts/app1.js validateSnap done-entry guard: typeof d !== 'string' || !set.has(d) flipped to &&",
+   "red": "scratch copy with the mutant assembled: drive133 20/21 - S12e FAIL with {good:true, foreign:false, nonStr:true}: the foreign string name is admitted into the applied snapshot (the non-string arm rejects under both shapes, so the foreign-string fixture is the discriminating arm)",
+   "green": "drive133 on the real tree: 21/21 PASS - S12e feeds validateSnap snapshots whose done holds a foreign string and a non-string; both validate to null",
+   "issued": "2026-11-28 mutation-gaps-a"
+  },
+  {
+   "id": "mutation-gaps-a-m036-drive143",
+   "check": "tests/browser/drive143.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive143.mjs": "0323733ace819821601b1ecf08a4ae9cb2cd1cd30eb16cb99b24cb70b430ad22",
+    "parts/app4.js": "ab3c0ce85fa217320d2ea5cd850fde549bd768255efaa62a4a47dc7b9adf2207"
+   },
+   "mutation": "parts/app4.js buildReport start rule: (runStart && runStart <= ts[0]) flipped to ||",
+   "red": "scratch copy with the mutant assembled: drive143 22/23 - X4b FAIL: the log read 'Started: 11:20 PM ... Duration: 50 min' from the late recorded start instead of the first completion",
+   "green": "drive143 on the real tree: 23/23 PASS - X4b's mirror fixture (runStart 50 min after the first completion) starts the log at that completion with an 80 min duration",
+   "issued": "2026-11-28 mutation-gaps-a"
+  },
+  {
+   "id": "mutation-gaps-a-m069-drive143",
+   "check": "tests/browser/drive143.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive143.mjs": "0323733ace819821601b1ecf08a4ae9cb2cd1cd30eb16cb99b24cb70b430ad22",
+    "parts/app4.js": "ab3c0ce85fa217320d2ea5cd850fde549bd768255efaa62a4a47dc7b9adf2207"
+   },
+   "mutation": "parts/app4.js buildReport archived-clean items: h.items || {} flipped to h.items && {}",
+   "red": "scratch copy with the mutant assembled: drive143 22/23 - X9 FAIL: the archived section read '0 streets' with no street lines for a clean whose items object was seeded",
+   "green": "drive143 on the real tree: 23/23 PASS - X9 seeds a history entry and asserts the archived section's street count and street lines",
+   "issued": "2026-11-28 mutation-gaps-a"
+  },
+  {
+   "id": "mutation-gaps-a-m068-refrun",
+   "check": "tests/proof/proof-mut-refrun.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-mut-refrun.mjs": "c7fbb37fa2614891f21d795e80cbe39c5acc1b4ebd4f248e0d3fcf7426c23d31",
+    "parts/app3.js": "a7132c6c0895b9be59226eff5428289a9922bb1f83a9feb3717d5b5bea139a2e"
+   },
+   "mutation": "parts/app3.js CLEAN.ref fallback loop: starts at history.length - 2 instead of history.length - 1, skipping the newest entry",
+   "red": "scratch copy with the mutant: proof-mut-refrun 5/6, exit 1 - FAIL exactly on 'fallback returns the newest entry when only it qualifies' (the pre-existing fallback fixture [entry(3), entry(7), entry(4)] passes under the mutant: the qualifying entry sits where the mutant starts)",
+   "green": "proof-mut-refrun on the real tree: 6/6 PASS - the new [entry(3), entry(7)] fixture returns the newest entry",
+   "issued": "2026-11-28 mutation-gaps-a"
+  },
+  {
+   "id": "mutation-gaps-a-m052-idb-open",
+   "check": "tests/proof/proof-mut-idb-open.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-mut-idb-open.mjs": "14246c573af1f0da9ed65abb01c11649ffce39484bbc9ff24f79d6ffb3b735bd",
+    "parts/create-cache.js": "71e37185252ee6560596d75b148f8271d3b7ec554f899d519c82834cb6e70b00"
+   },
+   "mutation": "parts/create-cache.js crIdbOpen: indexedDB.open(CR_IDB_NAME, 1) changed to version 2 (a higher version poisons every later version-1 open with a VersionError)",
+   "red": "scratch copy with the mutant: proof-mut-idb-open 4/5, exit 1 - FAIL exactly on 'opens the cache database at version 1' (the fake records open()'s arguments; the pre-existing checks all still pass)",
+   "green": "proof-mut-idb-open on the real tree: 5/5 PASS - the recorded open call carries the cache name and version 1",
+   "issued": "2026-11-28 mutation-gaps-a"
+  },
+  {
+   "id": "mutation-gaps-a-m256-drive184-r2",
+   "check": "tests/browser/drive184.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive184.mjs": "18137c0254959f2a9be42152fc2ffc9f037261de26d34100da05c720bb7eaa99",
+    "parts/app4.js": "ab3c0ce85fa217320d2ea5cd850fde549bd768255efaa62a4a47dc7b9adf2207"
+   },
+   "mutation": "parts/app4.js ENVELOPE.strict ROUTE_FIELDS loop: p.id === activeRoute.id flipped to !== (the isActive line untouched). r2: re-issued because the limits judge made the author wrap the edited lines; the check names and conditions are identical to r1's run",
+   "red": "scratch copy with the mutant assembled: drive184 10/12 - R5a FAIL (5w=[\"Alpha Street\"], alpha=[\"Alpha Street\"], beta=[\"Alpha Street\"]: every pack's entry carries the active route's board) and R5b FAIL (done='[\"Velmar\"]' from the fresh slot, notes omitted: the legacy keys the route runs on are never read)",
+   "green": "drive184 (final wrapped bytes) on the real tree: 12/12 PASS - R5a exports with rt-alpha active and each pack keeps its own board; R5b exports from a legacy-fallback boot and reads the newer legacy values",
+   "issued": "2026-11-28 mutation-gaps-a"
+  },
+  {
+   "id": "mutation-gaps-a-m179-drive136-r2",
+   "check": "tests/browser/drive136.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive136.mjs": "9736775d88912ec8155a90bfcc59059b01b8217b4b9de45130000a63ca2ec864",
+    "parts/app4.js": "ab3c0ce85fa217320d2ea5cd850fde549bd768255efaa62a4a47dc7b9adf2207"
+   },
+   "mutation": "parts/app4.js snapForExport: the line 'else rawSnap = lsGet(LS.snap);' deleted, so the non-strict (recovery) path never reads the stored snapshot. r2: re-issued because the limits judge made the author wrap the edited lines; the check names and conditions are identical to r1's run",
+   "red": "scratch copy with the mutant assembled: drive136 25/26 - F11e FAIL with {run resumed, memSnap:true, stored:true, hasSnap:false}: the resumed state is exact, the recovery file omits the snapshot",
+   "green": "drive136 (final wrapped bytes) on the real tree: 26/26 PASS - F11e reloads mid-run and the recovery export carries the snapshot read from storage, stamped with the run start",
+   "issued": "2026-11-28 mutation-gaps-a"
+  },
+  {
+   "id": "mutation-gaps-a-drive136-wait-repair-r2",
+   "check": "tests/browser/drive136.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/drive136.mjs": "9736775d88912ec8155a90bfcc59059b01b8217b4b9de45130000a63ca2ec864"
+   },
+   "mutation": "the drive's own reload waits on the base tree: three fixed sleep(3000) waits before loadRoute calls, racing the fresh page's parse. r2: re-issued because the limits judge made the author wrap the edited lines; the waits and checks are identical to r1's run",
+   "red": "pristine drive136 on this rig died at the F8 reload (drive136.mjs:76, 'page evaluation threw: ReferenceError: loadRoute is not defined') on four consecutive runs, base and edited alike",
+   "green": "the three waits now poll typeof loadRoute === 'function' (30000 ms) before the call: pristine drive136 with only the waits repaired passes 24/24 locally, and the extended drive (final wrapped bytes) passes 26/26",
+   "issued": "2026-11-28 mutation-gaps-a"
+  },
+  {
+   "id": "mutation-gaps-a-n003-drive133-r2",
+   "check": "tests/browser/drive133.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive133.mjs": "eab1c2af44d83d3f4835c77fc6aefcd513bd1db45e56d6977f5137d9c8662aa7",
+    "parts/app1.js": "1bfc59cdd76e825312af43a7e5390d53d048a6dbb3c2092afb4b1fc6106c471a"
+   },
+   "mutation": "parts/app1.js validateSnap done-entry guard: typeof d !== 'string' || !set.has(d) flipped to &&. r2: re-issued because the limits judge made the author wrap the edited lines; the check names and conditions are identical to r1's run",
+   "red": "scratch copy with the mutant assembled: drive133 20/21 - S12e FAIL with {good:true, foreign:false, nonStr:true}: the foreign string name is admitted into the applied snapshot (the non-string arm rejects under both shapes, so the foreign-string fixture is the discriminating arm)",
+   "green": "drive133 (final wrapped bytes) on the real tree: 21/21 PASS - S12e feeds validateSnap snapshots whose done holds a foreign string and a non-string; both validate to null",
+   "issued": "2026-11-28 mutation-gaps-a"
+  },
+  {
+   "id": "mutation-gaps-a-m036-drive143-r2",
+   "check": "tests/browser/drive143.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive143.mjs": "831f96e301143b223ce475696fe712c3cc8f60afdfd4b35edf2f48926450ec00",
+    "parts/app4.js": "ab3c0ce85fa217320d2ea5cd850fde549bd768255efaa62a4a47dc7b9adf2207"
+   },
+   "mutation": "parts/app4.js buildReport start rule: (runStart && runStart <= ts[0]) flipped to ||. r2: re-issued because the limits judge made the author wrap the edited lines; the check names and conditions are identical, and the mutant was re-run against the wrapped drive with the identical failure",
+   "red": "scratch copy with the mutant assembled: drive143 22/23 - X4b FAIL: the log read 'Started: 11:20 PM ... Duration: 50 min' from the late recorded start instead of the first completion (observed on both the original and the wrapped drive bytes)",
+   "green": "drive143 (final wrapped bytes) on the real tree: 23/23 PASS - X4b's mirror fixture (runStart 50 min after the first completion) starts the log at that completion with an 80 min duration",
+   "issued": "2026-11-28 mutation-gaps-a"
+  },
+  {
+   "id": "mutation-gaps-a-m069-drive143-r2",
+   "check": "tests/browser/drive143.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive143.mjs": "831f96e301143b223ce475696fe712c3cc8f60afdfd4b35edf2f48926450ec00",
+    "parts/app4.js": "ab3c0ce85fa217320d2ea5cd850fde549bd768255efaa62a4a47dc7b9adf2207"
+   },
+   "mutation": "parts/app4.js buildReport archived-clean items: h.items || {} flipped to h.items && {}. r2: re-issued because the limits judge made the author wrap the edited lines; the check names and conditions are identical to r1's run",
+   "red": "scratch copy with the mutant assembled: drive143 22/23 - X9 FAIL: the archived section read '0 streets' with no street lines for a clean whose items object was seeded",
+   "green": "drive143 (final wrapped bytes) on the real tree: 23/23 PASS - X9 seeds a history entry and asserts the archived section's street count and street lines",
+   "issued": "2026-11-28 mutation-gaps-a"
   }
  ]
 }

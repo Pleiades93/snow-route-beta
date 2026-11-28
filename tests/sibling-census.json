@@ -723,6 +723,12 @@
    "kind": "machinery-exempt",
    "reason": "Build machinery only: the CSP stamp (scripts/csp_stamp.py) and the bundle minifier (scripts/minify_bundle.py) now hash and minify every inline script in document order instead of exactly one, so the page can carry the head theme script beside the bundle; the style side still requires exactly one. proof-1254's O-08 check text follows the template's new {script} slot (the narrowing it proves is unchanged), checks.yml gains the selftest-theme-early step, and shard-durations gains drive234's placeholder. No parts/ surface in this record - the app half is census startup-round-app.",
    "issued": "2026-11-28 startup-round"
+  },
+  {
+   "id": "mutation-gaps-a",
+   "kind": "machinery-exempt",
+   "reason": "Test-only round: no parts/ surface changes. Extends drive184 (R5a/R5b: strict-envelope pack identity, active-route and legacy-fallback arms), drive136 (F11e: recovery export's snapshot storage arm; plus the reload waits changed from fixed sleeps to bundle polls), drive133 (S12e: validateSnap done-list guard), drive143 (X4b snow-log start mirror, X9 archived-clean street list), proof-mut-refrun (fallback newest-only fixture) and proof-mut-idb-open (open-version assertion) to close graded mutation gaps M256, M179, N003, M036, M069, M068, M052. Every new check was observed failing under its mutant on a scratch copy and passing on the real tree; the app code and the shipped page are byte-identical to Beta 1.309.",
+   "issued": "2026-11-28 mutation-gaps-a"
   }
  ]
 }

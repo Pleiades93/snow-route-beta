@@ -73,5 +73,10 @@ function check(label, cond) { console.log((cond ? 'PASS: ' : 'FAIL: ') + label);
   const full = entry(34);
   check('newest entry is found when it is the full clean', makeRefRun([entry(9), full])() === full);
 }
+// Only the newest entry qualifies for the fallback: it must be returned.
+{
+  const a = entry(3), b = entry(7);
+  check('fallback returns the newest entry when only it qualifies', makeRefRun([a, b])() === b);
+}
 console.log(fails ? `proof-mut-refrun: ${fails} FAILING` : 'proof-mut-refrun: all pass');
 process.exit(fails ? 1 : 0);
