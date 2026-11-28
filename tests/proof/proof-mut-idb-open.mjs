@@ -43,8 +43,10 @@ function load(extra) {
 // IndexedDB present and opening fine: resolves the database itself.
 {
   const fakeDb = { name: 'fake-db' };
+  const calls = [];
   const fakeIdb = {
     open(name, ver) {
+      calls.push([name, ver]);
       const rq = { result: fakeDb };
       setTimeout(() => rq.onsuccess && rq.onsuccess(), 0);
       return rq;
@@ -54,6 +56,8 @@ function load(extra) {
   const p = open();
   check('returns a Promise when IndexedDB is present', !!p && typeof p.then === 'function');
   check('resolves the opened database when IndexedDB is present', (await p) === fakeDb);
+  // The open version is pinned: a higher one poisons later opens.
+  check('opens the cache database at version 1', calls.length === 1 && calls[0][0] === 'cr-test' && calls[0][1] === 1);
 }
 console.log(fails ? `proof-mut-idb-open: ${fails} FAILING` : 'proof-mut-idb-open: all pass');
 process.exit(fails ? 1 : 0);

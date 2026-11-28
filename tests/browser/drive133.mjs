@@ -140,6 +140,16 @@ const S12d = JSON.parse(await ev(`(() => { const base = JSON.parse(localStorage.
 await ev(`cancelStart()`); await sleep(300); // leave no run open behind this check
 ok('S12d a snapshot whose completion time or piece stamp is not a real date is rejected whole (Beta 1.96, SR-195-04) | ' + JSON.stringify(S12d), S12d.good === true && S12d.badTimes === true && S12d.badStamp === true);
 
+// S12e: the done list itself is guarded - a foreign name or a
+// non-string entry rejects the snapshot whole.
+await ev(`markDone('Velmar', 'test')`);
+await ev(`startClean()`);
+const S12e = JSON.parse(await ev(`(() => { const base = JSON.parse(localStorage.getItem(LS.snap)); const foreign = JSON.parse(JSON.stringify(base)); foreign.done = [...base.done, 'Nowhere Road']; ` +
+  `const nonStr = JSON.parse(JSON.stringify(base)); nonStr.done = [...base.done, 42]; ` +
+  `return JSON.stringify({ good: !!validateSnap(base, base.at), foreign: validateSnap(foreign, foreign.at) === null, nonStr: validateSnap(nonStr, nonStr.at) === null }); })()`));
+await ev(`cancelStart()`); await sleep(300); // leave no run open behind this check
+ok('S12e a snapshot whose done list holds a foreign street name or a non-string entry is rejected whole | ' + JSON.stringify(S12e), S12e.good === true && S12e.foreign === true && S12e.nonStr === true);
+
 // S14 (Beta 1.96, deep audit SR-195-01): the combined failure - the saved
 // snapshot is DAMAGED and the trail cleanup cannot be saved. 1.95's message
 // chain evaluated the damage branch first, so the erasure message masked the

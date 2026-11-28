@@ -94,5 +94,30 @@ ok('R4 a pre-1.166 backup restores into 1.166: the definition lands in the STORE
 ok('R4b the old backup leaves the device settings byte-untouched (missing-key rule) while its own night value lands | settings=' + r4.settings,
   r4.settings === deviceSettings && r4.night === '1');
 
+// R5: with a route active, each pack's export entry reads its own keys.
+await ev(`(() => { loadRoute('5w'); return true; })()`); await sleep(800);
+await ev(`(() => { markDone('Velmar', 'tap'); markDone('Mellings', 'tap'); saveAll(); return true; })()`); await sleep(300);
+await ev(`(() => { loadRoute('rt-alpha'); return true; })()`); await sleep(800);
+await ev(`(() => { markDone('Alpha Street', 'tap'); saveAll(); return true; })()`); await sleep(300);
+const bak5raw = await ev(`buildBackup()`);
+const bak5 = bak5raw ? JSON.parse(bak5raw) : null;
+const done5 = id => { if (!bak5 || !bak5.routes[id] || bak5.routes[id].done === undefined) return []; try { return JSON.parse(bak5.routes[id].done); } catch (e) { return null; } };
+const d5w = done5('5w'), dA = done5('rt-alpha'), dB = done5('rt-beta');
+ok('R5a with rt-alpha ACTIVE, the export still carries each pack\'s own board (5w keeps its streets, rt-beta gains none of alpha\'s) | 5w=' + JSON.stringify(d5w) + ' alpha=' + JSON.stringify(dA) + ' beta=' + JSON.stringify(dB),
+  !!bak5 && Array.isArray(d5w) && d5w.includes('Velmar') && d5w.includes('Mellings') && !d5w.includes('Alpha Street') && Array.isArray(dA) && dA.includes('Alpha Street') &&
+  !dA.includes('Velmar') && Array.isArray(dB) && !dB.includes('Alpha Street') && !dB.includes('Velmar'));
+// The legacy-fallback arm: the export must read the keys the route runs on.
+await ev(`(() => { localStorage.clear(); return true; })()`);
+await navigate();
+await ev(`(() => { localStorage.setItem(LEGACY_KEYS.done, '["Velmar"]'); localStorage.setItem(LEGACY_KEYS.notes, '{"Velmar":[]}'); localStorage.setItem(LEGACY_KEYS.sides, '{"p":{},"t":{}}'); return true; })()`);
+await ev(`(() => { window.__origSetItem184 = Storage.prototype.setItem; const bad = routeKeys('5w').notes; ` +
+  `Storage.prototype.setItem = function (k, v) { if (k === bad) throw new Error('QuotaExceededError'); return window.__origSetItem184.call(this, k, v); }; return true; })()`);
+await ev(`loadRoute('5w'); true`); await sleep(800); // the migration aborts on the notes fill; the session falls back to the legacy keys
+await ev(`(() => { Storage.prototype.setItem = window.__origSetItem184; localStorage.setItem(LEGACY_KEYS.done, '["Mellings"]'); return true; })()`); // a save inside the fallback session writes the newer legacy value
+const bak5bRaw = await ev(`buildBackup()`);
+const bak5b = bak5bRaw ? JSON.parse(bak5bRaw) : null;
+const r5b = bak5b && bak5b.routes && bak5b.routes['5w'] ? { done: bak5b.routes['5w'].done, notes: bak5b.routes['5w'].notes } : { done: null, notes: null };
+ok('R5b on a legacy-fallback boot the export reads the keys the route runs on (the newer legacy values), not the fresh slot | ' + JSON.stringify(r5b), r5b.done === '["Mellings"]' && r5b.notes === '{"Velmar":[]}');
+
 R.exceptions = consoleLog.filter(c => c.type === 'EXCEPTION');
 finish(R, proc);

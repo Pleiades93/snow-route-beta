@@ -47,8 +47,9 @@ await ev(`(() => { togglePiece('Boddy', 0, 0); return true; })()`); await sleep(
 st = await state();
 ok('F1 mark with failing authority write: the banner names the failed record (sides) | ' + JSON.stringify(st), /Not saving/.test(st.toast) && /sides could not be saved/.test(st.toast));
 await ev(`__unstub()`);
+// Reloads poll for the bundle instead of sleeping: a fixed sleep races the parse on a slow runner.
 await send('Page.navigate', { url: url }, S);
-await sleep(3000);
+await poll120(`typeof loadRoute === 'function'`, 30000); await sleep(400);
 await ev(INSTALL_STUB); // the reload wiped the page-side injection - reinstall it for F4/F5 (the F4/F5 failures in the first local run traced to exactly this, not to the app)
 await ev(`loadRoute('5w'); true`); await sleep(600); // Beta 1.76: the navigate landed on the route menu
 ok('F1b after reload the failed mark is absent and the seeded clean survives whole', await poll120(`doneSet.size === 3 && !streetComplete('Boddy')`, 30000));
@@ -72,7 +73,7 @@ let st8 = await state();
 const f8ls = JSON.parse(await ev(`JSON.stringify({ start: localStorage.getItem('snowroute.5w.v5.start'), snap: localStorage.getItem('snowroute.5w.v5.snap') })`));
 ok('F8 finish with a live run: board cleared, start key deleted, no cancel snapshot lingers, button normal | ' + JSON.stringify(st8) + ' ' + JSON.stringify(f8ls), st8.done === 0 && st8.label === 'FINISH' && f8ls.start === null && f8ls.snap === null);
 await send('Page.navigate', { url: url }, S);
-await sleep(3000);
+await poll120(`typeof loadRoute === 'function'`, 30000); await sleep(400);
 await ev(`loadRoute('5w'); true`); await sleep(600); // Beta 1.76
 st8 = await state();
 ok('F8b after reload the finished state persists - no run resurrects | ' + JSON.stringify(st8), st8.done === 0 && st8.lsHist === 1 && (await ev(`runStart`)) === 0);
@@ -91,7 +92,7 @@ ok('F6 rollback write fails: finish stops, run intact in memory, the divergence 
   '| ' + JSON.stringify(st), st.done === 3 && st.lsHist === 1 && /Undoing the finish did not work/.test(st.toast) && !/clean is intact/.test(st.toast));
 await ev(`(() => { Storage.prototype.setItem = window.__seqOrig; return true; })()`);
 await send('Page.navigate', { url: url }, S);
-await sleep(3000); await ev(`loadRoute('5w'); true`); await sleep(600); // Beta 1.76
+await poll120(`typeof loadRoute === 'function'`, 30000); await sleep(400); await ev(`loadRoute('5w'); true`); await sleep(600); // Beta 1.76
 ok('F6b after reload the app boots on the diverged store without crashing (the archive is simply there)', await poll120(`typeof doneSet !== 'undefined'`, 30000));
 // F7 (Beta 1.63, audit F03): a failing removeItem must surface through
 // saveStart() - the delete path reports like every other write.
@@ -204,6 +205,22 @@ await ev(`shareBackup(); true`);
 await poll(`!!window.__shared136`, 15000); await sleep(200);
 const f12b = JSON.parse(await ev(`(() => { try { const o = JSON.parse(window.__shared136); return JSON.stringify({ isRec: o.recovery === true, app: o.app }); } catch (e) { return JSON.stringify({ err: String(e) }); } })()`));
 ok('F12b with saving healthy, the Backup press shares a NORMAL backup (no recovery marker) | ' + JSON.stringify(f12b), f12b.isRec === false && f12b.app === 'snowroute-backup');
+
+// F11e: a resumed run has no in-memory snapshot; the recovery
+// export must read the persisted one.
+await ev(`markDone('Astona', 'tap')`); await sleep(200);
+await ev(`startClean()`); await sleep(200);
+const f11e0 = JSON.parse(await ev(`(() => { const s = JSON.parse(localStorage.getItem(LS.snap) || 'null'); return JSON.stringify({ run: runStart, stored: !!s && s.at === runStart }); })()`));
+ok('F11e setup: the run start persisted its cancel snapshot | ' + JSON.stringify(f11e0), f11e0.run > 0 && f11e0.stored === true);
+await send('Page.navigate', { url: url }, S);
+await poll120(`typeof loadRoute === 'function'`, 30000); await sleep(400);
+await ev(`loadRoute('5w'); true`); await sleep(600); // the reload resumes the run from storage; runSnap stays null in memory
+const f11e = JSON.parse(await ev(`(() => { let snap = null; try { const o = JSON.parse(buildRecovery()); snap = o && o.routes['5w'].snap ? JSON.parse(o.routes['5w'].snap) : null; } catch (e) {} ` +
+  `return JSON.stringify({ run: runStart, memSnap: runSnap === null, stored: !!localStorage.getItem(LS.snap), hasSnap: !!snap, atOk: !!snap && snap.at === runStart, ` +
+  `astona: !!snap && !!snap.pieces.Astona && snap.pieces.Astona[0] === 3 }); })()`));
+ok('F11e a recovery export after a mid-run reload carries the snapshot read from storage (no in-memory copy exists) | ' + JSON.stringify(f11e), f11e.run > 0 && f11e.run === f11e0.run && f11e.memSnap === true &&
+  f11e.stored === true && f11e.hasSnap === true && f11e.atOk === true && f11e.astona === true);
+await ev(`cancelStart()`); await sleep(300);
 
 R.exceptions = consoleLog.filter(c => c.type === 'EXCEPTION');
 finish(R, proc);
