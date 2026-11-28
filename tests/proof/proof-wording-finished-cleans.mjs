@@ -37,7 +37,7 @@ check('F: the saved-clean gap line says the clean start',
   app3.includes('measured from the previous completion, or the clean start)'));
 check('F: the old gap line is gone', !app3.includes('or the run start)'));
 check('F: the assembled page carries the new export line, not the old',
-  page.includes("'Archived clean (finished '") && !page.includes("'Archived run (finished '"));
+  page.includes('Archived clean (finished ') && !page.includes('Archived run (finished '));
 check('F: the assembled page carries the new gap line, not the old',
   page.includes('or the clean start)') && !page.includes('or the run start)'));
 

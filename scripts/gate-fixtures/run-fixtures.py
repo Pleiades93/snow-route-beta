@@ -263,7 +263,9 @@ if m is None or idx != "shell Beta " + m.group(1) + " " + expect:
 sys.exit(0)
 '''
 STUB_BUILD_PAGES_IMPORTING = """import csp_stamp
+import minify_bundle
 csp_stamp.verify()
+minify_bundle.verify()
 """ + STUB_BUILD_PAGES
 BENIGN_HELPER = "def verify():\n    return True\n"
 POISON_HELPER = ("import os\n"
@@ -462,8 +464,10 @@ with tempfile.TemporaryDirectory() as td:
     instr = push_tree2(t / "instr", parts={"a.js": "A", "b.js": "B"}, changelog="## Beta 1.0\n",
                        tracker="AB", index="shell Beta 1.0 AB",
                        build_pages=STUB_BUILD_PAGES_IMPORTING,
-                       local_extra={"scripts/csp_stamp.py": BENIGN_HELPER},
-                       branch_extra={"scripts/csp_stamp.py": POISON_HELPER})
+                       local_extra={"scripts/csp_stamp.py": BENIGN_HELPER,
+                                    "scripts/minify_bundle.py": BENIGN_HELPER},
+                       branch_extra={"scripts/csp_stamp.py": POISON_HELPER,
+                                     "scripts/minify_bundle.py": POISON_HELPER})
     rc = run_push(t / "instr", ["index.html"], mode="push",
                   env_extra={**instr, "SNOW_FIXTURE_MARKER": str(marker)})
     check("push: a branch-differing checker helper never executes locally (instrument closure)",

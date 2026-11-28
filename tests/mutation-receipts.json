@@ -1456,6 +1456,174 @@
    "red": "drive168 (final bytes) on base 6dd8452c: 7/8, exactly W2 FAIL - surfaced false, exceptions 1 (the bootMap ReferenceError); on the fixed tree under the bound mutation: 7/8, exactly W2 FAIL - surfaced false, 0 exceptions (a polite silent wait)",
    "green": "drive168 on the framing-fix bytes: 8/8 PASS in the combined run (BROWSER TESTS PASS with drive233 6/6) - re-issued because the fix changed parts/app2.js bytes",
    "issued": "2026-11-28 gf3p3-library-no-wait"
+  },
+  {
+   "id": "gf3p1-wording-proof-minify",
+   "check": "tests/proof/proof-wording-finished-cleans.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-wording-finished-cleans.mjs": "96059e32aed562c1df1ee98a48357a30982c6c286dfa29f18bac95b499569514",
+    "parts/app4.js": "ab3c0ce85fa217320d2ea5cd850fde549bd768255efaa62a4a47dc7b9adf2207",
+    "scripts/build-pages.py": "19a8838c3c85041a667fbfc614f115fc9a7eae1291c5449d9613d5cf057e89d3",
+    "scripts/minify_bundle.py": "884e1725290914598191bef84169060082f7f4bb0ddaf97c97c8b1e371b8ae70"
+   },
+   "mutation": "Restored the retired wording 'Archived run (finished ' in parts/app4.js (one literal), reassembled and rebuilt the shipped page through the new minify step.",
+   "red": "proof-wording-finished-cleans exits 1: 4 pass, 3 fail - including the page-level check 'the assembled page carries the new export line, not the old' against the minified index.html.",
+   "green": "Wording restored and page rebuilt (index.html sha256 back to 407a627b): the proof passes 7/7, the page-level checks reading the minified build included.",
+   "issued": "2026-11-28 gf3p1-minify-bundle"
+  },
+  {
+   "id": "gf3p1-checks-toolchain",
+   "check": ".github/workflows/checks.yml",
+   "kind": "mutation",
+   "files": {
+    ".github/workflows/checks.yml": "aa5887c4a4891dbc367fc37f33713afff90f3fca22b7274a09b588d28b50868a"
+   },
+   "mutation": "Moved the pinned esbuild binary out of scripts/node_modules/.bin (the state the build-and-test job is in before its new setup-node + npm ci step) and ran the build check the workflow runs first.",
+   "red": "python3 scripts/build-pages.py --check exits 1 with 'minify FAIL: the pinned esbuild is not installed ... run npm ci inside scripts/ (the build never ships an unminified page silently)' - without the workflow's toolchain step the job fails at its first check instead of building.",
+   "green": "Binary restored: build-pages.py --check exits 0; with the workflow's setup-node + npm ci step the toolchain is present before the build check runs.",
+   "issued": "2026-11-28 gf3p1-minify-bundle"
+  },
+  {
+   "id": "gf3p1-wording-proof-minify-r2",
+   "check": "tests/proof/proof-wording-finished-cleans.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-wording-finished-cleans.mjs": "96059e32aed562c1df1ee98a48357a30982c6c286dfa29f18bac95b499569514",
+    "parts/app4.js": "ab3c0ce85fa217320d2ea5cd850fde549bd768255efaa62a4a47dc7b9adf2207",
+    "scripts/build-pages.py": "0ba91f76c5997f3412661636a7a6ec3cd09f640d050aeb2528f48d5db01c7ad1",
+    "scripts/minify_bundle.py": "884e1725290914598191bef84169060082f7f4bb0ddaf97c97c8b1e371b8ae70"
+   },
+   "mutation": "Restored the retired wording 'Archived run (finished ' in parts/app4.js (one literal), reassembled and rebuilt the shipped page through the new minify step. (r2: re-issued after a PR-limits comment trim changed scripts/build-pages.py; the mutation and both observations are unchanged.)",
+   "red": "proof-wording-finished-cleans exits 1: 4 pass, 3 fail - including the page-level check 'the assembled page carries the new export line, not the old' against the minified index.html.",
+   "green": "Wording restored and page rebuilt (index.html sha256 back to 407a627b): the proof passes 7/7, the page-level checks reading the minified build included.",
+   "issued": "2026-11-28 gf3p1-minify-bundle r2"
+  },
+  {
+   "id": "gf3p1-push-prospective-toolchain",
+   "check": "scripts/push.py",
+   "kind": "mutation",
+   "files": {
+    "scripts/push.py": "7ea5f7b4639ba3f7a7a4dd27224623a42a6f096fb9ef4c987860a6212af8cb7c"
+   },
+   "mutation": "The prospective tree push.py builds (a bare copy, node_modules excluded) without the toolchain install - the pre-fix push.py behaviour, and the state this round's first push attempts met.",
+   "red": "build-pages.py --check in the bare copy fails with 'minify FAIL: the pinned esbuild is not installed ... run npm ci inside scripts/' and the real push was refused: 'the prospective remote tree does not build ... minify FAIL: the pinned esbuild is not installed'.",
+   "green": "With the npm ci step push.py now runs in the prospective scripts/ (exit 0), build-pages.py --check in the same bare copy passes: 'check: PASS (committed index.html and sw.js match a fresh build)'.",
+   "issued": "2026-11-28 gf3p1-minify-bundle"
+  },
+  {
+   "id": "gf3p1-push-prospective-toolchain-r2",
+   "check": "scripts/push.py",
+   "kind": "mutation",
+   "files": {
+    "scripts/push.py": "c231fe83eaf8b4646c2b2dae49faee26c558d5746e0356dbdd8772ea4b301e03"
+   },
+   "mutation": "The prospective tree push.py builds (a bare copy, node_modules excluded) without the toolchain install - the pre-fix push.py behaviour, and the state this round's first push attempts met. (r2: re-issued after the step was gated on the tree declaring the toolchain - package.json + package-lock.json present - so gate fixtures with stub builds are untouched; the mutation and both observations are unchanged.)",
+   "red": "build-pages.py --check in the bare copy fails with 'minify FAIL: the pinned esbuild is not installed ... run npm ci inside scripts/' and the real push was refused: 'the prospective remote tree does not build ... minify FAIL: the pinned esbuild is not installed'. Ungated, the step also broke the push gate fixtures (synthetic trees declare no toolchain): 6 fixtures wanted exit 0, got 1.",
+   "green": "With the npm ci step push.py runs in the prospective scripts/ (exit 0), build-pages.py --check in the same bare copy passes: 'check: PASS (committed index.html and sw.js match a fresh build)'; the gate fixtures pass 209/209 with the gating.",
+   "issued": "2026-11-28 gf3p1-minify-bundle r2"
+  },
+  {
+   "id": "gf3p1-wording-proof-minify-r3",
+   "check": "tests/proof/proof-wording-finished-cleans.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-wording-finished-cleans.mjs": "96059e32aed562c1df1ee98a48357a30982c6c286dfa29f18bac95b499569514",
+    "parts/app4.js": "ab3c0ce85fa217320d2ea5cd850fde549bd768255efaa62a4a47dc7b9adf2207",
+    "scripts/build-pages.py": "0ba91f76c5997f3412661636a7a6ec3cd09f640d050aeb2528f48d5db01c7ad1",
+    "scripts/minify_bundle.py": "d2abda6c2468217b93c2467766080de618c9f201c8c126c8f0101bd3062cc683"
+   },
+   "mutation": "Restored the retired wording 'Archived run (finished ' in parts/app4.js (one literal), reassembled and rebuilt the shipped page through the new minify step. (r3: re-issued after the Codex docstring trim changed scripts/minify_bundle.py; the mutation and both observations are unchanged.)",
+   "red": "proof-wording-finished-cleans exits 1: 4 pass, 3 fail - including the page-level check 'the assembled page carries the new export line, not the old' against the minified index.html.",
+   "green": "Wording restored and page rebuilt (index.html sha256 back to 407a627b): the proof passes 7/7, the page-level checks reading the minified build included.",
+   "issued": "2026-11-28 gf3p1-minify-bundle r3"
+  },
+  {
+   "id": "gf3p1-checks-toolchain-r2",
+   "check": ".github/workflows/checks.yml",
+   "kind": "mutation",
+   "files": {
+    ".github/workflows/checks.yml": "3da024b6be2b0783a444b36a22e448d36563d5be87acb66535e077b8cc37a515"
+   },
+   "mutation": "Moved the pinned esbuild binary out of scripts/node_modules/.bin (the state the build-and-test job is in before its toolchain setup + npm ci step) and ran the build check the workflow runs first. (r2: re-issued after the Codex dedup - one setup-node and one npm ci now serve both the build check and the type check; the mutation and both observations are unchanged.)",
+   "red": "python3 scripts/build-pages.py --check exits 1 with 'minify FAIL: the pinned esbuild is not installed ... run npm ci inside scripts/ (the build never ships an unminified page silently)' - without the workflow's toolchain step the job fails at its first check instead of building.",
+   "green": "Binary restored: build-pages.py --check exits 0; with the workflow's setup-node + npm ci step the toolchain is present before the build check runs.",
+   "issued": "2026-11-28 gf3p1-minify-bundle r2"
+  },
+  {
+   "id": "gf3p1-push-prospective-toolchain-r3",
+   "check": "scripts/push.py",
+   "kind": "mutation",
+   "files": {
+    "scripts/push.py": "ea4ed70ff36f0f373194fe93dd04a66b2c9cbfbbe78581ee4e9defdb79c8650c"
+   },
+   "mutation": "The prospective tree push.py builds (a bare copy, node_modules excluded) without the toolchain install - the pre-fix push.py behaviour. (r3: re-issued after minify_bundle joined the instruments set on Codex review; the toolchain mutation and both observations are unchanged.)",
+   "red": "build-pages.py --check in the bare copy fails with 'minify FAIL: the pinned esbuild is not installed ... run npm ci inside scripts/' and the real push was refused: 'the prospective remote tree does not build ... minify FAIL: the pinned esbuild is not installed'. Ungated, the step also broke the push gate fixtures (synthetic trees declare no toolchain): 6 fixtures wanted exit 0, got 1.",
+   "green": "With the npm ci step push.py runs in the prospective scripts/ (exit 0), build-pages.py --check in the same bare copy passes: 'check: PASS (committed index.html and sw.js match a fresh build)'; the gate fixtures pass 209/209 with the gating.",
+   "issued": "2026-11-28 gf3p1-minify-bundle r3"
+  },
+  {
+   "id": "gf3p1-fixtures-minify-closure",
+   "check": "scripts/gate-fixtures/run-fixtures.py",
+   "kind": "mutation",
+   "files": {
+    "scripts/gate-fixtures/run-fixtures.py": "4fd30243317ee483ba0d1ad19c7af568c0145894ebb64b6283a5174db46e7c34",
+    "scripts/push.py": "ea4ed70ff36f0f373194fe93dd04a66b2c9cbfbbe78581ee4e9defdb79c8650c"
+   },
+   "mutation": "Removed scripts/minify_bundle.py from the instruments set in scripts/push.py (one line), leaving the new fixture's branch-poisoned minifier helper outside the trusted closure.",
+   "red": "The fixtures fail exactly at the new check: 'push: a branch-differing minifier helper never executes locally (instrument closure) -> got exit (0, True), want (0, False)' - the branch copy executed locally and left its marker; 208 pass, 1 fail.",
+   "green": "Set entry restored: the full fixture suite passes 209/209, the new closure check included (exit (0, False) - push succeeds, no marker).",
+   "issued": "2026-11-28 gf3p1-minify-bundle"
+  },
+  {
+   "id": "gf3p1-push-prospective-toolchain-r4",
+   "check": "scripts/push.py",
+   "kind": "mutation",
+   "files": {
+    "scripts/push.py": "ede10c9b4d39ab6103bd84406ae4c3fdc233ea973f3bb828bd1178621f5dc1dd"
+   },
+   "mutation": "The prospective tree push.py builds (a bare copy, node_modules excluded) without the toolchain install - the pre-fix push.py behaviour. (r4: re-issued after Codex round 2 put the toolchain inputs themselves - package.json and package-lock.json - into the instruments set, so the install never executes branch-sourced inputs; the toolchain mutation and both observations are unchanged.)",
+   "red": "build-pages.py --check in the bare copy fails with 'minify FAIL: the pinned esbuild is not installed ... run npm ci inside scripts/' and the real push was refused: 'the prospective remote tree does not build ... minify FAIL: the pinned esbuild is not installed'. Ungated, the step also broke the push gate fixtures (synthetic trees declare no toolchain): 6 fixtures wanted exit 0, got 1.",
+   "green": "With the npm ci step push.py runs in the prospective scripts/ (exit 0), build-pages.py --check in the same bare copy passes: 'check: PASS (committed index.html and sw.js match a fresh build)'; the gate fixtures pass 209/209 with the gating.",
+   "issued": "2026-11-28 gf3p1-minify-bundle r4"
+  },
+  {
+   "id": "gf3p1-fixtures-minify-closure-r2",
+   "check": "scripts/gate-fixtures/run-fixtures.py",
+   "kind": "mutation",
+   "files": {
+    "scripts/gate-fixtures/run-fixtures.py": "f67881305441329c38280e1d24e81f6c935cecc09aec1895bc0c677312c668ce",
+    "scripts/push.py": "ede10c9b4d39ab6103bd84406ae4c3fdc233ea973f3bb828bd1178621f5dc1dd"
+   },
+   "mutation": "Removed scripts/minify_bundle.py from the instruments set in scripts/push.py (one line), leaving the closure fixture's branch-poisoned minifier helper outside the trusted closure. (r2: the fixture is the merged form - one tree whose stub build imports both csp_stamp and minify_bundle, both branch copies poisoned; Codex round 2 removed the duplicated variant.)",
+   "red": "The fixtures fail exactly at the closure check: 'push: a branch-differing checker helper never executes locally (instrument closure) -> got exit (0, True), want (0, False)' - the branch minifier copy executed locally and left its marker; 208 pass, 1 fail.",
+   "green": "Set entry restored: the full fixture suite passes 209/209, the merged closure check included (exit (0, False) - push succeeds, no marker from either poisoned helper).",
+   "issued": "2026-11-28 gf3p1-minify-bundle r2"
+  },
+  {
+   "id": "gf3p1-push-prospective-toolchain-r5",
+   "check": "scripts/push.py",
+   "kind": "mutation",
+   "files": {
+    "scripts/push.py": "c58a1e96dfe8d4faf82e984d6ac7494084e7c09d51551a30d7a9d4addf30573d"
+   },
+   "mutation": "A prospective tree carrying a branch scripts/.npmrc (node-options=--require=../../payload.cjs) and its planted payload, with the trusted local manifest and lockfile - the round-3 Codex vector, reproduced locally. (r5: re-issued after the install moved out of the prospective tree into a trusted directory fed only by local inputs.)",
+   "red": "In-tree npm ci (the r4 form) exits 0 AND the payload's marker exists: branch configuration executed code during esbuild's install script despite the trusted manifest and lockfile; the first attempt also showed the preload firing (Cannot find module at internal/preload) when the path missed.",
+   "green": "The trusted-directory install (local package.json + package-lock.json only, npm ci exit 0) with node_modules copied into the same poisoned prospective copy: build-pages.py --check passes and no marker exists - the branch .npmrc and payload were present throughout and never executed. Gate fixtures 209/209.",
+   "issued": "2026-11-28 gf3p1-minify-bundle r5"
+  },
+  {
+   "id": "gf3p1-fixtures-minify-closure-r3",
+   "check": "scripts/gate-fixtures/run-fixtures.py",
+   "kind": "mutation",
+   "files": {
+    "scripts/gate-fixtures/run-fixtures.py": "f67881305441329c38280e1d24e81f6c935cecc09aec1895bc0c677312c668ce",
+    "scripts/push.py": "c58a1e96dfe8d4faf82e984d6ac7494084e7c09d51551a30d7a9d4addf30573d"
+   },
+   "mutation": "Removed scripts/minify_bundle.py from the instruments set in scripts/push.py (one line), leaving the closure fixture's branch-poisoned minifier helper outside the trusted closure. (r3: re-issued on the final tree - the round-3 trusted-directory edit changed scripts/push.py, one of this receipt's pinned files; the set entry the mutation toggles is byte-identical and the observations stand.)",
+   "red": "The fixtures fail exactly at the closure check: 'push: a branch-differing checker helper never executes locally (instrument closure) -> got exit (0, True), want (0, False)' - the branch minifier copy executed locally and left its marker; 208 pass, 1 fail.",
+   "green": "Set entry restored: the full fixture suite passes 209/209, the merged closure check included (exit (0, False) - push succeeds, no marker from either poisoned helper).",
+   "issued": "2026-11-28 gf3p1-minify-bundle r3"
   }
  ]
 }
