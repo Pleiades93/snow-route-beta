@@ -1,5 +1,21 @@
 # Changelog
 
+## Beta 1.307 — 2026-11-28
+
+The map library no longer holds up startup (GF3 proposal 3, Andrew's pick 2026-11-28).
+The library used to load as a blocking script ahead of the app's own code: on a fast connection
+everything waited about 1.7 seconds for it after the page itself had landed. It now loads
+alongside the app instead. The map starts the moment the library arrives, early or late; if it
+never arrives, the app says so within 15 seconds - the map note and a banner - instead of
+sitting silent, and a late arrival still brings the map up. A new coldstart observation mode
+proves it: with the library held back 10 seconds, the picker settles in about 5.2 seconds,
+well before the library lands; with the library refused, the note and banner fire and
+recording still works. The startup measurement: the fast leg's picker settles at 6.0 seconds
+against the 9.7-second baseline; the slow leg does not move, as predicted - there the library
+already landed inside the page's own download. Plus 0 maintenance PRs since Beta 1.306.
+
+Editorial: this entry; What's New replaced with the library-wait line; the #ver label reads Beta 1.307.
+
 ## Beta 1.306 — 2026-11-28
 
 The boot update check moves out of the startup window (GF3 proposal 4, Andrew's pick 2026-11-28).

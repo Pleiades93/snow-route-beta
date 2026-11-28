@@ -17,6 +17,7 @@ const profile = process.argv.includes('--profile');
 const baseline = !profile && process.argv.includes('--baseline');
 const waterfall = !profile && !baseline && process.argv.includes('--waterfall');
 const probeSeat = !profile && !baseline && !waterfall && process.argv.includes('--probe');
+const libwait = !profile && !baseline && !waterfall && !probeSeat && process.argv.includes('--libwait');
 const results = { networkProfile: { name: 'slow-3g', ...slow3G }, cpuRate: 4, budgetMs: pickerBudgetMs, checks: [], exceptions: [], runs: [] };
 const check = (name, passed) => results.checks.push([name, passed === true]);
 
@@ -191,13 +192,14 @@ async function launch(proxyArg, fixedProfileDir) {
     const args = ['--disable-gpu', '--hide-scrollbars', '--user-data-dir=' + profileDir, '--window-size=420,900'];
     if (proxyArg) args.push('--ignore-certificate-errors', '--proxy-server=' + proxyArg);
     else args.push('--no-proxy-server');
-    const network = [], exceptions = [];
+    const network = [], exceptions = [], fetchPaused = [];
     try {
       rig = await launchCdp({
         args,
         onEvent(msg) {
           if (!msg.method) return;
           if (msg.method.startsWith('Network.')) network.push({ method: msg.method, params: msg.params });
+          if (msg.method === 'Fetch.requestPaused') fetchPaused.push(msg.params);
           if (msg.method === 'Runtime.exceptionThrown' || (msg.method === 'Runtime.consoleAPICalled' && msg.params.type === 'error')) {
             exceptions.push({ method: msg.method, timestamp: msg.params.timestamp, text: msg.params.exceptionDetails?.exception?.description ??
               msg.params.exceptionDetails?.text ??
@@ -208,6 +210,7 @@ async function launch(proxyArg, fixedProfileDir) {
       rig.profileDir = profileDir;
       rig.network = network;
       rig.exceptions = exceptions;
+      rig.fetchPaused = fetchPaused;
     } catch (e) { lastErr = e; if (!fixedProfileDir) { try { fs.rmSync(profileDir, { recursive: true, force: true }); } catch {} } }
   }
   if (!rig) throw lastErr || new Error('chrome launch failed');
@@ -481,10 +484,107 @@ async function runProbeSeat(bridge) {
   }
 }
 
+// Libwait mode: the library request is held or failed;
+// the picker must settle first, the failure must surface.
+async function measureLibwait(run, bridge) {
+  const name = run.scenario + ' #' + run.number;
+  let rig = null;
+  try {
+    rig = await launch(bridge && 'http://127.0.0.1:' + bridge.port);
+    const command = commandFor(rig);
+    await command('Network.enable');
+    await command('Page.enable');
+    await command('Runtime.enable');
+    await command('Emulation.setDeviceMetricsOverride', { width: 420, height: 900, deviceScaleFactor: 2, mobile: true });
+    await command('Emulation.setTouchEmulationEnabled', { enabled: true });
+    await command('Fetch.enable', { patterns: [{ urlPattern: '*maplibre-gl.js*', requestStage: 'Request' }] });
+    await command('Page.addScriptToEvaluateOnNewDocument', { source: '(' + observePicker.toString() + ')()' });
+    const navAt = Date.now();
+    await command('Page.navigate', { url });
+    let libRequestId = null, libNetworkId = null, libPausedAt = null, libHandled = false, libDoneAt = null;
+    const surface = { bannerAt: null, noteAt: null };
+    const deadline = Date.now() + 45000;
+    while (Date.now() < deadline) {
+      for (const p of rig.fetchPaused) {
+        if (libRequestId !== null) break;
+        libRequestId = p.requestId; libNetworkId = p.networkId || p.requestId; libPausedAt = Date.now();
+        if (run.scenario === 'absent') {
+          await command('Fetch.failRequest', { requestId: p.requestId, errorReason: 'Failed' });
+          libHandled = true;
+        }
+      }
+      if (run.scenario === 'delayed' && libRequestId !== null && !libHandled && Date.now() - libPausedAt >= 10000) {
+        await command('Fetch.continueRequest', { requestId: libRequestId });
+        libHandled = true;
+      }
+      if (run.scenario === 'absent') {
+        const s = await rig.ev(`(() => ({ head: (document.getElementById('bannerHead') || {}).textContent || '',
+          note: !(document.getElementById('mapNote') || { classList: { contains: () => true } }).classList.contains('hidden') }))()`).catch(() => null);
+        if (s && typeof s === 'object') {
+          if (surface.bannerAt === null && s.head === 'Map failed to load') surface.bannerAt = Date.now() - navAt;
+          if (surface.noteAt === null && s.note) surface.noteAt = Date.now() - navAt;
+        }
+      }
+      const settled = await rig.ev('!!window.__pickerAt').catch(() => false);
+      const libDone = libNetworkId !== null && rig.network.some(({ method, params }) =>
+        (method === 'Network.loadingFinished' || method === 'Network.loadingFailed') && params.requestId === libNetworkId);
+      if (libDone && libDoneAt === null) libDoneAt = Date.now() - navAt;
+      const done = run.scenario === 'delayed'
+        ? settled && libDone && (await rig.ev("typeof map !== 'undefined' && map !== null").catch(() => false))
+        : settled && surface.bannerAt !== null && surface.noteAt !== null;
+      if (done) break;
+      await new Promise(r => setTimeout(r, 150));
+    }
+    run.libEndMs = libDoneAt;
+    run.libOutcome = libNetworkId !== null ? (rig.network.find(({ method, params }) =>
+      (method === 'Network.loadingFinished' || method === 'Network.loadingFailed') && params.requestId === libNetworkId)?.method ?? null) : null;
+    const ready = await rig.ev('window.__pickerAt ?? null').catch(() => null);
+    run.settleMs = ready ? ready.readyAt : null;
+    run.mapBooted = await rig.ev("typeof map !== 'undefined' && map !== null").catch(() => false);
+    run.surface = surface;
+    run.exceptions = rig.exceptions.filter(e => e.method === 'Runtime.exceptionThrown').length;
+    if (run.scenario === 'delayed') {
+      check(name + ' picker settled before the held library landed',
+        run.settleMs !== null && run.libEndMs !== null && run.settleMs < run.libEndMs);
+      check(name + ' map booted once the library arrived', run.mapBooted === true);
+    } else {
+      check(name + ' picker settled with the library absent', run.settleMs !== null);
+      check(name + ' failure surfaced loudly within the bound (banner + persistent note)',
+        surface.bannerAt !== null && surface.noteAt !== null && surface.noteAt <= 25000);
+    }
+    check(name + ' boot completed without page exceptions', run.exceptions === 0);
+  } catch (error) {
+    run.error = String(error);
+    check(name + ' scenario completed', false);
+  } finally {
+    if (rig) { rig.close(); try { fs.rmSync(rig.profileDir, { recursive: true, force: true }); } catch {} }
+  }
+}
+
+async function runLibwait(bridge) {
+  for (const scenario of ['delayed', 'absent']) {
+    for (let number = 1; number <= 2; number++) {
+      const run = { leg: 'control', number, mode: 'libwait', scenario };
+      results.runs.push(run);
+      await measureLibwait(run, bridge);
+    }
+  }
+  results.libwait = ['delayed', 'absent'].map(scenario => {
+    const runs = results.runs.filter(run => run.scenario === scenario);
+    return { scenario, runs: runs.length,
+      settlesMs: runs.map(run => run.settleMs ?? null),
+      libEndsMs: runs.map(run => run.libEndMs ?? null),
+      mapBooted: runs.map(run => run.mapBooted ?? null),
+      surfaces: runs.map(run => run.surface ?? null),
+      exceptions: runs.map(run => run.exceptions ?? null) };
+  });
+}
+
 try {
   const bridge = await ensureProxyBridge();
   if (probeSeat) await runProbeSeat(bridge);
-  for (let number = 1; number <= (probeSeat ? 0 : (baseline || waterfall) ? 5 : 1); number++) {
+  if (libwait) await runLibwait(bridge);
+  for (let number = 1; number <= ((probeSeat || libwait) ? 0 : (baseline || waterfall) ? 5 : 1); number++) {
     for (const leg of (baseline || waterfall) ? ['slow-3g-cpu4', 'control'] : ['slow-3g-cpu4']) {
       const run = { leg, number };
       results.runs.push(run);

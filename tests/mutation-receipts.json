@@ -1369,6 +1369,35 @@
    "red": "proof-1274 exit 1 under each mutation, failing check 13 (the only caller is the picker arm, behind the reveal-settle wait) in both cases - observed in scratch/proof-mut on the final bytes (re-observed after the limits-judge comment trim, which changed only the proof's own comment text)",
    "green": "proof-1274 on the fixed tree: 13 passed, 0 failed (exit 0)",
    "issued": "2026-11-28 gf3p4-probe-out-of-boot"
+  },
+  {
+   "id": "gf3p3-drive168-libwait",
+   "check": "tests/browser/drive168.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/drive168.mjs": "2072543837d54c08c7e0e31555efbadea20d6ba1e7776ff1e34df4585da81439",
+    "parts/app2.js": "b2850026854dd75f2e819a3c7880bb9772ce6cc2d4a23cc3d2440f0816765b16",
+    "parts/head.html": "fbb9d621dd00f402700be591544920336884c7ef15ce92accddd86415779ad90"
+   },
+   "mutation": "the shipped state itself: base tree 6dd8452c, whose parser-blocking library tag and unguarded bootMap make a refused library throw at map creation (ReferenceError: maplibregl is not defined) with no banner ever firing; separately, on the fixed tree, the wait bound 15000 -> 15000000 makes the same W2 fail silently",
+   "red": "drive168 (final bytes) on base 6dd8452c: 7/8, exactly W2 FAIL - surfaced false, exceptions 1 (the bootMap ReferenceError); on the fixed tree under the bound mutation: 7/8, exactly W2 FAIL - surfaced false, 0 exceptions (a polite silent wait)",
+   "green": "drive168 (final bytes) on the fixed tree: 8/8 PASS - W2 observes the banner head and the persistent note inside the bound, zero exceptions; the recording battery (W1, S1-S2, A1-A4) unchanged in substance",
+   "issued": "2026-11-28 gf3p3-library-no-wait"
+  },
+  {
+   "id": "gf3p3-proof1305-arrangement",
+   "check": "tests/proof/proof-1305.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-1305.mjs": "795920a2dbe69cd2d9b42dfb03699fd46183af244ba56d1866c1e197b5385d17",
+    "parts/head.html": "fbb9d621dd00f402700be591544920336884c7ef15ce92accddd86415779ad90",
+    "parts/app2.js": "b2850026854dd75f2e819a3c7880bb9772ce6cc2d4a23cc3d2440f0816765b16",
+    "scripts/build-pages.py": "39dd7157da8345aed10e761eab96127a10280e74c6a7ba8d88c6a3bad71dad24"
+   },
+   "mutation": "parts/head.html: async dropped from the library tag; parts/app2.js: the wait's failure branch disabled (bound raised out of reach); parts/app2.js: the failure branch's banner call renamed",
+   "red": "proof-1305 exit 1 under each mutation on the final bytes, each failing exactly one check - async dropped: check 1; failure branch disabled: check 6; banner call renamed: check 7 - observed in scratch/proof-mut",
+   "green": "proof-1305 on the final tree: 7/7 PASS (exit 0), and the full proofs run passes 102/102",
+   "issued": "2026-11-28 gf3p3-library-no-wait"
   }
  ]
 }

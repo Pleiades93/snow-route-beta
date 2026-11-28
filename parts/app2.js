@@ -16,16 +16,29 @@ function onMapReady(fn) { if (map) fn(); else __onMap.push(fn); }
 function landIfCurrent(token, isCurrent) {
   return land => { if (!isCurrent(token)) return false; if (land) land(); return true; };
 }
+/** @type {any} */
+let __libWait = null;
 /** @returns {void} */
 function bootMap() {
   if (map) return;
   (/** @type {any} */ (window)).__bootAt = Date.now();
+  if (typeof maplibregl === 'undefined') { waitForLib(); return; }
   map = new maplibregl.Map({ container: 'map', style: glStyleFor(isNight()), attributionControl: false, fadeDuration: 200, pixelRatio: dpPixelRatio(), maxTileCacheSize: 200, maxTileCacheZoomLevels: 6, cancelPendingTileRequestsWhileZooming: false, minZoom: 8, maxZoom: 19, maxPitch: 60 }); // Beta 1.230: the canvas ratio comes from the device profile (app1) - on Android the applied tier's ratio (the boot starts from the stored hint, the boot grade lands it at the first idle), everywhere else dpPixelRatio() answers the literal 2 this constructor carried through 1.229, so an iPhone's map is built exactly as before (drive131's W1 reads the live value)
   map.setCenter(routeBox ? [(routeBox.w + routeBox.e) / 2, (routeBox.s + routeBox.n) / 2] : [-79.57, 43.82]); map.setZoom(12); // an area view until a route is chosen (loadRoute frames it); no route is baked in
   setTimeout(() => { if (!tilesOk) { basemapDead = true; noteMapState(); } }, 9000);
   for (const fn of __onMap) fn();
   __onMap.length = 0;
 } // tiles melt in (200 ms); ratio 2 = 4/9 the pixels, the fluidity win; full gestures stay on
+// the library no longer blocks the bundle: boot waits for it here; one that never comes fails loudly
+/** @returns {void} */
+function waitForLib() {
+  if (__libWait) return;
+  const t0 = Date.now(); let failed = false;
+  __libWait = setInterval(() => {
+    if (typeof maplibregl !== 'undefined') { clearInterval(__libWait); __libWait = null; bootMap(); return; }
+    if (!failed && Date.now() - t0 >= 15000) { failed = true; basemapDead = true; noteMapState(); showBanner('Map failed to load', 'Streets, GPS and marking still work - check your connection'); }
+  }, 120);
+}
 // Zoom keeps loading tiles so levels appear progressively, not abruptly at the end. One-line revert: drop the constructor option.
 /** @type {RouteBox|null} */
 let routeBox = null; // the pack's box, set by buildGeometry on every load; null before any pick and for an empty pack
