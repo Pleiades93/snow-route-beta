@@ -581,17 +581,12 @@ try {
   try {
     const variant25 = idxOrig.replace(NEEDLE, 'OFFLINE_PACK_CAP_BYTES=512*1024');
     if (variant25 === idxOrig) throw new Error('the variant rewrite did not change the page');
-    // Codex P1 on PR #21: the cap literal lives inside the page's bundled inline script, whose
-    // SHA-384 is stamped into the CSP meta (scripts/csp_stamp.py) - rewriting the script without
-    // restamping its script-src hash makes the variant page's own policy block the script, so
-    // OFFLINE_PACK_CAP_BYTES never becomes available and the variant can never go live. Restamp:
-    // recompute ONLY the script hash from the variant's own inline script (the same computation
-    // csp_stamp.py performs) and swap it into the existing meta - the style hash and every other
-    // directive stay byte-identical to the shipped stamp.
-    const sm25 = variant25.match(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/);
-    if (!sm25) throw new Error('the variant page has no inline script to restamp');
-    const hash25 = createHash('sha384').update(sm25[1], 'utf8').digest('base64');
-    const variantStamped = variant25.replace(/(script-src )'sha384-[^']+'/, "$1'sha384-" + hash25 + "'");
+    // Restamp (Codex P1, PR #21): recompute the script hashes from
+    // the variant's own inline scripts, as csp_stamp.py does.
+    const scripts25 = [...variant25.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)];
+    if (!scripts25.length) throw new Error('the variant page has no inline script to restamp');
+    const hashes25 = scripts25.map(m => createHash('sha384').update(m[1], 'utf8').digest('base64'));
+    const variantStamped = variant25.replace(/(script-src )(?:'sha384-[^']+' )*'sha384-[^']+'/, (whole, p1) => p1 + hashes25.map(h => `'sha384-${h}'`).join(' '));
     if (variantStamped === variant25) throw new Error('the variant CSP restamp did not change the page');
     fs.writeFileSync(idxFile, variantStamped);
     fs.writeFileSync(swF25, swO25 + '\n// e2e E25 variant probe (byte change only)\n');

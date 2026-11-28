@@ -357,14 +357,9 @@ let __tailDone = false;
 window.__tailAt = Date.now();
 /** @returns {void} */
 function __bootTail() { if (__tailDone) return; __tailDone = true; bootMap(); applyNight(); } // the route-scoped boot steps happen in loadRoute, when a route is chosen
-// the boot waits for the intro to finish (the animation gets the phone to itself); reduced-motion boots immediately
-const __splashEl = document.getElementById('splash');
-if (__splashEl && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-  // boot when the intro finishes, plus a breath - never a fixed clock; the timer is a fallback
-  const __iconEl = document.getElementById('splashIcon');
-  if (__iconEl) __iconEl.addEventListener('animationend', () => setTimeout(__bootTail, 700), { once: true });
-  setTimeout(__bootTail, 2600);
-} else __bootTail();
+// the tail runs at eval, under the intro; the timer stays as the stuck-intro guard
+__bootTail();
+setTimeout(__bootTail, 2600);
 // no style pre-warm fetch: both styles are embedded, so the first day/night swap is instant by construction
 
 // ===== ROUTE LOADING + SPLASH EXIT ===== readiness = map live + one tile drawn; the failsafe is 6 s

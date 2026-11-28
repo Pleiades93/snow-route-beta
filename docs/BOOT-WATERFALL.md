@@ -233,6 +233,23 @@ win), plus the full PR gate. Nothing here is built; Andrew picks.
    guard for whatever still waits on it.
    Judged by: coldstart waterfall mode (mapReadyMs and picker,
    both legs) and the frame-rate drives that guard the menus.
+   Shipped as Beta 1.309 (2026-11-28), inside the startup round:
+   __bootTail fires at bundle evaluation in parts/app5.js; the
+   2,600 ms timer stays as the stuck-intro guard, and the 4 s
+   boot-tail backstop in create-save.js is untouched. Measured
+   against the 1.308 build (10 alternating runs per side per leg,
+   baseline mode): the map-start split moved earlier by 1,650 ms
+   (slow) and 1,845 ms (control) with non-overlapping spreads -
+   faster on both legs. Map-ready medians (waterfall mode) moved
+   1,956 ms (slow) and 1,857 ms (control) the same way with
+   overlapping spreads - no measurable difference by the checklist
+   rule. The picker did not move on either leg (no measurable
+   difference), so the contention risk did not bite on this rig.
+   The same round carries the theme-before-first-paint fix, which
+   is what the tail's early applyNight now confirms rather than
+   performs; the build's minifier and CSP stamp learned to handle
+   the page's second inline script (the head theme script) in the
+   same round.
 
 3. **Stop making the bundle wait for the library script.**
    Effect: the library's script tag is parser-blocking and sits

@@ -3040,6 +3040,69 @@
     "parts/whatsnew.js": "c64c7ae1ed1a11e17fafb6f259d42596d4f4a8bf1d0de56e75911e7b00670a42"
    },
    "issued": "2026-11-28 gf3p3-library-no-wait (r5: re-issued on the gf3p1 tree - Beta 1.308 changed parts/whatsnew.js, one of this record's pinned files; rows unchanged)"
+  },
+  {
+   "id": "startup-round",
+   "kind": "cut",
+   "surface": "the boot sequence: when the boot tail (map creation plus theme application) fires relative to the splash intro, and what the first frame paints",
+   "cut": "the intro-gated boot tail in parts/app5.js: the splashIcon animationend trigger and the reduced-motion branch are deleted; the tail fires at bundle evaluation and the 2,600 ms fallback timer remains as the stuck-intro guard",
+   "changed": [
+    "parts/app2.js",
+    "parts/app5.js",
+    "parts/head.html",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "behaviour": "The boot tail runs on every boot: the map is created and the theme is applied",
+     "case": "Leg A boots to the settled map",
+     "check": "tests/browser/drive234.mjs",
+     "observes": "the settled boot (window.__bootAt stamped, the picker shown) plus the final theme state on both legs"
+    },
+    {
+     "behaviour": "The boot tail no longer waits for the intro animation, and the splash scene still plays and hands over cleanly while the map boots beneath it",
+     "case": "B1 cold start, boot menu as the first scene",
+     "check": "tests/browser/drive227.mjs",
+     "observes": "the cold-start scene facts at load; the timing itself is read by the coldstart A/B recorded in docs/BOOT-WATERFALL.md (map start 1,650 ms slow / 1,845 ms control earlier than Beta 1.308, spreads apart)"
+    },
+    {
+     "behaviour": "The picker still arms on its own floor and never waits for the map (the GF2 guarantee)",
+     "case": "The picker arms with the map never ready (glOk false, no tile parsed)",
+     "check": "tests/browser/drive233.mjs",
+     "observes": "the arm moment in a world where every request fails: at the intro floor, with glOk false and no tile parsed (6/6 on this build)"
+    },
+    {
+     "behaviour": "The boot scene recovers when frame callbacks are dropped during the splash",
+     "case": "B2 the boot menu still snows after the stuck chain",
+     "check": "tests/browser/drive227.mjs",
+     "observes": "the boot menu's snow after the stuck callback chain (3/3 on this build)"
+    },
+    {
+     "behaviour": "Reduced-motion worlds still run on the booted app (the deleted branch booted them immediately; the tail now fires at evaluation for every boot, so the reduced-motion boot is the same code path)",
+     "case": "the instant-fit settle (reduced motion emulated: no flight, nothing armed, nothing owed) simply streams",
+     "check": "tests/browser/drive219.mjs",
+     "observes": "a reduced-motion world functioning on the booted app: the settle streams with nothing armed and nothing owed"
+    },
+    {
+     "behaviour": "The theme the tail applies is the theme the head script settled before first paint (no flip at the tail)",
+     "case": "Leg A: the settled state is night (the boot tail confirms, never flips)",
+     "check": "tests/browser/drive234.mjs",
+     "observes": "every theme-color and body-class sample from document start, on the stored-override leg and the automatic leg"
+    },
+    {
+     "behaviour": "A library that arrives late still brings the map up (the tail's early call enters the same wait)",
+     "case": "map booted once the library arrived",
+     "check": "tests/browser/coldstart.mjs",
+     "observes": "the --libwait delayed scenarios: the map boots after the held library lands (16/16 on this build)"
+    }
+   ],
+   "files": {
+    "parts/app2.js": "8566897e31eee8e99fa7bda71909c309bd572f1a0891ae6c4981b93b16ebf0de",
+    "parts/app5.js": "5ecb43056dcfaca5efaf584dd2079c89f730f2abf799fddbc17356602cb59745",
+    "parts/head.html": "097bc2fba4e50684274e9b6762ad100c8932df2a368206d2262d43f76bc98c91",
+    "parts/whatsnew.js": "5000c9aaeb042e2e8162428b5432f590fd9d2aedf429d00544ba4833d7806f46"
+   },
+   "issued": "2026-11-28 startup-round"
   }
  ]
 }

@@ -1,5 +1,25 @@
 # Changelog
 
+## Beta 1.309 — 2026-11-28
+
+The startup round: the map starts under the splash intro instead of after it (GF3
+proposal 2, folded into this round by Andrew's pick 2026-11-28), the theme is settled
+before the first frame paints, and the splash claims the full screen height from the
+first frame. Map start, measured on the cold-start protocol against Beta 1.308 (10
+alternating runs per side per leg): 14.9 s to 13.3 s on the slow leg and 4.3 s to
+2.5 s on the fast leg, spreads apart - faster on both. Map-ready medians moved the
+same way (23.9 s to 21.9 s slow, 9.7 s to 7.8 s fast) with overlapping spreads, so
+that reads as no measurable difference; the picker did not move on either leg (no
+measurable difference) - it arms on its own floor, as GF2 set it. The theme fix is a
+small script in the page head that mirrors the app's own theme rules before anything
+paints, so the phone's top strip no longer steps through the wrong colour while the
+app loads; a new drive (drive234) and a Node selftest hold the mirror to the app's
+own sun math. The splash height lines aim at the short first frame in Andrew's
+cold-start recordings; only his recording can settle whether they land. Plus 0
+maintenance PRs since Beta 1.308.
+
+Editorial: this entry; What's New replaced with the startup line; the #ver label reads Beta 1.309.
+
 ## Beta 1.308 — 2026-11-28
 
 The app itself is now smaller to download (GF3 proposal 1, Andrew's pick 2026-11-28).
