@@ -123,6 +123,15 @@ What's New line, and the shipped script is a mechanical
 compaction of the same source. No surface, element or
 snow status changed. Map reviewed; no update needed
 beyond this note.
+STARTUP (Beta 1.309, 2026-11-28): the boot tail fires at
+bundle evaluation, so the map boots under the splash intro
+(parts/app5.js); a small inline script in the page head
+(parts/head.html) settles the day/night theme before first
+paint, and the splash and its snow canvas claim the largest
+screen height outright. No surface, element or snow status
+changed; the splash, menus and map render as before, only
+their start times and first-frame sizes moved. Map
+reviewed; no update needed beyond this note.
 
 ## The snow rule (one rule, app-wide)
 

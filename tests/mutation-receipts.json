@@ -1624,6 +1624,59 @@
    "red": "The fixtures fail exactly at the closure check: 'push: a branch-differing checker helper never executes locally (instrument closure) -> got exit (0, True), want (0, False)' - the branch minifier copy executed locally and left its marker; 208 pass, 1 fail.",
    "green": "Set entry restored: the full fixture suite passes 209/209, the merged closure check included (exit (0, False) - push succeeds, no marker from either poisoned helper).",
    "issued": "2026-11-28 gf3p1-minify-bundle r3"
+  },
+  {
+   "id": "startup-drive234-theme",
+   "check": "tests/browser/drive234.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/drive234.mjs": "7b69c6caa7be48ce80627a19b3c02ea784982c249046c64563e6536e099e499a",
+    "parts/head.html": "097bc2fba4e50684274e9b6762ad100c8932df2a368206d2262d43f76bc98c91",
+    "parts/app5.js": "5ecb43056dcfaca5efaf584dd2079c89f730f2abf799fddbc17356602cb59745"
+   },
+   "mutation": "the shipped state itself: base tree 62c8ac41 (Beta 1.308), whose theme-color meta sits at the static splash blue and whose body carries no night class until the intro-gated boot tail applies the theme seconds into the boot",
+   "red": "drive234 (final bytes) against the base build's shipped page: 6 PASS, exactly 5 FAIL - 'Leg A: the first observed theme-color is already the night value', 'Leg A: no sample ever shows the static splash blue or the day value', 'Leg A: the body carries the night class from its first observation', 'Leg B: the first observed theme-color already equals the final one', 'Leg B: no sample ever shows the static splash blue'; the settle and settled-state checks pass on base (they pin survivor behaviour)",
+   "green": "drive234 (final bytes) on the fixed tree: 11/11 PASS, run twice (direct and through tests/browser/run.mjs)",
+   "issued": "2026-11-28 startup-round"
+  },
+  {
+   "id": "startup-selftest-theme-early",
+   "check": "tests/browser/selftest-theme-early.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/selftest-theme-early.mjs": "45e04258f70510a30187c8d4b0131ce73cd5a9ddd0b8b2bcf75025dc93d733da",
+    "parts/head.html": "097bc2fba4e50684274e9b6762ad100c8932df2a368206d2262d43f76bc98c91",
+    "parts/app1.js": "1bfc59cdd76e825312af43a7e5390d53d048a6dbb3c2092afb4b1fc6106c471a"
+   },
+   "mutation": "one character in the head mirror's night theme-color in parts/head.html: '#14171d' became '#14171e' in the script's meta ternary",
+   "red": "node tests/browser/selftest-theme-early.mjs exits 1: 'FAIL: automatic sweep: mirror == bundle autoNightAt at 4,000 instants across 2026 (1968 disagreements)' - 1 FAILURE of 11 checks",
+   "green": "mutation reverted: selftest-theme-early exits 0, all fixtures hold (11 checks: extraction, the 4,000-instant automatic sweep, the 7-case override matrix)",
+   "issued": "2026-11-28 startup-round"
+  },
+  {
+   "id": "startup-proof1254-template",
+   "check": "tests/proof/proof-1254.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-1254.mjs": "63dbfd11d8851e6d439782de5ddfe3b6ee13591af199dd935d2dd40712a813f6",
+    "scripts/csp_stamp.py": "23ca75fea40889533d3f79a83cfb63e6da00e1c00d5494eb9c29a1c100add42a"
+   },
+   "mutation": "the CSP template's script-src slot in scripts/csp_stamp.py reverted to the pre-round form ('sha384-{script}' as a single-hash slot) while proof-1254 carries this round's updated O-08 expectation",
+   "red": "node tests/proof/proof-1254.mjs: 12 passed, 1 failed - 'FAIL: 7 (O-08): the CSP template narrows script-src to the MapLibre file'",
+   "green": "template restored to the multi-hash {script} slot: proof-1254 passes 13/13",
+   "issued": "2026-11-28 startup-round"
+  },
+  {
+   "id": "startup-checks-theme-step",
+   "check": ".github/workflows/checks.yml",
+   "kind": "mutation",
+   "files": {
+    ".github/workflows/checks.yml": "45fab79f27aa962e36cc8b26a0a25454fe1ac84d2b76e4a6d4afcf30e61bcbca"
+   },
+   "mutation": "one character in the head mirror's night theme-color in parts/head.html ('#14171d' to '#14171e'), then the new workflow step's command run exactly as checks.yml spells it: node tests/browser/selftest-theme-early.mjs",
+   "red": "the step's command exits 1 (the automatic sweep check fails, 1968 disagreements) - the build-and-test job would fail at the new 'Theme-early mirror fixtures' step instead of passing a broken mirror",
+   "green": "mutation reverted: the step's command exits 0, all fixtures hold; the step sits in the build-and-test job's selftest sequence",
+   "issued": "2026-11-28 startup-round"
   }
  ]
 }

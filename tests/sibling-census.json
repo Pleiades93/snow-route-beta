@@ -609,6 +609,120 @@
     "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
    },
    "issued": "2026-11-28 gf3p1-minify-bundle"
+  },
+  {
+   "id": "startup-round-app",
+   "kind": "app",
+   "anchors": {
+    "functions": [
+     "__bootTail",
+     "bootMap",
+     "applyNight"
+    ],
+    "elements": [
+     "splash",
+     "snowCv"
+    ],
+    "guards": []
+   },
+   "changed": [
+    "parts/app2.js",
+    "parts/app5.js",
+    "parts/head.html",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "id": "caller:__bootTail:parts/app5.js:top-level",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - __bootTail() is called from top-level in parts/app5.js",
+     "status": "covered",
+     "note": "The round's new seat: the tail fires at bundle evaluation, with the 2,600 ms timer kept as the stuck-intro guard; every boot drive runs through it and the coldstart A/B reads the earlier map start from it"
+    },
+    {
+     "id": "caller:__bootTail:parts/create-save.js:top-level",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - __bootTail() is called from top-level in parts/create-save.js",
+     "status": "covered",
+     "note": "Unchanged seat: the 4 s backstop for an interrupted evaluation; the tail's once-guard makes its call a no-op on every normal boot, which every boot drive exercises"
+    },
+    {
+     "id": "caller:applyNight:parts/app1.js:themeTick",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - applyNight() is called from themeTick in parts/app1.js",
+     "status": "covered",
+     "note": "Unchanged: the 15 s heartbeat path; the theme drives (drive145's N-series) run through it"
+    },
+    {
+     "id": "caller:applyNight:parts/app5.js:__bootTail",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - applyNight() is called from __bootTail in parts/app5.js",
+     "status": "covered",
+     "note": "Now a confirmation: the head script settles the theme before first paint and the tail re-applies the same resolution; drive234 holds first-sample == final state on both legs and selftest-theme-early holds the mirror to the bundle's own sun math"
+    },
+    {
+     "id": "caller:applyNight:parts/app5.js:nightBtn:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - applyNight() is called from nightBtn:click in parts/app5.js",
+     "status": "covered",
+     "note": "Unchanged: the manual day/night toggle; drive145's theme cases exercise it"
+    },
+    {
+     "id": "caller:bootMap:parts/app2.js:waitForLib",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - bootMap() is called from waitForLib in parts/app2.js",
+     "status": "covered",
+     "note": "Unchanged (Beta 1.307): coldstart --libwait re-ran 16/16 green on this build"
+    },
+    {
+     "id": "caller:bootMap:parts/app5.js:__bootTail",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - bootMap() is called from __bootTail in parts/app5.js",
+     "status": "covered",
+     "note": "The round's change: this call now starts the map under the intro; the coldstart A/B reads map start 1,650 ms (slow) / 1,845 ms (control) earlier with non-overlapping spreads"
+    },
+    {
+     "id": "theme:snowCv",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #snowCv has a day rule and NO body.night rule",
+     "status": "na",
+     "note": "No night rule by design: the canvas wears the menu blue gradient in both modes (the body.snow-scene rule); the height lines this round adds are mode-independent"
+    },
+    {
+     "id": "theme:splash",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #splash has a day rule and NO body.night rule",
+     "status": "na",
+     "note": "No night rule by design: the splash is the blue brand scene in both modes; the height lines this round adds are mode-independent"
+    }
+   ],
+   "files": {
+    "parts/app1.js": "1bfc59cdd76e825312af43a7e5390d53d048a6dbb3c2092afb4b1fc6106c471a",
+    "parts/app2.js": "8566897e31eee8e99fa7bda71909c309bd572f1a0891ae6c4981b93b16ebf0de",
+    "parts/app3.js": "a7132c6c0895b9be59226eff5428289a9922bb1f83a9feb3717d5b5bea139a2e",
+    "parts/app4.js": "ab3c0ce85fa217320d2ea5cd850fde549bd768255efaa62a4a47dc7b9adf2207",
+    "parts/app5.js": "5ecb43056dcfaca5efaf584dd2079c89f730f2abf799fddbc17356602cb59745",
+    "parts/brand-snow.js": "56628dc1a8cbba88838bcd74e4d483b20a3323bb0180c813987459c0fd316477",
+    "parts/create-cache.js": "71e37185252ee6560596d75b148f8271d3b7ec554f899d519c82834cb6e70b00",
+    "parts/create-citydata.js": "ff0010526851d6ea4fc98dab4d0d8f564642175dbfe62f27360b121864d98ed3",
+    "parts/create-fetch.js": "e92303dca2dcf323438ba055ed567bc393639c855a30d4989ac628d9fe6504fd",
+    "parts/create-packs.js": "6870ba2462fdc054360db129c613f0d8f1a4f23dac53f87f05b8a26aa3885b35",
+    "parts/create-pick.js": "e624b6d0d5e442911c562f3cbbd0463effaae1c2d9047dfe9a81727ce041c806",
+    "parts/create-save.js": "f478098758b7c58373b2b522f6d65d16f52f0fb1464f8a9bd574ea9c86f98b93",
+    "parts/data.js": "b0ba66e297ee43e1caa4339ee607775ebf38cfeafd5c15bd8c0efcc0fae75545",
+    "parts/engine.js": "fabfd153cad550e607fac4e11d6facc4ebbf029a55cb4c50ef770fc1373e9eb1",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "5000c9aaeb042e2e8162428b5432f590fd9d2aedf429d00544ba4833d7806f46",
+    "parts/head.html": "097bc2fba4e50684274e9b6762ad100c8932df2a368206d2262d43f76bc98c91",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-11-28 startup-round"
+  },
+  {
+   "id": "startup-round",
+   "kind": "machinery-exempt",
+   "reason": "Build machinery only: the CSP stamp (scripts/csp_stamp.py) and the bundle minifier (scripts/minify_bundle.py) now hash and minify every inline script in document order instead of exactly one, so the page can carry the head theme script beside the bundle; the style side still requires exactly one. proof-1254's O-08 check text follows the template's new {script} slot (the narrowing it proves is unchanged), checks.yml gains the selftest-theme-early step, and shard-durations gains drive234's placeholder. No parts/ surface in this record - the app half is census startup-round-app.",
+   "issued": "2026-11-28 startup-round"
   }
  ]
 }

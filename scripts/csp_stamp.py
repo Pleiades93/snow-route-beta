@@ -65,7 +65,7 @@ import sys
 
 POLICY_TEMPLATE = (
     "default-src 'none'; "
-    "script-src 'sha384-{script}' https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js; " # Beta 1.254 (O-08): script-src names the ONE library file the page loads, not the whole jsdelivr origin (any npm package was script-allowed through 1.253). The worker is unaffected: MapLibre spawns it from a blob, and worker-src below already carries blob:. style-src-elem keeps the origin for the matching CSS file - the finding and this narrowing are about script.
+    "script-src {script} https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js; " # O-08: script-src names the one library file, not the whole jsdelivr origin
     "style-src-elem 'sha384-{style}' https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css; " # issue #180: style-src-elem names the ONE library CSS file, not the whole jsdelivr origin (the script-src narrowing of Beta 1.254, O-08, applied to style).
     "style-src-attr 'unsafe-inline'; "
     "img-src 'self' data: blob: "
@@ -95,11 +95,12 @@ def _hash(text):
 def compute_policy(html):
     scripts = INLINE_SCRIPT_RE.findall(html)
     styles = INLINE_STYLE_RE.findall(html)
-    if len(scripts) != 1 or len(styles) != 1:
+    if not scripts or len(styles) != 1:
         raise SystemExit(
-            f"expected exactly 1 inline script and 1 inline style, "
+            f"expected at least 1 inline script and exactly 1 inline style, "
             f"found {len(scripts)}/{len(styles)}")
-    return POLICY_TEMPLATE.format(script=_hash(scripts[0]), style=_hash(styles[0]))
+    hashes = " ".join(f"'sha384-{_hash(s)}'" for s in scripts)
+    return POLICY_TEMPLATE.format(script=hashes, style=_hash(styles[0]))
 
 
 def apply_stamp(html):

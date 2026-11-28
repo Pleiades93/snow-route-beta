@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Minify the shipped bundle's inline script with the pinned
+"""Minify the shipped page's inline scripts with the pinned
 esbuild; parts stay the readable source of truth."""
 import re
 import subprocess
@@ -50,14 +50,17 @@ def minify_script(script: str) -> str:
 
 
 def minify_document(html: str) -> str:
-    scripts = csp_stamp.INLINE_SCRIPT_RE.findall(html)
-    if len(scripts) != 1:
+    matches = list(csp_stamp.INLINE_SCRIPT_RE.finditer(html))
+    if not matches:
         raise SystemExit(
-            f"minify FAIL: expected exactly 1 inline script, "
-            f"found {len(scripts)}")
-    m = csp_stamp.INLINE_SCRIPT_RE.search(html)
-    assert m is not None  # the findall above proved the one match
-    return html[:m.start(1)] + minify_script(scripts[0]) + html[m.end(1):]
+            "minify FAIL: expected at least 1 inline script, found 0")
+    out, last = [], 0
+    for m in matches:
+        out.append(html[last:m.start(1)])
+        out.append(minify_script(m.group(1)))
+        last = m.end(1)
+    out.append(html[last:])
+    return "".join(out)
 
 
 if __name__ == "__main__":

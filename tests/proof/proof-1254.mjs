@@ -73,8 +73,8 @@ check('6 (O-07): app4 strips an updnav query via window.history.replaceState (th
 
 // ---------- O-08: script-src names the one library file ----------
 check('7 (O-08): the CSP template narrows script-src to the MapLibre file',
-  csp.includes("script-src 'sha384-{script}' https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js; ")
-  && !csp.includes("script-src 'sha384-{script}' https://cdn.jsdelivr.net; "));
+  csp.includes("script-src {script} https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js; ")
+  && !csp.includes("script-src {script} https://cdn.jsdelivr.net; "));
 
 // ---------- O-09: snow rests while hidden, specks capped ----------
 check('8 (O-09): the speck count is capped; the away skip is retired (Beta 1.301 - snow on every menu)',

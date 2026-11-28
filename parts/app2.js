@@ -5,7 +5,7 @@ const GL_STYLES = { day: PM_DAY, night: PM_NIGHT }; // both basemaps are Protoma
 const glStyleFor = /** @type {(night: boolean) => any} */ (night =>
   JSON.parse(JSON.stringify(GL_STYLES[night ? 'night' : 'day']))); // MapLibre rewrites a handed style's fields: the styles are never handed over directly, every map gets a copy
 let glOk = false, mapNoteArmed = false, basemapDead = false, tilesOk = 0;
-// bootMap() runs only after the intro: creation's chunks froze the animation mid-intro; registrations replay via onMapReady
+// bootMap() runs at bundle eval, under the splash intro; registrations replay via onMapReady
 /** @type {any} */
 let map = null;
 const __onMap = /** @type {(() => void)[]} */ ([]);

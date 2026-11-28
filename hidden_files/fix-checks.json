@@ -4,13 +4,13 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "canonical_registry_sha256": "7adedf92ccddf7a2b9b5bc0cfd5f5427d0e67392613dd4049e9e681def9a1622",
+  "canonical_registry_sha256": "720c4d2d1da2562a3de96c96fafa239d71178bde28ec07d15ab178d9253ca39a",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "69a52fd738bdbea4adf8b132f5e7980c1acfaba562d768a383a84e0732d667e2",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "canonical": 1753,
-   "included": 1721,
+   "canonical": 1761,
+   "included": 1729,
    "excluded_total": 32,
    "excluded_by_reason": {
     "command references paths outside the repo tree": 9,
@@ -1128,10 +1128,10 @@
    "added": "2026-11-04",
    "file": "parts/app3.js",
    "fix": "A history entry counts as a FULL RUN only when its coverage is DERIVED complete (every street present in its items) \u2014 a hand-waved completeness flag lies in the stats. Repointed Beta 1.167: the original pin was isFullRun\u2019s body in app1, retired with the history cap (B1) - the same F-01 derivation (full = every street in the route\u2019s own list) survives in refRun\u2019s full-run test, app3. Beta 1.170 repoint: the derivation moved again in Beta 1.169 (B-07) - refRun's full-run test now counts through cleanCount (item keys that belong to the route), the same F-01 derivation; the pinned line is that test. (Re-pointed 2026-11-23 by arch6-1278, Beta 1.278: the pinned line moved into the CLEAN owner (architecture #6); the claim this probe guards is unchanged.)",
+   "fix_id": "arch6-cleanmodel-1278",
    "id": "beta-count-derived",
    "pattern": "this.count(h) === STREETNAMES.length",
-   "type": "grep_present",
-   "fix_id": "arch6-cleanmodel-1278"
+   "type": "grep_present"
   },
   {
    "added": "2026-11-04",
@@ -2038,10 +2038,10 @@
    "added": "2026-11-05",
    "file": "parts/app2.js",
    "fix": "The note flush is HONEST (Beta 1.113): a note save's ok/failure is recorded (noteFlushed / noteFlushFailed), never assumed \u2014 a rebuild that drops an unsaved note must know it dropped one. (Re-pointed 2026-11-23 by arch7-notesession-1279, Beta 1.279: the pinned line moved into the NOTEEDIT owner (architecture #7); the claim this probe guards is unchanged.)",
+   "fix_id": "arch7-notesession-1279",
    "id": "beta-1113-note-flush-ok",
    "pattern": "flushRebuild(draft, draftFor) { clearTimeout(this.saveTimer); this.saveTimer = 0; return setNoteText(draftFor, draft).ok; }",
-   "type": "grep_present",
-   "fix_id": "arch7-notesession-1279"
+   "type": "grep_present"
   },
   {
    "added": "2026-11-05",
@@ -6547,11 +6547,11 @@
   },
   {
    "added": "2026-11-15",
+   "command": "python3 -c \"import json,os; m=json.load(open('./tests/proof/manifest.json')); r={e['file'] for e in m['retired']}; assert os.path.exists('./tests/proof/proof-mergestrands-score.mjs') and 'proof-mergestrands-score.mjs' not in r, 'proof not gate-run'\"",
    "fix": "mergeStrands dead-score fix (finding:mergestrands-score, 2026-11-14; judged round verdict NON-EMPTY geometry diff - edges/paint source only - Andrew approved shipping 2026-11-15), landed as maintenance PR #52, merge c755d2dc6294c01d6f55710c655a076f0afaef94 (no Beta bump; page still reads Beta 1.204): the mergeStrands winner object in parts/engine.js now stores its score, so score-2 exact joins beat score-1 junction bridges regardless of scan order (ties unchanged). engine.js joined the type check (scripts/tsconfig.json include, assembly order) with truthful JSDoc annotations - with the annotations and without the fix, tsc's sole engine error is the defect (TS2741 'score' missing); with the fix the expanded set is at zero. Pinning proof tests/proof/proof-mergestrands-score.mjs runs in build-and-test (fails on the unfixed engine, passes fixed). If a probe fails, the named piece has regressed or been reverted - restore the shipped form. [Probe repointed 2026-11-17 by the protocol fix round: the proof's gate wiring moved from a named checks.yml step to tests/proof/manifest.json (the single manifest the proof runner executes); the probe now greps the manifest for the same filename - the invariant (this proof runs in the gate) is unchanged.] [Re-pinned 2026-11-23, testing-efficiency rollout: the roster/manifest homes moved - see RECORD.] The manifest run list is deleted (derived roster); the probe now asserts the proof exists on disk and is not retired - exactly the gate-run condition.",
    "fix_id": "mergestrands-score",
    "id": "mergestrands-proof-step",
-   "type": "command_exit0",
-   "command": "python3 -c \"import json,os; m=json.load(open('./tests/proof/manifest.json')); r={e['file'] for e in m['retired']}; assert os.path.exists('./tests/proof/proof-mergestrands-score.mjs') and 'proof-mergestrands-score.mjs' not in r, 'proof not gate-run'\""
+   "type": "command_exit0"
   },
   {
    "added": "2026-11-15",
@@ -7716,15 +7716,15 @@
   },
   {
    "added": "2026-11-15",
+   "also_fix_ids": [
+    "row-subtitle-split"
+   ],
    "file": "parts/create-pick.js",
    "fix": "Beta 1.242 (PR #124, merge 9ba5d84b; rollback: revert the merge -> Beta 1.241 at 7fd50737). Andrew's black buttons round: the night dock recipe he picked 2026-11-18 (Bar black, rim light), the three pop-up cuts (the sector pill removed here; 'Clean in progress' and the plain 'Start cancelled' confirmed still absent - both were cut in Beta 1.221), and the hint wording (his exact words, styling untouched). Pinned in tests by proof-1242 and the round's rendered QA (DOM 9/9, pixels 3/3: night button face == tab bar face, diff 0). Rolled: the hint's words only - Andrew sampled restyles and rejected them all; the .crPSub styling is the original (proof-1242 check 17 pins the rule; rendered QA proved computed-style equality with 1.241).",
    "fix_id": "buttons-1242",
    "id": "row-subtitle-split-hint",
    "pattern": "hint.textContent = 'Tap a road to adjust sectors'",
-   "type": "grep_present",
-   "also_fix_ids": [
-    "row-subtitle-split"
-   ]
+   "type": "grep_present"
   },
   {
    "added": "2026-11-15",
@@ -7988,11 +7988,11 @@
   },
   {
    "added": "2026-11-15",
+   "command": "python3 -c \"import json,os; m=json.load(open('./tests/proof/manifest.json')); r={e['file'] for e in m['retired']}; assert os.path.exists('./tests/proof/proof-create-zoom-tapaway.mjs') and 'proof-create-zoom-tapaway.mjs' not in r, 'proof not gate-run'\"",
    "fix": "Beta 1.210 (PR #85, merge 09cfe7f5; rollback: revert the merge -> Beta 1.209 at 75d1f49f). Two Andrew-directed create-flow fixes from his Beta 1.209 phone session: (1) the create selection paint (draft casing, draft line, trim glow) rides crZoomW - anchor px at z15+, halving per level below, holding its z15 metre width down the range instead of blobbing at far zoom; crDraftHit stays a constant 24 px tap target; the draft line is two layers (crDraftLine chosen / crDraftLineDim unchosen) because MapLibre silently drops a layer whose line-width nests a zoom curve inside a case. (2) A during-trim map tap that resolves to no sector runs the existing crCancelSectors path (tap-away = Cancel): crSectorTap answers whether it toggled and crMapTap routes a miss to crCancelSectors. Proof: tests/proof/proof-create-zoom-tapaway.mjs (30 checks, wired into CI); rendered QA day+night (extent 22.4 m at z15 -> 24.1 m z13 -> 27.6 m z12 with gaps surviving; on 1.209: 165 m / 248 m merged; real-mouse tap-away closes + restores + glow out). Gate: round 1 shard 3 failed drive182 S4, classified TEST (the drive premised the trim session surviving far taps - the gesture Scope 2 redefines), re-derived at the same strength + 2 pinning checks (13/13); round 2 all four contexts SUCCESS, create family name-checked in shard logs; merged tree == tested tree; live page byte-identical (sha256 8cb921be). [Probe repointed 2026-11-17 by the protocol fix round: the proof's gate wiring moved from a named checks.yml step to tests/proof/manifest.json (the single manifest the proof runner executes); the probe now greps the manifest for the same filename - the invariant (this proof runs in the gate) is unchanged.] [Re-pinned 2026-11-23, testing-efficiency rollout: the roster/manifest homes moved - see RECORD.] The manifest run list is deleted (derived roster); the probe now asserts the proof exists on disk and is not retired - exactly the gate-run condition.",
    "fix_id": "create-zoom-tapaway",
    "id": "czt-proof-wired",
-   "type": "command_exit0",
-   "command": "python3 -c \"import json,os; m=json.load(open('./tests/proof/manifest.json')); r={e['file'] for e in m['retired']}; assert os.path.exists('./tests/proof/proof-create-zoom-tapaway.mjs') and 'proof-create-zoom-tapaway.mjs' not in r, 'proof not gate-run'\""
+   "type": "command_exit0"
   },
   {
    "added": "2026-11-16",
@@ -8113,11 +8113,11 @@
   },
   {
    "added": "2026-11-16",
+   "command": "python3 -c \"import json,os; m=json.load(open('./tests/proof/manifest.json')); r={e['file'] for e in m['retired']}; assert os.path.exists('./tests/proof/proof-shader-glow-round.mjs') and 'proof-shader-glow-round.mjs' not in r, 'proof not gate-run'\"",
    "fix": "Beta 1.211 (PR #86, merge 13d003d0; rollback: revert the merge -> Beta 1.210 at 09cfe7f5). Three Andrew-approved changes. (1) The create map's blur-stack glow (crGlow1-5) is ONE custom WebGL layer now (crGlowShader): a ribbon mesh built in metres (rings -20/-13/-9.9/-4.95/0/+4.95/+9.9/+13/+20) with a per-vertex distance attribute, the fragment shader at full strength inside the 4.95 m kerb and decaying (1-t)^2 across a breathing reach (4.0 s, 5<->9 m, peak 0.50<->0.80), premultiplied 'over' blending (crossings saturate, never blow out); a measured reach floor - (casingHalfM - 4.95) x 2.21, casingHalfM at max(z, 15) - keeps the halo visible past the create casing's z15 metre ballooning; at z16+ the approved sample form runs untouched. syncCrGlow's chosen-sectors computation is byte-identical; only its sink changed (setData -> crGlowSetFeatures). (2) Wording: every user-facing string calling the in-progress clean a 'run' now says 'clean' (Pace header 'Current clean', cancel/finish/resume toasts); two finished-clean strings listed and left ('Archived run (finished ...)', 'or the run start'). (3) Icons: Streets = the straight-on road (one evenodd path); Settings = the spoked cog (one nonzero path, 18 subpaths, spokes connected by construction, filled-pixel ratio 1.0002 vs the approved sample). Scope 2 (POI pins to shader) closed on its census with no code change: the pins are MapLibre circle (SDF vector) layers, resolution-independent, no raster asset - no quality gap to close. Proof: tests/proof/proof-shader-glow-round.mjs (32 checks, 22 fail on 1.210, wired into CI). Rendered QA: transect smooth, breathing phase-locked (rank correlation 1.00), removed sector's halo exactly 0, corner B/R 0.29, night plateau on phase prediction, icons crisp day+night. Gate: all four contexts SUCCESS first head, Codex zero findings; key drives name-checked (drive125 28/28, drive128 18/18, drive143 21/21, drive156 36/36, drive182 13/13, drive194 39/39, drive198 11/11); merged tree == tested tree; live page byte-identical (sha256 487c9885). [Probe repointed 2026-11-17 by the protocol fix round: the proof's gate wiring moved from a named checks.yml step to tests/proof/manifest.json (the single manifest the proof runner executes); the probe now greps the manifest for the same filename - the invariant (this proof runs in the gate) is unchanged.] [Re-pinned 2026-11-23, testing-efficiency rollout: the roster/manifest homes moved - see RECORD.] The manifest run list is deleted (derived roster); the probe now asserts the proof exists on disk and is not retired - exactly the gate-run condition.",
    "fix_id": "shader-glow-round",
    "id": "sgr-proof-wired",
-   "type": "command_exit0",
-   "command": "python3 -c \"import json,os; m=json.load(open('./tests/proof/manifest.json')); r={e['file'] for e in m['retired']}; assert os.path.exists('./tests/proof/proof-shader-glow-round.mjs') and 'proof-shader-glow-round.mjs' not in r, 'proof not gate-run'\""
+   "type": "command_exit0"
   },
   {
    "added": "2026-11-16",
@@ -8157,19 +8157,19 @@
   },
   {
    "added": "2026-11-16",
+   "command": "python3 -c \"import json,os; m=json.load(open('./tests/proof/manifest.json')); r={e['file'] for e in m['retired']}; assert os.path.exists('./tests/proof/proof-wording-finished-cleans.mjs') and 'proof-wording-finished-cleans.mjs' not in r, 'proof not gate-run'\"",
    "fix": "Beta 1.212 (PR #87, merge 9f9fb6e2; rollback: revert the merge -> Beta 1.211 at 13d003d0). Andrew ruled (2026-11-16) that the wording rule - user-facing text never calls a clean a 'run' - covers finished cleans too, so the two strings Beta 1.211's sweep listed and left now say 'clean': the plain-text export's 'Archived run (finished ...)' -> 'Archived clean (finished ...)' (parts/app4.js) and the saved-clean detail's '...or the run start' -> '...or the clean start' (parts/app3.js). Census re-run over every quoted string literal in the parts (the 1.211 method): no other finished-clean 'run' exists; the remaining hits name something else (a download 'already running', the app component that 'is not running', a street that 'runs past the prepared area' - the geometry sense) and stay. Internal identifiers, storage keys, comments and release history untouched; no behaviour changes. Bump: #ver label + WHATSNEW + CHANGELOG agree at Beta 1.212 (build-asserted); drive194's session version pin rolled with the label (TEST class). Proof: tests/proof/proof-wording-finished-cleans.mjs (9 checks, 8 fail on Beta 1.211, wired into build-and-test). Gate: Tier C, checks run 43855522364 SUCCESS by run-object conclusion (plan, build-and-test, offline-e2e, all 8 browser shards, tier drives aggregator), Codex zero findings on head 7d6b8c0 (state blob clean), bridge SUCCESS; drive143 21/21 (shard 7) and drive194 39/39 (shard 3) name-checked in the shard logs; merged tree == tested tree (c8177e6c); live page byte-identical (sha256 962b89bf), reads Beta 1.212, carries both new strings and zero old ones. [Probe repointed 2026-11-17 by the protocol fix round: the proof's gate wiring moved from a named checks.yml step to tests/proof/manifest.json (the single manifest the proof runner executes); the probe now greps the manifest for the same filename - the invariant (this proof runs in the gate) is unchanged.] [Re-pinned 2026-11-23, testing-efficiency rollout: the roster/manifest homes moved - see RECORD.] The manifest run list is deleted (derived roster); the probe now asserts the proof exists on disk and is not retired - exactly the gate-run condition.",
    "fix_id": "wording-finished-cleans",
    "id": "wfc-proof-wired",
-   "type": "command_exit0",
-   "command": "python3 -c \"import json,os; m=json.load(open('./tests/proof/manifest.json')); r={e['file'] for e in m['retired']}; assert os.path.exists('./tests/proof/proof-wording-finished-cleans.mjs') and 'proof-wording-finished-cleans.mjs' not in r, 'proof not gate-run'\""
+   "type": "command_exit0"
   },
   {
    "added": "2026-11-16",
+   "command": "python3 -c \"import json,os; m=json.load(open('./tests/proof/manifest.json')); r={e['file'] for e in m['retired']}; assert os.path.exists('./tests/proof/proof-icon-swap-1213.mjs') and 'proof-icon-swap-1213.mjs' not in r, 'proof not gate-run'\"",
    "fix": "Beta 1.213 (PR #88 clay build merged 548749b3, replaced same-round by PR #89, merge c2c246f0; rollback: revert the #89 merge -> the #88 clay build, revert that too -> Beta 1.212 at 9f9fb6e2 exactly). Andrew's professional icon pack replaces the Beta 1.177 icon set whole (he replaced the source pack mid-round; the clay build was discarded): every file a byte-for-byte copy of the pack's - the six launcher/manifest PNGs (designed blue gradient field, opaque corners), the pack's own maskable composition (flat (27,47,182) field, artwork bbox (64,127)-(447,447) inside the [51..461] safe-zone square; squircle crops nothing, a strict circle crops only the snow band's bottom corners), the splash artwork (the pack's transparent foreground, 512x512; drive180 NOTILE1 re-derived for its full-width snow band, TEST class), and favicon.svg REPLACED with the pack's master vector (true vector, zero embedded rasters, standalone render verified; the head link stands). Proof: tests/proof/proof-icon-swap-1213.mjs (25 checks; 14 fail on 1.212; wired into build-and-test). Gate (PR #89): all contexts SUCCESS, Codex bridge SUCCESS; drive180 35/35 and drive194 39/39 name-checked in shard 3; merged tree == tested tree (263 blobs); live read-back byte-identical (icon-512 sha256 3f6ef90f..., favicon.svg 899e3847...). [Probe repointed 2026-11-17 by the protocol fix round: the proof's gate wiring moved from a named checks.yml step to tests/proof/manifest.json (the single manifest the proof runner executes); the probe now greps the manifest for the same filename - the invariant (this proof runs in the gate) is unchanged.] [Re-pinned 2026-11-23, testing-efficiency rollout: the roster/manifest homes moved - see RECORD.] The manifest run list is deleted (derived roster); the probe now asserts the proof exists on disk and is not retired - exactly the gate-run condition.",
    "fix_id": "icon-swap-1213",
    "id": "icon-swap-1213-proof-wired",
-   "type": "command_exit0",
-   "command": "python3 -c \"import json,os; m=json.load(open('./tests/proof/manifest.json')); r={e['file'] for e in m['retired']}; assert os.path.exists('./tests/proof/proof-icon-swap-1213.mjs') and 'proof-icon-swap-1213.mjs' not in r, 'proof not gate-run'\""
+   "type": "command_exit0"
   },
   {
    "added": "2026-11-16",
@@ -8217,11 +8217,11 @@
   },
   {
    "added": "2026-11-16",
+   "command": "python3 -c \"import json,os; m=json.load(open('./tests/proof/manifest.json')); r={e['file'] for e in m['retired']}; assert os.path.exists('./tests/proof/proof-selcard-note-move.mjs') and 'proof-selcard-note-move.mjs' not in r, 'proof not gate-run'\"",
    "fix": "Beta 1.214 (PR #90, merge fb1845af; rollback: revert the merge -> Beta 1.213 at c2c246f0). Andrew (2026-11-16): 'Move it up beside the title, like the sample.' The selection card's note button (#selNote) moved out of the bottom action row into a new title-row wrapper (.selTop) - top-right beside the street name, vertically centred on the name+status block, in BOTH card forms (renderPanel drives it by ID; multi still hides it). The button's own rule is byte-identical (34px ghost circle, 16px icon - the brief said 40px tap target; the shipped rule and the approved sample are both 34px, and position-only was the operative instruction). 'Complete entire road' now spans the full inner width of the action row; .selActs keeps its 42px reserve. The card stays 342 x 112.2 in every state (one-size rule, Beta 1.34) - measured rendered at 390x844 and 430x932, day + night, single/multi, note/no-note; the longest name's box ends 10px before the button and a 46-char stress name ellipsizes clear of it. Gate round 1 caught two REAL defects, both fixed in-round: (1) the generated README drive-check counts went stale when drive128 gained the M13 checks (1381 -> 1384, then 1386) - regenerated by scripts/release.py; (2) Codex P2: in the GPS-on + follow-suspended state the re-centre button paints over the card's top-right corner (E-03's z-lift, decided when that corner was plain card surface) and covered 29 of the note button's 34 px, taking its centre tap - fixed by body.selOpen (toggled by renderPanel, the card's only show/hide path): #centreBtn drops below the card (top 267 = 144 + 112.2 + ~10 gap) while the card is open; rendered re-measurement: zero vertical overlap at 390/430, the note centre tap lands on #selNote, the re-centre button stays shown and tappable. Proof: tests/proof/proof-selcard-note-move.mjs (19 checks, wired into build-and-test; 10+ fail on Beta 1.213). Gate: all four contexts SUCCESS on head 3be152bc; drive128 23/23, drive199 26/26, drive148 42/42, drive194 39/39 name-checked in shard logs; merged tree == tested tree (264 blobs); live page byte-identical (sha256 82885e7d), reads Beta 1.214. [Probe repointed 2026-11-17 by the protocol fix round: the proof's gate wiring moved from a named checks.yml step to tests/proof/manifest.json (the single manifest the proof runner executes); the probe now greps the manifest for the same filename - the invariant (this proof runs in the gate) is unchanged.] [Re-pinned 2026-11-23, testing-efficiency rollout: the roster/manifest homes moved - see RECORD.] The manifest run list is deleted (derived roster); the probe now asserts the proof exists on disk and is not retired - exactly the gate-run condition.",
    "fix_id": "selcard-note-move",
    "id": "selcard-note-move-proof-wired",
-   "type": "command_exit0",
-   "command": "python3 -c \"import json,os; m=json.load(open('./tests/proof/manifest.json')); r={e['file'] for e in m['retired']}; assert os.path.exists('./tests/proof/proof-selcard-note-move.mjs') and 'proof-selcard-note-move.mjs' not in r, 'proof not gate-run'\""
+   "type": "command_exit0"
   },
   {
    "added": "2026-11-16",
@@ -8261,11 +8261,11 @@
   },
   {
    "added": "2026-11-16",
+   "command": "python3 -c \"import json,os; m=json.load(open('./tests/proof/manifest.json')); r={e['file'] for e in m['retired']}; assert os.path.exists('./tests/proof/proof-selcard-width-262.mjs') and 'proof-selcard-width-262.mjs' not in r, 'proof not gate-run'\"",
    "fix": "Beta 1.215 (PR #91, merge c2c5ce75; rollback: revert the merge -> Beta 1.214 at fb1845af). Andrew (2026-11-16) picked width C (262) from the width samples and corrected the positioning himself: the card stays CENTRED - same centre line, same top (144), same height; only the width changes. One value: #selPop width min(342px, 92vw) -> min(262px, 92vw) in parts/head.html; the centring mechanism (left 50% + translateX(-50%)) is untouched. The route-menu pane (.rmPane) deliberately keeps 342 - a different surface; the proof pins that 342 survives ONLY there. Rendered QA (qa-selcard-width-262.mjs, all pass): card 262 x 112.1875 in every state (single/multi, note/no-note, day/night, 390/430); centre offset 0.00 px at both widths; note button on the card's inner right edge, 34px, centred on the title block; 'Complete entire road' spans the full inner width on one line; multi action row fits. Top-right clearance, centred card: the Day/Night toggle stands 10.0 px above the card's top at both widths (rects never meet) and at 430 also 16.0 px clear horizontally; at 390 the toggle column crosses the card's right edge by 4 px horizontally but the boxes are vertically separated by the same 10 px - no state overlaps. The 1.214 re-centre drop stands untouched (its inputs - top 144, height 112.2 - are unchanged): dropped button 10.8 px below the card's bottom, note centre tap lands on the note button. Title census: all 34 street names of the loaded route render WHOLE at 262 through the real selection path (title box 188 px; longest names 13 chars); a 12-section multi title also fits whole. The status-wrap question was settled by measurement: #selStatus has no nowrap, but the longest real status ('Stretch 14 of 14 - 1 of 2 sides done') renders on ONE line at 262 in all four viewport/theme combos - card height 112.1875 everywhere; #selStatus untouched, its shipped rule pinned byte-identical by the proof (a future longer status string would wrap - known exact-fit edge, not fixed speculatively). Side chips are map-anchored and unchanged; verified clear of the card and each other in every measured state. Proof: tests/proof/proof-selcard-width-262.mjs (11 checks; on unmodified main exactly the 3 width + 3 version checks fail; wired into build-and-test). drive128 gained the M14 block (absolute 262 x 112.2, centre offset <=1, Day/Night no-overlap + >=5 vertical gap, green button one line) - 27/27 locally and name-checked 27/27 in the gate (shard 8). Version pins rolled in place (TEST): drive194 session pin, V checks in proof-icon-swap-1213 / proof-wording-finished-cleans / proof-selcard-note-move. Foreign-write census PASS exactly 57/24 (all parts edits same-line). Gate: plan, build-and-test, codex review gate SUCCESS first head (Codex clean); tier drives failed once solely on offline-e2e E6b (896 vs 897 fixture files - the documented one-file live-download flake, PR #66 signature; this diff cannot influence downloads) - classified FLAKE, the one focused re-run passed and the aggregator re-ran to SUCCESS. Merged tree == tested tree (265 blobs, 0 differing); live page byte-identical (sha256 4e7dcbb9), reads Beta 1.215. [Probe repointed 2026-11-17 by the protocol fix round: the proof's gate wiring moved from a named checks.yml step to tests/proof/manifest.json (the single manifest the proof runner executes); the probe now greps the manifest for the same filename - the invariant (this proof runs in the gate) is unchanged.] [Re-pinned 2026-11-23, testing-efficiency rollout: the roster/manifest homes moved - see RECORD.] The manifest run list is deleted (derived roster); the probe now asserts the proof exists on disk and is not retired - exactly the gate-run condition.",
    "fix_id": "selcard-width-262",
    "id": "selcard-width-262-proof-wired",
-   "type": "command_exit0",
-   "command": "python3 -c \"import json,os; m=json.load(open('./tests/proof/manifest.json')); r={e['file'] for e in m['retired']}; assert os.path.exists('./tests/proof/proof-selcard-width-262.mjs') and 'proof-selcard-width-262.mjs' not in r, 'proof not gate-run'\""
+   "type": "command_exit0"
   },
   {
    "added": "2026-11-16",
@@ -8349,11 +8349,11 @@
   },
   {
    "added": "2026-11-16",
+   "command": "python3 -c \"import json,os; m=json.load(open('./tests/proof/manifest.json')); r={e['file'] for e in m['retired']}; assert os.path.exists('./tests/proof/proof-create-glow-casing-fix.mjs') and 'proof-create-glow-casing-fix.mjs' not in r, 'proof not gate-run'\"",
    "fix": "Beta 1.216 (PR #93, merge 27f2bde4; rollback: revert the merge -> Beta 1.215 at 932cfd5b). Create glow + casing fix, Andrew-approved from his Davos trim-view screenshots: (1) crGlowBuildMesh stitches sector parts into continuous runs (crGlowStitchFeats) and drops repeated consecutive points before normals are computed, so no mesh vertex sits beyond its claimed ring distance + 1 m (the spear assertion) \u2014 base had 336 excess vertices, worst +24.76 m; fixed 0 over, worst +0.86 m. (2) Draft casing anchor crZoomW(12.75) -> crZoomW(9.75) (variant B: extra width over the line halved, reveal 3.0 -> 1.5 px/side), crGlowCasingHalfM follows at 4.875 px. Proof: tests/proof/proof-create-glow-casing-fix.mjs wired into checks.yml. Gate: checks run 43904998801 SUCCESS on head 6f9405de, Codex clean for that head; the codex-bridge startup-failed three times under GitHub's pull_request_target brownout (window ended 2026-11-16 18:00 UTC), then bridge run 43925488510 SUCCESS after one close/reopen trigger, fresh checks 43925487690 SUCCESS, auto-merge fired 18:15:24Z. Merged tree == tested tree (267 blobs, 0 differing); live page byte-identical (sha256 a9f96866) reading Beta 1.216. [Probe repointed 2026-11-17 by the protocol fix round: the proof's gate wiring moved from a named checks.yml step to tests/proof/manifest.json (the single manifest the proof runner executes); the probe now greps the manifest for the same filename - the invariant (this proof runs in the gate) is unchanged.] [Re-pinned 2026-11-23, testing-efficiency rollout: the roster/manifest homes moved - see RECORD.] The manifest run list is deleted (derived roster); the probe now asserts the proof exists on disk and is not retired - exactly the gate-run condition.",
    "fix_id": "create-glow-casing-fix",
    "id": "cgcf-proof-wired",
-   "type": "command_exit0",
-   "command": "python3 -c \"import json,os; m=json.load(open('./tests/proof/manifest.json')); r={e['file'] for e in m['retired']}; assert os.path.exists('./tests/proof/proof-create-glow-casing-fix.mjs') and 'proof-create-glow-casing-fix.mjs' not in r, 'proof not gate-run'\""
+   "type": "command_exit0"
   },
   {
    "added": "2026-11-17",
@@ -8644,22 +8644,22 @@
    "type": "grep_present"
   },
   {
+   "added": "2026-11-17",
    "file": "tests/browser/proxy-bridge.mjs",
    "fix": "Harness fix (PR #101, merge 91135128): localhost CONNECT bridge module exists - it forwards the test Chromium's browser-direct traffic through the VM's authenticating egress proxy (credentials from the environment at runtime only), curing the local drive166 H1/H3 engReady failures and making local e2e-offline completable. Rollback: revert the merge.",
    "fix_id": "harness-proxy-bridge",
    "id": "harness-proxy-bridge-file",
    "pattern": "snow-route-proxy-bridge",
-   "type": "grep_present",
-   "added": "2026-11-17"
+   "type": "grep_present"
   },
   {
+   "added": "2026-11-17",
    "file": "tests/browser/harness.mjs",
    "fix": "Harness fix (PR #101, merge 91135128): launchDrive consults the bridge before launching Chromium - bridge flags only when the environment carries an authenticated proxy; the no-proxy (CI) launch is byte-identical to the pre-fix launch. Rollback: revert the merge.",
    "fix_id": "harness-proxy-bridge",
    "id": "harness-proxy-bridge-wired",
    "pattern": "await ensureProxyBridge()",
-   "type": "grep_present",
-   "added": "2026-11-17"
+   "type": "grep_present"
   },
   {
    "added": "2026-11-17",
@@ -9168,11 +9168,11 @@
   },
   {
    "added": "2026-11-18",
+   "command": "python3 -c \"import json,os; m=json.load(open('./tests/proof/manifest.json')); r={e['file'] for e in m['retired']}; assert os.path.exists('./tests/proof/proof-1229.mjs') and 'proof-1229.mjs' not in r, 'proof not gate-run'\"",
    "fix": "Beta 1.229 Aurora fix round (PR #109, merge 6fbcad76). proof-1229 (the round's 36-check pin: shortcut gone, Ontario filter, motion, watchdogs, red census) stays in the gate-run proof manifest. [Re-pinned 2026-11-23, testing-efficiency rollout: the roster/manifest homes moved - see RECORD.] The manifest run list is deleted (derived roster); the probe now asserts the proof exists on disk and is not retired - exactly the gate-run condition.",
    "fix_id": "aurora-shortcut-removal-1229",
    "id": "aurora1229-proof-manifest",
-   "type": "command_exit0",
-   "command": "python3 -c \"import json,os; m=json.load(open('./tests/proof/manifest.json')); r={e['file'] for e in m['retired']}; assert os.path.exists('./tests/proof/proof-1229.mjs') and 'proof-1229.mjs' not in r, 'proof not gate-run'\""
+   "type": "command_exit0"
   },
   {
    "added": "2026-11-18",
@@ -10446,14 +10446,14 @@
   },
   {
    "added": "2026-11-19",
+   "also_fix_ids": [
+    "whatsnew-probes-general"
+   ],
+   "command": "cd . && node tests/browser/selftest-whatsnew.mjs",
    "fix": "Beta 1.242 (PR #124, merge 9ba5d84b; rollback: revert the merge -> Beta 1.241 at 7fd50737). Andrew's black buttons round: the night dock recipe he picked 2026-11-18 (Bar black, rim light), the three pop-up cuts (the sector pill removed here; 'Clean in progress' and the plain 'Start cancelled' confirmed still absent - both were cut in Beta 1.221), and the hint wording (his exact words, styling untouched). Pinned in tests by proof-1242 and the round's rendered QA (DOM 9/9, pixels 3/3: night button face == tab bar face, diff 0). (Rolled in place by Beta 1.243, PR #125: What's New was replaced by the Beta 1.243 entry; the probe follows it to the current bullet (the same roll this probe's predecessors took each round).) (Rolled in place by Beta 1.244, PR #127: the What's New bullet is replaced each round; the literal follows to the 1.244 bullet.) [Rolled 2026-11-19 by stall-1246: the pinned literal moved with Beta 1.246 (the D-07 fallback line's timer clear became the shared clearTimers; the drive roster gained drive205; the What's New bullet is the 1.246 entry). The claim each probe guards is unchanged.] (What's New bullet pin rolled to the Beta 1.247 entry in round-savebtn-1247, 2026-11-19 - this probe tracks the CURRENT bullet.) (What's New bullet pin rolled to the Beta 1.248 entry in round-labelbug-1248, 2026-11-19 - this probe tracks the CURRENT bullet.) (What's New bullet pin rolled to the Beta 1.249 entry in round-packstall-1249, 2026-11-19 - this probe tracks the CURRENT bullet.) (What's New bullet pin rolled to the Beta 1.258 entry in labelretire-1258, 2026-11-20 - this probe tracks the CURRENT bullet.) [Rolled 2026-11-20 by correct-phase3-a: the What's New bullet rolled at 1.259 and 1.260 without its registry trackers - the pin follows the current bullet, as at the 1.258 close-out.] (Rolled 2026-11-20 by labelmix-1261, Beta 1.261: the What's New re-point rolls to the Beta 1.261 bullet (the standing per-round roll)) (Rolled 2026-11-21 by createfeatherleak-1264, Beta 1.264: the What's New re-point rolls to the Beta 1.264 bullet (the standing per-round roll)) (Rolled 2026-11-21 by createmodenaming-1265, Beta 1.265: the What's New re-point rolls to the Beta 1.265 bullet (the standing per-round roll)) [Rolled 2026-11-21 by create-1267: the What's New entry rolled to the Beta 1.267 entry; the pin follows the current headline bullet, as with the earlier rolls. The claim each probe guards is unchanged.] (Rolled 2026-11-21 by widths-1268, Beta 1.268: the pinned bullet is the CURRENT What's New headline, rolled every round.) (Rolled 2026-11-22 by sync-1270, Beta 1.270: the What's New re-point rolls to the Beta 1.270 bullet (the standing per-round roll).) (Rolled 2026-11-22 by arch2-1272, Beta 1.272: the What's New re-point rolls to the Beta 1.272 bullet (the standing per-round roll).) (Rolled 2026-11-23 by arch4-1276, Beta 1.276: the What's New re-point rolls to the Beta 1.276 bullet (the standing per-round roll).) (Rolled 2026-11-23 by arch5-1277, Beta 1.277: the What's New re-point rolls to the Beta 1.277 bullet (the standing per-round roll).) (Rolled 2026-11-23 by arch6-1278, Beta 1.278: the What's New re-point rolls to the Beta 1.278 bullet (the standing per-round roll).) (Rolled 2026-11-23 by arch7-1279, Beta 1.279: the What's New re-point rolls to the Beta 1.279 bullet (the standing per-round roll).) (Rolled 2026-11-23 by arch8-1280, Beta 1.280: the What's New re-point rolls to the Beta 1.280 bullet (the standing per-round roll).) [Converted 2026-11-23 by machinery-tidy (fix:whatsnew-probes-general): this probe pinned the CURRENT What's New bullet verbatim - the per-release roll the testing-efficiency rollout retired from the proofs. It now runs the general selftest-whatsnew check instead: the claim (the entry carries at least one item, every item <=108 chars, no em dash anywhere in parts/whatsnew.js) is guarded by the check, not the text, so a release no longer rolls this probe by hand.]",
    "fix_id": "registry-roll-1282",
    "id": "buttons1242-whatsnew-bullet",
-   "type": "command_exit0",
-   "command": "cd . && node tests/browser/selftest-whatsnew.mjs",
-   "also_fix_ids": [
-    "whatsnew-probes-general"
-   ]
+   "type": "command_exit0"
   },
   {
    "added": "2026-11-19",
@@ -10752,14 +10752,14 @@
   },
   {
    "added": "2026-11-19",
+   "also_fix_ids": [
+    "whatsnew-probes-general"
+   ],
+   "command": "cd . && node tests/browser/selftest-whatsnew.mjs",
    "fix": "Beta 1.245 (PR #128, merge eeda69b0; rollback: a revert PR restoring the 1.244 behaviour under Beta 1.246). The long-road tap (Andrew's phone report 2026-11-19): tapping Highway 400 showed 'Checking the whole of Highway 400...' and froze for the top-up's 90 s budget. crResolve now cuts the chosen run at the working city's box (crClipLineToBox, parts/create-citydata.js) when a city is in force, the tap is inside it and the run reaches past the box: a cut end is complete by definition, an original in-city end still faces the coverage test, and an unproven one falls through to the exact pre-1.245 logic (edge, the one top-up, pending). The kept piece is chosen by distance to its segments (crSegProjM) - the gate's Codex review caught the vertex form returning Aurora Chambers Crescent's 20 m piece instead of the tapped 398 m piece. chainWays' seed lengths are computed once (parts/create-pick.js; a node differential over all 44,405 pack names shows zero run differences). Gate: plan, build-and-test, tier drives (B) and the codex review gate all SUCCESS (Codex clean receipt on head 442ae108, has_any_findings false); merged tree == tested tree (7304f356); live page byte-identical to the merged build (sha256 c41c64b2). Proof: tests/proof/proof-1245.mjs (13 checks); drive166 J7a/J7b (clip joins), J7d (Gapwater fail-closed top-up), J8c/J8d/J8e (resolver clip pins), J9c (wider-prep sweep). Rendered QA: all 10 previously-edge audit roads resolve locally at the independent clip truth; the 8 ordinary controls byte-identical to 1.244; the Highway 400 headline settles in ~0.5 s with the street added (19,672 m in-city) vs 90,053 ms and nothing added before. If a probe here fails, the round has regressed - restore the shipped form. [Rolled 2026-11-19 by stall-1246: the pinned literal moved with Beta 1.246 (the D-07 fallback line's timer clear became the shared clearTimers; the drive roster gained drive205; the What's New bullet is the 1.246 entry). The claim each probe guards is unchanged.] (What's New bullet pin rolled to the Beta 1.247 entry in round-savebtn-1247, 2026-11-19 - this probe tracks the CURRENT bullet.) (What's New bullet pin rolled to the Beta 1.248 entry in round-labelbug-1248, 2026-11-19 - this probe tracks the CURRENT bullet.) (What's New bullet pin rolled to the Beta 1.249 entry in round-packstall-1249, 2026-11-19 - this probe tracks the CURRENT bullet.) (What's New bullet pin rolled to the Beta 1.258 entry in labelretire-1258, 2026-11-20 - this probe tracks the CURRENT bullet.) [Rolled 2026-11-20 by correct-phase3-a: the What's New bullet rolled at 1.259 and 1.260 without its registry trackers - the pin follows the current bullet, as at the 1.258 close-out.] (Rolled 2026-11-20 by labelmix-1261, Beta 1.261: the What's New re-point rolls to the Beta 1.261 bullet (the standing per-round roll)) (Rolled 2026-11-21 by createfeatherleak-1264, Beta 1.264: the What's New re-point rolls to the Beta 1.264 bullet (the standing per-round roll)) (Rolled 2026-11-21 by createmodenaming-1265, Beta 1.265: the What's New re-point rolls to the Beta 1.265 bullet (the standing per-round roll)) [Rolled 2026-11-21 by create-1267: the What's New entry rolled to the Beta 1.267 entry; the pin follows the current headline bullet, as with the earlier rolls. The claim each probe guards is unchanged.] (Rolled 2026-11-21 by widths-1268, Beta 1.268: the pinned bullet is the CURRENT What's New headline, rolled every round.) (Rolled 2026-11-22 by sync-1270, Beta 1.270: the What's New re-point rolls to the Beta 1.270 bullet (the standing per-round roll).) (Rolled 2026-11-22 by arch2-1272, Beta 1.272: the What's New re-point rolls to the Beta 1.272 bullet (the standing per-round roll).) (Rolled 2026-11-23 by arch4-1276, Beta 1.276: the What's New re-point rolls to the Beta 1.276 bullet (the standing per-round roll).) (Rolled 2026-11-23 by arch5-1277, Beta 1.277: the What's New re-point rolls to the Beta 1.277 bullet (the standing per-round roll).) (Rolled 2026-11-23 by arch6-1278, Beta 1.278: the What's New re-point rolls to the Beta 1.278 bullet (the standing per-round roll).) (Rolled 2026-11-23 by arch7-1279, Beta 1.279: the What's New re-point rolls to the Beta 1.279 bullet (the standing per-round roll).) (Rolled 2026-11-23 by arch8-1280, Beta 1.280: the What's New re-point rolls to the Beta 1.280 bullet (the standing per-round roll).) [Converted 2026-11-23 by machinery-tidy (fix:whatsnew-probes-general): this probe pinned the CURRENT What's New bullet verbatim - the per-release roll the testing-efficiency rollout retired from the proofs. It now runs the general selftest-whatsnew check instead: the claim (the entry carries at least one item, every item <=108 chars, no em dash anywhere in parts/whatsnew.js) is guarded by the check, not the text, so a release no longer rolls this probe by hand.]",
    "fix_id": "registry-roll-1282",
    "id": "longroad1245-whatsnew",
-   "type": "command_exit0",
-   "command": "cd . && node tests/browser/selftest-whatsnew.mjs",
-   "also_fix_ids": [
-    "whatsnew-probes-general"
-   ]
+   "type": "command_exit0"
   },
   {
    "added": "2026-11-19",
@@ -10826,14 +10826,14 @@
   },
   {
    "added": "2026-11-19",
+   "also_fix_ids": [
+    "whatsnew-probes-general"
+   ],
+   "command": "cd . && node tests/browser/selftest-whatsnew.mjs",
    "fix": "Beta 1.247 (PR #130, merge b38c89b9; rollback: a revert PR restoring the white primary Save under Beta 1.248). Andrew's pick (2026-11-19, from the name-pane sample): the Name your route pane stacked three whites - two text boxes (white pill, his standing ruling) and the Save route button in the same white primary face. #crSaveBtn loses the `primary` class in parts/head.html and wears the plain .rmBtn soft fill (rgba(255,255,255,.18), white text, soft shadow, 58px, radius 14px) like Create new route / Manual search. The other five .primary wearers keep the white face; .rmBtn.primary's definition is untouched. Rendered QA on both trees: Save's computed face == Create new route's on the full set incl. the 342x58 box; face median (82,107,219) vs pristine (255,255,255); pane crop 0 differing px outside the button + shadow footprint. (What's New bullet pin rolled to the Beta 1.248 entry in round-labelbug-1248, 2026-11-19 - this probe tracks the CURRENT bullet.) (What's New bullet pin rolled to the Beta 1.249 entry in round-packstall-1249, 2026-11-19 - this probe tracks the CURRENT bullet.) (What's New bullet pin rolled to the Beta 1.258 entry in labelretire-1258, 2026-11-20 - this probe tracks the CURRENT bullet.) [Rolled 2026-11-20 by correct-phase3-a: the What's New bullet rolled at 1.259 and 1.260 without its registry trackers - the pin follows the current bullet, as at the 1.258 close-out.] (Rolled 2026-11-20 by labelmix-1261, Beta 1.261: the What's New re-point rolls to the Beta 1.261 bullet (the standing per-round roll)) (Rolled 2026-11-21 by createfeatherleak-1264, Beta 1.264: the What's New re-point rolls to the Beta 1.264 bullet (the standing per-round roll)) (Rolled 2026-11-21 by createmodenaming-1265, Beta 1.265: the What's New re-point rolls to the Beta 1.265 bullet (the standing per-round roll)) [Rolled 2026-11-21 by create-1267: the What's New entry rolled to the Beta 1.267 entry; the pin follows the current headline bullet, as with the earlier rolls. The claim each probe guards is unchanged.] (Rolled 2026-11-21 by widths-1268, Beta 1.268: the pinned bullet is the CURRENT What's New headline, rolled every round.) (Rolled 2026-11-22 by sync-1270, Beta 1.270: the What's New re-point rolls to the Beta 1.270 bullet (the standing per-round roll).) (Rolled 2026-11-22 by arch2-1272, Beta 1.272: the What's New re-point rolls to the Beta 1.272 bullet (the standing per-round roll).) (Rolled 2026-11-23 by arch4-1276, Beta 1.276: the What's New re-point rolls to the Beta 1.276 bullet (the standing per-round roll).) (Rolled 2026-11-23 by arch5-1277, Beta 1.277: the What's New re-point rolls to the Beta 1.277 bullet (the standing per-round roll).) (Rolled 2026-11-23 by arch6-1278, Beta 1.278: the What's New re-point rolls to the Beta 1.278 bullet (the standing per-round roll).) (Rolled 2026-11-23 by arch7-1279, Beta 1.279: the What's New re-point rolls to the Beta 1.279 bullet (the standing per-round roll).) (Rolled 2026-11-23 by arch8-1280, Beta 1.280: the What's New re-point rolls to the Beta 1.280 bullet (the standing per-round roll).) [Converted 2026-11-23 by machinery-tidy (fix:whatsnew-probes-general): this probe pinned the CURRENT What's New bullet verbatim - the per-release roll the testing-efficiency rollout retired from the proofs. It now runs the general selftest-whatsnew check instead: the claim (the entry carries at least one item, every item <=108 chars, no em dash anywhere in parts/whatsnew.js) is guarded by the check, not the text, so a release no longer rolls this probe by hand.]",
    "fix_id": "registry-roll-1282",
    "id": "savebtn1247-whatsnew",
-   "type": "command_exit0",
-   "command": "cd . && node tests/browser/selftest-whatsnew.mjs",
-   "also_fix_ids": [
-    "whatsnew-probes-general"
-   ]
+   "type": "command_exit0"
   },
   {
    "added": "2026-11-19",
@@ -10890,14 +10890,14 @@
   },
   {
    "added": "2026-11-19",
+   "also_fix_ids": [
+    "whatsnew-probes-general"
+   ],
+   "command": "cd . && node tests/browser/selftest-whatsnew.mjs",
    "fix": "Beta 1.248 (PR #131, merge 12c8c974; rollback: a revert PR restoring the Beta 1.247 behaviour under Beta 1.249). The street-name label fix (Andrew's report 2026-11-18): MapLibre's variable-anchor placement prefers the anchor the previous placement pass chose and keeps it while it still places, so an anchor first chosen mid-flight (intermediate zooms, tiles still arriving) stuck for the session with the name beside its street - zooming no cure, a theme swap (a fresh style) the only cure. engine.js GLP.rePlaceTitles() rebuilds the labelpts source in place (the same LABELPTS data; streetnamespt1-4 re-added with their live specs at their stack seats), giving the titles a fresh cross-tile index; app5.js armTitleRePlace() arms it on the pick flight only (flyTo -> moveend -> idle, 2.5 s run-once backstop). Proof: tests/proof/proof-1248.mjs (14 checks); the round's rendered measurement suite showed zero off-street names across 6 cold-night + 1 warm + 1 cold-day boots on the fixed build (the re-place fired once per pick, 6.6-10.7 ms, after the flight and idle) and flagged pristine 1.247 boots with the stage-1 signature (Boddy 19.9 px off its street). If a probe here fails, the round has regressed - restore the shipped form. (What's New bullet pin rolled to the Beta 1.249 entry in round-packstall-1249, 2026-11-19 - this probe tracks the CURRENT bullet.) (What's New bullet pin rolled to the Beta 1.258 entry in labelretire-1258, 2026-11-20 - this probe tracks the CURRENT bullet.) [Rolled 2026-11-20 by correct-phase3-a: the What's New bullet rolled at 1.259 and 1.260 without its registry trackers - the pin follows the current bullet, as at the 1.258 close-out.] (Rolled 2026-11-20 by labelmix-1261, Beta 1.261: the What's New re-point rolls to the Beta 1.261 bullet (the standing per-round roll)) (Rolled 2026-11-21 by createfeatherleak-1264, Beta 1.264: the What's New re-point rolls to the Beta 1.264 bullet (the standing per-round roll)) (Rolled 2026-11-21 by createmodenaming-1265, Beta 1.265: the What's New re-point rolls to the Beta 1.265 bullet (the standing per-round roll)) [Rolled 2026-11-21 by create-1267: the What's New entry rolled to the Beta 1.267 entry; the pin follows the current headline bullet, as with the earlier rolls. The claim each probe guards is unchanged.] (Rolled 2026-11-21 by widths-1268, Beta 1.268: the pinned bullet is the CURRENT What's New headline, rolled every round.) (Rolled 2026-11-22 by sync-1270, Beta 1.270: the What's New re-point rolls to the Beta 1.270 bullet (the standing per-round roll).) (Rolled 2026-11-22 by arch2-1272, Beta 1.272: the What's New re-point rolls to the Beta 1.272 bullet (the standing per-round roll).) (Rolled 2026-11-23 by arch4-1276, Beta 1.276: the What's New re-point rolls to the Beta 1.276 bullet (the standing per-round roll).) (Rolled 2026-11-23 by arch5-1277, Beta 1.277: the What's New re-point rolls to the Beta 1.277 bullet (the standing per-round roll).) (Rolled 2026-11-23 by arch6-1278, Beta 1.278: the What's New re-point rolls to the Beta 1.278 bullet (the standing per-round roll).) (Rolled 2026-11-23 by arch7-1279, Beta 1.279: the What's New re-point rolls to the Beta 1.279 bullet (the standing per-round roll).) (Rolled 2026-11-23 by arch8-1280, Beta 1.280: the What's New re-point rolls to the Beta 1.280 bullet (the standing per-round roll).) [Converted 2026-11-23 by machinery-tidy (fix:whatsnew-probes-general): this probe pinned the CURRENT What's New bullet verbatim - the per-release roll the testing-efficiency rollout retired from the proofs. It now runs the general selftest-whatsnew check instead: the claim (the entry carries at least one item, every item <=108 chars, no em dash anywhere in parts/whatsnew.js) is guarded by the check, not the text, so a release no longer rolls this probe by hand.]",
    "fix_id": "registry-roll-1282",
    "id": "labelbug1248-whatsnew",
-   "type": "command_exit0",
-   "command": "cd . && node tests/browser/selftest-whatsnew.mjs",
-   "also_fix_ids": [
-    "whatsnew-probes-general"
-   ]
+   "type": "command_exit0"
   },
   {
    "added": "2026-11-19",
@@ -11027,14 +11027,14 @@
   },
   {
    "added": "2026-11-19",
+   "also_fix_ids": [
+    "whatsnew-probes-general"
+   ],
+   "command": "cd . && node tests/browser/selftest-whatsnew.mjs",
    "fix": "Beta 1.249 (PR #133, merge 42f4dc62; rollback: a revert PR restoring the Beta 1.248 behaviour under Beta 1.250). The pack-download stall rule (Andrew's decision, 2026-11-19): the city pack download - the one download left with no byte-level stall rule after 1.246 - is now one watched attempt (crPackDownload) carrying a silence timer on two CR_TIMING windows, 120 s before the first byte (packFirstByteMs) and 60 s between bytes once flowing (packStallMs); a silence kill is tagged (err.packStall) and retries INSIDE crPackLoad's cached promise, so nothing already landed is discarded; the retry stands down when the load stops being the session's wanted one and past CR_TIMING.stallMs. Pinned in tests by proof-1249 and drive206. If a probe here fails, the round has regressed - restore the shipped form. (What's New bullet pin rolled to the Beta 1.258 entry in labelretire-1258, 2026-11-20 - this probe tracks the CURRENT bullet.) [Rolled 2026-11-20 by correct-phase3-a: the What's New bullet rolled at 1.259 and 1.260 without its registry trackers - the pin follows the current bullet, as at the 1.258 close-out.] (Rolled 2026-11-20 by labelmix-1261, Beta 1.261: the What's New re-point rolls to the Beta 1.261 bullet (the standing per-round roll)) (Rolled 2026-11-21 by createfeatherleak-1264, Beta 1.264: the What's New re-point rolls to the Beta 1.264 bullet (the standing per-round roll)) (Rolled 2026-11-21 by createmodenaming-1265, Beta 1.265: the What's New re-point rolls to the Beta 1.265 bullet (the standing per-round roll)) [Rolled 2026-11-21 by create-1267: the What's New entry rolled to the Beta 1.267 entry; the pin follows the current headline bullet, as with the earlier rolls. The claim each probe guards is unchanged.] (Rolled 2026-11-21 by widths-1268, Beta 1.268: the pinned bullet is the CURRENT What's New headline, rolled every round.) (Rolled 2026-11-22 by sync-1270, Beta 1.270: the What's New re-point rolls to the Beta 1.270 bullet (the standing per-round roll).) (Rolled 2026-11-22 by arch2-1272, Beta 1.272: the What's New re-point rolls to the Beta 1.272 bullet (the standing per-round roll).) (Rolled 2026-11-23 by arch4-1276, Beta 1.276: the What's New re-point rolls to the Beta 1.276 bullet (the standing per-round roll).) (Rolled 2026-11-23 by arch5-1277, Beta 1.277: the What's New re-point rolls to the Beta 1.277 bullet (the standing per-round roll).) (Rolled 2026-11-23 by arch6-1278, Beta 1.278: the What's New re-point rolls to the Beta 1.278 bullet (the standing per-round roll).) (Rolled 2026-11-23 by arch7-1279, Beta 1.279: the What's New re-point rolls to the Beta 1.279 bullet (the standing per-round roll).) (Rolled 2026-11-23 by arch8-1280, Beta 1.280: the What's New re-point rolls to the Beta 1.280 bullet (the standing per-round roll).) [Converted 2026-11-23 by machinery-tidy (fix:whatsnew-probes-general): this probe pinned the CURRENT What's New bullet verbatim - the per-release roll the testing-efficiency rollout retired from the proofs. It now runs the general selftest-whatsnew check instead: the claim (the entry carries at least one item, every item <=108 chars, no em dash anywhere in parts/whatsnew.js) is guarded by the check, not the text, so a release no longer rolls this probe by hand.]",
    "fix_id": "registry-roll-1282",
    "id": "packstall1249-whatsnew",
-   "type": "command_exit0",
-   "command": "cd . && node tests/browser/selftest-whatsnew.mjs",
-   "also_fix_ids": [
-    "whatsnew-probes-general"
-   ]
+   "type": "command_exit0"
   },
   {
    "added": "2026-11-19",
@@ -11665,14 +11665,14 @@
   },
   {
    "added": "2026-11-20",
+   "also_fix_ids": [
+    "whatsnew-probes-general"
+   ],
+   "command": "cd . && node tests/browser/selftest-whatsnew.mjs",
    "fix": "Beta 1.261 (labelmix-1261; Andrew's label-mix decision, 2026-11-20): the app titles are restored below zoom 15 (capped there), the 1.259 priority lane is deleted, the basemap major layer splits at 15 with the route-name exclusion on its '-pre15' copy, and the engine owns a standing title heal (armTitleHeal) so names sit on their streets after any camera move. Proof: tests/proof/proof-1261.mjs; drive214's M sections grade the rendered page. (Rolled 2026-11-21 by createfeatherleak-1264, Beta 1.264: the What's New re-point rolls to the Beta 1.264 bullet (the standing per-round roll)) (Rolled 2026-11-21 by createmodenaming-1265, Beta 1.265: the What's New re-point rolls to the Beta 1.265 bullet (the standing per-round roll)) [Rolled 2026-11-21 by create-1267: the What's New entry rolled to the Beta 1.267 entry; the pin follows the current headline bullet, as with the earlier rolls. The claim each probe guards is unchanged.] (Rolled 2026-11-21 by widths-1268, Beta 1.268: the pinned bullet is the CURRENT What's New headline, rolled every round.) (Rolled 2026-11-22 by sync-1270, Beta 1.270: the What's New re-point rolls to the Beta 1.270 bullet (the standing per-round roll).) (Rolled 2026-11-22 by arch2-1272, Beta 1.272: the What's New re-point rolls to the Beta 1.272 bullet (the standing per-round roll).) (Rolled 2026-11-23 by arch4-1276, Beta 1.276: the What's New re-point rolls to the Beta 1.276 bullet (the standing per-round roll).) (Rolled 2026-11-23 by arch5-1277, Beta 1.277: the What's New re-point rolls to the Beta 1.277 bullet (the standing per-round roll).) (Rolled 2026-11-23 by arch6-1278, Beta 1.278: the What's New re-point rolls to the Beta 1.278 bullet (the standing per-round roll).) (Rolled 2026-11-23 by arch7-1279, Beta 1.279: the What's New re-point rolls to the Beta 1.279 bullet (the standing per-round roll).) (Rolled 2026-11-23 by arch8-1280, Beta 1.280: the What's New re-point rolls to the Beta 1.280 bullet (the standing per-round roll).) [Converted 2026-11-23 by machinery-tidy (fix:whatsnew-probes-general): this probe pinned the CURRENT What's New bullet verbatim - the per-release roll the testing-efficiency rollout retired from the proofs. It now runs the general selftest-whatsnew check instead: the claim (the entry carries at least one item, every item <=108 chars, no em dash anywhere in parts/whatsnew.js) is guarded by the check, not the text, so a release no longer rolls this probe by hand.]",
    "fix_id": "registry-roll-1282",
    "id": "labelmix1261-whatsnew",
-   "type": "command_exit0",
-   "command": "cd . && node tests/browser/selftest-whatsnew.mjs",
-   "also_fix_ids": [
-    "whatsnew-probes-general"
-   ]
+   "type": "command_exit0"
   },
   {
    "added": "2026-11-20",
@@ -11808,51 +11808,51 @@
    "type": "command_exit0"
   },
   {
+   "added": "2026-11-21",
    "file": "parts/create-pick.js",
    "fix_id": "intersection-1262",
    "id": "intersection1262-dot-layer",
    "pattern": "map.addLayer({ id: 'crIsectDot', type: 'circle', source: CR_ISECT_SRC, paint: { 'circle-radius': 7, 'circle-color': '#2C4AD2' } }, before)",
-   "type": "grep_present",
-   "added": "2026-11-21"
+   "type": "grep_present"
   },
   {
+   "added": "2026-11-21",
    "file": "parts/create-pick.js",
    "fix_id": "intersection-1262",
    "id": "intersection1262-zoom17",
    "pattern": "zoom: Math.max(map.getZoom(), 17)",
-   "type": "grep_present",
-   "added": "2026-11-21"
+   "type": "grep_present"
   },
   {
+   "added": "2026-11-21",
    "file": "parts/create-pick.js",
    "fix_id": "intersection-1262",
    "id": "intersection1262-set-seat",
    "pattern": "crIsectSet(lat, lon, cur.display_name);",
-   "type": "grep_present",
-   "added": "2026-11-21"
+   "type": "grep_present"
   },
   {
+   "added": "2026-11-21",
    "file": "parts/create-pick.js",
    "fix_id": "intersection-1262",
    "id": "intersection1262-pulse-law",
    "pattern": "map.setPaintProperty('crIsectHalo', 'circle-radius', 7 + 14 * ease);",
-   "type": "grep_present",
-   "added": "2026-11-21"
+   "type": "grep_present"
   },
   {
+   "added": "2026-11-21",
    "file": "parts/create-pick.js",
    "fix_id": "intersection-1262",
    "id": "intersection1262-teardown-core",
    "pattern": "crIsectPoi = null; crIsectPulseStop(); crIsectHaloRest();",
-   "type": "grep_present",
-   "added": "2026-11-21"
+   "type": "grep_present"
   },
   {
+   "added": "2026-11-21",
    "command": "cd . && node tests/proof/proof-1262.mjs",
    "fix_id": "intersection-1262",
    "id": "intersection1262-proof",
-   "type": "command_exit0",
-   "added": "2026-11-21"
+   "type": "command_exit0"
   },
   {
    "added": "2026-11-21",
@@ -11987,14 +11987,14 @@
   },
   {
    "added": "2026-11-21",
+   "also_fix_ids": [
+    "whatsnew-probes-general"
+   ],
+   "command": "cd . && node tests/browser/selftest-whatsnew.mjs",
    "fix": "Beta 1.267 (create-1267; the CREATE round: dead-end feather 10 m beside the 15 m boundary feather, names on top in create mode, the Done flight, the shorter keep-screen-awake wording). (Rolled 2026-11-21 by widths-1268, Beta 1.268: the pinned bullet is the CURRENT What's New headline, rolled every round.) (Rolled 2026-11-22 by sync-1270, Beta 1.270: the What's New re-point rolls to the Beta 1.270 bullet (the standing per-round roll).) (Rolled 2026-11-22 by arch2-1272, Beta 1.272: the What's New re-point rolls to the Beta 1.272 bullet (the standing per-round roll).) (Rolled 2026-11-23 by arch4-1276, Beta 1.276: the What's New re-point rolls to the Beta 1.276 bullet (the standing per-round roll).) (Rolled 2026-11-23 by arch5-1277, Beta 1.277: the What's New re-point rolls to the Beta 1.277 bullet (the standing per-round roll).) (Rolled 2026-11-23 by arch6-1278, Beta 1.278: the What's New re-point rolls to the Beta 1.278 bullet (the standing per-round roll).) (Rolled 2026-11-23 by arch7-1279, Beta 1.279: the What's New re-point rolls to the Beta 1.279 bullet (the standing per-round roll).) (Rolled 2026-11-23 by arch8-1280, Beta 1.280: the What's New re-point rolls to the Beta 1.280 bullet (the standing per-round roll).) [Converted 2026-11-23 by machinery-tidy (fix:whatsnew-probes-general): this probe pinned the CURRENT What's New bullet verbatim - the per-release roll the testing-efficiency rollout retired from the proofs. It now runs the general selftest-whatsnew check instead: the claim (the entry carries at least one item, every item <=108 chars, no em dash anywhere in parts/whatsnew.js) is guarded by the check, not the text, so a release no longer rolls this probe by hand.]",
    "fix_id": "registry-roll-1282",
    "id": "create1267-whatsnew",
-   "type": "command_exit0",
-   "command": "cd . && node tests/browser/selftest-whatsnew.mjs",
-   "also_fix_ids": [
-    "whatsnew-probes-general"
-   ]
+   "type": "command_exit0"
   },
   {
    "added": "2026-11-21",
@@ -12130,25 +12130,25 @@
   },
   {
    "added": "2026-11-21",
+   "also_fix_ids": [
+    "whatsnew-probes-general"
+   ],
+   "command": "cd . && node tests/browser/selftest-whatsnew.mjs",
    "fix": "Beta 1.269 (create-sheet-fixes-1269; the CREATE SHEET FIXES round: Andrew's two 2026-11-21 calls from live use of Beta 1.267 - (1) the Done flight goes FLAT (pitch 0) and fits the whole draft into the visible map area ABOVE the Review sheet, the fit's bottom padding being the sheet's measured offsetHeight + 24, never a guessed constant; (2) the trim pill's Cancel becomes Deselect (his trim-sheet sample pick C, no corner x): Deselect removes the ENTIRE road from the draft through crRemoveStreet, the ONE removal path the Review row x uses, and closes the pill; Done keeps the trims as before; the tap-away remains the cancel and keeps the Beta 1.129 snapshot restore untouched. Rollback: a revert PR restoring the Beta 1.268 behaviour under Beta 1.270). (Rolled 2026-11-22 by sync-1270, Beta 1.270: the What's New re-point rolls to the Beta 1.270 bullet (the standing per-round roll).) (Rolled 2026-11-22 by arch2-1272, Beta 1.272: the What's New re-point rolls to the Beta 1.272 bullet (the standing per-round roll).) (Rolled 2026-11-23 by arch4-1276, Beta 1.276: the What's New re-point rolls to the Beta 1.276 bullet (the standing per-round roll).) (Rolled 2026-11-23 by arch5-1277, Beta 1.277: the What's New re-point rolls to the Beta 1.277 bullet (the standing per-round roll).) (Rolled 2026-11-23 by arch6-1278, Beta 1.278: the What's New re-point rolls to the Beta 1.278 bullet (the standing per-round roll).) (Rolled 2026-11-23 by arch7-1279, Beta 1.279: the What's New re-point rolls to the Beta 1.279 bullet (the standing per-round roll).) (Rolled 2026-11-23 by arch8-1280, Beta 1.280: the What's New re-point rolls to the Beta 1.280 bullet (the standing per-round roll).) [Converted 2026-11-23 by machinery-tidy (fix:whatsnew-probes-general): this probe pinned the CURRENT What's New bullet verbatim - the per-release roll the testing-efficiency rollout retired from the proofs. It now runs the general selftest-whatsnew check instead: the claim (the entry carries at least one item, every item <=108 chars, no em dash anywhere in parts/whatsnew.js) is guarded by the check, not the text, so a release no longer rolls this probe by hand.]",
    "fix_id": "registry-roll-1282",
    "id": "createsheet1269-whatsnew",
-   "type": "command_exit0",
-   "command": "cd . && node tests/browser/selftest-whatsnew.mjs",
-   "also_fix_ids": [
-    "whatsnew-probes-general"
-   ]
+   "type": "command_exit0"
   },
   {
    "added": "2026-11-21",
+   "also_fix_ids": [
+    "whatsnew-probes-general"
+   ],
+   "command": "cd . && node tests/browser/selftest-whatsnew.mjs",
    "fix": "Beta 1.269 (create-sheet-fixes-1269; the CREATE SHEET FIXES round: Andrew's two 2026-11-21 calls from live use of Beta 1.267 - (1) the Done flight goes FLAT (pitch 0) and fits the whole draft into the visible map area ABOVE the Review sheet, the fit's bottom padding being the sheet's measured offsetHeight + 24, never a guessed constant; (2) the trim pill's Cancel becomes Deselect (his trim-sheet sample pick C, no corner x): Deselect removes the ENTIRE road from the draft through crRemoveStreet, the ONE removal path the Review row x uses, and closes the pill; Done keeps the trims as before; the tap-away remains the cancel and keeps the Beta 1.129 snapshot restore untouched. Rollback: a revert PR restoring the Beta 1.268 behaviour under Beta 1.270). (Rolled 2026-11-22 by sync-1270, Beta 1.270: the What's New re-point rolls to the Beta 1.270 bullet (the standing per-round roll).) (Rolled 2026-11-22 by arch2-1272, Beta 1.272: the What's New re-point rolls to the Beta 1.272 bullet (the standing per-round roll).) (Rolled 2026-11-23 by arch4-1276, Beta 1.276: the What's New re-point rolls to the Beta 1.276 bullet (the standing per-round roll).) (Rolled 2026-11-23 by arch5-1277, Beta 1.277: the What's New re-point rolls to the Beta 1.277 bullet (the standing per-round roll).) (Rolled 2026-11-23 by arch6-1278, Beta 1.278: the What's New re-point rolls to the Beta 1.278 bullet (the standing per-round roll).) (Rolled 2026-11-23 by arch7-1279, Beta 1.279: the What's New re-point rolls to the Beta 1.279 bullet (the standing per-round roll).) (Rolled 2026-11-23 by arch8-1280, Beta 1.280: the What's New re-point rolls to the Beta 1.280 bullet (the standing per-round roll).) [Converted 2026-11-23 by machinery-tidy (fix:whatsnew-probes-general): this probe pinned the CURRENT What's New bullet verbatim - the per-release roll the testing-efficiency rollout retired from the proofs. It now runs the general selftest-whatsnew check instead: the claim (the entry carries at least one item, every item <=108 chars, no em dash anywhere in parts/whatsnew.js) is guarded by the check, not the text, so a release no longer rolls this probe by hand.]",
    "fix_id": "registry-roll-1282",
    "id": "createsheet1269-whatsnew-2",
-   "type": "command_exit0",
-   "command": "cd . && node tests/browser/selftest-whatsnew.mjs",
-   "also_fix_ids": [
-    "whatsnew-probes-general"
-   ]
+   "type": "command_exit0"
   },
   {
    "added": "2026-11-21",
@@ -12232,14 +12232,14 @@
   },
   {
    "added": "2026-11-22",
+   "also_fix_ids": [
+    "sync-1270-codex-p1"
+   ],
    "command": "cd . && node tests/proof/proof-1270.mjs",
    "fix": "Beta 1.270 (sync-1270; Andrew's synchronised-streaming design, 2026-11-21): the 1.266 hold cycle is retired; titles stream with the map and the 1.248 re-place survives only as the conditional cure inside app5's title guard - at moveend the guard counts placed titles and skips the teardown when the count is zero. drive219 grades the behaviour (16/16 on the fixed tree; red on 1.269); proof-1270 pins the shape (12/12). If a probe here fails, the round has regressed - restore the shipped form.",
    "fix_id": "sync-1270",
    "id": "sync1270-proof",
-   "type": "command_exit0",
-   "also_fix_ids": [
-    "sync-1270-codex-p1"
-   ]
+   "type": "command_exit0"
   },
   {
    "added": "2026-11-22",
@@ -12389,283 +12389,283 @@
    "type": "grep_present"
   },
   {
-   "id": "arch1-board-setside",
-   "type": "grep_present",
+   "added": "2026-11-22",
    "file": "parts/app1.js",
-   "pattern": "setSide(name, idx, side, on)",
    "fix": "Beta 1.274 (programme #1): the piece mutation lives in BOARD.setSide; if this probe fails the operation moved or was renamed - update the census anchors and this probe together.",
-   "added": "2026-11-22",
-   "fix_id": "arch1-board-writeban-1274"
+   "fix_id": "arch1-board-writeban-1274",
+   "id": "arch1-board-setside",
+   "pattern": "setSide(name, idx, side, on)",
+   "type": "grep_present"
   },
   {
-   "id": "arch1-board-completestreet",
-   "type": "grep_present",
+   "added": "2026-11-22",
    "file": "parts/app1.js",
-   "pattern": "completeStreet(name, via, at)",
    "fix": "Beta 1.274 (programme #1): the whole-street mutation lives in BOARD.completeStreet; same rule as arch1-board-setside.",
-   "added": "2026-11-22",
-   "fix_id": "arch1-board-writeban-1274"
+   "fix_id": "arch1-board-writeban-1274",
+   "id": "arch1-board-completestreet",
+   "pattern": "completeStreet(name, via, at)",
+   "type": "grep_present"
   },
   {
-   "id": "arch1-board-clearstreet",
-   "type": "grep_present",
+   "added": "2026-11-22",
    "file": "parts/app1.js",
-   "pattern": "clearStreet(name)",
    "fix": "Beta 1.274 (programme #1): the street-clearing mutation lives in BOARD.clearStreet; same rule as arch1-board-setside.",
-   "added": "2026-11-22",
-   "fix_id": "arch1-board-writeban-1274"
+   "fix_id": "arch1-board-writeban-1274",
+   "id": "arch1-board-clearstreet",
+   "pattern": "clearStreet(name)",
+   "type": "grep_present"
   },
   {
-   "id": "arch1-ban-machinery",
-   "type": "grep_present",
+   "added": "2026-11-22",
    "file": "tests/browser/selftest-foreign-writes.mjs",
-   "pattern": "function banViolations(res)",
    "fix": "Beta 1.274 (programme #1): the write-ban check inside the foreign-writes census; if it is gone, the ban is not enforced anywhere - restore it before shipping.",
-   "added": "2026-11-22",
-   "fix_id": "arch1-board-writeban-1274"
+   "fix_id": "arch1-board-writeban-1274",
+   "id": "arch1-ban-machinery",
+   "pattern": "function banViolations(res)",
+   "type": "grep_present"
   },
   {
-   "id": "arch1-census-forbidden",
-   "type": "grep_present",
+   "added": "2026-11-22",
    "file": "tests/browser/fixtures/foreign-writes-census.json",
-   "pattern": "\"forbidden\"",
    "fix": "Beta 1.274 (programme #1): the pinned census carries the FORBIDDEN table; a regenerated census without it means the ban data was dropped in a re-pin.",
-   "added": "2026-11-22",
-   "fix_id": "arch1-board-writeban-1274"
+   "fix_id": "arch1-board-writeban-1274",
+   "id": "arch1-census-forbidden",
+   "pattern": "\"forbidden\"",
+   "type": "grep_present"
   },
   {
-   "id": "arch1-app2-wrapper",
-   "type": "grep_present",
+   "added": "2026-11-22",
    "file": "parts/app2.js",
-   "pattern": "const t = BOARD.setSide(name, idx, side, on);",
    "fix": "Beta 1.274 (programme #1): applyPiece is a wrapper over BOARD.setSide; if the direct board writes return to app2 the census ban fails first - this probe names the intended shape.",
-   "added": "2026-11-22",
-   "fix_id": "arch1-board-writeban-1274"
+   "fix_id": "arch1-board-writeban-1274",
+   "id": "arch1-app2-wrapper",
+   "pattern": "const t = BOARD.setSide(name, idx, side, on);",
+   "type": "grep_present"
   },
   {
-   "id": "arch3-persist-owner",
-   "type": "grep_present",
+   "added": "2026-11-22",
    "file": "parts/app1.js",
-   "pattern": "const PERSIST = {",
    "fix": "Beta 1.275 (programme #3): PERSIST owns the persistence scheduling state (flags, windows, fence) in app1; if this probe fails the owner moved or was renamed - update the census anchors and this probe together.",
-   "added": "2026-11-22",
-   "fix_id": "arch3-persist-1275"
+   "fix_id": "arch3-persist-1275",
+   "id": "arch3-persist-owner",
+   "pattern": "const PERSIST = {",
+   "type": "grep_present"
   },
   {
-   "id": "arch3-latefn",
-   "type": "grep_present",
+   "added": "2026-11-22",
    "file": "parts/app1.js",
-   "pattern": "function lateFn(name)",
    "fix": "Beta 1.275 (programme #3): the flush step table resolves its app3 late writers through the one lateFn helper; a return to per-line typeof probes is the drift this probe catches.",
-   "added": "2026-11-22",
-   "fix_id": "arch3-persist-1275"
+   "fix_id": "arch3-persist-1275",
+   "id": "arch3-latefn",
+   "pattern": "function lateFn(name)",
+   "type": "grep_present"
   },
   {
-   "id": "arch3-fence-doorway-app4",
-   "type": "grep_present",
+   "added": "2026-11-22",
    "file": "parts/app4.js",
-   "pattern": "PERSIST.fenceUp();",
    "fix": "Beta 1.275 (programme #3): the restore raises the write fence through PERSIST.fenceUp, never a foreign write; if this probe fails the doorway was bypassed.",
-   "added": "2026-11-22",
-   "fix_id": "arch3-persist-1275"
+   "fix_id": "arch3-persist-1275",
+   "id": "arch3-fence-doorway-app4",
+   "pattern": "PERSIST.fenceUp();",
+   "type": "grep_present"
   },
   {
-   "id": "arch3-no-bare-restoring-app4",
-   "type": "grep_absent",
+   "added": "2026-11-22",
    "file": "parts/app4.js",
-   "pattern": "restoring = true",
    "fix": "Beta 1.275 (programme #3): the retired bare restoring binding must never be written again - the fence is PERSIST's; a hit here is a regression to a foreign/implicit write.",
-   "added": "2026-11-22",
-   "fix_id": "arch3-persist-1275"
+   "fix_id": "arch3-persist-1275",
+   "id": "arch3-no-bare-restoring-app4",
+   "pattern": "restoring = true",
+   "type": "grep_absent"
   },
   {
-   "id": "arch3-notewrite-doorway",
-   "type": "grep_present",
+   "added": "2026-11-22",
    "file": "parts/app4.js",
-   "pattern": "PERSIST.noteWrite('trail')",
    "fix": "Beta 1.275 (programme #3): clearTrailAll stamps the trail throttle window through PERSIST.noteWrite, not a foreign write to the old lastTrailSave binding.",
-   "added": "2026-11-22",
-   "fix_id": "arch3-persist-1275"
+   "fix_id": "arch3-persist-1275",
+   "id": "arch3-notewrite-doorway",
+   "pattern": "PERSIST.noteWrite('trail')",
+   "type": "grep_present"
   },
   {
-   "id": "arch3-implicit-guard",
-   "type": "grep_present",
+   "added": "2026-11-22",
    "file": "tests/browser/selftest-foreign-writes.mjs",
-   "pattern": "no implicit-global write targets in the tree (architecture #3)",
    "fix": "Beta 1.275 (programme #3): the foreign-writes selftest asserts zero implicit-global write targets - the hole a planted bare restoring write passed through before this check existed.",
-   "added": "2026-11-22",
-   "fix_id": "arch3-persist-1275"
+   "fix_id": "arch3-persist-1275",
+   "id": "arch3-implicit-guard",
+   "pattern": "no implicit-global write targets in the tree (architecture #3)",
+   "type": "grep_present"
   },
   {
-   "id": "arch4-rundist-owner",
-   "type": "grep_present",
+   "added": "2026-11-23",
    "file": "parts/app3.js",
-   "pattern": "const RUNDIST = {",
    "fix": "Beta 1.276 (architecture #4): RUNDIST owns the run-distance lifecycle in app3 (begin/record/distance/bank/flushMirror/adopt/reset/end); the adoption and banking obligations live inside the owner. If this probe fails the owner moved or was renamed - update the census anchors and this probe together.",
-   "added": "2026-11-23",
-   "fix_id": "arch4-rundist-1276"
+   "fix_id": "arch4-rundist-1276",
+   "id": "arch4-rundist-owner",
+   "pattern": "const RUNDIST = {",
+   "type": "grep_present"
   },
   {
-   "id": "arch4-rundist-doorway-persist",
-   "type": "grep_present",
+   "added": "2026-11-23",
    "file": "parts/app3.js",
-   "pattern": "function persistRunDist(force) { RUNDIST.bank(force); }",
    "fix": "Beta 1.276 (architecture #4): RUNDIST owns the run-distance lifecycle in app3 (begin/record/distance/bank/flushMirror/adopt/reset/end); the adoption and banking obligations live inside the owner. The PERSIST flush resolves persistRunDist by name; it must stay a one-line delegation into the owner.",
-   "added": "2026-11-23",
-   "fix_id": "arch4-rundist-1276"
+   "fix_id": "arch4-rundist-1276",
+   "id": "arch4-rundist-doorway-persist",
+   "pattern": "function persistRunDist(force) { RUNDIST.bank(force); }",
+   "type": "grep_present"
   },
   {
-   "id": "arch4-rundist-doorway-mirror",
-   "type": "grep_present",
+   "added": "2026-11-23",
    "file": "parts/app3.js",
-   "pattern": "function bankRunDistMirror() { RUNDIST.flushMirror(); }",
    "fix": "Beta 1.276 (architecture #4): RUNDIST owns the run-distance lifecycle in app3 (begin/record/distance/bank/flushMirror/adopt/reset/end); the adoption and banking obligations live inside the owner. The PERSIST flush resolves bankRunDistMirror by name; it must stay a one-line delegation into the owner.",
-   "added": "2026-11-23",
-   "fix_id": "arch4-rundist-1276"
+   "fix_id": "arch4-rundist-1276",
+   "id": "arch4-rundist-doorway-mirror",
+   "pattern": "function bankRunDistMirror() { RUNDIST.flushMirror(); }",
+   "type": "grep_present"
   },
   {
-   "id": "arch4-rundist-record-call",
-   "type": "grep_present",
+   "added": "2026-11-23",
    "file": "parts/app3.js",
-   "pattern": "RUNDIST.record(newPt);",
    "fix": "Beta 1.276 (architecture #4): RUNDIST owns the run-distance lifecycle in app3 (begin/record/distance/bank/flushMirror/adopt/reset/end); the adoption and banking obligations live inside the owner. acceptFix's counter half is this one doorway call; a return to inline counter writes in acceptFix is the drift this probe catches.",
-   "added": "2026-11-23",
-   "fix_id": "arch4-rundist-1276"
+   "fix_id": "arch4-rundist-1276",
+   "id": "arch4-rundist-record-call",
+   "pattern": "RUNDIST.record(newPt);",
+   "type": "grep_present"
   },
   {
-   "id": "arch4-no-adopt-global",
-   "type": "grep_absent",
+   "added": "2026-11-23",
    "file": "parts/app3.js",
-   "pattern": "adoptRunDist(",
    "fix": "Beta 1.276 (architecture #4): RUNDIST owns the run-distance lifecycle in app3 (begin/record/distance/bank/flushMirror/adopt/reset/end); the adoption and banking obligations live inside the owner. The retired adoptRunDist global must never be called again - adoption is RUNDIST.adopt, invoked inside the owner.",
-   "added": "2026-11-23",
-   "fix_id": "arch4-rundist-1276"
+   "fix_id": "arch4-rundist-1276",
+   "id": "arch4-no-adopt-global",
+   "pattern": "adoptRunDist(",
+   "type": "grep_absent"
   },
   {
-   "id": "arch4-no-reset-global",
-   "type": "grep_absent",
+   "added": "2026-11-23",
    "file": "parts/app3.js",
-   "pattern": "resetRunDist(",
    "fix": "Beta 1.276 (architecture #4): RUNDIST owns the run-distance lifecycle in app3 (begin/record/distance/bank/flushMirror/adopt/reset/end); the adoption and banking obligations live inside the owner. The retired resetRunDist global must never be called again - the acts are RUNDIST.reset (state-only) and RUNDIST.end (reset plus both deletes).",
-   "added": "2026-11-23",
-   "fix_id": "arch4-rundist-1276"
+   "fix_id": "arch4-rundist-1276",
+   "id": "arch4-no-reset-global",
+   "pattern": "resetRunDist(",
+   "type": "grep_absent"
   },
   {
-   "id": "arch5-run-owner",
-   "type": "grep_present",
+   "added": "2026-11-23",
    "file": "parts/app3.js",
-   "pattern": "const RUN = {",
    "fix": "Beta 1.277 (architecture #5): RUN owns the run transitions in app3 (begin/end/switchReset); the four doorway functions keep their names and the acts live inside the owner. If this probe fails the owner moved or was renamed - update the census anchors and this probe together.",
-   "added": "2026-11-23",
-   "fix_id": "arch5-transitions-1277"
+   "fix_id": "arch5-transitions-1277",
+   "id": "arch5-run-owner",
+   "pattern": "const RUN = {",
+   "type": "grep_present"
   },
   {
-   "id": "arch5-run-begin-call",
-   "type": "grep_present",
+   "added": "2026-11-23",
    "file": "parts/app3.js",
-   "pattern": "RUN.begin(); const trailAtStart = trail.length;",
    "fix": "Beta 1.277 (architecture #5): RUN owns the run transitions in app3 (begin/end/switchReset); the four doorway functions keep their names and the acts live inside the owner. startClean opens the run through the owner's begin (capture, stamp, counter open); a return to inline identity writes in startClean is the drift this probe catches.",
-   "added": "2026-11-23",
-   "fix_id": "arch5-transitions-1277"
+   "fix_id": "arch5-transitions-1277",
+   "id": "arch5-run-begin-call",
+   "pattern": "RUN.begin(); const trailAtStart = trail.length;",
+   "type": "grep_present"
   },
   {
-   "id": "arch5-run-end-teardown",
-   "type": "grep_present",
+   "added": "2026-11-23",
    "file": "parts/app3.js",
-   "pattern": "lsDel(LS.snap); markClean('snap'); RUNDIST.end(); runSnap = null; runStart = 0;",
    "fix": "Beta 1.277 (architecture #5): RUN owns the run transitions in app3 (begin/end/switchReset); the four doorway functions keep their names and the acts live inside the owner. RUN.end is the ONE spelled Finish/Cancel teardown (snapshot delete, flag clean, counter end, identity zero); drive142's T1b pins this line exactly once in source.",
-   "added": "2026-11-23",
-   "fix_id": "arch5-transitions-1277"
+   "fix_id": "arch5-transitions-1277",
+   "id": "arch5-run-end-teardown",
+   "pattern": "lsDel(LS.snap); markClean('snap'); RUNDIST.end(); runSnap = null; runStart = 0;",
+   "type": "grep_present"
   },
   {
-   "id": "arch5-run-switch-doorway",
-   "type": "grep_present",
+   "added": "2026-11-23",
    "file": "parts/app3.js",
-   "pattern": "function resetNotesHistorySession() { RUN.switchReset(); }",
    "fix": "Beta 1.277 (architecture #5): RUN owns the run transitions in app3 (begin/end/switchReset); the four doorway functions keep their names and the acts live inside the owner. The route-switch doorway must stay a one-line delegation into the owner - app4's resetSwitchSession resolves resetNotesHistorySession by name.",
-   "added": "2026-11-23",
-   "fix_id": "arch5-transitions-1277"
+   "fix_id": "arch5-transitions-1277",
+   "id": "arch5-run-switch-doorway",
+   "pattern": "function resetNotesHistorySession() { RUN.switchReset(); }",
+   "type": "grep_present"
   },
   {
-   "id": "arch5-no-inline-begin",
-   "type": "grep_absent",
+   "added": "2026-11-23",
    "file": "parts/app3.js",
-   "pattern": "RUNDIST.begin(); const trailAtStart",
    "fix": "Beta 1.277 (architecture #5): RUN owns the run transitions in app3 (begin/end/switchReset); the four doorway functions keep their names and the acts live inside the owner. The retired shape is the counter open fused inline with startClean's trail fence - RUN.begin stands between them now. (RUN.begin's own body legitimately spells the capture + stamp + RUNDIST.begin() sequence; it is the act, in the owner.)",
-   "added": "2026-11-23",
-   "fix_id": "arch5-transitions-1277"
+   "fix_id": "arch5-transitions-1277",
+   "id": "arch5-no-inline-begin",
+   "pattern": "RUNDIST.begin(); const trailAtStart",
+   "type": "grep_absent"
   },
   {
-   "id": "arch5-no-spelled-teardown",
-   "type": "grep_absent",
+   "added": "2026-11-23",
    "file": "parts/app3.js",
-   "pattern": "lsDel(LS.snap); markClean('snap'); RUNDIST.end(); trail = [];",
    "fix": "Beta 1.277 (architecture #5): RUN owns the run transitions in app3 (begin/end/switchReset); the four doorway functions keep their names and the acts live inside the owner. The retired spelled Finish teardown must never return beside the owner's - the act is RUN.end, and finishRun keeps only its trail-window clear after it.",
-   "added": "2026-11-23",
-   "fix_id": "arch5-transitions-1277"
+   "fix_id": "arch5-transitions-1277",
+   "id": "arch5-no-spelled-teardown",
+   "pattern": "lsDel(LS.snap); markClean('snap'); RUNDIST.end(); trail = [];",
+   "type": "grep_absent"
   },
   {
-   "id": "arch6-clean-owner",
-   "type": "grep_present",
+   "added": "2026-11-23",
    "file": "parts/app3.js",
-   "pattern": "const CLEAN = {",
    "fix": "Beta 1.278 (architecture #6): CLEAN owns the archived-clean measures in app3 (count/hasStamps/workM/dur/paceKm/refRateMh and the ref selection) plus the summary and detail projections the renderers consume; the doorway functions keep their names and delegate. If this probe fails the owner moved or was renamed - update the census anchors and this probe together.",
-   "added": "2026-11-23",
-   "fix_id": "arch6-cleanmodel-1278"
+   "fix_id": "arch6-cleanmodel-1278",
+   "id": "arch6-clean-owner",
+   "pattern": "const CLEAN = {",
+   "type": "grep_present"
   },
   {
-   "id": "arch6-clean-doorway-workm",
-   "type": "grep_present",
+   "added": "2026-11-23",
    "file": "parts/app3.js",
-   "pattern": "function cleanWorkM(h) { return CLEAN.workM(h); }",
    "fix": "Beta 1.278 (architecture #6): CLEAN owns the archived-clean measures in app3 (count/hasStamps/workM/dur/paceKm/refRateMh and the ref selection) plus the summary and detail projections the renderers consume; the doorway functions keep their names and delegate. The cleanWorkM doorway must stay a one-line delegation into the owner - the test battery and buildReport resolve it by name.",
-   "added": "2026-11-23",
-   "fix_id": "arch6-cleanmodel-1278"
+   "fix_id": "arch6-cleanmodel-1278",
+   "id": "arch6-clean-doorway-workm",
+   "pattern": "function cleanWorkM(h) { return CLEAN.workM(h); }",
+   "type": "grep_present"
   },
   {
-   "id": "arch6-clean-doorway-refrun",
-   "type": "grep_present",
+   "added": "2026-11-23",
    "file": "parts/app3.js",
-   "pattern": "function refRun() { return CLEAN.ref(); }",
    "fix": "Beta 1.278 (architecture #6): CLEAN owns the archived-clean measures in app3 (count/hasStamps/workM/dur/paceKm/refRateMh and the ref selection) plus the summary and detail projections the renderers consume; the doorway functions keep their names and delegate. The refRun doorway must stay a one-line delegation into the owner - paceInfo and the test battery resolve it by name.",
-   "added": "2026-11-23",
-   "fix_id": "arch6-cleanmodel-1278"
+   "fix_id": "arch6-cleanmodel-1278",
+   "id": "arch6-clean-doorway-refrun",
+   "pattern": "function refRun() { return CLEAN.ref(); }",
+   "type": "grep_present"
   },
   {
-   "id": "arch6-clean-renderpace-summary",
-   "type": "grep_present",
+   "added": "2026-11-23",
    "file": "parts/app3.js",
-   "pattern": "const rs = CLEAN.summary(ref);",
    "fix": "Beta 1.278 (architecture #6): CLEAN owns the archived-clean measures in app3 (count/hasStamps/workM/dur/paceKm/refRateMh and the ref selection) plus the summary and detail projections the renderers consume; the doorway functions keep their names and delegate. renderPace reads the reference through the summary projection; a return to renderer-side archive interpretation is the drift this probe catches.",
-   "added": "2026-11-23",
-   "fix_id": "arch6-cleanmodel-1278"
+   "fix_id": "arch6-cleanmodel-1278",
+   "id": "arch6-clean-renderpace-summary",
+   "pattern": "const rs = CLEAN.summary(ref);",
+   "type": "grep_present"
   },
   {
-   "id": "arch6-clean-openclean-detail",
-   "type": "grep_present",
+   "added": "2026-11-23",
    "file": "parts/app3.js",
-   "pattern": "const pd = CLEAN.detail(h);",
    "fix": "Beta 1.278 (architecture #6): CLEAN owns the archived-clean measures in app3 (count/hasStamps/workM/dur/paceKm/refRateMh and the ref selection) plus the summary and detail projections the renderers consume; the doorway functions keep their names and delegate. openClean renders the detail projection whole; a return to renderer-side archive interpretation is the drift this probe catches.",
-   "added": "2026-11-23",
-   "fix_id": "arch6-cleanmodel-1278"
+   "fix_id": "arch6-cleanmodel-1278",
+   "id": "arch6-clean-openclean-detail",
+   "pattern": "const pd = CLEAN.detail(h);",
+   "type": "grep_present"
   },
   {
-   "id": "arch6-no-snaphasstamps-global",
-   "type": "grep_absent",
+   "added": "2026-11-23",
    "file": "parts/app3.js",
-   "pattern": "function snapHasStamps",
    "fix": "Beta 1.278 (architecture #6): CLEAN owns the archived-clean measures in app3 (count/hasStamps/workM/dur/paceKm/refRateMh and the ref selection) plus the summary and detail projections the renderers consume; the doorway functions keep their names and delegate. The retired snapHasStamps global must never return - the stamp-evidence probe is CLEAN.hasStamps, read by the owner's own work measure.",
-   "added": "2026-11-23",
-   "fix_id": "arch6-cleanmodel-1278"
+   "fix_id": "arch6-cleanmodel-1278",
+   "id": "arch6-no-snaphasstamps-global",
+   "pattern": "function snapHasStamps",
+   "type": "grep_absent"
   },
   {
-   "id": "arch6-no-inline-refrate",
-   "type": "grep_absent",
-   "file": "parts/app3.js",
-   "pattern": "const refRateMh = ref ? workRateMh(cleanWorkM(ref)",
-   "fix": "Beta 1.278 (architecture #6): CLEAN owns the archived-clean measures in app3 (count/hasStamps/workM/dur/paceKm/refRateMh and the ref selection) plus the summary and detail projections the renderers consume; the doorway functions keep their names and delegate. The retired paceInfo inline reference-rate computation must never return beside the owner's - the rate is CLEAN.refRateMh, and paceInfo's archived half delegates to it.",
    "added": "2026-11-23",
-   "fix_id": "arch6-cleanmodel-1278"
+   "file": "parts/app3.js",
+   "fix": "Beta 1.278 (architecture #6): CLEAN owns the archived-clean measures in app3 (count/hasStamps/workM/dur/paceKm/refRateMh and the ref selection) plus the summary and detail projections the renderers consume; the doorway functions keep their names and delegate. The retired paceInfo inline reference-rate computation must never return beside the owner's - the rate is CLEAN.refRateMh, and paceInfo's archived half delegates to it.",
+   "fix_id": "arch6-cleanmodel-1278",
+   "id": "arch6-no-inline-refrate",
+   "pattern": "const refRateMh = ref ? workRateMh(cleanWorkM(ref)",
+   "type": "grep_absent"
   },
   {
    "added": "2026-11-23",
@@ -12704,66 +12704,66 @@
    "type": "grep_absent"
   },
   {
-   "id": "arch8-restore-owner",
-   "type": "grep_present",
+   "added": "2026-11-23",
    "file": "parts/app4.js",
-   "pattern": "const RESTORE = {",
    "fix": "Architecture #8 (Beta 1.280): the restore has ONE owner - RESTORE in app4 holds the planner (plan: validation, legacy adaptation, the entries list with its repair passes, the created-route priors, the rollback scope; writes nothing) and the coordinator (execute: fence, snapshot, the IndexedDB phase, the verified write loop, both rollbacks, the commit, the report). restoreBackup is the doorway.",
-   "added": "2026-11-23",
-   "fix_id": "arch8-restore-1280"
+   "fix_id": "arch8-restore-1280",
+   "id": "arch8-restore-owner",
+   "pattern": "const RESTORE = {",
+   "type": "grep_present"
   },
   {
-   "id": "arch8-envelope-owner",
-   "type": "grep_present",
+   "added": "2026-11-23",
    "file": "parts/app4.js",
-   "pattern": "const ENVELOPE = {",
    "fix": "Architecture #9 (Beta 1.280): the v2 backup envelope has ONE owner - ENVELOPE in app4 assembles it under two source policies, strict (storage-sourced, a failed read refuses the export whole; backupObj is its doorway) and recovery (live-memory-sourced, best-effort storage; recoveryObj is its doorway).",
-   "added": "2026-11-23",
-   "fix_id": "arch8-restore-1280"
+   "fix_id": "arch8-restore-1280",
+   "id": "arch8-envelope-owner",
+   "pattern": "const ENVELOPE = {",
+   "type": "grep_present"
   },
   {
-   "id": "arch8-restore-doorway",
-   "type": "grep_present",
+   "added": "2026-11-23",
    "file": "parts/app4.js",
-   "pattern": "function restoreBackup(parsed) { const planned = /** @type {Promise<any>} */ (RESTORE.plan(parsed));",
    "fix": "Architecture #8 (Beta 1.280): restoreBackup dispatches plan -> execute with NO intervening await of its own - a synchronously produced plan executes in the same tick, preserving the one-flow restore's suspension contract (it suspended only at the created-route store reads; the restore drives read the outcome toast synchronously). If this probe fails, check whether an unconditional await crept back into the doorway.",
-   "added": "2026-11-23",
-   "fix_id": "arch8-restore-1280"
+   "fix_id": "arch8-restore-1280",
+   "id": "arch8-restore-doorway",
+   "pattern": "function restoreBackup(parsed) { const planned = /** @type {Promise<any>} */ (RESTORE.plan(parsed));",
+   "type": "grep_present"
   },
   {
-   "id": "arch8-no-async-plan",
-   "type": "grep_absent",
+   "added": "2026-11-23",
    "file": "parts/app4.js",
-   "pattern": "async plan(parsed)",
    "fix": "Architecture #8 (Beta 1.280): the planner is NOT an async function - declared async it would return a promise even when it never suspends, and the doorway's dispatch would yield a microtask before execute, breaking the synchronous completion a no-created-routes restore has always had (drive136 F11d / drive145 N13g read the outcome toast synchronously). plan returns the plan itself, or a promise only when the priors snapshot must read the store.",
-   "added": "2026-11-23",
-   "fix_id": "arch8-restore-1280"
+   "fix_id": "arch8-restore-1280",
+   "id": "arch8-no-async-plan",
+   "pattern": "async plan(parsed)",
+   "type": "grep_absent"
   },
   {
-   "id": "arch8-envelope-strict-doorway",
-   "type": "grep_present",
+   "added": "2026-11-23",
    "file": "parts/app4.js",
-   "pattern": "function backupObj() { return ENVELOPE.strict(); }",
    "fix": "Architecture #9 (Beta 1.280): backupObj is the strict envelope policy's doorway - the backup export assembles through ENVELOPE.strict, never a second hand-rolled envelope.",
-   "added": "2026-11-23",
-   "fix_id": "arch8-restore-1280"
+   "fix_id": "arch8-restore-1280",
+   "id": "arch8-envelope-strict-doorway",
+   "pattern": "function backupObj() { return ENVELOPE.strict(); }",
+   "type": "grep_present"
   },
   {
-   "id": "arch8-envelope-recovery-doorway",
-   "type": "grep_present",
+   "added": "2026-11-23",
    "file": "parts/app4.js",
-   "pattern": "function recoveryObj() { return ENVELOPE.recovery(); }",
    "fix": "Architecture #9 (Beta 1.280): recoveryObj is the recovery envelope policy's doorway - the recovery export assembles through ENVELOPE.recovery, never a second hand-rolled envelope.",
-   "added": "2026-11-23",
-   "fix_id": "arch8-restore-1280"
+   "fix_id": "arch8-restore-1280",
+   "id": "arch8-envelope-recovery-doorway",
+   "pattern": "function recoveryObj() { return ENVELOPE.recovery(); }",
+   "type": "grep_present"
   },
   {
-   "id": "rollout-tier-selection-absent",
-   "type": "command_exit0",
+   "added": "2026-11-23",
    "command": "test ! -e ./scripts/select-tier.py && test ! -e ./scripts/check-tier-map.py && test ! -e ./tests/tier-map.json && test ! -e ./tests/TIER-MAP.md && test ! -e ./tests/quarantine.json",
    "fix": "Testing-efficiency rollout (2026-11-23, Andrew's decision): tier selection deleted - select-tier.py, check-tier-map.py, tier-map.json, TIER-MAP.md and quarantine.json stay deleted; every PR runs the full battery. Roster completeness lives on in check-shard-coverage.py. 19 probes whose subject was this machinery were removed from the registry in the same round (listed in the rollout RECORD).",
    "fix_id": "tier-removal",
-   "added": "2026-11-23"
+   "id": "rollout-tier-selection-absent",
+   "type": "command_exit0"
   },
   {
    "added": "2026-11-23",
@@ -12813,243 +12813,243 @@
   {
    "added": "2026-11-23",
    "file": "parts/engine.js",
+   "fix": "Beta 1.282 (architecture #12): buildFamilies publishes its merged strands into the PAINT model (PAINT.strands) and buildSelFill reads them there - the LASTCHAINS module-global side-channel is retired. This probe pins the publication seat; its absence means the side-channel shape crept back.",
    "fix_id": "paint-model-1282",
    "id": "paint-model-1282-strands",
-   "fix": "Beta 1.282 (architecture #12): buildFamilies publishes its merged strands into the PAINT model (PAINT.strands) and buildSelFill reads them there - the LASTCHAINS module-global side-channel is retired. This probe pins the publication seat; its absence means the side-channel shape crept back.",
    "pattern": "PAINT.strands = { centres, bands, edges, fills };",
    "type": "grep_present"
   },
   {
    "added": "2026-11-23",
    "file": "parts/engine.js",
+   "fix": "Beta 1.282 (architecture #12): the LASTCHAINS declaration stays OUT of the engine - the paint strands live on the PAINT model. Its return means the side-channel was reintroduced.",
    "fix_id": "paint-model-1282",
    "id": "paint-model-1282-no-lastchains",
-   "fix": "Beta 1.282 (architecture #12): the LASTCHAINS declaration stays OUT of the engine - the paint strands live on the PAINT model. Its return means the side-channel was reintroduced.",
    "pattern": "let LASTCHAINS",
    "type": "grep_absent"
   },
   {
    "added": "2026-11-23",
    "file": "parts/engine.js",
+   "fix": "Beta 1.282 (architecture #12): the SEL_FILL_FADES declaration stays OUT of the engine - buildSelFill returns its boundary-end fades in its { fill, fades } return. Its return means the fades side-channel was reintroduced.",
    "fix_id": "paint-model-1282",
    "id": "paint-model-1282-no-selfades",
-   "fix": "Beta 1.282 (architecture #12): the SEL_FILL_FADES declaration stays OUT of the engine - buildSelFill returns its boundary-end fades in its { fill, fades } return. Its return means the fades side-channel was reintroduced.",
    "pattern": "let SEL_FILL_FADES",
    "type": "grep_absent"
   },
   {
    "added": "2026-11-23",
    "file": "parts/app2.js",
+   "fix": "Beta 1.282 (architecture #13): create mode's hide list IS the engine catalogue's stack (CR_ROUTE_LAYERS = GLP.layers.stack) - the 37-id literal is retired. This probe pins the seat; a spelled list returning here reopens the drift class proof-1264 guards.",
    "fix_id": "layers-catalogue-1282",
    "id": "layers-catalogue-1282-stack",
-   "fix": "Beta 1.282 (architecture #13): create mode's hide list IS the engine catalogue's stack (CR_ROUTE_LAYERS = GLP.layers.stack) - the 37-id literal is retired. This probe pins the seat; a spelled list returning here reopens the drift class proof-1264 guards.",
    "pattern": "const CR_ROUTE_LAYERS = GLP.layers.stack;",
    "type": "grep_present"
   },
   {
    "added": "2026-11-23",
    "file": "parts/engine.js",
+   "fix": "Beta 1.282 (architecture #13): the engine exports its LAYERS catalogue on GLP (layers: LAYERS, seated before mute so the historical export tail survives) - app2, app5 and create-pick read the catalogue through it. This probe pins the export seat. RE-PINNED 2026-11-24 by the label round (Beta 1.290): rePlaceTitles was deleted from the GLP export whole; the pattern now pins the export tail as it stands.",
    "fix_id": "layers-catalogue-1282",
    "id": "layers-catalogue-1282-export",
-   "fix": "Beta 1.282 (architecture #13): the engine exports its LAYERS catalogue on GLP (layers: LAYERS, seated before mute so the historical export tail survives) - app2, app5 and create-pick read the catalogue through it. This probe pins the export seat. RE-PINNED 2026-11-24 by the label round (Beta 1.290): rePlaceTitles was deleted from the GLP export whole; the pattern now pins the export tail as it stands.",
    "pattern": "layers: LAYERS, mute }",
    "type": "grep_present"
   },
   {
    "added": "2026-11-23",
    "file": "parts/engine.js",
+   "fix": "Beta 1.283 (architecture #11, stage 1): the route's run structure has ONE owner - TOPO in parts/engine.js holds each street's run ranges and the predicates (runStart, segReal, interior, win) every consumer reads. This probe pins the owner's declaration; its absence means the structure lost its owner.",
    "fix_id": "arch11-topo-1283",
    "id": "topo-1283-owner",
-   "fix": "Beta 1.283 (architecture #11, stage 1): the route's run structure has ONE owner - TOPO in parts/engine.js holds each street's run ranges and the predicates (runStart, segReal, interior, win) every consumer reads. This probe pins the owner's declaration; its absence means the structure lost its owner.",
    "pattern": "const TOPO = {",
    "type": "grep_present"
   },
   {
    "added": "2026-11-23",
    "file": "parts/engine.js",
+   "fix": "Beta 1.283 (architecture #11, stage 1): buildEngineGeometry seats each street's run ranges into TOPO from the same run iteration that builds GEO (and resets the table beside SVMAP), so the structure can never name a previous route's streets. This probe pins the seat.",
    "fix_id": "arch11-topo-1283",
    "id": "topo-1283-seat",
-   "fix": "Beta 1.283 (architecture #11, stage 1): buildEngineGeometry seats each street's run ranges into TOPO from the same run iteration that builds GEO (and resets the table beside SVMAP), so the structure can never name a previous route's streets. This probe pins the seat.",
    "pattern": "TOPO.seat(n, ranges);",
    "type": "grep_present"
   },
   {
    "added": "2026-11-23",
    "file": "parts/engine.js",
+   "fix": "Beta 1.283 (architecture #11, stage 1): the GEO record's gap-set field stays OUT of the engine - the run structure is TOPO's, and no consumer reads a per-street set. Its return means the retired side-channel was reintroduced.",
    "fix_id": "arch11-topo-1283",
    "id": "topo-1283-no-gaps-field",
-   "fix": "Beta 1.283 (architecture #11, stage 1): the GEO record's gap-set field stays OUT of the engine - the run structure is TOPO's, and no consumer reads a per-street set. Its return means the retired side-channel was reintroduced.",
    "pattern": ".gaps",
    "type": "grep_absent"
   },
   {
    "added": "2026-11-23",
    "file": "parts/engine.js",
+   "fix": "Beta 1.283 (architecture #11, stage 2): buildJunctions and junctionPairs derive the junction table and the corner pairs from TOPO's shared-vertex index (const at = TOPO.verts()) - neither builds its own copy. This probe pins the derivation seat; a local map returning here reopens the three-copies drift class.",
    "fix_id": "arch11-topo-1283",
    "id": "topo-1283-verts-seat",
-   "fix": "Beta 1.283 (architecture #11, stage 2): buildJunctions and junctionPairs derive the junction table and the corner pairs from TOPO's shared-vertex index (const at = TOPO.verts()) - neither builds its own copy. This probe pins the derivation seat; a local map returning here reopens the three-copies drift class.",
    "pattern": "const at = TOPO.verts();",
    "type": "grep_present"
   },
   {
    "added": "2026-11-23",
    "file": "parts/engine.js",
+   "fix": "Beta 1.283 (architecture #11, stage 2): the memoized sharedVertexMap stays OUT of the engine - the shared-vertex index is TOPO's, built with the geometry, with no lazy memo and no hand invalidation. Its return means the retired side-channel was reintroduced.",
    "fix_id": "arch11-topo-1283",
    "id": "topo-1283-no-sharedvertexmap",
-   "fix": "Beta 1.283 (architecture #11, stage 2): the memoized sharedVertexMap stays OUT of the engine - the shared-vertex index is TOPO's, built with the geometry, with no lazy memo and no hand invalidation. Its return means the retired side-channel was reintroduced.",
    "pattern": "function sharedVertexMap(",
    "type": "grep_absent"
   },
   {
-   "id": "topo-1283-ends",
-   "fix_id": "arch11-topo-1283",
+   "file": "parts/engine.js",
    "fix": "Beta 1.283 (architecture #11, stage 3): boundarySplit judges both slice ends through TOPO.endAt - the run-end classification computed once at the geometry build (junction / feather carrying its record / end) - instead of matching end records per slice end and re-checking the shared-vertex map as a defence. This probe pins the classification read; a per-slice re-derivation returning here reopens the drift class.",
-   "pattern": "TOPO.endAt(n, atStart ? ab[0] : ab[1])",
-   "file": "parts/engine.js",
-   "type": "grep_present"
-  },
-  {
-   "id": "topo-1283-endsjunction",
    "fix_id": "arch11-topo-1283",
-   "fix": "Beta 1.283 (architecture #11, stage 4): the pack-build junction test the two end computations (computeBoundaryEnds, computeDeadEnds in create-packs.js) each carried verbatim is the one shared helper endsJunction. This probe pins the helper's seat; a per-computation copy returning reopens the drift class stage 4 closed.",
-   "pattern": "function endsJunction(routeNames, runsOf, n, E)",
-   "file": "parts/create-packs.js",
+   "id": "topo-1283-ends",
+   "pattern": "TOPO.endAt(n, atStart ? ab[0] : ab[1])",
    "type": "grep_present"
   },
   {
-   "id": "tapguard-1284-event-time",
-   "fix_id": "tapguard-event-time",
+   "file": "parts/create-packs.js",
+   "fix": "Beta 1.283 (architecture #11, stage 4): the pack-build junction test the two end computations (computeBoundaryEnds, computeDeadEnds in create-packs.js) each carried verbatim is the one shared helper endsJunction. This probe pins the helper's seat; a per-computation copy returning reopens the drift class stage 4 closed.",
+   "fix_id": "arch11-topo-1283",
+   "id": "topo-1283-endsjunction",
+   "pattern": "function endsJunction(routeNames, runsOf, n, E)",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-23",
+   "file": "parts/app1.js",
    "fix": "Beta 1.284 (#170): tapGuard judges the tap's own ev.timeStamp, never the wall clock at handler time - a tap queued behind a long handler keeps the time it landed. This probe pins the event-time read; a Date.now() judgement returning here reopens #170.",
-   "pattern": "const timestamp = ev.timeStamp;",
-   "file": "parts/app1.js",
-   "type": "grep_present",
-   "added": "2026-11-23"
-  },
-  {
-   "id": "tapguard-1284-no-wall-clock",
    "fix_id": "tapguard-event-time",
-   "fix": "Beta 1.284 (#170): the retired wall-clock judgement (now - tapLast[key] < 400) stays OUT of tapGuard - it measured the handler's finish, not the tap, and let queued double-taps through.",
-   "pattern": "now - tapLast[key] < 400",
+   "id": "tapguard-1284-event-time",
+   "pattern": "const timestamp = ev.timeStamp;",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-23",
    "file": "parts/app1.js",
-   "type": "grep_absent",
-   "added": "2026-11-23"
+   "fix": "Beta 1.284 (#170): the retired wall-clock judgement (now - tapLast[key] < 400) stays OUT of tapGuard - it measured the handler's finish, not the tap, and let queued double-taps through.",
+   "fix_id": "tapguard-event-time",
+   "id": "tapguard-1284-no-wall-clock",
+   "pattern": "now - tapLast[key] < 400",
+   "type": "grep_absent"
   },
   {
-   "id": "cleandel-1284-min-arm",
-   "fix_id": "clean-del-min-arm",
-   "fix": "Beta 1.284 (#174): the saved-clean delete keeps a named 700 ms minimum arm (CLEAN_DEL_MIN_ARM_MS), judged on the taps' event timestamps - a confirm inside the window has zero side effects and a missing timestamp can never delete. This probe pins the constant; the two-tap delete losing its minimum reopens #174.",
-   "pattern": "const CLEAN_DEL_MIN_ARM_MS = 700;",
+   "added": "2026-11-23",
    "file": "parts/app3.js",
-   "type": "grep_present",
-   "added": "2026-11-23"
+   "fix": "Beta 1.284 (#174): the saved-clean delete keeps a named 700 ms minimum arm (CLEAN_DEL_MIN_ARM_MS), judged on the taps' event timestamps - a confirm inside the window has zero side effects and a missing timestamp can never delete. This probe pins the constant; the two-tap delete losing its minimum reopens #174.",
+   "fix_id": "clean-del-min-arm",
+   "id": "cleandel-1284-min-arm",
+   "pattern": "const CLEAN_DEL_MIN_ARM_MS = 700;",
+   "type": "grep_present"
   },
   {
-   "id": "mergescan-1284-indexed",
-   "fix_id": "merge-index-slice-cache",
+   "added": "2026-11-23",
+   "file": "parts/engine.js",
    "fix": "Beta 1.284 (#169): mergeStrands' winner scan enumerates candidate pairs from start/end coordinate indexes instead of rescanning every ordered pair per pass - joinInfo and the winner rule verbatim, output byte-identical over 729 board states. This probe pins the index construction; the quadratic rescan returning reopens #169.",
-   "pattern": "const byStart = new Map(), byEnd = new Map(), byMeta = new Map();",
-   "file": "parts/engine.js",
-   "type": "grep_present",
-   "added": "2026-11-23"
-  },
-  {
-   "id": "slicecache-1284-street",
    "fix_id": "merge-index-slice-cache",
-   "fix": "Beta 1.284 (#169): each street's centre/band/fill slices are built by buildStreetSlices and cached on that street's own pieces vector, so one mark rebuilds only the streets whose marks changed. This probe pins the builder's seat; per-mark whole-board slice rebuilds returning reopen #169.",
-   "pattern": "function buildStreetSlices(n)",
+   "id": "mergescan-1284-indexed",
+   "pattern": "const byStart = new Map(), byEnd = new Map(), byMeta = new Map();",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-23",
    "file": "parts/engine.js",
-   "type": "grep_present",
-   "added": "2026-11-23"
+   "fix": "Beta 1.284 (#169): each street's centre/band/fill slices are built by buildStreetSlices and cached on that street's own pieces vector, so one mark rebuilds only the streets whose marks changed. This probe pins the builder's seat; per-mark whole-board slice rebuilds returning reopen #169.",
+   "fix_id": "merge-index-slice-cache",
+   "id": "slicecache-1284-street",
+   "pattern": "function buildStreetSlices(n)",
+   "type": "grep_present"
   },
   {
-   "id": "offline171-shell-keys",
-   "fix_id": "offline171-shell-keys",
+   "added": "2026-11-23",
+   "file": "src/sw.js",
    "fix": "Beta 1.285 (issue #171): a shell navigation writes BOTH canonical shell keys and every fallback matches the exact scope key - netFirst never stores under the navigation's own query-bearing URL and never matches the shell with ignoreSearch, so a stale query-keyed entry cannot serve a frozen build offline.",
-   "pattern": "const matchCached = () => shell ? c.match(shell) : c.match(r, { ignoreSearch: true });",
-   "file": "src/sw.js",
-   "type": "grep_present",
-   "added": "2026-11-23"
-  },
-  {
-   "id": "offline171-activate-prune",
    "fix_id": "offline171-shell-keys",
+   "id": "offline171-shell-keys",
+   "pattern": "const matchCached = () => shell ? c.match(shell) : c.match(r, { ignoreSearch: true });",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-23",
+   "file": "src/sw.js",
    "fix": "Beta 1.285 (issue #171): activation prunes ONLY query-keyed variants of the two shell keys left by pre-1.285 launches; CORE URLs and netFirst's own-URL entries (manifest, icons) are legitimate shell-cache residents and stay.",
+   "fix_id": "offline171-shell-keys",
+   "id": "offline171-activate-prune",
    "pattern": "return (b === scope || b === scope + 'index.html') && r.url !== b;",
-   "file": "src/sw.js",
-   "type": "grep_present",
-   "added": "2026-11-23"
+   "type": "grep_present"
   },
   {
-   "id": "offline175-tile-trim",
-   "fix_id": "offline175-tile-trim",
+   "added": "2026-11-23",
+   "file": "src/sw.js",
    "fix": "Beta 1.285 (issue #175): bumpTileCount's batched trim deletes only the oldest excess VECTOR TILES (pathname ends .mvt); glyph ranges, sprites and style JSON in the browsing cache are exempt, so a first-view glyph range can no longer be evicted into an offline tile-parse failure.",
+   "fix_id": "offline175-tile-trim",
+   "id": "offline175-tile-trim",
    "pattern": "for (let i = 0; i < tiles.length - MAX_TILES; i++) await c.delete(tiles[i]);",
-   "file": "src/sw.js",
-   "type": "grep_present",
-   "added": "2026-11-23"
+   "type": "grep_present"
   },
   {
-   "id": "registry-vendored-ci-step",
-   "fix_id": "registry-vendored-178",
-   "fix": "Issue #178 registry half (Andrew's ruling, 2026-11-23): CI's build-and-test runs the repo-pinned fix-checks subset as a merge gate - the Registry gate step in checks.yml runs the vendored runner over the vendored registry. If this probe fails, the step was removed or renamed - restore it; the registry's merge-gate status was decided, not optional.",
-   "pattern": "Registry gate (repo-pinned fix-checks subset, issue #178)",
+   "added": "2026-11-23",
    "file": ".github/workflows/checks.yml",
-   "type": "grep_present",
-   "added": "2026-11-23"
+   "fix": "Issue #178 registry half (Andrew's ruling, 2026-11-23): CI's build-and-test runs the repo-pinned fix-checks subset as a merge gate - the Registry gate step in checks.yml runs the vendored runner over the vendored registry. If this probe fails, the step was removed or renamed - restore it; the registry's merge-gate status was decided, not optional.",
+   "fix_id": "registry-vendored-178",
+   "id": "registry-vendored-ci-step",
+   "pattern": "Registry gate (repo-pinned fix-checks subset, issue #178)",
+   "type": "grep_present"
   },
   {
-   "id": "registry-vendored-sync-gate",
-   "fix_id": "registry-vendored-178",
-   "fix": "Issue #178 registry half: push.py's registry sync gate refuses a push whose vendored registry pair (hidden_files/fix-checks.json + scripts/run_fix_checks.py) diverges from what the canonical registry generates - the vendored copy is generated by scripts/sync-fix-checks.py, never hand-kept. If this probe fails, the gate was removed - restore registry_sync_gate and its calls in do_push and the prospective preflight.",
-   "pattern": "def registry_sync_gate(prospective_root, instrument_root):",
+   "added": "2026-11-23",
    "file": "scripts/push.py",
-   "type": "grep_present",
-   "added": "2026-11-23"
-  },
-  {
-   "id": "registry-vendored-generator",
+   "fix": "Issue #178 registry half: push.py's registry sync gate refuses a push whose vendored registry pair (hidden_files/fix-checks.json + scripts/run_fix_checks.py) diverges from what the canonical registry generates - the vendored copy is generated by scripts/sync-fix-checks.py, never hand-kept. If this probe fails, the gate was removed - restore registry_sync_gate and its calls in do_push and the prospective preflight.",
    "fix_id": "registry-vendored-178",
-   "fix": "Issue #178 registry half: scripts/sync-fix-checks.py is the one generator of the vendored registry pair - it selects the repo-pinned subset mechanically (every target the probe names lives inside the repo tree) and renders both vendored files from the canonical sources. If this probe fails, the generator was removed or its expected_files entry point moved - restore it; hand-maintaining the vendored copy is the failure this closes.",
-   "pattern": "def expected_files():",
+   "id": "registry-vendored-sync-gate",
+   "pattern": "def registry_sync_gate(prospective_root, instrument_root):",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-23",
    "file": "scripts/sync-fix-checks.py",
-   "type": "grep_present",
-   "added": "2026-11-23"
+   "fix": "Issue #178 registry half: scripts/sync-fix-checks.py is the one generator of the vendored registry pair - it selects the repo-pinned subset mechanically (every target the probe names lives inside the repo tree) and renders both vendored files from the canonical sources. If this probe fails, the generator was removed or its expected_files entry point moved - restore it; hand-maintaining the vendored copy is the failure this closes.",
+   "fix_id": "registry-vendored-178",
+   "id": "registry-vendored-generator",
+   "pattern": "def expected_files():",
+   "type": "grep_present"
   },
   {
-   "id": "devrules-173-tier-pointer",
-   "fix_id": "devrules-173-tier-pointer",
-   "fix": "Issue #173's surviving remnant: DEVELOPMENT_RULES.md S1 step 6 pointed at '(see S3, including the test tiers)' - machinery the testing-efficiency rollout (PR #190) deleted. The pointer now states the tiers are retired and every PR runs the full battery. If this probe fails, the stale pointer crept back - remove it; there are no test tiers.",
-   "pattern": "(see \u00a73, including the test",
+   "added": "2026-11-23",
    "file": "DEVELOPMENT_RULES.md",
-   "type": "grep_absent",
-   "added": "2026-11-23"
+   "fix": "Issue #173's surviving remnant: DEVELOPMENT_RULES.md S1 step 6 pointed at '(see S3, including the test tiers)' - machinery the testing-efficiency rollout (PR #190) deleted. The pointer now states the tiers are retired and every PR runs the full battery. If this probe fails, the stale pointer crept back - remove it; there are no test tiers.",
+   "fix_id": "devrules-173-tier-pointer",
+   "id": "devrules-173-tier-pointer",
+   "pattern": "(see \u00a73, including the test",
+   "type": "grep_absent"
   },
   {
-   "id": "receipts-workflow-scope-178",
-   "fix_id": "receipts-workflow-scope-178",
-   "fix": "Issue #178 (Codex P1 on PR #197): DEVELOPMENT_RULES S3 names the checks workflow as test machinery, changed only with verdict fixtures and mutation receipts - scripts/check-receipts.py's CHECK_PATTERNS now includes .github/workflows/checks.yml so the receipts gate enforces that mechanically (the gate fixtures' CI wiring cases exercise the workflow's own step bodies). If this probe fails, the workflow fell out of the receipts scope - restore the pattern; a workflow change without fixtures + receipt is the gap this closes.",
-   "pattern": "\".github/workflows/checks.yml\",",
+   "added": "2026-11-23",
    "file": "scripts/check-receipts.py",
-   "type": "grep_present",
-   "added": "2026-11-23"
+   "fix": "Issue #178 (Codex P1 on PR #197): DEVELOPMENT_RULES S3 names the checks workflow as test machinery, changed only with verdict fixtures and mutation receipts - scripts/check-receipts.py's CHECK_PATTERNS now includes .github/workflows/checks.yml so the receipts gate enforces that mechanically (the gate fixtures' CI wiring cases exercise the workflow's own step bodies). If this probe fails, the workflow fell out of the receipts scope - restore the pattern; a workflow change without fixtures + receipt is the gap this closes.",
+   "fix_id": "receipts-workflow-scope-178",
+   "id": "receipts-workflow-scope-178",
+   "pattern": "\".github/workflows/checks.yml\",",
+   "type": "grep_present"
   },
   {
-   "id": "sweep-177-firebase-staged-refs-step",
-   "fix_id": "sweep-177-firebase-staged-refs",
+   "added": "2026-11-23",
+   "file": ".github/workflows/firebase-manual-deploy.yml",
    "fix": "Sweep round (issue #177): the manual Firebase deploy's staging step asserts file COUNTS, which passed while four referenced icons were missing from the publish tree. The workflow now carries a 'Validate staged references resolve (issue #177)' step running scripts/validate-staged-tree.py, which compares the staged set against every local reference in the staged page and manifest. If this probe fails, the validation step was removed - restore it; a hand-kept staging list with no reference tripwire is the defect class #177 names.",
+   "fix_id": "sweep-177-firebase-staged-refs",
+   "id": "sweep-177-firebase-staged-refs-step",
    "pattern": "Validate staged references resolve (issue #177)",
-   "file": ".github/workflows/firebase-manual-deploy.yml",
-   "type": "grep_present",
-   "added": "2026-11-23"
+   "type": "grep_present"
   },
   {
-   "id": "sweep-177-firebase-staged-refs-icons",
-   "fix_id": "sweep-177-firebase-staged-refs",
-   "fix": "Sweep round (issue #177): the Firebase staging cp list now stages the four icons the page and manifest reference (favicon.svg, icon-16.png and icon-32.png from parts/head.html, icon-1024.png from manifest.json) - 11 root files, 36 staged total. If this probe fails, an icon fell out of the staging list; the reference validation step should also have caught it at deploy time.",
-   "pattern": "favicon.svg icon-16.png icon-32.png icon-1024.png",
+   "added": "2026-11-23",
    "file": ".github/workflows/firebase-manual-deploy.yml",
-   "type": "grep_present",
-   "added": "2026-11-23"
+   "fix": "Sweep round (issue #177): the Firebase staging cp list now stages the four icons the page and manifest reference (favicon.svg, icon-16.png and icon-32.png from parts/head.html, icon-1024.png from manifest.json) - 11 root files, 36 staged total. If this probe fails, an icon fell out of the staging list; the reference validation step should also have caught it at deploy time.",
+   "fix_id": "sweep-177-firebase-staged-refs",
+   "id": "sweep-177-firebase-staged-refs-icons",
+   "pattern": "favicon.svg icon-16.png icon-32.png icon-1024.png",
+   "type": "grep_present"
   },
   {
    "added": "2026-11-23",
@@ -13134,13 +13134,13 @@
   },
   {
    "added": "2026-11-23",
+   "command": "cd . && node tests/proof/proof-icon-swap-1213.mjs",
    "file": "/home/hatch/workspace/snow-route-5w/beta1/repo/icon-maskable-512.png",
    "fix": "Issue #180 (Beta 1.286): the maskable icon's artwork sits inside the guaranteed safe-zone circle (radius <= 204.8 of 512); proof-icon-swap-1213's M section measures it.",
    "fix_id": "sweep-180-maskable-safezone",
    "id": "sweep-180-maskable-safe-zone",
    "pattern": "",
-   "type": "command_exit0",
-   "command": "cd . && node tests/proof/proof-icon-swap-1213.mjs"
+   "type": "command_exit0"
   },
   {
    "added": "2026-11-24",
@@ -15342,6 +15342,78 @@
    "fix_id": "gf3p1-minify-bundle",
    "id": "gf3p1-push-toolchain-trusted-dir",
    "pattern": "push-toolchain-",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-28",
+   "file": "parts/head.html",
+   "fix": "Startup round (2026-11-28, Beta 1.309): the splash claims the largest viewport height outright from the first frame (the short-first-frame fix, item 1).",
+   "fix_id": "startup-round",
+   "id": "startup-splash-lvh",
+   "pattern": "inset: 0; height: 100vh; height: 100lvh;",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-28",
+   "file": "parts/head.html",
+   "fix": "Startup round (2026-11-28, Beta 1.309): the snow canvas claims the largest viewport height outright from the first frame (item 1).",
+   "fix_id": "startup-round",
+   "id": "startup-snowcv-lvh",
+   "pattern": "height: 100%; height: 100vh; height: 100lvh;",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-28",
+   "file": "parts/head.html",
+   "fix": "Startup round (2026-11-28, Beta 1.309): while booting, the document claims the full screen height uncapped by the safe-area cap (item 1); grouped with the Android rule so the two identical bodies stay one rule.",
+   "fix_id": "startup-round",
+   "id": "startup-boot-minheight",
+   "pattern": "html.boot, html.android { min-height: 100lvh; }",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-28",
+   "file": "parts/head.html",
+   "fix": "Startup round (2026-11-28, Beta 1.309): the inline head script resolves the theme before first paint, mirroring initTheme (item 2); selftest-theme-early holds the mirror to the bundle's own sun math.",
+   "fix_id": "startup-round",
+   "id": "startup-head-theme-script",
+   "pattern": "if (night === null) night = autoNight(Date.now());",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-28",
+   "file": "parts/app5.js",
+   "fix": "Startup round (2026-11-28, Beta 1.309): the boot tail fires at bundle evaluation so the map boots under the splash intro (GF3 proposal 2); the 2,600 ms timer remains as the stuck-intro guard.",
+   "fix_id": "startup-round",
+   "id": "startup-tail-at-eval",
+   "pattern": "__bootTail();\nsetTimeout(__bootTail, 2600);",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-28",
+   "file": "parts/app5.js",
+   "fix": "Startup round (2026-11-28, Beta 1.309): the deleted intro trigger must not return: nothing in app5.js waits for the splash icon's animation end before booting.",
+   "fix_id": "startup-round",
+   "id": "startup-tail-no-animationend",
+   "pattern": "animationend",
+   "type": "grep_absent"
+  },
+  {
+   "added": "2026-11-28",
+   "file": "scripts/csp_stamp.py",
+   "fix": "Startup round (2026-11-28, Beta 1.309): the CSP stamp hashes every inline script in document order (the page now carries the head theme script beside the bundle); the style side still requires exactly one.",
+   "fix_id": "startup-round",
+   "id": "startup-csp-multi-script",
+   "pattern": "hashes = \" \".join",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-28",
+   "file": "scripts/minify_bundle.py",
+   "fix": "Startup round (2026-11-28, Beta 1.309): the build minifies every inline script, not just the bundle, so the head theme script ships minified under its own CSP hash.",
+   "fix_id": "startup-round",
+   "id": "startup-minify-multi-script",
+   "pattern": "out.append(minify_script(m.group(1)))",
    "type": "grep_present"
   }
  ]
