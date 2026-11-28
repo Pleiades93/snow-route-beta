@@ -329,7 +329,8 @@ def preflight_prospective(root, gh, branch, resolved):
     # local code; the prospective tree is their data.
     instruments = {"scripts/build-pages.py", "scripts/csp_stamp.py",
                    "scripts/minify_bundle.py", "scripts/assemble.py",
-                   "scripts/release.py", "scripts/source_query.py"}
+                   "scripts/release.py", "scripts/source_query.py",
+                   "scripts/package.json", "scripts/package-lock.json"}
     overlay = sorted(p for p in remote
                      if p not in resolved and p not in instruments and remote[p] != local.get(p))
     drop = sorted(p for p in local

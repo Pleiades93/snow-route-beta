@@ -1574,6 +1574,31 @@
    "red": "The fixtures fail exactly at the new check: 'push: a branch-differing minifier helper never executes locally (instrument closure) -> got exit (0, True), want (0, False)' - the branch copy executed locally and left its marker; 208 pass, 1 fail.",
    "green": "Set entry restored: the full fixture suite passes 209/209, the new closure check included (exit (0, False) - push succeeds, no marker).",
    "issued": "2026-11-28 gf3p1-minify-bundle"
+  },
+  {
+   "id": "gf3p1-push-prospective-toolchain-r4",
+   "check": "scripts/push.py",
+   "kind": "mutation",
+   "files": {
+    "scripts/push.py": "ede10c9b4d39ab6103bd84406ae4c3fdc233ea973f3bb828bd1178621f5dc1dd"
+   },
+   "mutation": "The prospective tree push.py builds (a bare copy, node_modules excluded) without the toolchain install - the pre-fix push.py behaviour. (r4: re-issued after Codex round 2 put the toolchain inputs themselves - package.json and package-lock.json - into the instruments set, so the install never executes branch-sourced inputs; the toolchain mutation and both observations are unchanged.)",
+   "red": "build-pages.py --check in the bare copy fails with 'minify FAIL: the pinned esbuild is not installed ... run npm ci inside scripts/' and the real push was refused: 'the prospective remote tree does not build ... minify FAIL: the pinned esbuild is not installed'. Ungated, the step also broke the push gate fixtures (synthetic trees declare no toolchain): 6 fixtures wanted exit 0, got 1.",
+   "green": "With the npm ci step push.py runs in the prospective scripts/ (exit 0), build-pages.py --check in the same bare copy passes: 'check: PASS (committed index.html and sw.js match a fresh build)'; the gate fixtures pass 209/209 with the gating.",
+   "issued": "2026-11-28 gf3p1-minify-bundle r4"
+  },
+  {
+   "id": "gf3p1-fixtures-minify-closure-r2",
+   "check": "scripts/gate-fixtures/run-fixtures.py",
+   "kind": "mutation",
+   "files": {
+    "scripts/gate-fixtures/run-fixtures.py": "f67881305441329c38280e1d24e81f6c935cecc09aec1895bc0c677312c668ce",
+    "scripts/push.py": "ede10c9b4d39ab6103bd84406ae4c3fdc233ea973f3bb828bd1178621f5dc1dd"
+   },
+   "mutation": "Removed scripts/minify_bundle.py from the instruments set in scripts/push.py (one line), leaving the closure fixture's branch-poisoned minifier helper outside the trusted closure. (r2: the fixture is the merged form - one tree whose stub build imports both csp_stamp and minify_bundle, both branch copies poisoned; Codex round 2 removed the duplicated variant.)",
+   "red": "The fixtures fail exactly at the closure check: 'push: a branch-differing checker helper never executes locally (instrument closure) -> got exit (0, True), want (0, False)' - the branch minifier copy executed locally and left its marker; 208 pass, 1 fail.",
+   "green": "Set entry restored: the full fixture suite passes 209/209, the merged closure check included (exit (0, False) - push succeeds, no marker from either poisoned helper).",
+   "issued": "2026-11-28 gf3p1-minify-bundle r2"
   }
  ]
 }
