@@ -265,6 +265,11 @@ sys.exit(0)
 STUB_BUILD_PAGES_IMPORTING = """import csp_stamp
 csp_stamp.verify()
 """ + STUB_BUILD_PAGES
+STUB_BUILD_PAGES_IMPORTING_MINIFY = """import csp_stamp
+import minify_bundle
+csp_stamp.verify()
+minify_bundle.verify()
+""" + STUB_BUILD_PAGES
 BENIGN_HELPER = "def verify():\n    return True\n"
 POISON_HELPER = ("import os\n"
                  "def verify():\n"
@@ -468,6 +473,20 @@ with tempfile.TemporaryDirectory() as td:
                   env_extra={**instr, "SNOW_FIXTURE_MARKER": str(marker)})
     check("push: a branch-differing checker helper never executes locally (instrument closure)",
           (rc, marker.exists()), (0, False))
+    # The build's minifier sits in the same closure: build-pages.py
+    # imports minify_bundle beside csp_stamp.
+    marker2 = t / "instrument-marker2.txt"
+    instr2 = push_tree2(t / "instr2", parts={"a.js": "A", "b.js": "B"}, changelog="## Beta 1.0\n",
+                        tracker="AB", index="shell Beta 1.0 AB",
+                        build_pages=STUB_BUILD_PAGES_IMPORTING_MINIFY,
+                        local_extra={"scripts/csp_stamp.py": BENIGN_HELPER,
+                                     "scripts/minify_bundle.py": BENIGN_HELPER},
+                        branch_extra={"scripts/csp_stamp.py": POISON_HELPER,
+                                      "scripts/minify_bundle.py": POISON_HELPER})
+    rc2 = run_push(t / "instr2", ["index.html"], mode="push",
+                   env_extra={**instr2, "SNOW_FIXTURE_MARKER": str(marker2)})
+    check("push: a branch-differing minifier helper never executes locally (instrument closure)",
+          (rc2, marker2.exists()), (0, False))
     # Receipts gate (/correct Phase 3 round (b)): a changed check or
     # judge file must be named by a CURRENT mutation receipt - rule 6
     # as a precondition, not a hope (class N1). The fixture trees

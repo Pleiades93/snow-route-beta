@@ -168,13 +168,15 @@ jobs:
         uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: '3.12'
-      - name: Set up Node (the build check runs the pinned minifier)
+      - name: Set up Node (one setup for the build check and the type check)
         uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5 (node24 runtime; issue #180)
         with:
           node-version: '22'
+          # Cache the npm downloads both consumers would otherwise
+          # fetch fresh every run, keyed on the pinned lockfile.
           cache: 'npm'
           cache-dependency-path: scripts/package-lock.json
-      - name: Build toolchain (pinned esbuild for the build check)
+      - name: Build toolchain (one pinned install for both consumers)
         working-directory: scripts
         run: npm ci
       - name: Generate assembled source (generated, never tracked)
@@ -272,21 +274,9 @@ jobs:
         run: python3 scripts/check-shard-coverage.py
       - name: Proof coverage (every proof gate-run or retired with a reason)
         run: python3 scripts/check-proof-coverage.py
-      - name: Set up Node
-        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5 (node24 runtime; issue #180)
-        with:
-          node-version: '22'
-          # Testing-efficiency rollout (2026-11-23): cache the npm downloads
-          # the tsc step's `npm ci` in scripts/ would otherwise fetch fresh
-          # every run (keyed on the pinned lockfile). Chrome needs no cache:
-          # the shards use the runner image's preinstalled browser.
-          cache: 'npm'
-          cache-dependency-path: scripts/package-lock.json
       - name: Type check (all 16 parts; noImplicitAny on - scope in scripts/tsconfig.json)
         working-directory: scripts
-        run: |
-          npm ci
-          ./node_modules/.bin/tsc -p tsconfig.json
+        run: ./node_modules/.bin/tsc -p tsconfig.json
       - name: Strict-null check (storage files clean; global backlog capped)
         run: python3 scripts/check-snc.py .
       - name: Parts scan (write outcomes, clones, labelpts ownership, boundaries)

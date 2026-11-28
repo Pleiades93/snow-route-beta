@@ -1,18 +1,6 @@
 #!/usr/bin/env python3
-"""Minify the assembled bundle's inline script at build time.
-
-The tool is esbuild, pinned exactly in scripts/package.json and
-installed by `npm ci` inside scripts/ - never a range, never a
-global install. Minification touches ONLY the shipped output:
-parts/ stay readable and remain the source of truth.
-
-Two guards keep a future tool change from silently renaming a
-name the bundle is read by: the writers lateFn resolves through
-globalThis by literal name (derived from the source at build
-time) must still stand as declarations in the output, and the
-output must be smaller than the input. A missing tool fails the
-build loudly rather than shipping an unminified page.
-"""
+"""Minify the shipped bundle's inline script with the pinned
+esbuild; parts stay the readable source of truth."""
 import re
 import subprocess
 import sys
