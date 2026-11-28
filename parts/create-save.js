@@ -60,7 +60,11 @@ async function saveDraftRoute() {
   const arm = () => { const wait = Math.max(0, ((((/** @type {any} */ (window)).matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) ? 1900 : 2700) - (Date.now() - t0));
     setTimeout(() => { crWarmCityLibrary(); /* Beta 1.130: the catalogue download fires in this deferred boot slot, before Create ever opens */
       if (!gone) { const __bl = $('brandLayer'); if (__bl) __bl.classList.add('cut'); /* Beta 1.178: at the splash floor the brand cuts instantly (display:none) and never returns */
-        sp.classList.add('menu'); $('routeMenu').classList.add('show'); document.documentElement.classList.remove('boot'); /* Beta 1.86: the boot state also ends here, when the menu arms */ } }, wait); };
+        sp.classList.add('menu'); $('routeMenu').classList.add('show'); document.documentElement.classList.remove('boot'); /* Beta 1.86: the boot state also ends here, when the menu arms */ }
+      const rmEl = $('routeMenu'); const paneEl = $('rmMain');
+      const revealDone = rmEl && paneEl ? Promise.allSettled([...rmEl.getAnimations(), ...paneEl.getAnimations()].map(a => a.finished)) : Promise.resolve();
+      revealDone.then(() => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(() => bootUpdateCheck())))); // the update probe fires only once the picker stands settled
+    }, wait); };
   // Snapshot-first: the picker arms on the intro floor alone; map readiness is not consulted.
   arm();
   const iv = setInterval(() => {

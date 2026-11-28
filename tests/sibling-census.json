@@ -322,6 +322,68 @@
    "kind": "machinery-exempt",
    "reason": "Machinery and docs only: this round extends the cold-start measuring tool (tests/browser/coldstart.mjs --waterfall mode) and adds docs/BOOT-WATERFALL.md; it changes no parts/ surface, so there are no anchors to enumerate. The app stays byte-identical to Beta 1.305.",
    "issued": "2026-11-28 gf3-waterfall"
+  },
+  {
+   "id": "gf3p4-probe-out-of-boot",
+   "kind": "app",
+   "anchors": {
+    "functions": [
+     "bootUpdateCheck",
+     "probeServedVer",
+     "WHATSNEW"
+    ],
+    "elements": [],
+    "guards": []
+   },
+   "changed": [
+    "parts/app5.js",
+    "parts/create-save.js",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "id": "caller:bootUpdateCheck:parts/create-save.js:arm",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - bootUpdateCheck() is called from arm in parts/create-save.js",
+     "status": "covered",
+     "note": "The new seat: proof-1274 check 13 pins this as the only caller, behind the reveal-settle wait; the coldstart --probe observation shows the probe starting after the settle stamp in warmed-profile boots (red on the eval seat, green here)"
+    },
+    {
+     "id": "caller:probeServedVer:parts/app4.js:updBtn:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - probeServedVer() is called from updBtn:click in parts/app4.js",
+     "status": "covered",
+     "note": "The Settings caller, untouched by this round: proof-1274 check 11 pins the shared helper; drive175 P1-P3 and drive117 W5 exercise it end to end"
+    },
+    {
+     "id": "caller:probeServedVer:parts/app5.js:bootUpdateCheck",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - probeServedVer() is called from bootUpdateCheck in parts/app5.js",
+     "status": "covered",
+     "note": "The probe call inside its new home: proof-1274 checks 3/6/7 pin the guard-first order, the shared helper and the 1,500 ms abort bound"
+    }
+   ],
+   "files": {
+    "parts/app1.js": "1bfc59cdd76e825312af43a7e5390d53d048a6dbb3c2092afb4b1fc6106c471a",
+    "parts/app2.js": "ed33fa5214128d1c6d9b4288d5cca11c505e4af54733968d6eb2e01ad23eff4e",
+    "parts/app3.js": "a7132c6c0895b9be59226eff5428289a9922bb1f83a9feb3717d5b5bea139a2e",
+    "parts/app4.js": "ab3c0ce85fa217320d2ea5cd850fde549bd768255efaa62a4a47dc7b9adf2207",
+    "parts/app5.js": "bda3639bcf0a271fa1908b493839e865c1d10f0aa2843aae63625fe9fcef5229",
+    "parts/brand-snow.js": "56628dc1a8cbba88838bcd74e4d483b20a3323bb0180c813987459c0fd316477",
+    "parts/create-cache.js": "71e37185252ee6560596d75b148f8271d3b7ec554f899d519c82834cb6e70b00",
+    "parts/create-citydata.js": "ff0010526851d6ea4fc98dab4d0d8f564642175dbfe62f27360b121864d98ed3",
+    "parts/create-fetch.js": "e92303dca2dcf323438ba055ed567bc393639c855a30d4989ac628d9fe6504fd",
+    "parts/create-packs.js": "6870ba2462fdc054360db129c613f0d8f1a4f23dac53f87f05b8a26aa3885b35",
+    "parts/create-pick.js": "e624b6d0d5e442911c562f3cbbd0463effaae1c2d9047dfe9a81727ce041c806",
+    "parts/create-save.js": "f478098758b7c58373b2b522f6d65d16f52f0fb1464f8a9bd574ea9c86f98b93",
+    "parts/data.js": "b0ba66e297ee43e1caa4339ee607775ebf38cfeafd5c15bd8c0efcc0fae75545",
+    "parts/engine.js": "fabfd153cad550e607fac4e11d6facc4ebbf029a55cb4c50ef770fc1373e9eb1",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "00281d32ce3b49ba40d53a31d82ce5cde0a47f1451a1c26ad8737f21a5608573",
+    "parts/head.html": "158f3f184d22be7dae7e223e420b6b4412aa4746b82b97aeeeb150aa015d2b9b",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-11-28 gf3p4-probe-out-of-boot"
   }
  ]
 }

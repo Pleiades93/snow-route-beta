@@ -16,6 +16,7 @@ const slow3G = { offline: false, latency: 2000, downloadThroughput: 50000, uploa
 const profile = process.argv.includes('--profile');
 const baseline = !profile && process.argv.includes('--baseline');
 const waterfall = !profile && !baseline && process.argv.includes('--waterfall');
+const probeSeat = !profile && !baseline && !waterfall && process.argv.includes('--probe');
 const results = { networkProfile: { name: 'slow-3g', ...slow3G }, cpuRate: 4, budgetMs: pickerBudgetMs, checks: [], exceptions: [], runs: [] };
 const check = (name, passed) => results.checks.push([name, passed === true]);
 
@@ -183,10 +184,10 @@ function deriveWaterfall(run) {
       longestMs: Math.max(...tasks.map(x => x.duration)) } : null };
 }
 
-async function launch(proxyArg) {
+async function launch(proxyArg, fixedProfileDir) {
   let rig = null, lastErr = null;
   for (let attempt = 0; attempt < 3 && !rig; attempt++) {
-    const profileDir = fs.mkdtempSync(path.join(os.tmpdir(), 'coldstart-'));
+    const profileDir = fixedProfileDir || fs.mkdtempSync(path.join(os.tmpdir(), 'coldstart-'));
     const args = ['--disable-gpu', '--hide-scrollbars', '--user-data-dir=' + profileDir, '--window-size=420,900'];
     if (proxyArg) args.push('--ignore-certificate-errors', '--proxy-server=' + proxyArg);
     else args.push('--no-proxy-server');
@@ -207,7 +208,7 @@ async function launch(proxyArg) {
       rig.profileDir = profileDir;
       rig.network = network;
       rig.exceptions = exceptions;
-    } catch (e) { lastErr = e; try { fs.rmSync(profileDir, { recursive: true, force: true }); } catch {} }
+    } catch (e) { lastErr = e; if (!fixedProfileDir) { try { fs.rmSync(profileDir, { recursive: true, force: true }); } catch {} } }
   }
   if (!rig) throw lastErr || new Error('chrome launch failed');
   return rig;
@@ -380,9 +381,113 @@ async function measure(throttled, run, bridge) {
   }
 }
 
+// Probe-seat mode: warmed-profile boots read the boot update
+// probe's start against the picker settle stamp.
+async function measureProbe(run, throttled, proxyArg, profileDir) {
+  const name = run.leg + ' #' + run.number;
+  let rig = null;
+  try {
+    rig = await launch(proxyArg, profileDir);
+    const command = async (method, params) => {
+      const response = await rig.send(method, params, rig.S);
+      if (response.error) throw new Error(method + ': ' + response.error.message);
+      return response.result;
+    };
+    await command('Network.enable');
+    await command('Page.enable');
+    await command('Runtime.enable');
+    await command('Emulation.setDeviceMetricsOverride', { width: 420, height: 900, deviceScaleFactor: 2, mobile: true });
+    await command('Emulation.setTouchEmulationEnabled', { enabled: true });
+    if (throttled) {
+      await command('Network.emulateNetworkConditions', slow3G);
+      await command('Emulation.setCPUThrottlingRate', { rate: 4 });
+    }
+    await command('Page.addScriptToEvaluateOnNewDocument', { source: '(' + observePicker.toString() + ')()' });
+    await command('Page.navigate', { url });
+    if (!await rig.poll('!!window.__pickerAt', 90000)) throw new Error('picker never reached settled paint');
+    const ready = await rig.ev('window.__pickerAt');
+    run.settleMs = ready.readyAt;
+    const probeStarts = () => rig.network.filter(({ method, params }) =>
+      method === 'Network.requestWillBeSent' && params.request.url.includes('updprobe=1'));
+    const deadline = Date.now() + 30000;
+    while (Date.now() < deadline) {
+      const starts = probeStarts();
+      if (starts.length) {
+        const id = starts[0].params.requestId;
+        const done = rig.network.some(({ method, params }) =>
+          (method === 'Network.loadingFinished' || method === 'Network.loadingFailed') && params.requestId === id);
+        if (done) break;
+      }
+      await new Promise(r => setTimeout(r, 250));
+    }
+    const nav = rig.network.find(({ method, params }) =>
+      method === 'Network.requestWillBeSent' && params.type === 'Document' && params.request.url === url)?.params;
+    const starts = probeStarts();
+    run.probeCount = starts.length;
+    run.probeStartMs = starts.length && nav ? (starts[0].params.timestamp - nav.timestamp) * 1000 : null;
+    if (starts.length) {
+      const fin = rig.network.find(({ method, params }) =>
+        (method === 'Network.loadingFinished' || method === 'Network.loadingFailed') && params.requestId === starts[0].params.requestId);
+      run.probeOutcome = fin ? (fin.method === 'Network.loadingFailed' ? fin.params.errorText : 'completed') : 'in-flight';
+    }
+    check(name + ' boot update probe fired exactly once', run.probeCount === 1);
+    check(name + ' boot update probe started at or after picker settle',
+      run.probeStartMs !== null && run.settleMs !== undefined && run.probeStartMs >= run.settleMs);
+  } catch (error) {
+    run.error = String(error);
+    check(name + ' boot update probe fired exactly once', false);
+    check(name + ' boot update probe started at or after picker settle', false);
+  } finally {
+    if (rig) rig.close();
+  }
+}
+
+async function runProbeSeat(bridge) {
+  const proxyArg = bridge && 'http://127.0.0.1:' + bridge.port;
+  let warm = await launch(proxyArg);
+  const profileDir = warm.profileDir;
+  try {
+    const command = async (method, params) => {
+      const response = await warm.send(method, params, warm.S);
+      if (response.error) throw new Error(method + ': ' + response.error.message);
+      return response.result;
+    };
+    await command('Page.enable');
+    await command('Runtime.enable');
+    await command('Page.addScriptToEvaluateOnNewDocument', { source: '(' + observePicker.toString() + ')()' });
+    await command('Page.navigate', { url });
+    if (!await warm.poll('!!window.__pickerAt', 90000)) throw new Error('warm-up boot never settled');
+    if (!await warm.poll(`(async () => { const r = await navigator.serviceWorker.getRegistration(); return !!(r && r.active && r.active.state === 'activated'); })()`, 30000)) {
+      throw new Error('warm-up boot never activated the worker');
+    }
+    warm.close();
+    warm = null;
+    await new Promise(r => setTimeout(r, 500));
+    for (let number = 1; number <= 3; number++) {
+      for (const leg of ['slow-3g-cpu4', 'control']) {
+        const run = { leg, number, mode: 'probe-seat' };
+        results.runs.push(run);
+        await measureProbe(run, leg !== 'control', proxyArg, profileDir);
+      }
+    }
+    results.probeSeat = ['slow-3g-cpu4', 'control'].map(leg => {
+      const runs = results.runs.filter(run => run.leg === leg);
+      return { leg, runs: runs.length,
+        allExactlyOnce: runs.every(run => run.probeCount === 1),
+        allAfterSettle: runs.every(run => run.probeStartMs !== null && run.probeStartMs >= run.settleMs),
+        probeStartsMs: runs.map(run => run.probeStartMs), settlesMs: runs.map(run => run.settleMs),
+        outcomes: runs.map(run => run.probeOutcome ?? null) };
+    });
+  } finally {
+    if (warm) warm.close();
+    try { fs.rmSync(profileDir, { recursive: true, force: true }); } catch {}
+  }
+}
+
 try {
   const bridge = await ensureProxyBridge();
-  for (let number = 1; number <= ((baseline || waterfall) ? 5 : 1); number++) {
+  if (probeSeat) await runProbeSeat(bridge);
+  for (let number = 1; number <= (probeSeat ? 0 : (baseline || waterfall) ? 5 : 1); number++) {
     for (const leg of (baseline || waterfall) ? ['slow-3g-cpu4', 'control'] : ['slow-3g-cpu4']) {
       const run = { leg, number };
       results.runs.push(run);

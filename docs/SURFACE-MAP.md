@@ -101,6 +101,13 @@ or stalled connection; no surface, element or snow status
 changed. The full snapshot-first survey is
 docs/SNAPSHOT-FIRST.md. Map reviewed; no update needed
 beyond this note.
+GF3P4 (Beta 1.306, 2026-11-28): the boot update check
+fires from the picker arm once the reveal settles instead
+of at bundle eval (parts/app5.js, parts/create-save.js) -
+the same probe, guard and silent reload; only its start
+time moved out of the boot window. No surface, element or
+snow status changed. Map reviewed; no update needed
+beyond this note.
 
 ## The snow rule (one rule, app-wide)
 

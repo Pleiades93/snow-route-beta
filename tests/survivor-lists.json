@@ -2380,6 +2380,103 @@
    "changed": [],
    "files": {},
    "issued": "2026-11-28 gf3-waterfall"
+  },
+  {
+   "id": "gf3p4-probe-out-of-boot",
+   "kind": "cut",
+   "surface": "the boot update check's firing seat: when the served-version probe runs during a cold boot",
+   "cut": "the eval-time IIFE in parts/app5.js that fired the probe beside the service-worker registration was replaced by a named bootUpdateCheck() invoked from the picker arm in parts/create-save.js, behind the reveal-settle wait",
+   "changed": [
+    "parts/app5.js",
+    "parts/create-save.js",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "behaviour": "The boot check fires from exactly one seat: the picker arm, behind the reveal-settle wait - never at eval",
+     "check": "tests/proof/proof-1274.mjs",
+     "case": "13 the only caller is the picker arm, behind the reveal-settle wait",
+     "observes": "the caller census of bootUpdateCheck across all parts, and the reveal class preceding the call in create-save"
+    },
+    {
+     "behaviour": "The check fires once per page load even if its seat is reached twice",
+     "check": "tests/proof/proof-1274.mjs",
+     "case": "12 the check fires once per page: a started flag gates re-entry",
+     "observes": "the started flag's declaration and its gate at the function's head"
+    },
+    {
+     "behaviour": "The session guard is read before any probe fires",
+     "check": "tests/proof/proof-1274.mjs",
+     "case": "3 the guard is read before any probe fires",
+     "observes": "the source order of the guard read and the probe call inside bootUpdateCheck"
+    },
+    {
+     "behaviour": "The guard is set before the updnav reload, so the check can never loop",
+     "check": "tests/proof/proof-1274.mjs",
+     "case": "9 the guard is set before the updnav reload, so it can never loop",
+     "observes": "the source order of the guard write and the location.replace inside bootUpdateCheck"
+    },
+    {
+     "behaviour": "Strictly newer is the only condition that takes the reload",
+     "check": "tests/proof/proof-1274.mjs",
+     "case": "8 strictly newer is the only firing condition",
+     "observes": "the two-component comparison in the firing condition"
+    },
+    {
+     "behaviour": "A missing registration skips the check silently (benign first launch)",
+     "check": "tests/proof/proof-1274.mjs",
+     "case": "4 a missing registration skips the check (benign first launch)",
+     "observes": "the serviceWorker guard and the no-registration return inside bootUpdateCheck"
+    },
+    {
+     "behaviour": "The worker update is kicked in the background, never awaited",
+     "check": "tests/proof/proof-1274.mjs",
+     "case": "5 the worker update is kicked in the background, never awaited",
+     "observes": "the reg.update() call form inside bootUpdateCheck"
+    },
+    {
+     "behaviour": "The probe stays the one shared helper, abort-bound at 1,500 ms",
+     "check": "tests/proof/proof-1274.mjs",
+     "case": "6 the probe is the one shared helper, abort-bound at 1500 ms",
+     "observes": "the probeServedVer call, its abort timer, and the helper's fetch form in app4"
+    },
+    {
+     "behaviour": "The check stays silent: no toast, no banner, no modal, errors swallowed",
+     "check": "tests/proof/proof-1274.mjs",
+     "case": "10 the block is silent: no toast, no banner, no modal, errors swallowed",
+     "observes": "the absence of user-facing calls and the catch-all in bootUpdateCheck"
+    },
+    {
+     "behaviour": "The Settings check calls the same helper, unchanged",
+     "check": "tests/proof/proof-1274.mjs",
+     "case": "11 the Settings check calls the same helper (one probe, two callers)",
+     "observes": "the probeServedVer call inside the updBtn handler in app4"
+    },
+    {
+     "behaviour": "A genuinely newer served build still takes the update path and lands",
+     "check": "tests/browser/drive175.mjs",
+     "case": "P3 control: a newer server build is still found and landed on",
+     "observes": "the running label after the update path in the three-root fixture"
+    },
+    {
+     "behaviour": "The picker still arms at the intro floor alone",
+     "check": "tests/browser/drive233.mjs",
+     "case": "The picker arms at the intro floor, not the six-second escape",
+     "observes": "the arm timestamp against the seeded document's start in the all-requests-failed world"
+    },
+    {
+     "behaviour": "The catalogue warm-up still fires from the menu-arming moment during boot",
+     "check": "tests/browser/drive159.mjs",
+     "case": "BOOT WARMTH: from a cold open, with no tap at all, the catalogue request starts during BOOT",
+     "observes": "the catalogue request's start with no tap, from a cold page"
+    }
+   ],
+   "files": {
+    "parts/app5.js": "bda3639bcf0a271fa1908b493839e865c1d10f0aa2843aae63625fe9fcef5229",
+    "parts/create-save.js": "f478098758b7c58373b2b522f6d65d16f52f0fb1464f8a9bd574ea9c86f98b93",
+    "parts/whatsnew.js": "00281d32ce3b49ba40d53a31d82ce5cde0a47f1451a1c26ad8737f21a5608573"
+   },
+   "issued": "2026-11-28 gf3p4-probe-out-of-boot"
   }
  ]
 }

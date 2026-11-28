@@ -304,11 +304,11 @@
     ],
     [
       "parts/app3.js/startCompass/<callback>@73477076",
-      "parts/app5.js/<callback>#2/<callback>@73477076"
+      "parts/app5.js/<callback>@73477076"
     ],
     [
       "parts/app3.js/startCompass/<callback>@73477076",
-      "parts/app5.js/<callback>@73477076"
+      "parts/app5.js/bootUpdateCheck/<callback>@73477076"
     ],
     [
       "parts/app3.js/startCompass/<callback>@73477076",
@@ -360,11 +360,11 @@
     ],
     [
       "parts/app4.js/<callback:addEventListener:click>#7/releasePack",
-      "parts/app5.js/<callback>#2/<callback>@73477076"
+      "parts/app5.js/<callback>@73477076"
     ],
     [
       "parts/app4.js/<callback:addEventListener:click>#7/releasePack",
-      "parts/app5.js/<callback>@73477076"
+      "parts/app5.js/bootUpdateCheck/<callback>@73477076"
     ],
     [
       "parts/app4.js/<callback:addEventListener:click>#7/releasePack",
@@ -420,11 +420,11 @@
     ],
     [
       "parts/app4.js/doRestore/<callback>@73477076",
-      "parts/app5.js/<callback>#2/<callback>@73477076"
+      "parts/app5.js/<callback>@73477076"
     ],
     [
       "parts/app4.js/doRestore/<callback>@73477076",
-      "parts/app5.js/<callback>@73477076"
+      "parts/app5.js/bootUpdateCheck/<callback>@73477076"
     ],
     [
       "parts/app4.js/doRestore/<callback>@73477076",
@@ -508,11 +508,11 @@
     ],
     [
       "parts/app5.js/<callback:then>#2/<callback>@73477076",
-      "parts/app5.js/<callback>#2/<callback>@73477076"
+      "parts/app5.js/<callback>@73477076"
     ],
     [
       "parts/app5.js/<callback:then>#2/<callback>@73477076",
-      "parts/app5.js/<callback>@73477076"
+      "parts/app5.js/bootUpdateCheck/<callback>@73477076"
     ],
     [
       "parts/app5.js/<callback:then>#2/<callback>@73477076",
@@ -523,16 +523,8 @@
       "parts/app5.js/prefetchIntroTiles/<callback>@73477076"
     ],
     [
-      "parts/app5.js/<callback>#2/<callback>@73477076",
-      "parts/app5.js/<callback>@73477076"
-    ],
-    [
-      "parts/app5.js/<callback>#2/<callback>@73477076",
-      "parts/app5.js/migratePack/migRelease"
-    ],
-    [
-      "parts/app5.js/<callback>#2/<callback>@73477076",
-      "parts/app5.js/prefetchIntroTiles/<callback>@73477076"
+      "parts/app5.js/<callback>@73477076",
+      "parts/app5.js/bootUpdateCheck/<callback>@73477076"
     ],
     [
       "parts/app5.js/<callback>@73477076",
@@ -561,6 +553,14 @@
     [
       "parts/app5.js/askDeleteRoute/<callback>@0104664c",
       "parts/create-packs.js/uniqueRouteId/<callback>@0104664c"
+    ],
+    [
+      "parts/app5.js/bootUpdateCheck/<callback>@73477076",
+      "parts/app5.js/migratePack/migRelease"
+    ],
+    [
+      "parts/app5.js/bootUpdateCheck/<callback>@73477076",
+      "parts/app5.js/prefetchIntroTiles/<callback>@73477076"
     ],
     [
       "parts/app5.js/deleteRoute/<callback>@0104664c",

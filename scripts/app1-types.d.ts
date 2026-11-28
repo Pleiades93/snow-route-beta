@@ -577,7 +577,7 @@ interface AppElement {
   append(...nodes: any[]): void;
   offsetHeight: number;
   getBoundingClientRect(): AppRect;
-  getAnimations(): { animationName?: string }[];
+  getAnimations(): { animationName?: string, finished: Promise<any> }[];
 }
 
 /** The element name placeToast's JSDoc uses: the same element shape as AppElement (every element app1 holds is one). */

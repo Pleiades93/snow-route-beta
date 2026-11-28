@@ -1341,6 +1341,34 @@
    "red": "drive233 (final bytes) on base 24847292: 6 checks, exactly 1 FAIL - 'The picker arms at the intro floor, not the six-second escape'",
    "green": "drive233 (final bytes) on the fixed tree: 6/6 PASS, including on the r2 bytes after the unreachable pick wrapper was removed in review",
    "issued": "2026-11-28 gf2-snapshot-menus"
+  },
+  {
+   "id": "gf3p4-proof1274-seat",
+   "check": "tests/proof/proof-1274.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-1274.mjs": "44aaadfe01787cd820d2c9baf2a3cfc34627d749075b92060fd04988fd9e7a95",
+    "parts/app5.js": "bda3639bcf0a271fa1908b493839e865c1d10f0aa2843aae63625fe9fcef5229",
+    "parts/create-save.js": "f478098758b7c58373b2b522f6d65d16f52f0fb1464f8a9bd574ea9c86f98b93"
+   },
+   "mutation": "parts/create-save.js: picker-arm call renamed so bootUpdateCheck never fires; parts/app5.js: eval-time bootUpdateCheck() invocation restored beside the service-worker block",
+   "red": "proof-1274 exit 1 under each mutation on the final bytes, failing check 13 (the only caller is the picker arm, behind the reveal-settle wait) in both cases - re-observed by the successor builder in scratch/proof-mut on the shipped bytes",
+   "green": "proof-1274 on the fixed tree: 13 passed, 0 failed (exit 0)",
+   "issued": "2026-11-28 gf3p4-probe-out-of-boot"
+  },
+  {
+   "id": "gf3p4-proof1274-seat-r2",
+   "check": "tests/proof/proof-1274.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-1274.mjs": "3b737dc1233f1dde3231d2a62c4c0d7bd01e73962312c5382ad12074eb242e18",
+    "parts/app5.js": "bda3639bcf0a271fa1908b493839e865c1d10f0aa2843aae63625fe9fcef5229",
+    "parts/create-save.js": "f478098758b7c58373b2b522f6d65d16f52f0fb1464f8a9bd574ea9c86f98b93"
+   },
+   "mutation": "parts/create-save.js: picker-arm call renamed so bootUpdateCheck never fires; parts/app5.js: eval-time bootUpdateCheck() invocation restored beside the service-worker block",
+   "red": "proof-1274 exit 1 under each mutation, failing check 13 (the only caller is the picker arm, behind the reveal-settle wait) in both cases - observed in scratch/proof-mut on the final bytes (re-observed after the limits-judge comment trim, which changed only the proof's own comment text)",
+   "green": "proof-1274 on the fixed tree: 13 passed, 0 failed (exit 0)",
+   "issued": "2026-11-28 gf3p4-probe-out-of-boot"
   }
  ]
 }
