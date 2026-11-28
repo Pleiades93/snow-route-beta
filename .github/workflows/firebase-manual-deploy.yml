@@ -74,7 +74,7 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Set up Node (the build check runs the pinned minifier)
+      - name: Set up Node (one setup for the build check and the deploy)
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: "22"
@@ -165,11 +165,6 @@ jobs:
           # by the federation exchange and gone when the run ends.
           token_format: access_token
           create_credentials_file: false
-
-      - name: Set up Node
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
-        with:
-          node-version: "22"
 
       - name: Deploy to Firebase Hosting (live channel)
         working-directory: ${{ env.FIREBASE_STAGE }}
