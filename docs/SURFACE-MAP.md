@@ -108,6 +108,14 @@ the same probe, guard and silent reload; only its start
 time moved out of the boot window. No surface, element or
 snow status changed. Map reviewed; no update needed
 beyond this note.
+GF3P3 (Beta 1.307, 2026-11-28): the MapLibre library tag
+loads async instead of parser-blocking (parts/head.html),
+and bootMap waits for a late library in parts/app2.js,
+surfacing a failure that never arrives through the map
+note and the banner at 15 seconds; a route picked during
+the wait is rebuilt and framed when the map is created. No surface,
+element or snow status changed. Map reviewed; no update
+needed beyond this note.
 
 ## The snow rule (one rule, app-wide)
 

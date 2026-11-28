@@ -2,7 +2,7 @@
 <html lang="en" class="boot">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha384-nfGlr3H9uh9IHTe2fvgfGM8DUY7slgkwEmnkUUUYcQ1/rKa8btyB5SfDfEf22cAN' https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js; style-src-elem 'sha384-ipaj5Z5yn/e87/r1yJngc8ErL/VxsGM4NebRVtF+L+bg/7w+EtVR61sgqPwi4Dk5' https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css; style-src-attr 'unsafe-inline'; img-src 'self' data: blob: https://tiles.basemaps.cartocdn.com https://protomaps.github.io; connect-src 'self' https://tiles.basemaps.cartocdn.com https://protomaps.github.io https://nominatim.openstreetmap.org https://overpass-api.de https://overpass.kumi.systems; worker-src blob: 'self'; child-src blob: 'self'; font-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha384-ysMyCTDbeUYl5lH3GqZIJQ+NULo8jsEWRFjGZ3A+Ot4XCHZJGTxWYSjEBLIm22LL' https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js; style-src-elem 'sha384-ipaj5Z5yn/e87/r1yJngc8ErL/VxsGM4NebRVtF+L+bg/7w+EtVR61sgqPwi4Dk5' https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css; style-src-attr 'unsafe-inline'; img-src 'self' data: blob: https://tiles.basemaps.cartocdn.com https://protomaps.github.io; connect-src 'self' https://tiles.basemaps.cartocdn.com https://protomaps.github.io https://nominatim.openstreetmap.org https://overpass-api.de https://overpass.kumi.systems; worker-src blob: 'self'; child-src blob: 'self'; font-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1009,7 +1009,7 @@ html.theme-swap *:not(.nbIco), html.theme-swap *::before, html.theme-swap *::aft
 <div id="hud">
   <div id="warn"><strong>Not saving</strong><br><span>Storage is full or blocked</span></div>
   <div class="row">
-    <div class="titleStack"><div class="title">Snow Route Beta</div><div class="ver" id="ver">Beta 1.306</div></div>
+    <div class="titleStack"><div class="title">Snow Route Beta</div><div class="ver" id="ver">Beta 1.307</div></div>
   </div>
   <div id="stats"></div>
 </div>
@@ -1142,7 +1142,7 @@ html.theme-swap *:not(.nbIco), html.theme-swap *::before, html.theme-swap *::aft
 <div id="confirmPill" class="hidden"><div class="cfTitle"></div><div class="cfSub"></div><div class="cfRow"><button id="cfKeep" type="button"></button><button id="cfDanger" type="button"></button></div></div>
 <div id="noteModal" class="modal hidden"><div class="card"><h3 id="noteTitle">Note</h3><textarea id="noteText"></textarea><div class="row"><button id="noteNo">Cancel</button><button id="noteYes">Save note</button></div></div></div>
 <div id="banner" role="status"><span id="bannerIco"></span><div><b id="bannerHead"></b><i id="bannerLine"></i></div></div>
-<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js" integrity="sha384-SYKAG6cglRMN0RVvhNeBY0r3FYKNOJtznwA0v7B5Vp9tr31xAHsZC0DqkQ/pZDmj" crossorigin="anonymous"></script>
+<script async src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js" integrity="sha384-SYKAG6cglRMN0RVvhNeBY0r3FYKNOJtznwA0v7B5Vp9tr31xAHsZC0DqkQ/pZDmj" crossorigin="anonymous"></script>
 <script>
 // Route titles on/off: source-only switch, no in-app control. True shows the app-drawn centred street names.
 var ROUTE_TITLES_ON = true;
@@ -4037,16 +4037,31 @@ function onMapReady(fn) { if (map) fn(); else __onMap.push(fn); }
 function landIfCurrent(token, isCurrent) {
   return land => { if (!isCurrent(token)) return false; if (land) land(); return true; };
 }
+/** @type {any} */
+let __libWait = null;
 /** @returns {void} */
 function bootMap() {
   if (map) return;
   (/** @type {any} */ (window)).__bootAt = Date.now();
+  if (typeof maplibregl === 'undefined') { waitForLib(); return; }
   map = new maplibregl.Map({ container: 'map', style: glStyleFor(isNight()), attributionControl: false, fadeDuration: 200, pixelRatio: dpPixelRatio(), maxTileCacheSize: 200, maxTileCacheZoomLevels: 6, cancelPendingTileRequestsWhileZooming: false, minZoom: 8, maxZoom: 19, maxPitch: 60 }); // Beta 1.230: the canvas ratio comes from the device profile (app1) - on Android the applied tier's ratio (the boot starts from the stored hint, the boot grade lands it at the first idle), everywhere else dpPixelRatio() answers the literal 2 this constructor carried through 1.229, so an iPhone's map is built exactly as before (drive131's W1 reads the live value)
   map.setCenter(routeBox ? [(routeBox.w + routeBox.e) / 2, (routeBox.s + routeBox.n) / 2] : [-79.57, 43.82]); map.setZoom(12); // an area view until a route is chosen (loadRoute frames it); no route is baked in
   setTimeout(() => { if (!tilesOk) { basemapDead = true; noteMapState(); } }, 9000);
   for (const fn of __onMap) fn();
   __onMap.length = 0;
+  if (routeLoaded && window.GLP) window.GLP.rebuildRoute(); // a pick made while the library was late skipped its rebuild in loadRoute; redo it before the style loads
+  if (routeLoaded) goHomeView(); // a pick made during the wait was never framed either; frame it now
 } // tiles melt in (200 ms); ratio 2 = 4/9 the pixels, the fluidity win; full gestures stay on
+// the library no longer blocks the bundle: boot waits for it here; one that never comes fails loudly
+/** @returns {void} */
+function waitForLib() {
+  if (__libWait) return;
+  const t0 = Date.now(); let failed = false;
+  __libWait = setInterval(() => {
+    if (typeof maplibregl !== 'undefined') { clearInterval(__libWait); __libWait = null; bootMap(); return; }
+    if (!failed && Date.now() - t0 >= 15000) { failed = true; basemapDead = true; noteMapState(); showBanner('Map failed to load', 'Streets, GPS and marking still work - check your connection'); }
+  }, 120);
+}
 // Zoom keeps loading tiles so levels appear progressively, not abruptly at the end. One-line revert: drop the constructor option.
 /** @type {RouteBox|null} */
 let routeBox = null; // the pack's box, set by buildGeometry on every load; null before any pick and for an empty pack
@@ -8038,8 +8053,8 @@ $('stDel').addEventListener('click', async ev => {
 });
 // ---- About ----
 const WHATSNEW = { // the curated in-app notes: plain words, LATEST RELEASE ONLY (Beta 1.114, Andrew: the accumulated list cluttered the About pane). A release REPLACES this entry with its own in the same change - it never accumulates; the full history lives in CHANGELOG.md, not the app
-  v: 'Beta 1.306', items: [
-    "The app now checks for updates after it opens, not while it is starting"
+  v: 'Beta 1.307', items: [
+    "The app no longer waits for the map library while it starts"
   ] }; // entries stay short: one plain line each (Beta 1.223 rule)
 
 /** @returns {void} */

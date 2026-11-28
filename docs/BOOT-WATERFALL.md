@@ -242,6 +242,19 @@ win), plus the full PR gate. Nothing here is built; Andrew picks.
    never during evaluation.
    Judged by: coldstart profile mode, picker medians both legs,
    plus the full gate.
+   Shipped as Beta 1.307 (2026-11-28): the tag carries async in
+   place (the bundle is one inline script inside head.html's frame,
+   so a post-bundle tag is not expressible without changing the
+   assembler); bootMap waits in waitForLib (parts/app2.js) when the
+   library has not landed, and at 15,000 ms the wait surfaces the
+   failure through the persistent map note and the banner while the
+   poll keeps running for a late arrival. The coldstart --libwait
+   mode holds the observation: with the library held 10 s the
+   picker settles at ~5.2 s, before the library lands; with the
+   library refused the note and banner fire and boot throws
+   nothing. Picker medians after: fast leg 6,001 ms (baseline
+   9,677), slow leg 21,221 ms (no measurable difference, as
+   predicted above).
 
 4. **Move the update probe out of the boot window.**
    Effect: start the probe after the picker settles (or at first

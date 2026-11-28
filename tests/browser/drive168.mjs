@@ -1,16 +1,6 @@
 import { launchDrive, finish, bootThrough } from './harness.mjs';
-// drive168: Beta 1.146 (state-machine census C4) - in the MAP-FAILURE world a
-// run must still RECORD. The MapLibre script request is failed at the network
-// layer (the harness's failWhen seam, drive115's machinery), so bootMap throws
-// on the missing constructor, __tailDone stays latched, map stays null - and
-// the app still arms, loads the route and starts GPS. Before 1.146 the fix
-// path then threw per fix (acceptFix's unguarded first-fix map.jumpTo before
-// the trail block; followCam's map.getCanvas via renderTick from fix 2 on;
-// headCam's map.getBearing) and ZERO trail/coverage was recorded. The guards
-// (northUp/pushGps idiom: if (!map) return / map &&) must let recording
-// proceed with map === null. GPS is fed through the drive126/133 geolocation
-// stub: watchPosition's own callback is captured and driven with fixes laid
-// exactly on one street's coverage samples.
+// drive168: in the map-failure world a run must RECORD.
+// The library request fails at the network layer; no map exists.
 const { proc, ev, consoleLog, sleep, poll } = await launchDrive({ failWhen: u => u.includes('maplibre-gl') && u.includes('.js') });
 await bootThrough(ev, poll);
 
@@ -22,8 +12,11 @@ const state = async () => JSON.parse(await ev(`JSON.stringify({ mapNull: typeof 
 try {
   const w = await state();
   ok('W1 the map-failure world is real: the MapLibre script never loaded and map is null, yet the route loaded | ' + JSON.stringify(w), w.mapNull === true && w.gl === 'undefined');
+  // bootMap now waits for the library and surfaces its absence
+  // at the bound, instead of throwing on the missing constructor.
+  const surfaced = await poll(`(document.getElementById('bannerHead') || {}).textContent === 'Map failed to load' && !document.getElementById('mapNote').classList.contains('hidden')`, 30000);
   const bootExc = exc().length;
-  ok('W2 the world\'s defining failure is on record: bootMap\'s throw was captured as a page exception (baseline for the no-new-exceptions checks below) | baseline ' + bootExc, bootExc >= 1);
+  ok('W2 the failure surfaces loudly in the new world: the banner head is set and the persistent map note is shown, with no boot exception | surfaced ' + surfaced + ', exceptions ' + bootExc, surfaced === true && bootExc === 0);
   await ev(`(() => { window.__wpOk = null; navigator.geolocation.watchPosition = (ok2) => { window.__wpOk = ok2; return 4242; }; navigator.geolocation.clearWatch = () => {}; return true; })()`);
   await ev(`startClean(); true`); await sleep(300);
   let st = await state();
@@ -53,8 +46,7 @@ try {
 } catch (e) {
   R.fatal = String(e && e.message || e);
 }
-// The result block's exceptions are the exceptions DURING the recording
-// scenario: bootMap's own throw is the simulated world's defining event - it
-// is asserted as the baseline in W2 and A3/A4 pin that the count never grew.
-R.exceptions = exc().slice(1).map(c => String(c.text || '').slice(0, 220));
+// No boot throw exists to skip in the new world: every page
+// exception during the scenario is reported.
+R.exceptions = exc().map(c => String(c.text || '').slice(0, 220));
 finish(R, proc);
