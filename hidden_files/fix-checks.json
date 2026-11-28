@@ -4,13 +4,13 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "canonical_registry_sha256": "8d890071769415e01619b5c94d08a7ee18a545ba47d18f4257ef97fa4ea7708c",
+  "canonical_registry_sha256": "7adedf92ccddf7a2b9b5bc0cfd5f5427d0e67392613dd4049e9e681def9a1622",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "69a52fd738bdbea4adf8b132f5e7980c1acfaba562d768a383a84e0732d667e2",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "canonical": 1752,
-   "included": 1720,
+   "canonical": 1753,
+   "included": 1721,
    "excluded_total": 32,
    "excluded_by_reason": {
     "command references paths outside the repo tree": 9,
@@ -15333,6 +15333,15 @@
    "fix_id": "gf3p1-minify-bundle",
    "id": "gf3p1-push-toolchain-closure",
    "pattern": "\"scripts/package-lock.json\"",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-28",
+   "file": "scripts/push.py",
+   "fix": "GF3 proposal 1 (2026-11-28, Beta 1.308), Codex round 3: the prospective toolchain install runs in a separate trusted directory fed only by the local manifest and lockfile, and the installed node_modules is copied into the prospective tree. A branch scripts/.npmrc (node-options preload) was reproduced executing a planted payload during an in-tree install with trusted manifest and lockfile; with the install outside the tree, the same poisoned prospective copy builds with no execution.",
+   "fix_id": "gf3p1-minify-bundle",
+   "id": "gf3p1-push-toolchain-trusted-dir",
+   "pattern": "push-toolchain-",
    "type": "grep_present"
   }
  ]

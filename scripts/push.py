@@ -392,16 +392,27 @@ def preflight_prospective(root, gh, branch, resolved):
         err = parts_scan_gate(tmp, root)
         if err:
             return err
-        # The build's minifier is a pinned npm tool: a bare tree
-        # declaring one installs its toolchain first, as CI does.
-        if (tmp / "scripts" / "package.json").exists() and (tmp / "scripts" / "package-lock.json").exists():
-            npm = subprocess.run(["npm", "ci"], cwd=tmp / "scripts",
-                                 capture_output=True, text=True, timeout=600)
-            if npm.returncode != 0:
-                tail = (npm.stdout + npm.stderr).strip().splitlines()
-                return ("the prospective remote tree does not build: npm ci failed in its "
-                        "scripts/ - the build's pinned toolchain could not be installed: "
-                        + (tail[-1] if tail else "(no output)"))
+        # Install the pinned toolchain from local inputs, outside
+        # the prospective tree, so no branch file steers it.
+        local_scripts = root / "scripts"
+        if (local_scripts / "package.json").exists() and (local_scripts / "package-lock.json").exists():
+            toolchain = Path(tempfile.mkdtemp(prefix="push-toolchain-"))
+            try:
+                shutil.copy2(local_scripts / "package.json", toolchain / "package.json")
+                shutil.copy2(local_scripts / "package-lock.json", toolchain / "package-lock.json")
+                npm = subprocess.run(["npm", "ci"], cwd=toolchain,
+                                     capture_output=True, text=True, timeout=600)
+                if npm.returncode != 0:
+                    tail = (npm.stdout + npm.stderr).strip().splitlines()
+                    return ("the prospective remote tree does not build: npm ci failed on the "
+                            "local toolchain inputs - the build's pinned toolchain could not "
+                            "be installed: " + (tail[-1] if tail else "(no output)"))
+                installed = tmp / "scripts" / "node_modules"
+                if installed.exists():
+                    shutil.rmtree(installed)
+                shutil.copytree(toolchain / "node_modules", installed)
+            finally:
+                shutil.rmtree(toolchain, ignore_errors=True)
         proc = subprocess.run([sys.executable, str(tmp / "scripts" / "build-pages.py"), "--check"],
                               cwd=tmp, capture_output=True, text=True, timeout=300)
         if proc.returncode != 0:
