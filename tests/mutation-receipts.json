@@ -1677,6 +1677,47 @@
    "red": "the step's command exits 1 (the automatic sweep check fails, 1968 disagreements) - the build-and-test job would fail at the new 'Theme-early mirror fixtures' step instead of passing a broken mirror",
    "green": "mutation reverted: the step's command exits 0, all fixtures hold; the step sits in the build-and-test job's selftest sequence",
    "issued": "2026-11-28 startup-round"
+  },
+  {
+   "id": "startup-drive132-premises",
+   "check": "tests/browser/drive132.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/drive132.mjs": "c0667a7240979afaeb9409eb7583995df0824a4e7d0e2affc8f97a2622f65e04",
+    "parts/head.html": "097bc2fba4e50684274e9b6762ad100c8932df2a368206d2262d43f76bc98c91",
+    "parts/app5.js": "5ecb43056dcfaca5efaf584dd2079c89f730f2abf799fddbc17356602cb59745"
+   },
+   "mutation": "the round's own app changes against the drive's previous bytes: S1 pinned the theme-color meta to the static splash blue '#2c4ad2' (the premise item 2 retires) and S5 pinned the boot tail to the icon's animation end plus a 700 ms breath (the premise item 3 retires)",
+   "red": "PR #254 gate attempt 1, shard 1 (job 141129054988): drive132 4/6 - S1 FAIL with tc '#eceff2' (the resolved day theme at first sample, not the pinned static blue) and S5 FAIL with gap 121 ms (the tail fired at evaluation, not at animation end + breath)",
+   "green": "drive132 (final bytes) on the fixed tree locally: 6/6 PASS - S1 now requires the meta to carry a resolved theme value at the first sample, and S5 requires the arm-to-tail gap under the old 700 ms breath floor",
+   "issued": "2026-11-28 startup-round"
+  },
+  {
+   "id": "startup-e25-multi-script-restamp",
+   "check": "tests/browser/e2e-offline.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/e2e-offline.mjs": "322457b4d3260ed23a1071b8427a1ec5e6d35d1b2d0884bff5f26948fcd3fcb6",
+    "scripts/csp_stamp.py": "23ca75fea40889533d3f79a83cfb63e6da00e1c00d5494eb9c29a1c100add42a"
+   },
+   "mutation": "the shipped page itself at ee4b5abd: two inline scripts (the head theme script, then the bundle) where E25's variant restamp assumed one - it matched the first script and replaced the first script-src hash, which is the unchanged head script's, so the restamp was a no-op",
+   "red": "PR #254 gate attempt 1, offline-e2e (job 141129054929): 'FAIL E25 the pack download stops at the storage cap (Beta 1.183) | threw Error: the variant CSP restamp did not change the page'; reproduced locally with the old restamp computation on the shipped page: restamp changes page = false",
+   "green": "the fixed restamp (every inline script hashed, the whole script-src hash run swapped) on the shipped page locally: the variant page changes, and its stamped policy equals csp_stamp.compute_policy's recomputation, so the rewritten bundle is CSP-live; the full E25 leg is re-judged by the offline-e2e job on the new head",
+   "issued": "2026-11-28 startup-round"
+  },
+  {
+   "id": "startup-drive132-premises-r2",
+   "check": "tests/browser/drive132.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/drive132.mjs": "b8de4632e027785c59e78cce8d77b38fd52af45d7657001559cb2566886763bc",
+    "parts/head.html": "097bc2fba4e50684274e9b6762ad100c8932df2a368206d2262d43f76bc98c91",
+    "parts/app5.js": "5ecb43056dcfaca5efaf584dd2079c89f730f2abf799fddbc17356602cb59745"
+   },
+   "mutation": "the round's own app changes against the drive's previous bytes: S1 pinned the theme-color meta to the static splash blue '#2c4ad2' (the premise item 2 retires) and S5 pinned the boot tail to the icon's animation end plus a 700 ms breath (the premise item 3 retires). r2: re-issued because the limits judge made the author wrap the two edited ok() calls across lines; the check names and conditions are byte-identical to r1's green run",
+   "red": "PR #254 gate attempt 1, shard 1 (job 141129054988): drive132 4/6 - S1 FAIL with tc '#eceff2' (the resolved day theme at first sample, not the pinned static blue) and S5 FAIL with gap 121 ms (the tail fired at evaluation, not at animation end + breath)",
+   "green": "drive132 (final bytes) on the fixed tree locally: 6/6 PASS, run on both the single-line and the wrapped forms - S1 requires the meta to carry a resolved theme value at the first sample, and S5 requires the arm-to-tail gap under the old 700 ms breath floor",
+   "issued": "2026-11-28 startup-round"
   }
  ]
 }
