@@ -214,6 +214,15 @@ async function launch(proxyArg, fixedProfileDir) {
   return rig;
 }
 
+// One CDP command wrapper for every measurement mode.
+function commandFor(rig) {
+  return async (method, params) => {
+    const response = await rig.send(method, params, rig.S);
+    if (response.error) throw new Error(method + ': ' + response.error.message);
+    return response.result;
+  };
+}
+
 async function measure(throttled, run, bridge) {
   const name = run.leg + ' #' + run.number;
   let rig;
@@ -221,11 +230,7 @@ async function measure(throttled, run, bridge) {
   let cutoff = Infinity;
   try {
     rig = await launch(bridge && 'http://127.0.0.1:' + bridge.port);
-    command = async (method, params) => {
-      const response = await rig.send(method, params, rig.S);
-      if (response.error) throw new Error(method + ': ' + response.error.message);
-      return response.result;
-    };
+    command = commandFor(rig);
     await command('Network.enable');
     await command('Page.enable');
     await command('Runtime.enable');
@@ -388,11 +393,7 @@ async function measureProbe(run, throttled, proxyArg, profileDir) {
   let rig = null;
   try {
     rig = await launch(proxyArg, profileDir);
-    const command = async (method, params) => {
-      const response = await rig.send(method, params, rig.S);
-      if (response.error) throw new Error(method + ': ' + response.error.message);
-      return response.result;
-    };
+    const command = commandFor(rig);
     await command('Network.enable');
     await command('Page.enable');
     await command('Runtime.enable');
@@ -447,11 +448,7 @@ async function runProbeSeat(bridge) {
   let warm = await launch(proxyArg);
   const profileDir = warm.profileDir;
   try {
-    const command = async (method, params) => {
-      const response = await warm.send(method, params, warm.S);
-      if (response.error) throw new Error(method + ': ' + response.error.message);
-      return response.result;
-    };
+    const command = commandFor(warm);
     await command('Page.enable');
     await command('Runtime.enable');
     await command('Page.addScriptToEvaluateOnNewDocument', { source: '(' + observePicker.toString() + ')()' });
