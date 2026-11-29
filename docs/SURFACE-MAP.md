@@ -132,6 +132,19 @@ screen height outright. No surface, element or snow status
 changed; the splash, menus and map render as before, only
 their start times and first-frame sizes moved. Map
 reviewed; no update needed beyond this note.
+FLICKER FIX (Beta 1.310, 2026-11-29): the bottom chrome
+(#tabBar, #dock, #attrChip) is held out of the first paint
+by a hold class in the static markup (parts/head.html)
+until a boot release lifts it - the pick (loadRoute,
+parts/app5.js), the stuck-intro guard, a 3-second
+maximum-hold timer (parts/create-save.js), or the
+map-failure arm (parts/app2.js). The lift itself enforces
+the 2,500 ms minimum hold, so a reduced-motion pick (the
+picker floor is 1,900 ms there) cannot release the chrome
+early. No surface, element or snow status changed; the
+chrome renders exactly as before once lifted, only its
+first paint waits for the boot. Map reviewed; no update
+needed beyond this note.
 
 ## The snow rule (one rule, app-wide)
 

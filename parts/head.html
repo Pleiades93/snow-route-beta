@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class="boot">
+<html lang="en" class="boot chromeheld">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
@@ -255,6 +255,7 @@
   /* flex-start plus the 24px top margin centres the dock buttons on the big circle, not on the taller slot */
   /* List | round run button | Pace, one level, symmetrical */
   #dock { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(var(--vvb, 0px) + 67px + var(--sab)); z-index: 1000; display: flex; align-items: flex-start; gap: 18px; }
+  html.chromeheld #tabBar, html.chromeheld #dock, html.chromeheld #attrChip { visibility: hidden; } /* the bottom chrome stays out of the first paint until the boot lifts the hold */
   /* the pair settles together: a dialed soft lift by day; by night an elevation recipe, since shadows barely show */
   .dockBtn { width: 56px;
     height: 56px;

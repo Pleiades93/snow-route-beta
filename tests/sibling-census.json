@@ -747,6 +747,93 @@
    "kind": "machinery-exempt",
    "reason": "Test-only round (programme 2, Tier 1): no parts/ surface changes. Extends drive150 (A10b: an in-session backup carries the just-saved route's definition), drive146 (F1: the active pack's backup carries the live snapshot over a divergent stored one), drive184 (R6/R6b: a started non-active pack's backup asserts its own start and snapshot; a faulted snapshot read for it refuses the export; plus bundle-poll repairs at the two post-restore waits), drive118 (T11: a restore failing after a created-route insert rolls the insert out of the store), drive164 (D7/D7b: the cache update path stamps a box-less record; the healed record no longer fits another box) and drive172 (Phase D: saveProg's migfill write faulted under a matching read-back still aborts the migration; plus the waitBoot bundle-poll repair), closing graded mutation gaps M150, M317, M277, M337, N005, M228 and M232. Every new check was observed failing under its mutant on a scratch copy and passing on the real tree; the app code and the shipped page are byte-identical to Beta 1.309.",
    "issued": "2026-11-28 mutation-gaps-2-d"
+  },
+  {
+   "id": "flicker-fix",
+   "kind": "app",
+   "anchors": {
+    "functions": [
+     "liftChromeHold"
+    ],
+    "elements": [
+     "tabBar",
+     "dock",
+     "attrChip"
+    ],
+    "guards": []
+   },
+   "changed": [
+    "parts/app2.js",
+    "parts/app5.js",
+    "parts/create-save.js",
+    "parts/head.html",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "id": "caller:liftChromeHold:parts/app2.js:waitForLib",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - liftChromeHold() is called from waitForLib in parts/app2.js",
+     "status": "covered",
+     "note": "The map-failure release: drive115 runs the outage world end to end; proof-chromehold pins this seat verbatim (a 15 s arm cannot be waited out in drive time)"
+    },
+    {
+     "id": "caller:liftChromeHold:parts/app5.js:loadRoute",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - liftChromeHold() is called from loadRoute in parts/app5.js",
+     "status": "covered",
+     "note": "The pick release at the choke point every pick passes through first: drive239 leg B proves it behaviourally; proof-chromehold pins the seat verbatim"
+    },
+    {
+     "id": "caller:liftChromeHold:parts/app5.js:top-level",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - liftChromeHold() is called from top-level in parts/app5.js",
+     "status": "covered",
+     "note": "The stuck-intro guard release (2,600 ms): shadowed by the 3 s fallback on reachable boots; leg A proves the family, the proof pins the call"
+    },
+    {
+     "id": "theme:attrChip",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #attrChip has a day rule and a body.night rule",
+     "status": "na",
+     "note": "The hold rule keys on html.chromeheld only, no day/night face; #attrChip's own surface rules are untouched"
+    },
+    {
+     "id": "theme:dock",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #dock has a day rule and NO body.night rule",
+     "status": "na",
+     "note": "The hold rule is theme-independent; #dock has no body.night rule by design and none is added"
+    },
+    {
+     "id": "theme:tabBar",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #tabBar has a day rule and NO body.night rule",
+     "status": "na",
+     "note": "The hold rule is theme-independent; drive231 pins the tab bar's frost in day and night"
+    }
+   ],
+   "files": {
+    "parts/app1.js": "1bfc59cdd76e825312af43a7e5390d53d048a6dbb3c2092afb4b1fc6106c471a",
+    "parts/app2.js": "2f0da7d3a3e36e8d12df88e987663440b81e3c76dbd1de09f08403809aafa1ac",
+    "parts/app3.js": "a7132c6c0895b9be59226eff5428289a9922bb1f83a9feb3717d5b5bea139a2e",
+    "parts/app4.js": "ab3c0ce85fa217320d2ea5cd850fde549bd768255efaa62a4a47dc7b9adf2207",
+    "parts/app5.js": "9ede97a9787d82cda461cb8d60468928e990b417ff0661563fc319e1e1181608",
+    "parts/brand-snow.js": "56628dc1a8cbba88838bcd74e4d483b20a3323bb0180c813987459c0fd316477",
+    "parts/create-cache.js": "71e37185252ee6560596d75b148f8271d3b7ec554f899d519c82834cb6e70b00",
+    "parts/create-citydata.js": "ff0010526851d6ea4fc98dab4d0d8f564642175dbfe62f27360b121864d98ed3",
+    "parts/create-fetch.js": "e92303dca2dcf323438ba055ed567bc393639c855a30d4989ac628d9fe6504fd",
+    "parts/create-packs.js": "6870ba2462fdc054360db129c613f0d8f1a4f23dac53f87f05b8a26aa3885b35",
+    "parts/create-pick.js": "e624b6d0d5e442911c562f3cbbd0463effaae1c2d9047dfe9a81727ce041c806",
+    "parts/create-save.js": "f84ccb213df2c923a16a500603dc9b6b6e462058820f53c0a796bfbb2c731c99",
+    "parts/data.js": "b0ba66e297ee43e1caa4339ee607775ebf38cfeafd5c15bd8c0efcc0fae75545",
+    "parts/engine.js": "fabfd153cad550e607fac4e11d6facc4ebbf029a55cb4c50ef770fc1373e9eb1",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "6d3cc36e2115f6f8adb172b493340c9b5c5e9efe96f4867428bc0a373b758108",
+    "parts/head.html": "35e3b1526466da6e793d6743fb502a3a9476158bf8255a0ab22d396e70325a58",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-11-29 flicker-fix"
   }
  ]
 }
