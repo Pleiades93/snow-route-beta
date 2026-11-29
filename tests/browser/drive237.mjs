@@ -18,6 +18,21 @@ await ev(`(() => {
   };
   window.__gatePd = (el) => el.dispatchEvent(new PointerEvent('pointerdown',
     { bubbles: true, pointerType: 'touch', clientX: 12, clientY: 12 }));
+  window.__gatePdAt = (el, x, y) => el.dispatchEvent(new PointerEvent('pointerdown',
+    { bubbles: true, pointerType: 'touch', clientX: x, clientY: y }));
+  window.__gateMv = (el, x, y) => el.dispatchEvent(new PointerEvent('pointermove',
+    { bubbles: true, pointerType: 'touch', clientX: x, clientY: y }));
+  window.__gateDrag = async (el, x0, y0, x1, y1, waitForOpen) => {
+    const nap = ms => new Promise(r => setTimeout(r, ms));
+    __gateWire(el, 'a'); __gateLog.a = [];
+    __gatePdAt(el, x0, y0);
+    __gateMv(el, x1, y1);
+    const moved = !!openPressRec && openPressRec.moved === true;
+    __gateCk(el);
+    if (waitForOpen) { for (let i = 0; i < 75 && !__gateLog.a.length; i++) await nap(20); }
+    else await nap(450);
+    return { moved, total: __gateLog.a.length };
+  };
   window.__gateCk = (el) => el.dispatchEvent(new MouseEvent('click',
     { bubbles: true, cancelable: true }));
   window.__gateSettled = () => typeof openPressRec !== 'undefined'
@@ -141,6 +156,81 @@ const g213 = JSON.parse(await ev(`(async () => {
 })()`));
 ok('G213 a re-press supersedes the pending open: handle zeroed, first press never opens | ' + JSON.stringify(g213),
   g213.armed === true && g213.timerAfter === 0 && g213.pendingNull === true && g213.afterWait === 0 && g213.total === 1);
+await settled();
+
+const g378 = JSON.parse(await ev(`(async () => {
+  const nap = ms => new Promise(r => setTimeout(r, ms));
+  const el = document.getElementById('aboutBtn');
+  __gateWire(el, 'a'); __gateLog.a = [];
+  __gatePd(el); __gateCk(el);
+  for (let i = 0; i < 75 && !__gateLog.a.length; i++) await nap(20);
+  return JSON.stringify({ fired: __gateLog.a.length, timer: openPendingTimer, pendingNull: openPendingEl === null });
+})()`));
+ok('G378 after the deferred open fires, its handle reads 0 (no stale handle a later clearTimeout could kill) | ' + JSON.stringify(g378),
+  g378.fired === 1 && g378.timer === 0 && g378.pendingNull === true);
+await settled();
+
+const g191 = JSON.parse(await ev(`(async () => {
+  const nap = ms => new Promise(r => setTimeout(r, ms));
+  const A = document.getElementById('aboutBtn');
+  const B = document.getElementById('setBtn');
+  __gateWire(A, 'a'); __gateWire(B, 'b');
+  __gateLog.a = []; __gateLog.b = [];
+  __gatePd(A); __gateCk(A);
+  const armed = openPendingEl === A && openPendingTimer !== 0;
+  __gatePd(B);
+  await nap(450);
+  const aTotal = __gateLog.a.length;
+  B.dispatchEvent(new PointerEvent('pointercancel',
+    { bubbles: true, pointerType: 'touch', clientX: 12, clientY: 12 }));
+  return JSON.stringify({ armed, aTotal, bTotal: __gateLog.b.length });
+})()`));
+ok('G191 pressing a DIFFERENT opener while one is pending does not supersede it: the first open still fires | ' + JSON.stringify(g191),
+  g191.armed === true && g191.aTotal === 1 && g191.bTotal === 0);
+await settled();
+
+const g278 = JSON.parse(await ev(`(async () => {
+  const el = document.getElementById('aboutBtn');
+  return JSON.stringify(await __gateDrag(el, 12, 12, 40, 12, false));
+})()`));
+ok('G278 a press dragged past the threshold opens nothing (the pointermove drag mark lands) | ' + JSON.stringify(g278),
+  g278.moved === true && g278.total === 0);
+await settled();
+
+const g268 = JSON.parse(await ev(`(async () => {
+  const el = document.getElementById('aboutBtn');
+  return JSON.stringify(await __gateDrag(el, 300, 300, 305, 300, true));
+})()`));
+ok('G268 a 5 px move at large coordinates is no drag (the travel is a difference, not a sum): the open fires | ' + JSON.stringify(g268),
+  g268.moved === false && g268.total === 1);
+await settled();
+
+const g257 = JSON.parse(await ev(`(async () => {
+  const el = document.getElementById('aboutBtn');
+  return JSON.stringify(await __gateDrag(el, 100, 100, 111, 100, false));
+})()`));
+ok('G257 an 11 px move on X is past the drag threshold: the release opens nothing | ' + JSON.stringify(g257),
+  g257.moved === true && g257.total === 0);
+await settled();
+
+const g348 = JSON.parse(await ev(`(async () => {
+  const nap = ms => new Promise(r => setTimeout(r, ms));
+  const el = document.getElementById('aboutBtn');
+  __gateWire(el, 'a'); __gateLog.a = [];
+  const realNow = performance.now.bind(performance);
+  let fake = 1000000;
+  performance.now = () => fake;
+  const patched = performance.now() === 1000000;
+  __gatePd(el);
+  fake += 149.5;
+  __gateCk(el);
+  const sync = __gateLog.a.length;
+  performance.now = realNow;
+  for (let i = 0; i < 75 && __gateLog.a.length === sync; i++) await nap(20);
+  return JSON.stringify({ patched, sync, total: __gateLog.a.length });
+})()`));
+ok('G348 a release 0.5 ms short of the floor still defers (synthetic clock): nothing fires synchronously, the open lands | ' + JSON.stringify(g348),
+  g348.patched === true && g348.sync === 0 && g348.total === 1);
 await settled();
 
 await ev(`document.getElementById('aboutBtn').click(); true`);
