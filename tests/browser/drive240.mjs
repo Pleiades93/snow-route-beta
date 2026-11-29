@@ -1,4 +1,5 @@
 import { launchDrive, finish } from './harness.mjs';
+import { createFetchStub, featureStub } from './create-fixture.mjs';
 import fs from 'node:fs';
 
 // drive240: the create-save hand-off, both directions -
@@ -21,27 +22,7 @@ const FIXTURE = {
   nominatimCity: CITY_FIXTURE,
   overpass: { 'Bordeaux Drive': elsByName['Bordeaux Drive'], 'Alderson Avenue': elsByName['Alderson Avenue'] }
 };
-const installStub = `(() => {
-  const FIX = ${JSON.stringify(FIXTURE)};
-  const orig = window.fetch.bind(window);
-  window.fetch = (url, opts) => {
-    const u = String(url);
-    if (u.indexOf('nominatim.openstreetmap.org') >= 0) {
-      if (u.indexOf('featuretype=city') >= 0) return Promise.resolve(new Response(JSON.stringify(FIX.nominatimCity), { status: 200, headers: { 'Content-Type': 'application/json' } }));
-      return Promise.resolve(new Response(JSON.stringify(FIX.nominatim), { status: 200, headers: { 'Content-Type': 'application/json' } }));
-    }
-    if (u.indexOf('overpass-api.de') >= 0 || u.indexOf('overpass.kumi.systems') >= 0) {
-      const raw = decodeURIComponent((opts && opts.body) || '');
-      if (raw.indexOf('["highway"]') >= 0) { const els = []; for (const k of Object.keys(FIX.overpass)) els.push(...FIX.overpass[k]);
-        return Promise.resolve(new Response(JSON.stringify({ elements: els }), { status: 200, headers: { 'Content-Type': 'application/json' } })); }
-      const m = /"name"="([^"]+)"/.exec(raw);
-      const els = (m && FIX.overpass[m[1]]) || [];
-      return Promise.resolve(new Response(JSON.stringify({ elements: els }), { status: 200, headers: { 'Content-Type': 'application/json' } }));
-    }
-    return orig(url, opts);
-  };
-  return true;
-})()`;
+const installStub = createFetchStub(FIXTURE);
 const pickCityVaughan = async () => {
   const pane = await poll(`document.getElementById('rmCityPane').classList.contains('on')`, 10000).catch(() => false);
   await ev(`(() => { const i = document.getElementById('crCityInput'); i.value = 'Vaughan'; i.dispatchEvent(new Event('input', { bubbles: true })); return true; })()`);
@@ -50,12 +31,7 @@ const pickCityVaughan = async () => {
   const inPick = rows === true ? await poll(`typeof creating !== 'undefined' && creating === true && crStage === 'pick'`, 10000).catch(() => false) : false;
   return { pane: pane === true, rows: rows === true, inPick: inPick === true };
 };
-const installFeatureStub = `(() => {
-  if (!map.__qrfOrig) map.__qrfOrig = map.queryRenderedFeatures.bind(map);
-  window.__fixtureRoads = [];
-  map.queryRenderedFeatures = () => window.__fixtureRoads.map(n => ({ type: 'Feature', sourceLayer: 'roads', properties: { name: n }, geometry: { type: 'LineString', coordinates: [] } }));
-  return true;
-})()`;
+const installFeatureStub = featureStub;
 const TAP_POINTS = { 'Bordeaux Drive': { lat: 43.798972, lng: -79.574666 }, 'Alderson Avenue': { lat: 43.8000667, lng: -79.573051 } };
 const tapStreet = name => `(() => { window.__fixtureRoads = [${JSON.stringify(name)}];
   const tp = ${JSON.stringify(TAP_POINTS)}[${JSON.stringify(name)}];

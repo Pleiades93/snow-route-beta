@@ -2634,6 +2634,45 @@
    "red": "scratch copy: proof-mut-engine P1 FAILED exactly (the 50 ms pulse timer survives the sync-path deselection)",
    "green": "real tree: proof-mut-engine ALL CHECKS PASS - the pulse stops when the selection clears through GLP.sync() alone",
    "issued": "2026-11-29-mutation-gaps-2-e"
+  },
+  {
+   "id": "mutation-gaps-2-e-m205-drive240-r2",
+   "check": "tests/browser/drive240.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive240.mjs": "d06d30a5e8936780c7970e1f82ed9418819dfe841939d7bf79c257628562d724",
+    "parts/create-save.js": "f84ccb213df2c923a16a500603dc9b6b6e462058820f53c0a796bfbb2c731c99"
+   },
+   "mutation": "parts/create-save.js: the boot-save guard if (wasBoot) negated - the chrome restore and route load move to the loaded-save arm",
+   "red": "scratch copy: drive240 1/3 - W1 FAILED (the boot save lands on the menu, no route loads, the splash stays) and W2 FAILED as its cascade (no route was ever loaded); the setup check passes. Re-proven after the drive adopted the shared create-fixture stubs on Codex review",
+   "green": "real tree: drive240 3/3 PASS, 0 exceptions - W1 loads Route 6W off the boot save; W2 opens the Routes list without switching",
+   "issued": "2026-11-29-mutation-gaps-2-e"
+  },
+  {
+   "id": "mutation-gaps-2-e-m021-proof-mut-engine-r2",
+   "check": "tests/proof/proof-mut-engine.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-mut-engine.mjs": "de7e765196c03200b222bfd62cea9fc7947d2370aeb023269d6b7dd8eca8d09c",
+    "parts/engine.js": "fabfd153cad550e607fac4e11d6facc4ebbf029a55cb4c50ef770fc1373e9eb1"
+   },
+   "mutation": "parts/engine.js: pushSources' early-return || flipped to &&",
+   "red": "scratch copy: proof-mut-engine P2 FAILED exactly (the pieces-changing sync throws on the missing centres source); P0/P1 and the P2 control pass. Re-proven after P2 was strengthened on Codex review to assert every source counter; the strengthened P2 also kills a partial-guard mutant (early return removed, only the centres write guarded) that the first version passed",
+   "green": "real tree: proof-mut-engine ALL CHECKS PASS - the sync with centres missing neither throws nor pushes (all setData counters unchanged)",
+   "issued": "2026-11-29-mutation-gaps-2-e"
+  },
+  {
+   "id": "mutation-gaps-2-e-m109-proof-mut-engine-r2",
+   "check": "tests/proof/proof-mut-engine.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-mut-engine.mjs": "de7e765196c03200b222bfd62cea9fc7947d2370aeb023269d6b7dd8eca8d09c",
+    "parts/engine.js": "fabfd153cad550e607fac4e11d6facc4ebbf029a55cb4c50ef770fc1373e9eb1"
+   },
+   "mutation": "parts/engine.js: pushSources' managePulse() call deleted",
+   "red": "scratch copy: proof-mut-engine P1 FAILED exactly (the 50 ms pulse timer survives the sync-path deselection). Re-proven at the strengthened proof's bytes",
+   "green": "real tree: proof-mut-engine ALL CHECKS PASS - the pulse stops when the selection clears through GLP.sync() alone",
+   "issued": "2026-11-29-mutation-gaps-2-e"
   }
  ]
 }
