@@ -2312,6 +2312,44 @@
    "red": "both drive184 mutant runs (M277, M337) died at the R4 store read before reaching R6: page evaluation threw ReferenceError: upGet is not defined",
    "green": "after the repair (both seats poll typeof upGet === 'function' before the drain read): drive184 14/14 PASS on the real tree, and both mutant runs reached R6 and failed exactly there (12/14)",
    "issued": "2026-11-28 mutation-gaps-2-d"
+  },
+  {
+   "id": "mutation-gaps-2-d-m277-drive184-r2",
+   "check": "tests/browser/drive184.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive184.mjs": "3013a6118a60f2f438a74fc0e713f71f4bef81243cd8003968caa006d4633a0f",
+    "parts/app4.js": "ab3c0ce85fa217320d2ea5cd850fde549bd768255efaa62a4a47dc7b9adf2207"
+   },
+   "mutation": "parts/app4.js: ENVELOPE non-active startStr data.start !== undefined flipped to === undefined",
+   "red": "scratch copy at the final bytes: drive184 12/14 - R6 FAILED (beta entry start null, snap undefined); R6b also fails (the flip skips the snapshot seat entirely, so the faulted read is never attempted)",
+   "green": "real tree at the final bytes: drive184 14/14 PASS, 0 exceptions - R6 asserts beta's own start and snapshot",
+   "issued": "2026-11-28 mutation-gaps-2-d r2 (comment trim at Codex review; mutants re-proven)"
+  },
+  {
+   "id": "mutation-gaps-2-d-m337-drive184-r2",
+   "check": "tests/browser/drive184.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive184.mjs": "3013a6118a60f2f438a74fc0e713f71f4bef81243cd8003968caa006d4633a0f",
+    "parts/app4.js": "ab3c0ce85fa217320d2ea5cd850fde549bd768255efaa62a4a47dc7b9adf2207"
+   },
+   "mutation": "parts/app4.js: ENVELOPE non-active arm rawSnap === RAW_READ_FAILED flipped to !==",
+   "red": "scratch copy at the final bytes: drive184 12/14 - R6 FAILED (the healthy read aborts the export whole, beta entry null) and R6b FAILED (the faulted read no longer refuses, refused false)",
+   "green": "real tree at the final bytes: drive184 14/14 PASS, 0 exceptions - R6b refuses the export on a faulted snapshot read",
+   "issued": "2026-11-28 mutation-gaps-2-d r2 (comment trim at Codex review; mutants re-proven)"
+  },
+  {
+   "id": "mutation-gaps-2-d-drive184-restore-wait-repair-r2",
+   "check": "tests/browser/drive184.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/drive184.mjs": "3013a6118a60f2f438a74fc0e713f71f4bef81243cd8003968caa006d4633a0f"
+   },
+   "mutation": "drive184's two post-restore seats waited sleep(3500) then read window.__userPacksReady, which is undefined (no wait at all) until the bundle parses after the reload",
+   "red": "both drive184 mutant runs (M277, M337) died at the R4 store read before reaching R6: page evaluation threw ReferenceError: upGet is not defined",
+   "green": "after the repair (both seats poll typeof upGet === 'function' before the drain read): drive184 14/14 PASS on the real tree at the final bytes, and both mutant runs reached R6 and failed exactly there (12/14)",
+   "issued": "2026-11-28 mutation-gaps-2-d r2 (re-pinned at the comment-trim bytes)"
   }
  ]
 }

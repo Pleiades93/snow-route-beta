@@ -108,8 +108,7 @@ const d5w = done5('5w'), dA = done5('rt-alpha'), dB = done5('rt-beta');
 ok('R5a with rt-alpha ACTIVE, the export still carries each pack\'s own board (5w keeps its streets, rt-beta gains none of alpha\'s) | 5w=' + JSON.stringify(d5w) + ' alpha=' + JSON.stringify(dA) + ' beta=' + JSON.stringify(dB),
   !!bak5 && Array.isArray(d5w) && d5w.includes('Velmar') && d5w.includes('Mellings') && !d5w.includes('Alpha Street') && Array.isArray(dA) && dA.includes('Alpha Street') &&
   !dA.includes('Velmar') && Array.isArray(dB) && !dB.includes('Alpha Street') && !dB.includes('Velmar'));
-// R6: a started non-active pack's backup asserts its own start and
-// carries its snapshot - this arm was never exercised.
+// R6: a started non-active pack's backup asserts its own start and snapshot.
 await ev(`(() => { loadRoute('rt-beta'); return true; })()`); await sleep(800);
 await ev(`startClean(); true`); await sleep(300);
 const betaStart = await ev(`localStorage.getItem(routeKeys('rt-beta').start)`);
