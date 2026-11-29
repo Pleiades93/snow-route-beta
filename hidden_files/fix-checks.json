@@ -4,13 +4,13 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "canonical_registry_sha256": "11418520db98ac79d0b8c955369799709af0c5f9123b824a3d1b869e3cc39354",
+  "canonical_registry_sha256": "7939d4a93bc014b11d6d3990975d695b22a9834e9e1cb0f076732f8ce14a06eb",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "69a52fd738bdbea4adf8b132f5e7980c1acfaba562d768a383a84e0732d667e2",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "canonical": 1806,
-   "included": 1774,
+   "canonical": 1822,
+   "included": 1790,
    "excluded_total": 32,
    "excluded_by_reason": {
     "command references paths outside the repo tree": 9,
@@ -15819,6 +15819,150 @@
    "fix_id": "flicker-fix-1310",
    "id": "flicker-fix-1310-proof",
    "pattern": "the map-failure arm lifts the hold beside the banner",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-29",
+   "file": "tests/browser/drive240.mjs",
+   "fix": "Mutation gap fixes programme 2 round E (2026-11-29): M205 - drive240 W1 pins a boot-menu save restoring the parked boot chrome and loading the new route.",
+   "fix_id": "mutation-gaps-2-e",
+   "id": "mutation-gaps-2-e-drive240-w1",
+   "pattern": "a save from the BOOT menu restores the boot chrome and LOADS the new route",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-29",
+   "file": "tests/browser/drive240.mjs",
+   "fix": "Mutation gap fixes programme 2 round E (2026-11-29): M205 - drive240 W2 pins a loaded-route save opening the Routes list without switching the loaded route.",
+   "fix_id": "mutation-gaps-2-e",
+   "id": "mutation-gaps-2-e-drive240-w2",
+   "pattern": "a save with a route LOADED opens the Routes list and does NOT switch the loaded route",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-29",
+   "file": "tests/browser/drive190.mjs",
+   "fix": "Mutation gap fixes programme 2 round E (2026-11-29): M102 - drive190 D3 pins the backup import box editable only in text mode.",
+   "fix_id": "mutation-gaps-2-e",
+   "id": "mutation-gaps-2-e-drive190-d3",
+   "pattern": "the import box is EDITABLE in text mode and read-only in restore and menu modes",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-29",
+   "file": "tests/browser/drive126.mjs",
+   "fix": "Mutation gap fixes programme 2 round E (2026-11-29): M218 - drive126 F4 pins the unify pass setting every basemap text layer\u2019s font.",
+   "fix_id": "mutation-gaps-2-e",
+   "id": "mutation-gaps-2-e-drive126-f4",
+   "pattern": "every basemap text layer wears the unified font",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-29",
+   "file": "tests/browser/drive126.mjs",
+   "fix": "Mutation gap fixes programme 2 round E (2026-11-29): M229 - drive126 F5 pins the unify pass setting every basemap text layer\u2019s size curve for its kind.",
+   "fix_id": "mutation-gaps-2-e",
+   "id": "mutation-gaps-2-e-drive126-f5",
+   "pattern": "every basemap text layer wears its kind",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-29",
+   "file": "tests/browser/drive126.mjs",
+   "fix": "Mutation gap fixes programme 2 round E (2026-11-29): M262 + M272 - drive126 F6 pins the unify pass relaxing a place filter\u2019s buried zoom gate to 9.",
+   "fix_id": "mutation-gaps-2-e",
+   "id": "mutation-gaps-2-e-drive126-f6",
+   "pattern": "a zoom gate buried in a place layer",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-29",
+   "file": "tests/browser/drive156.mjs",
+   "fix": "Mutation gap fixes programme 2 round E (2026-11-29): M379 - drive156 D1 pins an unheld edge tap adding nothing and opening nothing.",
+   "fix_id": "mutation-gaps-2-e",
+   "id": "mutation-gaps-2-e-drive156-d1",
+   "pattern": "adds nothing and opens nothing",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-29",
+   "file": "tests/browser/drive156.mjs",
+   "fix": "Mutation gap fixes programme 2 round E (2026-11-29): M379 - drive156 D2 pins a tap on a different covered run joining the draft instead of opening sectors.",
+   "fix_id": "mutation-gaps-2-e",
+   "id": "mutation-gaps-2-e-drive156-d2",
+   "pattern": "JOINS it (no sectors door)",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-29",
+   "file": "tests/browser/drive156.mjs",
+   "fix": "Mutation gap fixes programme 2 round E (2026-11-29): M389 - drive156 D3 pins a tap on a held run opening its sectors instead of adding it twice.",
+   "fix_id": "mutation-gaps-2-e",
+   "id": "mutation-gaps-2-e-drive156-d3",
+   "pattern": "opens its sectors instead of adding the run twice",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-29",
+   "file": "tests/browser/drive156.mjs",
+   "fix": "Mutation gap fixes programme 2 round E (2026-11-29): M389 - drive156 D4 pins an edge tap on a held run opening its sectors.",
+   "fix_id": "mutation-gaps-2-e",
+   "id": "mutation-gaps-2-e-drive156-d4",
+   "pattern": "the held arm of the edge rule",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-29",
+   "file": "tests/browser/drive164.mjs",
+   "fix": "Mutation gap fixes programme 2 round E (2026-11-29): M311 - drive164 D8 pins a sub-cell-height box gridding to exactly one row of cells.",
+   "fix_id": "mutation-gaps-2-e",
+   "id": "mutation-gaps-2-e-drive164-d8",
+   "pattern": "grids to exactly ONE row",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-29",
+   "file": "tests/browser/drive166.mjs",
+   "fix": "Mutation gap fixes programme 2 round E (2026-11-29): M320 + M340 - drive166 K1 pins a session dying mid-stream stopping the download and landing stale.",
+   "fix_id": "mutation-gaps-2-e",
+   "id": "mutation-gaps-2-e-drive166-k1",
+   "pattern": "a session dying MID-STREAM stops the download and lands stale",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-29",
+   "file": "tests/browser/drive166.mjs",
+   "fix": "Mutation gap fixes programme 2 round E (2026-11-29): M320 + M340 - drive166 K2 pins an over-cap stream being cancelled at the cap, not drained whole.",
+   "fix_id": "mutation-gaps-2-e",
+   "id": "mutation-gaps-2-e-drive166-k2",
+   "pattern": "an over-cap stream is CANCELLED at the cap",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-29",
+   "file": "tests/browser/drive166.mjs",
+   "fix": "Mutation gap fixes programme 2 round E (2026-11-29): M320 + M330 + M340 - drive166 K3 pins a reader-less response being read by the fallback.",
+   "fix_id": "mutation-gaps-2-e",
+   "id": "mutation-gaps-2-e-drive166-k3",
+   "pattern": "a reader-less response is read by the FALLBACK and lands ok",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-29",
+   "file": "tests/proof/proof-mut-engine.mjs",
+   "fix": "Mutation gap fixes programme 2 round E (2026-11-29): M109 - proof-mut-engine P1 pins the selection pulse stopping on a sync-path deselection.",
+   "fix_id": "mutation-gaps-2-e",
+   "id": "mutation-gaps-2-e-proof-mut-engine-p1",
+   "pattern": "the pulse STOPS when the selection clears through GLP.sync() alone",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-29",
+   "file": "tests/proof/proof-mut-engine.mjs",
+   "fix": "Mutation gap fixes programme 2 round E (2026-11-29): M021 - proof-mut-engine P2 pins pushSources staying silent when a route source is missing.",
+   "fix_id": "mutation-gaps-2-e",
+   "id": "mutation-gaps-2-e-proof-mut-engine-p2",
+   "pattern": "a pieces-changing sync with the centres source MISSING neither throws nor pushes",
    "type": "grep_present"
   }
  ]

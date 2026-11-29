@@ -108,6 +108,40 @@ await ev(`(() => { stopGps(); return true; })()`); await sleep(100);
 const cDead = JSON.parse(await ev(`(() => { facingDeg = null; lastCourseAt = 0; window.dispatchEvent(new DeviceOrientationEvent('deviceorientationabsolute', { alpha: 180, absolute: true })); return JSON.stringify({ on: compassOn, facing: facingDeg }); })()`));
 ok('F2h stopGps detaches the compass listeners: a live event lands before, an identical event after stopGps does not | ' + JSON.stringify({ cLive, cDead }), cLive.on === true && cLive.facing === 270 && cDead.on === false && cDead.facing === null);
 
+// Basemap label unification (the GLP.init restack pass): every basemap
+// text layer wears the one font and its kind's size curve.
+const SIZE126 = {
+  road: ['interpolate', ['linear'], ['zoom'], 12, 10, 15, 13, 18, 15],
+  place: ['interpolate', ['linear'], ['zoom'], 8, 12, 12, 14, 16, 16],
+  water: ['interpolate', ['linear'], ['zoom'], 10, 11, 15, 13],
+  other: ['interpolate', ['linear'], ['zoom'], 15, 10, 18, 12]
+};
+const kind126 = (id, sl) => (sl === 'street_labels' || sl === 'streets_polygons_labels' || sl === 'roads' || id.indexOf('roadname') === 0 || id.indexOf('label-street') === 0 || id.indexOf('label-motorway') === 0) ? 'road'
+  : (sl === 'place_labels' || sl === 'places' || sl === 'boundary_labels' || id.indexOf('place_') === 0 || id.indexOf('label-place') === 0 || id.indexOf('label-boundary') === 0) ? 'place'
+  : (sl.indexOf('water') === 0 || id.indexOf('water') === 0) ? 'water' : 'other';
+const LB = JSON.parse(await ev(`(() => { const out = []; for (const L of map.getStyle().layers) {
+  if (L.type === 'symbol' && L['source-layer'] && L.layout && L.layout['text-field'])
+    out.push({ id: L.id, sl: L['source-layer'], font: map.getLayoutProperty(L.id, 'text-font'), size: map.getLayoutProperty(L.id, 'text-size') }); } return JSON.stringify(out); })()`));
+ok('F4 every basemap text layer wears the unified font (Noto Sans Regular on this glyphs host) | layers ' + LB.length + ' ' + JSON.stringify(LB.slice(0, 3)),
+  LB.length >= 10 && LB.every(l => JSON.stringify(l.font) === JSON.stringify(['Noto Sans Regular'])));
+ok('F5 every basemap text layer wears its kind\'s unified size curve (road/place/water/other) | ' + JSON.stringify(LB.map(l => [l.id, kind126(l.id, l.sl)])),
+  LB.length >= 10 && LB.every(l => JSON.stringify(l.size) === JSON.stringify(SIZE126[kind126(l.id, l.sl)])));
+// The place relax: no shipped style carries the gate, so the
+// drive lends places_subplace the gated hamlet form first.
+const F6 = JSON.parse(await ev(`(() => {
+  const id = 'places_subplace';
+  const gate = f => { let g = null; const walk = x => { if (Array.isArray(x)) { if (x[0] === '>=' && Array.isArray(x[1]) && x[1][0] === 'zoom') g = x[2]; x.forEach(walk); } }; walk(f); return g; };
+  const before = map.getFilter(id);
+  map.setFilter(id, ['all', ['==', ['get', 'kind'], 'hamlet'], ['>=', ['zoom'], 12]]);
+  glUnifyLabels({ m: map, stack: null, routeData: null });
+  const gateAfter = gate(map.getFilter(id));
+  map.setFilter(id, before);
+  glUnifyLabels({ m: map, stack: null, routeData: null });
+  return JSON.stringify({ gateAfter, restored: JSON.stringify(map.getFilter(id)) === JSON.stringify(before) });
+})()`));
+ok('F6 a zoom gate buried in a place layer\'s filter relaxes to 9 under the unify pass (and the stock filter is restored after) | ' + JSON.stringify(F6),
+  F6.gateAfter === 9 && F6.restored === true);
+
 // Night labels: reload into night mode and read the basemap text paint back.
 await ev(`(() => { localStorage.setItem('snowroute.v2.night', '1'); localStorage.setItem('snowroute.v2.nightExp', '4102444800000'); location.reload(); return true; })()`); // Beta 1.77: a stored override carries its sun-boundary expiry with it
 await sleep(3000);

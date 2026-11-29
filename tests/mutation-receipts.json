@@ -2452,6 +2452,188 @@
    "red": "mutant 1: drive239 fails exactly the three leg A boot-window checks (hidden through the window, first visible at/after 2,400 ms, class gone from the flip). mutant 2: drive239 fails exactly the two leg B checks (pieces visible after the pick; class gone with the timer releases dropped for that leg) - leg B isolates the pick release, leg A unaffected",
    "green": "real tree: drive239 8/8 PASS, 0 exceptions on the final wiring (re-run after the receipt-wording trim, comment-only) - hidden in every sample under 2,400 ms, first visible at the guard with the splash up, visible after the pick with the timer releases dropped",
    "issued": "2026-11-29 flicker-fix"
+  },
+  {
+   "id": "mutation-gaps-2-e-m205-drive240",
+   "check": "tests/browser/drive240.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive240.mjs": "18c0bebfda860eeae53ed837c1a173edcee36985d3f193475141728e3cbebbd6",
+    "parts/create-save.js": "f84ccb213df2c923a16a500603dc9b6b6e462058820f53c0a796bfbb2c731c99"
+   },
+   "mutation": "parts/create-save.js: the boot-save guard if (wasBoot) negated - the chrome restore and route load move to the loaded-save arm",
+   "red": "scratch copy: drive240 1/3 - W1 FAILED (the boot save lands on the menu, no route loads, the splash stays) and W2 FAILED as its cascade (no route was ever loaded); the setup check passes",
+   "green": "real tree: drive240 3/3 PASS, 0 exceptions - W1 loads Route 6W off the boot save; W2 opens the Routes list without switching",
+   "issued": "2026-11-29-mutation-gaps-2-e"
+  },
+  {
+   "id": "mutation-gaps-2-e-m102-drive190",
+   "check": "tests/browser/drive190.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive190.mjs": "47a36df77876d39bb531ca052781ac523b55db5770c7c63a4e2533cff3c2f503",
+    "parts/app4.js": "ab3c0ce85fa217320d2ea5cd850fde549bd768255efaa62a4a47dc7b9adf2207"
+   },
+   "mutation": "parts/app4.js: showX's ta.readOnly = !text line deleted",
+   "red": "scratch copy: drive190 23/24 - D3 FAILED exactly (the import box stays readOnly in text mode)",
+   "green": "real tree: drive190 24/24 PASS, 0 exceptions - D3 reads readOnly false in text mode, true in restore and menu modes",
+   "issued": "2026-11-29-mutation-gaps-2-e"
+  },
+  {
+   "id": "mutation-gaps-2-e-m218-drive126",
+   "check": "tests/browser/drive126.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive126.mjs": "bb84646fb5e7bf098fbe82395fde5512b2f6facdcdae5e429a7f0aa5a898a4d7",
+    "parts/app2.js": "2f0da7d3a3e36e8d12df88e987663440b81e3c76dbd1de09f08403809aafa1ac"
+   },
+   "mutation": "parts/app2.js: the unify pass's setL text-font line deleted",
+   "red": "scratch copy: drive126 18/19 - F4 FAILED exactly (basemap layers keep native fonts, e.g. Noto Sans Italic)",
+   "green": "real tree: drive126 19/19 PASS, 0 exceptions - all 15 basemap text layers wear the unified font",
+   "issued": "2026-11-29-mutation-gaps-2-e"
+  },
+  {
+   "id": "mutation-gaps-2-e-m229-drive126",
+   "check": "tests/browser/drive126.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive126.mjs": "bb84646fb5e7bf098fbe82395fde5512b2f6facdcdae5e429a7f0aa5a898a4d7",
+    "parts/app2.js": "2f0da7d3a3e36e8d12df88e987663440b81e3c76dbd1de09f08403809aafa1ac"
+   },
+   "mutation": "parts/app2.js: the unify pass's setL text-size line deleted",
+   "red": "scratch copy: drive126 18/19 - F5 FAILED exactly (native size curves remain)",
+   "green": "real tree: drive126 19/19 PASS, 0 exceptions - every basemap text layer wears its kind's unified size curve",
+   "issued": "2026-11-29-mutation-gaps-2-e"
+  },
+  {
+   "id": "mutation-gaps-2-e-m262-drive126",
+   "check": "tests/browser/drive126.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive126.mjs": "bb84646fb5e7bf098fbe82395fde5512b2f6facdcdae5e429a7f0aa5a898a4d7",
+    "parts/app2.js": "2f0da7d3a3e36e8d12df88e987663440b81e3c76dbd1de09f08403809aafa1ac"
+   },
+   "mutation": "parts/app2.js: the place relax guard if (L.filter) negated",
+   "red": "scratch copy: drive126 18/19 - F6 FAILED exactly (the buried zoom gate stays at 12)",
+   "green": "real tree: drive126 19/19 PASS, 0 exceptions - the lent hamlet gate relaxes to 9 and the stock filter is restored after",
+   "issued": "2026-11-29-mutation-gaps-2-e"
+  },
+  {
+   "id": "mutation-gaps-2-e-m272-drive126",
+   "check": "tests/browser/drive126.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive126.mjs": "bb84646fb5e7bf098fbe82395fde5512b2f6facdcdae5e429a7f0aa5a898a4d7",
+    "parts/app2.js": "2f0da7d3a3e36e8d12df88e987663440b81e3c76dbd1de09f08403809aafa1ac"
+   },
+   "mutation": "parts/app2.js: the relax setFilter guard !== flipped to ===",
+   "red": "scratch copy: drive126 18/19 - F6 FAILED exactly (the relax never lands; the gate stays at 12)",
+   "green": "real tree: drive126 19/19 PASS, 0 exceptions - the lent hamlet gate relaxes to 9 and the stock filter is restored after",
+   "issued": "2026-11-29-mutation-gaps-2-e"
+  },
+  {
+   "id": "mutation-gaps-2-e-m379-drive156",
+   "check": "tests/browser/drive156.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive156.mjs": "edc21fabe4dda2ac1583fc4c2f6401e23712da384a95f9b95a4fd5701399606f",
+    "parts/create-pick.js": "e624b6d0d5e442911c562f3cbbd0463effaae1c2d9047dfe9a81727ce041c806"
+   },
+   "mutation": "parts/create-pick.js: crRunHeld's && flipped to || - held reads always true",
+   "red": "scratch copy, full build (drive156 boots /index.html): drive156 35/41 - D1 FAILED (the unheld edge tap opens sectors) and D2 FAILED (the covered run never joins); D3/D4 fail as the section's cascade; 158-B3/B4 fail with the documented local INSUFFICIENT OBSERVATION jitter, as on the clean tree",
+   "green": "real tree: drive156 D1-D4 PASS (39/41 locally - the only failures are 158-B3/B4's documented local jitter; CI judges those two)",
+   "issued": "2026-11-29-mutation-gaps-2-e"
+  },
+  {
+   "id": "mutation-gaps-2-e-m389-drive156",
+   "check": "tests/browser/drive156.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive156.mjs": "edc21fabe4dda2ac1583fc4c2f6401e23712da384a95f9b95a4fd5701399606f",
+    "parts/create-pick.js": "e624b6d0d5e442911c562f3cbbd0463effaae1c2d9047dfe9a81727ce041c806"
+   },
+   "mutation": "parts/create-pick.js: crRunHeld replaced with an always-null return",
+   "red": "scratch copy, full build: drive156 32/41 - D3 FAILED exactly (sectors false, segs 3: the held run added twice) and D4 FAILED exactly (the held edge tap silently returns); the pre-existing sectors-door family through the same function (B4, 157-A2, 157-A3, 158-A4, 158-A5) fails with it; D1/D2 pass; 158-B3/B4 jitter as on the clean tree",
+   "green": "real tree: drive156 D1-D4 PASS (39/41 locally - the only failures are 158-B3/B4's documented local jitter; CI judges those two)",
+   "issued": "2026-11-29-mutation-gaps-2-e"
+  },
+  {
+   "id": "mutation-gaps-2-e-m311-drive164",
+   "check": "tests/browser/drive164.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive164.mjs": "26ab6465f49980ea050f106bbe315fc7151641030fa04657f96a8c2acc252a20",
+    "parts/create-cache.js": "71e37185252ee6560596d75b148f8271d3b7ec554f899d519c82834cb6e70b00"
+   },
+   "mutation": "parts/create-cache.js: crGridCellsFor's row count Math.max(1, ...) raised to Math.max(2, ...)",
+   "red": "scratch copy: drive164 19/20 - D8 FAILED exactly (6 cells - the phantom r1 row appears)",
+   "green": "real tree: drive164 20/20 PASS, 0 exceptions - a half-cell-tall box grids to exactly one row of 3 cells",
+   "issued": "2026-11-29-mutation-gaps-2-e"
+  },
+  {
+   "id": "mutation-gaps-2-e-m320-drive166",
+   "check": "tests/browser/drive166.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive166.mjs": "732c0576033cc9f004d0336366d19dbaf461619e52d2a45acfad50b1bb56bcfa",
+    "parts/create-fetch.js": "e92303dca2dcf323438ba055ed567bc393639c855a30d4989ac628d9fe6504fd"
+   },
+   "mutation": "parts/create-fetch.js: the stream test's typeof getReader === flipped to !==",
+   "red": "scratch copy: drive166 58/61 - K1, K2, K3 FAILED exactly (the fallback drains the dying session into a false ok; the over-cap body drains whole - delivered 1280, never cancelled; the reader-less response lands badjson)",
+   "green": "real tree: drive166 61/61 PASS, 0 exceptions",
+   "issued": "2026-11-29-mutation-gaps-2-e"
+  },
+  {
+   "id": "mutation-gaps-2-e-m330-drive166",
+   "check": "tests/browser/drive166.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive166.mjs": "732c0576033cc9f004d0336366d19dbaf461619e52d2a45acfad50b1bb56bcfa",
+    "parts/create-fetch.js": "e92303dca2dcf323438ba055ed567bc393639c855a30d4989ac628d9fe6504fd"
+   },
+   "mutation": "parts/create-fetch.js: the stream test's r.body && flipped to r.body ||",
+   "red": "scratch copy: drive166 60/61 - K3 FAILED exactly (a body-present reader-less response is forced into the stream branch and lands badjson); a first-pass J11b trip did not repeat on the final-bytes re-proof",
+   "green": "real tree: drive166 61/61 PASS, 0 exceptions",
+   "issued": "2026-11-29-mutation-gaps-2-e"
+  },
+  {
+   "id": "mutation-gaps-2-e-m340-drive166",
+   "check": "tests/browser/drive166.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive166.mjs": "732c0576033cc9f004d0336366d19dbaf461619e52d2a45acfad50b1bb56bcfa",
+    "parts/create-fetch.js": "e92303dca2dcf323438ba055ed567bc393639c855a30d4989ac628d9fe6504fd"
+   },
+   "mutation": "parts/create-fetch.js: the stream test negated whole (!...)",
+   "red": "scratch copy: drive166 58/61 - K1, K2, K3 FAILED exactly (every shape routed the wrong way); the final-bytes re-proof read 56/61 with I2/I3 night-pill colour reads failing in that run only - they pass clean and under M320/M330, recorded as load collateral",
+   "green": "real tree: drive166 61/61 PASS, 0 exceptions",
+   "issued": "2026-11-29-mutation-gaps-2-e"
+  },
+  {
+   "id": "mutation-gaps-2-e-m021-proof-mut-engine",
+   "check": "tests/proof/proof-mut-engine.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-mut-engine.mjs": "db76195d148a567b2de318432020800162c9f9241cccf9fc90045d16c8d04d2f",
+    "parts/engine.js": "fabfd153cad550e607fac4e11d6facc4ebbf029a55cb4c50ef770fc1373e9eb1"
+   },
+   "mutation": "parts/engine.js: pushSources' early-return || flipped to &&",
+   "red": "scratch copy: proof-mut-engine P2 FAILED exactly (the pieces-changing sync throws on the missing centres source); P0/P1 and the P2 control pass",
+   "green": "real tree: proof-mut-engine ALL CHECKS PASS - the sync with centres missing neither throws nor pushes",
+   "issued": "2026-11-29-mutation-gaps-2-e"
+  },
+  {
+   "id": "mutation-gaps-2-e-m109-proof-mut-engine",
+   "check": "tests/proof/proof-mut-engine.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-mut-engine.mjs": "db76195d148a567b2de318432020800162c9f9241cccf9fc90045d16c8d04d2f",
+    "parts/engine.js": "fabfd153cad550e607fac4e11d6facc4ebbf029a55cb4c50ef770fc1373e9eb1"
+   },
+   "mutation": "parts/engine.js: pushSources' managePulse() call deleted",
+   "red": "scratch copy: proof-mut-engine P1 FAILED exactly (the 50 ms pulse timer survives the sync-path deselection)",
+   "green": "real tree: proof-mut-engine ALL CHECKS PASS - the pulse stops when the selection clears through GLP.sync() alone",
+   "issued": "2026-11-29-mutation-gaps-2-e"
   }
  ]
 }
