@@ -172,6 +172,39 @@ try {
   })()`) : { glowN: -1 };
   ok('G1 a two-stretch selection glows TWO features (one per stretch, not just the anchor) | glowN: ' + g.glowN + (mapUp ? '' : ' (map never came up in this environment)'), g.glowN === 2);
   ok('G2 setFont re-fonts the LIVE label layers (street names + route POI) | ' + JSON.stringify({ before: g.fontBefore, after: g.fontAfter, poi: g.poiAfter }), JSON.stringify(g.fontAfter) === JSON.stringify(['ZZ Test Font']) && JSON.stringify(g.poiAfter) === JSON.stringify(['ZZ Test Font']));
+  const gv = mapUp ? await J(`(() => {
+    const vis = id => map.getLayer(id) ? String(map.getLayoutProperty(id, 'visibility')) : 'missing';
+    return { g4s: vis('sel-glow4-s'), g4b: vis('sel-glow4-b'), g5s: vis('sel-glow5-s'), g5b: vis('sel-glow5-b'), coreS: vis('sel-core-s'), coreB: vis('sel-core-b') };
+  })()`) : {};
+  ok('G3 the locked glow preset is SOFT (1) on the live layers: the wide spill layers show, the hot core stays hidden | ' + JSON.stringify(gv),
+    gv.g4s === 'visible' && gv.g4b === 'visible' && gv.g5s === 'visible' && gv.g5b === 'visible' && gv.coreS === 'none' && gv.coreB === 'none');
+
+  // ---- G-band: the selBand source tracks the selection (both refresh seats) ----
+  const bandOf = async () => J(`(() => { const d = map.getSource('selBand').serialize().data; return { n: d && d.features ? d.features.length : -1, json: JSON.stringify(d) }; })()`);
+  const savedSel = mapUp ? await J(`({ v: pieces.Velmar, m: pieces.Mellings })`) : { v: null, m: null };
+  if (mapUp) {
+    await ev(`pieces.Velmar = pieces.Velmar.map(() => 3); GLP.sync(); selSet = [{ name: 'Velmar', idx: 0 }]; sel = selSet[0]; GLP.syncSel(); true`);
+    await sleep(300);
+  }
+  const bandV = mapUp ? await bandOf() : { n: -1, json: '' };
+  if (mapUp) {
+    await ev(`pieces.Mellings = pieces.Mellings.map(() => 3); GLP.sync(); selSet = [{ name: 'Mellings', idx: 0 }]; sel = selSet[0]; GLP.syncSel(); true`);
+    await sleep(300);
+  }
+  const bandM = mapUp ? await bandOf() : { n: -1, json: '' };
+  ok('G4 the selBand source follows a selection change (the syncSel refresh): one band feature per completed stretch, moving Velmar -> Mellings | ' + JSON.stringify({ v: bandV.n, m: bandM.n }),
+    bandV.n === 1 && bandM.n === 1 && bandM.json !== bandV.json);
+  if (mapUp) {
+    await ev(`pieces.Mellings = pieces.Mellings.map(() => 0); GLP.sync(); true`);
+    await sleep(300);
+  }
+  const bandP = mapUp ? await bandOf() : { n: -1 };
+  ok('G5 the selBand source empties when the selected stretch stops being complete (the sync/pushSources refresh) | n ' + bandP.n, bandP.n === 0);
+  if (mapUp) {
+    await ev(`(() => { pieces.Velmar = ${JSON.stringify(savedSel.v)}; pieces.Mellings = ${JSON.stringify(savedSel.m)}; GLP.sync();
+      selSet = [{ name: 'Velmar', idx: 0 }, { name: 'Mellings', idx: 0 }]; sel = selSet[0]; GLP.syncSel(); return true; })()`);
+    await sleep(300);
+  }
 
   // ---- H: B-10 + A-05 after unload (destructive - last) ----
   const h = mapUp ? await J(`(() => {

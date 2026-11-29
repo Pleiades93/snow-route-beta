@@ -84,6 +84,7 @@ const S1 = await jread(`(() => {
     cloneFilter: map.getLayer('roads_labels_minor-route') ? JSON.stringify(map.getFilter('roads_labels_minor-route')) : '',
     origFilter: JSON.stringify(map.getFilter('roads_labels_major')),
     dayColor: String(map.getPaintProperty('roads_labels_major', 'text-color')),
+    placeColor: String(map.getPaintProperty('places_locality', 'text-color')),
     dayHalo: String(map.getPaintProperty('roads_labels_minor', 'text-halo-width')),
     refFeatures: map.getSource('ref') ? map.querySourceFeatures('ref').length : -1
   });
@@ -98,6 +99,7 @@ ok('L3 the handover clones are built (Beta 1.294: the 1.208 retirement is supers
 ok('L4 originals exclude route names by a valid combined filter | orig ' + S1.origFilter.slice(0, 60),
   S1.origFilter.startsWith('["all"') && S1.origFilter.includes('Velmar Drive'));
 ok('L5 day road names wear the readable restyle | color ' + S1.dayColor + ' halo ' + S1.dayHalo, S1.dayColor === '#333333' && S1.dayHalo === '1.5');
+ok('L5b day place names keep the basemap day ink (the #ccd6df night lift is night-only; road layers are rescued by the day branch, place layers are not) | color ' + S1.placeColor, S1.placeColor === '#5c5c5c');
 ok('L6 the reference source draws nothing (West link off the map) | ref features ' + S1.refFeatures, S1.refFeatures === 0);
 const poiTxt = await ev(`map.getLayer('routepoi-txt') ? JSON.stringify(map.getLayoutProperty('routepoi-txt', 'text-field')) : 'missing'`);
 ok('L6b the point of interest wears the route name, not the app name (Beta 1.79, Andrew) | poi ' + poiTxt, poiTxt === '"Route 5W"');

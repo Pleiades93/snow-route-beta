@@ -122,7 +122,9 @@
   "drive231": 21.2,
   "drive232": 21.2,
   "drive233": 21.2,
-  "drive234": 21.2
+  "drive234": 21.2,
+  "drive235": 21.2,
+  "drive236": 21.2
  },
  "unmeasured": [
   "drive229",
@@ -130,6 +132,8 @@
   "drive231",
   "drive232",
   "drive233",
-  "drive234"
+  "drive234",
+  "drive235",
+  "drive236"
  ]
 }
