@@ -2673,6 +2673,32 @@
    "red": "scratch copy: proof-mut-engine P1 FAILED exactly (the 50 ms pulse timer survives the sync-path deselection). Re-proven at the strengthened proof's bytes",
    "green": "real tree: proof-mut-engine ALL CHECKS PASS - the pulse stops when the selection clears through GLP.sync() alone",
    "issued": "2026-11-29-mutation-gaps-2-e"
+  },
+  {
+   "id": "mutation-gaps-2-e-m021-proof-mut-engine-r3",
+   "check": "tests/proof/proof-mut-engine.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-mut-engine.mjs": "498ba42f8a3d54f3be389aadb15e64ea8c771b0e620d483be405d2a0a37fbb2e",
+    "parts/engine.js": "fabfd153cad550e607fac4e11d6facc4ebbf029a55cb4c50ef770fc1373e9eb1"
+   },
+   "mutation": "parts/engine.js: pushSources' early-return || flipped to &&",
+   "red": "scratch copy: proof-mut-engine P2 FAILED exactly (the pieces-changing sync throws on the missing centres source); P0/P1 and the P2 control pass. Re-proven after the proof moved onto the shared engine-fixture factory on Codex review (and after the -r2 strengthening that asserts every source counter)",
+   "green": "real tree: proof-mut-engine ALL CHECKS PASS - the sync with centres missing neither throws nor pushes (all setData counters unchanged)",
+   "issued": "2026-11-29-mutation-gaps-2-e"
+  },
+  {
+   "id": "mutation-gaps-2-e-m109-proof-mut-engine-r3",
+   "check": "tests/proof/proof-mut-engine.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-mut-engine.mjs": "498ba42f8a3d54f3be389aadb15e64ea8c771b0e620d483be405d2a0a37fbb2e",
+    "parts/engine.js": "fabfd153cad550e607fac4e11d6facc4ebbf029a55cb4c50ef770fc1373e9eb1"
+   },
+   "mutation": "parts/engine.js: pushSources' managePulse() call deleted",
+   "red": "scratch copy: proof-mut-engine P1 FAILED exactly (the 50 ms pulse timer survives the sync-path deselection). Re-proven at the shared-fixture bytes",
+   "green": "real tree: proof-mut-engine ALL CHECKS PASS - the pulse stops when the selection clears through GLP.sync() alone",
+   "issued": "2026-11-29-mutation-gaps-2-e"
   }
  ]
 }
