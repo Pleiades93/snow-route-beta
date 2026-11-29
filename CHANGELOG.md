@@ -14,10 +14,10 @@ restore skips a route it cannot know instead of refusing the file whole.
 Notes for streets a route no longer has were stripped at load and then
 erased for good by the next ordinary save; they are now kept aside at
 load and merged back on every save, the same treatment history already
-had. A restore that has to drop something (a snapshot that does not
-validate, street names the routes do not know, routes this phone no
-longer has) now says so in one banner line; a restore that drops nothing
-stays silent. While storage is failing, the save retry no longer fires on
+had. A restore now reports in one banner line whatever it could not
+land whole (a snapshot that does not validate, street names the routes
+do not know, routes this phone no longer has); a restore with nothing
+to report stays silent. While storage is failing, the save retry no longer fires on
 every GPS fix: the unwindowed writes wait the heartbeat cadence between
 attempts (a forced save still writes at once), and a failed throttled
 write now waits its full window too. Downloading offline maps no longer

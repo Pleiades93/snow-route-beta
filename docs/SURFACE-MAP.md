@@ -155,10 +155,13 @@ whatsnew.js carries the release's replacement lines. Map
 reviewed; no update needed beyond this note.
 AUDIT FIXES PHASE 2 (Beta 1.312, 2026-11-29): the one
 notification surface (#banner) gains a second job - a
-restore that dropped data (a snapshot, unknown street
-names, skipped routes) reports it in one banner line
-headed Restore finished; a restore that drops nothing
-shows nothing, and refusals stay silent as before. No new
+restore reports in one banner line headed Restore
+finished whatever it could not land whole (a snapshot
+that did not validate, street names the routes do not
+know - counted, not claimed dropped, since the merge
+keeps what it can - and skipped routes); a restore with
+nothing to report shows nothing, and refusals stay
+silent as before. No new
 surface or element, no snow status changed; the banner's
 shape, stay and styling are the standing ones. The rest of
 the phase is below the surface: backup export validation,

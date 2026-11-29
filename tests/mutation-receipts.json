@@ -3319,6 +3319,30 @@
    "red": "real tree before the extractor adaptation: proof-load-sanitizer-a01a02 stops at extraction - 'extracted block does not end at the notes filter' (the wrapped statement's first line no longer carries the filter); no planted case runs",
    "green": "real tree: proof-load-sanitizer-a01a02 17/17 PASS, exit 0 - the extractor now ends the block at the forEach statement's close, which matches both the wrapped and the original single-line shapes; the planted cases and claims are unchanged",
    "issued": "2026-11-29 audit-fixes-phase-2"
+  },
+  {
+   "id": "audit-fixes-phase-2-proof-1250",
+   "check": "tests/proof/proof-1250.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-1250.mjs": "ceabc911f8efbcff24c127682f87c3b3c3587d060d392d789bfeed274471a3f9"
+   },
+   "mutation": "parts/app4.js with the Phase 2 exporters (ENVELOPE.recovery calls serialiseNotes from app1 and validatedUps from app4) while the proof's VM harness wired neither dependency",
+   "red": "CI run 46322466233 and local: proof-1250 stops in scenario B - ReferenceError: serialiseNotes is not defined at ENVELOPE.recovery; with that wired, ReferenceError: validatedUps is not defined on the store-complete branch",
+   "green": "real tree: proof-1250 exit 0, all checks PASS - the harness now extracts and wires the real serialiseNotes and validatedUps beside the envelope, with a notesAside stub; the planted cases and claims are unchanged",
+   "issued": "2026-11-29 audit-fixes-phase-2"
+  },
+  {
+   "id": "audit-fixes-phase-2-drive242-r3",
+   "check": "tests/browser/drive242.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive242.mjs": "e0eae4f18e633513c975e8ec719fc3578c23907e1a4036dfc0ec7bcd6c2e75de"
+   },
+   "mutation": "parts/app1.js, parts/app4.js and parts/app5.js restored to their pre-fix content (git HEAD, Beta 1.310) in a scratch copy - all seven Data Guardian fixes absent; full assemble",
+   "red": "scratch copy: drive242 - C2 FAIL (no drop banner), A2/A3 FAIL (the unknown-street note erased by an ordinary save: stored keys [Velmar] only), B2-B6 FAIL (userpacks carries the invalid route whole, no disclosure, RESTORE.plan null on the same device and after a wipe), D1 FAIL (30 history attempts over 30 flushes), D2 FAIL (31 after a forced flush); S0/C1/A1/B1 pass",
+   "green": "real tree: drive242 14/14 checks, 0 exceptions - PASS (final head: C2 asserts the corrected banner wording - the file names 1 street the routes do not know - after the Codex P2 adjudication)",
+   "issued": "2026-11-29 audit-fixes-phase-2"
   }
  ]
 }

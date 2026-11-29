@@ -25,7 +25,7 @@ await ev(`(() => { restoreBackup(window.__dropBak); return true; })()`);
 let cLine = '';
 for (let i = 0; i < 25; i++) { const s = await ev(`$('banner').classList.contains('show') ? $('bannerLine').textContent : ''`); if (s) { cLine = s; break; } await sleep(100); }
 ok('C2 a restore with drops names them in one banner line | ' + cLine,
-  /snapshot was dropped/.test(cLine) && /street name/.test(cLine) && /skipped/.test(cLine));
+  /snapshot was dropped/.test(cLine) && /1 street the routes do not know/.test(cLine) && /skipped/.test(cLine));
 
 // ---------- A: notes the pack no longer has survive an ordinary save ----------
 await reboot(); await loadRoutePolled(ev, sleep, 500);

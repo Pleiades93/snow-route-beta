@@ -565,7 +565,7 @@ const RESTORE = {
         for (const id of Object.keys(parsed.routes)) {
           if (SHIPPED_PACK_IDS.has(id) && !ROUTE_PACKS.some(p => p.id === id)) { deadSkipped.push(id); continue; } // a shipped route deleted on this phone: its backup data is skipped
           // use the destination definition for name filtering and snapshot validation
-          const pack = allPacks.find(p => p.id === id); if (!pack) { deadSkipped.push(id); continue; } // a route this restore cannot know (not resident, not carried): its data is skipped and reported, never a whole-file refusal
+          const pack = allPacks.find(p => p.id === id); if (!pack) { deadSkipped.push(id); continue; } // a route this restore cannot know: its data is skipped and reported, never a whole-file refusal
           const data = parsed.routes[id]; if (!data || typeof data !== 'object' || Array.isArray(data)) { return null; }
           const rk = routeKeys(id);
           const pg = packGeometry(pack); // this route's own geometry, for its name filter and snapshot validation below
@@ -701,7 +701,7 @@ const RESTORE = {
     // the drop report reaches the user: a restore that dropped something says so, once, in one line
     const dropped = [];
     if (plan.snapDropped) dropped.push('a run snapshot was dropped (it did not validate)');
-    if (plan.droppedNames) dropped.push(plan.droppedNames + (plan.droppedNames === 1 ? ' street name the routes do not know was' : ' street names the routes do not know were') + ' dropped');
+    if (plan.droppedNames) dropped.push('the file names ' + plan.droppedNames + (plan.droppedNames === 1 ? ' street' : ' streets') + ' the routes do not know');
     if (plan.deadSkipped && plan.deadSkipped.length) dropped.push(plan.deadSkipped.length + (plan.deadSkipped.length === 1 ? ' route this phone no longer has was' : ' routes this phone no longer has were') + ' skipped');
     if (dropped.length) showBanner('Restore finished', dropped.join('; '));
     // Only a slot that gained data discharges its finish-cleanup obligation, inside the verified write set.

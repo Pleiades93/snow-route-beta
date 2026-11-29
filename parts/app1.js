@@ -844,7 +844,7 @@ function lateFn(name) { const f = /** @type {LateWriterGlobals} */ (/** @type {u
 const PERSIST = {
   /** @type {Record<string, boolean>} */
   flags: { trail: false, sess: false, snap: false, start: false, aux: false, primary: false, fixlog: false },
-  windows: { trail: 0, cov: 0, fixlog: 0, retry: 0 }, // last SUCCESSFUL write per throttled kind (0 = never, first flush writes at once); retry: last FAILED attempt
+  windows: { trail: 0, cov: 0, fixlog: 0, retry: 0 }, // last SUCCESSFUL write per throttled kind (0 = none yet, first flush writes at once); retry: last FAILED attempt
   fence: false,
   /** @param {string} kind @returns {void} */ markDirty(kind) { if (kind in this.flags) this.flags[kind] = true; },
   /** @param {string} kind @returns {void} */ markClean(kind) { if (kind in this.flags) this.flags[kind] = false; },

@@ -390,11 +390,11 @@ only values the device does not hold; the resident fix log is kept
 whole — a carried log lands only when the device has none. What
 replaces rather than merges is explicit and listed: the `start: null`
 idle assertion above, and the created-route definitions' keep-resident
-rule above. A restore's drops — a snapshot that failed validation,
-street names the routes do not know, routes skipped as unknown — are
-counted in the plan's drop report and surfaced in the restore's result
+rule above. A restore's drop report counts — a snapshot that failed
+validation, street names the routes do not know, routes skipped as
+unknown — and the counts are surfaced in the restore's result
 banner whenever any of the three is non-empty (Beta 1.312); a restore
-that drops nothing stays silent.
+with nothing to report stays silent.
 Beta 1.166:
 `settings` (when present) is the Settings record VERBATIM — the raw
 `snowroute.v2.settings` string (the recovery export serializes the live
