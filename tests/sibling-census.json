@@ -741,6 +741,12 @@
    "kind": "machinery-exempt",
    "reason": "Test-only round: no parts/ surface changes. Adds drive237 (the open gate: synthetic touch presses at real openers, one check per gate mutant, plus the What's New header assertion) and drive238 (press-row clears on the next press and on window blur), a new drive164 scenario D6 (two cities failing in one session with the note left standing), proof-mut-pace (a hand-computed paceKm expectation and the workRateMh zero-work arm) and a proof-mut-nameit summary assertion, closing graded mutation gaps M114, M125, M213, M288, M298, M328, M004, M015, M118, M129, M286, M233, M040, M037 and M081. Every new check was observed failing under its mutant on a scratch copy and passing on the real tree; the app code and the shipped page are byte-identical to Beta 1.309.",
    "issued": "2026-11-28 mutation-gaps-c"
+  },
+  {
+   "id": "mutation-gaps-2-d",
+   "kind": "machinery-exempt",
+   "reason": "Test-only round (programme 2, Tier 1): no parts/ surface changes. Extends drive150 (A10b: an in-session backup carries the just-saved route's definition), drive146 (F1: the active pack's backup carries the live snapshot over a divergent stored one), drive184 (R6/R6b: a started non-active pack's backup asserts its own start and snapshot; a faulted snapshot read for it refuses the export; plus bundle-poll repairs at the two post-restore waits), drive118 (T11: a restore failing after a created-route insert rolls the insert out of the store), drive164 (D7/D7b: the cache update path stamps a box-less record; the healed record no longer fits another box) and drive172 (Phase D: saveProg's migfill write faulted under a matching read-back still aborts the migration; plus the waitBoot bundle-poll repair), closing graded mutation gaps M150, M317, M277, M337, N005, M228 and M232. Every new check was observed failing under its mutant on a scratch copy and passing on the real tree; the app code and the shipped page are byte-identical to Beta 1.309.",
+   "issued": "2026-11-28 mutation-gaps-2-d"
   }
  ]
 }

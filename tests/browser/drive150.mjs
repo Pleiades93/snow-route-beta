@@ -240,6 +240,10 @@ await poll(`ROUTE_PACKS.some(p => p.id === 'route-6w') && !creating`, 10000);
 const A10 = JSON.parse(await ev(`(async () => { const m = await upGetAll(); return JSON.stringify({ rec: m || {}, listed: !!document.querySelector('#rmRoutes .routeRow[data-route="route-6w"]'), pre: JSON.parse(localStorage.getItem('snowroute.route-6w.v5.preload') || 'null') }); })()`)); // Beta 1.166: the pack's home is the IndexedDB store now - read it there
 ok('A10 save persists the pack in the IndexedDB store (2 streets, Bordeaux a primary), lists it in the Routes menu, and gives it an honest preload record (0 of its tiles) | ' + JSON.stringify({ keys: Object.keys(A10.rec), pre: A10.pre }),
   !!A10.rec['route-6w'] && Object.keys(A10.rec['route-6w'].roads).length === 2 && A10.rec['route-6w'].primaries.join() === 'Bordeaux Drive' && A10.listed && A10.pre && A10.pre.routeSaved === 0 && A10.pre.routeTotal > 0);
+const A10bBak = JSON.parse(await ev(`buildBackup()`));
+ok('A10b a backup exported in the SAME session as the save (before any reload) already carries the new route\'s definition | userpacks ' +
+  JSON.stringify(A10bBak.userpacks ? Object.keys(A10bBak.userpacks) : null),
+  !!A10bBak.userpacks && !!A10bBak.userpacks['route-6w'] && Object.keys(A10bBak.userpacks['route-6w'].roads).length === 2);
 await ev(`(() => { const r = document.querySelector('#rmRoutes .routeRow[data-route="route-6w"]'); if (r) { r.click(); const b = r.nextElementSibling && r.nextElementSibling.querySelector('.dropLoad'); if (b) b.click(); } return true; })()`);
 await poll(`typeof activeRoute !== 'undefined' && activeRoute && activeRoute.id === 'route-6w'`, 20000);
 await poll(`typeof map === 'undefined' || !map || !map.isMoving()`, 25000);

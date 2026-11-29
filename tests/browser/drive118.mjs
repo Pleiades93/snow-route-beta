@@ -153,6 +153,22 @@ A = await J(`(() => { const bad = STREETNAMES.filter(x => doneSet.has(x) !== str
 ok('T10 after partial save + reload, done set matches street pieces everywhere', A.bad && A.bad.length === 0);
 
 
+// T11: a restore failing after a created-route insert rolls it
+// out of the store - absent, not an empty record.
+await ev(`(() => { doneSet = new Set(['Velmar']); saveAll();
+  const pk = { name: 'Rollback Route', area: 'Vaughan', primaries: [], roads: { 'Rollback Street': [[[43.8, -79.5], [43.801, -79.501]]] }, reference: {} };
+  const bak = JSON.parse(buildBackup()); bak.userpacks = { 'rollback-rt': pk }; window.__bak11 = JSON.stringify(bak);
+  doneSet = new Set(['Mellings']); saveAll(); // the resident board diverges from the backup, so the restore genuinely writes the faulted key (the T5 shape)
+  window.__origSI11 = Storage.prototype.setItem;
+  Storage.prototype.setItem = function (k, v) { if (k === LS.done) throw new Error('quota'); return window.__origSI11.call(this, k, v); };
+  window.__t11done = false;
+  restoreBackup(JSON.parse(window.__bak11)).then(() => { window.__t11done = true; });
+  return true; })()`);
+await poll(`window.__t11done === true`, 20000);
+const T11 = JSON.parse(await ev(`(async () => { const v = await upGet('rollback-rt'); return JSON.stringify({ gone: v === null, keys: v && typeof v === 'object' ? Object.keys(v) : null }); })()`));
+await ev(`(() => { Storage.prototype.setItem = window.__origSI11; return true; })()`);
+ok('T11 a restore failing after the pack insert rolls the inserted route OUT of the store (absent, not an empty record) | ' + JSON.stringify(T11), T11.gone === true);
+
 // ===== absorbed drive65 (test-suite restructure, 2026-11-09): the load
 // validators of drive65's Phase A, run in their own browser session and
 // appended to this drive's block. CUTS, line-proven against this file:

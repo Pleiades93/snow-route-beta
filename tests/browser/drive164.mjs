@@ -109,6 +109,19 @@ const d6 = JSON.parse(await ev(`JSON.stringify({ puts: window.__puts, note: crCa
 const d6pass = d6a.note.includes('Zeta City') && d6.note.includes('Eta City') && d6.noteCity === 'Eta City' && d6.puts.filter(c => c === 'Eta City').length === 1;
 ok('D6 DA-06: a second city failing in the same session is disclosed and suppressed - the note names IT, not the first city | first ' + JSON.stringify(d6a) + ' second ' + JSON.stringify(d6), d6pass);
 
+// D7: the update path stamps a box-less record with the saving box
+// and total - the healing write.
+await ev(`(() => { window.__rec228 = { cityName: 'Theta City', cells: {}, savedAt: 1, totalCells: 4 };
+  crIdbGet = async (name) => name === 'Theta City' ? window.__rec228 : null;
+  crIdbPut = (rec) => { window.__put228 = rec; return Promise.resolve(true); };
+  crCacheNote = ''; if (typeof crCacheNoteCity !== 'undefined') crCacheNoteCity = ''; return true; })()`);
+await ev(`(async () => { await crCacheSaveCell('Theta City', ${JSON.stringify(BOX_A)}, 9, 'r0c0', ${JSON.stringify(WAYS)}); return true; })()`);
+const d7 = JSON.parse(await ev(`JSON.stringify({ put: window.__put228 ? { bbox: window.__put228.bbox || null, totalCells: window.__put228.totalCells } : null })`));
+ok('D7 a box-less cache record saved on the update path is STAMPED with the preparation\'s box and cell total (the healing write) | ' + JSON.stringify(d7),
+  !!d7.put && JSON.stringify(d7.put.bbox) === JSON.stringify(BOX_A) && d7.put.totalCells === 9);
+const d7b = await ev(`crCacheRecFits(window.__put228, ${JSON.stringify(BOX_B)}, null)`);
+ok('D7b the healed record no longer fits a DIFFERENT box (no vacuous fit, no wrong-grid merge) | fits ' + d7b, d7b === false);
+
 // ---------- DA-12: a cleared / reopened city search must stay cleared ----------
 const INSTALL_FETCH = `(() => {
   window.__pend = [];

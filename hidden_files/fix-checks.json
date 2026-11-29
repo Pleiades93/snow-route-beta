@@ -4,13 +4,13 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "canonical_registry_sha256": "597d37b012ecceb87ec6e3bb081bfefc4741fd519cc82f17916965f86cf90bdf",
+  "canonical_registry_sha256": "a5817ff4fcfee68cd7f05c3c6860a70cdeeab72b464ca17157f2d45c8d5d7bc6",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "69a52fd738bdbea4adf8b132f5e7980c1acfaba562d768a383a84e0732d667e2",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "canonical": 1788,
-   "included": 1756,
+   "canonical": 1797,
+   "included": 1765,
    "excluded_total": 32,
    "excluded_by_reason": {
     "command references paths outside the repo tree": 9,
@@ -15657,6 +15657,87 @@
    "fix_id": "mutation-gaps-c",
    "id": "mutation-gaps-c-drive238-p081",
    "pattern": "window blur clears the pressed row",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-28",
+   "file": "tests/browser/drive150.mjs",
+   "fix": "Mutation gap fixes programme 2 round D (2026-11-28): M150 - drive150 A10b pins a backup exported in the save's own session carrying the new route's definition.",
+   "fix_id": "mutation-gaps-2-d",
+   "id": "mutation-gaps-2-d-drive150-a10b",
+   "pattern": "a backup exported in the SAME session as the save",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-28",
+   "file": "tests/browser/drive146.mjs",
+   "fix": "Mutation gap fixes programme 2 round D (2026-11-28): M317 - drive146 F1 pins the active pack's backup carrying the live in-memory snapshot over a divergent stored one.",
+   "fix_id": "mutation-gaps-2-d",
+   "id": "mutation-gaps-2-d-drive146-f1",
+   "pattern": "the active pack's backup carries the LIVE snapshot",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-28",
+   "file": "tests/browser/drive184.mjs",
+   "fix": "Mutation gap fixes programme 2 round D (2026-11-28): M277 - drive184 R6 pins a started non-active pack's backup asserting its own start and carrying its snapshot.",
+   "fix_id": "mutation-gaps-2-d",
+   "id": "mutation-gaps-2-d-drive184-r6",
+   "pattern": "backup asserts ITS OWN start and carries its snapshot",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-28",
+   "file": "tests/browser/drive184.mjs",
+   "fix": "Mutation gap fixes programme 2 round D (2026-11-28): M337 - drive184 R6b pins a failed snapshot read for a started non-active pack refusing the whole export.",
+   "fix_id": "mutation-gaps-2-d",
+   "id": "mutation-gaps-2-d-drive184-r6b",
+   "pattern": "a failed snapshot read for a started non-active pack",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-28",
+   "file": "tests/browser/drive118.mjs",
+   "fix": "Mutation gap fixes programme 2 round D (2026-11-28): N005 - drive118 T11 pins a failed restore rolling an inserted created route out of the store.",
+   "fix_id": "mutation-gaps-2-d",
+   "id": "mutation-gaps-2-d-drive118-t11",
+   "pattern": "rolls the inserted route OUT of the store",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-28",
+   "file": "tests/browser/drive164.mjs",
+   "fix": "Mutation gap fixes programme 2 round D (2026-11-28): M228 - drive164 D7 pins the cache update path stamping a box-less record with the preparation box and cell total.",
+   "fix_id": "mutation-gaps-2-d",
+   "id": "mutation-gaps-2-d-drive164-d7",
+   "pattern": "is STAMPED with the preparation",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-28",
+   "file": "tests/browser/drive164.mjs",
+   "fix": "Mutation gap fixes programme 2 round D (2026-11-28): M228 - drive164 D7b pins the healed cache record no longer fitting a different box.",
+   "fix_id": "mutation-gaps-2-d",
+   "id": "mutation-gaps-2-d-drive164-d7b",
+   "pattern": "the healed record no longer fits a DIFFERENT box",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-28",
+   "file": "tests/browser/drive172.mjs",
+   "fix": "Mutation gap fixes programme 2 round D (2026-11-28): M232 - drive172 Phase D pins saveProg failing the migration when the migfill write fails under a matching read-back.",
+   "fix_id": "mutation-gaps-2-d",
+   "id": "mutation-gaps-2-d-drive172-d1",
+   "pattern": "a failed migfill WRITE with a matching read-back",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-28",
+   "file": "tests/browser/drive172.mjs",
+   "fix": "Mutation gap fixes programme 2 round D (2026-11-28): M232 - drive172 Phase D pins the migration marker staying uncommitted over an unverified fill record.",
+   "fix_id": "mutation-gaps-2-d",
+   "id": "mutation-gaps-2-d-drive172-d2",
+   "pattern": "the marker does NOT commit over the unverified fill record",
    "type": "grep_present"
   }
  ]
