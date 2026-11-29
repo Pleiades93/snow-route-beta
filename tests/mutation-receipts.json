@@ -2699,6 +2699,32 @@
    "red": "scratch copy: proof-mut-engine P1 FAILED exactly (the 50 ms pulse timer survives the sync-path deselection). Re-proven at the shared-fixture bytes",
    "green": "real tree: proof-mut-engine ALL CHECKS PASS - the pulse stops when the selection clears through GLP.sync() alone",
    "issued": "2026-11-29-mutation-gaps-2-e"
+  },
+  {
+   "id": "mutation-gaps-2-e-m379-drive156-r2",
+   "check": "tests/browser/drive156.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive156.mjs": "9aa6c4000c5c953b16e7e610d9500426a421bcfaa6621c517540f1df60c799a7",
+    "parts/create-pick.js": "e624b6d0d5e442911c562f3cbbd0463effaae1c2d9047dfe9a81727ce041c806"
+   },
+   "mutation": "parts/create-pick.js: crRunHeld's && flipped to || - held reads always true",
+   "red": "scratch copy, full build (drive156 boots /index.html): drive156 35/41 - D1 FAILED (the unheld edge tap opens sectors) and D2 FAILED (the covered run never joins); D3/D4 fail as the section's cascade; 158-B3/B4 fail with the documented local INSUFFICIENT OBSERVATION jitter, as on the clean tree. Re-proven after D2 was strengthened on Codex review to assert the sector session stays closed",
+   "green": "real tree: drive156 D1-D4 PASS (39/41 locally - the only failures are 158-B3/B4's documented local jitter; CI judges those two)",
+   "issued": "2026-11-29-mutation-gaps-2-e"
+  },
+  {
+   "id": "mutation-gaps-2-e-m389-drive156-r2",
+   "check": "tests/browser/drive156.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive156.mjs": "9aa6c4000c5c953b16e7e610d9500426a421bcfaa6621c517540f1df60c799a7",
+    "parts/create-pick.js": "e624b6d0d5e442911c562f3cbbd0463effaae1c2d9047dfe9a81727ce041c806"
+   },
+   "mutation": "parts/create-pick.js: crRunHeld replaced with an always-null return",
+   "red": "scratch copy, full build: drive156 32/41 - D3 FAILED exactly (sectors false, segs 3: the held run added twice) and D4 FAILED exactly (the held edge tap silently returns); the pre-existing sectors-door family through the same function (B4, 157-A2, 157-A3, 158-A4, 158-A5) fails with it; D1 and the strengthened D2 pass; 158-B3/B4 jitter as on the clean tree",
+   "green": "real tree: drive156 D1-D4 PASS (39/41 locally - the only failures are 158-B3/B4's documented local jitter; CI judges those two)",
+   "issued": "2026-11-29-mutation-gaps-2-e"
   }
  ]
 }

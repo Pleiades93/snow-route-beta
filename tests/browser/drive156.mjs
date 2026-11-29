@@ -206,7 +206,7 @@ const dB = await J(`({ segs: draft.roads['Split Road'].length, sector: crSectorS
 ok('D1 an EDGE tap on a run the draft does NOT hold adds nothing and opens nothing (the unproven run is never half-added) | entered: ' + inD + ', A added: ' + dA + ' | ' + JSON.stringify(dB),
   inD === true && dA === true && dB.segs === 1 && dB.sector === null);
 await tapSplit(43.801, -79.568); // run C, fully covered, not held
-const dC = await poll(`draft && draft.roads['Split Road'] && draft.roads['Split Road'].length === 2`, 10000);
+const dC = await poll(`draft && draft.roads['Split Road'] && draft.roads['Split Road'].length === 2 && crSectorSession.street === null`, 10000);
 ok('D2 a tap on a DIFFERENT covered run of the picked street JOINS it (no sectors door) | joined: ' + dC, dC === true);
 await tapSplit(43.802, -79.578); // run A again - held
 const dHeld = await poll(`crSectorSession.street === 'Split Road'`, 10000);
