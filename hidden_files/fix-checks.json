@@ -4,13 +4,13 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "canonical_registry_sha256": "0121dd7c9f3ef2576839eadde549fef5cd35f850e3b96d61427535dcb6f35acf",
+  "canonical_registry_sha256": "d1c472ff29cab1c043985cca3d5780d2173e0c069f0057b88eb8754de42299fd",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "69a52fd738bdbea4adf8b132f5e7980c1acfaba562d768a383a84e0732d667e2",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "canonical": 1769,
-   "included": 1737,
+   "canonical": 1775,
+   "included": 1743,
    "excluded_total": 32,
    "excluded_by_reason": {
     "command references paths outside the repo tree": 9,
@@ -15486,6 +15486,60 @@
    "fix_id": "mutation-gaps-a",
    "id": "mutation-gaps-a-idb-version",
    "pattern": "opens the cache database at version 1",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-28",
+   "file": "tests/browser/drive235.mjs",
+   "fix": "Mutation gap fixes round B (2026-11-28): M152 - drive235 N1 pins the map-failed note arriving on the 15 s arm alone in the WebGL-null boot world.",
+   "fix_id": "mutation-gaps-b",
+   "id": "mutation-gaps-b-drive235-n1",
+   "pattern": "the map-failed note appears on the 15 s arm alone",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-28",
+   "file": "tests/browser/drive236.mjs",
+   "fix": "Mutation gap fixes round B (2026-11-28): M075+M086 - drive236 B1 pins bootMap centring the new map on the picked route box's own centre, read from the recorded setCenter argument.",
+   "fix_id": "mutation-gaps-b",
+   "id": "mutation-gaps-b-drive236-b1",
+   "pattern": "bootMap centres the new map on the picked route",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-28",
+   "file": "tests/browser/drive130.mjs",
+   "fix": "Mutation gap fixes round B (2026-11-28): M251 - drive130 L5b pins day place names keeping the basemap day ink against the night-only lift.",
+   "fix_id": "mutation-gaps-b",
+   "id": "mutation-gaps-b-drive130-l5b",
+   "pattern": "L5b day place names keep the basemap day ink",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-28",
+   "file": "tests/browser/drive190.mjs",
+   "fix": "Mutation gap fixes round B (2026-11-28): M010 - drive190 G3 pins the SOFT glow preset's layer visibilities on the live map.",
+   "fix_id": "mutation-gaps-b",
+   "id": "mutation-gaps-b-drive190-g3",
+   "pattern": "G3 the locked glow preset is SOFT",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-28",
+   "file": "tests/browser/drive190.mjs",
+   "fix": "Mutation gap fixes round B (2026-11-28): M087 - drive190 G4 pins the selBand source following a selection change through the syncSel refresh seat.",
+   "fix_id": "mutation-gaps-b",
+   "id": "mutation-gaps-b-drive190-g4",
+   "pattern": "G4 the selBand source follows a selection change",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-28",
+   "file": "tests/browser/drive190.mjs",
+   "fix": "Mutation gap fixes round B (2026-11-28): M087 - drive190 G5 pins the selBand source emptying through the pushSources refresh seat when the selected stretch stops being complete.",
+   "fix_id": "mutation-gaps-b",
+   "id": "mutation-gaps-b-drive190-g5",
+   "pattern": "G5 the selBand source empties",
    "type": "grep_present"
   }
  ]

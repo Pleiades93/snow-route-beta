@@ -1898,6 +1898,97 @@
    "red": "scratch copy with the mutant assembled: drive143 22/23 - X9 FAIL: the archived section read '0 streets' with no street lines for a clean whose items object was seeded",
    "green": "drive143 (final wrapped bytes) on the real tree: 23/23 PASS - X9 seeds a history entry and asserts the archived section's street count and street lines",
    "issued": "2026-11-28 mutation-gaps-a"
+  },
+  {
+   "id": "mutation-gaps-b-m152-drive235",
+   "check": "tests/browser/drive235.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive235.mjs": "dd5c874cf92f44a51d4e10fec9fa8930273f5de06d9127b93b48d66433d6335e",
+    "parts/app2.js": "8566897e31eee8e99fa7bda71909c309bd572f1a0891ae6c4981b93b16ebf0de"
+   },
+   "mutation": "parts/app2.js: the module-level 15 s map-failed timer line deleted",
+   "red": "scratch copy: drive235 3/4 - N1 FAILED, the map-failed note never appears (noted false at 37359ms); W1/N2/X1 pass",
+   "green": "real tree: drive235 4/4 PASS, 0 exceptions - N1 notes the arm's signature (mapNoteArmed true, basemapDead false)",
+   "issued": "2026-11-28 mutation-gaps-b"
+  },
+  {
+   "id": "mutation-gaps-b-m075m086-drive236",
+   "check": "tests/browser/drive236.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive236.mjs": "fefec3e6c09390264737450fb53fa32cd5f7d427f611757ddc215ea030120494",
+    "parts/app2.js": "8566897e31eee8e99fa7bda71909c309bd572f1a0891ae6c4981b93b16ebf0de"
+   },
+   "mutation": "parts/app2.js bootMap centre: longitude (routeBox.w + routeBox.e) / 3 (M075), then (routeBox.w - routeBox.e) / 2 (M086)",
+   "red": "scratch copy: M075 B1 FAILED, recorded centre [-53.040477900000006, 43.8143814]; M086 B1 FAILED, recorded centre [-0.007924150000000907, 43.8143814]; want [-79.56071685, 43.8143814] both times",
+   "green": "real tree: drive236 2/2 PASS - B1 records the centre exactly [(w+e)/2, (s+n)/2] of the live routeBox",
+   "issued": "2026-11-28 mutation-gaps-b"
+  },
+  {
+   "id": "mutation-gaps-b-m251-drive130",
+   "check": "tests/browser/drive130.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive130.mjs": "b8074862717d54a3ce145ca8102b44e78951561816b276fcc1d1f4632f195aee",
+    "parts/app2.js": "8566897e31eee8e99fa7bda71909c309bd572f1a0891ae6c4981b93b16ebf0de"
+   },
+   "mutation": "parts/app2.js unifyLabels night-override guard: typeof isNight === 'function' && isNight() -> || isNight()",
+   "red": "scratch copy: drive130 11/12 - L5b FAILED, places_locality text-color read #ccd6df at day",
+   "green": "real tree: drive130 12/12 PASS - L5b reads the basemap day ink #5c5c5c",
+   "issued": "2026-11-28 mutation-gaps-b"
+  },
+  {
+   "id": "mutation-gaps-b-m010-drive190",
+   "check": "tests/browser/drive190.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive190.mjs": "e3271de0eb046f32ddd15199d8ea246fe73260741eddf205fc9fbdc992c13453",
+    "parts/engine.js": "fabfd153cad550e607fac4e11d6facc4ebbf029a55cb4c50ef770fc1373e9eb1"
+   },
+   "mutation": "parts/engine.js: const glowPreset = 1 -> const glowPreset = 2",
+   "red": "scratch copy: drive190 22/23 - G3 FAILED, glow4/glow5 layers none and sel-core visible (the HOT preset shape)",
+   "green": "real tree: drive190 23/23 PASS - G3 reads the SOFT visibilities",
+   "issued": "2026-11-28 mutation-gaps-b"
+  },
+  {
+   "id": "mutation-gaps-b-m087-drive190",
+   "check": "tests/browser/drive190.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive190.mjs": "e3271de0eb046f32ddd15199d8ea246fe73260741eddf205fc9fbdc992c13453",
+    "parts/engine.js": "fabfd153cad550e607fac4e11d6facc4ebbf029a55cb4c50ef770fc1373e9eb1"
+   },
+   "mutation": "parts/engine.js: the selBand setData line deleted from pushSelSources only (seat A), then from pushSources only (seat B)",
+   "red": "scratch copy: seat A drive190 22/23 - G4 FAILED only (band stayed on Velmar); seat B drive190 22/23 - G5 FAILED only (band n stayed 1)",
+   "green": "real tree: drive190 23/23 PASS - G4 and G5 both hold",
+   "issued": "2026-11-28 mutation-gaps-b"
+  },
+  {
+   "id": "mutation-gaps-b-m152-drive235-r2",
+   "check": "tests/browser/drive235.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive235.mjs": "7d5c4b47ede9bee8343d13d356d4f3ef07028b3d55362fdf773200dd31558178",
+    "parts/app2.js": "8566897e31eee8e99fa7bda71909c309bd572f1a0891ae6c4981b93b16ebf0de"
+   },
+   "mutation": "parts/app2.js: the module-level 15 s map-failed timer line deleted",
+   "red": "scratch copy: drive235 3/4 - N1 FAILED, the map-failed note never appears (noted false at 37359ms); W1/N2/X1 pass",
+   "green": "real tree: drive235 4/4 PASS, 0 exceptions - re-issued as r2 after the limits judge trimmed the file's comment blocks; re-run green at these bytes",
+   "issued": "2026-11-28 mutation-gaps-b"
+  },
+  {
+   "id": "mutation-gaps-b-m075m086-drive236-r2",
+   "check": "tests/browser/drive236.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive236.mjs": "3a25982be20faf725fdc00ed8133c8087e7d375c4a85a4d7299cfaadfc7f84b0",
+    "parts/app2.js": "8566897e31eee8e99fa7bda71909c309bd572f1a0891ae6c4981b93b16ebf0de"
+   },
+   "mutation": "parts/app2.js bootMap centre: longitude (routeBox.w + routeBox.e) / 3 (M075), then (routeBox.w - routeBox.e) / 2 (M086)",
+   "red": "scratch copy: M075 B1 FAILED, recorded centre [-53.040477900000006, 43.8143814]; M086 B1 FAILED, recorded centre [-0.007924150000000907, 43.8143814]; want [-79.56071685, 43.8143814] both times",
+   "green": "real tree: drive236 2/2 PASS - re-issued as r2 after the limits judge trimmed the file's comment blocks; re-run green at these bytes",
+   "issued": "2026-11-28 mutation-gaps-b"
   }
  ]
 }

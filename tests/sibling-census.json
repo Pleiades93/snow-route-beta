@@ -729,6 +729,12 @@
    "kind": "machinery-exempt",
    "reason": "Test-only round: no parts/ surface changes. Extends drive184 (R5a/R5b: strict-envelope pack identity, active-route and legacy-fallback arms), drive136 (F11e: recovery export's snapshot storage arm; plus the reload waits changed from fixed sleeps to bundle polls), drive133 (S12e: validateSnap done-list guard), drive143 (X4b snow-log start mirror, X9 archived-clean street list), proof-mut-refrun (fallback newest-only fixture) and proof-mut-idb-open (open-version assertion) to close graded mutation gaps M256, M179, N003, M036, M069, M068, M052. Every new check was observed failing under its mutant on a scratch copy and passing on the real tree; the app code and the shipped page are byte-identical to Beta 1.309.",
    "issued": "2026-11-28 mutation-gaps-a"
+  },
+  {
+   "id": "mutation-gaps-b",
+   "kind": "machinery-exempt",
+   "reason": "Test-only round: no parts/ surface changes. Adds drive235 (the 15 s map-failed arm in the WebGL-null boot world) and drive236 (bootMap's recorded centre argument under a held library), extends drive130 (L5b: day place names keep the basemap day ink) and drive190 (G3: SOFT glow preset visibilities; G4/G5: the selBand source through both refresh seats) to close graded mutation gaps M152, M251, M010, M087, M075 and M086. M352 closed as an equivalent mutant by experiment (control and mutant runs of drive219/drive130/drive126 on a scratch copy; the one control failure was the known drive219 F1 title-lane flake, green under the mutant). Every new check was observed failing under its mutant on a scratch copy and passing on the real tree; the app code and the shipped page are byte-identical to Beta 1.309.",
+   "issued": "2026-11-28 mutation-gaps-b"
   }
  ]
 }
