@@ -359,7 +359,7 @@ window.__tailAt = Date.now();
 function __bootTail() { if (__tailDone) return; __tailDone = true; bootMap(); applyNight(); } // the route-scoped boot steps happen in loadRoute, when a route is chosen
 // the tail runs at eval, under the intro; the timer stays as the stuck-intro guard
 __bootTail();
-setTimeout(__bootTail, 2600);
+setTimeout(() => { __bootTail(); liftChromeHold(); }, 2600);
 // no style pre-warm fetch: both styles are embedded, so the first day/night swap is instant by construction
 
 // ===== ROUTE LOADING + SPLASH EXIT ===== readiness = map live + one tile drawn; the failsafe is 6 s
@@ -406,6 +406,7 @@ function resetSwitchSession() { // the reset a switch runs: everything naming th
 }
 /** @param {string} id @returns {void} */
 function loadRoute(id) {
+  liftChromeHold(); // a pick is the splash reveal: the held chrome stands from here
   const pack = /** @type {IdentifiedRoutePack|undefined} */ (ROUTE_PACKS.find(p => p.id === id)); if (!pack) return;
   if (routeLoaded && activeRoute && activeRoute.id === id) return; // picking the route already loaded changes nothing (the Routes tab handler guards this too)
   loadInGen++; // every effective pick starts a new generation: a pending intro flight from an earlier pick retires on it

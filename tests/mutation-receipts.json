@@ -2350,6 +2350,64 @@
    "red": "both drive184 mutant runs (M277, M337) died at the R4 store read before reaching R6: page evaluation threw ReferenceError: upGet is not defined",
    "green": "after the repair (both seats poll typeof upGet === 'function' before the drain read): drive184 14/14 PASS on the real tree at the final bytes, and both mutant runs reached R6 and failed exactly there (12/14)",
    "issued": "2026-11-28 mutation-gaps-2-d r2 (re-pinned at the comment-trim bytes)"
+  },
+  {
+   "id": "flicker-fix-drive239",
+   "check": "tests/browser/drive239.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive239.mjs": "0ca76a8847e1fa4ec21e9b9ed3fe45c39d0c9c0403396e1ad0de41cf810bd5bf",
+    "parts/head.html": "35e3b1526466da6e793d6743fb502a3a9476158bf8255a0ab22d396e70325a58"
+   },
+   "mutation": "parts/head.html: the chrome-hold rule deleted (html.chromeheld visibility rule removed; the static class and the lift left in place)",
+   "red": "scratch copy (round folder scratch-mutant): drive239 5/8, 0 exceptions - exactly the three boot-window checks FAIL: A1 hidden in every sample under 2,400 ms (a visible sample at 25 ms), A2 the class is present through the window (it never lifts), A3 first visible sample at/after 2,400 ms (visible from 25 ms); the pick leg still passes - the mutant kills only the hold",
+   "green": "real tree: drive239 8/8 PASS, 0 exceptions, two runs - all three pieces hidden in every sample under 2,400 ms, first visible sample at 2,650 ms with the splash up, all visible after the pick",
+   "issued": "2026-11-29 flicker-fix"
+  },
+  {
+   "id": "flicker-fix-proof-chromehold",
+   "check": "tests/proof/proof-chromehold.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-chromehold.mjs": "3d2b7a552341fd428fdcd723bb23dc49ad240ec82077c888b3b0507c9730483c",
+    "parts/head.html": "35e3b1526466da6e793d6743fb502a3a9476158bf8255a0ab22d396e70325a58",
+    "parts/app2.js": "2f0da7d3a3e36e8d12df88e987663440b81e3c76dbd1de09f08403809aafa1ac",
+    "parts/create-save.js": "f32d62fa3f97cd8d99c5d66fb5369ec51606db10c11311446914ac8ad35a3fd1",
+    "parts/app5.js": "51cb82b14e70db6f6ec9d60725e3b481bceb055fc8982de89925529bbef3abea"
+   },
+   "mutation": "two scratch mutants: (1) the chrome-hold rule deleted from parts/head.html; (2) the lift call removed from waitForLib's failure arm in parts/app2.js",
+   "red": "mutant 1: proof-chromehold 6/7, exit 1 - 'the hold rule hides exactly the chrome set under the class' FAILS. mutant 2: proof-chromehold 6/7, exit 1 - 'the map-failure arm lifts the hold beside the banner' FAILS. Each mutant kills exactly its own pin",
+   "green": "real tree: proof-chromehold 7/7 PASS - the static class, the one rule, the lift, the pick call, the 3,000 ms fallback, the 2,600 ms guard call and the map-failure arm call all pinned verbatim",
+   "issued": "2026-11-29 flicker-fix"
+  },
+  {
+   "id": "flicker-fix-drive239-r2",
+   "check": "tests/browser/drive239.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive239.mjs": "bab0a42ac13c81385aab44bfab7fad5d872e6f14e84a6395bbc1b9d4932ac08f",
+    "parts/head.html": "35e3b1526466da6e793d6743fb502a3a9476158bf8255a0ab22d396e70325a58"
+   },
+   "mutation": "parts/head.html: the chrome-hold rule deleted (html.chromeheld visibility rule removed; the static class and the lift left in place)",
+   "red": "scratch copy (round folder scratch-mutant, rebuilt on the final wiring): drive239 fails exactly the three boot-window checks - hidden through the window, first visible sample at/after 2,400 ms, hold class gone from the flip; the pick leg still passes",
+   "green": "real tree: drive239 8/8 PASS, 0 exceptions on the final wiring (pick lift at loadRoute) - all three pieces hidden in every sample under 2,400 ms, first visible at the guard/fallback with the splash up, all visible after the pick",
+   "issued": "2026-11-29 flicker-fix"
+  },
+  {
+   "id": "flicker-fix-proof-chromehold-r2",
+   "check": "tests/proof/proof-chromehold.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-chromehold.mjs": "25caffdc1743fddfcf0a34346f821098486d34aa186d278bd0758540c17c148d",
+    "parts/head.html": "35e3b1526466da6e793d6743fb502a3a9476158bf8255a0ab22d396e70325a58",
+    "parts/app2.js": "2f0da7d3a3e36e8d12df88e987663440b81e3c76dbd1de09f08403809aafa1ac",
+    "parts/create-save.js": "7c73877c1473eb73fef38b91c9ceed5adfad65026cd5c24ef5ba3b53330f635b",
+    "parts/app5.js": "9ede97a9787d82cda461cb8d60468928e990b417ff0661563fc319e1e1181608"
+   },
+   "mutation": "two scratch mutants on the final wiring: (1) the chrome-hold rule deleted from parts/head.html; (2) the lift call removed from waitForLib's failure arm in parts/app2.js",
+   "red": "mutant 1: proof-chromehold 6/7, exit 1 - 'exactly one rule hides the three chrome pieces under the hold' FAILS. mutant 2: proof-chromehold 6/7, exit 1 - 'the map-failure arm lifts the hold beside the banner' FAILS. Each mutant kills exactly its own pin",
+   "green": "real tree: proof-chromehold 7/7 PASS - the static class, the one rule, the lift, the loadRoute pick call, the 3,000 ms fallback, the 2,600 ms guard call and the map-failure arm call all pinned verbatim",
+   "issued": "2026-11-29 flicker-fix"
   }
  ]
 }

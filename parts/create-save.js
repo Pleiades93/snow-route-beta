@@ -53,6 +53,10 @@ async function saveDraftRoute() {
   } finally { crSaveInFlight = false; }
 }
 
+// the bottom chrome is held out of the first paint (head.html); every release calls this one lift
+/** @returns {void} */
+function liftChromeHold() { document.documentElement.classList.remove('chromeheld'); }
+
 (() => {
   const sp = $('splash'); if (!sp) return;
   const t0 = Date.now(); let gone = false;
@@ -67,6 +71,7 @@ async function saveDraftRoute() {
     }, wait); };
   // Snapshot-first: the picker arms on the intro floor alone; map readiness is not consulted.
   arm();
+  setTimeout(liftChromeHold, 3000); // the max hold: no stalled boot can strand the chrome
   const iv = setInterval(() => {
     if (!map && Date.now() - t0 > 4000) { clearInterval(iv); __bootTail(); }
   }, 120);

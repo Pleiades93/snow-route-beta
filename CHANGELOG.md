@@ -1,5 +1,24 @@
 # Changelog
 
+## Beta 1.310 — 2026-11-29
+
+The flicker fix: the pale band at the bottom of the screen on home-screen opens is
+gone. Andrew's bisection kit cornered it - the bottom bar, the floating dock and
+the map credit chip were painting during the phone's launch handover, before the
+app's first frame was whole. The three now stay out of the first paint entirely:
+a hold class in the page's static markup hides them, and the boot lifts the hold
+when a route is picked - always after the picker's own 2.7 s floor, so the lift
+lands past the 2.5 s hold the kit proved clean - with three more lifts behind it
+(the stuck-intro guard at 2.6 s, a 3 s maximum-hold timer, and the map-failure
+arm) so no stalled or failed boot can strand the bar. Nothing else moves: the bar
+keeps its frost, every position and size is untouched, and the lift is invisible
+in normal flow because the chrome sits under the splash until the pick. A new
+drive (drive239) pins the hold through the boot window, the pick lift and the
+fallback lift, and was observed failing on a build with the hold rule removed.
+Plus 1 maintenance PR since Beta 1.309.
+
+Editorial: this entry; What's New replaced with the flicker line; the #ver label reads Beta 1.310.
+
 ## Beta 1.309 — 2026-11-28
 
 The startup round: the map starts under the splash intro instead of after it (GF3

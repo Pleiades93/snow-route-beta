@@ -38,7 +38,7 @@ function waitForLib() {
   const t0 = Date.now(); let failed = false;
   __libWait = setInterval(() => {
     if (typeof maplibregl !== 'undefined') { clearInterval(__libWait); __libWait = null; bootMap(); return; }
-    if (!failed && Date.now() - t0 >= 15000) { failed = true; basemapDead = true; noteMapState(); showBanner('Map failed to load', 'Streets, GPS and marking still work - check your connection'); }
+    if (!failed && Date.now() - t0 >= 15000) { failed = true; basemapDead = true; noteMapState(); liftChromeHold(); showBanner('Map failed to load', 'Streets, GPS and marking still work - check your connection'); }
   }, 120);
 }
 // Zoom keeps loading tiles so levels appear progressively, not abruptly at the end. One-line revert: drop the constructor option.
