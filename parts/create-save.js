@@ -54,8 +54,13 @@ async function saveDraftRoute() {
 }
 
 // the bottom chrome is held out of the first paint (head.html); every release calls this one lift
+const __holdStart = Date.now(); let __holdTimer = 0;
 /** @returns {void} */
-function liftChromeHold() { document.documentElement.classList.remove('chromeheld'); }
+function liftChromeHold() {
+  const wait = 2500 - (Date.now() - __holdStart);
+  if (wait <= 0) { document.documentElement.classList.remove('chromeheld'); return; }
+  if (!__holdTimer) __holdTimer = setTimeout(() => document.documentElement.classList.remove('chromeheld'), wait);
+}
 
 (() => {
   const sp = $('splash'); if (!sp) return;

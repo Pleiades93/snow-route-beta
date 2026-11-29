@@ -13,8 +13,8 @@ check('the html tag carries the hold class in static markup',
   head.includes('<html lang="en" class="boot chromeheld">'));
 check('exactly one rule hides the three chrome pieces under the hold',
   (head.match(/html\.chromeheld #tabBar, html\.chromeheld #dock, html\.chromeheld #attrChip \{ visibility: hidden; \}/g) || []).length === 1);
-check('the lift removes the hold class from the root element',
-  save.includes("function liftChromeHold() { document.documentElement.classList.remove('chromeheld'); }"));
+check('the lift removes the hold class and enforces the 2,500 ms floor',
+  save.includes('const wait = 2500 - (Date.now() - __holdStart);') && save.includes("classList.remove('chromeheld')"));
 check('a pick lifts the hold at the loadRoute choke point',
   app5.includes('function loadRoute(id) {\n  liftChromeHold();'));
 check('the maximum-hold fallback timer is wired in the splash',

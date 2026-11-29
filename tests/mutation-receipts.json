@@ -2408,6 +2408,50 @@
    "red": "mutant 1: proof-chromehold 6/7, exit 1 - 'exactly one rule hides the three chrome pieces under the hold' FAILS. mutant 2: proof-chromehold 6/7, exit 1 - 'the map-failure arm lifts the hold beside the banner' FAILS. Each mutant kills exactly its own pin",
    "green": "real tree: proof-chromehold 7/7 PASS - the static class, the one rule, the lift, the loadRoute pick call, the 3,000 ms fallback, the 2,600 ms guard call and the map-failure arm call all pinned verbatim",
    "issued": "2026-11-29 flicker-fix"
+  },
+  {
+   "id": "flicker-fix-drive239-r3",
+   "check": "tests/browser/drive239.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive239.mjs": "b020d2e50f0b4d89eb5fb7c6ac2f94a130684e1bc0f5f81db3ef138befa47f34",
+    "parts/head.html": "35e3b1526466da6e793d6743fb502a3a9476158bf8255a0ab22d396e70325a58",
+    "parts/app5.js": "9ede97a9787d82cda461cb8d60468928e990b417ff0661563fc319e1e1181608"
+   },
+   "mutation": "two scratch mutants on the final wiring: (1) the chrome-hold rule deleted from parts/head.html; (2) the lift call removed from loadRoute in parts/app5.js",
+   "red": "mutant 1: drive239 fails exactly the three leg A boot-window checks (hidden through the window, first visible at/after 2,400 ms, class gone from the flip). mutant 2: drive239 fails exactly the two leg B checks (pieces visible after the pick; class gone with the timer releases dropped for that leg) - leg B isolates the pick release, leg A unaffected",
+   "green": "real tree: drive239 8/8 PASS, 0 exceptions on the final wiring - hidden in every sample under 2,400 ms, first visible at the guard with the splash up, visible after the pick with the timer releases dropped",
+   "issued": "2026-11-29 flicker-fix"
+  },
+  {
+   "id": "flicker-fix-proof-chromehold-r3",
+   "check": "tests/proof/proof-chromehold.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-chromehold.mjs": "d34f1239dd3642afa19cee7c95bd90edf59cd86dd417ac7853ca8e3429c60114",
+    "parts/head.html": "35e3b1526466da6e793d6743fb502a3a9476158bf8255a0ab22d396e70325a58",
+    "parts/app2.js": "2f0da7d3a3e36e8d12df88e987663440b81e3c76dbd1de09f08403809aafa1ac",
+    "parts/create-save.js": "f84ccb213df2c923a16a500603dc9b6b6e462058820f53c0a796bfbb2c731c99",
+    "parts/app5.js": "9ede97a9787d82cda461cb8d60468928e990b417ff0661563fc319e1e1181608"
+   },
+   "mutation": "two scratch mutants on the final wiring: (1) the chrome-hold rule deleted from parts/head.html; (2) the lift call removed from waitForLib's failure arm in parts/app2.js",
+   "red": "mutant 1: proof-chromehold 6/7, exit 1 - 'exactly one rule hides the three chrome pieces under the hold' FAILS. mutant 2: proof-chromehold 6/7, exit 1 - 'the map-failure arm lifts the hold beside the banner' FAILS. Each mutant kills exactly its own pin",
+   "green": "real tree: proof-chromehold 7/7 PASS - the static class, the one rule, the lift with its 2,500 ms floor, the loadRoute pick call, the 3,000 ms fallback, the 2,600 ms guard call and the map-failure arm call all pinned verbatim",
+   "issued": "2026-11-29 flicker-fix"
+  },
+  {
+   "id": "flicker-fix-drive239-r4",
+   "check": "tests/browser/drive239.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive239.mjs": "c8f8dc284d87724b3fa5923083f4c8aef2e8758c5a15fa79e2b79cd08bb98aff",
+    "parts/head.html": "35e3b1526466da6e793d6743fb502a3a9476158bf8255a0ab22d396e70325a58",
+    "parts/app5.js": "9ede97a9787d82cda461cb8d60468928e990b417ff0661563fc319e1e1181608"
+   },
+   "mutation": "two scratch mutants on the final wiring: (1) the chrome-hold rule deleted from parts/head.html; (2) the lift call removed from loadRoute in parts/app5.js",
+   "red": "mutant 1: drive239 fails exactly the three leg A boot-window checks (hidden through the window, first visible at/after 2,400 ms, class gone from the flip). mutant 2: drive239 fails exactly the two leg B checks (pieces visible after the pick; class gone with the timer releases dropped for that leg) - leg B isolates the pick release, leg A unaffected",
+   "green": "real tree: drive239 8/8 PASS, 0 exceptions on the final wiring (re-run after the receipt-wording trim, comment-only) - hidden in every sample under 2,400 ms, first visible at the guard with the splash up, visible after the pick with the timer releases dropped",
+   "issued": "2026-11-29 flicker-fix"
   }
  ]
 }

@@ -37,12 +37,20 @@ ok('Leg A: the first visible sample is at or after 2400 ms, never in the window'
 ok('Leg A: the hold class is gone from the flip on',
   !!flip && a.filter(r => r[0] >= flip[0]).every(r => r[4] === false));
 
-// ---- leg B: a pick lifts the hold and the chrome stands ----
+// ---- leg B: a pick lifts the hold (the timer releases are dropped, isolating the pick) ----
+await send('Page.addScriptToEvaluateOnNewDocument', { source: `
+  const __st = window.setTimeout.bind(window);
+  window.setTimeout = (fn, delay, ...rest) => {
+    const src = typeof fn === 'function' ? fn.toString() : '';
+    if ((delay === 2600 || delay === 3000) && src.includes('liftChromeHold')) return 0;
+    return __st(fn, delay, ...rest);
+  };
+` }, S);
 await send('Page.reload', {}, S);
 await bootThrough(ev, poll);
 ok('Leg B: all three pieces compute visible after the pick',
   await ev("['tabBar','dock','attrChip'].every(id => getComputedStyle(document.getElementById(id)).visibility === 'visible')"));
-ok('Leg B: the hold class is gone after the pick',
+ok('Leg B: the hold class is gone after the pick (the timer releases were dropped for this leg)',
   await ev("!document.documentElement.classList.contains('chromeheld')"));
 
 finish(R, proc);

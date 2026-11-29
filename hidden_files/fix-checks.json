@@ -4,7 +4,7 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "canonical_registry_sha256": "b3f7b396165ca6ef13ea3a56076dc70cf8dbe2042bd3e8b599bb2e941639bf17",
+  "canonical_registry_sha256": "11418520db98ac79d0b8c955369799709af0c5f9123b824a3d1b869e3cc39354",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "69a52fd738bdbea4adf8b132f5e7980c1acfaba562d768a383a84e0732d667e2",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
@@ -15761,10 +15761,10 @@
   {
    "added": "2026-11-29",
    "file": "parts/create-save.js",
-   "fix": "Flicker fix (Beta 1.310, 2026-11-29): liftChromeHold is the one lift every release calls; it removes the hold class from the root element.",
+   "fix": "Flicker fix (Beta 1.310, 2026-11-29): liftChromeHold is the one lift every release calls; it removes the hold class and enforces the 2,500 ms minimum hold (a reduced-motion pick arms at 1,900 ms).",
    "fix_id": "flicker-fix-1310",
    "id": "flicker-fix-1310-lift",
-   "pattern": "function liftChromeHold() { document.documentElement.classList.remove('chromeheld'); }",
+   "pattern": "const wait = 2500 - (Date.now() - __holdStart);",
    "type": "grep_present"
   },
   {
