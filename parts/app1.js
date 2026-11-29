@@ -30,6 +30,7 @@ const GPS_STILL_MPS = 0.5; // under this speed a fix is stopped: no distance or 
 const GPS_STALE_MS = 45000; // silence this long restarts the watch, running from the later of last fix and watch start
 const TRAIL_FLUSH_MS = 45000; // the buffered trail write's flush interval (PERSIST.flush, below) - a STORAGE policy; see the fence above
 const COV_SAVE_MS = 15000; // the coverage write's throttle window (PERSIST.flush below; declared here with the rule constants)
+const RETRY_MS = 15000; // a failed write's retry cadence on unforced flushes (PERSIST.flush below; the heartbeat's own interval)
 const PACK_NAME_MAX = 60, PACK_AREA_MAX = 60, PACK_STREET_NAME_MAX = 60; // the pack validator's per-field character caps (normalizePack, create.js) - separate constants per field, per the fence above
 const PACK_STREETS_MAX = 300, PACK_SEGS_MAX = 80, PACK_SEG_PTS_MAX = 4000, PACK_POINTS_MAX = 150000; // the validator's shape caps: two of them are both 80 by coincidence - different policies, separate constants
 const PACK_TILENAME_MAX = 80, PACK_TILENAMES_MAX = 400;
@@ -430,6 +431,7 @@ let doneSet = new Set(),
   doneTimes = /** @type {Record<string, string>} */ ({}),
   doneVia = /** @type {Record<string, string>} */ ({}),
   notes = /** @type {Record<string, NoteEntry[]>} */ ({}),
+  notesAside = /** @type {Record<string, any>} */ ({}),
   history = /** @type {HistoryEntry[]} */ ([]),
   runStart = 0,
   trail = /** @type {TrailPoint[]} */ ([]),
@@ -597,7 +599,7 @@ const BOARD = {
   /** @returns {void} */ emptyBoard() {
     doneSet = new Set(); doneTimes = {}; doneVia = {}; coveredIdx = {}; pieces = {}; pieceTimes = {};
   },
-  /** @returns {void} */ clearNotesAndCoverage() { notes = {}; coveredIdx = {}; }, // completeFinishCleanup's board part: a committed finish's leftover notes/coverage clear once its verified writes land
+  /** @returns {void} */ clearNotesAndCoverage() { notes = {}; notesAside = {}; coveredIdx = {}; }, // completeFinishCleanup's board clear
   // the board's stored strings, one construction: saveAll writes them, the recovery export reads them verbatim
   /** @returns {{sides: string, done: string, times: string, via: string, cov: string}} */ serialiseLive() {
     return { sides: JSON.stringify({ p: pieces, t: pieceTimes }), done: JSON.stringify([...doneSet]), times: JSON.stringify(doneTimes), via: JSON.stringify(doneVia), cov: JSON.stringify(coveredIdx) };
@@ -688,7 +690,10 @@ BOARD.loadDoneMeta(); // Arch-2: the board's load-repair lives in the module (BO
 notes = parseJ(lsGet(LS.notes), {});
 // notes normalize at load: non-arrays dropped; entries keep object shapes, string kinds and parseable dates only
 if (!notes || typeof notes !== 'object' || Array.isArray(notes)) notes = {};
-Object.keys(notes).forEach(n => { if (!STREETSET.has(n) || !Array.isArray(notes[n])) delete notes[n]; else notes[n] = notes[n].filter(f => f && typeof f === 'object' && typeof f.k === 'string' && (f.text === undefined || typeof f.text === 'string') && (f.at === undefined || (typeof f.at === 'string' && !isNaN(Date.parse(f.at))))); });
+notesAside = {}; // dropped entries wait here and ride back on write (HIST's rule: a strip is a view, never a write)
+Object.keys(notes).forEach(n => { if (!STREETSET.has(n) || !Array.isArray(notes[n])) { notesAside[n] = notes[n]; delete notes[n]; }
+else notes[n] = notes[n].filter(f => f && typeof f === 'object' && typeof f.k === 'string'
+  && (f.text === undefined || typeof f.text === 'string') && (f.at === undefined || (typeof f.at === 'string' && !isNaN(Date.parse(f.at))))); });
 const rawHistory = HIST.loadFrom(lsGet(LS.hist)); // the repository parses, sanitizes and snapshots; the raw parse it returns is reconcileInterruptedFinish's judge
 // Run start (production): epoch milliseconds, stored as a bare digit string (NOT JSON).
 runStart = 0;
@@ -810,6 +815,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
   }
   return s; }
 /** @returns {number} */ function totalWorkM() { let s = 0; for (const n of STREETNAMES) s += STRETCH[n].total * 2; return s; }
+/** @returns {string} */ function serialiseNotes() { return JSON.stringify({ ...notesAside, ...notes }); }
 // the sides record is the authority for completion, so it writes first: on failure the earlier coherent state survives
 // returns the result (failedKey names the first failure; the primary flag arms a retry); storage never speaks
 /** @returns {StorageOutcome} */ function saveAll() {
@@ -821,7 +827,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
     if (!lsSet(LS.done, ser.done)) failedKey = 'done';
     if (!lsSet(LS.times, ser.times) && !failedKey) failedKey = 'times';
     if (!lsSet(LS.via, ser.via) && !failedKey) failedKey = 'via';
-    if (!lsSet(LS.notes, JSON.stringify(notes)) && !failedKey) failedKey = 'notes';
+    if (!lsSet(LS.notes, serialiseNotes()) && !failedKey) failedKey = 'notes';
     if (!lsSet(LS.hist, HIST.serialise()) && !failedKey) failedKey = 'history'; // the save writes the merge through the repository, never the bare view: the load strip stays a view
     if (!saveStart().ok && !failedKey) failedKey = 'start';
     if (!lsSet(LS.cov, ser.cov) && !failedKey) failedKey = 'coverage';
@@ -838,7 +844,7 @@ function lateFn(name) { const f = /** @type {LateWriterGlobals} */ (/** @type {u
 const PERSIST = {
   /** @type {Record<string, boolean>} */
   flags: { trail: false, sess: false, snap: false, start: false, aux: false, primary: false, fixlog: false },
-  windows: { trail: 0, cov: 0, fixlog: 0 }, // the last SUCCESSFUL write per throttled kind (0 = never: the first flush writes at once)
+  windows: { trail: 0, cov: 0, fixlog: 0, retry: 0 }, // last SUCCESSFUL write per throttled kind (0 = never, first flush writes at once); retry: last FAILED attempt
   fence: false,
   /** @param {string} kind @returns {void} */ markDirty(kind) { if (kind in this.flags) this.flags[kind] = true; },
   /** @param {string} kind @returns {void} */ markClean(kind) { if (kind in this.flags) this.flags[kind] = false; },
@@ -849,20 +855,22 @@ const PERSIST = {
   /** @param {string} kind @returns {void} */ noteWrite(kind) { if (kind === 'trail') this.windows.trail = Date.now(); }, // a writer that landed its own write outside the flush (clearTrailAll, app4) restarts the kind's throttle window here
   /** @param {boolean} [force] @returns {void} */ flush(force) {
     if (this.fence) return;
-    if (this.flags.aux && (force || Date.now() - this.windows.cov >= COV_SAVE_MS) && lsSet(LS.cov, BOARD.serialiseCov())) { this.flags.aux = false; this.windows.cov = Date.now(); }
-    if (this.flags.trail && (force || Date.now() - this.windows.trail > TRAIL_FLUSH_MS) && saveTrail().ok) { this.flags.trail = false; this.windows.trail = Date.now(); }
-    if (this.flags.sess && saveSess().ok) this.flags.sess = false;
+    if (this.flags.aux && (force || Date.now() - this.windows.cov >= COV_SAVE_MS)) { if (lsSet(LS.cov, BOARD.serialiseCov())) this.flags.aux = false; this.windows.cov = Date.now(); }
+    if (this.flags.trail && (force || Date.now() - this.windows.trail > TRAIL_FLUSH_MS)) { if (saveTrail().ok) this.flags.trail = false; this.windows.trail = Date.now(); }
+    // a failed write retries on the heartbeat cadence, never per GPS fix; forced flushes always write
+    const retryDue = force || Date.now() - this.windows.retry >= RETRY_MS;
+    if (this.flags.sess && retryDue) { if (saveSess().ok) this.flags.sess = false; else this.windows.retry = Date.now(); }
     const saveFixLogFn = lateFn('saveFixLog');
     // the fix log flushes on the trail's cadence (re-stringifying it per fix is out); forced flushes always write
-    if (this.flags.fixlog && saveFixLogFn && (force || Date.now() - this.windows.fixlog > TRAIL_FLUSH_MS) && saveFixLogFn().ok) { this.flags.fixlog = false; this.windows.fixlog = Date.now(); }
-    if (this.flags.start) saveStart() /* write-safe: saveStart re-arms its own PERSIST flag on failure */;
+    if (this.flags.fixlog && saveFixLogFn && (force || Date.now() - this.windows.fixlog > TRAIL_FLUSH_MS)) { if (saveFixLogFn().ok) this.flags.fixlog = false; this.windows.fixlog = Date.now(); }
+    if (this.flags.start && retryDue && !saveStart().ok) this.windows.retry = Date.now();
     const saveSnapFn = lateFn('saveSnap');
-    if (this.flags.snap && saveSnapFn) saveSnapFn() /* write-safe: saveSnap manages its own flag and retries on the heartbeat */;
+    if (this.flags.snap && saveSnapFn && retryDue && !saveSnapFn().ok) this.windows.retry = Date.now();
     const persistRunDistFn = lateFn('persistRunDist');
     if (force && runStart && persistRunDistFn) persistRunDistFn(true); // a forced flush is the page's last word: the counter banks with it, gated on a live run
     const bankMirrorFn = lateFn('bankRunDistMirror');
     if (runStart && bankMirrorFn) bankMirrorFn(); // the second copy writes only from this flush path (a different writer/cadence), so the records fail independently
-    if (this.flags.primary) saveAll() /* write-safe: saveAll clears its own flag only when a save lands whole */;
+    if (this.flags.primary && retryDue && !saveAll().ok) this.windows.retry = Date.now();
   },
 };
 // dirty-flag access: app3/app4 touch the flags only through these three functions, the retry machinery's one doorway

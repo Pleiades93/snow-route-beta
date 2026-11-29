@@ -3211,6 +3211,114 @@
    "red": "scratch copy, full build: drive241 4/7 - W2 and W3 FAIL (current-time fixes refused after a manual restart and after the watchdog restart; lastFixTs stuck at the future stamp, position stuck at A) and W4 fails as their cascade; W1 passes, the within-watch gate intact",
    "green": "real tree at the final bytes: drive241 7/7 checks, 0 exceptions - PASS",
    "issued": "2026-11-29 audit-fixes-phase-1"
+  },
+  {
+   "id": "audit-fixes-phase-2-drive242",
+   "check": "tests/browser/drive242.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive242.mjs": "b70e0e2af3806eceecf34b19f1fb7f8a5738ab30b7d4267c4dd79d72764193af"
+   },
+   "mutation": "parts/app1.js, parts/app4.js and parts/app5.js restored to their pre-fix content (git HEAD, Beta 1.310) in a scratch copy - all seven Data Guardian fixes absent; full assemble",
+   "red": "scratch copy: drive242 - C2 FAIL (no drop banner), A2/A3 FAIL (the unknown-street note erased by an ordinary save: stored keys [Velmar] only), B2-B6 FAIL (userpacks carries the invalid route whole, no disclosure, RESTORE.plan null on the same device and after a wipe), D1 FAIL (30 history attempts over 30 flushes), D2 FAIL (31 after a forced flush); S0/C1/A1/B1 pass",
+   "green": "real tree: drive242 14/14 checks, 0 exceptions - PASS",
+   "issued": "2026-11-29 audit-fixes-phase-2"
+  },
+  {
+   "id": "audit-fixes-phase-2-drive123-a8f",
+   "check": "tests/browser/drive123.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive123.mjs": "730b03ee13bf0ca6d2b3e0d0ef9110ede8c66fd8a6b96ddd951f38028811ec07"
+   },
+   "mutation": "parts/app5.js restored to its pre-fix content (git HEAD, Beta 1.310) in a scratch copy - the pack size map absent; full assemble",
+   "red": "scratch copy: drive123 A8f FAIL - a press blob-weighs 4 times although 2 of the 3 seeded cache entries sit in the size map (the map is ignored without the fix)",
+   "green": "real tree: drive123 A8f PASS - exactly 1 blob weigh, the unmapped entry only; the press sections around it are timing-bound on the local rig and judged by CI",
+   "issued": "2026-11-29 audit-fixes-phase-2"
+  },
+  {
+   "id": "audit-fixes-phase-2-drive163-banner",
+   "check": "tests/browser/drive163.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive163.mjs": "843ca60119818ac16d2a58eb896115e7385a033b0b5ca43dc40e014615ca8eaa"
+   },
+   "mutation": "parts/app4.js restored to its pre-fix content (git HEAD, Beta 1.310) in a scratch copy - the restore drop banner absent; full assemble",
+   "red": "scratch copy: drive163 - C1, C2 and E3 FAIL on the banner conjunct (no banner shows although each restore drops data); the other 12 checks pass",
+   "green": "real tree: drive163 15/15 checks, 0 exceptions - PASS; the three checks' data assertions pass on both trees, only the superseded 1.296 silence conjunct moved",
+   "issued": "2026-11-29 audit-fixes-phase-2"
+  },
+  {
+   "id": "audit-fixes-phase-2-proof-c01",
+   "check": "tests/proof/proof-pack-cache-c01.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-pack-cache-c01.mjs": "669fa4dacef05253d4c7d5d5db4fa978adc6aa89ed0164b5c0fe1bc36deb12f4"
+   },
+   "mutation": "parts/app4.js and parts/app5.js restored to pre-fix content (git HEAD, Beta 1.310) in a scratch copy - the size-map helpers and the press seeding absent",
+   "red": "scratch copy: proof-pack-cache-c01 stops at assembly - 'size helper not found' (the harness wires the handler's full dependency set and the pre-fix app5 has no packSizesLoad); no scenario check can pass",
+   "green": "real tree: proof-pack-cache-c01 - all 11 checks PASS (turn order, orphan pruned, exact manifest set, no early cap stop, completion fingerprint) with the size map wired empty, the first-press shape",
+   "issued": "2026-11-29 audit-fixes-phase-2"
+  },
+  {
+   "id": "audit-fixes-phase-2-drive242-r2",
+   "check": "tests/browser/drive242.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive242.mjs": "c53416bd09c1e6a45ff2ab9e1f187dac1241feba5ce7698f5cdabf8d17fa8d54"
+   },
+   "mutation": "parts/app1.js, parts/app4.js and parts/app5.js restored to their pre-fix content (git HEAD, Beta 1.310) in a scratch copy - all seven Data Guardian fixes absent; full assemble",
+   "red": "scratch copy: drive242 - C2 FAIL (no drop banner), A2/A3 FAIL (the unknown-street note erased by an ordinary save: stored keys [Velmar] only), B2-B6 FAIL (userpacks carries the invalid route whole, no disclosure, RESTORE.plan null on the same device and after a wipe), D1 FAIL (30 history attempts over 30 flushes), D2 FAIL (31 after a forced flush); S0/C1/A1/B1 pass",
+   "green": "real tree: drive242 14/14 checks, 0 exceptions - PASS (re-run at the final bytes after the line wraps: 14/14)",
+   "issued": "2026-11-29 audit-fixes-phase-2"
+  },
+  {
+   "id": "audit-fixes-phase-2-drive123-a8f-r2",
+   "check": "tests/browser/drive123.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive123.mjs": "5b4ab485d00178a5e0379494cced6970117bfc72c98a86ed622e361b8c4ef1b5"
+   },
+   "mutation": "parts/app5.js restored to its pre-fix content (git HEAD, Beta 1.310) in a scratch copy - the pack size map absent; full assemble",
+   "red": "scratch copy: drive123 A8f FAIL - a press blob-weighs 4 times although 2 of the 3 seeded cache entries sit in the size map (the map is ignored without the fix)",
+   "green": "real tree: drive123 A8f PASS - exactly 1 blob weigh, the unmapped entry only (final-bytes run: drive123 19/19, 0 exceptions)",
+   "issued": "2026-11-29 audit-fixes-phase-2"
+  },
+  {
+   "id": "audit-fixes-phase-2-drive163-banner-r2",
+   "check": "tests/browser/drive163.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive163.mjs": "4e49434746807e159b49c30bfa1a39fb5e05b2dc2ac24068d358cfa467727fbd"
+   },
+   "mutation": "parts/app4.js restored to its pre-fix content (git HEAD, Beta 1.310) in a scratch copy - the restore drop banner absent; full assemble",
+   "red": "scratch copy: drive163 - C1, C2 and E3 FAIL on the banner conjunct (no banner shows although each restore drops data); the other 12 checks pass",
+   "green": "real tree: drive163 15/15 checks, 0 exceptions - PASS (re-run at the final bytes after the line wraps: 15/15); only the superseded 1.296 silence conjunct moved",
+   "issued": "2026-11-29 audit-fixes-phase-2"
+  },
+  {
+   "id": "audit-fixes-phase-2-proof-c01-r2",
+   "check": "tests/proof/proof-pack-cache-c01.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-pack-cache-c01.mjs": "f073ddf7b51209a9b3248c0c264399a2f25ead71c964572ca7e90269d391abb4"
+   },
+   "mutation": "parts/app4.js and parts/app5.js restored to pre-fix content (git HEAD, Beta 1.310) in a scratch copy - the size-map helpers and the press seeding absent",
+   "red": "scratch copy: proof-pack-cache-c01 stops at assembly - 'size helper not found' (the harness wires the handler's full dependency set and the pre-fix app5 has no packSizesLoad); no scenario check can pass",
+   "green": "real tree: proof-pack-cache-c01 - all 11 checks PASS (turn order, orphan pruned, exact manifest set, no early cap stop, completion fingerprint) with the size map wired empty, the first-press shape",
+   "issued": "2026-11-29 audit-fixes-phase-2"
+  },
+  {
+   "id": "audit-fixes-phase-2-proof-sanitizer",
+   "check": "tests/proof/proof-load-sanitizer-a01a02.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-load-sanitizer-a01a02.mjs": "93335afb616c6c04f14b7a828cba41fedc32caa25649546423edd6cd8b77b869"
+   },
+   "mutation": "parts/app1.js with the Phase 2 notes filter wrapped across three lines (the PR-limits 240-char trim) while the proof still extracted the sanitizer block by single-line shape",
+   "red": "real tree before the extractor adaptation: proof-load-sanitizer-a01a02 stops at extraction - 'extracted block does not end at the notes filter' (the wrapped statement's first line no longer carries the filter); no planted case runs",
+   "green": "real tree: proof-load-sanitizer-a01a02 17/17 PASS, exit 0 - the extractor now ends the block at the forEach statement's close, which matches both the wrapped and the original single-line shapes; the planted cases and claims are unchanged",
+   "issued": "2026-11-29 audit-fixes-phase-2"
   }
  ]
 }

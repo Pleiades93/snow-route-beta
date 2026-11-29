@@ -1,4 +1,4 @@
-import { launchDrive, finish, bootThrough } from './harness.mjs';
+import { launchDrive, finish, bootThrough, loadRoutePolled } from './harness.mjs';
 import { OFFLINE } from './pack-expect.mjs'; // premise derivation (Tranche 4 / T2, 2026-11-08): expectations about the shipped world derive from source - see pack-expect.mjs
 const { proc, ev, consoleLog, sleep, poll: poll120, poll } = await launchDrive();
 await bootThrough(ev, poll); // Beta 1.76: boots end at the route menu now - click through to a loaded route
@@ -149,6 +149,19 @@ const A8e = JSON.parse(await ev(`(() => { const seen = window.__preSeen || []; w
 ok('A8e wake lock requested and HELD while the download runs | held observed mid-flight: ' + heldMid, heldMid === true);
 ok('A8e wake lock released when the download ended, and the empty-pack press fetched the full manifest | ' + JSON.stringify(A8e) + ' | ' + stat8e,
   A8e.wake.held === false && A8e.wake.rels >= 1 && A8e.running === false && A8e.total === OFFLINE.count);
+
+// A8f (#274): a press weighs only the entries the size map lacks.
+await ev(`(() => { window.__a8fMark = 1; location.reload(); return true; })()`); // a fresh page: no prior press can still be running
+await poll120(`typeof window.__a8fMark === 'undefined' && typeof preloadRunning !== 'undefined' && !!window.__userPacksReady`, 60000); await ev(`window.__userPacksReady`);
+await loadRoutePolled(ev, sleep, 500);
+await ev(`(async () => { await caches.delete('snowroute-offline-v1'); const list = preloadUrlList(); const c = await caches.open('snowroute-offline-v1');
+  for (const i of [0, 1, 2]) await c.put(list[i], new Response('x'.repeat(64))); const map = {}; map[list[0]] = 64; map[list[1]] = 64;
+  localStorage.setItem('snowroute.v5.packsizes', JSON.stringify(map)); window.__blobCalls = 0; window.__origBlob = Response.prototype.blob;
+  Response.prototype.blob = function () { window.__blobCalls++; return window.__origBlob.call(this); }; window.fetch = () => new Promise(() => {}); $('xPre').click(); return true; })()`);
+const barOn8f = await poll120(`$('xPreBar').classList.contains('on')`, 30000);
+const blobs8f = await ev(`window.__blobCalls`);
+ok('A8f a press weighs only cache entries missing from the size map | blob calls ' + blobs8f, barOn8f === true && blobs8f === 1);
+await ev(`(() => { Response.prototype.blob = window.__origBlob; window.fetch = window.__realFetch; return true; })()`);
 
 R.exceptions = consoleLog.filter(c => c.type === 'EXCEPTION').map(c => String(c.text || '').slice(0, 200));
 finish(R, proc);

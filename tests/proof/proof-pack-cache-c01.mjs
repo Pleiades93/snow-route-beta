@@ -98,6 +98,8 @@ function extractFn(marker) {
 const turnLine = extractTurn(lines);
 const handlerSrc = extractHandler("$('xPre').addEventListener('click'");
 const fingerprintSrc = extractFn('function packMigFingerprint');
+const sizeLine = marker => { const l = lines.find(x => x.includes(marker)); if (!l) throw new Error('size helper not found: ' + marker); return l; };
+const sizesSrc = [sizeLine('const PACKSIZE_KEY ='), extractFn('function packSizesLoad'), extractFn('function packSizesSave')].join('\n'); // the handler's size-map helpers, wired with an empty stored map below
 if (!handlerSrc.includes('takePackWriteTurn') || !handlerSrc.includes('packCache.keys()') || !handlerSrc.includes('OFFLINE_PACK_CAP_BYTES')) {
   throw new Error('extracted xPre handler does not look like the download handler');
 }
@@ -160,6 +162,8 @@ const sandbox = {
   PACKMIG_KEY: 'snowroute.v5.packmig',
   LS: { pre: 'test.pre' },
   lsSet: (k, v) => { lsWrites.push([k, v]); return true; },
+  lsGet: () => null, // the size map starts empty in every scenario: the press weighs what it holds, as a first-ever press does
+  parseJ: (raw, fb) => { if (raw == null) return fb; try { const v = JSON.parse(raw); return v == null ? fb : v; } catch (e) { return fb; } },
   activeRoute: null,
   packTileUrls: pk => new Set((pk && pk.__tiles) || []), // a stored pack carries its tile set as __tiles in this harness; the shipped enumeration's geometry is the NV battery's subject - what is pinned here is that the handler PROVES coverage with it
   fmtStoreSize: () => 'TESTCAP',
@@ -170,7 +174,7 @@ const sandbox = {
 };
 sandbox.window = sandbox;
 const ctx = vm.createContext(sandbox);
-vm.runInContext(turnLine + '\n' + fingerprintSrc + '\n' + handlerSrc, ctx);
+vm.runInContext(turnLine + '\n' + fingerprintSrc + '\n' + sizesSrc + '\n' + handlerSrc, ctx);
 if (typeof harness.click !== 'function') throw new Error('xPre click handler was not registered');
 
 let failures = 0;

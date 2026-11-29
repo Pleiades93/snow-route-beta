@@ -4,13 +4,13 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "canonical_registry_sha256": "4182884742b4b03415eadbb3e66c92af3f94f3d7b0d3091c16d83a94c8c85d8f",
+  "canonical_registry_sha256": "ceddd31d7c65ea6ed84e850acb30adb7053cbf94a0447784031a8a36ba7e9d4b",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "69a52fd738bdbea4adf8b132f5e7980c1acfaba562d768a383a84e0732d667e2",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "canonical": 1852,
-   "included": 1820,
+   "canonical": 1865,
+   "included": 1833,
    "excluded_total": 32,
    "excluded_by_reason": {
     "command references paths outside the repo tree": 9,
@@ -536,9 +536,9 @@
   {
    "added": "2026-11-03",
    "file": "parts/app1.js",
-   "fix": "flushAux RETRIES the session markers when their save failed (sessDirty) \u2014 the retry flag is the only thing standing between a transient failure and a permanently wrong trail segmentation.",
+   "fix": "flushAux RETRIES the session markers when their save failed (sessDirty) \u2014 the retry flag is the only thing standing between a transient failure and a permanently wrong trail segmentation. Pattern re-pinned 2026-11-29 (audit-fixes-phase-2, #273): the retry now runs on the RETRY_MS cadence - the guarded behaviour (a failed write retries through the flush) is unchanged, the seat is gated by retryDue and stamps windows.retry on failure.",
    "id": "beta-sess-retry-flush",
-   "pattern": "if (this.flags.sess && saveSess().ok) this.flags.sess = false;",
+   "pattern": "if (this.flags.sess && retryDue) { if (saveSess().ok) this.flags.sess = false; else this.windows.retry = Date.now(); }",
    "type": "grep_present"
   },
   {
@@ -1007,9 +1007,9 @@
   {
    "added": "2026-11-03",
    "file": "parts/app1.js",
-   "fix": "A failed start-key DELETE retries through the flush (startDirty \u2014 Beta 1.92, F05): a delete that silently failed resurrected a finished run's start on the next load.",
+   "fix": "A failed start-key DELETE retries through the flush (startDirty \u2014 Beta 1.92, F05): a delete that silently failed resurrected a finished run's start on the next load. Pattern re-pinned 2026-11-29 (audit-fixes-phase-2, #273): the retry now runs on the RETRY_MS cadence - the guarded behaviour (a failed write retries through the flush) is unchanged, the seat is gated by retryDue and stamps windows.retry on failure.",
    "id": "beta-start-delete-retry",
-   "pattern": "if (this.flags.start) saveStart() /* write-safe: saveStart re-arms its own PERSIST flag on failure */;",
+   "pattern": "if (this.flags.start && retryDue && !saveStart().ok) this.windows.retry = Date.now();",
    "type": "grep_present"
   },
   {
@@ -16234,6 +16234,123 @@
    "id": "audit-p1-264-drive194-workaround-gone",
    "pattern": "T1 feeds on its OWN earlier timeline",
    "type": "grep_absent"
+  },
+  {
+   "added": "2026-11-29",
+   "file": "parts/app4.js",
+   "fix": "Audit fixes Phase 2 (Data Guardian, Beta 1.312, 2026-11-29): #266 - both backup exporters carry created-route definitions only through the shared validatedUps helper: validator-passing definitions in validated form, the rest named in the disclosure, never carried unrestorably.",
+   "fix_id": "audit-fixes-phase-2",
+   "id": "audit-p2-266-validated-carry",
+   "pattern": "function validatedUps() {",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-29",
+   "file": "parts/app4.js",
+   "fix": "Audit fixes Phase 2 (Data Guardian, Beta 1.312, 2026-11-29): #266 - the strict export records its exclusions in strictDisclosure, mirroring the recovery disclosure.",
+   "fix_id": "audit-fixes-phase-2",
+   "id": "audit-p2-266-strict-disclosure",
+   "pattern": "const ups = validatedUps(); strictDisclosure = ups.badNames.length ? ups.badNames : null;",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-29",
+   "file": "parts/app4.js",
+   "fix": "Audit fixes Phase 2 (Data Guardian, Beta 1.312, 2026-11-29): #267 - RESTORE.plan skips a routes id it cannot know (not resident, not carried) into deadSkipped instead of refusing the whole file, so an excluded route raw slot can ride the backup.",
+   "fix_id": "audit-fixes-phase-2",
+   "id": "audit-p2-267-plan-tolerance",
+   "pattern": "const pack = allPacks.find(p => p.id === id); if (!pack) { deadSkipped.push(id); continue; }",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-29",
+   "file": "parts/app1.js",
+   "fix": "Audit fixes Phase 2 (Data Guardian, Beta 1.312, 2026-11-29): #268 - the notes write form merges the load-dropped entries back under the live view; saveAll and the recovery export both write through serialiseNotes.",
+   "fix_id": "audit-fixes-phase-2",
+   "id": "audit-p2-268-serialise-notes",
+   "pattern": "function serialiseNotes() { return JSON.stringify({ ...notesAside, ...notes }); }",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-29",
+   "file": "parts/app1.js",
+   "fix": "Audit fixes Phase 2 (Data Guardian, Beta 1.312, 2026-11-29): #268 - the load strip keeps dropped street entries aside verbatim (the HIST rule: a strip is a view, never a write) instead of erasing them at the next save.",
+   "fix_id": "audit-fixes-phase-2",
+   "id": "audit-p2-268-notes-aside",
+   "pattern": "notesAside[n] = notes[n]; delete notes[n];",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-29",
+   "file": "parts/app4.js",
+   "fix": "Audit fixes Phase 2 (Data Guardian, Beta 1.312, 2026-11-29): #269 - a restore that dropped anything (snapshot, unknown street names, skipped routes) surfaces one banner line in the commit path; a clean restore stays silent.",
+   "fix_id": "audit-fixes-phase-2",
+   "id": "audit-p2-269-banner",
+   "pattern": "if (dropped.length) showBanner('Restore finished', dropped.join('; '));",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-29",
+   "file": "parts/app1.js",
+   "fix": "Audit fixes Phase 2 (Data Guardian, Beta 1.312, 2026-11-29): #273 - the failed-write retry cadence for the unwindowed persist kinds on unforced flushes (the heartbeat interval); forced flushes stay immediate.",
+   "fix_id": "audit-fixes-phase-2",
+   "id": "audit-p2-273-retry-ms",
+   "pattern": "const RETRY_MS = 15000;",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-29",
+   "file": "parts/app5.js",
+   "fix": "Audit fixes Phase 2 (Data Guardian, Beta 1.312, 2026-11-29): #274 - the offline pack size map key: {url: bytes} recorded by the pack writers so a press weighs only entries the map lacks.",
+   "fix_id": "audit-fixes-phase-2",
+   "id": "audit-p2-274-packsize-key",
+   "pattern": "const PACKSIZE_KEY = 'snowroute.v5.packsizes';",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-29",
+   "file": "parts/app4.js",
+   "fix": "Audit fixes Phase 2 (Data Guardian, Beta 1.312, 2026-11-29): #274 - the download press seeds its size picture from the persisted map over live cache keys and blob-weighs only the entries missing from it.",
+   "fix_id": "audit-fixes-phase-2",
+   "id": "audit-p2-274-press-seed",
+   "pattern": "const storedSizes = packSizesLoad();",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-29",
+   "file": "docs/STORAGE-SCHEMA.md",
+   "fix": "Audit fixes Phase 2 (Data Guardian, Beta 1.312, 2026-11-29): #271 - the schema doc states the restore merge semantics (resident wins, backup fills gaps, per-field rules) the code has run since 1.287.",
+   "fix_id": "audit-fixes-phase-2",
+   "id": "audit-p2-271-doc-merge",
+   "pattern": "**Restore is a merge (Beta 1.287, issue #172).**",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-29",
+   "file": "docs/STORAGE-SCHEMA.md",
+   "fix": "Audit fixes Phase 2 (Data Guardian, Beta 1.312, 2026-11-29): #271 - the false 1.166 legacy-removal claim stays out of the schema doc: a restore never writes the legacy record.",
+   "fix_id": "audit-fixes-phase-2",
+   "id": "audit-p2-271-legacy-claim-gone",
+   "pattern": "restored ids are also removed from any not-yet-drained legacy record",
+   "type": "grep_absent"
+  },
+  {
+   "added": "2026-11-29",
+   "file": "tests/browser/drive242.mjs",
+   "fix": "Audit fixes Phase 2 (Data Guardian, Beta 1.312, 2026-11-29): #273 - drive242 D1 pins the retry cadence under a fault-injected history write (observed at 30 attempts without the fix, 1 with it).",
+   "fix_id": "audit-fixes-phase-2",
+   "id": "audit-p2-drive242-pin",
+   "pattern": "D1 thirty unforced flushes retry the failed save once, not thirty times",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-29",
+   "file": "tests/browser/drive123.mjs",
+   "fix": "Audit fixes Phase 2 (Data Guardian, Beta 1.312, 2026-11-29): #274 - drive123 A8f pins the size-map press: 3 seeded cache entries, 2 mapped, exactly 1 blob weigh (observed 3 without the fix).",
+   "fix_id": "audit-fixes-phase-2",
+   "id": "audit-p2-drive123-a8f",
+   "pattern": "A8f a press weighs only cache entries missing from the size map",
+   "type": "grep_present"
   }
  ]
 }

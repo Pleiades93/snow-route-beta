@@ -153,6 +153,17 @@ the change is which fixes a restarted watch accepts, and
 the dot, trail and status render exactly as before.
 whatsnew.js carries the release's replacement lines. Map
 reviewed; no update needed beyond this note.
+AUDIT FIXES PHASE 2 (Beta 1.312, 2026-11-29): the one
+notification surface (#banner) gains a second job - a
+restore that dropped data (a snapshot, unknown street
+names, skipped routes) reports it in one banner line
+headed Restore finished; a restore that drops nothing
+shows nothing, and refusals stay silent as before. No new
+surface or element, no snow status changed; the banner's
+shape, stay and styling are the standing ones. The rest of
+the phase is below the surface: backup export validation,
+the notes aside, the save retry cadence, the pack size
+map, and the storage schema doc.
 
 ## The snow rule (one rule, app-wide)
 

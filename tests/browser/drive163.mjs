@@ -95,10 +95,11 @@ const cRes = JSON.parse(await ev(`(async () => {
   return JSON.stringify({ snap: localStorage.getItem(rk.snap), done: localStorage.getItem(rk.done), storedNew: !!stored && !!stored.roads && !!stored.roads['New Street'],
     storedOld: !!stored && !!stored.roads && !!stored.roads['Old Street'], toast: $('banner').classList.contains('show') });
 })()`));
-ok('C1 DA-01 merge form: the carried snapshot is judged against the RESIDENT geometry and dropped SILENTLY since Beta 1.296 (the disclosure is cut) | ' + JSON.stringify(cRes).slice(0, 300),
-  !cRes.setupFail && cRes.snap === null && cRes.toast === false);
+ok('C1 DA-01 merge form: the carried snapshot is judged against the RESIDENT geometry and dropped, and the drop is REPORTED since Beta 1.312 '
+  + '(the drop report is surfaced; the 1.296 silence is superseded) | ' + JSON.stringify(cRes).slice(0, 300),
+  !cRes.setupFail && cRes.snap === null && cRes.toast === true);
 ok('C2 DA-01 merge form: the done list is name-filtered against the RESIDENT street set - New Street is filtered out and counted (legacy OBJECT form: the only form pushField name-filters; an array would pass unfiltered and prove nothing) | done=' + cRes.done,
-  !cRes.setupFail && cRes.done === '[]' && cRes.toast === false);
+  !cRes.setupFail && cRes.done === '[]' && cRes.toast === true);
 ok('C3 DA-01 merge form: the RESIDENT definition stays installed in the store - the incoming one never replaces it | ' + cRes.toast,
   !cRes.setupFail && cRes.storedNew === false && cRes.storedOld === true);
 await reboot5w(); // absorb the restore's reload
@@ -169,9 +170,10 @@ const e3Res = JSON.parse(await ev(`(async () => {
   const stored = await upGet('route-r');
   return JSON.stringify({ absent, stored: !!stored && !!stored.roads && !!stored.roads['Test Street'], snap: localStorage.getItem(routeKeys('route-r').snap), toast: $('banner').classList.contains('show') });
 })()`));
-ok('E3 DA-09+DA-08 fresh-device restore of the recovery file: definition + slots proven absent first, definition rebuilt IN THE STORE, snapshot lands - silently since Beta 1.296 (the added-data report is cut) | banner ' +
+ok('E3 DA-09+DA-08 fresh-device restore of the recovery file: definition + slots proven absent first, definition rebuilt IN THE STORE, snapshot lands, '
+  + 'and the one unknown street name the file carries is dropped and REPORTED since Beta 1.312 | banner ' +
   'shown: ' + e3Res.toast,
-  e3Res.absent === true && e3Res.stored === true && !!e3Res.snap && e3Res.snap.includes('Test Street') && e3Res.toast === false);
+  e3Res.absent === true && e3Res.stored === true && !!e3Res.snap && e3Res.snap.includes('Test Street') && e3Res.toast === true);
 
 R.exceptions = consoleLog.filter(c => c.type === 'EXCEPTION');
 finish(R, proc);

@@ -1,5 +1,37 @@
 # Changelog
 
+## Beta 1.312 — 2026-11-29
+
+The Data Guardian round of the outside audit (findings #266, #267, #268,
+#269, #271, #273, #274, graded before fixing). A backup could be made
+unrestorable by a single created route whose saved shape no longer passes
+the route validator: the backup copied every created-route definition in
+unchecked, and the restore then refused the whole file over the one bad
+definition. Both exports now carry only definitions that pass the
+validator, in validated form, and name any route they leave out; the left
+out route's own progress, notes and history still ride in the file, and a
+restore skips a route it cannot know instead of refusing the file whole.
+Notes for streets a route no longer has were stripped at load and then
+erased for good by the next ordinary save; they are now kept aside at
+load and merged back on every save, the same treatment history already
+had. A restore that has to drop something (a snapshot that does not
+validate, street names the routes do not know, routes this phone no
+longer has) now says so in one banner line; a restore that drops nothing
+stays silent. While storage is failing, the save retry no longer fires on
+every GPS fix: the unwindowed writes wait the heartbeat cadence between
+attempts (a forced save still writes at once), and a failed throttled
+write now waits its full window too. Downloading offline maps no longer
+reads every saved pack body just to weigh it: pack sizes are recorded in
+a small size map when packs are written, and a press weighs only the
+entries the map lacks. The storage schema doc's restore section now
+describes the merge a restore actually performs (what the phone holds
+wins, the backup fills gaps) instead of the older overwrite picture. A
+new drive (drive242) pins the backup, notes, banner and retry behaviour,
+each check observed failing without its fix; drive123 gains the size-map
+press check.
+
+Editorial: this entry; What's New replaced with the four fix lines; the #ver label reads Beta 1.312.
+
 ## Beta 1.311 — 2026-11-29
 
 Two field fixes from the outside audit (findings #263 and #264, graded before

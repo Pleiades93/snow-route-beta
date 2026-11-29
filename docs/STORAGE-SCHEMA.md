@@ -161,6 +161,13 @@ ONE shared pack cache against the UNION manifest over all known packs —
 it is deliberately a global cache certificate, NOT a per-route
 completion flag; per-route completion lives in each route's own
 `v5.preload` record (above).
+`snowroute.v5.packsizes` (Beta 1.312: the offline pack's size map —
+a `{<url>: <bytes>}` JSON record of the pack cache's entry sizes,
+written by the pack writers (the preload press and the pack migration's
+heal) so a Download press weighs the stored pack from the map instead
+of reading every stored body; an entry missing from the map is weighed
+once and recorded. A cache of measurements, not user data: losing it
+costs one re-weigh; local only, not backed up),
 `snowroute.v2.userpacks.migrated` (Beta 1.166: the created-route
 migration marker — the constant `'1'`, written (and verified) only
 after the legacy `snowroute.v2.userpacks` record has drained into the
@@ -284,8 +291,11 @@ from `data['snowroute.v2.night']`. **Missing-key policy (both versions):** a
 field absent from the backup leaves the current value untouched on restore
 (the one exception is the explicit `start: null` idle assertion above).
 A legacy done value that is a bare object migrates to the sides-derived set
-(street-name filtered). A v2 backup naming an unknown route id is rejected
-whole. Two Beta 1.94 hardenings: **export** first reconciles the primary
+(street-name filtered). A v2 backup naming a route id the restore cannot
+know (not resident on the device and not carried in `userpacks`) has that
+route's data skipped and counted in the restore's drop report (Beta
+1.312) — never a whole-file refusal; the resident data for such an id is
+outside the restore's scope and untouched. Two Beta 1.94 hardenings: **export** first reconciles the primary
 save (and the auxiliary flush) and fails whole if either cannot land, so a
 backup can never carry a staler board than the one on screen (audit
 SR-193-01, extending 1.93's R02); and a **restore** counts street names
@@ -312,33 +322,48 @@ separate Recovery menu option anymore.
 The write lands inside the restore transaction and its rollback scope — only if
 it passes `validateSnap` against the start the same backup carries for
 that route. Beta 1.118: `userpacks` (when present and non-empty) carries
-the created-route definitions — `{<routeId>: <pack>}`, the same objects
-as the on-device record. Both exporters (normal and recovery) include
-it under strict-read discipline. On restore the definitions are
+the created-route definitions — `{<routeId>: <pack>}`, the pack objects
+the on-device record holds. Both exporters (normal and recovery) include
+it under strict-read discipline. Beta 1.312: both exporters carry only
+definitions that pass the current `normalizePack`, in validated form —
+a created route whose stored definition no longer validates is excluded
+from `userpacks` and named in the export's disclosure
+(`strictDisclosure` / `recoveryDisclosure`); a shipped pack id found in
+the created-routes record is excluded the same way. The excluded route's
+slot still rides in `routes`: the strict exporter emits it raw (fields
+as stored, an unreadable `start` asserted as `null`, no snapshot
+carried), so its progress, notes and history are not stranded by the
+definition's exclusion. On restore the definitions are
 validated FIRST (shape via `normalizePack`; ids must be slug-shaped and
 must NOT collide with a shipped pack — a collision fails the whole
-restore closed, since app-generated ids never collide), then written as
-ONE entry in the same verified write set — merged over the device's
-current record (a restore adds/updates created routes; it does not
-delete ones the backup predates) — inside the rollback scope, BEFORE
+restore closed, since app-generated ids never collide), then settled
+against the device's own picture: a definition already present in
+either home (the IndexedDB store, or the not-yet-drained legacy record
+that shadows it at boot) is KEPT — re-validated, the carried one
+ignored; an existing definition is never overwritten. Only ids the
+device does not have are added, each as its own verified store write in
+the same transaction set — inside the rollback scope, BEFORE
 any route state is applied; the reload that ends every restore
 re-registers them at boot before their state is read, and route ids
 known only through this field are accepted by the routes loop and the
 unknown-name count. Backups without the field (anything written before
 1.118) restore exactly as before. Beta 1.166 (the write target moved):
 on restore the definitions still validate FIRST, but they now land in
-the IndexedDB store: the store values they will overwrite are read
+the IndexedDB store: the resident value of every carried id is read
 STRICTLY beforehand (an unreadable route refuses the restore before any
-write), the definitions land as per-route verified puts in a first
+write), the additions land as per-route verified adds in a first
 phase ahead of the localStorage write set, any failure rolls BOTH homes
-back, restored ids are also removed from any not-yet-drained legacy
-record inside the same write set (the legacy copy would otherwise win
-at the next boot and shadow the restore), and the exporters read the
+back, and no write is made to the legacy record — a carried id that a
+not-yet-drained legacy record shadows keeps its resident definition
+(the legacy copy governs at boot, exactly as the planner settled it),
+and the legacy key sits in the rollback scope only so a rolled-back
+restore leaves it byte-exact. The exporters read the
 definitions from the verified in-memory picture of both homes
 (`userPackCache`, create-packs.js) — a boot whose store read failed
 fails the strict export whole, and the recovery export tops the picture
-up from validated memory. A restore adds/updates created routes; it
-does not delete ones the backup predates — unchanged. A carried snapshot that fails validation (or whose run's
+up from validated memory. A restore only adds created routes; it never
+updates a definition and never deletes ones the backup predates —
+unchanged. A carried snapshot that fails validation (or whose run's
 start is absent) is dropped and the result message says so. Beta 1.97
 (audit loop CG-196-01/-02): ordinary backups carry the field too, and
 every route entry in a current-format backup asserts its lifecycle
@@ -349,7 +374,28 @@ are deleted inside the restore transaction (verified, rolled back on
 failure like every entry), so an idle backup restored over an active
 run leaves no inherited run behind. A backup that OMITS `start`
 entirely (anything written before 1.97) keeps the missing-key rule
-below: the destination's run state is left untouched. Beta 1.166:
+below: the destination's run state is left untouched.
+**Restore is a merge (Beta 1.287, issue #172).** Resident values win;
+backup values only fill gaps, field by field (`mergeRestoreEntries`,
+app4): history merges by entry identity (the `runId`/`at` fingerprint —
+exact duplicates skip, and the live run's own entry is withheld);
+`times`, `via` and `cov` merge by street name (names the resident
+record lacks); `notes` merge per street by entry identity, under the
+singleton rule that a street's text note is never joined by a second
+one; the board (`done`/`sides`) merges marks without ever un-completing
+a resident completion; the run cluster (`start`, `snap`, `trail`,
+`sess`) fills only a slot that is idle with no conflicting remnants,
+as one cluster; `flip`, `settings` (per key) and the night pair fill
+only values the device does not hold; the resident fix log is kept
+whole — a carried log lands only when the device has none. What
+replaces rather than merges is explicit and listed: the `start: null`
+idle assertion above, and the created-route definitions' keep-resident
+rule above. A restore's drops — a snapshot that failed validation,
+street names the routes do not know, routes skipped as unknown — are
+counted in the plan's drop report and surfaced in the restore's result
+banner whenever any of the three is non-empty (Beta 1.312); a restore
+that drops nothing stays silent.
+Beta 1.166:
 `settings` (when present) is the Settings record VERBATIM — the raw
 `snowroute.v2.settings` string (the recovery export serializes the live
 settings object in the same shape). It is additive: builds before
@@ -366,9 +412,10 @@ is additive: builds before 1.189 ignore it, and backups written
 before 1.189 omit it and leave the device's log untouched (the
 missing-key rule). On restore it is validated by `canonicalFixLog`
 (the loader's rules, both caps applied, canonical re-serialization)
-and lands inside the verified write set REPLACING the device log
-whole — never merged — with `snowroute.v1.fixlog` in the rollback
-scope. The Beta 1.195 debug-log enable flag never rides the envelope:
+and lands inside the verified write set only when the device holds no
+log of its own — the resident log is kept whole, never merged (session
+stamps can collide, and merging could evict resident fixes) — with
+`snowroute.v1.fixlog` in the rollback scope. The Beta 1.195 debug-log enable flag never rides the envelope:
 a restore can carry recorded sessions but can never switch logging on
 (see Keys).
 
