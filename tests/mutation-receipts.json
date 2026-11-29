@@ -1989,6 +1989,188 @@
    "red": "scratch copy: M075 B1 FAILED, recorded centre [-53.040477900000006, 43.8143814]; M086 B1 FAILED, recorded centre [-0.007924150000000907, 43.8143814]; want [-79.56071685, 43.8143814] both times",
    "green": "real tree: drive236 2/2 PASS - re-issued as r2 after the limits judge trimmed the file's comment blocks; re-run green at these bytes",
    "issued": "2026-11-28 mutation-gaps-b"
+  },
+  {
+   "id": "mutation-gaps-c-m114-drive237",
+   "check": "tests/browser/drive237.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive237.mjs": "60114c90d567ae6e2a5b249b484f3550255c5af4047966a1de12d8e5648d68d2",
+    "parts/app5.js": "5ecb43056dcfaca5efaf584dd2079c89f730f2abf799fddbc17356602cb59745"
+   },
+   "mutation": "parts/app5.js openerElOf null-target guard: if (!t || !t.closest) -> if (!t && !t.closest)",
+   "red": "scratch copy: drive237 7/8, 1 exception - G114 FAILED {errs:1, direct:false}: the guard throws on the null target",
+   "green": "real tree: drive237 8/8 PASS, 0 exceptions - G114 records no error; openerElOf(null), (document) and (text node) all return null",
+   "issued": "2026-11-28 mutation-gaps-c"
+  },
+  {
+   "id": "mutation-gaps-c-m328-drive237",
+   "check": "tests/browser/drive237.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive237.mjs": "60114c90d567ae6e2a5b249b484f3550255c5af4047966a1de12d8e5648d68d2",
+    "parts/app5.js": "5ecb43056dcfaca5efaf584dd2079c89f730f2abf799fddbc17356602cb59745"
+   },
+   "mutation": "parts/app5.js click handler floor comparison: if (wait <= 0) return; -> if (wait > 0) return;",
+   "red": "scratch copy: drive237 5/8 - G328 FAILED {syncQuick:1, firstAt:0.6, syncHeld:0, totalHeld:1}; G125 and G213 also failed (shared click handler cross-talk, recorded in the round RECORD)",
+   "green": "real tree: drive237 8/8 PASS - G328: a quick press arrives only after the 150 ms floor; a held press arrives synchronously, exactly once",
+   "issued": "2026-11-28 mutation-gaps-c"
+  },
+  {
+   "id": "mutation-gaps-c-m298-drive237",
+   "check": "tests/browser/drive237.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive237.mjs": "60114c90d567ae6e2a5b249b484f3550255c5af4047966a1de12d8e5648d68d2",
+    "parts/app5.js": "5ecb43056dcfaca5efaf584dd2079c89f730f2abf799fddbc17356602cb59745"
+   },
+   "mutation": "parts/app5.js click handler same-opener check: openerElOf(e.target) !== rec.el -> === rec.el",
+   "red": "scratch copy: drive237 4/8 - G298 FAILED {aTotal:1, bSync:0, bTotal:0}; G328, G125 and G213 also failed (shared click handler cross-talk, recorded in the round RECORD)",
+   "green": "real tree: drive237 8/8 PASS - G298: the pressed opener never receives the click; the released-over opener's own click proceeds",
+   "issued": "2026-11-28 mutation-gaps-c"
+  },
+  {
+   "id": "mutation-gaps-c-m125-drive237",
+   "check": "tests/browser/drive237.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive237.mjs": "60114c90d567ae6e2a5b249b484f3550255c5af4047966a1de12d8e5648d68d2",
+    "parts/app5.js": "5ecb43056dcfaca5efaf584dd2079c89f730f2abf799fddbc17356602cb59745"
+   },
+   "mutation": "parts/app5.js openerElOf selector join: OPEN_ID_SEL + ', ' + OPEN_ROW_SEL -> OPEN_ID_SEL - ', ' - OPEN_ROW_SEL (closest(NaN))",
+   "red": "scratch copy: drive237 7/8 - G125 FAILED {sync:1, total:1}: the row press is not recognised and its click proceeds synchronously",
+   "green": "real tree: drive237 8/8 PASS - G125: the row press arrives only after the floor, exactly once",
+   "issued": "2026-11-28 mutation-gaps-c"
+  },
+  {
+   "id": "mutation-gaps-c-m288-drive237",
+   "check": "tests/browser/drive237.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive237.mjs": "60114c90d567ae6e2a5b249b484f3550255c5af4047966a1de12d8e5648d68d2",
+    "parts/app5.js": "5ecb43056dcfaca5efaf584dd2079c89f730f2abf799fddbc17356602cb59745"
+   },
+   "mutation": "parts/app5.js: the gate's pointercancel listener line deleted",
+   "red": "scratch copy: drive237 7/8 - G288 FAILED {sync:0, total:1}: the stale press record is consumed by the next click and re-dispatched after the floor",
+   "green": "real tree: drive237 8/8 PASS - G288: the click after pointercancel is a fresh press, arriving synchronously, exactly once",
+   "issued": "2026-11-28 mutation-gaps-c"
+  },
+  {
+   "id": "mutation-gaps-c-m213-drive237",
+   "check": "tests/browser/drive237.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive237.mjs": "60114c90d567ae6e2a5b249b484f3550255c5af4047966a1de12d8e5648d68d2",
+    "parts/app5.js": "5ecb43056dcfaca5efaf584dd2079c89f730f2abf799fddbc17356602cb59745"
+   },
+   "mutation": "parts/app5.js supersede site: openPendingTimer = 0 -> openPendingTimer = 1 after clearTimeout",
+   "red": "scratch copy: drive237 7/8 - G213 FAILED {armed:true, timerAfter:1, pendingNull:true, afterWait:0, total:1}: the superseded handle reads 1, not 0",
+   "green": "real tree: drive237 8/8 PASS - G213: the handle reads 0, the first press never opens, the second opens on its own schedule",
+   "issued": "2026-11-28 mutation-gaps-c"
+  },
+  {
+   "id": "mutation-gaps-c-m004m015-drive237",
+   "check": "tests/browser/drive237.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive237.mjs": "60114c90d567ae6e2a5b249b484f3550255c5af4047966a1de12d8e5648d68d2",
+    "parts/app5.js": "5ecb43056dcfaca5efaf584dd2079c89f730f2abf799fddbc17356602cb59745"
+   },
+   "mutation": "parts/app5.js wnHead line: \"WHAT'S NEW \u00b7 \" + cur -> - cur (M004); the whole line deleted (M015)",
+   "red": "scratch copy: M004 drive237 7/8 - WN1 FAILED {head:'NaN', ver:'Beta 1.309'}; M015 drive237 7/8 - WN1 FAILED {head:'WHAT'S NEW', ver:'Beta 1.309'} (the static header)",
+   "green": "real tree: drive237 8/8 PASS - WN1: the header equals \"WHAT'S NEW \u00b7 \" + the #ver text",
+   "issued": "2026-11-28 mutation-gaps-c"
+  },
+  {
+   "id": "mutation-gaps-c-m118m129-drive164",
+   "check": "tests/browser/drive164.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive164.mjs": "b8f97834c4a62819380d63b1cbaffacedfcdb284aa5d26955f1e75da1d8c11d0",
+    "parts/create-cache.js": "71e37185252ee6560596d75b148f8271d3b7ec554f899d519c82834cb6e70b00"
+   },
+   "mutation": "parts/create-cache.js crCacheDisclose guard: crCacheNoteCity === cityName -> !== (M118); the guard's first && -> || (M129)",
+   "red": "scratch copy: M118 drive164 16/17 - D6 FAILED, the note stays on Zeta City and Eta is put twice; M129 drive164 16/17 - D6 FAILED with the same readings",
+   "green": "real tree: drive164 17/17 PASS - D6: the note names Eta City and exactly one Eta put is attempted",
+   "issued": "2026-11-28 mutation-gaps-c"
+  },
+  {
+   "id": "mutation-gaps-c-m286-proof-pace",
+   "check": "tests/proof/proof-mut-pace.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-mut-pace.mjs": "1ea39cb15bbe8bc78529e3e3a30aeca0f4d739571c3da1e76e06f567e9d267fa",
+    "parts/app3.js": "a7132c6c0895b9be59226eff5428289a9922bb1f83a9feb3717d5b5bea139a2e"
+   },
+   "mutation": "parts/app3.js CLEAN.paceKm elapsed: Date.parse(h.at) - d.start -> Date.parse(h.at) + d.start",
+   "red": "scratch copy: proof-mut-pace 1 FAILING - the hand-computed pace check fails on the inflated elapsed",
+   "green": "real tree: proof-mut-pace all pass - paceKm reads '7:30' for the hand-computed fixture (30 min over 4 road km)",
+   "issued": "2026-11-28 mutation-gaps-c"
+  },
+  {
+   "id": "mutation-gaps-c-m233-proof-pace",
+   "check": "tests/proof/proof-mut-pace.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-mut-pace.mjs": "1ea39cb15bbe8bc78529e3e3a30aeca0f4d739571c3da1e76e06f567e9d267fa",
+    "parts/app3.js": "a7132c6c0895b9be59226eff5428289a9922bb1f83a9feb3717d5b5bea139a2e"
+   },
+   "mutation": "parts/app3.js workRateMh: (workM > 0 && h > minH) -> (workM > 0 || h > minH)",
+   "red": "scratch copy: proof-mut-pace 1 FAILING - the zero-work window returns 0 instead of null",
+   "green": "real tree: proof-mut-pace all pass - workRateMh(0, t0, t0 + 1h, 0.05) is null; real work still prices",
+   "issued": "2026-11-28 mutation-gaps-c"
+  },
+  {
+   "id": "mutation-gaps-c-m040-proof-nameit",
+   "check": "tests/proof/proof-mut-nameit.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-mut-nameit.mjs": "696c9b37e9f6387a6907e3082125b59728df5092c3b74e6a40fcca54511fb3d5",
+    "parts/create-save.js": "f478098758b7c58373b2b522f6d65d16f52f0fb1464f8a9bd574ea9c86f98b93"
+   },
+   "mutation": "parts/create-save.js openNameIt: let tot = 0 -> let tot = 1",
+   "red": "scratch copy: proof-mut-nameit 1 FAILING - the summary reads '2 streets \u00b7 1 primaries \u00b7 201 m of road'",
+   "green": "real tree: proof-mut-nameit all pass - the summary reads '2 streets \u00b7 1 primaries \u00b7 200 m of road'",
+   "issued": "2026-11-28 mutation-gaps-c"
+  },
+  {
+   "id": "mutation-gaps-c-m037-drive238",
+   "check": "tests/browser/drive238.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive238.mjs": "44ff4faf6d4c80ab1b493733b15ddcba3b6d3c31445dbbb670077bb2ed21708b",
+    "parts/app5.js": "5ecb43056dcfaca5efaf584dd2079c89f730f2abf799fddbc17356602cb59745"
+   },
+   "mutation": "parts/app5.js press-row pointerdown handler: the opening pressRowOff() call deleted",
+   "red": "scratch copy: drive238 2/3 - P037 FAILED {aOn:true, aOff:false, bOn:true}: the first row keeps its highlight",
+   "green": "real tree: drive238 3/3 PASS - P037: row A loses pressOn when row B is pressed",
+   "issued": "2026-11-28 mutation-gaps-c"
+  },
+  {
+   "id": "mutation-gaps-c-m081-drive238",
+   "check": "tests/browser/drive238.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive238.mjs": "44ff4faf6d4c80ab1b493733b15ddcba3b6d3c31445dbbb670077bb2ed21708b",
+    "parts/app5.js": "5ecb43056dcfaca5efaf584dd2079c89f730f2abf799fddbc17356602cb59745"
+   },
+   "mutation": "parts/app5.js: the window blur listener line deleted",
+   "red": "scratch copy: drive238 2/3 - P081 FAILED {aOn:true, aOff:false}: the pressed row keeps its highlight through blur",
+   "green": "real tree: drive238 3/3 PASS - P081: window blur clears the pressed row's highlight",
+   "issued": "2026-11-28 mutation-gaps-c"
+  },
+  {
+   "id": "mutation-gaps-c-m118m129-drive164-r2",
+   "check": "tests/browser/drive164.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive164.mjs": "82a6769b27a38e88e53ce7b96827f1ed05ac3b76791d5810bf3393f3dd17002c",
+    "parts/create-cache.js": "71e37185252ee6560596d75b148f8271d3b7ec554f899d519c82834cb6e70b00"
+   },
+   "mutation": "parts/create-cache.js crCacheDisclose guard: crCacheNoteCity === cityName -> !== (M118); the guard's first && -> || (M129)",
+   "red": "scratch copy: M118 drive164 16/17 - D6 FAILED, the note stays on Zeta City and Eta is put twice; M129 drive164 16/17 - D6 FAILED with the same readings",
+   "green": "real tree: drive164 17/17 PASS - D6: the note names Eta City and exactly one Eta put is attempted",
+   "issued": "2026-11-28 mutation-gaps-c"
   }
  ]
 }

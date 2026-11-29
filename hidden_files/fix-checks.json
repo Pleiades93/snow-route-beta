@@ -4,13 +4,13 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "canonical_registry_sha256": "d1c472ff29cab1c043985cca3d5780d2173e0c069f0057b88eb8754de42299fd",
+  "canonical_registry_sha256": "597d37b012ecceb87ec6e3bb081bfefc4741fd519cc82f17916965f86cf90bdf",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "69a52fd738bdbea4adf8b132f5e7980c1acfaba562d768a383a84e0732d667e2",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "canonical": 1775,
-   "included": 1743,
+   "canonical": 1788,
+   "included": 1756,
    "excluded_total": 32,
    "excluded_by_reason": {
     "command references paths outside the repo tree": 9,
@@ -15540,6 +15540,123 @@
    "fix_id": "mutation-gaps-b",
    "id": "mutation-gaps-b-drive190-g5",
    "pattern": "G5 the selBand source empties",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-28",
+   "file": "tests/browser/drive237.mjs",
+   "fix": "Mutation gap fixes round C (2026-11-28): M114 - drive237 G114 pins a press with a non-element target throwing nothing in the open gate.",
+   "fix_id": "mutation-gaps-c",
+   "id": "mutation-gaps-c-drive237-g114",
+   "pattern": "a press with a non-element target throws nothing",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-28",
+   "file": "tests/browser/drive237.mjs",
+   "fix": "Mutation gap fixes round C (2026-11-28): M328 - drive237 G328 pins a quick press opening only after the 150 ms floor and a held press proceeding untouched.",
+   "fix_id": "mutation-gaps-c",
+   "id": "mutation-gaps-c-drive237-g328",
+   "pattern": "a quick press opens only after the 150 ms floor",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-28",
+   "file": "tests/browser/drive237.mjs",
+   "fix": "Mutation gap fixes round C (2026-11-28): M298 - drive237 G298 pins a press released over a different opener opening nothing there.",
+   "fix_id": "mutation-gaps-c",
+   "id": "mutation-gaps-c-drive237-g298",
+   "pattern": "a press released over a different opener opens nothing",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-28",
+   "file": "tests/browser/drive237.mjs",
+   "fix": "Mutation gap fixes round C (2026-11-28): M125 - drive237 G125 pins a row press being recognised as an opener press.",
+   "fix_id": "mutation-gaps-c",
+   "id": "mutation-gaps-c-drive237-g125",
+   "pattern": "a row press is recognised as an opener press",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-28",
+   "file": "tests/browser/drive237.mjs",
+   "fix": "Mutation gap fixes round C (2026-11-28): M288 - drive237 G288 pins pointercancel killing the pending open so the next click is a fresh press.",
+   "fix_id": "mutation-gaps-c",
+   "id": "mutation-gaps-c-drive237-g288",
+   "pattern": "pointercancel kills the pending open",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-28",
+   "file": "tests/browser/drive237.mjs",
+   "fix": "Mutation gap fixes round C (2026-11-28): M213 - drive237 G213 pins a re-press superseding the pending open with its timer handle zeroed.",
+   "fix_id": "mutation-gaps-c",
+   "id": "mutation-gaps-c-drive237-g213",
+   "pattern": "a re-press supersedes the pending open",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-28",
+   "file": "tests/browser/drive237.mjs",
+   "fix": "Mutation gap fixes round C (2026-11-28): M004+M015 - drive237 WN1 pins the About header naming the live version from the #ver element.",
+   "fix_id": "mutation-gaps-c",
+   "id": "mutation-gaps-c-drive237-wn1",
+   "pattern": "the About header names the live version",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-28",
+   "file": "tests/browser/drive164.mjs",
+   "fix": "Mutation gap fixes round C (2026-11-28): M118+M129 - drive164 D6 pins a second city failing in one session being disclosed by name and suppressed, with the first city's note left standing.",
+   "fix_id": "mutation-gaps-c",
+   "id": "mutation-gaps-c-drive164-d6",
+   "pattern": "a second city failing in the same session is disclosed and suppressed",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-28",
+   "file": "tests/proof/proof-mut-pace.mjs",
+   "fix": "Mutation gap fixes round C (2026-11-28): M286 - proof-mut-pace pins paceKm against a hand-computed expectation no app function derives.",
+   "fix_id": "mutation-gaps-c",
+   "id": "mutation-gaps-c-proof-pace-m286",
+   "pattern": "hand-computed pace: 30 min over 4 road km",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-28",
+   "file": "tests/proof/proof-mut-pace.mjs",
+   "fix": "Mutation gap fixes round C (2026-11-28): M233 - proof-mut-pace pins a zero-work window having no rate.",
+   "fix_id": "mutation-gaps-c",
+   "id": "mutation-gaps-c-proof-pace-m233",
+   "pattern": "a zero-work window has no rate",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-28",
+   "file": "tests/proof/proof-mut-nameit.mjs",
+   "fix": "Mutation gap fixes round C (2026-11-28): M040 - proof-mut-nameit pins the name-it summary totalling the streets from zero.",
+   "fix_id": "mutation-gaps-c",
+   "id": "mutation-gaps-c-proof-nameit-m040",
+   "pattern": "the summary totals the streets from zero",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-28",
+   "file": "tests/browser/drive238.mjs",
+   "fix": "Mutation gap fixes round C (2026-11-28): M037 - drive238 P037 pins a fresh press clearing the previous row's press highlight.",
+   "fix_id": "mutation-gaps-c",
+   "id": "mutation-gaps-c-drive238-p037",
+   "pattern": "a fresh press clears the previous row",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-28",
+   "file": "tests/browser/drive238.mjs",
+   "fix": "Mutation gap fixes round C (2026-11-28): M081 - drive238 P081 pins window blur clearing the pressed row's highlight.",
+   "fix_id": "mutation-gaps-c",
+   "id": "mutation-gaps-c-drive238-p081",
+   "pattern": "window blur clears the pressed row",
    "type": "grep_present"
   }
  ]

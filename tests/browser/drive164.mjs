@@ -31,6 +31,7 @@ const BOX_A = { s: 43.7, n: 43.9, w: -79.7, e: -79.5 };
 const BOX_B = { s: 43.6, n: 43.8, w: -79.4, e: -79.2 };
 const BOX_G = { s: 43.5, n: 43.7, w: -79.3, e: -79.1 };
 const BOX_D = { s: 43.4, n: 43.6, w: -79.2, e: -79.0 };
+const BOX_E = { s: 43.3, n: 43.5, w: -79.1, e: -78.9 };
 
 // ---------- DA-06: a stale city's failure must not disable the new city ----------
 const INSTALL_IDB = `(() => {
@@ -95,6 +96,18 @@ await ev(`(async () => { const p = crCacheSaveCell('Echo City', ${JSON.stringify
 const d5puts = await ev(`window.__puts.filter(c => c === 'Echo City').length`);
 ok('D5 DA-06 write survival: queued writes land across an in-session reset (cancel/resume keeps its cells) | held ' + d5held + ' puts ' + d5puts,
   d5held === true && d5puts === 2);
+
+// D6: two cities fail in one session, the note left
+// standing between them (no hand reset).
+await ev(`(() => { window.__puts = []; window.__holdCities = new Set(); window.__failCities = new Set(['Zeta City', 'Eta City']); crCacheNote = ''; return true; })()`);
+await ev(`(() => { if (typeof crCacheNoteCity !== 'undefined') crCacheNoteCity = ''; crCity = { name: 'Zeta City', lat: 43.5, lon: -79.1, bbox: null }; return true; })()`);
+await ev(`(async () => { await crCacheSaveCell('Zeta City', ${JSON.stringify(BOX_D)}, 4, 'r0c0', ${JSON.stringify(WAYS)}); return true; })()`);
+const d6a = JSON.parse(await ev(`JSON.stringify({ note: crCacheNote, noteCity: (typeof crCacheNoteCity !== 'undefined' ? crCacheNoteCity : null) })`));
+await ev(`(() => { crCity = { name: 'Eta City', lat: 43.4, lon: -79.0, bbox: null }; return true; })()`);
+await ev(`(async () => { await crCacheSaveCell('Eta City', ${JSON.stringify(BOX_E)}, 4, 'r0c0', ${JSON.stringify(WAYS)}); await crCacheSaveCell('Eta City', ${JSON.stringify(BOX_E)}, 4, 'r0c1', ${JSON.stringify(WAYS)}); return true; })()`);
+const d6 = JSON.parse(await ev(`JSON.stringify({ puts: window.__puts, note: crCacheNote, noteCity: (typeof crCacheNoteCity !== 'undefined' ? crCacheNoteCity : null) })`));
+const d6pass = d6a.note.includes('Zeta City') && d6.note.includes('Eta City') && d6.noteCity === 'Eta City' && d6.puts.filter(c => c === 'Eta City').length === 1;
+ok('D6 DA-06: a second city failing in the same session is disclosed and suppressed - the note names IT, not the first city | first ' + JSON.stringify(d6a) + ' second ' + JSON.stringify(d6), d6pass);
 
 // ---------- DA-12: a cleared / reopened city search must stay cleared ----------
 const INSTALL_FETCH = `(() => {

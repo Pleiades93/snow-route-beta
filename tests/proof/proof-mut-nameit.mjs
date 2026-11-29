@@ -59,6 +59,7 @@ const namedDraft = { name: 'My Route', area: 'Vaughan', primaries: new Set(['A']
   const { els, state, run } = load({ draft: namedDraft, streets: ['A', 'B'] });
   run();
   check('a named draft pre-fills its own name', els.crNameInput.value === 'My Route');
+  check('the summary totals the streets from zero: 200 m of road', els.crNameSummary.textContent === '2 streets · 1 primaries · 200 m of road');
   check('the naming pane opens for a real draft', state.pane === 'rmNamePane');
 }
 {

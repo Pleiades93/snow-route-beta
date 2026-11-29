@@ -735,6 +735,12 @@
    "kind": "machinery-exempt",
    "reason": "Test-only round: no parts/ surface changes. Adds drive235 (the 15 s map-failed arm in the WebGL-null boot world) and drive236 (bootMap's recorded centre argument under a held library), extends drive130 (L5b: day place names keep the basemap day ink) and drive190 (G3: SOFT glow preset visibilities; G4/G5: the selBand source through both refresh seats) to close graded mutation gaps M152, M251, M010, M087, M075 and M086. M352 closed as an equivalent mutant by experiment (control and mutant runs of drive219/drive130/drive126 on a scratch copy; the one control failure was the known drive219 F1 title-lane flake, green under the mutant). Every new check was observed failing under its mutant on a scratch copy and passing on the real tree; the app code and the shipped page are byte-identical to Beta 1.309.",
    "issued": "2026-11-28 mutation-gaps-b"
+  },
+  {
+   "id": "mutation-gaps-c",
+   "kind": "machinery-exempt",
+   "reason": "Test-only round: no parts/ surface changes. Adds drive237 (the open gate: synthetic touch presses at real openers, one check per gate mutant, plus the What's New header assertion) and drive238 (press-row clears on the next press and on window blur), a new drive164 scenario D6 (two cities failing in one session with the note left standing), proof-mut-pace (a hand-computed paceKm expectation and the workRateMh zero-work arm) and a proof-mut-nameit summary assertion, closing graded mutation gaps M114, M125, M213, M288, M298, M328, M004, M015, M118, M129, M286, M233, M040, M037 and M081. Every new check was observed failing under its mutant on a scratch copy and passing on the real tree; the app code and the shipped page are byte-identical to Beta 1.309.",
+   "issued": "2026-11-28 mutation-gaps-c"
   }
  ]
 }
