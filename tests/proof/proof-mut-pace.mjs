@@ -1,24 +1,15 @@
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
+import { extractFn } from '../browser/extract-fn.mjs';
 
 // Mutation proof: paceKm and workRateMh (parts/app3.js).
 // The pace expectation is hand-computed below; no app
 // function derives it.
 
 const src = readFileSync('parts/app3.js', 'utf8');
-function extract(anchor) {
-  const start = src.indexOf(anchor);
-  if (start < 0) { console.log('FAIL: ' + anchor + ' not found in parts/app3.js'); process.exit(1); }
-  let depth = 0, end = -1;
-  for (let i = src.indexOf('{', start); i < src.length; i++) {
-    if (src[i] === '{') depth++;
-    if (src[i] === '}' && --depth === 0) { end = i + 1; break; }
-  }
-  return src.slice(start, end);
-}
-const objText = extract('const CLEAN = {');
-const paceText = extract('function fmtPaceKm(');
-const rateText = extract('function workRateMh(');
+const objText = extractFn(src, 'const CLEAN = {');
+const paceText = extractFn(src, 'function fmtPaceKm(');
+const rateText = extractFn(src, 'function workRateMh(');
 
 const NAMES = ['S0', 'S1'];
 const ctx = vm.createContext({

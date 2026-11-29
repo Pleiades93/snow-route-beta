@@ -2171,6 +2171,32 @@
    "red": "scratch copy: M118 drive164 16/17 - D6 FAILED, the note stays on Zeta City and Eta is put twice; M129 drive164 16/17 - D6 FAILED with the same readings",
    "green": "real tree: drive164 17/17 PASS - D6: the note names Eta City and exactly one Eta put is attempted",
    "issued": "2026-11-28 mutation-gaps-c"
+  },
+  {
+   "id": "mutation-gaps-c-m286-proof-pace-r2",
+   "check": "tests/proof/proof-mut-pace.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-mut-pace.mjs": "5e3ec246342eae132346574717ec8842dd21a00c0697598433c77688c0e71472",
+    "parts/app3.js": "a7132c6c0895b9be59226eff5428289a9922bb1f83a9feb3717d5b5bea139a2e"
+   },
+   "mutation": "parts/app3.js CLEAN.paceKm elapsed: Date.parse(h.at) - d.start -> Date.parse(h.at) + d.start",
+   "red": "scratch copy: proof-mut-pace 1 FAILING - the hand-computed pace check fails on the inflated elapsed",
+   "green": "real tree: proof-mut-pace all pass - paceKm reads '7:30' for the hand-computed fixture (30 min over 4 road km)",
+   "issued": "2026-11-28 mutation-gaps-c"
+  },
+  {
+   "id": "mutation-gaps-c-m233-proof-pace-r2",
+   "check": "tests/proof/proof-mut-pace.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-mut-pace.mjs": "5e3ec246342eae132346574717ec8842dd21a00c0697598433c77688c0e71472",
+    "parts/app3.js": "a7132c6c0895b9be59226eff5428289a9922bb1f83a9feb3717d5b5bea139a2e"
+   },
+   "mutation": "parts/app3.js workRateMh: (workM > 0 && h > minH) -> (workM > 0 || h > minH)",
+   "red": "scratch copy: proof-mut-pace 1 FAILING - the zero-work window returns 0 instead of null",
+   "green": "real tree: proof-mut-pace all pass - workRateMh(0, t0, t0 + 1h, 0.05) is null; real work still prices",
+   "issued": "2026-11-28 mutation-gaps-c"
   }
  ]
 }
