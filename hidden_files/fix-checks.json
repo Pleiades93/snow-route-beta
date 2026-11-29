@@ -4,13 +4,13 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "canonical_registry_sha256": "7939d4a93bc014b11d6d3990975d695b22a9834e9e1cb0f076732f8ce14a06eb",
+  "canonical_registry_sha256": "50587ab89d3af6a87dbbe29852f341c606f7cb95d152d082340803b60bd4d37b",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "69a52fd738bdbea4adf8b132f5e7980c1acfaba562d768a383a84e0732d667e2",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "canonical": 1822,
-   "included": 1790,
+   "canonical": 1831,
+   "included": 1799,
    "excluded_total": 32,
    "excluded_by_reason": {
     "command references paths outside the repo tree": 9,
@@ -15963,6 +15963,87 @@
    "fix_id": "mutation-gaps-2-e",
    "id": "mutation-gaps-2-e-proof-mut-engine-p2",
    "pattern": "a pieces-changing sync with the centres source MISSING neither throws nor pushes",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-29",
+   "file": "tests/proof/proof-mut-pace.mjs",
+   "fix": "Mutation gap fixes programme 2 round F (2026-11-29): M266 - proof-mut-pace pins fmtRate joining its figure to the unit text (a minus in place of the plus reads NaN).",
+   "fix_id": "mutation-gaps-2-f",
+   "id": "mutation-gaps-2-f-proof-pace-m266",
+   "pattern": "fmtRate(2000) reads 2.0 km of sides/hr",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-29",
+   "file": "tests/proof/proof-mut-pace.mjs",
+   "fix": "Mutation gap fixes programme 2 round F (2026-11-29): M255 - proof-mut-pace pins fmtRate dividing by 1000, read at values where /1001 rounds apart.",
+   "fix_id": "mutation-gaps-2-f",
+   "id": "mutation-gaps-2-f-proof-pace-m255",
+   "pattern": "fmtRate(1050) reads 1.1 km of sides/hr",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-29",
+   "file": "tests/proof/proof-mut-pace.mjs",
+   "fix": "Mutation gap fixes programme 2 round F (2026-11-29): M316 - proof-mut-pace pins the paceKm guard at elapsed exactly 1 ms (a real window, not null).",
+   "fix_id": "mutation-gaps-2-f",
+   "id": "mutation-gaps-2-f-proof-pace-m316",
+   "pattern": "an elapsed of exactly 1 ms still prices: paceKm reads 0:00",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-29",
+   "file": "tests/proof/proof-mut-groups.mjs",
+   "fix": "Mutation gap fixes programme 2 round F (2026-11-29): M336 - proof-mut-groups pins groupProgress sums starting from zero.",
+   "fix_id": "mutation-gaps-2-f",
+   "id": "mutation-gaps-2-f-proof-groups-m336",
+   "pattern": "primaries sum to 1.5 of 2 (one complete, one half)",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-29",
+   "file": "tests/proof/proof-mut-groups.mjs",
+   "fix": "Mutation gap fixes programme 2 round F (2026-11-29): M376 - proof-mut-groups pins fmtCnt whole counts printing bare (v % 1, not v % 2).",
+   "fix_id": "mutation-gaps-2-f",
+   "id": "mutation-gaps-2-f-proof-groups-m376",
+   "pattern": "fmtCnt(3) reads 3",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-29",
+   "file": "tests/proof/proof-mut-groups.mjs",
+   "fix": "Mutation gap fixes programme 2 round F (2026-11-29): M386 - proof-mut-groups pins the group bar fill at sum/cnt * 100 percent.",
+   "fix_id": "mutation-gaps-2-f",
+   "id": "mutation-gaps-2-f-proof-groups-m386",
+   "pattern": "the group bar fills width:75%",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-29",
+   "file": "tests/proof/proof-mut-box.mjs",
+   "fix": "Mutation gap fixes programme 2 round F (2026-11-29): M105 - proof-mut-box pins crBoxAround latitude edges at halfKm * 1000 / MLAT, hand-computed.",
+   "fix_id": "mutation-gaps-2-f",
+   "id": "mutation-gaps-2-f-proof-box-m105",
+   "pattern": "the south edge reads 43.728135",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-29",
+   "file": "tests/browser/drive150.mjs",
+   "fix": "Mutation gap fixes programme 2 round F (2026-11-29): M172 - drive150 A10 pins a fresh save\u2019s preload record stamped at 0.",
+   "fix_id": "mutation-gaps-2-f",
+   "id": "mutation-gaps-2-f-drive150-m172",
+   "pattern": "A10.pre.at === 0",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-29",
+   "file": "tests/browser/drive164.mjs",
+   "fix": "Mutation gap fixes programme 2 round F (2026-11-29): M261 - drive164 D9 pins the cache size guard boundary: a record at exactly cityCapBytes writes, one byte over is refused.",
+   "fix_id": "mutation-gaps-2-f",
+   "id": "mutation-gaps-2-f-drive164-m261",
+   "pattern": "the cache size guard sits exactly on the cap",
    "type": "grep_present"
   }
  ]

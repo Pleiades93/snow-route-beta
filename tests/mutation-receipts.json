@@ -2725,6 +2725,123 @@
    "red": "scratch copy, full build: drive156 32/41 - D3 FAILED exactly (sectors false, segs 3: the held run added twice) and D4 FAILED exactly (the held edge tap silently returns); the pre-existing sectors-door family through the same function (B4, 157-A2, 157-A3, 158-A4, 158-A5) fails with it; D1 and the strengthened D2 pass; 158-B3/B4 jitter as on the clean tree",
    "green": "real tree: drive156 D1-D4 PASS (39/41 locally - the only failures are 158-B3/B4's documented local jitter; CI judges those two)",
    "issued": "2026-11-29-mutation-gaps-2-e"
+  },
+  {
+   "id": "mutation-gaps-2-f-m266-proof-pace",
+   "check": "tests/proof/proof-mut-pace.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-mut-pace.mjs": "c348411f0f7a133faf7142dcab8ef3037a801d284a9b0b82b7c84bbeaf785019",
+    "parts/app3.js": "a7132c6c0895b9be59226eff5428289a9922bb1f83a9feb3717d5b5bea139a2e"
+   },
+   "mutation": "parts/app3.js: fmtRate joins its figure to the unit text with - instead of + (every read is NaN)",
+   "red": "scratch copy: proof-mut-pace 3 FAILING - all three fmtRate checks fail on the NaN reads",
+   "green": "real tree: proof-mut-pace all pass - fmtRate(2000), fmtRate(250), fmtRate(1050) read 2.0, 0.3, 1.1 km of sides/hr",
+   "issued": "2026-11-29 mutation-gaps-2-f"
+  },
+  {
+   "id": "mutation-gaps-2-f-m255-proof-pace",
+   "check": "tests/proof/proof-mut-pace.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-mut-pace.mjs": "c348411f0f7a133faf7142dcab8ef3037a801d284a9b0b82b7c84bbeaf785019",
+    "parts/app3.js": "a7132c6c0895b9be59226eff5428289a9922bb1f83a9feb3717d5b5bea139a2e"
+   },
+   "mutation": "parts/app3.js: fmtRate divisor 1000 -> 1001",
+   "red": "scratch copy: proof-mut-pace 2 FAILING - fmtRate(250) and fmtRate(1050) read 0.2 and 1.0 against the hand-computed 0.3 and 1.1",
+   "green": "real tree: proof-mut-pace all pass - the /1000 reads stand at 0.3 and 1.1",
+   "issued": "2026-11-29 mutation-gaps-2-f"
+  },
+  {
+   "id": "mutation-gaps-2-f-m316-proof-pace",
+   "check": "tests/proof/proof-mut-pace.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-mut-pace.mjs": "c348411f0f7a133faf7142dcab8ef3037a801d284a9b0b82b7c84bbeaf785019",
+    "parts/app3.js": "a7132c6c0895b9be59226eff5428289a9922bb1f83a9feb3717d5b5bea139a2e"
+   },
+   "mutation": "parts/app3.js: paceKm guard !(elapsed > 0) -> !(elapsed > 1)",
+   "red": "scratch copy: proof-mut-pace 1 FAILING - the exactly-1 ms fixture returns null instead of pricing",
+   "green": "real tree: proof-mut-pace all pass - an elapsed of exactly 1 ms reads 0:00",
+   "issued": "2026-11-29 mutation-gaps-2-f"
+  },
+  {
+   "id": "mutation-gaps-2-f-m336-proof-groups",
+   "check": "tests/proof/proof-mut-groups.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-mut-groups.mjs": "45222f9cacf97c281a1f6175f57a7c8f4e4ce3acd94522df472d46a87d3db16b",
+    "parts/app3.js": "a7132c6c0895b9be59226eff5428289a9922bb1f83a9feb3717d5b5bea139a2e"
+   },
+   "mutation": "parts/app3.js: groupProgress sum starts at 1 instead of 0",
+   "red": "scratch copy: proof-mut-groups 2 FAILING - the group sums read 2.5 and 2 against the hand-computed 1.5 and 1",
+   "green": "real tree: proof-mut-groups all pass - primaries sum 1.5 of 2, secondaries 1 of 2",
+   "issued": "2026-11-29 mutation-gaps-2-f"
+  },
+  {
+   "id": "mutation-gaps-2-f-m376-proof-groups",
+   "check": "tests/proof/proof-mut-groups.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-mut-groups.mjs": "45222f9cacf97c281a1f6175f57a7c8f4e4ce3acd94522df472d46a87d3db16b",
+    "parts/app3.js": "a7132c6c0895b9be59226eff5428289a9922bb1f83a9feb3717d5b5bea139a2e"
+   },
+   "mutation": "parts/app3.js: fmtCnt v % 1 -> v % 2",
+   "red": "scratch copy: proof-mut-groups 1 FAILING - fmtCnt(3) reads 3.0 instead of 3",
+   "green": "real tree: proof-mut-groups all pass - fmtCnt(3) reads 3, halves keep their .5",
+   "issued": "2026-11-29 mutation-gaps-2-f"
+  },
+  {
+   "id": "mutation-gaps-2-f-m386-proof-groups",
+   "check": "tests/proof/proof-mut-groups.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-mut-groups.mjs": "45222f9cacf97c281a1f6175f57a7c8f4e4ce3acd94522df472d46a87d3db16b",
+    "parts/app3.js": "a7132c6c0895b9be59226eff5428289a9922bb1f83a9feb3717d5b5bea139a2e"
+   },
+   "mutation": "parts/app3.js: groupBar fill pct * 100 -> * 101",
+   "red": "scratch copy: proof-mut-groups 2 FAILING - the bar widths read 75.75% and 101% against 75% and 100%",
+   "green": "real tree: proof-mut-groups all pass - 1.5 of 2 fills width:75%, a full group width:100%",
+   "issued": "2026-11-29 mutation-gaps-2-f"
+  },
+  {
+   "id": "mutation-gaps-2-f-m105-proof-box",
+   "check": "tests/proof/proof-mut-box.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-mut-box.mjs": "ad9ee66eb948c113226d5f17816c89137cdb54b0337a11a19c3072abd1fcb736",
+    "parts/create-fetch.js": "e92303dca2dcf323438ba055ed567bc393639c855a30d4989ac628d9fe6504fd"
+   },
+   "mutation": "parts/create-fetch.js: crBoxAround dLat = halfKm * 1001 / MLAT instead of * 1000",
+   "red": "scratch copy: proof-mut-box 3 FAILING - the south and north edges and the 1 km box read off by the 0.1% latitude stretch",
+   "green": "real tree: proof-mut-box all pass - the 8 km box reads the hand-computed 43.728135 / 43.871865 / -79.669520 / -79.470480",
+   "issued": "2026-11-29 mutation-gaps-2-f"
+  },
+  {
+   "id": "mutation-gaps-2-f-m172-drive150",
+   "check": "tests/browser/drive150.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive150.mjs": "f15b3fd46763e370d79632422c76c0ca2c1253c99a4940d3306ef8869aece623",
+    "parts/create-save.js": "f84ccb213df2c923a16a500603dc9b6b6e462058820f53c0a796bfbb2c731c99"
+   },
+   "mutation": "parts/create-save.js: a fresh save's preload record is written with at: 1 instead of at: 0",
+   "red": "scratch copy, full build: drive150 A10 reads FALSE - its own evidence line shows the preload record stamped at 1",
+   "green": "real tree: drive150 A10 PASS - the fresh record reads at 0, routeSaved 0 of routeTotal 27",
+   "issued": "2026-11-29 mutation-gaps-2-f"
+  },
+  {
+   "id": "mutation-gaps-2-f-m261-drive164",
+   "check": "tests/browser/drive164.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive164.mjs": "06abffb770bf4a9f6cf000a54f4c6649da45890336087bb9958df92a67591a6c",
+    "parts/create-cache.js": "71e37185252ee6560596d75b148f8271d3b7ec554f899d519c82834cb6e70b00"
+   },
+   "mutation": "parts/create-cache.js: the size guard's > weakened to >= (the literal M261 initializer 0 -> 1 is equivalent: the assignment overwrites it before the guard reads it - equivalence observed on this same fixture)",
+   "red": "scratch copy, full build: drive164 D9 reads FALSE - the record at exactly the cap (207 bytes, cap 207) is refused; only the measuring write lands",
+   "green": "real tree: drive164 D9 PASS - a record at exactly cityCapBytes writes, one byte over is refused and disclosed",
+   "issued": "2026-11-29 mutation-gaps-2-f"
   }
  ]
 }

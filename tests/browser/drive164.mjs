@@ -129,6 +129,23 @@ const d8 = JSON.parse(await ev(`(() => { const box = { s: 43.8, n: 43.8 + (4000 
 ok('D8 a sub-cell-height box grids to exactly ONE row (3 cells across, no phantom r1 row) | ' + JSON.stringify(d8),
   d8.n === 3 && d8.keys.join() === 'r0c0,r0c1,r0c2');
 
+// D9: the size guard refuses only ABOVE the cap, so
+// measure one record and set the cap to its length.
+await ev(`(() => { window.__capPuts = []; window.__capRec = null;
+  crIdbGet = async () => null;
+  crIdbPut = (rec) => { window.__capPuts.push(rec.cityName); window.__capRec = rec; return Promise.resolve(true); };
+  crCacheNote = ''; if (typeof crCacheNoteCity !== 'undefined') crCacheNoteCity = ''; return true; })()`);
+await ev(`(async () => { await crCacheSaveCell('CapA City', ${JSON.stringify(BOX_A)}, 4, 'r0c0', ${JSON.stringify(WAYS)}); return true; })()`);
+const capLen = Number(await ev(`window.__capRec ? JSON.stringify(window.__capRec).length : 0`));
+await ev(`(() => { CR_TIMING.cityCapBytes = ${capLen}; crCacheNote = ''; if (typeof crCacheNoteCity !== 'undefined') crCacheNoteCity = ''; return true; })()`);
+await ev(`(async () => { await crCacheSaveCell('CapB City', ${JSON.stringify(BOX_A)}, 4, 'r0c0', ${JSON.stringify(WAYS)}); return true; })()`);
+await ev(`(() => { CR_TIMING.cityCapBytes = ${capLen - 1}; crCacheNote = ''; if (typeof crCacheNoteCity !== 'undefined') crCacheNoteCity = ''; return true; })()`);
+await ev(`(async () => { await crCacheSaveCell('CapC City', ${JSON.stringify(BOX_A)}, 4, 'r0c0', ${JSON.stringify(WAYS)}); return true; })()`);
+const d9 = JSON.parse(await ev(`JSON.stringify({ puts: window.__capPuts, note: crCacheNote })`));
+await ev(`(() => { CR_TIMING.cityCapBytes = 60 * 1024 * 1024; return true; })()`);
+ok('D9 the cache size guard sits exactly on the cap: a record AT cityCapBytes writes, one byte over is refused | len ' + capLen + ' ' + JSON.stringify(d9),
+  capLen > 0 && d9.puts.join() === 'CapA City,CapB City' && d9.note.includes('CapC City'));
+
 // ---------- DA-12: a cleared / reopened city search must stay cleared ----------
 const INSTALL_FETCH = `(() => {
   window.__pend = [];
