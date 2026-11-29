@@ -63,6 +63,22 @@ try {
   // The restored records merge: resident entries survive beside the restored ones, and the discharge still lands.
   ok('P2 control: a clean restore discharges the record and the merged notes/coverage survive the next load | ' + JSON.stringify(p2),
     p2.notes === '{"Velmar":[{"k":"hazard","at":"2026-01-01T00:00:00.000Z"}],"Mellings":[{"k":"flag","at":"2026-02-02T00:00:00.000Z"}]}' && p2.cov === '{"Velmar":[0],"Mellings":[1]}' && p2.fin === null);
+
+  // ---- Phase 3: each pack exports its own start ----
+  // The probe pack must keep its stored start.
+  const p3 = await J(`(() => {
+    const v = normalizePack({ name: 'Export Probe', area: 'Vaughan', primaries: [], roads: { 'Test Street': [[[43.8, -79.57], [43.801, -79.571]]] }, reference: {} }, {});
+    if (!v.ok) return { reg: false };
+    v.pack.id = 'route-probe-h'; ROUTE_PACKS.push(v.pack);
+    localStorage.setItem(routeKeys('route-probe-h').start, '1767000000000');
+    runStart = 1767650300000;
+    const out = backupObj();
+    runStart = null;
+    return { reg: true, exported: !!out, probe: out && out.routes['route-probe-h'] ? out.routes['route-probe-h'].start : undefined,
+      active: out && out.routes['5w'] ? out.routes['5w'].start : undefined };
+  })()`);
+  ok('P3 EXPORT KEEPS EACH PACK\'S OWN START: with 5W active and a live run stamp, the probe pack exports its own stored start, not the active route\'s | ' + JSON.stringify(p3),
+    p3.reg === true && p3.exported === true && p3.probe === '1767000000000' && p3.active === '1767650300000');
 } catch (e) {
   R.fatal = String(e && e.message || e);
 }
