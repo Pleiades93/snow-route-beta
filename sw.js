@@ -35,15 +35,18 @@ self.addEventListener('activate', e => {
     .then(async () => {
       // Beta 1.285 (issue #171): prune QUERY-KEYED variants of the two shell keys (scope?…, index.html?…) left behind by pre-1.285 launches. Under the old ignoreSearch lookups such an entry sat ahead of the canonical key in insertion order and won every offline or slow launch with a frozen build; netFirst now matches the exact scope key, and this prune removes the poison outright. ONLY shell-key variants are pruned: the CORE library URLs and the entries netFirst stores under their own URLs (manifest, icons, launch images) are legitimate residents of this cache and stay.
       const scope = self.registration.scope;
-      const bare = u => { const p = new URL(u); p.search = ''; return p.href; };
       const c = await caches.open(CACHE);
       await Promise.all((await c.keys()).filter(r => { const b = bare(r.url); return (b === scope || b === scope + 'index.html') && r.url !== b; }).map(r => c.delete(r)));
     })
     .then(() => self.clients.claim()));
 });
+// the bare URL (query stripped): the one test for "is this the app shell itself"
+function bare(u) { const p = new URL(u); p.search = ''; return p.href; }
 async function netFirst(r, cacheName, ev) {   // fresh when the network answers fast, cached otherwise
   const c = await caches.open(cacheName);
-  const shell = cacheName === CACHE && r.mode === 'navigate' ? self.registration.scope : null;
+  const scope = self.registration.scope;
+  // only the app's own navigation is the shell; other in-scope pages never overwrite the canonical keys
+  const shell = cacheName === CACHE && r.mode === 'navigate' && (bare(r.url) === scope || bare(r.url) === scope + 'index.html') ? scope : null;
   const matchCached = () => shell ? c.match(shell) : c.match(r, { ignoreSearch: true });
   const storeShell = res => Promise.all([
     c.put(shell, res.clone()).catch(() => {}),

@@ -1,5 +1,29 @@
 # Changelog
 
+## Beta 1.311 — 2026-11-29
+
+Two field fixes from the outside audit (findings #263 and #264, graded before
+fixing). First: opening any other page on this site - a doc, the manifest -
+in the same browser wrote that page over the saved app, so the next offline
+launch opened the wrong page. The service worker now treats only the app's
+own address as the app shell; other in-scope pages take the plain path and
+can never overwrite the two saved shell copies. The worker suite gains the
+case the old one could not see (a navigation to a different in-scope path,
+on the fast path and on the 2 s shortcut's background refresh), observed
+failing without the guard. Second: one GPS fix carrying a future timestamp
+silently blocked every later fix for the rest of the page's life - the dot
+froze, no banner showed, the status still read ready, and the stale-watch
+restart inherited the block. Every new watch now starts with a fresh
+ordering baseline, so a manual restart and the watchdog's own restart both
+recover; the gate inside one watch is unchanged. A new drive (drive241)
+pins both restart paths plus the within-watch gate, and was observed
+failing without the reset; drive194's T1 section no longer needs its
+earlier-timeline workaround (verified by experiment: T1 moved above L1's
+timeline passes with the fix, fails without).
+Plus 4 maintenance PRs since Beta 1.310.
+
+Editorial: this entry; What's New replaced with the two fix lines; the #ver label reads Beta 1.311.
+
 ## Beta 1.310 — 2026-11-29
 
 The flicker fix: the pale band at the bottom of the screen on home-screen opens is

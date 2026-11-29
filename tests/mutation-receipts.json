@@ -3139,6 +3139,78 @@
    "red": "scratch copy, full build: drive176 P3 FAILs alone - the probe pack exports 1767650300000 (the active route's live run stamp) instead of its own stored 1767000000000",
    "green": "real tree: drive176 P3 PASS - probe pack exports its own 1767000000000, active 5W exports the live 1767650300000",
    "issued": "2026-11-29 mutation-gaps-2-h"
+  },
+  {
+   "id": "audit-fixes-phase-1-263-swtest",
+   "check": "tests/sw.test.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/sw.test.mjs": "c0b4948159dbb262484bbb0d26eb46cef0144db511979b431e4495d539161c5c"
+   },
+   "mutation": "src/sw.js: netFirst's shell guard reverted to the pre-fix line - every navigation treated as the shell (bare() left hoisted but unused by the guard)",
+   "red": "scratch copy: node tests/sw.test.mjs - case 17's fast-path, background-path and offline-launch shell checks FAIL (both canonical keys end up holding the docs page); the serve-the-page check passes",
+   "green": "real tree: node tests/sw.test.mjs - all 63 checks PASS, including the four #263 checks",
+   "issued": "2026-11-29 audit-fixes-phase-1"
+  },
+  {
+   "id": "audit-fixes-phase-1-264-drive241",
+   "check": "tests/browser/drive241.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive241.mjs": "a096e27c297a21471e05802eb45a2100a692ac0bb67eb3f96e4372a0d0471076"
+   },
+   "mutation": "parts/app3.js: startGps's lastFixTs reset removed (the pre-fix tree)",
+   "red": "scratch copy, full build: drive241 4/7 - W2 and W3 FAIL (current-time fixes refused after a manual restart and after the watchdog restart; lastFixTs stuck at the future stamp, position stuck at A) and W4 fails as their cascade; W1 passes, the within-watch gate intact",
+   "green": "real tree: drive241 7/7 checks, 0 exceptions - PASS",
+   "issued": "2026-11-29 audit-fixes-phase-1"
+  },
+  {
+   "id": "audit-fixes-phase-1-264-drive194",
+   "check": "tests/browser/drive194.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive194.mjs": "bccad3df2bf0ab2ba05594f8b077fa7bd8bd27cdd07440793617bdfc93ad579f"
+   },
+   "mutation": "parts/app3.js baseline reset removed, in a scratch copy whose drive194 T1 timeline is moved above L1's (1761... > 1760...) - the shape the retired T1 workaround existed to avoid",
+   "red": "scratch copy: drive194 36/39 - the three L1 acceptance checks FAIL (T1's later-timeline fixes poison the baseline and L1's fixes are refused as out-of-order)",
+   "green": "same scratch with the reset restored: drive194 39/39 PASS; the shipped drive194 (workaround comment removed, original timelines) on the real tree: 39/39 PASS",
+   "issued": "2026-11-29 audit-fixes-phase-1"
+  },
+  {
+   "id": "audit-fixes-phase-1-263-swtest-final",
+   "check": "tests/sw.test.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/sw.test.mjs": "7e47b01a062f6ce1b5489ea72622f6036f651c150cf546aae555fe2961ef7701"
+   },
+   "mutation": "src/sw.js: netFirst's shell guard reverted to the pre-fix line - every navigation treated as the shell (bare() left hoisted but unused by the guard)",
+   "red": "scratch copy: node tests/sw.test.mjs - case 17's fast-path, background-path and offline-launch shell checks FAIL (both canonical keys end up holding the docs page); the serve-the-page check passes",
+   "green": "real tree at the final bytes: node tests/sw.test.mjs - all 63 checks PASS, including the four #263 checks",
+   "issued": "2026-11-29 audit-fixes-phase-1"
+  },
+  {
+   "id": "audit-fixes-phase-1-264-drive241-final",
+   "check": "tests/browser/drive241.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive241.mjs": "7ebd0d13e58f6594c271eb764be00c1601ebcc4df3b1c75219282144a92a8f74"
+   },
+   "mutation": "parts/app3.js: startGps's lastFixTs reset removed (the pre-fix tree)",
+   "red": "scratch copy, full build: drive241 4/7 - W2 and W3 FAIL (current-time fixes refused after a manual restart and after the watchdog restart; lastFixTs stuck at the future stamp, position stuck at A) and W4 fails as their cascade; W1 passes, the within-watch gate intact",
+   "green": "real tree at the final bytes: drive241 7/7 checks, 0 exceptions - PASS",
+   "issued": "2026-11-29 audit-fixes-phase-1"
+  },
+  {
+   "id": "audit-fixes-phase-1-264-drive241-final2",
+   "check": "tests/browser/drive241.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive241.mjs": "292674f9ac699fa3ae6f6372215fd50e6f1ea6aece8612a3a0b547c9849d09fa"
+   },
+   "mutation": "parts/app3.js: startGps's lastFixTs reset removed (the pre-fix tree)",
+   "red": "scratch copy, full build: drive241 4/7 - W2 and W3 FAIL (current-time fixes refused after a manual restart and after the watchdog restart; lastFixTs stuck at the future stamp, position stuck at A) and W4 fails as their cascade; W1 passes, the within-watch gate intact",
+   "green": "real tree at the final bytes: drive241 7/7 checks, 0 exceptions - PASS",
+   "issued": "2026-11-29 audit-fixes-phase-1"
   }
  ]
 }

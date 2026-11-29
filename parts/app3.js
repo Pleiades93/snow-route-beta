@@ -1678,6 +1678,7 @@ function startGps(fromRun, restart) {
   gpsFromRun = !!fromRun; if (!restart) followPaused = false; lastPushKey = ''; startCompass();
   // every start records its session start (the watchdog's clock): restarts are bounded to one per stale window
   watchStartedAt = Date.now();
+  lastFixTs = 0; // a new watch starts with a fresh ordering baseline: one future-stamped fix must not block this watch
   // callbacks carry their watcher's generation: a queued one from a stopped watcher drops, however fresh
   const wg = ++watchGen; watchId = navigator.geolocation.watchPosition(p => { if (wg === watchGen) acceptFix(p); }, e => { if (wg === watchGen) gpsError(e); }, { enableHighAccuracy: true, maximumAge: 2000, timeout: 20000 });
   fixLogOpen(); // a new watch is a new log session (the stale-watch restart re-opens one too)

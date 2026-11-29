@@ -145,6 +145,14 @@ early. No surface, element or snow status changed; the
 chrome renders exactly as before once lifted, only its
 first paint waits for the boot. Map reviewed; no update
 needed beyond this note.
+AUDIT FIXES PHASE 1 (Beta 1.311, 2026-11-29): startGps
+(parts/app3.js) resets the GPS fix-ordering baseline at
+every watch start, so a restarted watch accepts current
+fixes again; no surface, element or snow status changed -
+the change is which fixes a restarted watch accepts, and
+the dot, trail and status render exactly as before.
+whatsnew.js carries the release's replacement lines. Map
+reviewed; no update needed beyond this note.
 
 ## The snow rule (one rule, app-wide)
 
