@@ -4,13 +4,13 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "canonical_registry_sha256": "9810ee257042048d78a9dda99ceba989e71afe9c54a9dfa526c4cd95c744c9ee",
+  "canonical_registry_sha256": "1da07f81fd4695f21850c7113aeb263268d24158294bd103d4a53653f095c5e2",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "69a52fd738bdbea4adf8b132f5e7980c1acfaba562d768a383a84e0732d667e2",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "canonical": 1844,
-   "included": 1812,
+   "canonical": 1846,
+   "included": 1814,
    "excluded_total": 32,
    "excluded_by_reason": {
     "command references paths outside the repo tree": 9,
@@ -16161,6 +16161,24 @@
    "fix_id": "mutation-gaps-2-g",
    "id": "mutation-gaps-2-g-proof-offset-m293",
    "pattern": "[3, 5], [4, 6], [4, 6]]",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-29",
+   "file": "tests/proof/proof-mut-fetch.mjs",
+   "fix": "Mutation gap fixes programme 2 round H (2026-11-29): M226 - proof-mut-fetch pins crOverpassFetch's loop-head session guard: a live session fetches and lands ok instead of returning stale before any attempt.",
+   "fix_id": "mutation-gaps-2-h",
+   "id": "mutation-gaps-2-h-proof-fetch-m226",
+   "pattern": "a live session fetches and lands ok (the guard stays down)",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-29",
+   "file": "tests/browser/drive176.mjs",
+   "fix": "Mutation gap fixes programme 2 round H (2026-11-29): M267 - drive176 P3 pins ENVELOPE.strict's per-pack active test: a non-active pack exports its own stored start beside a live active run.",
+   "fix_id": "mutation-gaps-2-h",
+   "id": "mutation-gaps-2-h-drive176-m267",
+   "pattern": "v.pack.id = 'route-probe-h'; ROUTE_PACKS.push(v.pack);",
    "type": "grep_present"
   }
  ]

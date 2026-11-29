@@ -3115,6 +3115,30 @@
    "red": "re-observation after the Codex drag-helper refactor: scratch copy, full build: drive237 G257 reads FALSE - moved false, total 1",
    "green": "real tree, refactored bytes: drive237 G257 PASS - moved true, total 0",
    "issued": "2026-11-29 mutation-gaps-2-g"
+  },
+  {
+   "id": "mutation-gaps-2-h-m226-proof-fetch",
+   "check": "tests/proof/proof-mut-fetch.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-mut-fetch.mjs": "9d21c9ad99996fbc82fe88a40c51b3d2cb57d587e930ea13b78c673c752b8eda"
+   },
+   "mutation": "parts/create-fetch.js: crOverpassFetch's loop-head session guard && becomes ||, so a present sessionOk returns stale before any attempt",
+   "red": "scratch copy (the proof consumes the part directly): the live-session check FAILs - lands stale with no fetch attempted; the no-guard check FAILs too (the mutant throws on a null guard)",
+   "green": "real tree: proof-mut-fetch all pass (dead session stale with no attempt, live session ok, no guard ok)",
+   "issued": "2026-11-29 mutation-gaps-2-h"
+  },
+  {
+   "id": "mutation-gaps-2-h-m267-drive176",
+   "check": "tests/browser/drive176.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive176.mjs": "92a8b8e764a0595dc1f1918794cb53b6c0e9c7e4bab410fd8cbc68b565177858"
+   },
+   "mutation": "parts/app4.js: ENVELOPE.strict's isActive && becomes ||, so every pack exports as the active one",
+   "red": "scratch copy, full build: drive176 P3 FAILs alone - the probe pack exports 1767650300000 (the active route's live run stamp) instead of its own stored 1767000000000",
+   "green": "real tree: drive176 P3 PASS - probe pack exports its own 1767000000000, active 5W exports the live 1767650300000",
+   "issued": "2026-11-29 mutation-gaps-2-h"
   }
  ]
 }
