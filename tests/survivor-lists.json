@@ -3162,6 +3162,20 @@
     "parts/whatsnew.js": "6d3cc36e2115f6f8adb172b493340c9b5c5e9efe96f4867428bc0a373b758108"
    },
    "issued": "2026-11-29 flicker-fix"
+  },
+  {
+   "id": "audit-fixes-phase-1",
+   "kind": "no-cut",
+   "reason": "Audit fixes Phase 1 (#263/#264, Beta 1.311): nothing removed, ported or restructured. sw.js narrows which navigations refresh the shell; app3.js adds the startGps baseline reset; whatsnew.js is editorial.",
+   "changed": [
+    "parts/app3.js",
+    "parts/whatsnew.js"
+   ],
+   "files": {
+    "parts/app3.js": "62e219f13141890e495be5ddf217b281ab0e6a497d61006c7e9d32d932bc6b7b",
+    "parts/whatsnew.js": "c0874d35ede25a0d8867f8ebd39a9da3ca6fe915aeaef1badb2917d998f36712"
+   },
+   "issued": "2026-11-29 audit-fixes-phase-1"
   }
  ]
 }

@@ -4,13 +4,13 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "canonical_registry_sha256": "1da07f81fd4695f21850c7113aeb263268d24158294bd103d4a53653f095c5e2",
+  "canonical_registry_sha256": "4182884742b4b03415eadbb3e66c92af3f94f3d7b0d3091c16d83a94c8c85d8f",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "69a52fd738bdbea4adf8b132f5e7980c1acfaba562d768a383a84e0732d667e2",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "canonical": 1846,
-   "included": 1814,
+   "canonical": 1852,
+   "included": 1820,
    "excluded_total": 32,
    "excluded_by_reason": {
     "command references paths outside the repo tree": 9,
@@ -16180,6 +16180,60 @@
    "id": "mutation-gaps-2-h-drive176-m267",
    "pattern": "v.pack.id = 'route-probe-h'; ROUTE_PACKS.push(v.pack);",
    "type": "grep_present"
+  },
+  {
+   "added": "2026-11-29",
+   "file": "src/sw.js",
+   "fix": "Audit fixes Phase 1 (Field Work, Beta 1.311, 2026-11-29): #263 - netFirst treats a navigation as the shell only when its bare URL is the scope or scope + 'index.html'; any other in-scope page can never overwrite the canonical shell keys.",
+   "fix_id": "audit-fixes-phase-1",
+   "id": "audit-p1-263-shell-guard",
+   "pattern": "bare(r.url) === scope || bare(r.url) === scope + 'index.html'",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-29",
+   "file": "src/sw.js",
+   "fix": "Audit fixes Phase 1 (Field Work, Beta 1.311, 2026-11-29): #263 - the bare() helper is hoisted to one top-level home shared by activate's prune and netFirst's shell test.",
+   "fix_id": "audit-fixes-phase-1",
+   "id": "audit-p1-263-bare-shared",
+   "pattern": "function bare(u) { const p = new URL(u); p.search = ''; return p.href; }",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-29",
+   "file": "parts/app3.js",
+   "fix": "Audit fixes Phase 1 (Field Work, Beta 1.311, 2026-11-29): #264 - startGps resets the out-of-order baseline (lastFixTs) for every new watch, so one future-stamped fix cannot block a later watch and the stale-watch watchdog restart recovers.",
+   "fix_id": "audit-fixes-phase-1",
+   "id": "audit-p1-264-baseline-reset",
+   "pattern": "watchStartedAt = Date.now();\n  lastFixTs = 0;",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-29",
+   "file": "tests/browser/drive241.mjs",
+   "fix": "Audit fixes Phase 1 (Field Work, Beta 1.311, 2026-11-29): #264 - drive241 W3 pins the watchdog-restart arm: after the stale-watch restart a current-time fix is accepted (observed failing without the reset).",
+   "fix_id": "audit-fixes-phase-1",
+   "id": "audit-p1-264-drive241-watchdog",
+   "pattern": "W3 the watchdog restarted the watch and the current-time fix is accepted",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-29",
+   "file": "tests/sw.test.mjs",
+   "fix": "Audit fixes Phase 1 (Field Work, Beta 1.311, 2026-11-29): #263 - the worker suite's case 17 pins both shell keys holding the app shell after an in-scope page navigation, fast path and background-refresh path (observed failing without the guard).",
+   "fix_id": "audit-fixes-phase-1",
+   "id": "audit-p1-263-swtest-case",
+   "pattern": "#263 fast path leaves both shell keys holding the app shell",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-29",
+   "file": "tests/browser/drive194.mjs",
+   "fix": "Audit fixes Phase 1 (Field Work, Beta 1.311, 2026-11-29): #264 - drive194's T1 earlier-timeline workaround comment stays removed: the startGps baseline reset retired it (verified by experiment: T1 moved above L1's timeline passes with the fix, fails without).",
+   "fix_id": "audit-fixes-phase-1",
+   "id": "audit-p1-264-drive194-workaround-gone",
+   "pattern": "T1 feeds on its OWN earlier timeline",
+   "type": "grep_absent"
   }
  ]
 }

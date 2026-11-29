@@ -6,7 +6,7 @@ import { readFileSync } from 'fs';
 
 import { fileURLToPath } from 'node:url';
 const sw = readFileSync(fileURLToPath(new URL('../src/sw.js', import.meta.url)), 'utf8');
-const start = sw.indexOf('async function netFirst');
+const start = sw.indexOf('function bare(');
 const end = sw.indexOf("self.addEventListener('fetch'");
 if (start < 0 || end < 0) throw new Error('worker functions not found');
 const fnSrc = sw.slice(start, end);
@@ -459,6 +459,26 @@ check('N-2 a reload-mode request bypasses the pack and returns the network respo
   err = await runInstall();
   check('1.221 a non-ok CORE answer FAILS the install', err !== null);
 }
+
+// 17. #263: another in-scope page's navigation must never overwrite the
+// canonical shell keys.
+globalThis.caches = { async open() { return cacheMock; } };
+store.clear();
+await cacheMock.put(req.url, new Response('APP-SHELL'));
+await cacheMock.put(req.url + 'index.html', new Response('APP-SHELL'));
+const docsReq = { url: req.url + 'docs/x.html', mode: 'navigate' };
+fetchImpl = async () => new Response('DOCS-PAGE', { status: 200 });
+r = await netFirst(docsReq, shellCacheName);
+check('#263 fast in-scope page navigation serves that page', (await r.text()) === 'DOCS-PAGE');
+check('#263 fast path leaves both shell keys holding the app shell',
+  (await store.get(req.url).clone().text()) === 'APP-SHELL' && (await store.get(req.url + 'index.html').clone().text()) === 'APP-SHELL');
+fetchImpl = async () => { await new Promise(res => setTimeout(res, 4200)); return new Response('DOCS-LATE', { status: 200 }); };
+const p17 = netFirst(docsReq, shellCacheName); await advance(5000); r = await p17;
+check('#263 slow in-scope navigation background path leaves both shell keys holding the app shell',
+  (await store.get(req.url).clone().text()) === 'APP-SHELL' && (await store.get(req.url + 'index.html').clone().text()) === 'APP-SHELL');
+fetchImpl = async () => { throw new Error('offline'); };
+r = await netFirst(navReq, shellCacheName);
+check('#263 offline launch after in-scope navigations serves the app shell', (await r.text()) === 'APP-SHELL');
 
 let fail = 0;
 for (const [n, ok] of results) { console.log((ok ? 'PASS' : 'FAIL') + '  ' + n); if (!ok) fail++; }
