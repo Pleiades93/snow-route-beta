@@ -71,6 +71,7 @@ ok('R2a the wipe is total: only the shipped route remains, settings are the defa
 // ---------- restore and compare field-for-field ----------
 await ev(`(async () => { await restoreBackup(JSON.parse(${JSON.stringify(JSON.stringify(bak))})); return true; })()`);
 await sleep(3500); // the restore reloads
+await poll(`typeof upGet === 'function' && typeof buildBackup === 'function'`, 30000); // the bundle is the terminal signal: __userPacksReady reads undefined (no wait) before the parse
 await ev(`window.__userPacksReady`); // the reload's pack drain settles before the store snapshot (same repair as navigate)
 const seed2 = await snapshot();
 ok('R2 the restored state matches the seed FIELD-FOR-FIELD (every slot value, the night pair, every store record through the validator) | slotsEq=' + slotsEq(seed1.slots, seed2.slots) + ' storeEq=' + (canon(seed1.store) === canon(seed2.store)),
@@ -87,6 +88,7 @@ const deviceSettings = await ev(`localStorage.getItem('${SETKEY}')`);
 const oldBak = { app: 'snowroute-backup', v: 2, at: new Date().toISOString(), routes: { 'rt-old': { done: '["Old Street"]' } }, userpacks: { 'rt-old': PACK('Old Route', 'Old Street') }, night: '1' }; // no settings field, no nightExp - the pre-1.166 shape
 await ev(`(async () => { await restoreBackup(JSON.parse(${JSON.stringify(JSON.stringify(oldBak))})); return true; })()`);
 await sleep(3500); // the restore reloads
+await poll(`typeof upGet === 'function' && typeof buildBackup === 'function'`, 30000); // the bundle is the terminal signal: __userPacksReady reads undefined (no wait) before the parse
 await ev(`window.__userPacksReady`); // the reload's pack drain settles before the store read (same repair as navigate)
 const r4 = JSON.parse(await ev(`(async () => { const rec = await upGet('rt-old'); return JSON.stringify({ inStore: !!rec && !!rec.roads && !!rec.roads['Old Street'], done: localStorage.getItem(routeKeys('rt-old').done), legacy: localStorage.getItem('${UPKEY}'), settings: localStorage.getItem('${SETKEY}'), night: localStorage.getItem('snowroute.v2.night') }); })()`));
 ok('R4 a pre-1.166 backup restores into 1.166: the definition lands in the STORE, its state lands, no legacy record is resurrected | ' + JSON.stringify(r4),
@@ -106,6 +108,23 @@ const d5w = done5('5w'), dA = done5('rt-alpha'), dB = done5('rt-beta');
 ok('R5a with rt-alpha ACTIVE, the export still carries each pack\'s own board (5w keeps its streets, rt-beta gains none of alpha\'s) | 5w=' + JSON.stringify(d5w) + ' alpha=' + JSON.stringify(dA) + ' beta=' + JSON.stringify(dB),
   !!bak5 && Array.isArray(d5w) && d5w.includes('Velmar') && d5w.includes('Mellings') && !d5w.includes('Alpha Street') && Array.isArray(dA) && dA.includes('Alpha Street') &&
   !dA.includes('Velmar') && Array.isArray(dB) && !dB.includes('Alpha Street') && !dB.includes('Velmar'));
+// R6: a started non-active pack's backup asserts its own start and
+// carries its snapshot - this arm was never exercised.
+await ev(`(() => { loadRoute('rt-beta'); return true; })()`); await sleep(800);
+await ev(`startClean(); true`); await sleep(300);
+const betaStart = await ev(`localStorage.getItem(routeKeys('rt-beta').start)`);
+await ev(`(() => { loadRoute('rt-alpha'); return true; })()`); await sleep(800);
+const bak6raw = await ev(`buildBackup()`);
+const bak6 = bak6raw ? JSON.parse(bak6raw) : null;
+const b6 = bak6 && bak6.routes && bak6.routes['rt-beta'] ? bak6.routes['rt-beta'] : null;
+ok('R6 a started non-active pack\'s backup asserts ITS OWN start and carries its snapshot | beta ' + JSON.stringify(b6 && { start: b6.start, snap: typeof b6.snap }),
+  !!b6 && betaStart !== null && b6.start === betaStart && typeof b6.snap === 'string');
+await ev(`(() => { window.__origGI184 = Storage.prototype.getItem; const bad = routeKeys('rt-beta').snap; ` +
+  `Storage.prototype.getItem = function (k) { if (k === bad) throw new Error('read fail'); return window.__origGI184.call(this, k); }; return true; })()`);
+const bak6b = await ev(`buildBackup()`);
+await ev(`(() => { Storage.prototype.getItem = window.__origGI184; return true; })()`);
+ok('R6b a failed snapshot read for a started non-active pack fails the whole export (never a valid-looking backup missing it) | refused ' + (bak6b === null), bak6b === null);
+
 // The legacy-fallback arm: the export must read the keys the route runs on.
 await ev(`(() => { localStorage.clear(); return true; })()`);
 await navigate();

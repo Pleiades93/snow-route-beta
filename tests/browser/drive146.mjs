@@ -142,5 +142,20 @@ ok('S2 a FAILED snapshot save at Start is SILENT since Beta 1.296 (the snapshot 
   'warning: ' + S2.some(x => x.indexOf('snapshot') >= 0), !S2.some(x => x.indexOf('snapshot') >= 0));
 await ev(`(() => { Storage.prototype.setItem = window.__os146; cancelStart(); return true; })()`); await sleep(250);
 
+// ---- F: the active pack's backup carries the LIVE snapshot ---- //
+
+// The stored snapshot is overwritten mid-run with an emptied board:
+// the export must still carry the in-memory one.
+await ev(`(() => { if (runStart) cancelStart(); clearAllMarks(); return true; })()`); await sleep(250);
+await ev(`togglePiece('Velmar', 0, 0); true`); await sleep(250);
+await ev(`startClean(); true`); await sleep(250);
+await ev(`(() => { const s = JSON.parse(localStorage.getItem(LS.snap)); s.pieces.Velmar = s.pieces.Velmar.map(() => 0);` +
+  ` localStorage.setItem(LS.snap, JSON.stringify(s)); return true; })()`);
+const bkF = JSON.parse(JSON.parse(JSON.stringify(await ev(`buildBackup()`))));
+const snapF = (() => { try { return JSON.parse(bkF.routes['5w'].snap); } catch (e) { return null; } })();
+ok('F1 the active pack\'s backup carries the LIVE snapshot, not the stored one (the stored copy was emptied mid-run; the live one still holds the pre-Start Velmar mark) | ' +
+  JSON.stringify(snapF && snapF.pieces && snapF.pieces.Velmar), !!snapF && (snapF.pieces.Velmar[0] & 1) === 1);
+await ev(`cancelStart(); true`); await sleep(250);
+
 R.exceptions = consoleLog.filter(l => l.type === 'error');
 await finish(R, proc);

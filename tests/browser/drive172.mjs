@@ -19,7 +19,8 @@ await bootThrough(ev, poll);
 const R = { checks: [] };
 const ok = (name, f) => R.checks.push([name, typeof f === 'function' ? !!f() : f === true]);
 const J = async (expr) => { const raw = await ev(`(() => { try { return JSON.stringify((${expr})); } catch (e) { return JSON.stringify({ __err: String(e && e.message || e) }); } })()`); return typeof raw === 'string' ? JSON.parse(raw) : {}; };
-const waitBoot = async () => { for (let i = 0; i < 25; i++) { try { if (await ev(`!!document.getElementById('ver')`)) return true; } catch (e) {} await sleep(400); } return false; };
+// Poll the bundle itself: #ver is static HTML and can precede the parse.
+const waitBoot = async () => { for (let i = 0; i < 40; i++) { try { if (await ev(`!!document.getElementById('ver') && typeof migrateLegacyRoute === 'function'`)) return true; } catch (e) {} await sleep(400); } return false; };
 const freshBoot = async () => { await ev(`localStorage.clear(); location.reload(); true`); await waitBoot(); await sleep(2200); };
 const seedLegacy = async (done, notes) => { await ev(`(() => { localStorage.setItem(LEGACY_KEYS.done, ${JSON.stringify(done)}); localStorage.setItem(LEGACY_KEYS.notes, ${JSON.stringify(notes)}); localStorage.setItem(LEGACY_KEYS.sides, '{"p":{},"t":{}}'); return true; })()`); };
 const slot = async () => J(`({ done: localStorage.getItem(routeKeys('5w').done), notes: localStorage.getItem(routeKeys('5w').notes), sides: localStorage.getItem(routeKeys('5w').sides), marker: localStorage.getItem(routeKeys('5w').mig), fill: localStorage.getItem(routeKeys('5w').migfill) })`);
@@ -61,6 +62,22 @@ try {
   const c2mig = await J(`migrateLegacyRoute('5w')`);
   const c2 = await slot();
   ok('C once the marker is committed, later legacy edits are ignored', c2mig === true && c2.done === '["Velmar"]');
+  // ---- Phase D: saveProg's verified write has a fault owner ----
+
+  // The migfill write fails while the read-back matches: only the
+  // write conjunct can refuse, so the migration must fail.
+  await freshBoot();
+  await ev(`(() => { localStorage.setItem(LEGACY_KEYS.done, '["Velmar"]'); localStorage.setItem(LEGACY_KEYS.sides, '{"p":{},"t":{}}');
+    localStorage.setItem(routeKeys('5w').sides, '{"p":{},"t":{}}');
+    localStorage.setItem(routeKeys('5w').migfill, JSON.stringify({ done: '["Velmar"]' })); return true; })()`);
+  await ev(`(() => { window.__origSetItemD = Storage.prototype.setItem; const bad = routeKeys('5w').migfill;
+    Storage.prototype.setItem = function (k, v) { if (k === bad) throw new Error('QuotaExceededError'); return window.__origSetItemD.call(this, k, v); }; return true; })()`);
+  const dMig = await J(`migrateLegacyRoute('5w')`);
+  const dSlot = await slot();
+  await ev(`(() => { Storage.prototype.setItem = window.__origSetItemD; return true; })()`);
+  ok('D a failed migfill WRITE with a matching read-back still fails the migration (returns ' + JSON.stringify(dMig) + ')', dMig === false);
+  ok('D the marker does NOT commit over the unverified fill record | ' + JSON.stringify(dSlot),
+    dSlot.marker === null && dSlot.fill === JSON.stringify({ done: '["Velmar"]' }));
 } catch (e) {
   R.fatal = String(e && e.message || e);
 }

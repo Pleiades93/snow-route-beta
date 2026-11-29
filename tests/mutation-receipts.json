@@ -2197,6 +2197,121 @@
    "red": "scratch copy: proof-mut-pace 1 FAILING - the zero-work window returns 0 instead of null",
    "green": "real tree: proof-mut-pace all pass - workRateMh(0, t0, t0 + 1h, 0.05) is null; real work still prices",
    "issued": "2026-11-28 mutation-gaps-c"
+  },
+  {
+   "id": "mutation-gaps-2-d-m150-drive150",
+   "check": "tests/browser/drive150.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive150.mjs": "151556680154d22d7c1c729141348a6edb7fcc408593a5c62cda86aac9384c81",
+    "parts/create-save.js": "f478098758b7c58373b2b522f6d65d16f52f0fb1464f8a9bd574ea9c86f98b93"
+   },
+   "mutation": "parts/create-save.js: the post-save userPackCache join line deleted (the backup picture joins the commit)",
+   "red": "scratch copy: drive150 37/38 - A10b FAILED, the in-session backup carries no created routes (userpacks null); all other checks pass",
+   "green": "real tree: drive150 38/38 PASS, 0 exceptions - A10b carries userpacks route-6w with its 2 roads",
+   "issued": "2026-11-28 mutation-gaps-2-d"
+  },
+  {
+   "id": "mutation-gaps-2-d-m317-drive146",
+   "check": "tests/browser/drive146.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive146.mjs": "17cce9592a31f0c2333a0f54daae1a72ed595a7d798713abc24554133b4b80b9",
+    "parts/app4.js": "ab3c0ce85fa217320d2ea5cd850fde549bd768255efaa62a4a47dc7b9adf2207"
+   },
+   "mutation": "parts/app4.js: ENVELOPE snapshot branch if (isActive) flipped to if (!(isActive))",
+   "red": "scratch copy: drive146 26/27 - F1 FAILED, the backup carried the emptied stored snapshot (Velmar bits all zero); all other checks pass",
+   "green": "real tree: drive146 27/27 PASS, 0 exceptions - F1 carries the live in-memory snapshot",
+   "issued": "2026-11-28 mutation-gaps-2-d"
+  },
+  {
+   "id": "mutation-gaps-2-d-m277-drive184",
+   "check": "tests/browser/drive184.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive184.mjs": "1bea6d6ce2a07273abddeb187d69727f899f1287c3aa707d81343c69e5e9e397",
+    "parts/app4.js": "ab3c0ce85fa217320d2ea5cd850fde549bd768255efaa62a4a47dc7b9adf2207"
+   },
+   "mutation": "parts/app4.js: ENVELOPE non-active startStr data.start !== undefined flipped to === undefined",
+   "red": "scratch copy: drive184 12/14 - R6 FAILED (beta entry start null, snap undefined); R6b also fails (the flip skips the snapshot seat entirely, so the faulted read is never attempted)",
+   "green": "real tree: drive184 14/14 PASS, 0 exceptions - R6 asserts beta's own start and snapshot",
+   "issued": "2026-11-28 mutation-gaps-2-d"
+  },
+  {
+   "id": "mutation-gaps-2-d-m337-drive184",
+   "check": "tests/browser/drive184.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive184.mjs": "1bea6d6ce2a07273abddeb187d69727f899f1287c3aa707d81343c69e5e9e397",
+    "parts/app4.js": "ab3c0ce85fa217320d2ea5cd850fde549bd768255efaa62a4a47dc7b9adf2207"
+   },
+   "mutation": "parts/app4.js: ENVELOPE non-active arm rawSnap === RAW_READ_FAILED flipped to !==",
+   "red": "scratch copy: drive184 12/14 - R6 FAILED (the healthy read aborts the export whole, beta entry null) and R6b FAILED (the faulted read no longer refuses, refused false)",
+   "green": "real tree: drive184 14/14 PASS, 0 exceptions - R6b refuses the export on a faulted snapshot read",
+   "issued": "2026-11-28 mutation-gaps-2-d"
+  },
+  {
+   "id": "mutation-gaps-2-d-n005-drive118",
+   "check": "tests/browser/drive118.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive118.mjs": "b9f2cde86dae902fd74476ee9bff8b782f0cfc1c3d80b667d428cdb4b3cb5387",
+    "parts/app4.js": "ab3c0ce85fa217320d2ea5cd850fde549bd768255efaa62a4a47dc7b9adf2207"
+   },
+   "mutation": "parts/app4.js: rollbackPacks packPriors[rid] === null flipped to !== null",
+   "red": "scratch copy: drive118 28/29 - T11 FAILED, the store holds a stub record with keys [id] where the insert should have been deleted; all other checks pass",
+   "green": "real tree: drive118 29/29 PASS, 0 exceptions - T11 finds the inserted route absent after the failed restore",
+   "issued": "2026-11-28 mutation-gaps-2-d"
+  },
+  {
+   "id": "mutation-gaps-2-d-m228-drive164",
+   "check": "tests/browser/drive164.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive164.mjs": "e7fc87ae670f4ab6fac80875ed3959282809a08b22b536de2046f5ac31e579c8",
+    "parts/create-cache.js": "71e37185252ee6560596d75b148f8271d3b7ec554f899d519c82834cb6e70b00"
+   },
+   "mutation": "parts/create-cache.js: crCacheSaveCell stamp line (rec.bbox = bbox; rec.totalCells = totalCells) deleted",
+   "red": "scratch copy: drive164 17/19 - D7 FAILED (the put record carries bbox null, totalCells still the seeded 4) and D7b FAILED (the unhealed record still fits a different box, fits true)",
+   "green": "real tree: drive164 19/19 PASS, 0 exceptions - D7 carries BOX_A and totalCells 9; D7b refuses the other box",
+   "issued": "2026-11-28 mutation-gaps-2-d"
+  },
+  {
+   "id": "mutation-gaps-2-d-m232-drive172",
+   "check": "tests/browser/drive172.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive172.mjs": "84008e0c5766ef027d503d268b338e21337ce22eaeb547c355d596202e427189",
+    "parts/app1.js": "1bfc59cdd76e825312af43a7e5390d53d048a6dbb3c2092afb4b1fc6106c471a"
+   },
+   "mutation": "parts/app1.js: saveProg if (!lsSet(rk.migfill, s) || lsGet(rk.migfill) !== s) flipped || to &&",
+   "red": "scratch copy: drive172 8/10 - both Phase D checks FAILED (the migration returns true and the marker commits over the unverified fill record)",
+   "green": "real tree: drive172 10/10 PASS, 0 exceptions - Phase D fails the migration and keeps the marker uncommitted",
+   "issued": "2026-11-28 mutation-gaps-2-d"
+  },
+  {
+   "id": "mutation-gaps-2-d-drive172-waitboot-repair",
+   "check": "tests/browser/drive172.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/drive172.mjs": "84008e0c5766ef027d503d268b338e21337ce22eaeb547c355d596202e427189"
+   },
+   "mutation": "drive172 waitBoot returned on the static #ver element, which the shell paints before the bundle parses; seeding then evaluated against a half-parsed page (the drive136 fixed-wait race class)",
+   "red": "pristine drive172 failed locally 3/3 before the repair: Phase B seed threw LEGACY_KEYS is not defined (real tree and scratch tree alike)",
+   "green": "after the repair (waitBoot polls typeof migrateLegacyRoute === 'function', 40 tries): drive172 10/10 PASS locally, pristine phases and Phase D alike",
+   "issued": "2026-11-28 mutation-gaps-2-d"
+  },
+  {
+   "id": "mutation-gaps-2-d-drive184-restore-wait-repair",
+   "check": "tests/browser/drive184.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/drive184.mjs": "1bea6d6ce2a07273abddeb187d69727f899f1287c3aa707d81343c69e5e9e397"
+   },
+   "mutation": "drive184's two post-restore seats waited sleep(3500) then read window.__userPacksReady, which is undefined (no wait at all) until the bundle parses after the reload",
+   "red": "both drive184 mutant runs (M277, M337) died at the R4 store read before reaching R6: page evaluation threw ReferenceError: upGet is not defined",
+   "green": "after the repair (both seats poll typeof upGet === 'function' before the drain read): drive184 14/14 PASS on the real tree, and both mutant runs reached R6 and failed exactly there (12/14)",
+   "issued": "2026-11-28 mutation-gaps-2-d"
   }
  ]
 }
