@@ -2842,6 +2842,188 @@
    "red": "scratch copy, full build: drive164 D9 reads FALSE - the record at exactly the cap (207 bytes, cap 207) is refused; only the measuring write lands",
    "green": "real tree: drive164 D9 PASS - a record at exactly cityCapBytes writes, one byte over is refused and disclosed",
    "issued": "2026-11-29 mutation-gaps-2-f"
+  },
+  {
+   "id": "mutation-gaps-2-g-m378-drive237",
+   "check": "tests/browser/drive237.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive237.mjs": "e70360f9db2f0f26e69cd244b72624c5cfec2240563a2960e34884a8ac10bc28",
+    "parts/app5.js": "9ede97a9787d82cda461cb8d60468928e990b417ff0661563fc319e1e1181608"
+   },
+   "mutation": "parts/app5.js: the deferred open's callback leaves openPendingTimer at 1 instead of zeroing it",
+   "red": "scratch copy, full build: drive237 G378 reads FALSE - fired 1, timer 1 (the stale handle survives the fire)",
+   "green": "real tree: drive237 G378 PASS - fired 1, timer 0, pending null",
+   "issued": "2026-11-29 mutation-gaps-2-g"
+  },
+  {
+   "id": "mutation-gaps-2-g-m191-drive237",
+   "check": "tests/browser/drive237.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive237.mjs": "e70360f9db2f0f26e69cd244b72624c5cfec2240563a2960e34884a8ac10bc28",
+    "parts/app5.js": "9ede97a9787d82cda461cb8d60468928e990b417ff0661563fc319e1e1181608"
+   },
+   "mutation": "parts/app5.js: the supersede guard's && becomes ||, so any opener press clears a pending open",
+   "red": "scratch copy, full build: drive237 G191 reads FALSE - armed true, aTotal 0 (a different opener's press killed the pending open)",
+   "green": "real tree: drive237 G191 PASS - the first open still fires (aTotal 1, bTotal 0)",
+   "issued": "2026-11-29 mutation-gaps-2-g"
+  },
+  {
+   "id": "mutation-gaps-2-g-m348-drive237",
+   "check": "tests/browser/drive237.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive237.mjs": "e70360f9db2f0f26e69cd244b72624c5cfec2240563a2960e34884a8ac10bc28",
+    "parts/app5.js": "9ede97a9787d82cda461cb8d60468928e990b417ff0661563fc319e1e1181608"
+   },
+   "mutation": "parts/app5.js: the floor guard wait <= 0 becomes wait <= 1",
+   "red": "scratch copy, full build: drive237 G348 reads FALSE - the synthetic-clock release at 0.5 ms remaining fires synchronously (sync 1)",
+   "green": "real tree: drive237 G348 PASS - sync 0, the deferred open lands (total 1)",
+   "issued": "2026-11-29 mutation-gaps-2-g"
+  },
+  {
+   "id": "mutation-gaps-2-g-m278-drive237",
+   "check": "tests/browser/drive237.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive237.mjs": "e70360f9db2f0f26e69cd244b72624c5cfec2240563a2960e34884a8ac10bc28",
+    "parts/app5.js": "9ede97a9787d82cda461cb8d60468928e990b417ff0661563fc319e1e1181608"
+   },
+   "mutation": "parts/app5.js: the pointermove listener that marks a dragged press is deleted",
+   "red": "scratch copy, full build: drive237 G278 and G257 read FALSE - no drag mark lands (moved false), the dragged presses open (total 1)",
+   "green": "real tree: drive237 G278/G257 PASS - moved true, total 0",
+   "issued": "2026-11-29 mutation-gaps-2-g"
+  },
+  {
+   "id": "mutation-gaps-2-g-m268-drive237",
+   "check": "tests/browser/drive237.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive237.mjs": "e70360f9db2f0f26e69cd244b72624c5cfec2240563a2960e34884a8ac10bc28",
+    "parts/app5.js": "9ede97a9787d82cda461cb8d60468928e990b417ff0661563fc319e1e1181608"
+   },
+   "mutation": "parts/app5.js: the drag travel clientX - rec.x becomes clientX + rec.x",
+   "red": "scratch copy, full build: drive237 G268 reads FALSE - a 5 px move at (300,300) reads moved (the sum is 605) and the open is suppressed (total 0)",
+   "green": "real tree: drive237 G268 PASS - moved false, the open fires (total 1)",
+   "issued": "2026-11-29 mutation-gaps-2-g"
+  },
+  {
+   "id": "mutation-gaps-2-g-m235-drive237",
+   "check": "tests/browser/drive237.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive237.mjs": "e70360f9db2f0f26e69cd244b72624c5cfec2240563a2960e34884a8ac10bc28",
+    "parts/app5.js": "9ede97a9787d82cda461cb8d60468928e990b417ff0661563fc319e1e1181608"
+   },
+   "mutation": "parts/app5.js: the X travel test > 10 becomes < 10",
+   "red": "scratch copy, full build: drive237 G278, G268 and G257 read FALSE - inverting the X test flips every X reading (28 px no drag, 5 px drag, 11 px no drag)",
+   "green": "real tree: drive237 G278/G268/G257 PASS - the X readings stand as designed",
+   "issued": "2026-11-29 mutation-gaps-2-g"
+  },
+  {
+   "id": "mutation-gaps-2-g-m257-drive237",
+   "check": "tests/browser/drive237.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive237.mjs": "e70360f9db2f0f26e69cd244b72624c5cfec2240563a2960e34884a8ac10bc28",
+    "parts/app5.js": "9ede97a9787d82cda461cb8d60468928e990b417ff0661563fc319e1e1181608"
+   },
+   "mutation": "parts/app5.js: the X drag threshold 10 becomes 11",
+   "red": "scratch copy, full build: drive237 G257 reads FALSE - the 11 px move no longer marks the drag (moved false, total 1)",
+   "green": "real tree: drive237 G257 PASS - moved true, total 0",
+   "issued": "2026-11-29 mutation-gaps-2-g"
+  },
+  {
+   "id": "mutation-gaps-2-g-m059-proof-1226",
+   "check": "tests/proof/proof-1226.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-1226.mjs": "683f6935b1ed99ae577cf5460e690b6637509a0efe216cd72d98c521e97ac6b6",
+    "parts/app5.js": "9ede97a9787d82cda461cb8d60468928e990b417ff0661563fc319e1e1181608"
+   },
+   "mutation": "parts/app5.js: the press-row pointerup listener (pressRowOff) is deleted",
+   "red": "scratch copy: proof-1226 check 1l FAILs - the pointerup pin added this round is the failing conjunct",
+   "green": "real tree: proof-1226 16/16 - 1l passes with the pointerup line pinned",
+   "issued": "2026-11-29 mutation-gaps-2-g"
+  },
+  {
+   "id": "mutation-gaps-2-g-m382-drive129",
+   "check": "tests/browser/drive129.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive129.mjs": "38768bc977154dc92af279a7c9ea9f13156cb9ade29435a8397b924cbc851100",
+    "parts/app2.js": "2f0da7d3a3e36e8d12df88e987663440b81e3c76dbd1de09f08403809aafa1ac"
+   },
+   "mutation": "parts/app2.js: makeBeamImage canvas S = 512 becomes 513",
+   "red": "scratch copy, full build: drive129 P382 reads FALSE - the beam canvas is 513 x 513 (P392 still passes)",
+   "green": "real tree: drive129 P382 PASS - 512 x 512",
+   "issued": "2026-11-29 mutation-gaps-2-g"
+  },
+  {
+   "id": "mutation-gaps-2-g-m392-drive129",
+   "check": "tests/browser/drive129.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive129.mjs": "38768bc977154dc92af279a7c9ea9f13156cb9ade29435a8397b924cbc851100",
+    "parts/app2.js": "2f0da7d3a3e36e8d12df88e987663440b81e3c76dbd1de09f08403809aafa1ac"
+   },
+   "mutation": "parts/app2.js: makeBeamImage centre c = S / 2 becomes S / 3",
+   "red": "scratch copy, full build: drive129 P392 reads FALSE - the fan centroid sits at x 170.17 and the axis at the canvas centre is bare (axisA 0); P382 still passes",
+   "green": "real tree: drive129 P392 PASS - centroid 255.497, axisA 137",
+   "issued": "2026-11-29 mutation-gaps-2-g"
+  },
+  {
+   "id": "mutation-gaps-2-g-m054-proof-engine",
+   "check": "tests/proof/proof-mut-engine.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-mut-engine.mjs": "2ca528c086c12482e96636089413cf46052bc8f8d03976292bf0f878cd3e1ba8",
+    "parts/engine.js": "fabfd153cad550e607fac4e11d6facc4ebbf029a55cb4c50ef770fc1373e9eb1"
+   },
+   "mutation": "parts/engine.js: pushSources' edges setData line is deleted",
+   "red": "scratch copy: proof-mut-engine P3 FAILs - after a pieces-changing sync the edges source holds the init payload (features 0, pushes 0) while the centres control proves the push ran",
+   "green": "real tree: proof-mut-engine all pass - P3 holds the rebuilt edges payload",
+   "issued": "2026-11-29 mutation-gaps-2-g"
+  },
+  {
+   "id": "mutation-gaps-2-g-m054-drive190",
+   "check": "tests/browser/drive190.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive190.mjs": "e9d6405311019b7c569ff4937c5f2d2bf5d0898635b697c39580512a755e180e",
+    "parts/engine.js": "fabfd153cad550e607fac4e11d6facc4ebbf029a55cb4c50ef770fc1373e9eb1"
+   },
+   "mutation": "parts/engine.js: pushSources' edges setData line is deleted",
+   "red": "scratch copy, full build: drive190 G6 reads FALSE - one-side marks leave the edges source unmoved (marked 0)",
+   "green": "real tree: drive190 G6 PASS - before 0, marked 1, restore returns the source byte-for-byte",
+   "issued": "2026-11-29 mutation-gaps-2-g"
+  },
+  {
+   "id": "mutation-gaps-2-g-m252-proof-offset",
+   "check": "tests/proof/proof-mut-offset.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-mut-offset.mjs": "d724ef3c44d30376a3e6dc932c371f8fa8da81167b6ef318f9d0d543f40cb39c",
+    "parts/engine.js": "fabfd153cad550e607fac4e11d6facc4ebbf029a55cb4c50ef770fc1373e9eb1"
+   },
+   "mutation": "parts/engine.js: offsetLine's start trim a > 0 becomes a > 1",
+   "red": "scratch copy: proof-mut-offset point 1 FAILs alone - its window narrows from the hand-listed [0,2] to [1,2]; the other six points pass",
+   "green": "real tree: proof-mut-offset all pass - every point offsets along its hand-listed window",
+   "issued": "2026-11-29 mutation-gaps-2-g"
+  },
+  {
+   "id": "mutation-gaps-2-g-m293-proof-offset",
+   "check": "tests/proof/proof-mut-offset.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-mut-offset.mjs": "d724ef3c44d30376a3e6dc932c371f8fa8da81167b6ef318f9d0d543f40cb39c",
+    "parts/engine.js": "fabfd153cad550e607fac4e11d6facc4ebbf029a55cb4c50ef770fc1373e9eb1"
+   },
+   "mutation": "parts/engine.js: offsetLine's end trim b < P.length - 1 becomes b < P.length - 2",
+   "red": "scratch copy: proof-mut-offset point 5 FAILs alone - its window narrows from [4,6] to [4,5]; the other six points pass",
+   "green": "real tree: proof-mut-offset all pass - every point offsets along its hand-listed window",
+   "issued": "2026-11-29 mutation-gaps-2-g"
   }
  ]
 }

@@ -4,13 +4,13 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "canonical_registry_sha256": "50587ab89d3af6a87dbbe29852f341c606f7cb95d152d082340803b60bd4d37b",
+  "canonical_registry_sha256": "9810ee257042048d78a9dda99ceba989e71afe9c54a9dfa526c4cd95c744c9ee",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "69a52fd738bdbea4adf8b132f5e7980c1acfaba562d768a383a84e0732d667e2",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "canonical": 1831,
-   "included": 1799,
+   "canonical": 1844,
+   "included": 1812,
    "excluded_total": 32,
    "excluded_by_reason": {
     "command references paths outside the repo tree": 9,
@@ -16044,6 +16044,123 @@
    "fix_id": "mutation-gaps-2-f",
    "id": "mutation-gaps-2-f-drive164-m261",
    "pattern": "the cache size guard sits exactly on the cap",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-29",
+   "file": "tests/browser/drive237.mjs",
+   "fix": "Mutation gap fixes programme 2 round G (2026-11-29): M378 - drive237 G378 pins the deferred open zeroing its own timer handle after it fires.",
+   "fix_id": "mutation-gaps-2-g",
+   "id": "mutation-gaps-2-g-drive237-m378",
+   "pattern": "G378 after the deferred open fires",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-29",
+   "file": "tests/browser/drive237.mjs",
+   "fix": "Mutation gap fixes programme 2 round G (2026-11-29): M191 - drive237 G191 pins the supersede guard to the same opener: a different press leaves the pending open armed.",
+   "fix_id": "mutation-gaps-2-g",
+   "id": "mutation-gaps-2-g-drive237-m191",
+   "pattern": "G191 pressing a DIFFERENT opener",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-29",
+   "file": "tests/browser/drive237.mjs",
+   "fix": "Mutation gap fixes programme 2 round G (2026-11-29): M348 - drive237 G348 pins the floor guard boundary with a synthetic clock: 0.5 ms of wait still defers.",
+   "fix_id": "mutation-gaps-2-g",
+   "id": "mutation-gaps-2-g-drive237-m348",
+   "pattern": "G348 a release 0.5 ms short of the floor",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-29",
+   "file": "tests/browser/drive237.mjs",
+   "fix": "Mutation gap fixes programme 2 round G (2026-11-29): M278 - drive237 G278 pins the pointermove drag mark: a press dragged past the threshold opens nothing.",
+   "fix_id": "mutation-gaps-2-g",
+   "id": "mutation-gaps-2-g-drive237-m278",
+   "pattern": "G278 a press dragged past the threshold",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-29",
+   "file": "tests/browser/drive237.mjs",
+   "fix": "Mutation gap fixes programme 2 round G (2026-11-29): M268 - drive237 G268 pins the drag travel as a coordinate difference: 5 px at (300,300) is no drag.",
+   "fix_id": "mutation-gaps-2-g",
+   "id": "mutation-gaps-2-g-drive237-m268",
+   "pattern": "G268 a 5 px move at large coordinates",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-29",
+   "file": "tests/browser/drive237.mjs",
+   "fix": "Mutation gap fixes programme 2 round G (2026-11-29): M235 - the X travel test direction is pinned by drive237 G278/G268/G257 (G278 named here): past-threshold travel marks the drag.",
+   "fix_id": "mutation-gaps-2-g",
+   "id": "mutation-gaps-2-g-drive237-m235",
+   "pattern": "G278 a press dragged past the threshold",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-29",
+   "file": "tests/browser/drive237.mjs",
+   "fix": "Mutation gap fixes programme 2 round G (2026-11-29): M257 - drive237 G257 pins the drag threshold at 10: an 11 px move on X marks the drag.",
+   "fix_id": "mutation-gaps-2-g",
+   "id": "mutation-gaps-2-g-drive237-m257",
+   "pattern": "G257 an 11 px move on X",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-29",
+   "file": "tests/proof/proof-1226.mjs",
+   "fix": "Mutation gap fixes programme 2 round G (2026-11-29): M059 - proof-1226 check 1l pins the press-row pointerup clear line in app5.",
+   "fix_id": "mutation-gaps-2-g",
+   "id": "mutation-gaps-2-g-proof-1226-m059",
+   "pattern": "document.addEventListener('pointerup', pressRowOff);",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-29",
+   "file": "tests/browser/drive129.mjs",
+   "fix": "Mutation gap fixes programme 2 round G (2026-11-29): M382 - drive129 P382 pins the beam canvas at exactly 512 square.",
+   "fix_id": "mutation-gaps-2-g",
+   "id": "mutation-gaps-2-g-drive129-m382",
+   "pattern": "P382 the beam canvas is exactly 512 square",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-29",
+   "file": "tests/browser/drive129.mjs",
+   "fix": "Mutation gap fixes programme 2 round G (2026-11-29): M392 - drive129 P392 pins the beam fan core at the canvas centre (centroid and axis reads).",
+   "fix_id": "mutation-gaps-2-g",
+   "id": "mutation-gaps-2-g-drive129-m392",
+   "pattern": "P392 the beam fan core sits at the canvas centre",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-29",
+   "file": "tests/proof/proof-mut-engine.mjs",
+   "fix": "Mutation gap fixes programme 2 round G (2026-11-29): M054 - proof-mut-engine P3 pins pushSources pushing the rebuilt edges payload (drive190 G6 reads the same seat live).",
+   "fix_id": "mutation-gaps-2-g",
+   "id": "mutation-gaps-2-g-proof-engine-m054",
+   "pattern": "P3 the edges source holds the REBUILT edges",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-29",
+   "file": "tests/proof/proof-mut-offset.mjs",
+   "fix": "Mutation gap fixes programme 2 round G (2026-11-29): M252 - proof-mut-offset pins offsetLine start windows hand-listed per point (point 1 reads [0,2]).",
+   "fix_id": "mutation-gaps-2-g",
+   "id": "mutation-gaps-2-g-proof-offset-m252",
+   "pattern": "[0, 2], [0, 2], [1, 3]",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-29",
+   "file": "tests/proof/proof-mut-offset.mjs",
+   "fix": "Mutation gap fixes programme 2 round G (2026-11-29): M293 - proof-mut-offset pins offsetLine end windows hand-listed per point (point 5 reads [4,6]).",
+   "fix_id": "mutation-gaps-2-g",
+   "id": "mutation-gaps-2-g-proof-offset-m293",
+   "pattern": "[3, 5], [4, 6], [4, 6]]",
    "type": "grep_present"
   }
  ]

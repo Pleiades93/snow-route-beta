@@ -48,7 +48,15 @@ check('1j: the readout rules themselves gained no transform (the speed circle ru
 // The div rows: :active never reaches a plain div on a press in some browsers, so the
 // four div row families carry a JS-toggled twin rule (app4) with the same scale.
 check('1k: the pressOn twin rule carries exactly the four div row families at the same scale', head.includes('.srow.pressOn, .crPRow.pressOn, .cvRow.pressOn, .prow.histRow.pressOn { transform: scale(.97); }'));
-check('1l: app5 toggles pressOn for the div rows and always clears it (pointerup, pointercancel, blur, next press)', app5.includes("e.target.closest('.srow, .crPRow, .cvRow, .prow.histRow')") && app5.includes("row.classList.add('pressOn')") && app5.includes("pressRowEl.classList.remove('pressOn')") && app5.includes("document.addEventListener('pointercancel', pressRowOff);") && app5.includes("if (e.target.closest('button')) return;"));
+const pressRowPins = [
+  "e.target.closest('.srow, .crPRow, .cvRow, .prow.histRow')",
+  "row.classList.add('pressOn')",
+  "pressRowEl.classList.remove('pressOn')",
+  "document.addEventListener('pointerup', pressRowOff);",
+  "document.addEventListener('pointercancel', pressRowOff);",
+  "if (e.target.closest('button')) return;",
+];
+check('1l: app5 toggles pressOn for the div rows and always clears it (pointerup, pointercancel, blur, next press)', pressRowPins.every(s => app5.includes(s)));
 
 // ---------- Piece 2: the day lift at half strength ----------
 check('2a: .dockBtn day shadow is the exact half stack', rule('.dockBtn {').includes('box-shadow: 3px 4px 8px rgba(20,30,60,.10), -2px -2px 5px rgba(255,255,255,.35), inset 0 1px 1px rgba(255,255,255,.6), inset 0 -2px 4px rgba(90,100,120,.10);'));

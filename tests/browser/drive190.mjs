@@ -217,6 +217,22 @@ try {
     await sleep(300);
   }
 
+  // ---- G6: the edges source tracks the rebuilt model ----
+  const edgesOf = async () => J(`(() => { const d = map.getSource('edges').serialize().data; return { n: d && d.features ? d.features.length : -1, json: JSON.stringify(d) }; })()`);
+  const ge0 = mapUp ? await edgesOf() : { n: -1, json: '' };
+  if (mapUp) {
+    await ev(`pieces.Velmar = pieces.Velmar.map(() => 1); GLP.sync(); true`);
+    await sleep(300);
+  }
+  const ge1 = mapUp ? await edgesOf() : { n: -1, json: '' };
+  if (mapUp) {
+    await ev(`pieces.Velmar = ${JSON.stringify(savedSel.v)}; GLP.sync(); true`);
+    await sleep(300);
+  }
+  const ge2 = mapUp ? await edgesOf() : { n: -1, json: '' };
+  ok('G6 the edges source is re-pushed on a rebuild: one-side marks move it, restoring the pieces returns it byte-for-byte | ' + JSON.stringify({ before: ge0.n, marked: ge1.n }),
+    ge1.json !== ge0.json && ge1.n > 0 && ge2.json === ge0.json);
+
   // ---- H: B-10 + A-05 after unload (destructive - last) ----
   const h = mapUp ? await J(`(() => {
     const poi = map.getSource('routepoi').serialize().data;

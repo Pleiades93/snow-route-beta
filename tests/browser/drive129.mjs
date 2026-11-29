@@ -58,6 +58,21 @@ await ev(`(() => { watchId = null; pushGps(); return true; })()`); await sleep(2
 K = await gpsData();
 ok('C5 GPS off removes the beam; the beam is the gradient fan symbol and the cone layer is retired | kinds ' + JSON.stringify(K) + ' layers ' + JSON.stringify(LP), !K.includes('beam') && LP.beam === true && LP.img === 'beam-img' && LP.cone === false && LP.shadow === false && LP.puck === true); // Beta 1.182: the flat gps-shadow retired WITH the dot it shadowed - the puck carries its own presence now; shadow===false + puck===true is the contract, at the same strength (Beta 1.188: the puck is the shader layer - same presence read, new layer id)
 
+const beam = JSON.parse(await ev(`(() => {
+  const cv = makeBeamImage();
+  const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
+  let sw = 0, sx = 0;
+  for (let j = 0; j < cv.height; j++) for (let i = 0; i < cv.width; i++) {
+    const a = d[(j * cv.width + i) * 4 + 3];
+    if (a) { sw += a; sx += a * i; }
+  }
+  const c = Math.floor(cv.width / 2);
+  return JSON.stringify({ w: cv.width, h: cv.height, cx: sw ? sx / sw : -1, axisA: d[((c - 10) * cv.width + c) * 4 + 3] });
+})()`));
+ok('P382 the beam canvas is exactly 512 square | ' + JSON.stringify({ w: beam.w, h: beam.h }), beam.w === 512 && beam.h === 512);
+ok('P392 the beam fan core sits at the canvas centre (centroid x centred, the fan axis painted at the centre) | ' + JSON.stringify({ cx: beam.cx, axisA: beam.axisA }),
+  Math.abs(beam.cx - 255.5) <= 2 && beam.axisA >= 100);
+
 R.exceptions = consoleLog.filter(c => c.type === 'EXCEPTION').map(c => String(c.text || '').slice(0, 200));
 finish(R, proc);
 

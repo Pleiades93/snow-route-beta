@@ -846,6 +846,12 @@
    "kind": "machinery-exempt",
    "reason": "Test-only round (programme 2, Tier 3): no parts/ surface changes. Extends proof-mut-pace (fmtRate reads at hand-computed values, and a paceKm fixture at elapsed exactly 1 ms), adds proof-mut-groups (groupProgress sums, fmtCnt whole counts, the group bar fill width) and proof-mut-box (crBoxAround's hand-computed edges), extends drive150 (A10: a fresh save's preload record is stamped at 0) and drive164 (D9: the cache size guard boundary - a record at exactly cityCapBytes writes, one byte over is refused), closing graded mutation gaps M266, M255, M336, M376, M386, M172, M316 and M105. M261's literal mutant (the size initializer 0 -> 1) is equivalent by experiment - the initializer is overwritten by the JSON length assignment before the guard reads it; D9 pins the guard's boundary and kills its comparison variant. Every other new check was observed failing under its mutant on a scratch copy (full build for the drives) and passing on the real tree; the app code and the shipped page are byte-identical to Beta 1.310.",
    "issued": "2026-11-29 mutation-gaps-2-f"
+  },
+  {
+   "id": "mutation-gaps-2-g",
+   "kind": "machinery-exempt",
+   "reason": "Test-only round (programme 2, Tiers 4-5): no parts/ surface changes. Extends drive237 (G378: the deferred open zeroes its timer handle after firing; G191: a different opener's press does not supersede a pending open; G278/G268/G257: the pointermove drag family - past-threshold, small-move-at-large-coordinates and exactly-11 px readings; G348: the 150 ms floor's sub-millisecond boundary under a synthetic clock), proof-1226 (check 1l now pins the press-row pointerup clear its name always claimed), drive129 (P382: the beam canvas is exactly 512 square; P392: the beam fan's core sits at the canvas centre, read as pixels), drive190 (G6: the edges source tracks rebuilds across a change-and-restore) and proof-mut-engine (P3: pushSources delivers the rebuilt edges payload), and adds proof-mut-offset (offsetLine's ~2 m window endpoints hand-listed per fixture point), closing graded mutation gaps M378, M191, M348, M278, M268, M235, M257, M059, M392, M382, M054, M252 and M293 - the final 13 of the programme's 43. Every new check was observed failing under its mutant on a scratch copy (full build for the drives) and passing on the real tree; the app code and the shipped page are byte-identical to Beta 1.310.",
+   "issued": "2026-11-29 mutation-gaps-2-g"
   }
  ]
 }
