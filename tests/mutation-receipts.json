@@ -3024,6 +3024,97 @@
    "red": "scratch copy: proof-mut-offset point 5 FAILs alone - its window narrows from [4,6] to [4,5]; the other six points pass",
    "green": "real tree: proof-mut-offset all pass - every point offsets along its hand-listed window",
    "issued": "2026-11-29 mutation-gaps-2-g"
+  },
+  {
+   "id": "mutation-gaps-2-g-m378-drive237-r2",
+   "check": "tests/browser/drive237.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive237.mjs": "aa238864cc268d1437f4bec9cd09ed198e14c127ea39fa9248788a59b56f6389",
+    "parts/app5.js": "9ede97a9787d82cda461cb8d60468928e990b417ff0661563fc319e1e1181608"
+   },
+   "mutation": "parts/app5.js: the deferred open's callback leaves openPendingTimer at 1 instead of zeroing it",
+   "red": "re-observation after the Codex drag-helper refactor: scratch copy, full build: drive237 G378 reads FALSE - fired 1, timer 1",
+   "green": "real tree, refactored bytes: drive237 G378 PASS - fired 1, timer 0, pending null",
+   "issued": "2026-11-29 mutation-gaps-2-g"
+  },
+  {
+   "id": "mutation-gaps-2-g-m191-drive237-r2",
+   "check": "tests/browser/drive237.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive237.mjs": "aa238864cc268d1437f4bec9cd09ed198e14c127ea39fa9248788a59b56f6389",
+    "parts/app5.js": "9ede97a9787d82cda461cb8d60468928e990b417ff0661563fc319e1e1181608"
+   },
+   "mutation": "parts/app5.js: the supersede guard's && becomes ||, so any opener press clears a pending open",
+   "red": "re-observation after the Codex drag-helper refactor: scratch copy, full build: drive237 G191 reads FALSE - armed true, aTotal 0",
+   "green": "real tree, refactored bytes: drive237 G191 PASS - aTotal 1, bTotal 0",
+   "issued": "2026-11-29 mutation-gaps-2-g"
+  },
+  {
+   "id": "mutation-gaps-2-g-m348-drive237-r2",
+   "check": "tests/browser/drive237.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive237.mjs": "aa238864cc268d1437f4bec9cd09ed198e14c127ea39fa9248788a59b56f6389",
+    "parts/app5.js": "9ede97a9787d82cda461cb8d60468928e990b417ff0661563fc319e1e1181608"
+   },
+   "mutation": "parts/app5.js: the floor guard wait <= 0 becomes wait <= 1",
+   "red": "re-observation after the Codex drag-helper refactor: scratch copy, full build: drive237 G348 reads FALSE - sync 1",
+   "green": "real tree, refactored bytes: drive237 G348 PASS - sync 0, total 1",
+   "issued": "2026-11-29 mutation-gaps-2-g"
+  },
+  {
+   "id": "mutation-gaps-2-g-m278-drive237-r2",
+   "check": "tests/browser/drive237.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive237.mjs": "aa238864cc268d1437f4bec9cd09ed198e14c127ea39fa9248788a59b56f6389",
+    "parts/app5.js": "9ede97a9787d82cda461cb8d60468928e990b417ff0661563fc319e1e1181608"
+   },
+   "mutation": "parts/app5.js: the pointermove listener that marks a dragged press is deleted",
+   "red": "re-observation after the Codex drag-helper refactor: scratch copy, full build: drive237 G278 and G257 read FALSE - moved false, total 1",
+   "green": "real tree, refactored bytes: drive237 G278/G257 PASS - moved true, total 0",
+   "issued": "2026-11-29 mutation-gaps-2-g"
+  },
+  {
+   "id": "mutation-gaps-2-g-m268-drive237-r2",
+   "check": "tests/browser/drive237.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive237.mjs": "aa238864cc268d1437f4bec9cd09ed198e14c127ea39fa9248788a59b56f6389",
+    "parts/app5.js": "9ede97a9787d82cda461cb8d60468928e990b417ff0661563fc319e1e1181608"
+   },
+   "mutation": "parts/app5.js: the drag travel clientX - rec.x becomes clientX + rec.x",
+   "red": "re-observation after the Codex drag-helper refactor: scratch copy, full build: drive237 G268 reads FALSE - moved true, total 0",
+   "green": "real tree, refactored bytes: drive237 G268 PASS - moved false, total 1",
+   "issued": "2026-11-29 mutation-gaps-2-g"
+  },
+  {
+   "id": "mutation-gaps-2-g-m235-drive237-r2",
+   "check": "tests/browser/drive237.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive237.mjs": "aa238864cc268d1437f4bec9cd09ed198e14c127ea39fa9248788a59b56f6389",
+    "parts/app5.js": "9ede97a9787d82cda461cb8d60468928e990b417ff0661563fc319e1e1181608"
+   },
+   "mutation": "parts/app5.js: the X travel test > 10 becomes < 10",
+   "red": "re-observation after the Codex drag-helper refactor: scratch copy, full build: drive237 G278, G268 and G257 read FALSE",
+   "green": "real tree, refactored bytes: drive237 G278/G268/G257 PASS",
+   "issued": "2026-11-29 mutation-gaps-2-g"
+  },
+  {
+   "id": "mutation-gaps-2-g-m257-drive237-r2",
+   "check": "tests/browser/drive237.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive237.mjs": "aa238864cc268d1437f4bec9cd09ed198e14c127ea39fa9248788a59b56f6389",
+    "parts/app5.js": "9ede97a9787d82cda461cb8d60468928e990b417ff0661563fc319e1e1181608"
+   },
+   "mutation": "parts/app5.js: the X drag threshold 10 becomes 11",
+   "red": "re-observation after the Codex drag-helper refactor: scratch copy, full build: drive237 G257 reads FALSE - moved false, total 1",
+   "green": "real tree, refactored bytes: drive237 G257 PASS - moved true, total 0",
+   "issued": "2026-11-29 mutation-gaps-2-g"
   }
  ]
 }

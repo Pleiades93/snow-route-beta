@@ -22,6 +22,17 @@ await ev(`(() => {
     { bubbles: true, pointerType: 'touch', clientX: x, clientY: y }));
   window.__gateMv = (el, x, y) => el.dispatchEvent(new PointerEvent('pointermove',
     { bubbles: true, pointerType: 'touch', clientX: x, clientY: y }));
+  window.__gateDrag = async (el, x0, y0, x1, y1, waitForOpen) => {
+    const nap = ms => new Promise(r => setTimeout(r, ms));
+    __gateWire(el, 'a'); __gateLog.a = [];
+    __gatePdAt(el, x0, y0);
+    __gateMv(el, x1, y1);
+    const moved = !!openPressRec && openPressRec.moved === true;
+    __gateCk(el);
+    if (waitForOpen) { for (let i = 0; i < 75 && !__gateLog.a.length; i++) await nap(20); }
+    else await nap(450);
+    return { moved, total: __gateLog.a.length };
+  };
   window.__gateCk = (el) => el.dispatchEvent(new MouseEvent('click',
     { bubbles: true, cancelable: true }));
   window.__gateSettled = () => typeof openPressRec !== 'undefined'
@@ -179,45 +190,24 @@ ok('G191 pressing a DIFFERENT opener while one is pending does not supersede it:
 await settled();
 
 const g278 = JSON.parse(await ev(`(async () => {
-  const nap = ms => new Promise(r => setTimeout(r, ms));
   const el = document.getElementById('aboutBtn');
-  __gateWire(el, 'a'); __gateLog.a = [];
-  __gatePd(el);
-  __gateMv(el, 40, 12);
-  const moved = !!openPressRec && openPressRec.moved === true;
-  __gateCk(el);
-  await nap(450);
-  return JSON.stringify({ moved, total: __gateLog.a.length });
+  return JSON.stringify(await __gateDrag(el, 12, 12, 40, 12, false));
 })()`));
 ok('G278 a press dragged past the threshold opens nothing (the pointermove drag mark lands) | ' + JSON.stringify(g278),
   g278.moved === true && g278.total === 0);
 await settled();
 
 const g268 = JSON.parse(await ev(`(async () => {
-  const nap = ms => new Promise(r => setTimeout(r, ms));
   const el = document.getElementById('aboutBtn');
-  __gateWire(el, 'a'); __gateLog.a = [];
-  __gatePdAt(el, 300, 300);
-  __gateMv(el, 305, 300);
-  const moved = !!openPressRec && openPressRec.moved === true;
-  __gateCk(el);
-  for (let i = 0; i < 75 && !__gateLog.a.length; i++) await nap(20);
-  return JSON.stringify({ moved, total: __gateLog.a.length });
+  return JSON.stringify(await __gateDrag(el, 300, 300, 305, 300, true));
 })()`));
 ok('G268 a 5 px move at large coordinates is no drag (the travel is a difference, not a sum): the open fires | ' + JSON.stringify(g268),
   g268.moved === false && g268.total === 1);
 await settled();
 
 const g257 = JSON.parse(await ev(`(async () => {
-  const nap = ms => new Promise(r => setTimeout(r, ms));
   const el = document.getElementById('aboutBtn');
-  __gateWire(el, 'a'); __gateLog.a = [];
-  __gatePdAt(el, 100, 100);
-  __gateMv(el, 111, 100);
-  const moved = !!openPressRec && openPressRec.moved === true;
-  __gateCk(el);
-  await nap(450);
-  return JSON.stringify({ moved, total: __gateLog.a.length });
+  return JSON.stringify(await __gateDrag(el, 100, 100, 111, 100, false));
 })()`));
 ok('G257 an 11 px move on X is past the drag threshold: the release opens nothing | ' + JSON.stringify(g257),
   g257.moved === true && g257.total === 0);
