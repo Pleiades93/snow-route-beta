@@ -113,6 +113,17 @@ try {
   })()`);
   ok('D1 Back from a NON-backup pane leaves the hidden backup view alone and lands on the main pane | ' + JSON.stringify(d.offPane), d.offPane.xMode === 'text' && d.offPane.mainOn === true);
   ok('D2 Back on the backup pane still walks the backup tree (text -> restore) | ' + JSON.stringify(d.onPane), d.onPane.xMode === 'restore');
+  const d3 = await J(`(() => {
+    showSetPane('setBackupPane'); showX('text');
+    const text = document.getElementById('xText').readOnly;
+    showX('restore');
+    const restore = document.getElementById('xText').readOnly;
+    showX('menu');
+    const menu = document.getElementById('xText').readOnly;
+    showX('text');
+    return { text, restore, menu };
+  })()`);
+  ok('D3 the import box is EDITABLE in text mode and read-only in restore and menu modes (its HTML readonly lifts only for pasting) | ' + JSON.stringify(d3), d3.text === false && d3.restore === true && d3.menu === true);
 
   // ---- E: C-09 doRestore single-flight ----
   const e1 = await JA(`(async () => {

@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import vm from 'node:vm';
+import { makeEngineFixture } from '../browser/engine-fixture.mjs';
 
 // Green half-road proof (fix_id: green-half-road, Beta 1.208, 2026-11-15).
 //
@@ -60,56 +60,8 @@ import vm from 'node:vm';
 const eng = readFileSync('parts/engine.js', 'utf8');
 const app2 = readFileSync('parts/app2.js', 'utf8');
 
-const MLAT = 111132, MLNG = 82000;
-const LAT0 = 43.8, LNG0 = -79.5;
-const pt = (xM, yM) => [LAT0 + yM / MLAT, LNG0 + xM / MLNG];
-const seg = (x0, y0, x1, y1) => {
-  const pts = [];
-  const n = Math.max(2, Math.round(Math.hypot(x1 - x0, y1 - y0) / 20));
-  for (let k = 0; k <= n; k++) pts.push(pt(x0 + (x1 - x0) * k / n, y0 + (y1 - y0) * k / n));
-  return pts;
-};
-
-const STRETCH = {
-  LongAve: { runs: [{ parts: [seg(-120, 0, 0, 0), seg(0, 0, 60, 0), seg(60, 0, 120, 0)] }] },
-  NorthAve: { runs: [{ parts: [seg(-120, 60, 0, 60), seg(0, 60, 60, 60), seg(60, 60, 120, 60)] }] },
-  CrossSt: { runs: [{ parts: [seg(0, -60, 0, 0), seg(0, 0, 0, 60), seg(0, 60, 0, 120)] }] },
-  DiagSt: { runs: [{ parts: [seg(0, -60, 60, 0), seg(60, 0, 120, 60)] }] },
-};
-const names = Object.keys(STRETCH);
-const host = {
-  PRIMARIES: new Set(),
-  MLAT, MLNG,
-  jDistM: (a, b) => Math.hypot((b[1] - a[1]) * MLNG, (b[0] - a[0]) * MLAT),
-  ptSegM(p, a, b) {
-    const px = p[1] * MLNG, py = p[0] * MLAT;
-    const ax = a[1] * MLNG, ay = a[0] * MLAT;
-    const bx = b[1] * MLNG, by = b[0] * MLAT;
-    const vx = bx - ax, vy = by - ay, L2 = vx * vx + vy * vy || 1;
-    const t = Math.max(0, Math.min(1, ((px - ax) * vx + (py - ay) * vy) / L2));
-    return Math.hypot(px - (ax + t * vx), py - (ay + t * vy));
-  },
-  names, STRETCH,
-  ROADS: Object.fromEntries(names.map(n => [n, STRETCH[n].runs.flatMap(r => r.parts)])),
-  SPOT: {},
-  pieces: { LongAve: [1, 1, 1], NorthAve: [0, 0, 0], CrossSt: [0, 0, 0], DiagSt: [0, 0] },
-  selStretch: null, selSet: [], isNight: () => false,
-  activeRoute: { name: 'Proof' }, glUnifyLabels: () => {},
-};
-
-const sources = {}, layers = [];
-const mockGLM = {
-  getStyle: () => ({ layers }),
-  getSource: id => sources[id],
-  addSource: (id, spec) => { sources[id] = { data: spec.data, setData(d) { this.data = d; } }; },
-  getLayer: id => layers.find(l => l.id === id),
-  addLayer: l => { layers.push(l); },
-  setLayerZoomRange: () => {}, setLayoutProperty: () => {}, setPaintProperty: () => {},
-};
-
-const ctx = { GL_HOST: host, window: {}, setInterval: () => 1, clearInterval: () => {} };
-vm.runInNewContext(eng, ctx);
-const { GLP } = ctx.window;
+const { host, mockGLM, sources, layers, GLP, names, MLAT, MLNG, LAT0, LNG0 } =
+  makeEngineFixture(eng);
 GLP.init(mockGLM, host);
 
 let failed = 0;

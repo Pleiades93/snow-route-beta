@@ -945,6 +945,39 @@ ok('J10 (Beta 1.229: the last-city shortcut is REMOVED) the Manual pane carries 
   hasLastJ === false && J10.city === 'Toronto' && J10.area === 'Toronto' && J10.stage === 'pick');
 await jExitDiscard();
 
+// ---------- (k) the stream test itself ----------
+// Three shapes at the seam: mid-stream death, over-cap, reader-less.
+const K = JSON.parse(await ev(`(async () => {
+  const out = {};
+  const enc = new TextEncoder();
+  let pulls = 0, live = true;
+  const s1Body = new ReadableStream({ pull(c) { pulls++; if (pulls === 1) c.enqueue(enc.encode('{"ele')); else if (pulls === 2) { live = false; c.enqueue(enc.encode('ments":[]}')); } else c.close(); } });
+  window.fetch = () => Promise.resolve(new Response(s1Body, { status: 200, headers: { 'Content-Type': 'application/json' } }));
+  const op1 = {};
+  const r1 = await crOverpassFetch('out:json;', 8000, 4000, () => live, op1);
+  out.s1 = { kind: r1 && r1.kind, ok: r1 && r1.ok, aborted: !!(op1.ctl && op1.ctl.signal && op1.ctl.signal.aborted) };
+  window.fetch = () => Promise.resolve({ ok: true, status: 200, body: {}, headers: { get: () => null }, text: async () => '{"elements":[]}' });
+  const r3 = await crOverpassFetch('out:json;', 8000, 4000, null, {});
+  out.s3 = { ok: r3 && r3.ok, kind: r3 && r3.kind };
+  const cap0 = CR_TIMING.capBytes; CR_TIMING.capBytes = 64;
+  let delivered = 0, cancelled = false;
+  const s2Body = new ReadableStream({
+    pull(c) { if (delivered >= 1280) { c.close(); return; } delivered += 32; c.enqueue(new Uint8Array(32)); },
+    cancel() { cancelled = true; }
+  });
+  window.fetch = () => Promise.resolve(new Response(s2Body, { status: 200, headers: { 'Content-Type': 'application/json' } }));
+  const r2 = await crOverpassFetch('out:json;', 8000, 4000, null, {});
+  CR_TIMING.capBytes = cap0;
+  out.s2 = { kind: r2 && r2.kind, delivered, cancelled };
+  return JSON.stringify(out);
+})()`));
+ok('K1 a session dying MID-STREAM stops the download and lands stale (the fallback would drain it into a false ok) | ' + JSON.stringify(K.s1),
+  K.s1.kind === 'stale' && K.s1.aborted === true);
+ok('K2 an over-cap stream is CANCELLED at the cap, not drained whole before refusing | ' + JSON.stringify(K.s2),
+  K.s2.kind === 'dense' && K.s2.cancelled === true && K.s2.delivered <= 128);
+ok('K3 a reader-less response is read by the FALLBACK and lands ok (the stream branch can only badjson it) | ' + JSON.stringify(K.s3),
+  K.s3.ok === true);
+
 // ---------- (e) the CSP seam: the app's real calls under the real stamped policy (Beta 1.119) ----------
 // A throwaway copy of the current source, stamped by the repo's own tool
 // (the single source of the policy, exactly as drive116 stamps), is booted

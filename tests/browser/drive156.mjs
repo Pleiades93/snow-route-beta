@@ -188,6 +188,45 @@ ok('B7 CLEAR ALL, BEHIND ITS CONFIRM: the ask names all 7 roads with a "Clear al
   askB === true && askTxt.yes === 'Clear all' && askTxt.title.indexOf('Clear all 7 roads?') === 0 && keptB === true && clearedB === true && emptyB.count.indexOf('0 roads') === 0 && emptyB.strip === 'none');
 await ev2(`exitCreate()`);
 
+// ================= D: split-run tap arms =================
+// Three disconnected runs of one street: A and C covered, B past the edge.
+const SPLIT_ELEMENTS = [
+  way(9101, 'Split Road', [[43.802, -79.580], [43.802, -79.578], [43.802, -79.576]]),
+  way(9102, 'Split Road', [[43.803, -79.562], [43.803, -79.5585], [43.803, -79.552]]),
+  way(9103, 'Split Road', [[43.801, -79.570], [43.801, -79.568], [43.801, -79.566]])
+];
+await ev2(`enterCreate('pick')`);
+await ev2(`crCovMerge(${JSON.stringify(SPLIT_ELEMENTS)}, ${JSON.stringify(COV_BOX)}); crPrepState = 'ready'; crRenderHint(); true`);
+const inD = await poll(`typeof creating !== 'undefined' && creating === true && crStage === 'pick' && !!crCov`, 10000);
+const tapSplit = async (lat, lng) => { await ev2(`(async () => { await pickStreet('Split Road', { lat: ${lat}, lng: ${lng} }); return true; })()`); };
+await tapSplit(43.802, -79.578); // run A, fully covered
+const dA = await poll(`draft && draft.roads['Split Road'] && draft.roads['Split Road'].length === 1`, 10000);
+await tapSplit(43.803, -79.5585); // run B, past the coverage edge, not held
+const dB = await J(`({ segs: draft.roads['Split Road'].length, sector: crSectorSession.street })`);
+ok('D1 an EDGE tap on a run the draft does NOT hold adds nothing and opens nothing (the unproven run is never half-added) | entered: ' + inD + ', A added: ' + dA + ' | ' + JSON.stringify(dB),
+  inD === true && dA === true && dB.segs === 1 && dB.sector === null);
+await tapSplit(43.801, -79.568); // run C, fully covered, not held
+const dC = await poll(`draft && draft.roads['Split Road'] && draft.roads['Split Road'].length === 2 && crSectorSession.street === null`, 10000);
+ok('D2 a tap on a DIFFERENT covered run of the picked street JOINS it (no sectors door) | joined: ' + dC, dC === true);
+await tapSplit(43.802, -79.578); // run A again - held
+const dHeld = await poll(`crSectorSession.street === 'Split Road'`, 10000);
+const dHeldSegs = await ev2(`draft.roads['Split Road'].length`);
+await ev2(`document.getElementById('crSbDone').click()`);
+await poll(`crSectorSession.street === null`, 10000);
+ok('D3 a tap on a run the draft already HOLDS opens its sectors instead of adding the run twice | sectors: ' + dHeld + ', segs: ' + dHeldSegs,
+  dHeld === true && dHeldSegs === 2);
+// Seed run B, then tap it: held + edge opens sectors,
+// never the silent return.
+await ev2(`crAddRun('Split Road', ${JSON.stringify([[[43.803, -79.562], [43.803, -79.5585], [43.803, -79.552]]])}); true`);
+const dSeed = await poll(`draft.roads['Split Road'].length === 3`, 10000);
+await tapSplit(43.803, -79.5585);
+const dEdgeHeld = await poll(`crSectorSession.street === 'Split Road'`, 10000);
+await ev2(`document.getElementById('crSbDone').click()`);
+await poll(`crSectorSession.street === null`, 10000);
+ok('D4 an EDGE tap on a run the draft HOLDS opens its sectors (the held arm of the edge rule) | seeded: ' + dSeed + ', sectors: ' + dEdgeHeld,
+  dSeed === true && dEdgeHeld === true);
+await ev2(`exitCreate()`);
+
 // ================= C: the Back hit area =================
 // C1/C2 hardening (2026-11-14, drive156-c-harden): both presses below are REAL, and both menus
 // arrive on the shared entrance flight - #routeMenu/#setMenu sit at translateY(103%) and .open

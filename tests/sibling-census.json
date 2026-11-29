@@ -834,6 +834,12 @@
     "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
    },
    "issued": "2026-11-29 flicker-fix"
+  },
+  {
+   "id": "mutation-gaps-2-e",
+   "kind": "machinery-exempt",
+   "reason": "Test-only round (programme 2, Tier 2): no parts/ surface changes. Adds drive240 (W1/W2: a save from the boot menu restores the parked boot chrome and loads the new route; a save with a route loaded opens the Routes list without switching it), extends drive190 (D3: the backup import box is editable only in text mode), drive126 (F4/F5: every basemap text layer wears the unified font and its kind's size curve after the unify pass; F6: a zoom gate buried in a place layer's filter relaxes to 9), drive156 (D1-D4: the split-run tap arms - an unheld edge tap adds and opens nothing, a tap on a different covered run joins it, a tap on a held run opens its sectors, and an edge tap on a held run opens them too), drive164 (D8: a sub-cell-height box grids to exactly one row) and drive166 (K1-K3: the fetch stream test itself - a session dying mid-stream lands stale, an over-cap stream is cancelled at the cap, a reader-less response is read by the fallback), and adds proof-mut-engine (P1: the selection pulse stops on a sync-path deselection; P2: pushSources stays silent when a route source is missing), closing graded mutation gaps M205, M102, M218, M229, M262, M272, M379, M389, M311, M320, M330, M340, M021 and M109. Every new check was observed failing under its mutant on a scratch copy and passing on the real tree; the app code and the shipped page are byte-identical to Beta 1.310.",
+   "issued": "2026-11-29 mutation-gaps-2-e"
   }
  ]
 }

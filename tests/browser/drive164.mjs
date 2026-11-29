@@ -122,6 +122,13 @@ ok('D7 a box-less cache record saved on the update path is STAMPED with the prep
 const d7b = await ev(`crCacheRecFits(window.__put228, ${JSON.stringify(BOX_B)}, null)`);
 ok('D7b the healed record no longer fits a DIFFERENT box (no vacuous fit, no wrong-grid merge) | fits ' + d7b, d7b === false);
 
+// D8: a half-cell-tall box is ONE row of cells; a phantom
+// second row would certify outside area.
+const d8 = JSON.parse(await ev(`(() => { const box = { s: 43.8, n: 43.8 + (4000 / MLAT) / 2, w: -79.6, e: -79.6 + 9000 / MLNG };
+  const cells = crGridCellsFor(box); return JSON.stringify({ n: cells.length, keys: cells.map(c => c.key) }); })()`));
+ok('D8 a sub-cell-height box grids to exactly ONE row (3 cells across, no phantom r1 row) | ' + JSON.stringify(d8),
+  d8.n === 3 && d8.keys.join() === 'r0c0,r0c1,r0c2');
+
 // ---------- DA-12: a cleared / reopened city search must stay cleared ----------
 const INSTALL_FETCH = `(() => {
   window.__pend = [];
