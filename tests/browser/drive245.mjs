@@ -35,7 +35,13 @@ ok('A2 the pop-up names the selected stretch | ' + JSON.stringify(a),
 // ---------- B: the selection pulse honours reduced motion ----------
 const sample = async () => await J(`(async () => { const out = []; for (let i = 0; i < 8; i++) { out.push(map.getPaintProperty('sel-glow1-s', 'line-opacity')); await new Promise(r => setTimeout(r, 130)); } return out; })()`);
 const spread = (arr) => Array.isArray(arr) && arr.length && arr.every(v => typeof v === 'number') ? Math.max(...arr) - Math.min(...arr) : -1;
-const b0 = await sample();
+const sampleBreath = async () => await J(`(async () => { const out = [];
+  for (let i = 0; i < 40; i++) { out.push(map.getPaintProperty('sel-glow1-s', 'line-opacity'));
+  if (Math.max(...out) - Math.min(...out) > 0.02) break;
+  await new Promise(r => setTimeout(r, 130)); } return out; })()`);
+// B1 samples until the swing shows: the pulse cycle runs
+// ~2-3 s, longer than any fixed short window.
+const b0 = await sampleBreath();
 ok('B1 control: without reduced motion the selection glow breathes | ' + JSON.stringify(b0), spread(b0) > 0.02);
 await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] }, S);
 await sleep(500);

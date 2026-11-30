@@ -4830,6 +4830,12 @@
     "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
    },
    "issued": "2026-11-29 audit-fixes-phase-4"
+  },
+  {
+   "id": "drive245-b1-window",
+   "kind": "machinery-exempt",
+   "reason": "Test-only round: drive245 section B1's sampler now reads until the pulse swing shows (bounded ~5 s) instead of a fixed ~1 s window shorter than the ~2.6-3 s pulse cycle. No parts/ surface changes, so there are no anchors to enumerate.",
+   "issued": "2026-11-30 drive245-b1-window"
   }
  ]
 }
