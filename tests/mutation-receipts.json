@@ -3847,6 +3847,18 @@
    "red": "drive245 B4 FAIL on the tree without the re-application: after a basemap rebuild under reduced motion with a selection live, sel-glow1-s reads the base value instead of the steady 0.16 (all other 13 checks pass)",
    "green": "drive245 14/14 PASS on the fixed tree, B4 samples steady at the lit value after the rebuild",
    "issued": "2026-11-29 audit-fixes-phase-4"
+  },
+  {
+   "id": "audit-fixes-phase-4-proof-1300",
+   "check": "tests/proof/proof-1300.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-1300.mjs": "bb97554553582df0b7275aa80f8a1e97ee7babd9058a5c2a759cc5bc787ed60d"
+   },
+   "mutation": "parts/engine.js addStack gained a managePulse() re-application after applyGlow() (the Codex P2 fix); proof-1300's stub harness characterized the old refresh tail (labels, push, glow, theme) and did not stub managePulse",
+   "red": "CI build-and-test on head b81d247f (run 46362722611): proof-1300.mjs exit 1, ReferenceError from the extracted addStack calling the unstubbed managePulse; proofs 108/109",
+   "green": "harness stubs managePulse as a recorded refresh step and the order claims now read labels, push, glow, pulse, theme: proof-1300 6/6 PASS and the full proof suite 109/109 locally",
+   "issued": "2026-11-29 audit-fixes-phase-4"
   }
  ]
 }

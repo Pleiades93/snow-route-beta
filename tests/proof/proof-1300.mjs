@@ -37,7 +37,7 @@ const context = vm.createContext({
   },
   tunePlaceLabels: () => events.push('tune'), firstSymbolId: () => 'road-label',
   buildSelGlow: () => CUR.selGlow, pushSources: () => events.push('push'),
-  applyGlow: () => events.push('glow'), syncTheme: () => events.push('theme'),
+  applyGlow: () => events.push('glow'), managePulse: () => events.push('pulse'), syncTheme: () => events.push('theme'),
   surfW: 8, surfCASE: 10, WIDTH_K: 1.3, wScale: (w, f) => w * f, wPlus: (w, n) => w + n,
   YELLOW: '#ffff00', RED: '#ff0000', GREEN: '#00ff00', MUGREEN: '#008800',
   mute: color => color,
@@ -53,7 +53,7 @@ check('sources precede layers, carry their own data, and enable metrics only for
   sourceIds.every(id => sources.get(id).data === CUR[id] &&
     sources.get(id).lineMetrics === (id === 'fades' || id === 'selFades' ? true : undefined)));
 check('paint, feathers, selection, hit and POI register in drawing order before basemap symbols',
-  equal([...layers.keys()], layerIds) && equal(events.slice(13, -4), layerIds.map(() => 'layer:road-label')));
+  equal([...layers.keys()], layerIds) && equal(events.slice(13, -5), layerIds.map(() => 'layer:road-label')));
 check('unfiltered casing retains the default join and the night color; feathers carry their filter',
   !Object.hasOwn(layers.get('t1-casing'), 'filter') &&
   layers.get('t1-casing').layout['line-join'] === 'miter' &&
@@ -66,7 +66,7 @@ check('paint and glow receive the zoom range, while POI keeps its own cut and ro
 check('title hook receives fresh-stack arguments before data, glow, and theme refresh',
   stackArgs.m === GLM && stackArgs.stack.newStack === true && stackArgs.stack.data === labelpts &&
   stackArgs.stack.ids === LAYERS.titles && stackArgs.stack.fontStack === fontStack &&
-  equal(events.slice(-4), ['labels', 'push', 'glow', 'theme']));
+  equal(events.slice(-5), ['labels', 'push', 'glow', 'pulse', 'theme']));
 
 const existing = layers.get('t1-casing');
 layers.delete('hit');
@@ -74,7 +74,7 @@ events.length = 0;
 addStack();
 check('repeat preserves existing layers and sources, restores a missing layer, and reruns the refresh',
   layers.get('t1-casing') === existing && layers.has('hit') && stackArgs.stack.newStack === false &&
-  equal(events, ['tune', 'layer:road-label', 'labels', 'push', 'glow', 'theme']));
+  equal(events, ['tune', 'layer:road-label', 'labels', 'push', 'glow', 'pulse', 'theme']));
 
 console.log(`proof-add-stack: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
