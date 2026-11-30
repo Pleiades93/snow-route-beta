@@ -209,7 +209,11 @@ the phase is below the surface: the basemap restack
 retry after a hidden-page swap, the Locate stretch
 choice, the Streets opening group, the selection
 pulse's reduced-motion hold, and the snow bank peak
-named once (BANK_PEAK, same value).
+named once (BANK_PEAK, same value). Follow-up at the
+same head: the release's fourth What's New bullet
+split in two under the entry's 108-char cap - the
+note pop-up line and the street pop-up line now stand
+as separate bullets; no surface change.
 
 ## The snow rule (one rule, app-wide)
 
