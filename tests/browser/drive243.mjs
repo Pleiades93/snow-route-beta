@@ -45,7 +45,7 @@ await ev(`(() => { window.__d243 = { indexMode: 'real', packMode: 'real', opMode
     return window.__origFetch(url, opts); };
   return true; })()`);
 
-// ---------- A: #283 the catalogue deadline + failure is not latched ----------
+// ---------- A: the catalogue deadline, and failure is not latched ----------
 await ev(`window.__d243.indexMode = 'fail'; crPackIndexP = null; true`);
 const a1 = await J(`(async () => { const r1 = await crPackIndexLoad(); const c1 = window.__d243.indexCalls;
   window.__d243.indexMode = 'ok'; const r2 = await crPackIndexLoad();
@@ -66,7 +66,7 @@ const a3rows = await poll(`($('crCityList') && $('crCityList').textContent || ''
 ok('A3 the list pane shows the failure note, then the rows after recovery | note: ' + a3note + ', rows: ' + a3rows,
   a3note === true && a3rows === true);
 
-// ---------- B: #284 the run the tap lies on wins ----------
+// ---------- B: the run the tap lies on wins ----------
 const b1 = await J(`(() => { crCity = null;
   crCov = crCovFromWays({ 1: { name: 'Long Road', pts: [[43.80, -79.50], [43.80, -79.49]] }, 2: { name: 'Long Road', pts: [[43.80135, -79.495], [43.80160, -79.495]] } },
     [{ s: 43.79, w: -79.51, n: 43.81, e: -79.48 }]);
@@ -79,7 +79,7 @@ const b2 = await J(`(() => { const r = crResolve('Long Road', { lat: 43.8014, ln
 ok('B2 a tap beside the short run still picks the short run | ' + JSON.stringify(b2),
   b2.status === 'ok' && Math.abs(b2.first[0] - 43.80135) < 1e-9);
 
-// ---------- C: #285 pack downloads answer to the caller; the busy flag is session-scoped ----------
+// ---------- C: pack downloads answer to the caller; the busy flag is session-scoped ----------
 await ev(`window.__d243.packMode = 'hang'; crPackCtx = { slug: 'otherville', bbox: { s: 43.7, w: -79.6, n: 43.9, e: -79.4 }, failed: false };
   window.__c1 = crPackLoad('otherville'); true`);
 await poll(`!!crPackCtls['otherville']`, 5000);
@@ -121,7 +121,7 @@ const c4 = await J(`(async () => { const seOrig = crSourceExtract; let release =
 ok('C4 a finished pick from an older session does not clear the newer session busy flag | ' + JSON.stringify(c4),
   c4.midBusy === true && c4.after === true);
 
-// ---------- D: #286 the online city search lands on a deadline ----------
+// ---------- D: the online city search lands on a deadline ----------
 await ev(`window.__d243.searchMode = 'hang'; CR_TIMING.citySearchMs = 400; $('crCityInput').value = 'Nowhereville'; crRunCitySearch(); true`);
 const dSkels = await poll(`$('crCityResults') && $('crCityResults').children.length > 0`, 3000);
 const dCleared = await poll(`$('crCityResults') && $('crCityResults').children.length === 0`, 4000);
@@ -129,7 +129,7 @@ ok('D1 a stalled city search clears its skeletons at the deadline instead of han
   dSkels === true && dCleared === true);
 await ev(`CR_TIMING.citySearchMs = 15000; window.__d243.searchMode = 'real'; crResetCitySearch(); true`);
 
-// ---------- E: #287 the grid cap refusal + #292 one finish + the 429 backoff ----------
+// ---------- E: the grid cap refusal, one finish, and the 429 backoff ----------
 await ev(`window.__d243.indexMode = 'ok'; window.__d243.opMode = 'ok'; window.__d243.opCalls = 0; crPackIndexP = null;
   creating = true; draft = newDraft(); crGrid = null; crPrep = null;
   crCity = { name: 'Bigton', lat: 44.0, lon: -79.0, bbox: { s: 43.5, w: -80.0, n: 44.5, e: -78.0 } }; crCityPrepare(); true`);
@@ -160,7 +160,7 @@ await ev(`CR_TIMING.backoff429Ms = 5000; window.__d243.opMode = 'real'; true`);
 ok('E3 a 429 from the street service backs off before the failover answers | ' + JSON.stringify(e3),
   e3.ok === true && e3.calls === 2 && e3.dt >= 600);
 
-// ---------- F: #288 the top-up failure branches and the one-shot rule ----------
+// ---------- F: the top-up failure branches and the one-shot rule ----------
 await ev(`(() => { window.__fBanners = []; window.__fExtractCalls = 0; window.__fPend = 0;
   window.__sbOrig = showBanner; showBanner = (h, l) => { window.__fBanners.push([h, l]); };
   window.__seOrig2 = crSourceExtract; crSourceExtract = async () => { window.__fExtractCalls++; return window.__fNext; };
@@ -201,7 +201,7 @@ ok('F4 a bad reply banners answered-with-an-error and spends the one-shot | ' + 
   f4.b1.length === 1 && f4.b1[0][1] === 'The street service answered with an error' && f4.spent1 === true);
 await ev(`showBanner = window.__sbOrig; crSourceExtract = window.__seOrig2; crPendStreet = window.__psOrig; true`);
 
-// ---------- G: #289 a wedged IndexedDB open settles as a disclosed failure ----------
+// ---------- G: a wedged IndexedDB open settles as a disclosed failure ----------
 const g0 = await J(`(() => { window.__realIDB = window.indexedDB;
   try { Object.defineProperty(window, 'indexedDB', { configurable: true, value: { open: () => ({}) } }); } catch (e) { return { shadowed: false, err: String(e && e.message || e) }; }
   CR_TIMING.idbOpenMs = 400; crCacheNote = ''; crCacheNoteCity = ''; crCacheNoteSession = -1;

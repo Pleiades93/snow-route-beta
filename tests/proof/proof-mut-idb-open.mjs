@@ -59,8 +59,7 @@ function load(extra) {
   // The open version is pinned: a higher one poisons later opens.
   check('opens the cache database at version 1', calls.length === 1 && calls[0][0] === 'cr-test' && calls[0][1] === 1);
 }
-// A wedged open (audit #289) settles null at the deadline instead of
-// leaving its caller pending forever.
+// Verify a wedged database open settles null at its deadline.
 {
   const fakeIdb = { open() { return {}; } };
   const open = load({ indexedDB: fakeIdb });

@@ -3679,6 +3679,30 @@
    "red": "mutant tree: drive243 21 checks, 1 failure - E1b FAIL: the local preparation lands degraded with the grid retained (gridNull false), and crGridResume then fetches the refused city whole (service calls 1 -> 1149 for the 1148-cell grid). Full phase red on the pre-fix scratch: A1-A3, B1, C1-C4, D1, E1-E3, F1, G1/G2 fail",
    "green": "real tree: drive243 21/21 checks, 0 exceptions - PASS (final bytes, header at its test purpose)",
    "issued": "2026-11-29 audit-fixes-phase-3"
+  },
+  {
+   "id": "audit-fixes-phase-3-drive243-r6",
+   "check": "tests/browser/drive243.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive243.mjs": "10000b6a8b8501954050e4f8b7cbbd8e2acd9be1d95577b9fdeb3d108ac5bf09"
+   },
+   "mutation": "parts/create-cache.js with the refused-grid detach line (crGrid = null at the cap refusal) removed in the standing tree; full assemble",
+   "red": "mutant tree: drive243 21 checks, 1 failure - E1b FAIL: the local preparation lands degraded with the grid retained (gridNull false), and crGridResume then fetches the refused city whole (service calls 1 -> 1149 for the 1148-cell grid). Full phase red on the pre-fix scratch: A1-A3, B1, C1-C4, D1, E1-E3, F1, G1/G2 fail",
+   "green": "real tree: drive243 21/21 checks, 0 exceptions - PASS (final bytes, comments at purpose only)",
+   "issued": "2026-11-29 audit-fixes-phase-3"
+  },
+  {
+   "id": "audit-fixes-phase-3-proof-mut-idb-open-r3",
+   "check": "tests/proof/proof-mut-idb-open.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-mut-idb-open.mjs": "647dac6a85ae2c4df0754a2dc69668a1d9984e48c10a0d333db5ce690626f218"
+   },
+   "mutation": "parts/create-cache.js restored to its pre-fix content (Beta 1.312) in a scratch copy - crIdbOpen with no deadline",
+   "red": "scratch copy: proof-mut-idb-open 1 FAILING - a wedged open (no event ever fires) never settles; the five standing contract checks pass",
+   "green": "real tree: proof-mut-idb-open all pass (6 checks, including the wedged-open deadline; final bytes)",
+   "issued": "2026-11-29 audit-fixes-phase-3"
   }
  ]
 }
