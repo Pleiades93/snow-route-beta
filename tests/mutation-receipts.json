@@ -3799,6 +3799,30 @@
    "red": "drive210 D1 (night) FAIL - the confirm pill's measured night bg is rgba(20, 21, 27, 0.97), not the shared rgb(32, 33, 37) the re-pinned check requires",
    "green": "real tree: drive210 26/26 checks PASS",
    "issued": "2026-11-29 audit-fixes-phase-4"
+  },
+  {
+   "id": "audit-fixes-phase-4-drive123",
+   "check": "tests/browser/drive123.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive123.mjs": "3f7d1a955127bf51e3291094a27f3924f9f131659ef8de57cff517e97345d63a"
+   },
+   "mutation": "parts/head.html with #noteNo removed from the cancel-red rule (the note pop-up's Cancel back to plain ink); full assemble. drive123 A7 was re-derived in this phase: Andrew's 2026-11-29 order supersedes its Beta 1.88-era premise that both dialog No buttons are non-red - the note Cancel must now compute the shared red, the Finish No keeps the old premise.",
+   "red": "drive123 A7 FAIL - the note pop-up's Cancel no longer computes rgb(230, 58, 46) (A8c/A8e also failed on local download timing in the same run; both pass on the fixed tree and are untouched by the colour mutation)",
+   "green": "real tree: drive123 19/19 checks PASS",
+   "issued": "2026-11-29 audit-fixes-phase-4"
+  },
+  {
+   "id": "audit-fixes-phase-4-proof-1229",
+   "check": "tests/proof/proof-1229.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-1229.mjs": "cc430bf1a2c82558d4bef507d31671c71084ef2cca30cb9c0485fdfab6f04925"
+   },
+   "mutation": "the phase's own parts/head.html change: #noteNo grouped into the cancel-red rule, so the rule head the proof sliced ('#crModalNo.cancelRed {') no longer exists; the re-pin slices the selector prefix, and the colour claim is unchanged",
+   "red": "proof-1229 6e FAIL on the grouped tree before the re-pin - 32 passed, 1 failed (CI run 46356400487 build-and-test log; reproduced locally)",
+   "green": "real tree: proof-1229 33 passed, 0 failed; full proof suite 109/109",
+   "issued": "2026-11-29 audit-fixes-phase-4"
   }
  ]
 }
