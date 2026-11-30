@@ -4,13 +4,13 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "canonical_registry_sha256": "ceddd31d7c65ea6ed84e850acb30adb7053cbf94a0447784031a8a36ba7e9d4b",
+  "canonical_registry_sha256": "e82f8262d845c5458683a3c3232b4f7dae9e3f6387e07bc8de207957a5d23d87",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "69a52fd738bdbea4adf8b132f5e7980c1acfaba562d768a383a84e0732d667e2",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "canonical": 1865,
-   "included": 1833,
+   "canonical": 1866,
+   "included": 1834,
    "excluded_total": 32,
    "excluded_by_reason": {
     "command references paths outside the repo tree": 9,
@@ -3768,10 +3768,10 @@
     "arch5-census-rekey"
    ],
    "file": "tests/browser/fixtures/foreign-writes-census.json",
-   "fix": "Beta 1.148 (Tranche 5, A4): the foreign-writes census pin was deliberately regenerated (analyzer --write) after the A4 conversion removed exactly the 16 converted app4 sites (13 resetSwitchSession writes + 3 swallowClickUntil writes) and nothing else moved - 68 expressions / 32 lines -> 52 expressions / 21 lines. Beta 1.170 repoint: Beta 1.169 (B-11) deliberately raised the census 52 -> 53 (one new adjudicated write: app1's completeFinishCleanup also rebinds app3's sugQueue); the pin follows the current deliberate total. Re-pinned 2026-11-16 (Monday prune): the census regenerated 53 -> 55 -> 57 across documented landings (fixture header records the history); count followed. Rolled by the parent post-Arch-1 (registry-pin-rolls-arch1): the app4 split surfaced one genuine cross-part write (app5.js:116 storagePersist), moving the census 57 -> 58 expressions (25 lines); pattern re-pinned to the regenerated census. Arch-5 note (2026-11-19, PR #126): the census sites were re-keyed from line numbers to enclosing function + target + occurrence within the function; the totals are unchanged (58 expressions), so this pin stands as-is - the re-key is exactly the change that stops this probe needing a roll on every line-shifting round. Arch-2 repin (2026-11-19, PR #132): the census was deliberately regenerated (analyzer --write) after the board-module consolidation removed exactly the 28 board-binding sites outside app1 (58 -> 30 expressions); every removed site is explained by the round's census table and the remaining 30 are non-board bindings. The A4 history above stands. Re-pinned at Beta 1.271 (MENUS round): the census regenerated again (30 -> 28) when the suggestion removal deleted app1 completeFinishCleanup's two foreign writes (suggested, sugQueue). Re-pinned at Beta 1.272 (arch-#2): the census regenerated 28 -> 26, the delta exactly the two history writes the HIST extraction retired (finishRun + unloadRouteToBoot). Re-pinned at Beta 1.277 (arch-#5): the census regenerated 22 -> 21 when the run transitions moved into RUN - the three caller-side runStart writes (startClean, cancelStart, finishRun) became the owner's two (begin, end); member/storage/IDB totals unchanged. Beta 1.286 repoint (issue #180): the Locate fix adjudicated one new foreign-write site (app5 loadRoute writes app3's gpsFromRun to clear the recording face on a switch to an idle route), census 21 -> 22 expressions.",
+   "fix": "Beta 1.148 (Tranche 5, A4): the foreign-writes census pin was deliberately regenerated (analyzer --write) after the A4 conversion removed exactly the 16 converted app4 sites (13 resetSwitchSession writes + 3 swallowClickUntil writes) and nothing else moved - 68 expressions / 32 lines -> 52 expressions / 21 lines. Beta 1.170 repoint: Beta 1.169 (B-11) deliberately raised the census 52 -> 53 (one new adjudicated write: app1's completeFinishCleanup also rebinds app3's sugQueue); the pin follows the current deliberate total. Re-pinned 2026-11-16 (Monday prune): the census regenerated 53 -> 55 -> 57 across documented landings (fixture header records the history); count followed. Rolled by the parent post-Arch-1 (registry-pin-rolls-arch1): the app4 split surfaced one genuine cross-part write (app5.js:116 storagePersist), moving the census 57 -> 58 expressions (25 lines); pattern re-pinned to the regenerated census. Arch-5 note (2026-11-19, PR #126): the census sites were re-keyed from line numbers to enclosing function + target + occurrence within the function; the totals are unchanged (58 expressions), so this pin stands as-is - the re-key is exactly the change that stops this probe needing a roll on every line-shifting round. Arch-2 repin (2026-11-19, PR #132): the census was deliberately regenerated (analyzer --write) after the board-module consolidation removed exactly the 28 board-binding sites outside app1 (58 -> 30 expressions); every removed site is explained by the round's census table and the remaining 30 are non-board bindings. The A4 history above stands. Re-pinned at Beta 1.271 (MENUS round): the census regenerated again (30 -> 28) when the suggestion removal deleted app1 completeFinishCleanup's two foreign writes (suggested, sugQueue). Re-pinned at Beta 1.272 (arch-#2): the census regenerated 28 -> 26, the delta exactly the two history writes the HIST extraction retired (finishRun + unloadRouteToBoot). Re-pinned at Beta 1.277 (arch-#5): the census regenerated 22 -> 21 when the run transitions moved into RUN - the three caller-side runStart writes (startClean, cancelStart, finishRun) became the owner's two (begin, end); member/storage/IDB totals unchanged. Beta 1.286 repoint (issue #180): the Locate fix adjudicated one new foreign-write site (app5 loadRoute writes app3's gpsFromRun to clear the recording face on a switch to an idle route), census 21 -> 22 expressions. Re-pinned at Beta 1.312 (audit fixes Phase 2): the census regenerated 22 -> 24, the delta exactly the two adjudicated notesAside clears (finishRun in app3, unloadRouteToBoot in app5) added by the #268 finish-clear fix on PR #294.",
    "fix_id": "tranche5-a4-reset-hooks",
    "id": "tranche5-a4-census-repin",
-   "pattern": "\"expressions\": 22,",
+   "pattern": "\"expressions\": 24,",
    "type": "grep_present"
   },
   {
@@ -10956,10 +10956,10 @@
   {
    "added": "2026-11-19",
    "file": "tests/browser/fixtures/foreign-writes-census.json",
-   "fix": "Arch-2 (PR #132, merge 7f0d13b0; no version bump - the page stays Beta 1.248). The route board module: BOARD in parts/app1.js is the one owner of the board state (pieces, pieceTimes, doneSet, doneTimes, doneVia, coveredIdx) - capture, snapshot serialisation, restore, validateSnap (moved verbatim from app3, kept a top-level function), the journal-fallback revert, zeroing, emptying and the load segments. Callers in app3/app4/app5 go through the interface; the foreign-write census fell 58 -> 30 expressions (the 28 board sites outside app1 are gone). Proof: the round's old-vs-new round-trip harness (38/38 byte-identical) and tests/browser/selftest-board.mjs in CI. If a probe here fails, the module boundary has regressed - restore the shipped form. Re-pinned at Beta 1.271 (MENUS round): the census regenerated 30 -> 28 when the suggestion removal deleted app1 completeFinishCleanup's two foreign writes. Re-pinned at Beta 1.272 (arch-#2): the census regenerated 28 -> 26, the delta exactly the two history writes the HIST extraction retired (finishRun + unloadRouteToBoot). Re-pinned at Beta 1.277 (arch-#5): the census regenerated 22 -> 21, the delta exactly the run-transition owner move (three caller runStart writes become RUN.begin/RUN.end). Beta 1.286 repoint (issue #180): the Locate fix adjudicated one new foreign-write site (app5 loadRoute writes app3's gpsFromRun to clear the recording face on a switch to an idle route), census 21 -> 22 expressions.",
+   "fix": "Arch-2 (PR #132, merge 7f0d13b0; no version bump - the page stays Beta 1.248). The route board module: BOARD in parts/app1.js is the one owner of the board state (pieces, pieceTimes, doneSet, doneTimes, doneVia, coveredIdx) - capture, snapshot serialisation, restore, validateSnap (moved verbatim from app3, kept a top-level function), the journal-fallback revert, zeroing, emptying and the load segments. Callers in app3/app4/app5 go through the interface; the foreign-write census fell 58 -> 30 expressions (the 28 board sites outside app1 are gone). Proof: the round's old-vs-new round-trip harness (38/38 byte-identical) and tests/browser/selftest-board.mjs in CI. If a probe here fails, the module boundary has regressed - restore the shipped form. Re-pinned at Beta 1.271 (MENUS round): the census regenerated 30 -> 28 when the suggestion removal deleted app1 completeFinishCleanup's two foreign writes. Re-pinned at Beta 1.272 (arch-#2): the census regenerated 28 -> 26, the delta exactly the two history writes the HIST extraction retired (finishRun + unloadRouteToBoot). Re-pinned at Beta 1.277 (arch-#5): the census regenerated 22 -> 21, the delta exactly the run-transition owner move (three caller runStart writes become RUN.begin/RUN.end). Beta 1.286 repoint (issue #180): the Locate fix adjudicated one new foreign-write site (app5 loadRoute writes app3's gpsFromRun to clear the recording face on a switch to an idle route), census 21 -> 22 expressions. Re-pinned at Beta 1.312 (audit fixes Phase 2): the census regenerated 22 -> 24, the delta exactly the two adjudicated notesAside clears (finishRun in app3, unloadRouteToBoot in app5) added by the #268 finish-clear fix on PR #294.",
    "fix_id": "arch2-board",
    "id": "arch2-board-census-30",
-   "pattern": "\"expressions\": 22",
+   "pattern": "\"expressions\": 24",
    "type": "grep_present"
   },
   {
@@ -16350,6 +16350,15 @@
    "fix_id": "audit-fixes-phase-2",
    "id": "audit-p2-drive123-a8f",
    "pattern": "A8f a press weighs only cache entries missing from the size map",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-29",
+   "file": "parts/app3.js",
+   "fix": "Audit fixes Phase 2 (Data Guardian, Beta 1.312, 2026-11-29): #268 (Codex round-2 finding on PR #294) - a committed Finish is a deliberate clearing: finishRun zeroes the notes aside with the notes, so unknown-street notes do not ride the finish save back into storage; unloadRouteToBoot clears it at the same seat in app5.",
+   "fix_id": "audit-fixes-phase-2",
+   "id": "audit-p2-268-finish-clears-aside",
+   "pattern": "BOARD.zeroMarks(); notes = {}; notesAside = {};",
    "type": "grep_present"
   }
  ]

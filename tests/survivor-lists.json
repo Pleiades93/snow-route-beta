@@ -3248,6 +3248,26 @@
     "parts/whatsnew.js": "9f4061cef5cd07e0b24386c249de3b428fa73dce9b7fe0deb059eaf2c1b8b53d"
    },
    "issued": "2026-11-29 audit-fixes-phase-2"
+  },
+  {
+   "id": "audit-fixes-phase-2-r5",
+   "kind": "no-cut",
+   "reason": "Audit fixes Phase 2 (Beta 1.312): nothing removed, ported or restructured; the parts gain the fixes, the schema doc is rewritten.",
+   "changed": [
+    "parts/app1.js",
+    "parts/app3.js",
+    "parts/app4.js",
+    "parts/app5.js",
+    "parts/whatsnew.js"
+   ],
+   "files": {
+    "parts/app1.js": "d99f76bb56b776810dad4f69966ff6dc451d0a11e4e36d7b598df556e7fe6507",
+    "parts/app3.js": "e264358498c27ff46bcb22cdc408827ac29c1aa432db1f6373dc703208d57172",
+    "parts/app4.js": "75d5e2089ed5f977ce6d8686a55301c576c941ff387dce12543740ef9560f120",
+    "parts/app5.js": "977ed240d4e5237389720b63bc7880073c1604cc2eb43825a9b3b52a3c1f0578",
+    "parts/whatsnew.js": "9f4061cef5cd07e0b24386c249de3b428fa73dce9b7fe0deb059eaf2c1b8b53d"
+   },
+   "issued": "2026-11-29 audit-fixes-phase-2"
   }
  ]
 }

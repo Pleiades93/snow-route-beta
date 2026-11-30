@@ -166,7 +166,10 @@ surface or element, no snow status changed; the banner's
 shape, stay and styling are the standing ones. The rest of
 the phase is below the surface: backup export validation,
 the notes aside, the save retry cadence, the pack size
-map, and the storage schema doc.
+map, and the storage schema doc. A later fix in the same
+phase: a committed Finish clears the aside notes with the
+rest of the board - no surface change, the finish flow
+looks exactly as before.
 
 ## The snow rule (one rule, app-wide)
 

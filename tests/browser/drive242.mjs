@@ -39,6 +39,12 @@ ok('A2 after an ordinary save the unknown street note is still stored | ' + JSON
 const aRec = await J(`Object.keys(JSON.parse(recoveryObj().routes['5w'].notes)).sort()`);
 ok('A3 the recovery export carries the unknown street note too | ' + JSON.stringify(aRec), aRec.join() === 'Old Lane,Velmar');
 
+// ---------- E: a committed Finish is a deliberate clearing - the aside goes too ----------
+await ev(`(() => { startClean(); markDone('Velmar', 'tap'); return true; })()`); await sleep(300);
+await ev(`performReset(); true`); await sleep(300);
+const eStored = await J(`Object.keys(JSON.parse(localStorage.getItem('snowroute.5w.v4.notes'))).sort()`);
+ok('E1 a committed Finish clears the aside too: the unknown street note does not ride the finish save | ' + JSON.stringify(eStored), eStored.join() === '');
+
 // ---------- B: an unrestorable created route cannot poison a backup ----------
 const PACK = (name, street) => ({ name, area: 'Vaughan', primaries: [], roads: { [street]: [[[43.8, -79.57], [43.801, -79.571]]] }, reference: {} });
 const BAD = { ...PACK('Old Route', 'Old Street'), box: { w: -82.6, s: 41, e: -76.6, n: 44 } };

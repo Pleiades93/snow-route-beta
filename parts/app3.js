@@ -665,7 +665,7 @@ function finishRun() {
   // the teardown is the owner's (RUN.end): the counter bakes into the archive; copies and trail window go too
   RUN.end(); trail = []; markDirty('trail');
   if (archiving) HIST.replaceView(/** @type {HistoryEntry[]} */ (newHist));
-  BOARD.zeroMarks(); notes = {}; // Arch-2: the board half of this reset is the module's in-place zero (the run identity zeroed with RUN.end above)
+  BOARD.zeroMarks(); notes = {}; notesAside = {}; // Arch-2: the board half of this reset is the module's in-place zero (the run identity zeroed with RUN.end above)
   // no line to force-draw any more; the window itself was cleared with the counter records above
   stopGps(); deselect();
   // the sides write already landed; this pass carries the metadata - its details retry silently on the next save

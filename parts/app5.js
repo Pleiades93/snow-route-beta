@@ -460,7 +460,7 @@ function unloadRouteToBoot() { // route deleted while active: return to the boot
   if (hadRun) stopGps(true); // a clean on a deleted route cannot keep recording - its trail's slot no longer exists
   buildGeometry(/** @type {any} */ ({ roads: {}, reference: {}, primaries: [] })); // the eval-time emptiness a cold boot shows before any pick (drive149's zero-geometry state)
   if (map && window.GLP) window.GLP.rebuildRoute();
-  BOARD.emptyBoard(); notes = {}; runStart = 0; trail = []; trailSessions = []; // the eval empties (app1's declarations) - Arch-2: the board's six are emptied by the module
+  BOARD.emptyBoard(); notes = {}; notesAside = {}; runStart = 0; trail = []; trailSessions = []; // the eval empties (app1's declarations) - Arch-2: the board's six are emptied by the module
   HIST.unload(); // history empties and its snapshot retires with the route: a snapshot must never merge into another slot
   LS = { ...routeKeys('5w'), ...LS_GLOBAL }; // the eval default - the next pick repoints it via loadRoute
   activeRoute = null; routeLoaded = false;

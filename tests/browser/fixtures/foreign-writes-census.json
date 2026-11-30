@@ -15,7 +15,7 @@
     "engine.js"
   ],
   "totals": {
-    "expressions": 22,
+    "expressions": 24,
     "member": 31,
     "storage": 51,
     "idb": 2,
@@ -27,13 +27,13 @@
         "expressions": 0
       },
       "app3.js": {
-        "expressions": 7
+        "expressions": 8
       },
       "app4.js": {
         "expressions": 2
       },
       "app5.js": {
-        "expressions": 11
+        "expressions": 12
       },
       "create-packs.js": {
         "expressions": 0
@@ -98,6 +98,13 @@
       "file": "app3.js",
       "fn": "finishRun",
       "name": "notes",
+      "owner": "app1.js",
+      "occ": 1
+    },
+    {
+      "file": "app3.js",
+      "fn": "finishRun",
+      "name": "notesAside",
       "owner": "app1.js",
       "occ": 1
     },
@@ -175,6 +182,13 @@
       "file": "app5.js",
       "fn": "unloadRouteToBoot",
       "name": "notes",
+      "owner": "app1.js",
+      "occ": 1
+    },
+    {
+      "file": "app5.js",
+      "fn": "unloadRouteToBoot",
+      "name": "notesAside",
       "owner": "app1.js",
       "occ": 1
     },

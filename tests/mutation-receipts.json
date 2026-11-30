@@ -3343,6 +3343,114 @@
    "red": "scratch copy: drive242 - C2 FAIL (no drop banner), A2/A3 FAIL (the unknown-street note erased by an ordinary save: stored keys [Velmar] only), B2-B6 FAIL (userpacks carries the invalid route whole, no disclosure, RESTORE.plan null on the same device and after a wipe), D1 FAIL (30 history attempts over 30 flushes), D2 FAIL (31 after a forced flush); S0/C1/A1/B1 pass",
    "green": "real tree: drive242 14/14 checks, 0 exceptions - PASS (final head: C2 asserts the corrected banner wording - the file names 1 street the routes do not know - after the Codex P2 adjudication)",
    "issued": "2026-11-29 audit-fixes-phase-2"
+  },
+  {
+   "id": "audit-fixes-phase-2-drive242-r4",
+   "check": "tests/browser/drive242.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive242.mjs": "e36e5d6fca4221a8d8686af2f76f20b01169e0295b0f9f24764f7859c3eb75b6"
+   },
+   "mutation": "parts/app1.js, parts/app4.js and parts/app5.js restored to their pre-fix content (git HEAD, Beta 1.310) in a scratch copy - all seven Data Guardian fixes absent; full assemble. For E1 separately: the phase tree with only finishRun's aside clear reverted (notesAside kept at the committed Finish)",
+   "red": "scratch copy: drive242 - C2 FAIL (no drop banner), A2/A3 FAIL (unknown-street note erased by an ordinary save), B2-B6 FAIL (invalid route carried whole, plan null same-device and after wipe), D1 FAIL (30 tries), D2 FAIL (31). Aside-clear mutation: E1 FAIL - the unknown street note (Old Lane) rides the finish save back into storage",
+   "green": "real tree: drive242 15/15 checks, 0 exceptions - PASS, including E1 (a committed Finish clears the aside; the note is gone from storage after the finish save)",
+   "issued": "2026-11-29 audit-fixes-phase-2"
+  },
+  {
+   "id": "audit-fixes-phase-2-drive136",
+   "check": "tests/browser/drive136.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive136.mjs": "6a858f3f8270138e551d8c69955134a5403635482c3a8d180c1f3c6ad8e11a08"
+   },
+   "mutation": "parts/app4.js restored to pre-fix content (git HEAD, Beta 1.310) in a scratch copy - the restore drop banner absent; full assemble",
+   "red": "scratch copy: drive136 F11d FAIL (no banner on the corrupt-snapshot restore; the other 25 checks pass). On the phase tree before the boot-marker wait, CI run 46323697780 also failed F11e/F12a and local runs crashed mid-F12 - F11d's banner-delayed reload (3s) landed inside the following sections",
+   "green": "real tree: drive136 26/26 checks, 0 exceptions - PASS; F11d asserts the banner and waits for the restore's reload by boot marker before reading state",
+   "issued": "2026-11-29 audit-fixes-phase-2"
+  },
+  {
+   "id": "audit-fixes-phase-2-drive154",
+   "check": "tests/browser/drive154.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive154.mjs": "c9978427d778b3790bbc7b2a41722cd0dcdc109c957e2ed018d7401023bdd99b"
+   },
+   "mutation": "the phase tree's page rebuilt from pre-fix parts (git HEAD, Beta 1.310; the rebuilt scratch page hashes to the live Beta 1.311 build) - the restore drop banner absent",
+   "red": "pre-fix tree: drive154 H5 FAIL - no banner records the tombstoned route's skip (toastH5txt null); the other 21 checks pass, including every state assertion",
+   "green": "real tree: drive154 22/22 checks, 0 exceptions - PASS; H5 asserts the recorded banner head 'Restore finished' and the same state assertions",
+   "issued": "2026-11-29 audit-fixes-phase-2"
+  },
+  {
+   "id": "audit-fixes-phase-2-drive146",
+   "check": "tests/browser/drive146.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive146.mjs": "5ad6e05526ef0764593c876030b9cb5533137ad0347308aa5320959880ed8d5f"
+   },
+   "mutation": "the phase tree before the boot-marker wait at E1 (the restore there drops the carried snapshot, so its reload rides 3s behind the banner while the drive slept 1600ms and read the pre-reload page)",
+   "red": "CI run 46323697780: drive146 FAIL - no result block (exit 1): E2b's buildBackup evaluation returned undefined against the page mid-reload (JSON.parse 'undefined'); local runs crashed the same way at E2",
+   "green": "real tree: drive146 27/27 checks, 0 exceptions - PASS; E1 now waits for the restore's reload by boot marker before the export sections",
+   "issued": "2026-11-29 audit-fixes-phase-2"
+  },
+  {
+   "id": "audit-fixes-phase-2-drive145",
+   "check": "tests/browser/drive145.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive145.mjs": "9ff118e68ac0986d67a109c7b3cbbbec6ad8daf934fd13007d28b2def83af3a7"
+   },
+   "mutation": "parts/app4.js restored to pre-fix content (git HEAD, Beta 1.310) in a scratch copy - the restore drop banner absent; full assemble",
+   "red": "scratch copy: drive145 N13d, N13e, N13f, N13g FAIL (no banner on restores carrying unknown names in done, v1 fields, history items or object-form notes); the other 59 checks pass. CI run 46323697780 showed the same four failing on the phase tree before the flip, with banner shown: true in its own data",
+   "green": "real tree: the four checks now assert the surfaced report (banner shown) with the same known-names-land conjuncts; local full runs of drive145 crash in later sections on this rig's reload-poll timing on both trees, so the green is judged by the CI re-run on this head",
+   "issued": "2026-11-29 audit-fixes-phase-2"
+  },
+  {
+   "id": "audit-fixes-phase-2-e2e-e26c",
+   "check": "tests/browser/e2e-offline.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/e2e-offline.mjs": "0e43817b13a8fcd4a1be1bfded5f54697a81e3936d4320063cb98ca82d0ecb7b"
+   },
+   "mutation": "parts/app5.js restored to pre-fix content (git HEAD, Beta 1.310) in a scratch copy - the pack size map absent, so a full migration pass blob-weighs every live entry again",
+   "red": "phase tree before the assertion update, CI run 46323697780 offline-e2e: E26c FAIL - a removal earns the full pass (skipped false, fast false, census re-earned at E26c2) but blobs is 0, where the pre-#274 observable expected weighing reads; every live entry's size is in the persisted map",
+   "green": "real tree: E26c asserts the full pass with blobs === 0 (the size map covers every live entry); judged by the CI re-run on this head - the e2e suite does not run on the local rig",
+   "issued": "2026-11-29 audit-fixes-phase-2"
+  },
+  {
+   "id": "audit-fixes-phase-2-drive145-r2",
+   "check": "tests/browser/drive145.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive145.mjs": "6db3ff344487806b868bec44155caf54f4bcea6a7f3950e3d3f517a5070327f6"
+   },
+   "mutation": "parts/app4.js restored to pre-fix content (git HEAD, Beta 1.310) in a scratch copy - the restore drop banner absent; full assemble",
+   "red": "scratch copy: drive145 N13d, N13e, N13f, N13g FAIL (no banner on restores carrying unknown names in done, v1 fields, history items or object-form notes); the other 59 checks pass. CI run 46323697780 showed the same four failing on the phase tree before the flip, with banner shown: true in its own data",
+   "green": "real tree: the four checks assert the surfaced report (banner shown) with the same known-names-land conjuncts (names wrapped at string seams for the line limit, text identical); local full runs crash in later sections on this rig's reload-poll timing on both trees, so the green is judged by the CI re-run on this head",
+   "issued": "2026-11-29 audit-fixes-phase-2"
+  },
+  {
+   "id": "audit-fixes-phase-2-drive154-r2",
+   "check": "tests/browser/drive154.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive154.mjs": "cd9c29b27228e8bab5f80d3aa4e4a81c19c6afcabbf1bcef1a5cd1440ef88635"
+   },
+   "mutation": "the phase tree's page rebuilt from pre-fix parts (git HEAD, Beta 1.310; the rebuilt scratch page hashes to the live Beta 1.311 build) - the restore drop banner absent",
+   "red": "pre-fix tree: drive154 H5 FAIL - no banner records the tombstoned route's skip (toastH5txt null); the other 21 checks pass, including every state assertion",
+   "green": "real tree: drive154 22/22 checks, 0 exceptions - PASS; H5 asserts the recorded banner head 'Restore finished' and the same state assertions (name wrapped at a string seam, text identical)",
+   "issued": "2026-11-29 audit-fixes-phase-2"
+  },
+  {
+   "id": "audit-fixes-phase-2-e2e-e26c-r2",
+   "check": "tests/browser/e2e-offline.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/e2e-offline.mjs": "6dc7671f6e75ada9f94c7aa5e9a1ba1ca9120bea95c3b0704fe025d1009b26e0"
+   },
+   "mutation": "parts/app5.js restored to pre-fix content (git HEAD, Beta 1.310) in a scratch copy - the pack size map absent, so a full migration pass blob-weighs every live entry again",
+   "red": "phase tree before the assertion update, CI run 46323697780 offline-e2e: E26c FAIL - a removal earns the full pass (skipped false, fast false, census re-earned at E26c2) but blobs is 0, where the pre-#274 observable expected weighing reads; every live entry's size is in the persisted map",
+   "green": "real tree: E26c asserts the full pass with blobs === 0 (the size map covers every live entry; name wrapped at a string seam, text identical); judged by the CI re-run on this head - the e2e suite does not run on the local rig",
+   "issued": "2026-11-29 audit-fixes-phase-2"
   }
  ]
 }

@@ -13,7 +13,7 @@ out route's own progress, notes and history still ride in the file, and a
 restore skips a route it cannot know instead of refusing the file whole.
 Notes for streets a route no longer has were stripped at load and then
 erased for good by the next ordinary save; they are now kept aside at
-load and merged back on every save, the same treatment history already
+load and merged back on every ordinary save, the same treatment history already
 had. A restore now reports in one banner line whatever it could not
 land whole (a snapshot that does not validate, street names the routes
 do not know, routes this phone no longer has); a restore with nothing

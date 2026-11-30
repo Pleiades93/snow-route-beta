@@ -1669,6 +1669,158 @@
     "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
    },
    "issued": "2026-11-29 audit-fixes-phase-2"
+  },
+  {
+   "id": "audit-fixes-phase-2-r6",
+   "kind": "app",
+   "anchors": {
+    "functions": [
+     "saveAll",
+     "loadRouteState",
+     "serialiseNotes",
+     "validatedUps",
+     "migratePack",
+     "packSizesLoad",
+     "packSizesSave"
+    ],
+    "elements": [],
+    "guards": []
+   },
+   "changed": [
+    "parts/app1.js",
+    "parts/app3.js",
+    "parts/app4.js",
+    "parts/app5.js",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "id": "caller:loadRouteState:parts/app5.js:loadRoute",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - loadRouteState() is called from loadRoute in parts/app5.js",
+     "status": "covered",
+     "note": "Every route load runs the notes strip; drive242 A1 calls loadRouteState directly and pins the view/storage split, and the whole battery boots through this caller."
+    },
+    {
+     "id": "caller:migratePack:parts/create-packs.js:top-level",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - migratePack() is called from top-level in parts/create-packs.js",
+     "status": "covered",
+     "note": "The boot-chained migration weighs through the size map and records heal sizes; the offline e2e pack-migration checks and drive123's boot census exercise this caller."
+    },
+    {
+     "id": "caller:packSizesLoad:parts/app4.js:xPre:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - packSizesLoad() is called from xPre:click in parts/app4.js",
+     "status": "covered",
+     "note": "drive123 A8f: a press seeds from the persisted map and blob-weighs exactly the one unmapped entry of three (observed 4 weighs without the fix)."
+    },
+    {
+     "id": "caller:packSizesLoad:parts/app5.js:migratePack",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - packSizesLoad() is called from migratePack in parts/app5.js",
+     "status": "covered",
+     "note": "The migration's full pass reads the same map before weighing; boot runs in every drive and the offline e2e migration checks pin its census behaviour."
+    },
+    {
+     "id": "caller:packSizesSave:parts/app4.js:xPre:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - packSizesSave() is called from xPre:click in parts/app4.js",
+     "status": "covered",
+     "note": "Presses that complete persist the live size map; drive123 A8/A8d/A8e run presses to completion, and A8f's seed relies on the same key the press writes."
+    },
+    {
+     "id": "caller:packSizesSave:parts/app5.js:migratePack",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - packSizesSave() is called from migratePack in parts/app5.js",
+     "status": "covered",
+     "note": "The migration persists heal sizes pruned to live keys; exercised on every boot in the battery and pinned by the offline e2e migration race checks."
+    },
+    {
+     "id": "caller:saveAll:parts/app1.js:f",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - saveAll() is called from f in parts/app1.js",
+     "status": "covered",
+     "note": "The flush path into saveAll: drive242 D1/D2 drive PERSIST.flush under a fault-injected history write and count the saveAll attempts (1 per cadence window, forced immediate)."
+    },
+    {
+     "id": "caller:saveAll:parts/app2.js:saveAllWarned",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - saveAll() is called from saveAllWarned in parts/app2.js",
+     "status": "covered",
+     "note": "The marking path's warned save writes notes through serialiseNotes; drive242 A2 pins the merged write form after an ordinary save."
+    },
+    {
+     "id": "caller:saveAll:parts/app3.js:finishRun",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - saveAll() is called from finishRun in parts/app3.js",
+     "status": "covered",
+     "note": "Finish saves through the same serialiseNotes form (drive242 A2); the finish callers themselves are pinned by the finish drives (drive118 suite 11, drive176)."
+    },
+    {
+     "id": "caller:saveAll:parts/app4.js:top-level",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - saveAll() is called from top-level in parts/app4.js",
+     "status": "covered",
+     "note": "Export and restore reconcile through saveAll; drive242 B and C sections run backupObj and restoreBackup end to end on this tree."
+    },
+    {
+     "id": "caller:saveAll:parts/app5.js:pack",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - saveAll() is called from pack in parts/app5.js",
+     "status": "covered",
+     "note": "The pack write path's save uses the same notes write form pinned by drive242 A2/A3; create-route drives cover the caller itself."
+    },
+    {
+     "id": "caller:serialiseNotes:parts/app1.js:saveAll",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - serialiseNotes() is called from saveAll in parts/app1.js",
+     "status": "covered",
+     "note": "drive242 A2: after an ordinary saveAll the unknown-street note is still in the stored record (observed erased without the fix)."
+    },
+    {
+     "id": "caller:serialiseNotes:parts/app4.js:o",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - serialiseNotes() is called from o in parts/app4.js",
+     "status": "covered",
+     "note": "drive242 A3: the recovery export's notes carry the load-dropped street too (observed missing without the fix)."
+    },
+    {
+     "id": "caller:validatedUps:parts/app4.js:top-level",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - validatedUps() is called from top-level in parts/app4.js",
+     "status": "covered",
+     "note": "drive242 B2/B5: both exporters exclude the invalid created route and disclose it by name (observed carried whole without the fix)."
+    },
+    {
+     "id": "caller:validatedUps:parts/app4.js:upsCarry",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - validatedUps() is called from upsCarry in parts/app4.js",
+     "status": "covered",
+     "note": "drive242 B2/B5: the carried set is the validated form only - good-route rides, old-route does not, on both the strict and recovery exports."
+    }
+   ],
+   "files": {
+    "parts/app1.js": "d99f76bb56b776810dad4f69966ff6dc451d0a11e4e36d7b598df556e7fe6507",
+    "parts/app2.js": "2f0da7d3a3e36e8d12df88e987663440b81e3c76dbd1de09f08403809aafa1ac",
+    "parts/app3.js": "e264358498c27ff46bcb22cdc408827ac29c1aa432db1f6373dc703208d57172",
+    "parts/app4.js": "75d5e2089ed5f977ce6d8686a55301c576c941ff387dce12543740ef9560f120",
+    "parts/app5.js": "977ed240d4e5237389720b63bc7880073c1604cc2eb43825a9b3b52a3c1f0578",
+    "parts/brand-snow.js": "56628dc1a8cbba88838bcd74e4d483b20a3323bb0180c813987459c0fd316477",
+    "parts/create-cache.js": "71e37185252ee6560596d75b148f8271d3b7ec554f899d519c82834cb6e70b00",
+    "parts/create-citydata.js": "ff0010526851d6ea4fc98dab4d0d8f564642175dbfe62f27360b121864d98ed3",
+    "parts/create-fetch.js": "e92303dca2dcf323438ba055ed567bc393639c855a30d4989ac628d9fe6504fd",
+    "parts/create-packs.js": "6870ba2462fdc054360db129c613f0d8f1a4f23dac53f87f05b8a26aa3885b35",
+    "parts/create-pick.js": "e624b6d0d5e442911c562f3cbbd0463effaae1c2d9047dfe9a81727ce041c806",
+    "parts/create-save.js": "f84ccb213df2c923a16a500603dc9b6b6e462058820f53c0a796bfbb2c731c99",
+    "parts/data.js": "b0ba66e297ee43e1caa4339ee607775ebf38cfeafd5c15bd8c0efcc0fae75545",
+    "parts/engine.js": "fabfd153cad550e607fac4e11d6facc4ebbf029a55cb4c50ef770fc1373e9eb1",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "9f4061cef5cd07e0b24386c249de3b428fa73dce9b7fe0deb059eaf2c1b8b53d",
+    "parts/head.html": "35e3b1526466da6e793d6743fb502a3a9476158bf8255a0ab22d396e70325a58",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-11-29 audit-fixes-phase-2"
   }
  ]
 }
