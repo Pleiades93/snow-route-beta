@@ -1,12 +1,33 @@
 # Boot waterfall audit (GF3)
 
 Status: diagnostic only, measured on Beta 1.305 (main 69472803). This round
-changed no app code and proposes no budget. The budget field stays as GF1
-left it:
+changed no app code and proposes no budget. The budget was set later, from
+a fresh measurement of the then-current build (see "Budget" below):
 
 ```
-budget: null
+budget: 17470
 ```
+
+## Budget
+
+Set 2026-11-30 under Andrew's ruling of 2026-11-29: whatever the current
+speed is becomes the standard. Measured on Beta 1.314 (main d4121492) with
+this doc's own protocol (`tests/browser/coldstart.mjs --waterfall`, 5
+alternating slow/control pairs, fresh profile per run, the same validity
+checks and the same settled-picker-paint endpoint): the slow leg's settled
+picker paint median is 17,470 ms over 5 of 5 valid runs, range
+17,369-17,658 ms (spread 289 ms); 30 of 30 checks green, no failed
+requests, no page errors. The control leg's median is 7,118 ms (range
+6,600-9,166 ms); it is not the budgeted leg. The limiter is the emulated
+link itself: the shell document's transfer is 11,971 ms of the 17,470 ms
+total (345,903 wire bytes at the profile's 50,000 B/s, the stream shared
+with the library's parallel fetch). Against the stale 1.305 read below
+(21,063 ms slow), the slow leg is faster, as expected: proposals 1, 3 and
+4 shipped after it (1.308, 1.307, 1.306). The control leg reads slower
+than 1.305's 6,027 ms inside a wide spread. Rig: the maintainer VM, the
+same yardstick as GF1 and this audit - a rig number for comparing changes,
+not a claim about any phone. The capture is kept with the round's
+evidence (coldstart-budget-2026-11-30).
 
 ## The short version: where the seconds and bytes go
 
