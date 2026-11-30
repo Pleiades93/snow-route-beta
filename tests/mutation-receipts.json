@@ -3667,6 +3667,18 @@
    "red": "scratch copy: drive174 - T5 FAIL (the real crPendStreet does not store a __proto__ street as an own pending entry), T6 FAIL (the pending map is not prototype-free after DRAFT.clearAll); T1-T4 pass",
    "green": "real tree: drive174 6/6 checks, 0 exceptions - PASS (final bytes, after the comment trims)",
    "issued": "2026-11-29 audit-fixes-phase-3"
+  },
+  {
+   "id": "audit-fixes-phase-3-drive243-r5",
+   "check": "tests/browser/drive243.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive243.mjs": "fd25b97955cb50f2afd2cda14652b7d74b78530b78aa5a046f4d2ff82e244bb0"
+   },
+   "mutation": "parts/create-cache.js with the refused-grid detach line (crGrid = null at the cap refusal) removed in the standing tree; full assemble",
+   "red": "mutant tree: drive243 21 checks, 1 failure - E1b FAIL: the local preparation lands degraded with the grid retained (gridNull false), and crGridResume then fetches the refused city whole (service calls 1 -> 1149 for the 1148-cell grid). Full phase red on the pre-fix scratch: A1-A3, B1, C1-C4, D1, E1-E3, F1, G1/G2 fail",
+   "green": "real tree: drive243 21/21 checks, 0 exceptions - PASS (final bytes, header at its test purpose)",
+   "issued": "2026-11-29 audit-fixes-phase-3"
   }
  ]
 }

@@ -2,8 +2,7 @@ import { launchDrive, finish, bootThrough } from './harness.mjs';
 const { proc, ev, consoleLog, sleep, poll } = await launchDrive();
 await bootThrough(ev, poll);
 
-// drive243: Create Route round of the graded audit fixes.
-// Findings #283 to #289 and #292, each graded before fixing.
+// Verify Create Route deadlines, selection, cancellation, and cache failures.
 
 // The catalogue load gets a deadline and stops latching failures.
 // crResolve picks the run the tap lies on: segment distance.
