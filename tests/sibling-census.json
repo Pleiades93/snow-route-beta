@@ -2967,6 +2967,275 @@
     "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
    },
    "issued": "2026-11-29 audit-fixes-phase-3"
+  },
+  {
+   "id": "audit-fixes-phase-3-r3",
+   "kind": "app",
+   "anchors": {
+    "functions": [
+     "crPackIndexLoad",
+     "crResolve",
+     "crPackServe",
+     "crPackAbort",
+     "crGridStop",
+     "crRunCitySearch",
+     "crIdbOpen",
+     "crIdbDelete",
+     "crOverpassFetch",
+     "crAbortOp",
+     "crGridFinish",
+     "pickStreet"
+    ],
+    "elements": [],
+    "guards": []
+   },
+   "changed": [
+    "parts/create-cache.js",
+    "parts/create-citydata.js",
+    "parts/create-fetch.js",
+    "parts/create-pick.js",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "id": "caller:crAbortOp:parts/create-cache.js:crCityPrepare",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - crAbortOp() is called from crCityPrepare in parts/create-cache.js",
+     "status": "covered",
+     "note": "covered: the op abort now also stops a pack download the op started; every caller aborts to stop work, none relies on a pack surviving its op."
+    },
+    {
+     "id": "caller:crAbortOp:parts/create-cache.js:crGridStall",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - crAbortOp() is called from crGridStall in parts/create-cache.js",
+     "status": "covered",
+     "note": "covered: the op abort now also stops a pack download the op started; every caller aborts to stop work, none relies on a pack surviving its op."
+    },
+    {
+     "id": "caller:crAbortOp:parts/create-cache.js:crGridStop",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - crAbortOp() is called from crGridStop in parts/create-cache.js",
+     "status": "covered",
+     "note": "covered: the op abort now also stops a pack download the op started; every caller aborts to stop work, none relies on a pack surviving its op."
+    },
+    {
+     "id": "caller:crAbortOp:parts/create-citydata.js:crCancelPrep",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - crAbortOp() is called from crCancelPrep in parts/create-citydata.js",
+     "status": "covered",
+     "note": "covered: the op abort now also stops a pack download the op started; every caller aborts to stop work, none relies on a pack surviving its op."
+    },
+    {
+     "id": "caller:crAbortOp:parts/create-citydata.js:crPrepWatchdog",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - crAbortOp() is called from crPrepWatchdog in parts/create-citydata.js",
+     "status": "covered",
+     "note": "covered: the op abort now also stops a pack download the op started; every caller aborts to stop work, none relies on a pack surviving its op."
+    },
+    {
+     "id": "caller:crAbortOp:parts/create-citydata.js:crStartPrep",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - crAbortOp() is called from crStartPrep in parts/create-citydata.js",
+     "status": "covered",
+     "note": "covered: the op abort now also stops a pack download the op started; every caller aborts to stop work, none relies on a pack surviving its op."
+    },
+    {
+     "id": "caller:crAbortOp:parts/create-fetch.js:lastFail",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - crAbortOp() is called from lastFail in parts/create-fetch.js",
+     "status": "covered",
+     "note": "covered: the op abort now also stops a pack download the op started; every caller aborts to stop work, none relies on a pack surviving its op."
+    },
+    {
+     "id": "caller:crAbortOp:parts/create-pick.js:exitCreate",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - crAbortOp() is called from exitCreate in parts/create-pick.js",
+     "status": "covered",
+     "note": "covered: the op abort now also stops a pack download the op started; every caller aborts to stop work, none relies on a pack surviving its op."
+    },
+    {
+     "id": "caller:crGridFinish:parts/create-cache.js:crGridPump",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - crGridFinish() is called from crGridPump in parts/create-cache.js",
+     "status": "covered",
+     "note": "covered: the pump tail is the one finish per completion; the stall path keeps its own deliberate finish, unchanged."
+    },
+    {
+     "id": "caller:crGridFinish:parts/create-cache.js:crGridStall",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - crGridFinish() is called from crGridStall in parts/create-cache.js",
+     "status": "covered",
+     "note": "covered: the pump tail is the one finish per completion; the stall path keeps its own deliberate finish, unchanged."
+    },
+    {
+     "id": "caller:crGridStop:parts/create-cache.js:crCityPrepare",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - crGridStop() is called from crCityPrepare in parts/create-cache.js",
+     "status": "covered",
+     "note": "covered: stopping a grid now also aborts its pack, as the stall path already did; every caller stops the grid wholesale."
+    },
+    {
+     "id": "caller:crGridStop:parts/create-citydata.js:crCancelPrep",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - crGridStop() is called from crCancelPrep in parts/create-citydata.js",
+     "status": "covered",
+     "note": "covered: stopping a grid now also aborts its pack, as the stall path already did; every caller stops the grid wholesale."
+    },
+    {
+     "id": "caller:crGridStop:parts/create-citydata.js:crStartPrep",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - crGridStop() is called from crStartPrep in parts/create-citydata.js",
+     "status": "covered",
+     "note": "covered: stopping a grid now also aborts its pack, as the stall path already did; every caller stops the grid wholesale."
+    },
+    {
+     "id": "caller:crGridStop:parts/create-pick.js:exitCreate",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - crGridStop() is called from exitCreate in parts/create-pick.js",
+     "status": "covered",
+     "note": "covered: stopping a grid now also aborts its pack, as the stall path already did; every caller stops the grid wholesale."
+    },
+    {
+     "id": "caller:crIdbOpen:parts/create-cache.js:crIdbDelete",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - crIdbOpen() is called from crIdbDelete in parts/create-cache.js",
+     "status": "covered",
+     "note": "covered: the open now settles null at a deadline; every caller already degrades on null."
+    },
+    {
+     "id": "caller:crIdbOpen:parts/create-cache.js:crIdbGet",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - crIdbOpen() is called from crIdbGet in parts/create-cache.js",
+     "status": "covered",
+     "note": "covered: the open now settles null at a deadline; every caller already degrades on null."
+    },
+    {
+     "id": "caller:crIdbOpen:parts/create-cache.js:crIdbPut",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - crIdbOpen() is called from crIdbPut in parts/create-cache.js",
+     "status": "covered",
+     "note": "covered: the open now settles null at a deadline; every caller already degrades on null."
+    },
+    {
+     "id": "caller:crOverpassFetch:parts/create-fetch.js:crSourceExtract",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - crOverpassFetch() is called from crSourceExtract in parts/create-fetch.js",
+     "status": "covered",
+     "note": "covered: a 429 now backs off inside the same budget before failover; the one caller reads the same result shapes."
+    },
+    {
+     "id": "caller:crPackAbort:parts/create-cache.js:crGridStall",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - crPackAbort() is called from crGridStall in parts/create-cache.js",
+     "status": "covered",
+     "note": "covered: two new callers (grid stop, op abort) join the stall path; aborting a pack slug is idempotent."
+    },
+    {
+     "id": "caller:crPackAbort:parts/create-cache.js:crGridStop",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - crPackAbort() is called from crGridStop in parts/create-cache.js",
+     "status": "covered",
+     "note": "covered: two new callers (grid stop, op abort) join the stall path; aborting a pack slug is idempotent."
+    },
+    {
+     "id": "caller:crPackAbort:parts/create-fetch.js:crAbortOp",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - crPackAbort() is called from crAbortOp in parts/create-fetch.js",
+     "status": "covered",
+     "note": "covered: two new callers (grid stop, op abort) join the stall path; aborting a pack slug is idempotent."
+    },
+    {
+     "id": "caller:crPackIndexLoad:parts/app3.js:snapGeoEnsure",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - crPackIndexLoad() is called from snapGeoEnsure in parts/app3.js",
+     "status": "covered",
+     "note": "covered: a failed or timed-out load no longer rides the session; every caller already handles null and retries on its next call."
+    },
+    {
+     "id": "caller:crPackIndexLoad:parts/create-citydata.js:crPackResolveCity",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - crPackIndexLoad() is called from crPackResolveCity in parts/create-citydata.js",
+     "status": "covered",
+     "note": "covered: a failed or timed-out load no longer rides the session; every caller already handles null and retries on its next call."
+    },
+    {
+     "id": "caller:crPackIndexLoad:parts/create-citydata.js:crWarmCityLibrary",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - crPackIndexLoad() is called from crWarmCityLibrary in parts/create-citydata.js",
+     "status": "covered",
+     "note": "covered: a failed or timed-out load no longer rides the session; every caller already handles null and retries on its next call."
+    },
+    {
+     "id": "caller:crPackIndexLoad:parts/create-pick.js:crRenderCityChoices",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - crPackIndexLoad() is called from crRenderCityChoices in parts/create-pick.js",
+     "status": "covered",
+     "note": "covered: a failed or timed-out load no longer rides the session; every caller already handles null and retries on its next call."
+    },
+    {
+     "id": "caller:crPackServe:parts/create-fetch.js:crSourceExtract",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - crPackServe() is called from crSourceExtract in parts/create-fetch.js",
+     "status": "covered",
+     "note": "covered: the one caller now passes its op and remaining budget; result shapes unchanged."
+    },
+    {
+     "id": "caller:crResolve:parts/create-citydata.js:crSweepPending",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - crResolve() is called from crSweepPending in parts/create-citydata.js",
+     "status": "covered",
+     "note": "covered: the run is chosen by distance along the run; both callers want the street the point belongs to."
+    },
+    {
+     "id": "caller:crResolve:parts/create-pick.js:pickStreet",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - crResolve() is called from pickStreet in parts/create-pick.js",
+     "status": "covered",
+     "note": "covered: the run is chosen by distance along the run; both callers want the street the point belongs to."
+    },
+    {
+     "id": "caller:crRunCitySearch:parts/create-pick.js:crRunCityTypeahead",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - crRunCitySearch() is called from crRunCityTypeahead in parts/create-pick.js",
+     "status": "covered",
+     "note": "covered: the search aborts at its deadline and lands its error state; the typeahead caller supersedes searches as before."
+    },
+    {
+     "id": "caller:pickStreet:parts/create-pick.js:map:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - pickStreet() is called from map:click in parts/create-pick.js",
+     "status": "covered",
+     "note": "covered: the map tap entry is unchanged; the busy flag and one-shot rules inside the pick are session- and answer-scoped now."
+    },
+    {
+     "id": "gesture:parts/create-pick.js:map:click",
+     "kind": "gesture",
+     "source": "derived: handler scan - the map click handler in parts/create-pick.js touches pickStreet without dismissing it",
+     "status": "covered",
+     "note": "covered: the map tap still enters pickStreet; no gesture handling changed."
+    }
+   ],
+   "files": {
+    "parts/app1.js": "d99f76bb56b776810dad4f69966ff6dc451d0a11e4e36d7b598df556e7fe6507",
+    "parts/app2.js": "2f0da7d3a3e36e8d12df88e987663440b81e3c76dbd1de09f08403809aafa1ac",
+    "parts/app3.js": "e264358498c27ff46bcb22cdc408827ac29c1aa432db1f6373dc703208d57172",
+    "parts/app4.js": "6dc6b82e81db2638e28cffd206559a84744033ea54407f905d3b99886d5a483a",
+    "parts/app5.js": "523fa7889474a4604c9c62a4a569adf623e0ca342522173aaa5bdae8b3225a73",
+    "parts/brand-snow.js": "56628dc1a8cbba88838bcd74e4d483b20a3323bb0180c813987459c0fd316477",
+    "parts/create-cache.js": "2865a4236f57006dd803a83f7a87bcbdd2b4dd5517a1936af4bb1156b3479d35",
+    "parts/create-citydata.js": "492abf8d258aa32ca6627c6da40f45fe0b62316b6e6355c3b7896f1bb303c765",
+    "parts/create-fetch.js": "7c3688ffd0e8a83f88377548654d4c65c5e43c49fdf81c1945a208a161e65f7a",
+    "parts/create-packs.js": "6870ba2462fdc054360db129c613f0d8f1a4f23dac53f87f05b8a26aa3885b35",
+    "parts/create-pick.js": "fd81e408faad8e96c713cd75e2a9142b82402b6bd0eac3828e4951059f5bb758",
+    "parts/create-save.js": "f84ccb213df2c923a16a500603dc9b6b6e462058820f53c0a796bfbb2c731c99",
+    "parts/data.js": "b0ba66e297ee43e1caa4339ee607775ebf38cfeafd5c15bd8c0efcc0fae75545",
+    "parts/engine.js": "fabfd153cad550e607fac4e11d6facc4ebbf029a55cb4c50ef770fc1373e9eb1",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "d5ed9f5416b754b4f09d21851418f4580254d5863606ee3d447878b07221d934",
+    "parts/head.html": "35e3b1526466da6e793d6743fb502a3a9476158bf8255a0ab22d396e70325a58",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-11-29 audit-fixes-phase-3"
   }
  ]
 }

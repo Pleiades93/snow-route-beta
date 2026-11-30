@@ -187,7 +187,10 @@ are the standing ones. The rest of the phase is below
 the surface: load and search deadlines, the tapped
 run chosen by distance along the street, pack budget
 and abort wiring, the top-up one-shot rule, and the
-street cache's settlement deadlines.
+street cache's settlement deadlines. A follow-up at
+the same head re-pinned proof-1253 for the extended
+hint remedy and reworded one comment; no surface
+change.
 
 ## The snow rule (one rule, app-wide)
 

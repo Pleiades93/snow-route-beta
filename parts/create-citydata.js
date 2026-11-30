@@ -114,7 +114,7 @@ async function crPackServe(box, name, sessionOk, op, budgetMs) { // a way belong
   const loadP = crPackLoad(ctx.slug);
   try { els = await (budgetMs > 0 ? Promise.race([loadP, new Promise(res => { raceTo = setTimeout(() => { budgetOut = true; res(null); }, budgetMs); })]) : loadP); } catch (e) { els = null; } finally { if (raceTo) clearTimeout(raceTo); }
   if (sessionOk && !sessionOk()) return { ok: false, kind: 'stale' }; // superseded while the pack downloaded: land nowhere (CG-PF-05)
-  if (budgetOut) return { ok: false, kind: 'unreachable' }; // the caller's budget ran out on the pack: a failed extract, never a second full budget at the service
+  if (budgetOut) return { ok: false, kind: 'unreachable' }; // the caller's budget ran out on the pack: a failed extract, not a second full budget at the service
   if (!els) {
     ctx.failed = true;
     if (!crPackNote) { crPackNote = 'service'; crRenderHint(); } // the pack fell back to the service; the state is recorded, not announced

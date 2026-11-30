@@ -53,7 +53,7 @@ check('2: precedence - an in-flight Cancel outranks the offer, the offer outrank
 check('3: the failed state keys on the failure SOURCE (crFailFromGrid), and a grid failure resumes',
   decision.includes("if (crFailFromGrid) return { label: 'Retry', act: 'resume' };"));
 check('4: the dense box failure prepares at the map centre, labelled as what it does',
-  decision.includes("kind === 'dense') return { label: 'Prepare this area', act: 'prepare-centre' };"));
+  decision.includes("crPrepFail.kind === 'dense' || crPrepFail.kind === 'toobig'))\n      return { label: 'Prepare this area', act: 'prepare-centre' };"));
 check('5: degraded without a grid offers no button (no promise without a remedy)',
   decision.includes("if (!crGrid) return { label: '', act: '' };"));
 check('6: the ready state offers no button and no dispatch (the 1.153 design), and the zoom offer falls through only for unbranched states',

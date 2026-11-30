@@ -3631,6 +3631,18 @@
    "red": "scratch copy: drive174 - T5 FAIL (the real crPendStreet does not store a __proto__ street as an own pending entry), T6 FAIL (the pending map is not prototype-free after DRAFT.clearAll); T1-T4 pass",
    "green": "real tree: drive174 6/6 checks, 0 exceptions - PASS (final bytes, after the comment trims)",
    "issued": "2026-11-29 audit-fixes-phase-3"
+  },
+  {
+   "id": "audit-fixes-phase-3-proof-1253",
+   "check": "tests/proof/proof-1253.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-1253.mjs": "a4a6a92beb4aaf6181a380816c2eb4d4e311b589ce05ed8d276eaf6a71f9634b"
+   },
+   "mutation": "parts/create-pick.js with this phase's crHintAction change (the dense remedy extended to the toobig refusal kind, the line wrapped for the line limit) against the proof's standing pin of the single-kind line",
+   "red": "PR #295 head d5cb127a, CI build-and-test step 47 and local run: proof-1253 11 passed, 1 failed - check 4 FAIL (the pin names the pre-#287 line: kind === 'dense') return ...)",
+   "green": "real tree after the re-pin to the surviving two-line text: proof-1253 12 passed, 0 failed; full battery 109/109",
+   "issued": "2026-11-29 audit-fixes-phase-3"
   }
  ]
 }
