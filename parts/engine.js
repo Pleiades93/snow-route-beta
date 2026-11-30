@@ -1882,6 +1882,14 @@ function applyGlow() {
 function managePulse() {
   // the selection breathes in the street's own colour: glow stack and vibrant redraw pulse together, lit from within
   const want = currentSelList().length > 0 && !!GLM && !!GLM.getLayer('sel-glow1-s'); // the pulse follows the selection LIST, not the anchor - a selection held only in selSet breathes too
+  const setOp = /** @param {string} id @param {number} v */ (id, v) => { if (GLM.getLayer(id)) GLM.setPaintProperty(id, 'line-opacity', v); };
+  const reduced = typeof window !== 'undefined' && !!window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (want && reduced) { // reduced motion: the selection holds its lit value, no breathing
+    if (pulseTimer) { clearInterval(pulseTimer); pulseTimer = null; }
+    Object.keys(glowAnim.op).forEach(id => setOp(id, glowAnim.op[id][0] + glowAnim.op[id][1]));
+    setOp('t1-sel', glowAnim.road[0] + glowAnim.road[1]); setOp('t1-selband', glowAnim.road[0] + glowAnim.road[1]);
+    return;
+  }
   if (want && !pulseTimer) {
     let ph = 0;
     pulseTimer = setInterval(() => {
@@ -1889,11 +1897,14 @@ function managePulse() {
       if (typeof document !== 'undefined' && document.hidden) return; // no paint churn while the app is not on screen - the phase simply waits and resumes on return
       ph += pulseRate;
       const s = 0.5 + 0.5 * Math.sin(ph);   // 0..1 breathing cycle
-      const set = /** @param {string} id @param {number} v */ (id, v) => { if (GLM.getLayer(id)) GLM.setPaintProperty(id, 'line-opacity', v); };
-      Object.keys(glowAnim.op).forEach(id => set(id, glowAnim.op[id][0] + glowAnim.op[id][1] * s));
-      set('t1-sel', glowAnim.road[0] + glowAnim.road[1] * s); set('t1-selband', glowAnim.road[0] + glowAnim.road[1] * s);
+      Object.keys(glowAnim.op).forEach(id => setOp(id, glowAnim.op[id][0] + glowAnim.op[id][1] * s));
+      setOp('t1-sel', glowAnim.road[0] + glowAnim.road[1] * s); setOp('t1-selband', glowAnim.road[0] + glowAnim.road[1] * s);
     }, 50);
   } else if (!want && pulseTimer) { clearInterval(pulseTimer); pulseTimer = null; }
+}
+if (typeof window !== 'undefined' && window.matchMedia) {
+  const mqR = (/** @type {any} */ (window)).matchMedia('(prefers-reduced-motion: reduce)');
+  if (mqR && typeof mqR.addEventListener === 'function') mqR.addEventListener('change', () => managePulse());
 }
   // ---- public API (the app's only handles on the engine) ----
   function stateSig() { return JSON.stringify(H.pieces); }

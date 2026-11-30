@@ -1,7 +1,7 @@
 const WHATSNEW = { // the curated in-app notes: plain words, LATEST RELEASE ONLY (Beta 1.114, Andrew: the accumulated list cluttered the About pane). A release REPLACES this entry with its own in the same change - it never accumulates; the full history lives in CHANGELOG.md, not the app
   v: '@@VERSION@@', items: [
-    "City loading can no longer hang forever on one stalled answer",
-    "Tapping a street picks the run the tap is actually on",
-    "Very large cities are refused whole with a plain message, not loaded in part",
-    "A street lookup that never answered no longer uses up its one try"
+    "A day or night swap can no longer lose the streets until the app restarts",
+    "Locate now selects the stretch it centres on, not the street's first stretch",
+    "A route with no primaries opens its street list on the group that has streets",
+    "The note pop-up's Cancel is red like the other pop-ups, and the street pop-up wears the same night black as the other menus"
   ] }; // entries stay short: one plain line each (Beta 1.223 rule)

@@ -30,8 +30,9 @@ const pillCss = slice(head, '#confirmPill {', '}');
 check('2: the pill wears the selection pill\'s box (262px, 16px radius, centred, day face white)',
   pillCss.includes('width: min(262px, 92vw)') && pillCss.includes('border-radius: 16px')
   && pillCss.includes('transform: translate(-50%, -50%)') && pillCss.includes('background: #ffffff'));
-check('3: the night face is the selection pill\'s night face',
-  slice(head, 'body.night #confirmPill {', '}').includes('background: rgba(20,21,27,.97)'));
+check('3: the night face is the selection pill\'s night face (both wear the shared night black)',
+  slice(head, 'body.night #confirmPill {', '}').includes('background: var(--card-solid)')
+  && slice(head, 'body.night #selPop {', '}').includes('background: var(--card-solid)'));
 check('4: the danger button wears the app\'s destructive red (Beta 1.271: via the ONE shared danger rule); the row stands at the pill action geometry',
   slice(head, '#confirmPill #cfDanger,', '}').includes('background: #e63a2e')
   && slice(head, '#confirmPill .cfRow button {', '}').includes('height: 42px'));

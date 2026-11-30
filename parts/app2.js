@@ -374,7 +374,18 @@ function setBasemap() {
   map.setStyle(glStyleFor(isNight()), { diff: false }); // never a diff: a diff keeps errored tiles, so recovery never re-requested the basemap; a switch rebuilds fully
   if (restackArmed) return;
   restackArmed = true;
-  const go = () => { if (!restackArmed) return; restackArmed = false; map.off('styledata', waiter); onStyleReady(); };
+  let running = false, retryQueued = false;
+  const go = () => {
+    if (!restackArmed || running) return;
+    running = true;
+    try { onStyleReady(); }
+    catch (e) { // style not ready: stay armed and retry - retiring the guard here lost the whole stack
+      running = false;
+      if (!retryQueued) { retryQueued = true; setTimeout(() => { retryQueued = false; go(); }, 3000); }
+      return;
+    }
+    running = false; restackArmed = false; map.off('styledata', waiter);
+  };
   const waiter = () => { // prototype swap rule: restack as soon as the new style actually has layers and our sources are gone
     const st = map.getStyle();
     if (st && st.layers && st.layers.length && !map.getSource('centres')) go();
@@ -674,6 +685,10 @@ function resetStreetsSession() { // app2's route-switch reset (called by resetSw
   srowCache = { sig: '', rows: new Map() };
   saveWarned = false; // the storage-warning episode belonged to the outgoing route's saves
 }
+/** @returns {void} */
+function pickOpeningFilter() { // the Streets list opens on the group that has streets: a created route can hold no primaries
+  listFilter = !PRIMARIES.size && STREETNAMES.length ? 'secondaries' : 'primaries'; syncFilterTabs(false);
+}
 /** @param {number} v @returns {string} */
 function fmtLenM(v) { return String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + ' m'; }
 /** @param {string} n @returns {boolean} */
@@ -757,7 +772,7 @@ function renderStreets() { // tap a street's name area to open its note editor (
       closeSheets();
       const c = STRETCH[n].line[Math.floor(STRETCH[n].line.length / 2)];
       map.flyTo({ center: [c[1], c[0]], zoom: Math.max(map.getZoom(), 15.5) });
-      selectStretch(n, 0, c);
+      selectStretch(n, nearestStretch(n, projLL(c)).idx, c); // the stretch the camera actually centres: stretch 0 can sit off-screen on a long street
     });
     d.addEventListener('click', () => {
       NOTEEDIT.toggle(n);

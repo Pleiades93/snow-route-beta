@@ -438,6 +438,7 @@ function loadRoute(id) {
   }
   document.documentElement.classList.remove('boot'); /* a loaded route ends boot state, whichever path loaded it: chrome returns as the state flips */
   buildGeometry(pack); // geometry BEFORE state: loadRouteState's sanitizers filter against the NEW pack's streets
+  pickOpeningFilter(); // the Streets opening group follows the incoming pack, not the outgoing one
   loadRouteState(id);
   activeRoute = pack; routeLoaded = true;
   renderRouteLists();

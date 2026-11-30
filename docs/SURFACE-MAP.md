@@ -192,6 +192,24 @@ the same head re-pinned proof-1253 for the extended
 hint remedy, reworded one comment, and detached the
 refused grid so its resume cannot fetch the refused
 city whole; no surface change.
+AUDIT FIXES PHASE 4 (Beta 1.314, 2026-11-29): two
+existing surfaces change faces, nothing else about
+them moves. The street selection pop-up (#selPop) at
+night wore a one-off black no other dark menu uses;
+it now wears the shared night black (var(--card-solid))
+the sheets and the note pop-up wear, and the confirm
+pill (#confirmPill) - whose faces are measured from
+the pop-up so the two can never drift - wears the
+same token. The note pop-up's (#noteModal) Cancel
+button now wears the shared cancel red its sibling
+modals wear; Save note stays blue. No new surface or
+element, no snow status changed; both pop-ups keep
+their shape, buttons and dismissal rules. The rest of
+the phase is below the surface: the basemap restack
+retry after a hidden-page swap, the Locate stretch
+choice, the Streets opening group, the selection
+pulse's reduced-motion hold, and the snow bank peak
+named once (BANK_PEAK, same value).
 
 ## The snow rule (one rule, app-wide)
 
