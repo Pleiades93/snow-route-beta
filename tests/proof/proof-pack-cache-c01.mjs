@@ -135,6 +135,7 @@ const SIZES = { [new URL(A).href]: 100, [new URL(G).href]: 50, [new URL(C).href]
 const LIST = [A, G, C];
 
 const lsWrites = [];
+const lsDels = []; let failSizeSave = false;
 const callOrder = [];
 const harness = { click: null };
 const elements = {
@@ -161,7 +162,8 @@ const sandbox = {
   OFFLINE_PACK_CAP_BYTES: 1200, // harness-scaled so the census arithmetic is observable (shipped: 250 MB)
   PACKMIG_KEY: 'snowroute.v5.packmig',
   LS: { pre: 'test.pre' },
-  lsSet: (k, v) => { lsWrites.push([k, v]); return true; },
+  lsSet: (k, v) => { lsWrites.push([k, v]); return !(failSizeSave && k === 'snowroute.v5.packsizes'); },
+  lsDel: (k) => { lsDels.push(k); return true; },
   lsGet: () => null, // the size map starts empty in every scenario: the press weighs what it holds, as a first-ever press does
   parseJ: (raw, fb) => { if (raw == null) return fb; try { const v = JSON.parse(raw); return v == null ? fb : v; } catch (e) { return fb; } },
   activeRoute: null,
@@ -241,6 +243,17 @@ async function runScenario(stored) {
   const pack = await runScenario({ 'route-a': { __tiles: [A, ORPHAN] } });
   const remaining = (await pack.keys()).map(r => r.url);
   check('recreated route, same id, moved area: orphan survives (prune skipped, cache preserved)', remaining.includes(new URL(ORPHAN).href));
+}
+
+// Scenario 5: the size map's write path - a landed write stands; a failed write deletes the persisted map.
+{
+  lsWrites.length = 0; lsDels.length = 0;
+  vm.runInContext(`packSizesSave(new Map([['https://tiles.example/a', 5]]))`, ctx);
+  check('landed size-map write stands (no delete)', lsWrites.some(([k]) => k === 'snowroute.v5.packsizes') && lsDels.length === 0);
+  failSizeSave = true;
+  vm.runInContext(`packSizesSave(new Map([['https://tiles.example/a', 9]]))`, ctx);
+  check('failed size-map write deletes the persisted map', lsDels.includes('snowroute.v5.packsizes'));
+  failSizeSave = false;
 }
 
 if (failures > 0) process.exit(1);

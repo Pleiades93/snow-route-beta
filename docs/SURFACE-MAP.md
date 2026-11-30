@@ -169,7 +169,8 @@ the notes aside, the save retry cadence, the pack size
 map, and the storage schema doc. A later fix in the same
 phase: a committed Finish clears the aside notes with the
 rest of the board - no surface change, the finish flow
-looks exactly as before.
+looks exactly as before. The size map deletes itself when
+its own write fails, so stale sizes are never trusted.
 
 ## The snow rule (one rule, app-wide)
 

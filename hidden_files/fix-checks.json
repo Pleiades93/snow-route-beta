@@ -4,13 +4,13 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "canonical_registry_sha256": "e82f8262d845c5458683a3c3232b4f7dae9e3f6387e07bc8de207957a5d23d87",
+  "canonical_registry_sha256": "b50abc1d00ad25bd6a657959fe322cc687363450229ed4665800edd210dc9264",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "69a52fd738bdbea4adf8b132f5e7980c1acfaba562d768a383a84e0732d667e2",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "canonical": 1866,
-   "included": 1834,
+   "canonical": 1867,
+   "included": 1835,
    "excluded_total": 32,
    "excluded_by_reason": {
     "command references paths outside the repo tree": 9,
@@ -16359,6 +16359,15 @@
    "fix_id": "audit-fixes-phase-2",
    "id": "audit-p2-268-finish-clears-aside",
    "pattern": "BOARD.zeroMarks(); notes = {}; notesAside = {};",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-29",
+   "file": "parts/app5.js",
+   "fix": "Audit fixes Phase 2 (Data Guardian, Beta 1.312, 2026-11-29): #274 (Codex round-3 finding on PR #294) - packSizesSave deletes the persisted size map when its write fails: a stale map would be trusted by later passes and could undercount the pack past the cap; an absent map only costs a re-weigh.",
+   "fix_id": "audit-fixes-phase-2",
+   "id": "audit-p2-274-sizemap-delete-on-fail",
+   "pattern": "if (!lsSet(PACKSIZE_KEY, JSON.stringify(o))) lsDel(PACKSIZE_KEY);",
    "type": "grep_present"
   }
  ]

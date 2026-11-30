@@ -3463,6 +3463,30 @@
    "red": "CI run 46327367519 shard 3: drive224 FAIL FATAL - all 10 checks recorded before M5 passed, then the M5 evaluation threw 'restoreBackup is not defined' on the post-reload document",
    "green": "real tree: drive224 18/18 checks, 0 exceptions, no fatal - PASS; M4's restore now waits for the reload by boot marker before M5 evaluates",
    "issued": "2026-11-29 audit-fixes-phase-2"
+  },
+  {
+   "id": "audit-fixes-phase-2-proof-c01-r3",
+   "check": "tests/proof/proof-pack-cache-c01.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-pack-cache-c01.mjs": "e566ee4c2073f20fb6c8773dc2d81ecd2c446c5dd462ef37f85576322ffca0b4"
+   },
+   "mutation": "parts/app5.js with packSizesSave in its first Phase 2 form (the lsSet result ignored, so a failed write leaves the previously persisted size map in place)",
+   "red": "mutation tree: proof-pack-cache-c01 scenario 5 FAIL - 'failed size-map write deletes the persisted map' (no delete is issued; exit 1); the other 12 checks pass",
+   "green": "real tree: proof-pack-cache-c01 - all 13 checks PASS, including scenario 5 (a landed write stands; a failed write deletes the persisted map)",
+   "issued": "2026-11-29 audit-fixes-phase-2"
+  },
+  {
+   "id": "audit-fixes-phase-2-proof-c01-r4",
+   "check": "tests/proof/proof-pack-cache-c01.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-pack-cache-c01.mjs": "926d59dd9e2067d5c95dbb155407c4bf81637a1e5f804b3885a463a0103e7dfd"
+   },
+   "mutation": "parts/app5.js with packSizesSave in its first Phase 2 form (the lsSet result ignored, so a failed write leaves the previously persisted size map in place)",
+   "red": "mutation tree: proof-pack-cache-c01 scenario 5 FAIL - 'failed size-map write deletes the persisted map' (no delete is issued; exit 1); the other 12 checks pass",
+   "green": "real tree: proof-pack-cache-c01 - all 13 checks PASS, including scenario 5 (a landed write stands; a failed write deletes the persisted map)",
+   "issued": "2026-11-29 audit-fixes-phase-2"
   }
  ]
 }

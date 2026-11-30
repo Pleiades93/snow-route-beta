@@ -177,7 +177,8 @@ function packSizesLoad() {
   return m;
 }
 /** @param {Map<string, number>} m @returns {void} */
-function packSizesSave(m) { const o = /** @type {Record<string, number>} */ ({}); for (const [k, v] of m) o[k] = v; lsSet(PACKSIZE_KEY, JSON.stringify(o)) /* write-safe: a lost map only costs one re-weigh */; }
+function packSizesSave(m) { const o = /** @type {Record<string, number>} */ ({}); for (const [k, v] of m) o[k] = v;
+  if (!lsSet(PACKSIZE_KEY, JSON.stringify(o))) lsDel(PACKSIZE_KEY); } // a failed write deletes the map: stale sizes would be trusted, absent ones only cost a re-weigh
 /** @returns {boolean} */
 function anyPreloadRecord() { // ever downloaded under any route? Every route's own record is the test; the active route's alone misses others
   return ROUTE_PACKS.some(p => !!parseJ(lsGet(routeKeys(/** @type {string} */ (p.id)).pre), null));
