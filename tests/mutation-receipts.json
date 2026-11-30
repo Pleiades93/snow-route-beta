@@ -3487,6 +3487,18 @@
    "red": "mutation tree: proof-pack-cache-c01 scenario 5 FAIL - 'failed size-map write deletes the persisted map' (no delete is issued; exit 1); the other 12 checks pass",
    "green": "real tree: proof-pack-cache-c01 - all 13 checks PASS, including scenario 5 (a landed write stands; a failed write deletes the persisted map)",
    "issued": "2026-11-29 audit-fixes-phase-2"
+  },
+  {
+   "id": "audit-fixes-phase-2-proof-c01-r5",
+   "check": "tests/proof/proof-pack-cache-c01.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-pack-cache-c01.mjs": "4e7f63dd846a74855d066be0e1e5f5de87e73c9eb845d80c93b6126cf66273a8"
+   },
+   "mutation": "parts/app4.js and parts/app5.js in their pre-round-4 form (no size-map invalidation before the refresh workers or the heal loop; packSizesSave ignoring its write result)",
+   "red": "mutation tree: proof-pack-cache-c01 FAIL on 'refresh invalidates the persisted size map before replacing bodies' and 'failed size-map write deletes the persisted map' (exit 1); the other 13 checks pass",
+   "green": "real tree: proof-pack-cache-c01 - all 15 checks PASS (the refresh invalidates then re-persists the map; a landed write stands; a failed write deletes the map)",
+   "issued": "2026-11-29 audit-fixes-phase-2"
   }
  ]
 }

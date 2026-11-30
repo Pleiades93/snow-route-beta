@@ -218,6 +218,7 @@ async function migratePack() { let migRelease = () => {}; // the move, honestly:
     try { for (const req of await oc.keys()) { liveUrls.add(req.url); let sz = sizeMap.get(req.url);
       if (sz === undefined) { try { const r0 = await oc.match(req); if (r0) sz = (await r0.blob()).size; } catch (e) {} if (sz !== undefined) sizeMap.set(req.url, sz); }
       if (sz !== undefined) migBytes += sz; } } catch (e) {}
+    lsDel(PACKSIZE_KEY); // the heal replaces bodies from here: the persisted map must not outlive a termination mid-heal
     for (const u of list) {
       if (await oc.match(u)) continue;
       const hit = await tc.match(u);

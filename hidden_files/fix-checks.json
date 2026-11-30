@@ -4,13 +4,13 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "canonical_registry_sha256": "b50abc1d00ad25bd6a657959fe322cc687363450229ed4665800edd210dc9264",
+  "canonical_registry_sha256": "dda26e7e699876599a7d5f3a6cc79707317a49098bf041fbb876c4df88fc3a58",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "69a52fd738bdbea4adf8b132f5e7980c1acfaba562d768a383a84e0732d667e2",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "canonical": 1867,
-   "included": 1835,
+   "canonical": 1869,
+   "included": 1837,
    "excluded_total": 32,
    "excluded_by_reason": {
     "command references paths outside the repo tree": 9,
@@ -16368,6 +16368,24 @@
    "fix_id": "audit-fixes-phase-2",
    "id": "audit-p2-274-sizemap-delete-on-fail",
    "pattern": "if (!lsSet(PACKSIZE_KEY, JSON.stringify(o))) lsDel(PACKSIZE_KEY);",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-29",
+   "file": "parts/app4.js",
+   "fix": "Audit fixes Phase 2 (Data Guardian, Beta 1.312, 2026-11-29): #274 (Codex round-4 finding on PR #294) - the offline-map refresh deletes the persisted size map before its workers replace cached bodies: a termination mid-refresh cannot leave stale sizes behind to be trusted.",
+   "fix_id": "audit-fixes-phase-2",
+   "id": "audit-p2-274-press-invalidates-sizemap",
+   "pattern": "if (packCache) lsDel(PACKSIZE_KEY);",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-29",
+   "file": "parts/app5.js",
+   "fix": "Audit fixes Phase 2 (Data Guardian, Beta 1.312, 2026-11-29): #274 (Codex round-4 finding on PR #294) - migratePack deletes the persisted size map before its heal loop replaces cached bodies, the same termination seat as the press.",
+   "fix_id": "audit-fixes-phase-2",
+   "id": "audit-p2-274-heal-invalidates-sizemap",
+   "pattern": "lsDel(PACKSIZE_KEY); // the heal replaces bodies from here",
    "type": "grep_present"
   }
  ]

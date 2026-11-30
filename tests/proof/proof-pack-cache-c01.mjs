@@ -192,6 +192,7 @@ async function runScenario(stored) {
   await pack.put(G, makeResponse(50));
   await pack.put(ORPHAN, makeResponse(999)); // left behind by a route that no longer exists
   lsWrites.length = 0;
+  lsDels.length = 0;
   callOrder.length = 0;
   elements.xPreStat.textContent = '';
   sandbox.preloadRunning = false;
@@ -213,6 +214,8 @@ async function runScenario(stored) {
   check('all 3 manifest files saved (no early cap stop)', elements.xPreStat.textContent.includes('saved 3 of 3'));
   check('completion line reports no cap stop', !elements.xPreStat.textContent.includes('stopped at'));
   check('completion fingerprint written for the healed pack', lsWrites.some(([k]) => k === 'snowroute.v5.packmig'));
+  check('refresh invalidates the persisted size map before replacing bodies', lsDels.includes('snowroute.v5.packsizes'));
+  check('the completed refresh re-persists the size map', lsWrites.some(([k]) => k === 'snowroute.v5.packsizes'));
 }
 
 // Scenario 2: the fresh store read FAILS (upGetAll null - the outcome

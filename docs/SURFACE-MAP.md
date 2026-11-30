@@ -171,6 +171,9 @@ phase: a committed Finish clears the aside notes with the
 rest of the board - no surface change, the finish flow
 looks exactly as before. The size map deletes itself when
 its own write fails, so stale sizes are never trusted.
+The refresh and the boot heal each delete the map before
+replacing cached bodies, so a mid-refresh shutdown
+cannot leave stale sizes behind either.
 
 ## The snow rule (one rule, app-wide)
 
