@@ -363,13 +363,14 @@ await ev2(`(() => { sessionStorage.removeItem('__h5toast'); const iv = setInterv
 await ev2(`doRestore(); true`);
 await sleep(6000);
 const toastH5txt = await ev2(`sessionStorage.getItem('__h5toast')`);
-const toastH5 = toastH5txt === null; // Beta 1.296: the tombstone-skip disclosure is cut - the restore is silent; the state below carries the claim
+const toastH5 = toastH5txt === null; // Beta 1.312: the tombstone skip is reported in the restore banner; the state below carries the rest
 await ev2(`window.__userPacksReady`);
 await poll(`document.querySelectorAll('#rmRoutes .routeRow').length > 0`, 30000);
 const stH5 = JSON.parse(await ev2(`(() => { const live = ROUTE_PACKS.find(p => !SHIPPED_PACK_IDS.has(p.id)); return JSON.stringify({ pack: ROUTE_PACKS.some(p => p.id === '5w'), row: !!document.querySelector('#rmRoutes .routeRow[data-route="5w"]'), notes: live ? localStorage.getItem(routeKeys(live.id).notes) : null }); })()`));
-ok('H5 RESTORE SKIPS THE TOMBSTONED ROUTE, RESTORES THE REST: silently since Beta 1.296 (the skip announcement is cut), the live route note lands, the restore completes and reloads, and 5W stays deleted ' +
+ok('H5 RESTORE SKIPS THE TOMBSTONED ROUTE, RESTORES THE REST: the skip is REPORTED in the restore banner since Beta 1.312 '
+  + '(the drop report is surfaced; the 1.296 silence is superseded), the live route note lands, the restore completes and reloads, and 5W stays deleted ' +
   '| ' + JSON.stringify({ preH5, toastH5, toastH5txt, stH5 }),
-  !!preH5.live && toastH5 === true && stH5.pack === false && stH5.row === false && !!stH5.notes && stH5.notes.includes('h5 note'));
+  !!preH5.live && toastH5txt === 'Restore finished' && stH5.pack === false && stH5.row === false && !!stH5.notes && stH5.notes.includes('h5 note'));
 
 // ---- phase H6: the v1 backup door gets the same tombstone rule (Codex P2, PR #167, third review) ----
 // A v1 backup's route data belongs to 5W alone. With 5W tombstoned, restoring

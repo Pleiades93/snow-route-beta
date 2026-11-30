@@ -510,7 +510,8 @@ try {
   ok('E26b2 recognition is re-earned after the heal: the new partial state is recognized with zero reads | ' + JSON.stringify(b26r), b26r.ok === true && b26r.partial === true && b26r.blobs === 0 && b26r.n === OFFLINE_FIXTURE.count - 4);
   const victim26 = JSON.parse(await ev2(`(async () => { const oc = await caches.open('snowroute-offline-v1'); const tc = await caches.open('snowroute-tiles-v1'); const st = await caches.open('e26-stash-v1'); const ks = (await oc.keys()).map(r => r.url).filter(u => u.includes('tiles.basemaps.cartocdn.com')); let v = null; for (const u of ks) { if (!(await tc.match(u))) { v = u; break; } } if (v) { const r = await oc.match(v); if (r) await st.put(v, r); await oc.delete(v); } return JSON.stringify(v); })()`)); // a pack-only entry is removed (stashed first, for the restore)
   const c26 = await countedMig();
-  ok('E26c a removal earns the full pass (the persisted census no longer matches the live set) | victim ' + victim26 + ' ' + JSON.stringify(c26), !!victim26 && c26.ok === true && c26.partial === false && c26.blobs > 0 && c26.n === OFFLINE_FIXTURE.count - 5);
+  ok('E26c a removal earns the full pass (the persisted census no longer matches the live set) and weighs nothing '
+    + '- every live size is in the pack size map since Beta 1.312 | victim ' + victim26 + ' ' + JSON.stringify(c26), !!victim26 && c26.ok === true && c26.partial === false && c26.blobs === 0 && c26.n === OFFLINE_FIXTURE.count - 5);
   const c26r = await countedMig();
   ok('E26c2 recognition is re-earned after the removal | ' + JSON.stringify(c26r), c26r.ok === true && c26r.partial === true && c26r.blobs === 0 && c26r.n === OFFLINE_FIXTURE.count - 5);
   const savedRec26 = await ev2(`localStorage.getItem(LS.pre)`);

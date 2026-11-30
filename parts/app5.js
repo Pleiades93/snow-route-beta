@@ -169,6 +169,16 @@ function packMigFingerprint(list) { // the flag is a fingerprint of the manifest
 }
 /** @param {Iterable<string>} urls @returns {string} */
 function packCensusFingerprint(urls) { return packMigFingerprint([...urls].sort()); } // a stored pack's key-set fingerprint: the manifest fingerprint of the sorted set, so set equality is one string compare
+const PACKSIZE_KEY = 'snowroute.v5.packsizes'; // the pack size map: {url: bytes} for the offline pack, weighed once, read on every later press
+/** @returns {Map<string, number>} */
+function packSizesLoad() {
+  const raw = parseJ(lsGet(PACKSIZE_KEY), null); const m = new Map();
+  if (raw && typeof raw === 'object' && !Array.isArray(raw)) for (const k of Object.keys(raw)) { const v = raw[k]; if (typeof v === 'number' && isFinite(v) && v >= 0) m.set(k, v); }
+  return m;
+}
+/** @param {Map<string, number>} m @returns {void} */
+function packSizesSave(m) { const o = /** @type {Record<string, number>} */ ({}); for (const [k, v] of m) o[k] = v;
+  if (!lsSet(PACKSIZE_KEY, JSON.stringify(o))) lsDel(PACKSIZE_KEY); } // a failed write deletes the map: stale sizes would be trusted, absent ones only cost a re-weigh
 /** @returns {boolean} */
 function anyPreloadRecord() { // ever downloaded under any route? Every route's own record is the test; the active route's alone misses others
   return ROUTE_PACKS.some(p => !!parseJ(lsGet(routeKeys(/** @type {string} */ (p.id)).pre), null));
@@ -204,15 +214,21 @@ async function migratePack() { let migRelease = () => {}; // the move, honestly:
     let pruneOk = true;
     for (const rq of await oc.keys()) { if (!want.has(rq.url)) { try { await oc.delete(rq.url); } catch (e) { pruneOk = false; /* a stray that will not delete is inert - the pack still serves the manifest; Beta 1.96 (SR-195-07): the failure is REPORTED in the status now, not swallowed - copies are the readiness question, the prune is maintenance */ } } } // Beta 1.183 (Codex P2, PR #21): the prune runs FIRST - obsolete entries counted toward the heal budget below could refuse every copy and return before this loop ever ran, leaving their space unreclaimable on every boot; freed space counts toward the budget
     // the budget binds here too: a copy crossing OFFLINE_PACK_CAP_BYTES counts as failed (flag unset, next boot retries)
-    let failed = 0, migBytes = 0, unweighed = false; try { for (const req of await oc.keys()) { try { const r0 = await oc.match(req); if (r0) migBytes += (await r0.blob()).size; } catch (e) {} } } catch (e) {}
+    let failed = 0, migBytes = 0, unweighed = false; const sizeMap = packSizesLoad(); const liveUrls = new Set();
+    try { for (const req of await oc.keys()) { liveUrls.add(req.url); let sz = sizeMap.get(req.url);
+      if (sz === undefined) { try { const r0 = await oc.match(req); if (r0) sz = (await r0.blob()).size; } catch (e) {} if (sz !== undefined) sizeMap.set(req.url, sz); }
+      if (sz !== undefined) migBytes += sz; } } catch (e) {}
+    lsDel(PACKSIZE_KEY); // the heal replaces bodies from here: the persisted map must not outlive a termination mid-heal
     for (const u of list) {
       if (await oc.match(u)) continue;
       const hit = await tc.match(u);
       if (!hit) continue; // exists in neither cache - nothing to migrate (a re-download rebuilds the pack directly)
       let hSz = -1;
       try { hSz = (await hit.clone().blob()).size; } catch (e) {} if (hSz >= 0 && migBytes + hSz > OFFLINE_PACK_CAP_BYTES) failed++;
-      else { try { await oc.put(u, hit); if (hSz >= 0) migBytes += hSz; else unweighed = true; } catch (e) { failed++; } }
+      else { try { await oc.put(u, hit); if (hSz >= 0) { migBytes += hSz; let href = u; try { href = new URL(u).href; } catch (e) {} sizeMap.set(href, hSz); liveUrls.add(href); } else unweighed = true; } catch (e) { failed++; } }
     }
+    for (const k of [...sizeMap.keys()]) if (!liveUrls.has(k)) sizeMap.delete(k);
+    packSizesSave(sizeMap); // the sizes this pass learned ride to the next press, pruned to the pack's live keys
     if (failed > 0) return { ok: false, failed };
     for (const u of list) { if (!(await oc.match(u)) && (await tc.match(u))) return { ok: false, why: 'verify' }; } // verify BEFORE the flag: everything recoverable must be in the pack cache
     const flagOk = lsSet(PACKMIG_KEY, fp); // the flag write is checked: the fast path believes it, so an unpersisted flag must not report complete
@@ -446,7 +462,7 @@ function unloadRouteToBoot() { // route deleted while active: return to the boot
   if (hadRun) stopGps(true); // a clean on a deleted route cannot keep recording - its trail's slot no longer exists
   buildGeometry(/** @type {any} */ ({ roads: {}, reference: {}, primaries: [] })); // the eval-time emptiness a cold boot shows before any pick (drive149's zero-geometry state)
   if (map && window.GLP) window.GLP.rebuildRoute();
-  BOARD.emptyBoard(); notes = {}; runStart = 0; trail = []; trailSessions = []; // the eval empties (app1's declarations) - Arch-2: the board's six are emptied by the module
+  BOARD.emptyBoard(); notes = {}; notesAside = {}; runStart = 0; trail = []; trailSessions = []; // the eval empties (app1's declarations) - Arch-2: the board's six are emptied by the module
   HIST.unload(); // history empties and its snapshot retires with the route: a snapshot must never merge into another slot
   LS = { ...routeKeys('5w'), ...LS_GLOBAL }; // the eval default - the next pick repoints it via loadRoute
   activeRoute = null; routeLoaded = false;

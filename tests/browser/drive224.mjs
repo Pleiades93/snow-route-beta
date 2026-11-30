@@ -69,8 +69,10 @@ try {
   const bk4 = { app: 'snowroute-backup', v: 2, at: T4, routes: { '5w': {
     start: '1767740300000', snap: snapF, trail: '[[43.9,-79.6,1767740400]]', sess: '[1767740300]',
     notes: JSON.stringify({ Galloway: [{ k: 'note', at: T4, text: 'cluster-era note' }] }) } } };
+  const bootMark224 = await ev(`window.__bootAt`);
   await ev(`(() => { restoreBackup(${JSON.stringify(bk4)}); return true; })()`);
-  await sleep(2500); await loadRoutePolled(ev, sleep);
+  await poll(`!!window.__bootAt && window.__bootAt !== ${JSON.stringify(bootMark224)}`, 30000); // this restore reports drops, so its reload rides 3s behind the banner since Beta 1.312
+  await loadRoutePolled(ev, sleep);
   const m4 = await snap5w();
   ok('M4 the resident cluster (start, snapshot, trail, markers) is byte-identical after a foreign cluster backup',
     m4[RK.start] === clusterBefore[RK.start] && m4[RK.snap] === clusterBefore[RK.snap] && m4[RK.trail] === clusterBefore[RK.trail] && m4[RK.sess] === clusterBefore[RK.sess]);

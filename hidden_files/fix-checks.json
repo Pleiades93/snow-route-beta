@@ -4,13 +4,13 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "canonical_registry_sha256": "4182884742b4b03415eadbb3e66c92af3f94f3d7b0d3091c16d83a94c8c85d8f",
+  "canonical_registry_sha256": "274a7d965a8b9334710b8764510c43b4cf87ae83ff4d9b2ce86c4ae9cdc2bf7e",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "69a52fd738bdbea4adf8b132f5e7980c1acfaba562d768a383a84e0732d667e2",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "canonical": 1852,
-   "included": 1820,
+   "canonical": 1870,
+   "included": 1838,
    "excluded_total": 32,
    "excluded_by_reason": {
     "command references paths outside the repo tree": 9,
@@ -536,9 +536,9 @@
   {
    "added": "2026-11-03",
    "file": "parts/app1.js",
-   "fix": "flushAux RETRIES the session markers when their save failed (sessDirty) \u2014 the retry flag is the only thing standing between a transient failure and a permanently wrong trail segmentation.",
+   "fix": "flushAux RETRIES the session markers when their save failed (sessDirty) \u2014 the retry flag is the only thing standing between a transient failure and a permanently wrong trail segmentation. Pattern re-pinned 2026-11-29 (audit-fixes-phase-2, #273): the retry now runs on the RETRY_MS cadence - the guarded behaviour (a failed write retries through the flush) is unchanged, the seat is gated by retryDue and stamps windows.retry on failure.",
    "id": "beta-sess-retry-flush",
-   "pattern": "if (this.flags.sess && saveSess().ok) this.flags.sess = false;",
+   "pattern": "if (this.flags.sess && retryDue) { if (saveSess().ok) this.flags.sess = false; else this.windows.retry = Date.now(); }",
    "type": "grep_present"
   },
   {
@@ -1007,9 +1007,9 @@
   {
    "added": "2026-11-03",
    "file": "parts/app1.js",
-   "fix": "A failed start-key DELETE retries through the flush (startDirty \u2014 Beta 1.92, F05): a delete that silently failed resurrected a finished run's start on the next load.",
+   "fix": "A failed start-key DELETE retries through the flush (startDirty \u2014 Beta 1.92, F05): a delete that silently failed resurrected a finished run's start on the next load. Pattern re-pinned 2026-11-29 (audit-fixes-phase-2, #273): the retry now runs on the RETRY_MS cadence - the guarded behaviour (a failed write retries through the flush) is unchanged, the seat is gated by retryDue and stamps windows.retry on failure.",
    "id": "beta-start-delete-retry",
-   "pattern": "if (this.flags.start) saveStart() /* write-safe: saveStart re-arms its own PERSIST flag on failure */;",
+   "pattern": "if (this.flags.start && retryDue && !saveStart().ok) this.windows.retry = Date.now();",
    "type": "grep_present"
   },
   {
@@ -1087,9 +1087,9 @@
   {
    "added": "2026-11-03",
    "file": "parts/app4.js",
-   "fix": "A stalled preload file gives up at 30 s (Beta 1.92, F07) instead of holding the whole job open forever \u2014 the stall is absorbed per-file and the count stays honest.",
+   "fix": "A stalled preload file gives up at 30 s (Beta 1.92, F07) instead of holding the whole job open forever \u2014 the stall is absorbed per-file and the count stays honest. Pattern re-pinned at Beta 1.312 (audit fixes Phase 2, PR #294): the trailing history comment on the preFetch line was compressed to the short why when the line was split for the limits gate; the 30 s abort itself is unchanged.",
    "id": "beta-preload-stall-tested",
-   "pattern": "one stalled file gives up at 30 s instead of holding the whole job open forever",
+   "pattern": "one stalled file gives up at 30 s",
    "type": "grep_present"
   },
   {
@@ -3768,10 +3768,10 @@
     "arch5-census-rekey"
    ],
    "file": "tests/browser/fixtures/foreign-writes-census.json",
-   "fix": "Beta 1.148 (Tranche 5, A4): the foreign-writes census pin was deliberately regenerated (analyzer --write) after the A4 conversion removed exactly the 16 converted app4 sites (13 resetSwitchSession writes + 3 swallowClickUntil writes) and nothing else moved - 68 expressions / 32 lines -> 52 expressions / 21 lines. Beta 1.170 repoint: Beta 1.169 (B-11) deliberately raised the census 52 -> 53 (one new adjudicated write: app1's completeFinishCleanup also rebinds app3's sugQueue); the pin follows the current deliberate total. Re-pinned 2026-11-16 (Monday prune): the census regenerated 53 -> 55 -> 57 across documented landings (fixture header records the history); count followed. Rolled by the parent post-Arch-1 (registry-pin-rolls-arch1): the app4 split surfaced one genuine cross-part write (app5.js:116 storagePersist), moving the census 57 -> 58 expressions (25 lines); pattern re-pinned to the regenerated census. Arch-5 note (2026-11-19, PR #126): the census sites were re-keyed from line numbers to enclosing function + target + occurrence within the function; the totals are unchanged (58 expressions), so this pin stands as-is - the re-key is exactly the change that stops this probe needing a roll on every line-shifting round. Arch-2 repin (2026-11-19, PR #132): the census was deliberately regenerated (analyzer --write) after the board-module consolidation removed exactly the 28 board-binding sites outside app1 (58 -> 30 expressions); every removed site is explained by the round's census table and the remaining 30 are non-board bindings. The A4 history above stands. Re-pinned at Beta 1.271 (MENUS round): the census regenerated again (30 -> 28) when the suggestion removal deleted app1 completeFinishCleanup's two foreign writes (suggested, sugQueue). Re-pinned at Beta 1.272 (arch-#2): the census regenerated 28 -> 26, the delta exactly the two history writes the HIST extraction retired (finishRun + unloadRouteToBoot). Re-pinned at Beta 1.277 (arch-#5): the census regenerated 22 -> 21 when the run transitions moved into RUN - the three caller-side runStart writes (startClean, cancelStart, finishRun) became the owner's two (begin, end); member/storage/IDB totals unchanged. Beta 1.286 repoint (issue #180): the Locate fix adjudicated one new foreign-write site (app5 loadRoute writes app3's gpsFromRun to clear the recording face on a switch to an idle route), census 21 -> 22 expressions.",
+   "fix": "Beta 1.148 (Tranche 5, A4): the foreign-writes census pin was deliberately regenerated (analyzer --write) after the A4 conversion removed exactly the 16 converted app4 sites (13 resetSwitchSession writes + 3 swallowClickUntil writes) and nothing else moved - 68 expressions / 32 lines -> 52 expressions / 21 lines. Beta 1.170 repoint: Beta 1.169 (B-11) deliberately raised the census 52 -> 53 (one new adjudicated write: app1's completeFinishCleanup also rebinds app3's sugQueue); the pin follows the current deliberate total. Re-pinned 2026-11-16 (Monday prune): the census regenerated 53 -> 55 -> 57 across documented landings (fixture header records the history); count followed. Rolled by the parent post-Arch-1 (registry-pin-rolls-arch1): the app4 split surfaced one genuine cross-part write (app5.js:116 storagePersist), moving the census 57 -> 58 expressions (25 lines); pattern re-pinned to the regenerated census. Arch-5 note (2026-11-19, PR #126): the census sites were re-keyed from line numbers to enclosing function + target + occurrence within the function; the totals are unchanged (58 expressions), so this pin stands as-is - the re-key is exactly the change that stops this probe needing a roll on every line-shifting round. Arch-2 repin (2026-11-19, PR #132): the census was deliberately regenerated (analyzer --write) after the board-module consolidation removed exactly the 28 board-binding sites outside app1 (58 -> 30 expressions); every removed site is explained by the round's census table and the remaining 30 are non-board bindings. The A4 history above stands. Re-pinned at Beta 1.271 (MENUS round): the census regenerated again (30 -> 28) when the suggestion removal deleted app1 completeFinishCleanup's two foreign writes (suggested, sugQueue). Re-pinned at Beta 1.272 (arch-#2): the census regenerated 28 -> 26, the delta exactly the two history writes the HIST extraction retired (finishRun + unloadRouteToBoot). Re-pinned at Beta 1.277 (arch-#5): the census regenerated 22 -> 21 when the run transitions moved into RUN - the three caller-side runStart writes (startClean, cancelStart, finishRun) became the owner's two (begin, end); member/storage/IDB totals unchanged. Beta 1.286 repoint (issue #180): the Locate fix adjudicated one new foreign-write site (app5 loadRoute writes app3's gpsFromRun to clear the recording face on a switch to an idle route), census 21 -> 22 expressions. Re-pinned at Beta 1.312 (audit fixes Phase 2): the census regenerated 22 -> 24, the delta exactly the two adjudicated notesAside clears (finishRun in app3, unloadRouteToBoot in app5) added by the #268 finish-clear fix on PR #294.",
    "fix_id": "tranche5-a4-reset-hooks",
    "id": "tranche5-a4-census-repin",
-   "pattern": "\"expressions\": 22,",
+   "pattern": "\"expressions\": 24,",
    "type": "grep_present"
   },
   {
@@ -10956,10 +10956,10 @@
   {
    "added": "2026-11-19",
    "file": "tests/browser/fixtures/foreign-writes-census.json",
-   "fix": "Arch-2 (PR #132, merge 7f0d13b0; no version bump - the page stays Beta 1.248). The route board module: BOARD in parts/app1.js is the one owner of the board state (pieces, pieceTimes, doneSet, doneTimes, doneVia, coveredIdx) - capture, snapshot serialisation, restore, validateSnap (moved verbatim from app3, kept a top-level function), the journal-fallback revert, zeroing, emptying and the load segments. Callers in app3/app4/app5 go through the interface; the foreign-write census fell 58 -> 30 expressions (the 28 board sites outside app1 are gone). Proof: the round's old-vs-new round-trip harness (38/38 byte-identical) and tests/browser/selftest-board.mjs in CI. If a probe here fails, the module boundary has regressed - restore the shipped form. Re-pinned at Beta 1.271 (MENUS round): the census regenerated 30 -> 28 when the suggestion removal deleted app1 completeFinishCleanup's two foreign writes. Re-pinned at Beta 1.272 (arch-#2): the census regenerated 28 -> 26, the delta exactly the two history writes the HIST extraction retired (finishRun + unloadRouteToBoot). Re-pinned at Beta 1.277 (arch-#5): the census regenerated 22 -> 21, the delta exactly the run-transition owner move (three caller runStart writes become RUN.begin/RUN.end). Beta 1.286 repoint (issue #180): the Locate fix adjudicated one new foreign-write site (app5 loadRoute writes app3's gpsFromRun to clear the recording face on a switch to an idle route), census 21 -> 22 expressions.",
+   "fix": "Arch-2 (PR #132, merge 7f0d13b0; no version bump - the page stays Beta 1.248). The route board module: BOARD in parts/app1.js is the one owner of the board state (pieces, pieceTimes, doneSet, doneTimes, doneVia, coveredIdx) - capture, snapshot serialisation, restore, validateSnap (moved verbatim from app3, kept a top-level function), the journal-fallback revert, zeroing, emptying and the load segments. Callers in app3/app4/app5 go through the interface; the foreign-write census fell 58 -> 30 expressions (the 28 board sites outside app1 are gone). Proof: the round's old-vs-new round-trip harness (38/38 byte-identical) and tests/browser/selftest-board.mjs in CI. If a probe here fails, the module boundary has regressed - restore the shipped form. Re-pinned at Beta 1.271 (MENUS round): the census regenerated 30 -> 28 when the suggestion removal deleted app1 completeFinishCleanup's two foreign writes. Re-pinned at Beta 1.272 (arch-#2): the census regenerated 28 -> 26, the delta exactly the two history writes the HIST extraction retired (finishRun + unloadRouteToBoot). Re-pinned at Beta 1.277 (arch-#5): the census regenerated 22 -> 21, the delta exactly the run-transition owner move (three caller runStart writes become RUN.begin/RUN.end). Beta 1.286 repoint (issue #180): the Locate fix adjudicated one new foreign-write site (app5 loadRoute writes app3's gpsFromRun to clear the recording face on a switch to an idle route), census 21 -> 22 expressions. Re-pinned at Beta 1.312 (audit fixes Phase 2): the census regenerated 22 -> 24, the delta exactly the two adjudicated notesAside clears (finishRun in app3, unloadRouteToBoot in app5) added by the #268 finish-clear fix on PR #294.",
    "fix_id": "arch2-board",
    "id": "arch2-board-census-30",
-   "pattern": "\"expressions\": 22",
+   "pattern": "\"expressions\": 24",
    "type": "grep_present"
   },
   {
@@ -16234,6 +16234,168 @@
    "id": "audit-p1-264-drive194-workaround-gone",
    "pattern": "T1 feeds on its OWN earlier timeline",
    "type": "grep_absent"
+  },
+  {
+   "added": "2026-11-29",
+   "file": "parts/app4.js",
+   "fix": "Audit fixes Phase 2 (Data Guardian, Beta 1.312, 2026-11-29): #266 - both backup exporters carry created-route definitions only through the shared validatedUps helper: validator-passing definitions in validated form, the rest named in the disclosure, never carried unrestorably.",
+   "fix_id": "audit-fixes-phase-2",
+   "id": "audit-p2-266-validated-carry",
+   "pattern": "function validatedUps() {",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-29",
+   "file": "parts/app4.js",
+   "fix": "Audit fixes Phase 2 (Data Guardian, Beta 1.312, 2026-11-29): #266 - the strict export records its exclusions in strictDisclosure, mirroring the recovery disclosure.",
+   "fix_id": "audit-fixes-phase-2",
+   "id": "audit-p2-266-strict-disclosure",
+   "pattern": "const ups = validatedUps(); strictDisclosure = ups.badNames.length ? ups.badNames : null;",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-29",
+   "file": "parts/app4.js",
+   "fix": "Audit fixes Phase 2 (Data Guardian, Beta 1.312, 2026-11-29): #267 - RESTORE.plan skips a routes id it cannot know (not resident, not carried) into deadSkipped instead of refusing the whole file, so an excluded route raw slot can ride the backup.",
+   "fix_id": "audit-fixes-phase-2",
+   "id": "audit-p2-267-plan-tolerance",
+   "pattern": "const pack = allPacks.find(p => p.id === id); if (!pack) { deadSkipped.push(id); continue; }",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-29",
+   "file": "parts/app1.js",
+   "fix": "Audit fixes Phase 2 (Data Guardian, Beta 1.312, 2026-11-29): #268 - the notes write form merges the load-dropped entries back under the live view; saveAll and the recovery export both write through serialiseNotes.",
+   "fix_id": "audit-fixes-phase-2",
+   "id": "audit-p2-268-serialise-notes",
+   "pattern": "function serialiseNotes() { return JSON.stringify({ ...notesAside, ...notes }); }",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-29",
+   "file": "parts/app1.js",
+   "fix": "Audit fixes Phase 2 (Data Guardian, Beta 1.312, 2026-11-29): #268 - the load strip keeps dropped street entries aside verbatim (the HIST rule: a strip is a view, never a write) instead of erasing them at the next save.",
+   "fix_id": "audit-fixes-phase-2",
+   "id": "audit-p2-268-notes-aside",
+   "pattern": "notesAside[n] = notes[n]; delete notes[n];",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-29",
+   "file": "parts/app4.js",
+   "fix": "Audit fixes Phase 2 (Data Guardian, Beta 1.312, 2026-11-29): #269 - a restore that dropped anything (snapshot, unknown street names, skipped routes) surfaces one banner line in the commit path; a clean restore stays silent.",
+   "fix_id": "audit-fixes-phase-2",
+   "id": "audit-p2-269-banner",
+   "pattern": "if (dropped.length) showBanner('Restore finished', dropped.join('; '));",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-29",
+   "file": "parts/app1.js",
+   "fix": "Audit fixes Phase 2 (Data Guardian, Beta 1.312, 2026-11-29): #273 - the failed-write retry cadence for the unwindowed persist kinds on unforced flushes (the heartbeat interval); forced flushes stay immediate.",
+   "fix_id": "audit-fixes-phase-2",
+   "id": "audit-p2-273-retry-ms",
+   "pattern": "const RETRY_MS = 15000;",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-29",
+   "file": "parts/app5.js",
+   "fix": "Audit fixes Phase 2 (Data Guardian, Beta 1.312, 2026-11-29): #274 - the offline pack size map key: {url: bytes} recorded by the pack writers so a press weighs only entries the map lacks.",
+   "fix_id": "audit-fixes-phase-2",
+   "id": "audit-p2-274-packsize-key",
+   "pattern": "const PACKSIZE_KEY = 'snowroute.v5.packsizes';",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-29",
+   "file": "parts/app4.js",
+   "fix": "Audit fixes Phase 2 (Data Guardian, Beta 1.312, 2026-11-29): #274 - the download press seeds its size picture from the persisted map over live cache keys and blob-weighs only the entries missing from it.",
+   "fix_id": "audit-fixes-phase-2",
+   "id": "audit-p2-274-press-seed",
+   "pattern": "const storedSizes = packSizesLoad();",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-29",
+   "file": "docs/STORAGE-SCHEMA.md",
+   "fix": "Audit fixes Phase 2 (Data Guardian, Beta 1.312, 2026-11-29): #271 - the schema doc states the restore merge semantics (resident wins, backup fills gaps, per-field rules) the code has run since 1.287.",
+   "fix_id": "audit-fixes-phase-2",
+   "id": "audit-p2-271-doc-merge",
+   "pattern": "**Restore is a merge (Beta 1.287, issue #172).**",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-29",
+   "file": "docs/STORAGE-SCHEMA.md",
+   "fix": "Audit fixes Phase 2 (Data Guardian, Beta 1.312, 2026-11-29): #271 - the false 1.166 legacy-removal claim stays out of the schema doc: a restore never writes the legacy record.",
+   "fix_id": "audit-fixes-phase-2",
+   "id": "audit-p2-271-legacy-claim-gone",
+   "pattern": "restored ids are also removed from any not-yet-drained legacy record",
+   "type": "grep_absent"
+  },
+  {
+   "added": "2026-11-29",
+   "file": "tests/browser/drive242.mjs",
+   "fix": "Audit fixes Phase 2 (Data Guardian, Beta 1.312, 2026-11-29): #273 - drive242 D1 pins the retry cadence under a fault-injected history write (observed at 30 attempts without the fix, 1 with it).",
+   "fix_id": "audit-fixes-phase-2",
+   "id": "audit-p2-drive242-pin",
+   "pattern": "D1 thirty unforced flushes retry the failed save once, not thirty times",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-29",
+   "file": "tests/browser/drive123.mjs",
+   "fix": "Audit fixes Phase 2 (Data Guardian, Beta 1.312, 2026-11-29): #274 - drive123 A8f pins the size-map press: 3 seeded cache entries, 2 mapped, exactly 1 blob weigh (observed 3 without the fix).",
+   "fix_id": "audit-fixes-phase-2",
+   "id": "audit-p2-drive123-a8f",
+   "pattern": "A8f a press weighs only cache entries missing from the size map",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-29",
+   "file": "parts/app3.js",
+   "fix": "Audit fixes Phase 2 (Data Guardian, Beta 1.312, 2026-11-29): #268 (Codex round-2 finding on PR #294) - a committed Finish is a deliberate clearing: finishRun zeroes the notes aside with the notes, so unknown-street notes do not ride the finish save back into storage; unloadRouteToBoot clears it at the same seat in app5.",
+   "fix_id": "audit-fixes-phase-2",
+   "id": "audit-p2-268-finish-clears-aside",
+   "pattern": "BOARD.zeroMarks(); notes = {}; notesAside = {};",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-29",
+   "file": "parts/app5.js",
+   "fix": "Audit fixes Phase 2 (Data Guardian, Beta 1.312, 2026-11-29): #274 (Codex round-3 finding on PR #294) - packSizesSave deletes the persisted size map when its write fails: a stale map would be trusted by later passes and could undercount the pack past the cap; an absent map only costs a re-weigh.",
+   "fix_id": "audit-fixes-phase-2",
+   "id": "audit-p2-274-sizemap-delete-on-fail",
+   "pattern": "if (!lsSet(PACKSIZE_KEY, JSON.stringify(o))) lsDel(PACKSIZE_KEY);",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-29",
+   "file": "parts/app4.js",
+   "fix": "Audit fixes Phase 2 (Data Guardian, Beta 1.312, 2026-11-29): #274 (Codex round-4 finding on PR #294) - the offline-map refresh deletes the persisted size map before its workers replace cached bodies: a termination mid-refresh cannot leave stale sizes behind to be trusted.",
+   "fix_id": "audit-fixes-phase-2",
+   "id": "audit-p2-274-press-invalidates-sizemap",
+   "pattern": "if (packCache) lsDel(PACKSIZE_KEY);",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-29",
+   "file": "parts/app5.js",
+   "fix": "Audit fixes Phase 2 (Data Guardian, Beta 1.312, 2026-11-29): #274 (Codex round-4 finding on PR #294) - migratePack deletes the persisted size map before its heal loop replaces cached bodies, the same termination seat as the press.",
+   "fix_id": "audit-fixes-phase-2",
+   "id": "audit-p2-274-heal-invalidates-sizemap",
+   "pattern": "lsDel(PACKSIZE_KEY); // the heal replaces bodies from here",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-29",
+   "file": "parts/app4.js",
+   "fix": "Audit fixes Phase 2 (Data Guardian, Beta 1.312, 2026-11-29): #274 (Codex round-5 finding on PR #294) - a refresh replacement whose size cannot be read is stored unweighed and its previous size measurement is deleted in the same step, so the persisted map never describes a body it did not measure.",
+   "fix_id": "audit-fixes-phase-2",
+   "id": "audit-p2-274-unweighed-drops-measurement",
+   "pattern": "await packCache.put(u, res.clone()); packSizes.delete(href);",
+   "type": "grep_present"
   }
  ]
 }

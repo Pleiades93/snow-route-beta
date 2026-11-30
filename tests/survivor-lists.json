@@ -3176,6 +3176,178 @@
     "parts/whatsnew.js": "c0874d35ede25a0d8867f8ebd39a9da3ca6fe915aeaef1badb2917d998f36712"
    },
    "issued": "2026-11-29 audit-fixes-phase-1"
+  },
+  {
+   "id": "audit-fixes-phase-2",
+   "kind": "no-cut",
+   "reason": "Audit fixes Phase 2 (Beta 1.312): nothing removed, ported or restructured; the parts gain the fixes, the schema doc is rewritten.",
+   "changed": [
+    "parts/app1.js",
+    "parts/app4.js",
+    "parts/app5.js",
+    "parts/whatsnew.js"
+   ],
+   "files": {
+    "parts/app1.js": "e776beb7f18bd954060585d40fb4372f694f18a75df074a336cf971b66f09947",
+    "parts/app4.js": "94202054cf593760a7357a79b01abb2655bb6b1f574b2a2acf271b028f720293",
+    "parts/app5.js": "a006875f3f77fe7bf7a904a6b1e2c3bf9eb9d29e55fea6120e0ce99a473bb9df",
+    "parts/whatsnew.js": "9f4061cef5cd07e0b24386c249de3b428fa73dce9b7fe0deb059eaf2c1b8b53d"
+   },
+   "issued": "2026-11-29 audit-fixes-phase-2"
+  },
+  {
+   "id": "audit-fixes-phase-2-r2",
+   "kind": "no-cut",
+   "reason": "Audit fixes Phase 2 (Beta 1.312): nothing removed, ported or restructured; the parts gain the fixes, the schema doc is rewritten.",
+   "changed": [
+    "parts/app1.js",
+    "parts/app4.js",
+    "parts/app5.js",
+    "parts/whatsnew.js"
+   ],
+   "files": {
+    "parts/app1.js": "e776beb7f18bd954060585d40fb4372f694f18a75df074a336cf971b66f09947",
+    "parts/app4.js": "94202054cf593760a7357a79b01abb2655bb6b1f574b2a2acf271b028f720293",
+    "parts/app5.js": "c8e2d2603d41daf82f46e3c6e9fbb388de0fa35f36ea47ddfd805480be078b84",
+    "parts/whatsnew.js": "9f4061cef5cd07e0b24386c249de3b428fa73dce9b7fe0deb059eaf2c1b8b53d"
+   },
+   "issued": "2026-11-29 audit-fixes-phase-2"
+  },
+  {
+   "id": "audit-fixes-phase-2-r3",
+   "kind": "no-cut",
+   "reason": "Audit fixes Phase 2 (Beta 1.312): nothing removed, ported or restructured; the parts gain the fixes, the schema doc is rewritten.",
+   "changed": [
+    "parts/app1.js",
+    "parts/app4.js",
+    "parts/app5.js",
+    "parts/whatsnew.js"
+   ],
+   "files": {
+    "parts/app1.js": "1bb88b3daca488556ef26e7a0dd0bd4d046f21a053c50b69e910de90d8c878fd",
+    "parts/app4.js": "d8a70a9c4ad31bd2e7a5336effdf103cbc7931e08c2a9985208a8c9c0dc41074",
+    "parts/app5.js": "edf66db807b918530b46806ee7051e817b1b85182a2f7e55f64c365210f9a177",
+    "parts/whatsnew.js": "9f4061cef5cd07e0b24386c249de3b428fa73dce9b7fe0deb059eaf2c1b8b53d"
+   },
+   "issued": "2026-11-29 audit-fixes-phase-2"
+  },
+  {
+   "id": "audit-fixes-phase-2-r4",
+   "kind": "no-cut",
+   "reason": "Audit fixes Phase 2 (Beta 1.312): nothing removed, ported or restructured; the parts gain the fixes, the schema doc is rewritten.",
+   "changed": [
+    "parts/app1.js",
+    "parts/app4.js",
+    "parts/app5.js",
+    "parts/whatsnew.js"
+   ],
+   "files": {
+    "parts/app1.js": "d99f76bb56b776810dad4f69966ff6dc451d0a11e4e36d7b598df556e7fe6507",
+    "parts/app4.js": "75d5e2089ed5f977ce6d8686a55301c576c941ff387dce12543740ef9560f120",
+    "parts/app5.js": "edf66db807b918530b46806ee7051e817b1b85182a2f7e55f64c365210f9a177",
+    "parts/whatsnew.js": "9f4061cef5cd07e0b24386c249de3b428fa73dce9b7fe0deb059eaf2c1b8b53d"
+   },
+   "issued": "2026-11-29 audit-fixes-phase-2"
+  },
+  {
+   "id": "audit-fixes-phase-2-r5",
+   "kind": "no-cut",
+   "reason": "Audit fixes Phase 2 (Beta 1.312): nothing removed, ported or restructured; the parts gain the fixes, the schema doc is rewritten.",
+   "changed": [
+    "parts/app1.js",
+    "parts/app3.js",
+    "parts/app4.js",
+    "parts/app5.js",
+    "parts/whatsnew.js"
+   ],
+   "files": {
+    "parts/app1.js": "d99f76bb56b776810dad4f69966ff6dc451d0a11e4e36d7b598df556e7fe6507",
+    "parts/app3.js": "e264358498c27ff46bcb22cdc408827ac29c1aa432db1f6373dc703208d57172",
+    "parts/app4.js": "75d5e2089ed5f977ce6d8686a55301c576c941ff387dce12543740ef9560f120",
+    "parts/app5.js": "977ed240d4e5237389720b63bc7880073c1604cc2eb43825a9b3b52a3c1f0578",
+    "parts/whatsnew.js": "9f4061cef5cd07e0b24386c249de3b428fa73dce9b7fe0deb059eaf2c1b8b53d"
+   },
+   "issued": "2026-11-29 audit-fixes-phase-2"
+  },
+  {
+   "id": "audit-fixes-phase-2-r6",
+   "kind": "no-cut",
+   "reason": "Audit fixes Phase 2 (Beta 1.312): nothing removed, ported or restructured; the parts gain the fixes, the schema doc is rewritten.",
+   "changed": [
+    "parts/app1.js",
+    "parts/app3.js",
+    "parts/app4.js",
+    "parts/app5.js",
+    "parts/whatsnew.js"
+   ],
+   "files": {
+    "parts/app1.js": "d99f76bb56b776810dad4f69966ff6dc451d0a11e4e36d7b598df556e7fe6507",
+    "parts/app3.js": "e264358498c27ff46bcb22cdc408827ac29c1aa432db1f6373dc703208d57172",
+    "parts/app4.js": "75d5e2089ed5f977ce6d8686a55301c576c941ff387dce12543740ef9560f120",
+    "parts/app5.js": "5c679072ef702fe2e0f78b93ddb091e319285479e9ec10e7881da22bc142dcfd",
+    "parts/whatsnew.js": "9f4061cef5cd07e0b24386c249de3b428fa73dce9b7fe0deb059eaf2c1b8b53d"
+   },
+   "issued": "2026-11-29 audit-fixes-phase-2"
+  },
+  {
+   "id": "audit-fixes-phase-2-r7",
+   "kind": "no-cut",
+   "reason": "Audit fixes Phase 2 (Beta 1.312): nothing removed, ported or restructured; the parts gain the fixes, the schema doc is rewritten.",
+   "changed": [
+    "parts/app1.js",
+    "parts/app3.js",
+    "parts/app4.js",
+    "parts/app5.js",
+    "parts/whatsnew.js"
+   ],
+   "files": {
+    "parts/app1.js": "d99f76bb56b776810dad4f69966ff6dc451d0a11e4e36d7b598df556e7fe6507",
+    "parts/app3.js": "e264358498c27ff46bcb22cdc408827ac29c1aa432db1f6373dc703208d57172",
+    "parts/app4.js": "890c47c8c5f24403ad528097eed6b10f3834b1a1642385edce9ec4f18f7dbef9",
+    "parts/app5.js": "523fa7889474a4604c9c62a4a569adf623e0ca342522173aaa5bdae8b3225a73",
+    "parts/whatsnew.js": "9f4061cef5cd07e0b24386c249de3b428fa73dce9b7fe0deb059eaf2c1b8b53d"
+   },
+   "issued": "2026-11-29 audit-fixes-phase-2"
+  },
+  {
+   "id": "audit-fixes-phase-2-r8",
+   "kind": "no-cut",
+   "reason": "Audit fixes Phase 2 (Beta 1.312): nothing removed, ported or restructured; the parts gain the fixes, the schema doc is rewritten.",
+   "changed": [
+    "parts/app1.js",
+    "parts/app3.js",
+    "parts/app4.js",
+    "parts/app5.js",
+    "parts/whatsnew.js"
+   ],
+   "files": {
+    "parts/app1.js": "d99f76bb56b776810dad4f69966ff6dc451d0a11e4e36d7b598df556e7fe6507",
+    "parts/app3.js": "e264358498c27ff46bcb22cdc408827ac29c1aa432db1f6373dc703208d57172",
+    "parts/app4.js": "ccc2052afe8f2105df48901cda547b47109a5d150a16bc459e5c42ad921b5e2f",
+    "parts/app5.js": "523fa7889474a4604c9c62a4a569adf623e0ca342522173aaa5bdae8b3225a73",
+    "parts/whatsnew.js": "9f4061cef5cd07e0b24386c249de3b428fa73dce9b7fe0deb059eaf2c1b8b53d"
+   },
+   "issued": "2026-11-29 audit-fixes-phase-2"
+  },
+  {
+   "id": "audit-fixes-phase-2-r9",
+   "kind": "no-cut",
+   "reason": "Audit fixes Phase 2 (Beta 1.312): nothing removed, ported or restructured; the parts gain the fixes, the schema doc is rewritten.",
+   "changed": [
+    "parts/app1.js",
+    "parts/app3.js",
+    "parts/app4.js",
+    "parts/app5.js",
+    "parts/whatsnew.js"
+   ],
+   "files": {
+    "parts/app1.js": "d99f76bb56b776810dad4f69966ff6dc451d0a11e4e36d7b598df556e7fe6507",
+    "parts/app3.js": "e264358498c27ff46bcb22cdc408827ac29c1aa432db1f6373dc703208d57172",
+    "parts/app4.js": "6dc6b82e81db2638e28cffd206559a84744033ea54407f905d3b99886d5a483a",
+    "parts/app5.js": "523fa7889474a4604c9c62a4a569adf623e0ca342522173aaa5bdae8b3225a73",
+    "parts/whatsnew.js": "9f4061cef5cd07e0b24386c249de3b428fa73dce9b7fe0deb059eaf2c1b8b53d"
+   },
+   "issued": "2026-11-29 audit-fixes-phase-2"
   }
  ]
 }

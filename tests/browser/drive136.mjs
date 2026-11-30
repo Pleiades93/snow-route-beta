@@ -175,11 +175,13 @@ await ev(`startClean()`); await sleep(200);
 await ev(`(function(){ const o = JSON.parse(buildRecovery()); o.routes['5w'].snap = JSON.stringify({ at: 1, pieces: { Velmar: [99] }, pieceTimes: {}, done: [], times: {}, via: {}, cov: {} }); sessionStorage.setItem('f11bad', JSON.stringify(o)); return true; })()`);
 await ev(`(function(){ localStorage.clear(); location.reload(); return true; })()`); await sleep(1200);
 await bootThrough(ev, poll);
-const toast11d = await ev(`(function(){ document.getElementById('xText').value = sessionStorage.getItem('f11bad'); doRestore(); return document.getElementById('banner').classList.contains('show'); })()`); await sleep(1500);
+const bootMark11d = await ev(`window.__bootAt`);
+const toast11d = await ev(`(function(){ document.getElementById('xText').value = sessionStorage.getItem('f11bad'); doRestore(); return document.getElementById('banner').classList.contains('show'); })()`);
+await poll(`!!window.__bootAt && window.__bootAt !== ${JSON.stringify(bootMark11d)}`, 30000); // the restore's reload (3s behind its banner since 1.312) must land before the state read
 await bootThrough(ev, poll);
 const f11d = JSON.parse(await ev(`(function(){ return JSON.stringify({ run: runStart > 0, velmar: doneSet.has('Velmar'), snapStored: localStorage.getItem(LS.snap) }); })()`));
-ok('F11d a corrupt snapshot inside a recovery file is dropped SILENTLY since Beta 1.296 (its warning is cut); the restore itself is unharmed (Beta 1.96, SR-195-02) | banner ' +
-  'shown: ' + toast11d + ' ' + JSON.stringify(f11d), toast11d === false && f11d.run && f11d.velmar && f11d.snapStored === null);
+ok('F11d a corrupt snapshot inside a recovery file is dropped and REPORTED since Beta 1.312 (the drop report is surfaced; the 1.296 silence is superseded); the restore itself is unharmed (Beta 1.96, SR-195-02) | banner ' +
+  'shown: ' + toast11d + ' ' + JSON.stringify(f11d), toast11d === true && f11d.run && f11d.velmar && f11d.snapStored === null);
 await ev(`cancelStart()`); await sleep(200);
 
 

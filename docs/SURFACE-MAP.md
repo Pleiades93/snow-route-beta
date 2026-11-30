@@ -153,6 +153,28 @@ the change is which fixes a restarted watch accepts, and
 the dot, trail and status render exactly as before.
 whatsnew.js carries the release's replacement lines. Map
 reviewed; no update needed beyond this note.
+AUDIT FIXES PHASE 2 (Beta 1.312, 2026-11-29): the one
+notification surface (#banner) gains a second job - a
+restore reports in one banner line headed Restore
+finished whatever it could not land whole (a snapshot
+that did not validate, street names the routes do not
+know - counted, not claimed dropped, since the merge
+keeps what it can - and skipped routes); a restore with
+nothing to report shows nothing, and refusals stay
+silent as before. No new
+surface or element, no snow status changed; the banner's
+shape, stay and styling are the standing ones. The rest of
+the phase is below the surface: backup export validation,
+the notes aside, the save retry cadence, the pack size
+map, and the storage schema doc. A later fix in the same
+phase: a committed Finish clears the aside notes with the
+rest of the board - no surface change, the finish flow
+looks exactly as before. The size map deletes itself when
+its own write fails, so stale sizes are never trusted.
+The refresh and the boot heal each delete the map before
+replacing cached bodies, so a mid-refresh shutdown
+cannot leave stale sizes behind either; a replacement
+whose size cannot be read keeps no old measurement.
 
 ## The snow rule (one rule, app-wide)
 

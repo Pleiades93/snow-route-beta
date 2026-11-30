@@ -204,8 +204,9 @@ const toast13d = await ev(`(function(){ document.getElementById('xText').value =
 await sleep(900);
 await poll(`!!window.__bootAt && window.__bootAt !== ${JSON.stringify(bootMark13d)}`, 30000);
 await loadRoutePolled(ev, sleep);
-ok('N13d a restore carrying unknown street names drops them SILENTLY since Beta 1.296 (the ignored-names count is cut - the F-05 announcement retires; the known names still land) | banner ' +
-  'shown: ' + toast13d, toast13d === false && (await ev(`doneSet.has('Velmar')`)) === true);
+ok('N13d a restore carrying unknown street names REPORTS them since Beta 1.312 (the drop report is surfaced; the 1.296 silence is superseded '
+  + '- the F-05 count is announced again; the known names still land) | banner ' +
+  'shown: ' + toast13d, toast13d === true && (await ev(`doneSet.has('Velmar')`)) === true);
 
 // --- SR-194-08 (Beta 1.95): the unknown-name count reads the RAW backup,
 // before any normalization filters names away, and counts each name once.
@@ -218,14 +219,16 @@ const toast13e = await ev(`(function(){ document.getElementById('xText').value =
 await sleep(900);
 await poll(`!!window.__bootAt && window.__bootAt !== ${JSON.stringify(bootMark13e)}`, 30000);
 await loadRoutePolled(ev, sleep);
-ok('N13e a v1 restore drops unknown names silently too (object-form done included) | banner shown: ' + toast13e, toast13e === false && (await ev(`doneSet.has('Velmar')`)) === true);
+ok('N13e a v1 restore reports unknown names too (object-form done included) since Beta 1.312 '
+  + '(the drop report is surfaced; the 1.296 silence is superseded) | banner shown: ' + toast13e, toast13e === true && (await ev(`doneSet.has('Velmar')`)) === true);
 const v2arrHist = JSON.stringify({ app: 'snowroute-backup', v: 2, at: '2026-11-04T00:00:00.000Z', routes: { '5w': { done: JSON.stringify(['Velmar']), sides: JSON.stringify({ p: { Velmar: Array(14).fill(3) }, t: {} }), hist: JSON.stringify([{ at: '2026-11-02T00:00:00.000Z', startedAt: '2026-11-02T00:00:00.000Z', items: ['Velmar', 'Phantom Crescent'] }]) } } });
 const bootMark13f = await ev(`window.__bootAt`);
 const toast13f = await ev(`(function(){ document.getElementById('xText').value = ${JSON.stringify(v2arrHist)}; doRestore(); return document.getElementById('banner').classList.contains('show'); })()`);
 await sleep(900);
 await poll(`!!window.__bootAt && window.__bootAt !== ${JSON.stringify(bootMark13f)}`, 30000);
 await loadRoutePolled(ev, sleep);
-ok('N13f unknown names inside ARRAY-form history items are dropped silently too | banner shown: ' + toast13f, toast13f === false && (await ev(`doneSet.has('Velmar')`)) === true);
+ok('N13f unknown names inside ARRAY-form history items are counted and reported since Beta 1.312 '
+  + '(the drop report is surfaced; the 1.296 silence is superseded) | banner shown: ' + toast13f, toast13f === true && (await ev(`doneSet.has('Velmar')`)) === true);
 
 // N13g (Beta 1.96, deep audit SR-195-05): OBJECT-form notes ({street: [entries]})
 // pass the restore's shape check and their names are dropped by the loader -
@@ -236,7 +239,8 @@ const toast13g = await ev(`(function(){ document.getElementById('xText').value =
 await sleep(900);
 await poll(`!!window.__bootAt && window.__bootAt !== ${JSON.stringify(bootMark13g)}`, 30000);
 await loadRoutePolled(ev, sleep);
-ok('N13g unknown names inside OBJECT-form notes are dropped silently too (Beta 1.96, SR-195-05) | banner shown: ' + toast13g, toast13g === false && (await ev(`doneSet.has('Velmar')`)) === true);
+ok('N13g unknown names inside OBJECT-form notes are counted and reported since Beta 1.312 '
+  + '(the drop report is surfaced; the 1.296 silence is superseded) (Beta 1.96, SR-195-05) | banner shown: ' + toast13g, toast13g === true && (await ev(`doneSet.has('Velmar')`)) === true);
 
 // --- backups are v2 now ------------------------------------------------------
 ok('N14 buildBackup emits the v2 per-route shape', await ev(`(function(){ var b = JSON.parse(buildBackup()); return b.app === 'snowroute-backup' && b.v === 2 && !!b.routes && typeof b.routes['5w'].sides === 'string' && typeof b.routes['5w'].trail === 'string'; })()`));

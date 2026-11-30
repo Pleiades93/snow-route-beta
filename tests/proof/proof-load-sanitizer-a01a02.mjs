@@ -41,9 +41,11 @@ const notesAt = src.indexOf('notes = parseJ(lsGet(LS.notes), {});');
 if (notesAt < 0) throw new Error('notes load line not found in parts/app1.js');
 const forEachAt = src.indexOf('Object.keys(notes).forEach', notesAt);
 if (forEachAt < 0) throw new Error('notes forEach not found after the notes load');
-const endAt = src.indexOf('\n', forEachAt);
+const stmtEnd = src.indexOf('); });', forEachAt);
+if (stmtEnd < 0) throw new Error('notes forEach statement end not found');
+const endAt = src.indexOf('\n', stmtEnd);
 const block = blockVia + '\n' + src.slice(notesAt, endAt);
-if (!block.includes('notes[n] = notes[n].filter(f =>')) {
+if (!block.includes('notes[n] = notes[n].filter(')) {
   throw new Error('extracted block does not end at the notes filter: ' + block.slice(-120));
 }
 

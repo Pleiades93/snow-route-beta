@@ -75,6 +75,17 @@ function snapForExport(strict) { // the route's snapshot, normalized (memory, el
   return pv ? BOARD.snapshotObject(pv, runStart) : null;
 }
 // the envelope's one owner: strict reads storage raw and refuses on failure; recovery reads live memory, best-effort
+/** @returns {{ carry: UserPacksRecord, badNames: string[] }} */
+function validatedUps() { // the export carry: only definitions passing the current validator, in validated form; the rest are named, never carried unrestorably
+  const carry = /** @type {UserPacksRecord} */ ({}); const badNames = [];
+  for (const rid of Object.keys(userPackCache)) {
+    if (SHIPPED_PACK_IDS.has(rid)) { badNames.push(rid); continue; }
+    const v = normalizePack(userPackCache[rid], {});
+    if (v.ok) { v.pack.id = rid; carry[rid] = v.pack; }
+    else badNames.push((userPackCache[rid] && userPackCache[rid].name) || rid);
+  }
+  return { carry, badNames };
+}
 const ENVELOPE = {
   // format v2 (routes carry their own slots); reads stay raw: a failed read fails the whole export
   /** @returns {BackupV2|null} */ strict() {
@@ -100,11 +111,21 @@ const ENVELOPE = {
       }
       routes[/** @type {string} */ (p.id)] = /** @type {BackupRoute} */ (data);
     } // exports from the keys the route runs on: a legacy-fallback boot's fresh slot would emit an empty backup
+    // a created route the boot could not register keeps its slot in the backup: fields raw, no snapshot validation
+    for (const rid of Object.keys(userPackCache)) {
+      if (routes[rid] || SHIPPED_PACK_IDS.has(rid)) continue;
+      const rk = routeKeys(rid); const data = /** @type {Record<string,any>} */ ({});
+      for (const f of ROUTE_FIELDS) { const v = rawRead(rk[f]); if (v === RAW_READ_FAILED) return null; if (v != null) data[f] = v; }
+      if (typeof data.start !== 'string' || !/^\d+$/.test(data.start) || !isFinite(+data.start)
+        || +data.start < 946684800000 || +data.start > 4102444800000) data.start = null; // an unreadable run state asserts idle, like a registered route's export
+      routes[rid] = /** @type {BackupRoute} */ (data);
+    }
     const night = rawRead(LS_GLOBAL.night); if (night === RAW_READ_FAILED) return null;
     const nightExp = rawRead(LS_GLOBAL.nightExp); if (nightExp === RAW_READ_FAILED) return null;
     const o = /** @type {BackupV2} */ ({ app: 'snowroute-backup', v: 2, at: new Date().toISOString(), routes });
     if (!upStoreComplete) return null; // created-route definitions ride from the verified store picture; a failed store read refuses the export outright
-    if (Object.keys(userPackCache).length) o.userpacks = { ...userPackCache }; // created routes are Andrew's data - their definitions ride every backup
+    const ups = validatedUps(); strictDisclosure = ups.badNames.length ? ups.badNames : null;
+    if (Object.keys(ups.carry).length) o.userpacks = ups.carry; // created routes are Andrew's data - their validated definitions ride every backup
     if (night != null) o.night = /** @type {string} */ (night);
     if (nightExp != null) o.nightExp = /** @type {string} */ (nightExp); // the icon-pack choice no longer rides (one set: Glyph); the theme override and its expiry travel together
     const stg = rawRead(SETTINGS_KEY); if (stg === RAW_READ_FAILED) return null; if (stg != null) o.settings = /** @type {string} */ (stg); // the Settings toggles ride every backup too, read with the same strictness as the night pair
@@ -120,7 +141,7 @@ const ENVELOPE = {
     data.done = ser.done;
     data.times = ser.times;
     data.via = ser.via;
-    data.notes = JSON.stringify(notes);
+    data.notes = serialiseNotes();
     data.hist = HIST.serialise(); // the recovery export writes the merge like every writer: the bare view would permanently drop hidden raw entries
     data.trail = JSON.stringify(trail);
     data.cov = ser.cov;
@@ -134,7 +155,7 @@ const ENVELOPE = {
     // definitions settle first: as stored, or re-validated from memory when unreadable (progress without one is rejected elsewhere)
     recoveryDisclosure = null;
     let upsCarry = /** @type {UserPacksRecord|null} */ (null); const excluded = new Set();
-    if (upStoreComplete) upsCarry = { ...userPackCache };
+    if (upStoreComplete) { const ups = validatedUps(); upsCarry = ups.carry; if (ups.badNames.length) recoveryDisclosure = ups.badNames; }
     else { upsCarry = {}; const badNames = [];
       for (const pk of ROUTE_PACKS) { if (SHIPPED_PACK_IDS.has(pk.id)) continue;
       if (userPackCache[/** @type {string} */ (pk.id)]) { upsCarry[/** @type {string} */ (pk.id)] = userPackCache[/** @type {string} */ (pk.id)]; continue; } const v = normalizePack(pk, {});
@@ -164,6 +185,7 @@ const ENVELOPE = {
 function backupObj() { return ENVELOPE.strict(); } // the doorway - the strict policy is ENVELOPE.strict (above)
 function buildBackup() { const o = backupObj(); return o ? JSON.stringify(o, null, 1) : null; }
 let recoveryDisclosure = /** @type {string[]|null} */ (null); // Routes excluded from the last recovery build.
+let strictDisclosure = /** @type {string[]|null} */ (null); // Routes whose definitions the last strict build excluded as unrestorable.
 function recoveryObj() { return ENVELOPE.recovery(); } // the doorway - the recovery policy is ENVELOPE.recovery (above)
 function buildRecovery() { const o = recoveryObj(); return o ? JSON.stringify(o, null, 1) : null; }
 // downloadBackup follows the one-button rule: a build failure is the recovery fallback, never a dead-end refusal
@@ -543,7 +565,7 @@ const RESTORE = {
         for (const id of Object.keys(parsed.routes)) {
           if (SHIPPED_PACK_IDS.has(id) && !ROUTE_PACKS.some(p => p.id === id)) { deadSkipped.push(id); continue; } // a shipped route deleted on this phone: its backup data is skipped
           // use the destination definition for name filtering and snapshot validation
-          const pack = allPacks.find(p => p.id === id); if (!pack) { return null; }
+          const pack = allPacks.find(p => p.id === id); if (!pack) { deadSkipped.push(id); continue; } // a route this restore cannot know: its data is skipped and reported, never a whole-file refusal
           const data = parsed.routes[id]; if (!data || typeof data !== 'object' || Array.isArray(data)) { return null; }
           const rk = routeKeys(id);
           const pg = packGeometry(pack); // this route's own geometry, for its name filter and snapshot validation below
@@ -676,9 +698,15 @@ const RESTORE = {
       }
     }
     if (restoredPacks) for (const rid of Object.keys(restoredPacks)) userPackCache[rid] = restoredPacks[rid]; // the cache joins the commit: it must never describe a state that was rolled back or never written
+    // the drop report reaches the user: a restore that dropped something says so, once, in one line
+    const dropped = [];
+    if (plan.snapDropped) dropped.push('a run snapshot was dropped (it did not validate)');
+    if (plan.droppedNames) dropped.push('the file names ' + plan.droppedNames + (plan.droppedNames === 1 ? ' street' : ' streets') + ' the routes do not know');
+    if (plan.deadSkipped && plan.deadSkipped.length) dropped.push(plan.deadSkipped.length + (plan.deadSkipped.length === 1 ? ' route this phone no longer has was' : ' routes this phone no longer has were') + ' skipped');
+    if (dropped.length) showBanner('Restore finished', dropped.join('; '));
     // Only a slot that gained data discharges its finish-cleanup obligation, inside the verified write set.
     PERSIST.fenceUp(); markClean('trail'); markClean('aux'); markClean('sess'); // the reload's pagehide flush must not write the old in-memory trail/coverage over the restored data
-    setTimeout(() => location.reload(), 600);
+    setTimeout(() => location.reload(), dropped.length ? 3000 : 600); // a shown banner gets its full stay before the reload
   },
 };
 /** @param {any} parsed @returns {Promise<void>} */
@@ -804,9 +832,9 @@ const list = preloadUrlList();
     let packCache = null; try { packCache = await caches.open('snowroute-offline-v1'); } catch (e) { packCache = null; }
     let done = 0, nextU = 0;
     // budgeted at its only write path: weigh stored files per URL first, so re-downloads replace weight, never double-count
-    let capHit = false, packBytes = 0; const packSizes = new Map();
-    if (packCache) { try { for (const req of await packCache.keys()) { try { const r0 = await packCache.match(req);
-    if (r0) { const sz0 = (await r0.blob()).size; packSizes.set(req.url, sz0); packBytes += sz0; } } catch (e) {} } } catch (e) {} }
+    let capHit = false, packBytes = 0; const packSizes = new Map(); const storedSizes = packSizesLoad();
+    if (packCache) { try { for (const req of await packCache.keys()) { let sz0 = storedSizes.get(req.url); if (sz0 === undefined) { try { const r0 = await packCache.match(req);
+    if (r0) sz0 = (await r0.blob()).size; } catch (e) {} } if (sz0 !== undefined) { packSizes.set(req.url, sz0); packBytes += sz0; } } } catch (e) {} }
     // prune what the manifest no longer names: orphans' weighed bytes otherwise block later downloads
     if (packCache && pruneProven) { const want = new Set(list.map(u => { try { return new URL(u).href; } catch (e) { return u; } }));
     try { for (const req of await packCache.keys()) { if (!want.has(req.url)) { try { if (await packCache.delete(req.url)) { packBytes -= packSizes.get(req.url) || 0;
@@ -838,7 +866,9 @@ const list = preloadUrlList();
         if (dSz < 0) packBytes += dSz;
         } catch (e) { if (dSz > 0) packBytes -= dSz;
         /* a failed pack write releases its reservation (growth only) and never confirms in the count below */ } } }
-        else { try { await packCache.put(u, res.clone()); } catch (e) { /* a failed pack write simply never confirms in the count below */ } } } } catch (e) { /* failures and timeouts simply never confirm below */ } clearTimeout(to); }; // Beta 1.92 (audit F07): one stalled file gives up at 30 s instead of holding the whole job open forever. Beta 1.94 (F-03): a good response is ALSO stored into the pack cache by the page itself - the worker's pass-through copy in the browsing cache is the duplicate that gets cleaned up below, never the guarantee
+        else { try { await packCache.put(u, res.clone()); packSizes.delete(href); }
+        catch (e) { /* a failed pack write simply never confirms in the count below */ } } } } catch (e) { /* failures and timeouts simply never confirm below */ } clearTimeout(to); }; // one stalled file gives up at 30 s
+    if (packCache) lsDel(PACKSIZE_KEY); // the refresh replaces bodies from here: the persisted map must not outlive a termination mid-refresh
     const preWorker = async () => { while (nextU < targets.length && !capHit) { const u = targets[nextU++]; await preFetch(u); done++; } }; // five at a time: one at a time was the slowest wait; a cap stop ends workers too
     await Promise.all([preWorker(), preWorker(), preWorker(), preWorker(), preWorker()]);
     clearInterval(sweep); shown = done; paint();
@@ -853,6 +883,7 @@ const list = preloadUrlList();
     let routeSaved = saved, routeTotal = list.length;
     if (activeRoute) { const sub = packTileUrls(activeRoute); const confSet = new Set(confirmed); routeTotal = sub.size; routeSaved = 0; for (const u of sub) if (confSet.has(u)) routeSaved++; }
     lsSet(LS.pre, JSON.stringify({ at: Date.now(), saved, total: list.length, routeSaved, routeTotal })) /* write-safe: Status counts from the cache census; this record is only its fallback */;
+    if (packCache) packSizesSave(packSizes); // the press's weighed sizes persist for the next press (live keys only, by construction above)
     st.textContent = capHit ? 'Offline maps: saved ' + saved + ' of ' + list.length + ' files. Stopped at the ' + fmtStoreSize(OFFLINE_PACK_CAP_BYTES) + ' storage limit' : 'Offline maps: saved ' + saved + ' of ' + list.length + ' files (tiles are kept by the offline cache)'; // Beta 1.183 (storage audit §3 item 4): a cap stop is reported in the completion line's own idiom - the confirmed saved-so-far count plus the reason; what is already stored stays stored (a partial pack is a supported, disclosed state - Status renders it 'Partial')
   // when a download ends with Status on screen, its lines re-read the pack state it just wrote
   } catch (e) { st.textContent = 'Preload failed. Check connection and retry.'; } finally { preloadRunning = false; syncWake(); releasePack(); if ($('setStatusPane').classList.contains('on')) renderStatus(false); }

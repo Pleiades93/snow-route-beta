@@ -59,6 +59,8 @@ const actionSrc = extractFn(app1, 'finishReconcileAction(startMs, lastStartedMs,
 const boardMatchSrc = extractFn(app1, 'finishBoardMatch(entry, P, T, names)');
 const noRunSrc = extractFn(app1, 'finishReconcileNoRunAction(markerRun, markerAt, lastRunId, boardEmpty, boardMatch)');
 const recoverySrc = extractObj(app4, 'ENVELOPE'); // Beta 1.280 (architecture #8/#9): the recovery export is the envelope owner's recovery policy now - the proof extracts the owner and drives ENVELOPE.recovery, the same body under its new home
+const serialiseNotesSrc = extractFn(app1, 'serialiseNotes()'); // the recovery export's notes serialisation (app1) - wired real, not stubbed
+const validatedUpsSrc = extractFn(app4, 'validatedUps()'); // the exporters' shared validated carry - wired real, not stubbed
 
 // Planted entries: one naming ONLY a street the route no longer has (the
 // sanitizer drops it from the view; storage still holds it raw), one
@@ -118,6 +120,7 @@ let routeLoaded = true, activeRoute = { id: 'r1' }, recoveryDisclosure = null;
 const RAW_READ_FAILED = '__RAW_READ_FAILED__';
 const BOARD = { serialiseLive: () => ({ sides: 'S', done: 'D', times: 'T', via: 'V', cov: 'C' }) };
 const notes = {}, trail = [], trailSessions = [];
+let notesAside = {};
 function rawRead(k) { return null; }
 function routeKeys(id) { return { flip: 'k.flip' }; }
 const upStoreComplete = true, userPackCache = {}, ROUTE_PACKS = [], SHIPPED_PACK_IDS = new Set(), ROUTE_FIELDS = [];
@@ -126,7 +129,7 @@ const LS_GLOBAL = { night: 'k.night', nightExp: 'k.nightExp' };
 const settings = { vib: true, chime: false, chimeSound: 'ding' };
 const fixLog = [];
 `, ctx);
-  vm.runInContext(histSrc + '\n' + recoverySrc, ctx);
+  vm.runInContext(histSrc + '\n' + validatedUpsSrc + '\n' + recoverySrc + '\n' + serialiseNotesSrc, ctx);
   const out = vm.runInContext(`
 HIST._rawList = [${JSON.stringify(E_FOREIGN)}, ${JSON.stringify(E_KEEP_RAW)}];
 HIST._rawView = [null, ${JSON.stringify(E_KEEP_VIEW)}];

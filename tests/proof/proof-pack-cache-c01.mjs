@@ -98,6 +98,8 @@ function extractFn(marker) {
 const turnLine = extractTurn(lines);
 const handlerSrc = extractHandler("$('xPre').addEventListener('click'");
 const fingerprintSrc = extractFn('function packMigFingerprint');
+const sizeLine = marker => { const l = lines.find(x => x.includes(marker)); if (!l) throw new Error('size helper not found: ' + marker); return l; };
+const sizesSrc = [sizeLine('const PACKSIZE_KEY ='), extractFn('function packSizesLoad'), extractFn('function packSizesSave')].join('\n'); // the handler's size-map helpers, wired with an empty stored map below
 if (!handlerSrc.includes('takePackWriteTurn') || !handlerSrc.includes('packCache.keys()') || !handlerSrc.includes('OFFLINE_PACK_CAP_BYTES')) {
   throw new Error('extracted xPre handler does not look like the download handler');
 }
@@ -109,7 +111,7 @@ function makeResponse(size) {
 class FakeCache {
   constructor() { this.map = new Map(); }
   norm(u) { return new URL(typeof u === 'string' ? u : u.url).href; }
-  async put(u, res) { this.map.set(this.norm(u), res); }
+  async put(u, res) { opsLog.push(['put', this.norm(u)]); this.map.set(this.norm(u), res); }
   async match(u) { return this.map.get(this.norm(u)); }
   async delete(u) { return this.map.delete(this.norm(u)); }
   async keys() { return [...this.map.keys()].map(url => ({ url })); }
@@ -133,6 +135,8 @@ const SIZES = { [new URL(A).href]: 100, [new URL(G).href]: 50, [new URL(C).href]
 const LIST = [A, G, C];
 
 const lsWrites = [];
+const lsDels = []; let failSizeSave = false;
+const opsLog = []; let storedMapRaw = null; let failBlobFor = null;
 const callOrder = [];
 const harness = { click: null };
 const elements = {
@@ -150,7 +154,8 @@ const sandbox = {
   location: { protocol: 'file:' }, // the shipped test-rig path: no service-worker gate
   navigator: { locks: { request: async (name, cb) => { callOrder.push('turn'); return cb(); } } }, // grants at once, records the acquisition: the shipped turn's Web-Lock path is the one under test for ORDER (turn before refresh before manifest)
   caches: fakeCaches,
-  fetch: async u => { const sz = SIZES[new URL(u).href]; return sz === undefined ? { ok: false } : { ok: true, clone() { return makeResponse(sz); } }; },
+  fetch: async u => { const href = new URL(u).href; if (failBlobFor === href) return { ok: true, clone() { return { async blob() { throw new Error('rig: size read fails'); } }; } };
+    const sz = SIZES[href]; return sz === undefined ? { ok: false } : { ok: true, clone() { return makeResponse(sz); } }; },
   preloadUrlList: () => { callOrder.push('manifest'); return LIST.slice(); },
   initUserPacks: async () => { callOrder.push('refresh'); return { state: 'done' }; },
   upGetAll: async () => ({ 'route-a': {} }), // scenario-controlled below
@@ -159,7 +164,10 @@ const sandbox = {
   OFFLINE_PACK_CAP_BYTES: 1200, // harness-scaled so the census arithmetic is observable (shipped: 250 MB)
   PACKMIG_KEY: 'snowroute.v5.packmig',
   LS: { pre: 'test.pre' },
-  lsSet: (k, v) => { lsWrites.push([k, v]); return true; },
+  lsSet: (k, v) => { opsLog.push(['set', k]); lsWrites.push([k, v]); return !(failSizeSave && k === 'snowroute.v5.packsizes'); },
+  lsDel: (k) => { opsLog.push(['del', k]); lsDels.push(k); return true; },
+  lsGet: (k) => (k === 'snowroute.v5.packsizes' ? storedMapRaw : null), // the size map starts empty unless a scenario seeds one
+  parseJ: (raw, fb) => { if (raw == null) return fb; try { const v = JSON.parse(raw); return v == null ? fb : v; } catch (e) { return fb; } },
   activeRoute: null,
   packTileUrls: pk => new Set((pk && pk.__tiles) || []), // a stored pack carries its tile set as __tiles in this harness; the shipped enumeration's geometry is the NV battery's subject - what is pinned here is that the handler PROVES coverage with it
   fmtStoreSize: () => 'TESTCAP',
@@ -170,7 +178,7 @@ const sandbox = {
 };
 sandbox.window = sandbox;
 const ctx = vm.createContext(sandbox);
-vm.runInContext(turnLine + '\n' + fingerprintSrc + '\n' + handlerSrc, ctx);
+vm.runInContext(turnLine + '\n' + fingerprintSrc + '\n' + sizesSrc + '\n' + handlerSrc, ctx);
 if (typeof harness.click !== 'function') throw new Error('xPre click handler was not registered');
 
 let failures = 0;
@@ -179,17 +187,17 @@ function check(desc, ok) {
   if (!ok) failures++;
 }
 
-async function runScenario(stored) {
+async function runScenario(stored, seeds = [A, G, ORPHAN]) {
   stores.clear();
   const pack = await fakeCaches.open('snowroute-offline-v1');
-  await pack.put(A, makeResponse(100));
-  await pack.put(G, makeResponse(50));
-  await pack.put(ORPHAN, makeResponse(999)); // left behind by a route that no longer exists
+  for (const u of seeds) await pack.put(u, makeResponse(SIZES[new URL(u).href]));
   lsWrites.length = 0;
+  lsDels.length = 0;
   callOrder.length = 0;
   elements.xPreStat.textContent = '';
   sandbox.preloadRunning = false;
   sandbox.upGetAll = async () => stored;
+  opsLog.length = 0;
   await harness.click();
   return pack;
 }
@@ -207,6 +215,11 @@ async function runScenario(stored) {
   check('all 3 manifest files saved (no early cap stop)', elements.xPreStat.textContent.includes('saved 3 of 3'));
   check('completion line reports no cap stop', !elements.xPreStat.textContent.includes('stopped at'));
   check('completion fingerprint written for the healed pack', lsWrites.some(([k]) => k === 'snowroute.v5.packmig'));
+  check('refresh invalidates the persisted size map before replacing bodies', lsDels.includes('snowroute.v5.packsizes'));
+  const delAt = opsLog.findIndex(([op, k]) => op === 'del' && k === 'snowroute.v5.packsizes');
+  const putAt = opsLog.findIndex(([op]) => op === 'put');
+  check('the invalidation precedes the first cache replacement (op order)', delAt >= 0 && putAt >= 0 && delAt < putAt);
+  check('the completed refresh re-persists the size map', lsWrites.some(([k]) => k === 'snowroute.v5.packsizes'));
 }
 
 // Scenario 2: the fresh store read FAILS (upGetAll null - the outcome
@@ -237,6 +250,29 @@ async function runScenario(stored) {
   const pack = await runScenario({ 'route-a': { __tiles: [A, ORPHAN] } });
   const remaining = (await pack.keys()).map(r => r.url);
   check('recreated route, same id, moved area: orphan survives (prune skipped, cache preserved)', remaining.includes(new URL(ORPHAN).href));
+}
+
+// Scenario 5: the size map's write path - a landed write stands; a failed write deletes the persisted map.
+{
+  lsWrites.length = 0; lsDels.length = 0;
+  vm.runInContext(`packSizesSave(new Map([['https://tiles.example/a', 5]]))`, ctx);
+  check('landed size-map write stands (no delete)', lsWrites.some(([k]) => k === 'snowroute.v5.packsizes') && lsDels.length === 0);
+  failSizeSave = true;
+  vm.runInContext(`packSizesSave(new Map([['https://tiles.example/a', 9]]))`, ctx);
+  check('failed size-map write deletes the persisted map', lsDels.includes('snowroute.v5.packsizes'));
+  failSizeSave = false;
+}
+
+// Scenario 6: an unweighed replacement lands but keeps no stale measurement in the persisted map.
+{
+  storedMapRaw = JSON.stringify({ [new URL(A).href]: 999, [new URL(G).href]: 50, [new URL(C).href]: 200 });
+  failBlobFor = new URL(A).href;
+  const pack = await runScenario({ 'route-a': { __tiles: [A, G, C] } }, [A, G, C]); // a complete pack: the press is the full refresh, so the measured A is re-fetched
+  const savedMaps = lsWrites.filter(([k]) => k === 'snowroute.v5.packsizes');
+  const finalMap = savedMaps.length ? JSON.parse(savedMaps[savedMaps.length - 1][1]) : {};
+  check('the unweighed replacement landed in the pack', !!(await pack.match(A)));
+  check('the unweighed replacement keeps no old measurement in the persisted map', !(new URL(A).href in finalMap));
+  storedMapRaw = null; failBlobFor = null;
 }
 
 if (failures > 0) process.exit(1);

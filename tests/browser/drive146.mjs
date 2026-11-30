@@ -118,7 +118,9 @@ await ev(`cancelStart(); true`); await sleep(250);
 await ev(`startClean(); true`); await sleep(250); // the destination holds a live run (start + snapshot stored)
 const crafted = JSON.parse(JSON.parse(JSON.stringify(idleBk)));
 crafted.routes['5w'].snap = JSON.stringify({ ...realSnapObj, at: 0 });
-await ev(`(() => { $('xText').value = ${JSON.stringify(JSON.stringify(crafted))}; doRestore(); return true; })()`); await sleep(1600);
+const bootMarkE1 = await ev(`window.__bootAt`);
+await ev(`(() => { $('xText').value = ${JSON.stringify(JSON.stringify(crafted))}; doRestore(); return true; })()`);
+await poll(`!!window.__bootAt && window.__bootAt !== ${JSON.stringify(bootMarkE1)}`, 30000); // the restore's reload (3s behind its banner since 1.312) must land before the export sections
 await bootThrough(ev, poll);
 await poll(`typeof runStart !== 'undefined'`, 30000);
 const e1 = JSON.parse(await ev(`(() => JSON.stringify({ start: localStorage.getItem(LS.start), snap: localStorage.getItem(LS.snap) }))()`));
