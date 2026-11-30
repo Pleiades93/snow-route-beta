@@ -706,7 +706,7 @@ function setNoteText(n, txt) {
 function flagText(n) { return (Array.isArray(notes[n]) ? notes[n] : []).map(f => f.k === 'note' ? ('📝 ' + (f.text || '')) : (FLAGS[f.k] || f.k) + (f.at ? ' ' + fmtClock(new Date(f.at)) : '')).join('; '); }
 let noteFor = /** @type {string|null} */ (null);
 /** @param {string} name @returns {void} */
-function openNote(name) { noteFor = name; $('noteTitle').textContent = 'Note: ' + name; $('noteText').value = noteTextOf(name); showSurface($('noteModal')); }
+function openNote(name) { noteFor = name; $('noteTitle').textContent = name; $('noteText').value = noteTextOf(name); showSurface($('noteModal')); }
 $('noteNo').addEventListener('click', () => hideSurface($('noteModal')));
 $('noteYes').addEventListener('click', () => {
   if (!noteFor) return;

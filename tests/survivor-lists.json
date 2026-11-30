@@ -3538,6 +3538,71 @@
     "parts/whatsnew.js": "e33cde8735f3b65ffb38c6af7a1733ec7c8d3deef255c9e4e7180f031029c8e2"
    },
    "issued": "2026-11-29 audit-fixes-phase-4"
+  },
+  {
+   "id": "note-popup-phase",
+   "kind": "cut",
+   "surface": "closing the Streets sheet and the Pace panel, and the note pop-up's own frame (backdrop, Cancel, title)",
+   "cut": "the corner-X close path on both sheets: the two X buttons, the shared corner-X CSS family, their click listeners and the pack-artwork stamp loop were deleted; tap-away and swipe are the close paths now",
+   "changed": [
+    "parts/app2.js",
+    "parts/app3.js",
+    "parts/app4.js",
+    "parts/head.html",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "behaviour": "Tapping the map away from the sheet closes the Streets sheet",
+     "case": "B1 tapping the map away from the sheet closes Streets",
+     "check": "tests/browser/drive246.mjs",
+     "observes": "the sheet's open class after a real map tap above the sheet"
+    },
+    {
+     "behaviour": "Swiping the Streets sheet down closes it",
+     "case": "C1 swiping the Streets sheet down closes it",
+     "check": "tests/browser/drive246.mjs",
+     "observes": "the sheet's open class after a grab-handle drag down"
+    },
+    {
+     "behaviour": "Tapping the map away from the panel closes the Pace panel",
+     "case": "D1 tapping the map away from the panel closes Pace",
+     "check": "tests/browser/drive246.mjs",
+     "observes": "the panel's open class after a real map tap above the panel"
+    },
+    {
+     "behaviour": "Swiping the Pace panel down closes it",
+     "case": "E1 swiping the Pace panel down closes it",
+     "check": "tests/browser/drive246.mjs",
+     "observes": "the panel's open class after a grab-handle drag down"
+    },
+    {
+     "behaviour": "The Streets tab button still toggles the sheet closed and resets the note editor",
+     "case": "KB4 closing the sheet from the tab bar resets the note editor",
+     "check": "tests/browser/drive192.mjs",
+     "observes": "the note editor detached and its open state cleared after the tab-toggle close"
+    },
+    {
+     "behaviour": "Dragging the grab handle still walks the detents on both sheets, day and night",
+     "case": "D detents ${theme} ${w}x${h} ${id}: open half",
+     "check": "tests/browser/drive192.mjs",
+     "observes": "sheet heights at half, full, half and closed at three viewports in both themes"
+    },
+    {
+     "behaviour": "The note pop-up still opens from the selection pop-up and closes from its own two buttons",
+     "case": "C3 the note pop-up Cancel wears the shared danger solid",
+     "check": "tests/browser/drive245.mjs",
+     "observes": "the pop-up open state and its computed title, Cancel and backdrop"
+    }
+   ],
+   "files": {
+    "parts/app2.js": "44ac57a9e112399a7084399a228bf64cf36d7457cc9697c54ed14f7dacaf9a0f",
+    "parts/app3.js": "afafce4b8aa4b5701894eb70d870d04cc80a5b11033af3d4c04c8c5b93123abb",
+    "parts/app4.js": "b1d4423b5683f6417abdec6d4c66f58174bb3cfd9a0e232144d5bc776709e473",
+    "parts/head.html": "dee5a3ce860601e35e47c559538704704ad9def24e54fadd8be18a3cac898012",
+    "parts/whatsnew.js": "65d527308d8f1b29cbd93b0e7ea6d3aa241e84561c7a517ac80f1d85bcce94f2"
+   },
+   "issued": "2026-11-30 note-popup-phase"
   }
  ]
 }

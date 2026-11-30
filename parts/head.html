@@ -382,11 +382,6 @@
   #sheetBody { flex: 1 1 auto; min-height: 0; }
   .sheetHead { display: flex; align-items: center; gap: 8px; padding: 8px 48px 6px 14px; }
   .sheetTitle { font-size: 16px; font-weight: 700; flex: 1; }
-  #sheetClose, #paceClose, #xClose { position: absolute; top: 2px; right: 4px; z-index: 3; border: none; background: transparent; width: 38px;
-    height: 38px; padding: 0; color: #e63a2e; font-size: 21px; font-weight: 800; cursor: pointer; } /* THE corner X: one plain red X pinned to the top-right corner of every sheet menu */
-  /* the close wears the chosen pack's artwork (a mask fill); the button boxes never change, in any pack */
-  #sheetClose:has(img), #paceClose:has(img), #xClose:has(img) { display: flex; align-items: center; justify-content: center; }
-  #sheetClose img, #paceClose img, #xClose img { width: 21px; height: 21px; display: block; } /* the artwork at the text glyph's own size (the corner rule's 21px) inside the same 38px box */
   #rmClose img, #setClose img { width: 30px; height: 30px; display: block; } /* the artwork at the bottom pair's glyph size (30px) inside the same 44px box; those buttons centre by flex */
   body.kb .sheet { transition: none; } /* the sheet keeps its pre-keyboard size and place (layout variables frozen); its own scroll surfaces the field */
   .modal .card { max-height: calc(var(--vvh, 100dvh) - 44px); overflow-y: auto; } /* a modal card can never outgrow the visible area, keyboard or not */
@@ -568,6 +563,7 @@
   .modal .row { display: flex; gap: 8px; }
   .modal .row button { flex: 1; border: none; border-radius: var(--rad-btn); padding: 11px; font-size: 14px; font-weight: 700; min-height: 44px; }
   /* #finYes wears the shared danger solid (menu block below); its own rule retired */
+  #noteModal { -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); } /* the note pop-up blurs behind itself, like the confirmation's backdrop */
   #noteYes { background: linear-gradient(135deg, #3d65ef, #1b2fb6); color: #fff; }
   #noteText { width: 100%;
     min-height: 74px;
@@ -741,7 +737,7 @@ body.snow-scene #snowCv ~ #routeMenu, body.snow-scene #snowCv ~ #setMenu { backg
 .rmBtn:active { background: rgba(255,255,255,.18); } /* holds the rest soft fill on press */
 .routeChev { font-size: 22px; color: rgba(255,255,255,.7); flex: none; } /* the city list rows' chevron */
 /* THE danger solid: one definition for every solid destructive pill, day and night; tint, ghost and glyph forms stay separate */
-#confirmPill #cfDanger, #stDel, #stDel:active, #finYes, #crModalYes.danger, #crHintBtn.danger, .routeDrop .dropDel, #pvStartOverBtn { background: #e63a2e; color: #fff; }
+#confirmPill #cfDanger, #stDel, #stDel:active, #finYes, #crModalYes.danger, #crHintBtn.danger, .routeDrop .dropDel, #pvStartOverBtn, #noteNo { background: #e63a2e; color: #fff; }
 .routeDrop { --drop-pill: 40px; --drop-fs: 14px; --drop-pad: 6px; --drop-gap: 5px; --drop-rad: 10px; --drop-h: 97px; display: none; height: 0; overflow: hidden; margin: -10px 0 10px; border-radius: 0 0 14px 14px; background: rgba(255,255,255,.18); box-shadow: 0 2px 8px rgba(10,16,60,.25); transition: height 335ms var(--ease-close); } /* Beta 1.273 (Andrew, the dropdown rebuilt after his live rejection of 1.271's separate card): the dropdown GROWS OUT of its pill - the card is the pill's own tint (.18, was the lighter .10), flush at the joint (top corners square; the pill's bottom corners morph shut in the #routeMenu .routeRow.ddOpen rule below), rounded 14px at the bottom, and exactly the pill's width (the #rmRoutes width rule above). The card is a growing clip: its height animates 0 to --drop-h while .routeDropIn slides down inside it; the base rule carries the CLOSE timing (335ms on --ease-close - Andrew's pick from the close-feel research: Charles Liu's rule, exits run about 20% shorter than entrances) and the .open rule below carries the OPEN timing (the house 420ms on --ease-open) - a transition always takes its destination state's spec, so each direction gets its own duration and curve from these two rules. The size still lives ONCE in the custom properties (the pills, spacing and now the grown height all read them). The -10px top margin cancels the row's own bottom margin so pill and card sit flush in every animation phase, the bottom margin keeps the list's 10px stride, and the net growth is exactly --drop-h. Through 1.272: display none/flex, the .10 tint, 10px radius all round */
 .routeDrop.open { height: var(--drop-h); transition: height var(--anim-dur) var(--ease-open); }
 /* the insides ride the slide: parked above the clip at rest, seated at translateY(0) open, on the clip's per-direction timing */
@@ -764,7 +760,7 @@ body.snow-scene #snowCv ~ #routeMenu, body.snow-scene #snowCv ~ #setMenu { backg
 .routeDrop .dropLoaded { background: #fff; color: #173a8a; opacity: .55; cursor: default; } /* the loaded route's inert pill: same white face, dimmed, so the live Delete under it always reads stronger */
 #crModal { z-index: 10002; } /* the confirm also serves route deletion from inside the route menu, so the modal rises above the takeovers */
 /* #crModalYes.danger wears the shared danger solid (above) */
-#crModalNo.cancelRed, #noteNo { color: #e63a2e; } /* a No that reads 'Cancel' wears red text; the plain close form keeps the card ink */
+#crModalNo.cancelRed { color: #e63a2e; } /* a No that reads 'Cancel' wears red text; the plain close form keeps the card ink */
 .rmTitle { color: #fff; font-size: 22px; font-weight: 700; text-align: center; } /* pane titles centred here in the base rule, covering every .rmTitle wearer in both blue menus */
 .rmNote { color: rgba(255,255,255,.88); font-size: 16px; line-height: 1.45; }
 .rmBack { appearance: none;
@@ -996,11 +992,11 @@ body.night .crHintRow { color: rgba(242,244,248,.55); }
 input, textarea { caret-color: currentColor; } /* the typing caret is always visible in every search bar and field, in the field's own text colour */
 .rmLbl { color: rgba(255,255,255,.85); font-size: 14px; font-weight: 650; margin-bottom: -6px; }
 /* THE PRESS: pressables shrink to .97 while pressed; the shrink is the whole feedback. Centred pressables compose it with translateX(-50%) */
-.tabItem, .dockBtn, .runBtn, .sideChip .chipBtn, #selPop button, #sheetClose, #paceClose, #xClose, #filters button, .srow, .srow .sloc, .noteEd .nedSave, .noteEd .nedDone, #pacePad button, .cvHead button, .cvDel, .cvRow,
+.tabItem, .dockBtn, .runBtn, .sideChip .chipBtn, #selPop button, #filters button, .srow, .srow .sloc, .noteEd .nedSave, .noteEd .nedDone, #pacePad button, .cvHead button, .cvDel, .cvRow,
 .prow.histRow, .rmBtn, button.m-card, #routeMenu .routeRow, .rmBack, .modal .row button, .routeDrop .dropLoad, .routeDrop .dropDel, #crExit, #crClear, .crResult, .crPrimary, .crGhost, .crDanger,
 .crChip, .crDel, #crClearAll, #crCityChange, #crReviewBtn, .crSbBtns button, .crPRow, #cancelStartBtn, #rmClose, #setClose, #crHintBtn { transition: transform 150ms ease-out; }
 .m-switch { transition: background .18s var(--ease-open), transform 150ms ease-out; } /* this rule replaces the switch's transition, so the fade is restated beside the shrink */
-.tabItem:active, .dockBtn:active, .runBtn:active, .sideChip .chipBtn:active, #selPop button:active, #sheetClose:active, #paceClose:active, #xClose:active, #filters button:active, .srow .sloc:active, .noteEd .nedSave:active,
+.tabItem:active, .dockBtn:active, .runBtn:active, .sideChip .chipBtn:active, #selPop button:active, #filters button:active, .srow .sloc:active, .noteEd .nedSave:active,
 .noteEd .nedDone:active, #pacePad button:active, .cvHead button:active, .cvDel:active, .cvRow:active, .prow.histRow:active, .rmBtn:active, button.m-card:active, #routeMenu .routeRow:active, .rmBack:active,
 .modal .row button:active, .routeDrop .dropLoad:active, .routeDrop .dropDel:active, #crExit:active, #crClear:active, .crResult:active, .crPrimary:active, .crGhost:active, .crDanger:active, .crChip:active, .crDel:active,
 #crClearAll:active, #crCityChange:active, #crReviewBtn:active, .crSbBtns button:active, .crPRow:active, .m-switch:active { transform: scale(.97); }
@@ -1027,7 +1023,7 @@ html.theme-swap *:not(.nbIco), html.theme-swap *::before, html.theme-swap *::aft
   .nbIco { transition: none !important; }
   #spdNum .subtleNew, #spdNum .subtleOld { animation: none !important; }
   #spdNum .subtleOld { display: none; }
-  .tabItem, .dockBtn, .runBtn, .sideChip .chipBtn, #selPop button, #sheetClose, #paceClose, #xClose, #filters button, .srow, .srow .sloc, .noteEd .nedSave, .noteEd .nedDone, #pacePad button, .cvHead button, .cvDel, .cvRow,
+  .tabItem, .dockBtn, .runBtn, .sideChip .chipBtn, #selPop button, #filters button, .srow, .srow .sloc, .noteEd .nedSave, .noteEd .nedDone, #pacePad button, .cvHead button, .cvDel, .cvRow,
   .prow.histRow, .rmBtn, button.m-card, #routeMenu .routeRow, .rmBack, .modal .row button, .routeDrop .dropLoad, .routeDrop .dropDel, #crExit, #crClear, .crResult, .crPrimary, .crGhost, .crDanger,
   .crChip, .crDel, #crClearAll, #crCityChange, #crReviewBtn, .crSbBtns button, .crPRow, #cancelStartBtn, #rmClose, #setClose, #crHintBtn { transition: none; }
 }
@@ -1175,7 +1171,7 @@ html.theme-swap *:not(.nbIco), html.theme-swap *::before, html.theme-swap *::aft
 </div>
 <div id="sheet" class="sheet">
   <div class="grab"><div class="grabBar"></div></div>
-  <div class="sheetHead"><div class="sheetTitle">Streets</div><button id="sheetClose">✕</button></div>
+  <div class="sheetHead"><div class="sheetTitle">Streets</div></div>
   <div id="stRoute"><span id="stRouteN"></span><span id="stRouteS"></span></div>
   <div id="stHero"></div>
   <div id="filters"><span id="filtersPill"></span><button data-f="primaries" class="on">Primaries</button><button data-f="secondaries">Secondaries</button></div>
@@ -1184,7 +1180,7 @@ html.theme-swap *:not(.nbIco), html.theme-swap *::before, html.theme-swap *::aft
 </div>
 <div id="pacePanel" class="sheet">
   <div class="grab"><div class="grabBar"></div></div>
-  <div class="sheetHead"><div class="sheetTitle">Pace</div><button id="paceClose">✕</button></div>
+  <div class="sheetHead"><div class="sheetTitle">Pace</div></div>
   <div id="paceHead"></div>
   <div id="pacePad"></div>
   <div id="cleanView" style="display:none"></div>

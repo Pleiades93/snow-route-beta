@@ -1,6 +1,8 @@
 import { launchDrive, finish, bootThrough } from './harness.mjs';
 import { PACK5W } from './pack-expect.mjs';
+import { sheetGestures } from './sheet-gestures.mjs';
 const { proc, ev, send, S, consoleLog, sleep, poll } = await launchDrive();
+const { setVp, mDown, mMove, mUp, grabPt, drag } = sheetGestures({ send, S, ev, sleep });
 await bootThrough(ev, poll);
 
 // drive192: Beta 1.184 (Andrew) - the Streets/Pace menu redesign, proven in
@@ -29,13 +31,7 @@ await bootThrough(ev, poll);
 const R = { checks: [] };
 const ok = (name, cond) => R.checks.push([name, cond === true]);
 const J = async (expr) => { const raw = await ev(`(() => { try { return JSON.stringify((${expr})); } catch (e) { return JSON.stringify({ __err: String(e && e.message || e) }); } })()`); return typeof raw === 'string' ? JSON.parse(raw) : {}; };
-const mDown = async (x, y) => { await send('Input.dispatchMouseEvent', { type: 'mousePressed', x, y, button: 'left', clickCount: 1 }, S); };
-const mMove = async (x, y) => { await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y, button: 'left' }, S); };
-const mUp = async (x, y) => { await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x, y, button: 'left', clickCount: 1 }, S); };
-const setVp = async (w, h) => { await send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 2, mobile: true }, S); await sleep(500); };
-const grabPt = async (id) => JSON.parse(await ev(`(() => { const r = document.getElementById('${id}').querySelector('.grab').getBoundingClientRect(); return JSON.stringify({ x: Math.round(r.left + r.width / 2), y: Math.round(r.top + 6) }); })()`));
 const sheetH = async (id) => await ev(`document.getElementById('${id}').offsetHeight`);
-const drag = async (pt, dy) => { await mDown(pt.x, pt.y); await mMove(pt.x, pt.y + Math.sign(dy) * 6); await sleep(100); await mMove(pt.x, pt.y + Math.round(dy * 0.45)); await sleep(80); await mMove(pt.x, pt.y + Math.round(dy * 0.8)); await sleep(80); await mMove(pt.x, pt.y + dy); await sleep(150); await mUp(pt.x, pt.y + dy); await sleep(800); }; // the small first move matters: it is drive145's proven engagement pattern - a first jump straight to 40% of the travel never engages the drag
 const cellMap = (root) => `(() => { const m = {}; [...document.querySelectorAll('${root} .statgrid .cell')].forEach(c => { m[c.querySelector('.l').textContent] = c.querySelector('.v').textContent; }); return m; })()`;
 
 try {
@@ -179,9 +175,9 @@ try {
   await ev(`(() => { const r = [...document.querySelectorAll('.srow')].find(x => x.querySelector('.nm').textContent === 'Velmar'); r.querySelector('.nwrap').click(); return true; })()`);
   await poll(`typeof NOTEEDIT !== 'undefined' && NOTEEDIT.openFor === 'Velmar' && !!document.querySelector('.noteEd textarea')`, 10000); await sleep(300);
   const kb4Armed = await ev(`NOTEEDIT.openFor === 'Velmar' && !!document.querySelector('.noteEd textarea')`);
-  await ev(`$('sheetClose').click(); true`);
+  await ev(`$('streetsBtn').click(); true`);
   await poll(`!$('sheet').classList.contains('open')`, 10000); await sleep(300);
-  ok('KB4 closing the sheet on its X resets the note editor (no editor survives to the next open)', kb4Armed === true && await ev(`NOTEEDIT.openFor === null && !document.querySelector('.noteEd')`) === true);
+  ok('KB4 closing the sheet from the tab bar resets the note editor (no editor survives to the next open)', kb4Armed === true && await ev(`NOTEEDIT.openFor === null && !document.querySelector('.noteEd')`) === true);
   await ev(`(() => { if (!$('sheet').classList.contains('open')) $('streetsBtn').click(); return true; })()`); await sleep(650);
   await ev(`(() => { if (NOTEEDIT.openFor !== 'Velmar') { const r = [...document.querySelectorAll('.srow')].find(x => x.querySelector('.nm').textContent === 'Velmar'); r.querySelector('.nwrap').click(); } return true; })()`);
   await poll(`typeof NOTEEDIT !== 'undefined' && NOTEEDIT.openFor === 'Velmar' && !!document.querySelector('.noteEd textarea')`, 10000); await sleep(300);
@@ -216,8 +212,9 @@ try {
         ok(`D detents ${theme} ${w}x${h} ${id}: open half (${h0}) -> full (${hFull}) -> half (${hHalf}) -> closed`,
           Math.abs(h0 - h / 2) <= 12 && Math.abs(hFull - (h - (titleTop - 8))) <= 16 && Math.abs(hHalf - h / 2) <= 12 && closed === true);
         await ev(opener); await sleep(650);
-        const b = await J(`(() => { const s = document.getElementById('${id}'); const hd = s.querySelector('.sheetHead').getBoundingClientRect(); const x = s.querySelector('.sheetHead button').getBoundingClientRect(); return { l: hd.left, r: hd.right, xl: x.left, xr: x.right }; })()`);
-        ok(`D bounds ${theme} ${w}x${h} ${id}: head and close button in-bounds at half`, b.l >= -1 && b.r <= w + 1 && b.xl >= 0 && b.xr <= w + 1);
+        const b = await J(`(() => { const hd = document.getElementById('${id}').querySelector('.sheetHead').getBoundingClientRect(); return { l: hd.left, r: hd.right }; })()`);
+        const xb = await J(`document.querySelectorAll('#${id} .sheetHead button').length`);
+        ok(`D bounds ${theme} ${w}x${h} ${id}: head in-bounds at half, no close button in the head`, b.l >= -1 && b.r <= w + 1 && xb === 0);
         await ev(`closeSheets(); true`); await sleep(500);
       }
     }
