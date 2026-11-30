@@ -3229,7 +3229,7 @@
    "check": "tests/browser/drive123.mjs",
    "kind": "mutation",
    "files": {
-    "tests/browser/drive123.mjs": "730b03ee13bf0ca6d2b3e0d0ef9110ede8c66fd8a6b96ddd951f38028811ec07"
+    "tests/browser/drive123.mjs": "5dbfd0c991dec8c5d5e94af38845b59315ef339251e157dab3b1823a3fb69417"
    },
    "mutation": "parts/app5.js restored to its pre-fix content (git HEAD, Beta 1.310) in a scratch copy - the pack size map absent; full assemble",
    "red": "scratch copy: drive123 A8f FAIL - a press blob-weighs 4 times although 2 of the 3 seeded cache entries sit in the size map (the map is ignored without the fix)",
