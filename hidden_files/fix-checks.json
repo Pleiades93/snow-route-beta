@@ -4,7 +4,7 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "canonical_registry_sha256": "261b64e22c40c3bdcace702e32f98f9c8440787912ea6dd0ae08279845712daf",
+  "canonical_registry_sha256": "2352f68857b14faa0e91369b39ca3108da133b6274890bb2b350cf0c8cba8832",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "69a52fd738bdbea4adf8b132f5e7980c1acfaba562d768a383a84e0732d667e2",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
@@ -16743,8 +16743,8 @@
    "id": "drive245-b1-sampler-until-swing",
    "type": "grep_present",
    "file": "tests/browser/drive245.mjs",
-   "pattern": "const sampleBreath = async () =>",
-   "fix": "drive245 B1 sampling-window fix (2026-11-30): B1 samples the selection glow until the swing shows (bounded ~5 s) instead of a fixed 8-read ~1 s window shorter than the ~2.6-3 s pulse cycle, which failed on pulse phase twice on PR #297's gate (flake log 2026-11-30). If this probe fails, B1's sampler has regressed to a fixed short window and the check is phase-dependent again.",
+   "pattern": "const sample = async (breath = false)",
+   "fix": "drive245 B1 sampling-window fix (2026-11-30): B1 samples the selection glow until the swing shows (bounded ~5 s) instead of a fixed 8-read ~1 s window shorter than the ~2.6-3 s pulse cycle, which failed on pulse phase twice on PR #297's gate (flake log 2026-11-30). The sampler is parameterized (breath mode), not cloned - Codex P1 on PR #297. If this probe fails, B1's breath sampler has regressed and the check is phase-dependent again.",
    "fix_id": "drive245-b1-window",
    "added": "2026-11-30"
   }
