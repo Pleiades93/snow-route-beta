@@ -1824,6 +1824,7 @@ function addStack() {
   H.glUnifyLabels({ m: GLM, stack: { newStack, data: LABELPTS, ids: LAYERS.titles, fontStack } });
   pushSources();
   applyGlow();
+  managePulse(); // applyGlow just repainted base opacities: re-apply the pulse state (the reduced-motion hold has no interval)
   syncTheme();
 }
 // ---- selection glow (the five style toggle buttons were removed at Andrew's order) ----

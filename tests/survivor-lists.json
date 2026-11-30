@@ -3516,6 +3516,28 @@
     "parts/whatsnew.js": "e33cde8735f3b65ffb38c6af7a1733ec7c8d3deef255c9e4e7180f031029c8e2"
    },
    "issued": "2026-11-29 audit-fixes-phase-4"
+  },
+  {
+   "id": "audit-fixes-phase-4-r5",
+   "kind": "no-cut",
+   "reason": "Phase 4 cuts no code path; the only removal is the brand-snow history comment header, moved to the Beta 1.314 CHANGELOG entry.",
+   "changed": [
+    "parts/app2.js",
+    "parts/app5.js",
+    "parts/brand-snow.js",
+    "parts/engine.js",
+    "parts/head.html",
+    "parts/whatsnew.js"
+   ],
+   "files": {
+    "parts/app2.js": "7fc22c50fa190c47accb9452d131e9314549b93777932c7b9042c4c9b73c334a",
+    "parts/app5.js": "baf6f45eff48be95e69b72e7b44ea852b52035ec5ce528e94e9f29a994e37826",
+    "parts/brand-snow.js": "2a421c3d4ac2c47455dae4988a4d7aea0204638a51e8a52b19c088e7f26e6db9",
+    "parts/engine.js": "9c4caf7d6c7d93fd5d1178778a5230182d143e9b53addb00559f54006811b555",
+    "parts/head.html": "e7b9ebbd8fda9a79ce6701dd85746b457f43b06194bbbca87ff8249f20ef8b0f",
+    "parts/whatsnew.js": "e33cde8735f3b65ffb38c6af7a1733ec7c8d3deef255c9e4e7180f031029c8e2"
+   },
+   "issued": "2026-11-29 audit-fixes-phase-4"
   }
  ]
 }

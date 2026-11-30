@@ -4,13 +4,13 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "canonical_registry_sha256": "e189c1cd0c5b5dc316287ae7cd2e019ea1b0f03f0d1252f00989009f85456990",
+  "canonical_registry_sha256": "7f021ff339d937d55c222af09bc103bff6bd2f2095a73b1fbc9d90fe1d527a62",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "69a52fd738bdbea4adf8b132f5e7980c1acfaba562d768a383a84e0732d667e2",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "canonical": 1907,
-   "included": 1875,
+   "canonical": 1908,
+   "included": 1876,
    "excluded_total": 32,
    "excluded_by_reason": {
     "command references paths outside the repo tree": 9,
@@ -16727,6 +16727,15 @@
    "file": "tests/browser/drive245.mjs",
    "pattern": "a created route with no primaries opens the Streets list on Secondaries",
    "fix": "Audit fixes Phase 4 (Beta 1.314): drive245 carries the #272/#282/pop-up/#275 claims against the real app.",
+   "fix_id": "audit-fixes-phase-4",
+   "added": "2026-11-29"
+  },
+  {
+   "id": "audit-p4-engine-rebuild-reapply",
+   "type": "grep_present",
+   "file": "parts/engine.js",
+   "pattern": "re-apply the pulse state (the reduced-motion hold has no interval)",
+   "fix": "Audit fixes Phase 4 (Beta 1.314): the stack builder re-applies the pulse state after applyGlow repaints base opacities, so a basemap rebuild under reduced motion keeps the selection's steady lit value (Codex P2 on PR #296, verified real).",
    "fix_id": "audit-fixes-phase-4",
    "added": "2026-11-29"
   }

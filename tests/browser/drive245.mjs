@@ -46,6 +46,12 @@ await ev(`deselect(); true`); await sleep(250);
 await ev(`(() => { const c = STRETCH['Velmar'].line[Math.floor(STRETCH['Velmar'].line.length / 2)]; selectStretch('Velmar', 0, c); return true; })()`); await sleep(300);
 const b2 = await sample();
 ok('B3 a fresh selection under reduced motion is steady from the start | ' + JSON.stringify(b2), spread(b2) === 0 && b2[0] > 0.1);
+// B4: a basemap rebuild repaints base glow opacities; the hold must
+// be re-applied after, or the selection stays dim.
+await ev(`setBasemap(); true`);
+await poll(`map.isStyleLoaded() && !!map.getLayer('sel-glow1-s')`, 20000); await sleep(700);
+const b3r = await sample();
+ok('B4 a basemap rebuild under reduced motion keeps the hold: the glow holds its lit value, not the base the rebuild painted | ' + JSON.stringify(b3r), spread(b3r) === 0 && b3r[0] > 0.1);
 await send('Emulation.setEmulatedMedia', { features: [] }, S);
 
 // ---------- C: the two pop-up fixes, at night ----------

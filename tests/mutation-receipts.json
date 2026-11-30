@@ -3835,6 +3835,18 @@
    "red": "CI premise-lint (PR #296, run 46358119886, build-and-test): 2 premise flags - 'Stage E is perfect' and 'like clockwork', both asserted by drive180.mjs; the step failed the job",
    "green": "reworded drive180 greps 0 for both literals; push.py plan LIMITS GATE passes the reflowed file; drive180 code byte-identical (local run shows only the documented SEQ1/NOTILE2 rig artifacts - CI adjudicates the drive)",
    "issued": "2026-11-29 audit-fixes-phase-4"
+  },
+  {
+   "id": "audit-fixes-phase-4-drive245-r3",
+   "check": "tests/browser/drive245.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive245.mjs": "7bfc999a9e21650c508252094efcd731bed5df7b969fb23d0a66c4b03b147d0d"
+   },
+   "mutation": "parts/engine.js: the stack builder's post-applyGlow managePulse() re-application removed (the Codex P2 ordering: pushSources' reduced-motion hold is painted, then applyGlow overwrites the glow opacities with base values and no interval remains to restore them)",
+   "red": "drive245 B4 FAIL on the tree without the re-application: after a basemap rebuild under reduced motion with a selection live, sel-glow1-s reads the base value instead of the steady 0.16 (all other 13 checks pass)",
+   "green": "drive245 14/14 PASS on the fixed tree, B4 samples steady at the lit value after the rebuild",
+   "issued": "2026-11-29 audit-fixes-phase-4"
   }
  ]
 }

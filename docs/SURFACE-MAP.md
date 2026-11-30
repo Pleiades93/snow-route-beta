@@ -213,7 +213,12 @@ named once (BANK_PEAK, same value). Follow-up at the
 same head: the release's fourth What's New bullet
 split in two under the entry's 108-char cap - the
 note pop-up line and the street pop-up line now stand
-as separate bullets; no surface change.
+as separate bullets; no surface change. Second
+follow-up at the same head: a basemap rebuild under
+reduced motion re-applies the selection's steady lit
+value after the rebuild's base repaint, so the
+selection no longer sits dim after a theme swap; no
+surface change.
 
 ## The snow rule (one rule, app-wide)
 
