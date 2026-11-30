@@ -4,13 +4,13 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "canonical_registry_sha256": "d0db419944dc66a7e9aee5885d7f57f5abaab4279e915c2c2b1caa6192e4b9ae",
+  "canonical_registry_sha256": "041240bece88fa51660a1e6c6359c92ce2398f397cc38d1b9b6ba61294a8b90b",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "69a52fd738bdbea4adf8b132f5e7980c1acfaba562d768a383a84e0732d667e2",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "canonical": 1891,
-   "included": 1859,
+   "canonical": 1892,
+   "included": 1860,
    "excluded_total": 32,
    "excluded_by_reason": {
     "command references paths outside the repo tree": 9,
@@ -16583,6 +16583,15 @@
    "file": "parts/create-fetch.js",
    "pattern": "packIndexMs: 15000, citySearchMs: 15000, idbOpenMs: 10000, backoff429Ms: 5000",
    "fix": "Audit fixes Phase 3 (Create Route, Beta 1.313, 2026-11-29): the phase timing fields ride the shared CR_TIMING table (catalogue 15 s, city search 15 s, cache open 10 s, 429 backoff 5 s).",
+   "fix_id": "audit-fixes-phase-3",
+   "added": "2026-11-29"
+  },
+  {
+   "id": "audit-p3-287-refusal-detach",
+   "type": "grep_present",
+   "file": "parts/create-cache.js",
+   "pattern": "crGrid = null; // the refused grid is detached: a retained one would hand a later resume the whole oversized city",
+   "fix": "Audit fixes Phase 3 (Create Route, Beta 1.313, 2026-11-29): #287 - the refused grid is detached at the refusal, so a retained grid cannot hand a later resume the whole oversized city (Codex P2 on PR #295, reproduced: resume fetched 1148 cells).",
    "fix_id": "audit-fixes-phase-3",
    "added": "2026-11-29"
   }

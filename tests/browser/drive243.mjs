@@ -139,6 +139,14 @@ const e1 = await J(`({ kind: crPrepFail && crPrepFail.kind, opCalls: window.__d2
   head: $('bannerHead') ? $('bannerHead').textContent : '', btn: $('crHintBtn') ? $('crHintBtn').textContent : '' })`);
 ok('E1 a service city over the 120-cell cap is refused whole: failed state, plain banner, no fetches, wider-area offer | ' + JSON.stringify(e1),
   e1state === true && e1.kind === 'toobig' && e1.opCalls === 0 && e1.head.includes('too large') && e1.btn === 'Prepare this area');
+await ev(`window.__d243.opMode = 'ok'; window.__d243.opCalls = 0; crStartPrep({ lat: 43.85, lng: -79.5 }); true`);
+const e1bReady = await poll(`crPrepState === 'ready'`, 20000);
+const e1b = await J(`({ gridNull: crGrid === null, state: crPrepState, calls: window.__d243.opCalls })`);
+await ev(`crGridResume(); true`);
+await sleep(600);
+const e1b2 = await J(`({ calls: window.__d243.opCalls, state: crPrepState })`);
+ok('E1b the refused grid is detached: the local preparation lands ready and resume has nothing to fetch | ' + JSON.stringify(e1b) + ' then ' + JSON.stringify(e1b2),
+  e1bReady === true && e1b.gridNull === true && e1b.state === 'ready' && e1b2.calls === e1b.calls && e1b2.state === 'ready');
 await ev(`window.__finCount = 0; window.__gfOrig = crGridFinish; crGridFinish = g => { window.__finCount++; return window.__gfOrig(g); };
   crCity = { name: 'Smallton', lat: 43.82, lon: -79.57, bbox: { s: 43.80, w: -79.59, n: 43.84, e: -79.55 } }; crCityPrepare(); true`);
 const e2state = await poll(`crPrepState === 'ready'`, 15000);

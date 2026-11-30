@@ -247,6 +247,7 @@ function crCityPrepare() { // load the picked city's whole extract: from the cac
     if (restored === g.cells.length) { crSetPrepState('ready'); crSweepPending(); crRenderHint(); return; } // fully saved: instant ready, ZERO downloads (amendment C)
     if (!pk && g.cells.length > CR_GRID_MAX_CELLS) { // over the cap the service grid is refused whole: no cell fetches, no claimed coverage
       if (g.ticker) { clearInterval(g.ticker); g.ticker = null; }
+      crGrid = null; // the refused grid is detached: a retained one would hand a later resume the whole oversized city
       crSetPrepState('failed'); crPrepFail = { kind: 'toobig' }; crFailFromGrid = false;
       showBanner(name + ' is too large to load whole', 'Zoom in on the part you need, then tap Prepare this area.');
       crRenderHint();

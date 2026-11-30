@@ -3643,6 +3643,30 @@
    "red": "PR #295 head d5cb127a, CI build-and-test step 47 and local run: proof-1253 11 passed, 1 failed - check 4 FAIL (the pin names the pre-#287 line: kind === 'dense') return ...)",
    "green": "real tree after the re-pin to the surviving two-line text: proof-1253 12 passed, 0 failed; full battery 109/109",
    "issued": "2026-11-29 audit-fixes-phase-3"
+  },
+  {
+   "id": "audit-fixes-phase-3-drive243-r4",
+   "check": "tests/browser/drive243.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive243.mjs": "60116f47dd8743727863dd6dd672cfb82ee840b8a74f797de9bad2e1e239a56c"
+   },
+   "mutation": "parts/create-cache.js with the refused-grid detach line (crGrid = null at the cap refusal) removed in the standing tree; full assemble",
+   "red": "mutant tree: drive243 21 checks, 1 failure - E1b FAIL: the local preparation lands degraded with the grid retained (gridNull false), and crGridResume then fetches the refused city whole (service calls 1 -> 1149 for the 1148-cell grid)",
+   "green": "real tree: drive243 21/21 checks, 0 exceptions - PASS (E1b: grid detached, local preparation ready, resume fetches nothing)",
+   "issued": "2026-11-29 audit-fixes-phase-3"
+  },
+  {
+   "id": "audit-fixes-phase-3-drive174-r4",
+   "check": "tests/browser/drive174.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive174.mjs": "96f15d1dbcd34f4e20e2c4f456684e79f4c9b02c0c37a8f81c9c274526263751"
+   },
+   "mutation": "parts/create-fetch.js and create-pick.js restored to their pre-fix content (Beta 1.312) in a scratch copy; full assemble",
+   "red": "scratch copy: drive174 - T5 FAIL (the real crPendStreet does not store a __proto__ street as an own pending entry), T6 FAIL (the pending map is not prototype-free after DRAFT.clearAll); T1-T4 pass",
+   "green": "real tree: drive174 6/6 checks, 0 exceptions - PASS (final bytes, after the comment trims)",
+   "issued": "2026-11-29 audit-fixes-phase-3"
   }
  ]
 }

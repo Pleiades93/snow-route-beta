@@ -3408,6 +3408,26 @@
     "parts/whatsnew.js": "d5ed9f5416b754b4f09d21851418f4580254d5863606ee3d447878b07221d934"
    },
    "issued": "2026-11-29 audit-fixes-phase-3"
+  },
+  {
+   "id": "audit-fixes-phase-3-r4",
+   "kind": "no-cut",
+   "reason": "Audit fixes Phase 3 (Beta 1.313): nothing removed, ported or restructured; the create parts gain deadlines, the segment-distance pick, the grid cap refusal and the settlement fixes.",
+   "changed": [
+    "parts/create-cache.js",
+    "parts/create-citydata.js",
+    "parts/create-fetch.js",
+    "parts/create-pick.js",
+    "parts/whatsnew.js"
+   ],
+   "files": {
+    "parts/create-cache.js": "5ac2fa634dfde56fdc545ef5963c30247146bf38ec0b64e477560b6db87c6feb",
+    "parts/create-citydata.js": "492abf8d258aa32ca6627c6da40f45fe0b62316b6e6355c3b7896f1bb303c765",
+    "parts/create-fetch.js": "7c3688ffd0e8a83f88377548654d4c65c5e43c49fdf81c1945a208a161e65f7a",
+    "parts/create-pick.js": "fd81e408faad8e96c713cd75e2a9142b82402b6bd0eac3828e4951059f5bb758",
+    "parts/whatsnew.js": "d5ed9f5416b754b4f09d21851418f4580254d5863606ee3d447878b07221d934"
+   },
+   "issued": "2026-11-29 audit-fixes-phase-3"
   }
  ]
 }
