@@ -3703,6 +3703,162 @@
    "red": "scratch copy: proof-mut-idb-open 1 FAILING - a wedged open (no event ever fires) never settles; the five standing contract checks pass",
    "green": "real tree: proof-mut-idb-open all pass (6 checks, including the wedged-open deadline; final bytes)",
    "issued": "2026-11-29 audit-fixes-phase-3"
+  },
+  {
+   "id": "audit-fixes-phase-4-drive244",
+   "check": "tests/browser/drive244.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive244.mjs": "80ffc4e9e98b2b21e2b10adbc35f7a3ad5076a71d460af41292372d2736aa4c4"
+   },
+   "mutation": "parts/app2.js setBasemap's go restored to the pre-fix form (guard retired and waiter removed before onStyleReady runs, no try/catch, no retry) in the real tree; full assemble",
+   "red": "drive244 H4/H5 FAIL - on return to the genuinely hidden page the centres layers never come back (0 centres layers, guard already retired); S0/H1/H2/H3 pass",
+   "green": "real tree: drive244 6/6 checks PASS",
+   "issued": "2026-11-29 audit-fixes-phase-4"
+  },
+  {
+   "id": "audit-fixes-phase-4-drive245",
+   "check": "tests/browser/drive245.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive245.mjs": "c8cdf6ceb64e4afccfbe55528c87e3305d867cfbfd653d12e992da2fb60dfa04"
+   },
+   "mutation": "four in-tree mutations, one at a time, full assemble after each: (1) Locate selects stretch 0 again; (2) managePulse's reduced-motion branch and change listener removed; (3) the three head.html pop-up rules reverted (noteNo out of the cancel-red rule, selPop and confirmPill night faces back to rgba(20,21,27,.97)); (4) loadRoute's pickOpeningFilter call removed",
+   "red": "(1) A1 FAIL - Velmar Locate selects idx 0 with 0/5 points on screen ('Stretch 1 of 14'); (2) B2/B3 FAIL - the selection glow keeps breathing under reduced-motion emulation, B1 control passes; (3) C1 FAIL (selPop rgba(20,21,27,0.97) vs sheet rgb(32,33,37)) and C3 FAIL (note Cancel rgb(0,0,0)); (4) D1 FAIL - the zero-primary route opens on 'PRIMARIES - 0 streets', D0 control passes",
+   "green": "real tree: drive245 14/14 checks PASS",
+   "issued": "2026-11-29 audit-fixes-phase-4"
+  },
+  {
+   "id": "audit-fixes-phase-4-drive210",
+   "check": "tests/browser/drive210.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive210.mjs": "8b59198fb1eae2b290749b1f4148afd266e5f45abc3a8df4e015da386e599054"
+   },
+   "mutation": "parts/head.html night faces reverted (selPop and confirmPill backgrounds back to rgba(20,21,27,.97), noteNo out of the cancel-red rule); full assemble",
+   "red": "drive210 D1 (night) FAIL - the confirm pill's measured night bg is rgba(20, 21, 27, 0.97), not the shared rgb(32, 33, 37) the re-pinned check requires",
+   "green": "real tree: drive210 26/26 checks PASS",
+   "issued": "2026-11-29 audit-fixes-phase-4"
+  },
+  {
+   "id": "audit-fixes-phase-4-proof-1255",
+   "check": "tests/proof/proof-1255.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-1255.mjs": "da0335713ae8ecc110e0e447686fddf1a3e200cab16748e4db6a898d67f8c46b"
+   },
+   "mutation": "parts/head.html night faces reverted (selPop and confirmPill backgrounds back to rgba(20,21,27,.97))",
+   "red": "proof-1255 check 3 FAIL - neither night rule wears var(--card-solid); 10 passed, 1 failed",
+   "green": "real tree: proof-1255 11 passed, 0 failed",
+   "issued": "2026-11-29 audit-fixes-phase-4"
+  },
+  {
+   "id": "audit-fixes-phase-4-proof-trim-glow",
+   "check": "tests/proof/proof-trim-glow-path-pills.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-trim-glow-path-pills.mjs": "0d79c03fe56f3a54e6bee055e2329f43ca207eb0af92d0e53d60530d953e12a3"
+   },
+   "mutation": "parts/head.html selPop night face reverted to rgba(20,21,27,.97)",
+   "red": "proof-trim-glow-path-pills S4 night check FAIL - the selPop night rule carries the old one-off black, not var(--card-solid); 47 pass, 1 fail",
+   "green": "real tree: proof-trim-glow-path-pills 48 pass, 0 fail",
+   "issued": "2026-11-29 audit-fixes-phase-4"
+  },
+  {
+   "id": "audit-fixes-phase-4-drive244-r2",
+   "check": "tests/browser/drive244.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive244.mjs": "3bce4468690a2aea0d14c4c44bb29a8ce675547e1de6cb6eaa8b95956bab030b"
+   },
+   "mutation": "parts/app2.js setBasemap's go restored to the pre-fix form (guard retired and waiter removed before onStyleReady runs, no try/catch, no retry) in the real tree; full assemble. Re-issue at final bytes: the r1 pin predates the PR-limits header reflow (comment blocks only, no check changed).",
+   "red": "drive244 H4/H5 FAIL - on return to the genuinely hidden page the centres layers never come back (0 centres layers, guard already retired); S0/H1/H2/H3 pass",
+   "green": "real tree: drive244 6/6 checks PASS",
+   "issued": "2026-11-29 audit-fixes-phase-4"
+  },
+  {
+   "id": "audit-fixes-phase-4-drive245-r2",
+   "check": "tests/browser/drive245.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive245.mjs": "9670478230831a05e8e182433d0f2514a049d0f2292f97c1ab2905f4459e5178"
+   },
+   "mutation": "four in-tree mutations, one at a time, full assemble after each: (1) Locate selects stretch 0 again; (2) managePulse's reduced-motion branch and change listener removed; (3) the three head.html pop-up rules reverted (noteNo out of the cancel-red rule, selPop and confirmPill night faces back to rgba(20,21,27,.97)); (4) loadRoute's pickOpeningFilter call removed. Re-issue at final bytes: the r1 pin predates the PR-limits wraps (comment blocks and two long lines, no check changed).",
+   "red": "(1) A1 FAIL - Velmar Locate selects idx 0 with 0/5 points on screen ('Stretch 1 of 14'); (2) B2/B3 FAIL - the selection glow keeps breathing under reduced-motion emulation, B1 control passes; (3) C1 FAIL (selPop rgba(20,21,27,0.97) vs sheet rgb(32,33,37)) and C3 FAIL (note Cancel rgb(0,0,0)); (4) D1 FAIL - the zero-primary route opens on 'PRIMARIES - 0 streets', D0 control passes",
+   "green": "real tree: drive245 14/14 checks PASS",
+   "issued": "2026-11-29 audit-fixes-phase-4"
+  },
+  {
+   "id": "audit-fixes-phase-4-drive210-r2",
+   "check": "tests/browser/drive210.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive210.mjs": "182de99d468e22c91d9f915d7b2e87b20fb3d3549ca9a532da77200f6b2cff24"
+   },
+   "mutation": "parts/head.html night faces reverted (selPop and confirmPill backgrounds back to rgba(20,21,27,.97), noteNo out of the cancel-red rule); full assemble. Re-issue at final bytes: the r1 pin predates the PR-limits header reflow (comment blocks only, no check changed).",
+   "red": "drive210 D1 (night) FAIL - the confirm pill's measured night bg is rgba(20, 21, 27, 0.97), not the shared rgb(32, 33, 37) the re-pinned check requires",
+   "green": "real tree: drive210 26/26 checks PASS",
+   "issued": "2026-11-29 audit-fixes-phase-4"
+  },
+  {
+   "id": "audit-fixes-phase-4-drive123",
+   "check": "tests/browser/drive123.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive123.mjs": "3f7d1a955127bf51e3291094a27f3924f9f131659ef8de57cff517e97345d63a"
+   },
+   "mutation": "parts/head.html with #noteNo removed from the cancel-red rule (the note pop-up's Cancel back to plain ink); full assemble. drive123 A7 was re-derived in this phase: Andrew's 2026-11-29 order supersedes its Beta 1.88-era premise that both dialog No buttons are non-red - the note Cancel must now compute the shared red, the Finish No keeps the old premise.",
+   "red": "drive123 A7 FAIL - the note pop-up's Cancel no longer computes rgb(230, 58, 46) (A8c/A8e also failed on local download timing in the same run; both pass on the fixed tree and are untouched by the colour mutation)",
+   "green": "real tree: drive123 19/19 checks PASS",
+   "issued": "2026-11-29 audit-fixes-phase-4"
+  },
+  {
+   "id": "audit-fixes-phase-4-proof-1229",
+   "check": "tests/proof/proof-1229.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-1229.mjs": "cc430bf1a2c82558d4bef507d31671c71084ef2cca30cb9c0485fdfab6f04925"
+   },
+   "mutation": "the phase's own parts/head.html change: #noteNo grouped into the cancel-red rule, so the rule head the proof sliced ('#crModalNo.cancelRed {') no longer exists; the re-pin slices the selector prefix, and the colour claim is unchanged",
+   "red": "proof-1229 6e FAIL on the grouped tree before the re-pin - 32 passed, 1 failed (CI run 46356400487 build-and-test log; reproduced locally)",
+   "green": "real tree: proof-1229 33 passed, 0 failed; full proof suite 109/109",
+   "issued": "2026-11-29 audit-fixes-phase-4"
+  },
+  {
+   "id": "audit-fixes-phase-4-drive180",
+   "check": "tests/browser/drive180.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/drive180.mjs": "3df9097839096ebaf7f67b1f34c1791c35d5f28e6f93168ae230b85db181b585"
+   },
+   "mutation": "parts/brand-snow.js version-history header retired by #281; premise-lint flagged two of its literals ('Stage E is perfect', 'like clockwork') still quoted in drive180's provenance comments. drive180 updated in the same change: both phrases reworded (literals gone) and the header reflowed into <=20-word comment blocks, all 4628 words preserved; no check or code line changed.",
+   "red": "CI premise-lint (PR #296, run 46358119886, build-and-test): 2 premise flags - 'Stage E is perfect' and 'like clockwork', both asserted by drive180.mjs; the step failed the job",
+   "green": "reworded drive180 greps 0 for both literals; push.py plan LIMITS GATE passes the reflowed file; drive180 code byte-identical (local run shows only the documented SEQ1/NOTILE2 rig artifacts - CI adjudicates the drive)",
+   "issued": "2026-11-29 audit-fixes-phase-4"
+  },
+  {
+   "id": "audit-fixes-phase-4-drive245-r3",
+   "check": "tests/browser/drive245.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive245.mjs": "7bfc999a9e21650c508252094efcd731bed5df7b969fb23d0a66c4b03b147d0d"
+   },
+   "mutation": "parts/engine.js: the stack builder's post-applyGlow managePulse() re-application removed (the Codex P2 ordering: pushSources' reduced-motion hold is painted, then applyGlow overwrites the glow opacities with base values and no interval remains to restore them)",
+   "red": "drive245 B4 FAIL on the tree without the re-application: after a basemap rebuild under reduced motion with a selection live, sel-glow1-s reads the base value instead of the steady 0.16 (all other 13 checks pass)",
+   "green": "drive245 14/14 PASS on the fixed tree, B4 samples steady at the lit value after the rebuild",
+   "issued": "2026-11-29 audit-fixes-phase-4"
+  },
+  {
+   "id": "audit-fixes-phase-4-proof-1300",
+   "check": "tests/proof/proof-1300.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-1300.mjs": "bb97554553582df0b7275aa80f8a1e97ee7babd9058a5c2a759cc5bc787ed60d"
+   },
+   "mutation": "parts/engine.js addStack gained a managePulse() re-application after applyGlow() (the Codex P2 fix); proof-1300's stub harness characterized the old refresh tail (labels, push, glow, theme) and did not stub managePulse",
+   "red": "CI build-and-test on head b81d247f (run 46362722611): proof-1300.mjs exit 1, ReferenceError from the extracted addStack calling the unstubbed managePulse; proofs 108/109",
+   "green": "harness stubs managePulse as a recorded refresh step and the order claims now read labels, push, glow, pulse, theme: proof-1300 6/6 PASS and the full proof suite 109/109 locally",
+   "issued": "2026-11-29 audit-fixes-phase-4"
   }
  ]
 }

@@ -3505,6 +3505,1331 @@
     "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
    },
    "issued": "2026-11-29 audit-fixes-phase-3"
+  },
+  {
+   "id": "audit-fixes-phase-4-r1",
+   "kind": "app",
+   "anchors": {
+    "elements": [],
+    "functions": [
+     "setBasemap",
+     "onStyleReady",
+     "renderStreets",
+     "pickOpeningFilter",
+     "resetStreetsSession",
+     "loadRoute",
+     "managePulse",
+     "groundHeightAt",
+     "nearestStretch",
+     "selectStretch"
+    ],
+    "guards": []
+   },
+   "changed": [
+    "parts/app2.js",
+    "parts/app5.js",
+    "parts/brand-snow.js",
+    "parts/engine.js",
+    "parts/head.html",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "id": "caller:groundHeightAt:parts/brand-snow.js:loop",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - groundHeightAt() is called from loop in parts/brand-snow.js",
+     "status": "covered",
+     "note": "covered: the peak now reads BANK_PEAK (same value, 51); the loop's bank is graded in the real app by drive180 SNOW9, green on the fixed tree."
+    },
+    {
+     "id": "caller:groundHeightAt:parts/brand-snow.js:render",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - groundHeightAt() is called from render in parts/brand-snow.js",
+     "status": "covered",
+     "note": "covered: render's gradient anchor uses BANK_PEAK at the same value; drive180 grades the rendered bank, and proof pins c08-gradient-anchor-at-crest re-pinned to the named constant."
+    },
+    {
+     "id": "caller:groundHeightAt:parts/brand-snow.js:snowLayer",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - groundHeightAt() is called from snowLayer in parts/brand-snow.js",
+     "status": "covered",
+     "note": "covered: the handle's ground() reads the same peak value through the named constant; drive180 SNOW9 green."
+    },
+    {
+     "id": "caller:loadRoute:parts/app2.js:top-level",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - loadRoute() is called from top-level in parts/app2.js",
+     "status": "covered",
+     "note": "covered: the menu pick rides the loadRoute funnel, which now also picks the Streets opening group after buildGeometry; drive245 D0/D1 grade the funnel for both route shapes (primaries present, none)."
+    },
+    {
+     "id": "caller:loadRoute:parts/create-save.js:top-level",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - loadRoute() is called from top-level in parts/create-save.js",
+     "status": "covered",
+     "note": "covered: the boot pick rides the same loadRoute funnel; the opening-group choice is a property of the funnel, graded by drive245 D through loadRoute itself."
+    },
+    {
+     "id": "caller:managePulse:parts/engine.js:mqR:change",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - managePulse() is called from mqR:change in parts/engine.js",
+     "status": "covered",
+     "note": "covered: the new caller - a live reduced-motion flip re-runs managePulse; drive245 B2 flips the setting mid-selection and measures the glow steady."
+    },
+    {
+     "id": "caller:managePulse:parts/engine.js:pushSelSources",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - managePulse() is called from pushSelSources in parts/engine.js",
+     "status": "covered",
+     "note": "covered: existing caller; under reduced motion it now gets the steady lit paint instead of a breathing interval - drive245 B3 (fresh selection steady from the start); without reduced motion B1 shows the breath unchanged."
+    },
+    {
+     "id": "caller:managePulse:parts/engine.js:pushSources",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - managePulse() is called from pushSources in parts/engine.js",
+     "status": "covered",
+     "note": "covered: same managePulse change as pushSelSources; drive245 B1-B3 grade both entry shapes through the real selection path."
+    },
+    {
+     "id": "caller:nearestStretch:parts/app2.js:map:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - nearestStretch() is called from map:click in parts/app2.js",
+     "status": "na",
+     "note": "na: the map tap's own call is unchanged - it is the reference behaviour the Locate button now shares."
+    },
+    {
+     "id": "caller:nearestStretch:parts/app2.js:renderStreets",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - nearestStretch() is called from renderStreets in parts/app2.js",
+     "status": "covered",
+     "note": "covered: this is the changed call - the street row's Locate button now selects the stretch nearest the flown-to centre; drive245 A1/A2 (Velmar idx 8 of 14, all points on screen; mutation to stretch 0 fails A1)."
+    },
+    {
+     "id": "caller:onStyleReady:parts/app2.js:go",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - onStyleReady() is called from go in parts/app2.js",
+     "status": "covered",
+     "note": "covered: the changed call - go now wraps it in try/catch and retries instead of retiring the guard; drive244 H4/H5 on a genuinely hidden page (mutation back to the one-line retire fails both)."
+    },
+    {
+     "id": "caller:onStyleReady:parts/app2.js:map:load",
+     "kind": "caller",
+     "source": "derived: handler scan of parts/ - onStyleReady is registered by reference as the map load handler in parts/app2.js; the event invokes it directly",
+     "status": "na",
+     "note": "na: onStyleReady itself is unchanged; only its caller go gained the retry. The initial-load path is graded by every drive's boot (S0 checks)."
+    },
+    {
+     "id": "caller:pickOpeningFilter:parts/app5.js:loadRoute",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - pickOpeningFilter() is called from loadRoute in parts/app5.js",
+     "status": "covered",
+     "note": "covered: the new call, placed after buildGeometry installs the incoming pack; drive245 D1 (mutation removing the call fails with an empty Primaries list)."
+    },
+    {
+     "id": "caller:renderStreets:parts/app2.js:collapseNoteEditor",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderStreets() is called from collapseNoteEditor in parts/app2.js",
+     "status": "na",
+     "note": "na: renderStreets' render behaviour is unchanged; the only edit inside it is the Locate click's stretch argument, graded by drive245 A."
+    },
+    {
+     "id": "caller:renderStreets:parts/app2.js:finishChange",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderStreets() is called from finishChange in parts/app2.js",
+     "status": "na",
+     "note": "na: same as above - re-render callers see no change; the edit lives in the row button's click handler."
+    },
+    {
+     "id": "caller:renderStreets:parts/app2.js:refreshAll",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderStreets() is called from refreshAll in parts/app2.js",
+     "status": "na",
+     "note": "na: same as above - refreshAll's re-render is byte-identical in behaviour."
+    },
+    {
+     "id": "caller:renderStreets:parts/app2.js:selBtn:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderStreets() is called from selBtn:click in parts/app2.js",
+     "status": "na",
+     "note": "na: same as above - the selection button's re-render is unaffected by the Locate handler's argument."
+    },
+    {
+     "id": "caller:renderStreets:parts/app3.js:cancelStart",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderStreets() is called from cancelStart in parts/app3.js",
+     "status": "na",
+     "note": "na: same as above - app3's re-render after cancel is unaffected."
+    },
+    {
+     "id": "caller:renderStreets:parts/app3.js:noteYes:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderStreets() is called from noteYes:click in parts/app3.js",
+     "status": "na",
+     "note": "na: same as above - the note save's re-render is unaffected; the note pop-up's own change is CSS only (drive245 C3)."
+    },
+    {
+     "id": "caller:resetStreetsSession:parts/app5.js:resetSwitchSession",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - resetStreetsSession() is called from resetSwitchSession in parts/app5.js",
+     "status": "na",
+     "note": "na: resetStreetsSession is byte-identical to base in the final tree - the first cut put the #275 choice there, it read the outgoing route, failed drive245 D, and the choice moved to loadRoute (RECORD-P4)."
+    },
+    {
+     "id": "caller:selectStretch:parts/app2.js:renderStreets",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - selectStretch() is called from renderStreets in parts/app2.js",
+     "status": "covered",
+     "note": "covered: the changed call site - its idx argument is now the nearest stretch instead of 0; drive245 A grades the selection and its on-screen points."
+    },
+    {
+     "id": "caller:setBasemap:parts/app1.js:themeTick",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - setBasemap() is called from themeTick in parts/app1.js",
+     "status": "covered",
+     "note": "covered: the tick's swaps now survive a not-ready style instead of losing the stack; drive244 fires the swap path on a hidden page, drive176/drive232 grade the tick's theme behaviour green."
+    },
+    {
+     "id": "caller:setBasemap:parts/app5.js:nightBtn:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - setBasemap() is called from nightBtn:click in parts/app5.js",
+     "status": "covered",
+     "note": "covered: the manual day/night button rides the same setBasemap; drive244 swaps through applyNight (the button's own path) and drive232 grades the button's swaps green."
+    },
+    {
+     "id": "gesture:parts/app2.js:map:click",
+     "kind": "gesture",
+     "source": "derived: handler scan - the map click handler in parts/app2.js touches nearestStretch without dismissing it",
+     "status": "na",
+     "note": "na: the tap gesture and its nearestStretch choice are unchanged; the fix makes the Locate button agree with the tap, not the other way round."
+    }
+   ],
+   "files": {
+    "parts/app1.js": "d99f76bb56b776810dad4f69966ff6dc451d0a11e4e36d7b598df556e7fe6507",
+    "parts/app2.js": "7fc22c50fa190c47accb9452d131e9314549b93777932c7b9042c4c9b73c334a",
+    "parts/app3.js": "e264358498c27ff46bcb22cdc408827ac29c1aa432db1f6373dc703208d57172",
+    "parts/app4.js": "6dc6b82e81db2638e28cffd206559a84744033ea54407f905d3b99886d5a483a",
+    "parts/app5.js": "baf6f45eff48be95e69b72e7b44ea852b52035ec5ce528e94e9f29a994e37826",
+    "parts/brand-snow.js": "2a421c3d4ac2c47455dae4988a4d7aea0204638a51e8a52b19c088e7f26e6db9",
+    "parts/create-cache.js": "5ac2fa634dfde56fdc545ef5963c30247146bf38ec0b64e477560b6db87c6feb",
+    "parts/create-citydata.js": "492abf8d258aa32ca6627c6da40f45fe0b62316b6e6355c3b7896f1bb303c765",
+    "parts/create-fetch.js": "7c3688ffd0e8a83f88377548654d4c65c5e43c49fdf81c1945a208a161e65f7a",
+    "parts/create-packs.js": "6870ba2462fdc054360db129c613f0d8f1a4f23dac53f87f05b8a26aa3885b35",
+    "parts/create-pick.js": "fd81e408faad8e96c713cd75e2a9142b82402b6bd0eac3828e4951059f5bb758",
+    "parts/create-save.js": "f84ccb213df2c923a16a500603dc9b6b6e462058820f53c0a796bfbb2c731c99",
+    "parts/data.js": "b0ba66e297ee43e1caa4339ee607775ebf38cfeafd5c15bd8c0efcc0fae75545",
+    "parts/engine.js": "67dee18883b4486b7d6b850332480afc9f70d81dcd84ba1de7f36f336cb5aca0",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "ef57c422f711d59da562f588d283c505f1de52744e85887a103ab931a5b896b2",
+    "parts/head.html": "e7b9ebbd8fda9a79ce6701dd85746b457f43b06194bbbca87ff8249f20ef8b0f",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-11-29 audit-fixes-phase-4"
+  },
+  {
+   "id": "audit-fixes-phase-4-r2",
+   "kind": "app",
+   "anchors": {
+    "elements": [],
+    "functions": [
+     "setBasemap",
+     "onStyleReady",
+     "renderStreets",
+     "pickOpeningFilter",
+     "resetStreetsSession",
+     "loadRoute",
+     "managePulse",
+     "groundHeightAt",
+     "nearestStretch",
+     "selectStretch"
+    ],
+    "guards": []
+   },
+   "changed": [
+    "parts/app2.js",
+    "parts/app5.js",
+    "parts/brand-snow.js",
+    "parts/engine.js",
+    "parts/head.html",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "id": "caller:groundHeightAt:parts/brand-snow.js:loop",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - groundHeightAt() is called from loop in parts/brand-snow.js",
+     "status": "covered",
+     "note": "covered: the peak now reads BANK_PEAK (same value, 51); the loop's bank is graded in the real app by drive180 SNOW9, green on the fixed tree."
+    },
+    {
+     "id": "caller:groundHeightAt:parts/brand-snow.js:render",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - groundHeightAt() is called from render in parts/brand-snow.js",
+     "status": "covered",
+     "note": "covered: render's gradient anchor uses BANK_PEAK at the same value; drive180 grades the rendered bank, and proof pins c08-gradient-anchor-at-crest re-pinned to the named constant."
+    },
+    {
+     "id": "caller:groundHeightAt:parts/brand-snow.js:snowLayer",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - groundHeightAt() is called from snowLayer in parts/brand-snow.js",
+     "status": "covered",
+     "note": "covered: the handle's ground() reads the same peak value through the named constant; drive180 SNOW9 green."
+    },
+    {
+     "id": "caller:loadRoute:parts/app2.js:top-level",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - loadRoute() is called from top-level in parts/app2.js",
+     "status": "covered",
+     "note": "covered: the menu pick rides the loadRoute funnel, which now also picks the Streets opening group after buildGeometry; drive245 D0/D1 grade the funnel for both route shapes (primaries present, none)."
+    },
+    {
+     "id": "caller:loadRoute:parts/create-save.js:top-level",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - loadRoute() is called from top-level in parts/create-save.js",
+     "status": "covered",
+     "note": "covered: the boot pick rides the same loadRoute funnel; the opening-group choice is a property of the funnel, graded by drive245 D through loadRoute itself."
+    },
+    {
+     "id": "caller:managePulse:parts/engine.js:mqR:change",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - managePulse() is called from mqR:change in parts/engine.js",
+     "status": "covered",
+     "note": "covered: the new caller - a live reduced-motion flip re-runs managePulse; drive245 B2 flips the setting mid-selection and measures the glow steady."
+    },
+    {
+     "id": "caller:managePulse:parts/engine.js:pushSelSources",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - managePulse() is called from pushSelSources in parts/engine.js",
+     "status": "covered",
+     "note": "covered: existing caller; under reduced motion it now gets the steady lit paint instead of a breathing interval - drive245 B3 (fresh selection steady from the start); without reduced motion B1 shows the breath unchanged."
+    },
+    {
+     "id": "caller:managePulse:parts/engine.js:pushSources",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - managePulse() is called from pushSources in parts/engine.js",
+     "status": "covered",
+     "note": "covered: same managePulse change as pushSelSources; drive245 B1-B3 grade both entry shapes through the real selection path."
+    },
+    {
+     "id": "caller:nearestStretch:parts/app2.js:map:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - nearestStretch() is called from map:click in parts/app2.js",
+     "status": "na",
+     "note": "na: the map tap's own call is unchanged - it is the reference behaviour the Locate button now shares."
+    },
+    {
+     "id": "caller:nearestStretch:parts/app2.js:renderStreets",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - nearestStretch() is called from renderStreets in parts/app2.js",
+     "status": "covered",
+     "note": "covered: this is the changed call - the street row's Locate button now selects the stretch nearest the flown-to centre; drive245 A1/A2 (Velmar idx 8 of 14, all points on screen; mutation to stretch 0 fails A1)."
+    },
+    {
+     "id": "caller:onStyleReady:parts/app2.js:go",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - onStyleReady() is called from go in parts/app2.js",
+     "status": "covered",
+     "note": "covered: the changed call - go now wraps it in try/catch and retries instead of retiring the guard; drive244 H4/H5 on a genuinely hidden page (mutation back to the one-line retire fails both)."
+    },
+    {
+     "id": "caller:onStyleReady:parts/app2.js:map:load",
+     "kind": "caller",
+     "source": "derived: handler scan of parts/ - onStyleReady is registered by reference as the map load handler in parts/app2.js; the event invokes it directly",
+     "status": "na",
+     "note": "na: onStyleReady itself is unchanged; only its caller go gained the retry. The initial-load path is graded by every drive's boot (S0 checks)."
+    },
+    {
+     "id": "caller:pickOpeningFilter:parts/app5.js:loadRoute",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - pickOpeningFilter() is called from loadRoute in parts/app5.js",
+     "status": "covered",
+     "note": "covered: the new call, placed after buildGeometry installs the incoming pack; drive245 D1 (mutation removing the call fails with an empty Primaries list)."
+    },
+    {
+     "id": "caller:renderStreets:parts/app2.js:collapseNoteEditor",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderStreets() is called from collapseNoteEditor in parts/app2.js",
+     "status": "na",
+     "note": "na: renderStreets' render behaviour is unchanged; the only edit inside it is the Locate click's stretch argument, graded by drive245 A."
+    },
+    {
+     "id": "caller:renderStreets:parts/app2.js:finishChange",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderStreets() is called from finishChange in parts/app2.js",
+     "status": "na",
+     "note": "na: same as above - re-render callers see no change; the edit lives in the row button's click handler."
+    },
+    {
+     "id": "caller:renderStreets:parts/app2.js:refreshAll",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderStreets() is called from refreshAll in parts/app2.js",
+     "status": "na",
+     "note": "na: same as above - refreshAll's re-render is byte-identical in behaviour."
+    },
+    {
+     "id": "caller:renderStreets:parts/app2.js:selBtn:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderStreets() is called from selBtn:click in parts/app2.js",
+     "status": "na",
+     "note": "na: same as above - the selection button's re-render is unaffected by the Locate handler's argument."
+    },
+    {
+     "id": "caller:renderStreets:parts/app3.js:cancelStart",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderStreets() is called from cancelStart in parts/app3.js",
+     "status": "na",
+     "note": "na: same as above - app3's re-render after cancel is unaffected."
+    },
+    {
+     "id": "caller:renderStreets:parts/app3.js:noteYes:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderStreets() is called from noteYes:click in parts/app3.js",
+     "status": "na",
+     "note": "na: same as above - the note save's re-render is unaffected; the note pop-up's own change is CSS only (drive245 C3)."
+    },
+    {
+     "id": "caller:resetStreetsSession:parts/app5.js:resetSwitchSession",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - resetStreetsSession() is called from resetSwitchSession in parts/app5.js",
+     "status": "na",
+     "note": "na: resetStreetsSession is byte-identical to base in the final tree - the first cut put the #275 choice there, it read the outgoing route, failed drive245 D, and the choice moved to loadRoute (RECORD-P4)."
+    },
+    {
+     "id": "caller:selectStretch:parts/app2.js:renderStreets",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - selectStretch() is called from renderStreets in parts/app2.js",
+     "status": "covered",
+     "note": "covered: the changed call site - its idx argument is now the nearest stretch instead of 0; drive245 A grades the selection and its on-screen points."
+    },
+    {
+     "id": "caller:setBasemap:parts/app1.js:themeTick",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - setBasemap() is called from themeTick in parts/app1.js",
+     "status": "covered",
+     "note": "covered: the tick's swaps now survive a not-ready style instead of losing the stack; drive244 fires the swap path on a hidden page, drive176/drive232 grade the tick's theme behaviour green."
+    },
+    {
+     "id": "caller:setBasemap:parts/app5.js:nightBtn:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - setBasemap() is called from nightBtn:click in parts/app5.js",
+     "status": "covered",
+     "note": "covered: the manual day/night button rides the same setBasemap; drive244 swaps through applyNight (the button's own path) and drive232 grades the button's swaps green."
+    },
+    {
+     "id": "gesture:parts/app2.js:map:click",
+     "kind": "gesture",
+     "source": "derived: handler scan - the map click handler in parts/app2.js touches nearestStretch without dismissing it",
+     "status": "na",
+     "note": "na: the tap gesture and its nearestStretch choice are unchanged; the fix makes the Locate button agree with the tap, not the other way round."
+    }
+   ],
+   "files": {
+    "parts/app1.js": "d99f76bb56b776810dad4f69966ff6dc451d0a11e4e36d7b598df556e7fe6507",
+    "parts/app2.js": "7fc22c50fa190c47accb9452d131e9314549b93777932c7b9042c4c9b73c334a",
+    "parts/app3.js": "e264358498c27ff46bcb22cdc408827ac29c1aa432db1f6373dc703208d57172",
+    "parts/app4.js": "6dc6b82e81db2638e28cffd206559a84744033ea54407f905d3b99886d5a483a",
+    "parts/app5.js": "baf6f45eff48be95e69b72e7b44ea852b52035ec5ce528e94e9f29a994e37826",
+    "parts/brand-snow.js": "2a421c3d4ac2c47455dae4988a4d7aea0204638a51e8a52b19c088e7f26e6db9",
+    "parts/create-cache.js": "5ac2fa634dfde56fdc545ef5963c30247146bf38ec0b64e477560b6db87c6feb",
+    "parts/create-citydata.js": "492abf8d258aa32ca6627c6da40f45fe0b62316b6e6355c3b7896f1bb303c765",
+    "parts/create-fetch.js": "7c3688ffd0e8a83f88377548654d4c65c5e43c49fdf81c1945a208a161e65f7a",
+    "parts/create-packs.js": "6870ba2462fdc054360db129c613f0d8f1a4f23dac53f87f05b8a26aa3885b35",
+    "parts/create-pick.js": "fd81e408faad8e96c713cd75e2a9142b82402b6bd0eac3828e4951059f5bb758",
+    "parts/create-save.js": "f84ccb213df2c923a16a500603dc9b6b6e462058820f53c0a796bfbb2c731c99",
+    "parts/data.js": "b0ba66e297ee43e1caa4339ee607775ebf38cfeafd5c15bd8c0efcc0fae75545",
+    "parts/engine.js": "150b24bc75e0464e1374c749539d04fae07b2db67c2acb0340fe9904f51c8696",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "ef57c422f711d59da562f588d283c505f1de52744e85887a103ab931a5b896b2",
+    "parts/head.html": "e7b9ebbd8fda9a79ce6701dd85746b457f43b06194bbbca87ff8249f20ef8b0f",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-11-29 audit-fixes-phase-4"
+  },
+  {
+   "id": "audit-fixes-phase-4-r3",
+   "kind": "app",
+   "anchors": {
+    "elements": [],
+    "functions": [
+     "setBasemap",
+     "onStyleReady",
+     "renderStreets",
+     "pickOpeningFilter",
+     "resetStreetsSession",
+     "loadRoute",
+     "managePulse",
+     "groundHeightAt",
+     "nearestStretch",
+     "selectStretch"
+    ],
+    "guards": []
+   },
+   "changed": [
+    "parts/app2.js",
+    "parts/app5.js",
+    "parts/brand-snow.js",
+    "parts/engine.js",
+    "parts/head.html",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "id": "caller:groundHeightAt:parts/brand-snow.js:loop",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - groundHeightAt() is called from loop in parts/brand-snow.js",
+     "status": "covered",
+     "note": "covered: the peak now reads BANK_PEAK (same value, 51); the loop's bank is graded in the real app by drive180 SNOW9, green on the fixed tree."
+    },
+    {
+     "id": "caller:groundHeightAt:parts/brand-snow.js:render",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - groundHeightAt() is called from render in parts/brand-snow.js",
+     "status": "covered",
+     "note": "covered: render's gradient anchor uses BANK_PEAK at the same value; drive180 grades the rendered bank, and proof pins c08-gradient-anchor-at-crest re-pinned to the named constant."
+    },
+    {
+     "id": "caller:groundHeightAt:parts/brand-snow.js:snowLayer",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - groundHeightAt() is called from snowLayer in parts/brand-snow.js",
+     "status": "covered",
+     "note": "covered: the handle's ground() reads the same peak value through the named constant; drive180 SNOW9 green."
+    },
+    {
+     "id": "caller:loadRoute:parts/app2.js:top-level",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - loadRoute() is called from top-level in parts/app2.js",
+     "status": "covered",
+     "note": "covered: the menu pick rides the loadRoute funnel, which now also picks the Streets opening group after buildGeometry; drive245 D0/D1 grade the funnel for both route shapes (primaries present, none)."
+    },
+    {
+     "id": "caller:loadRoute:parts/create-save.js:top-level",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - loadRoute() is called from top-level in parts/create-save.js",
+     "status": "covered",
+     "note": "covered: the boot pick rides the same loadRoute funnel; the opening-group choice is a property of the funnel, graded by drive245 D through loadRoute itself."
+    },
+    {
+     "id": "caller:managePulse:parts/engine.js:mqR:change",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - managePulse() is called from mqR:change in parts/engine.js",
+     "status": "covered",
+     "note": "covered: the new caller - a live reduced-motion flip re-runs managePulse; drive245 B2 flips the setting mid-selection and measures the glow steady."
+    },
+    {
+     "id": "caller:managePulse:parts/engine.js:pushSelSources",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - managePulse() is called from pushSelSources in parts/engine.js",
+     "status": "covered",
+     "note": "covered: existing caller; under reduced motion it now gets the steady lit paint instead of a breathing interval - drive245 B3 (fresh selection steady from the start); without reduced motion B1 shows the breath unchanged."
+    },
+    {
+     "id": "caller:managePulse:parts/engine.js:pushSources",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - managePulse() is called from pushSources in parts/engine.js",
+     "status": "covered",
+     "note": "covered: same managePulse change as pushSelSources; drive245 B1-B3 grade both entry shapes through the real selection path."
+    },
+    {
+     "id": "caller:nearestStretch:parts/app2.js:map:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - nearestStretch() is called from map:click in parts/app2.js",
+     "status": "na",
+     "note": "na: the map tap's own call is unchanged - it is the reference behaviour the Locate button now shares."
+    },
+    {
+     "id": "caller:nearestStretch:parts/app2.js:renderStreets",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - nearestStretch() is called from renderStreets in parts/app2.js",
+     "status": "covered",
+     "note": "covered: this is the changed call - the street row's Locate button now selects the stretch nearest the flown-to centre; drive245 A1/A2 (Velmar idx 8 of 14, all points on screen; mutation to stretch 0 fails A1)."
+    },
+    {
+     "id": "caller:onStyleReady:parts/app2.js:go",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - onStyleReady() is called from go in parts/app2.js",
+     "status": "covered",
+     "note": "covered: the changed call - go now wraps it in try/catch and retries instead of retiring the guard; drive244 H4/H5 on a genuinely hidden page (mutation back to the one-line retire fails both)."
+    },
+    {
+     "id": "caller:onStyleReady:parts/app2.js:map:load",
+     "kind": "caller",
+     "source": "derived: handler scan of parts/ - onStyleReady is registered by reference as the map load handler in parts/app2.js; the event invokes it directly",
+     "status": "na",
+     "note": "na: onStyleReady itself is unchanged; only its caller go gained the retry. The initial-load path is graded by every drive's boot (S0 checks)."
+    },
+    {
+     "id": "caller:pickOpeningFilter:parts/app5.js:loadRoute",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - pickOpeningFilter() is called from loadRoute in parts/app5.js",
+     "status": "covered",
+     "note": "covered: the new call, placed after buildGeometry installs the incoming pack; drive245 D1 (mutation removing the call fails with an empty Primaries list)."
+    },
+    {
+     "id": "caller:renderStreets:parts/app2.js:collapseNoteEditor",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderStreets() is called from collapseNoteEditor in parts/app2.js",
+     "status": "na",
+     "note": "na: renderStreets' render behaviour is unchanged; the only edit inside it is the Locate click's stretch argument, graded by drive245 A."
+    },
+    {
+     "id": "caller:renderStreets:parts/app2.js:finishChange",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderStreets() is called from finishChange in parts/app2.js",
+     "status": "na",
+     "note": "na: same as above - re-render callers see no change; the edit lives in the row button's click handler."
+    },
+    {
+     "id": "caller:renderStreets:parts/app2.js:refreshAll",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderStreets() is called from refreshAll in parts/app2.js",
+     "status": "na",
+     "note": "na: same as above - refreshAll's re-render is byte-identical in behaviour."
+    },
+    {
+     "id": "caller:renderStreets:parts/app2.js:selBtn:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderStreets() is called from selBtn:click in parts/app2.js",
+     "status": "na",
+     "note": "na: same as above - the selection button's re-render is unaffected by the Locate handler's argument."
+    },
+    {
+     "id": "caller:renderStreets:parts/app3.js:cancelStart",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderStreets() is called from cancelStart in parts/app3.js",
+     "status": "na",
+     "note": "na: same as above - app3's re-render after cancel is unaffected."
+    },
+    {
+     "id": "caller:renderStreets:parts/app3.js:noteYes:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderStreets() is called from noteYes:click in parts/app3.js",
+     "status": "na",
+     "note": "na: same as above - the note save's re-render is unaffected; the note pop-up's own change is CSS only (drive245 C3)."
+    },
+    {
+     "id": "caller:resetStreetsSession:parts/app5.js:resetSwitchSession",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - resetStreetsSession() is called from resetSwitchSession in parts/app5.js",
+     "status": "na",
+     "note": "na: resetStreetsSession is byte-identical to base in the final tree - the first cut put the #275 choice there, it read the outgoing route, failed drive245 D, and the choice moved to loadRoute (RECORD-P4)."
+    },
+    {
+     "id": "caller:selectStretch:parts/app2.js:renderStreets",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - selectStretch() is called from renderStreets in parts/app2.js",
+     "status": "covered",
+     "note": "covered: the changed call site - its idx argument is now the nearest stretch instead of 0; drive245 A grades the selection and its on-screen points."
+    },
+    {
+     "id": "caller:setBasemap:parts/app1.js:themeTick",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - setBasemap() is called from themeTick in parts/app1.js",
+     "status": "covered",
+     "note": "covered: the tick's swaps now survive a not-ready style instead of losing the stack; drive244 fires the swap path on a hidden page, drive176/drive232 grade the tick's theme behaviour green."
+    },
+    {
+     "id": "caller:setBasemap:parts/app5.js:nightBtn:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - setBasemap() is called from nightBtn:click in parts/app5.js",
+     "status": "covered",
+     "note": "covered: the manual day/night button rides the same setBasemap; drive244 swaps through applyNight (the button's own path) and drive232 grades the button's swaps green."
+    },
+    {
+     "id": "gesture:parts/app2.js:map:click",
+     "kind": "gesture",
+     "source": "derived: handler scan - the map click handler in parts/app2.js touches nearestStretch without dismissing it",
+     "status": "na",
+     "note": "na: the tap gesture and its nearestStretch choice are unchanged; the fix makes the Locate button agree with the tap, not the other way round."
+    }
+   ],
+   "files": {
+    "parts/app1.js": "d99f76bb56b776810dad4f69966ff6dc451d0a11e4e36d7b598df556e7fe6507",
+    "parts/app2.js": "7fc22c50fa190c47accb9452d131e9314549b93777932c7b9042c4c9b73c334a",
+    "parts/app3.js": "e264358498c27ff46bcb22cdc408827ac29c1aa432db1f6373dc703208d57172",
+    "parts/app4.js": "6dc6b82e81db2638e28cffd206559a84744033ea54407f905d3b99886d5a483a",
+    "parts/app5.js": "baf6f45eff48be95e69b72e7b44ea852b52035ec5ce528e94e9f29a994e37826",
+    "parts/brand-snow.js": "2a421c3d4ac2c47455dae4988a4d7aea0204638a51e8a52b19c088e7f26e6db9",
+    "parts/create-cache.js": "5ac2fa634dfde56fdc545ef5963c30247146bf38ec0b64e477560b6db87c6feb",
+    "parts/create-citydata.js": "492abf8d258aa32ca6627c6da40f45fe0b62316b6e6355c3b7896f1bb303c765",
+    "parts/create-fetch.js": "7c3688ffd0e8a83f88377548654d4c65c5e43c49fdf81c1945a208a161e65f7a",
+    "parts/create-packs.js": "6870ba2462fdc054360db129c613f0d8f1a4f23dac53f87f05b8a26aa3885b35",
+    "parts/create-pick.js": "fd81e408faad8e96c713cd75e2a9142b82402b6bd0eac3828e4951059f5bb758",
+    "parts/create-save.js": "f84ccb213df2c923a16a500603dc9b6b6e462058820f53c0a796bfbb2c731c99",
+    "parts/data.js": "b0ba66e297ee43e1caa4339ee607775ebf38cfeafd5c15bd8c0efcc0fae75545",
+    "parts/engine.js": "150b24bc75e0464e1374c749539d04fae07b2db67c2acb0340fe9904f51c8696",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "e33cde8735f3b65ffb38c6af7a1733ec7c8d3deef255c9e4e7180f031029c8e2",
+    "parts/head.html": "e7b9ebbd8fda9a79ce6701dd85746b457f43b06194bbbca87ff8249f20ef8b0f",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-11-29 audit-fixes-phase-4"
+  },
+  {
+   "id": "audit-fixes-phase-4-r4",
+   "kind": "app",
+   "anchors": {
+    "elements": [],
+    "functions": [
+     "setBasemap",
+     "onStyleReady",
+     "renderStreets",
+     "pickOpeningFilter",
+     "resetStreetsSession",
+     "loadRoute",
+     "managePulse",
+     "groundHeightAt",
+     "nearestStretch",
+     "selectStretch"
+    ],
+    "guards": []
+   },
+   "changed": [
+    "parts/app2.js,parts/app5.js,parts/engine.js,parts/brand-snow.js,parts/head.html"
+   ],
+   "rows": [
+    {
+     "id": "caller:groundHeightAt:parts/brand-snow.js:loop",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - groundHeightAt() is called from loop in parts/brand-snow.js",
+     "status": "covered",
+     "note": "covered: the peak now reads BANK_PEAK (same value, 51); the loop's bank is graded in the real app by drive180 SNOW9, green on the fixed tree."
+    },
+    {
+     "id": "caller:groundHeightAt:parts/brand-snow.js:render",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - groundHeightAt() is called from render in parts/brand-snow.js",
+     "status": "covered",
+     "note": "covered: render's gradient anchor uses BANK_PEAK at the same value; drive180 grades the rendered bank, and proof pins c08-gradient-anchor-at-crest re-pinned to the named constant."
+    },
+    {
+     "id": "caller:groundHeightAt:parts/brand-snow.js:snowLayer",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - groundHeightAt() is called from snowLayer in parts/brand-snow.js",
+     "status": "covered",
+     "note": "covered: the handle's ground() reads the same peak value through the named constant; drive180 SNOW9 green."
+    },
+    {
+     "id": "caller:loadRoute:parts/app2.js:top-level",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - loadRoute() is called from top-level in parts/app2.js",
+     "status": "covered",
+     "note": "covered: the menu pick rides the loadRoute funnel, which now also picks the Streets opening group after buildGeometry; drive245 D0/D1 grade the funnel for both route shapes (primaries present, none)."
+    },
+    {
+     "id": "caller:loadRoute:parts/create-save.js:top-level",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - loadRoute() is called from top-level in parts/create-save.js",
+     "status": "covered",
+     "note": "covered: the boot pick rides the same loadRoute funnel; the opening-group choice is a property of the funnel, graded by drive245 D through loadRoute itself."
+    },
+    {
+     "id": "caller:managePulse:parts/engine.js:addStack",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - managePulse() is called from addStack in parts/engine.js",
+     "status": "unmarked",
+     "note": ""
+    },
+    {
+     "id": "caller:managePulse:parts/engine.js:mqR:change",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - managePulse() is called from mqR:change in parts/engine.js",
+     "status": "covered",
+     "note": "covered: the new caller - a live reduced-motion flip re-runs managePulse; drive245 B2 flips the setting mid-selection and measures the glow steady."
+    },
+    {
+     "id": "caller:managePulse:parts/engine.js:pushSelSources",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - managePulse() is called from pushSelSources in parts/engine.js",
+     "status": "covered",
+     "note": "covered: existing caller; under reduced motion it now gets the steady lit paint instead of a breathing interval - drive245 B3 (fresh selection steady from the start); without reduced motion B1 shows the breath unchanged."
+    },
+    {
+     "id": "caller:managePulse:parts/engine.js:pushSources",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - managePulse() is called from pushSources in parts/engine.js",
+     "status": "covered",
+     "note": "covered: same managePulse change as pushSelSources; drive245 B1-B3 grade both entry shapes through the real selection path."
+    },
+    {
+     "id": "caller:nearestStretch:parts/app2.js:map:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - nearestStretch() is called from map:click in parts/app2.js",
+     "status": "na",
+     "note": "na: the map tap's own call is unchanged - it is the reference behaviour the Locate button now shares."
+    },
+    {
+     "id": "caller:nearestStretch:parts/app2.js:renderStreets",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - nearestStretch() is called from renderStreets in parts/app2.js",
+     "status": "covered",
+     "note": "covered: this is the changed call - the street row's Locate button now selects the stretch nearest the flown-to centre; drive245 A1/A2 (Velmar idx 8 of 14, all points on screen; mutation to stretch 0 fails A1)."
+    },
+    {
+     "id": "caller:onStyleReady:parts/app2.js:go",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - onStyleReady() is called from go in parts/app2.js",
+     "status": "covered",
+     "note": "covered: the changed call - go now wraps it in try/catch and retries instead of retiring the guard; drive244 H4/H5 on a genuinely hidden page (mutation back to the one-line retire fails both)."
+    },
+    {
+     "id": "caller:onStyleReady:parts/app2.js:map:load",
+     "kind": "caller",
+     "source": "derived: handler scan of parts/ - onStyleReady is registered by reference as the map load handler in parts/app2.js; the event invokes it directly",
+     "status": "na",
+     "note": "na: onStyleReady itself is unchanged; only its caller go gained the retry. The initial-load path is graded by every drive's boot (S0 checks)."
+    },
+    {
+     "id": "caller:pickOpeningFilter:parts/app5.js:loadRoute",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - pickOpeningFilter() is called from loadRoute in parts/app5.js",
+     "status": "covered",
+     "note": "covered: the new call, placed after buildGeometry installs the incoming pack; drive245 D1 (mutation removing the call fails with an empty Primaries list)."
+    },
+    {
+     "id": "caller:renderStreets:parts/app2.js:collapseNoteEditor",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderStreets() is called from collapseNoteEditor in parts/app2.js",
+     "status": "na",
+     "note": "na: renderStreets' render behaviour is unchanged; the only edit inside it is the Locate click's stretch argument, graded by drive245 A."
+    },
+    {
+     "id": "caller:renderStreets:parts/app2.js:finishChange",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderStreets() is called from finishChange in parts/app2.js",
+     "status": "na",
+     "note": "na: same as above - re-render callers see no change; the edit lives in the row button's click handler."
+    },
+    {
+     "id": "caller:renderStreets:parts/app2.js:refreshAll",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderStreets() is called from refreshAll in parts/app2.js",
+     "status": "na",
+     "note": "na: same as above - refreshAll's re-render is byte-identical in behaviour."
+    },
+    {
+     "id": "caller:renderStreets:parts/app2.js:selBtn:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderStreets() is called from selBtn:click in parts/app2.js",
+     "status": "na",
+     "note": "na: same as above - the selection button's re-render is unaffected by the Locate handler's argument."
+    },
+    {
+     "id": "caller:renderStreets:parts/app3.js:cancelStart",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderStreets() is called from cancelStart in parts/app3.js",
+     "status": "na",
+     "note": "na: same as above - app3's re-render after cancel is unaffected."
+    },
+    {
+     "id": "caller:renderStreets:parts/app3.js:noteYes:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderStreets() is called from noteYes:click in parts/app3.js",
+     "status": "na",
+     "note": "na: same as above - the note save's re-render is unaffected; the note pop-up's own change is CSS only (drive245 C3)."
+    },
+    {
+     "id": "caller:resetStreetsSession:parts/app5.js:resetSwitchSession",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - resetStreetsSession() is called from resetSwitchSession in parts/app5.js",
+     "status": "na",
+     "note": "na: resetStreetsSession is byte-identical to base in the final tree - the first cut put the #275 choice there, it read the outgoing route, failed drive245 D, and the choice moved to loadRoute (RECORD-P4)."
+    },
+    {
+     "id": "caller:selectStretch:parts/app2.js:renderStreets",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - selectStretch() is called from renderStreets in parts/app2.js",
+     "status": "covered",
+     "note": "covered: the changed call site - its idx argument is now the nearest stretch instead of 0; drive245 A grades the selection and its on-screen points."
+    },
+    {
+     "id": "caller:setBasemap:parts/app1.js:themeTick",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - setBasemap() is called from themeTick in parts/app1.js",
+     "status": "covered",
+     "note": "covered: the tick's swaps now survive a not-ready style instead of losing the stack; drive244 fires the swap path on a hidden page, drive176/drive232 grade the tick's theme behaviour green."
+    },
+    {
+     "id": "caller:setBasemap:parts/app5.js:nightBtn:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - setBasemap() is called from nightBtn:click in parts/app5.js",
+     "status": "covered",
+     "note": "covered: the manual day/night button rides the same setBasemap; drive244 swaps through applyNight (the button's own path) and drive232 grades the button's swaps green."
+    },
+    {
+     "id": "gesture:parts/app2.js:map:click",
+     "kind": "gesture",
+     "source": "derived: handler scan - the map click handler in parts/app2.js touches nearestStretch without dismissing it",
+     "status": "na",
+     "note": "na: the tap gesture and its nearestStretch choice are unchanged; the fix makes the Locate button agree with the tap, not the other way round."
+    }
+   ],
+   "files": {
+    "parts/app1.js": "d99f76bb56b776810dad4f69966ff6dc451d0a11e4e36d7b598df556e7fe6507",
+    "parts/app2.js": "7fc22c50fa190c47accb9452d131e9314549b93777932c7b9042c4c9b73c334a",
+    "parts/app3.js": "e264358498c27ff46bcb22cdc408827ac29c1aa432db1f6373dc703208d57172",
+    "parts/app4.js": "6dc6b82e81db2638e28cffd206559a84744033ea54407f905d3b99886d5a483a",
+    "parts/app5.js": "baf6f45eff48be95e69b72e7b44ea852b52035ec5ce528e94e9f29a994e37826",
+    "parts/brand-snow.js": "2a421c3d4ac2c47455dae4988a4d7aea0204638a51e8a52b19c088e7f26e6db9",
+    "parts/create-cache.js": "5ac2fa634dfde56fdc545ef5963c30247146bf38ec0b64e477560b6db87c6feb",
+    "parts/create-citydata.js": "492abf8d258aa32ca6627c6da40f45fe0b62316b6e6355c3b7896f1bb303c765",
+    "parts/create-fetch.js": "7c3688ffd0e8a83f88377548654d4c65c5e43c49fdf81c1945a208a161e65f7a",
+    "parts/create-packs.js": "6870ba2462fdc054360db129c613f0d8f1a4f23dac53f87f05b8a26aa3885b35",
+    "parts/create-pick.js": "fd81e408faad8e96c713cd75e2a9142b82402b6bd0eac3828e4951059f5bb758",
+    "parts/create-save.js": "f84ccb213df2c923a16a500603dc9b6b6e462058820f53c0a796bfbb2c731c99",
+    "parts/data.js": "b0ba66e297ee43e1caa4339ee607775ebf38cfeafd5c15bd8c0efcc0fae75545",
+    "parts/engine.js": "9c4caf7d6c7d93fd5d1178778a5230182d143e9b53addb00559f54006811b555",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "e33cde8735f3b65ffb38c6af7a1733ec7c8d3deef255c9e4e7180f031029c8e2",
+    "parts/head.html": "e7b9ebbd8fda9a79ce6701dd85746b457f43b06194bbbca87ff8249f20ef8b0f",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-11-29 audit-fixes-phase-4"
+  },
+  {
+   "id": "audit-fixes-phase-4-r5",
+   "kind": "app",
+   "anchors": {
+    "elements": [],
+    "functions": [
+     "setBasemap",
+     "onStyleReady",
+     "renderStreets",
+     "pickOpeningFilter",
+     "resetStreetsSession",
+     "loadRoute",
+     "managePulse",
+     "groundHeightAt",
+     "nearestStretch",
+     "selectStretch"
+    ],
+    "guards": []
+   },
+   "changed": [
+    "parts/app2.js,parts/app5.js,parts/engine.js,parts/brand-snow.js,parts/head.html"
+   ],
+   "rows": [
+    {
+     "id": "caller:groundHeightAt:parts/brand-snow.js:loop",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - groundHeightAt() is called from loop in parts/brand-snow.js",
+     "status": "covered",
+     "note": "covered: the peak now reads BANK_PEAK (same value, 51); the loop's bank is graded in the real app by drive180 SNOW9, green on the fixed tree."
+    },
+    {
+     "id": "caller:groundHeightAt:parts/brand-snow.js:render",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - groundHeightAt() is called from render in parts/brand-snow.js",
+     "status": "covered",
+     "note": "covered: render's gradient anchor uses BANK_PEAK at the same value; drive180 grades the rendered bank, and proof pins c08-gradient-anchor-at-crest re-pinned to the named constant."
+    },
+    {
+     "id": "caller:groundHeightAt:parts/brand-snow.js:snowLayer",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - groundHeightAt() is called from snowLayer in parts/brand-snow.js",
+     "status": "covered",
+     "note": "covered: the handle's ground() reads the same peak value through the named constant; drive180 SNOW9 green."
+    },
+    {
+     "id": "caller:loadRoute:parts/app2.js:top-level",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - loadRoute() is called from top-level in parts/app2.js",
+     "status": "covered",
+     "note": "covered: the menu pick rides the loadRoute funnel, which now also picks the Streets opening group after buildGeometry; drive245 D0/D1 grade the funnel for both route shapes (primaries present, none)."
+    },
+    {
+     "id": "caller:loadRoute:parts/create-save.js:top-level",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - loadRoute() is called from top-level in parts/create-save.js",
+     "status": "covered",
+     "note": "covered: the boot pick rides the same loadRoute funnel; the opening-group choice is a property of the funnel, graded by drive245 D through loadRoute itself."
+    },
+    {
+     "id": "caller:managePulse:parts/engine.js:addStack",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - managePulse() is called from addStack in parts/engine.js",
+     "status": "covered",
+     "note": "covered: the Codex P2 fix - after applyGlow repaints base opacities in a stack rebuild, the pulse state is re-applied; drive245 B4 grades it (red without the call, green with it)."
+    },
+    {
+     "id": "caller:managePulse:parts/engine.js:mqR:change",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - managePulse() is called from mqR:change in parts/engine.js",
+     "status": "covered",
+     "note": "covered: the new caller - a live reduced-motion flip re-runs managePulse; drive245 B2 flips the setting mid-selection and measures the glow steady."
+    },
+    {
+     "id": "caller:managePulse:parts/engine.js:pushSelSources",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - managePulse() is called from pushSelSources in parts/engine.js",
+     "status": "covered",
+     "note": "covered: existing caller; under reduced motion it now gets the steady lit paint instead of a breathing interval - drive245 B3 (fresh selection steady from the start); without reduced motion B1 shows the breath unchanged."
+    },
+    {
+     "id": "caller:managePulse:parts/engine.js:pushSources",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - managePulse() is called from pushSources in parts/engine.js",
+     "status": "covered",
+     "note": "covered: same managePulse change as pushSelSources; drive245 B1-B3 grade both entry shapes through the real selection path."
+    },
+    {
+     "id": "caller:nearestStretch:parts/app2.js:map:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - nearestStretch() is called from map:click in parts/app2.js",
+     "status": "na",
+     "note": "na: the map tap's own call is unchanged - it is the reference behaviour the Locate button now shares."
+    },
+    {
+     "id": "caller:nearestStretch:parts/app2.js:renderStreets",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - nearestStretch() is called from renderStreets in parts/app2.js",
+     "status": "covered",
+     "note": "covered: this is the changed call - the street row's Locate button now selects the stretch nearest the flown-to centre; drive245 A1/A2 (Velmar idx 8 of 14, all points on screen; mutation to stretch 0 fails A1)."
+    },
+    {
+     "id": "caller:onStyleReady:parts/app2.js:go",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - onStyleReady() is called from go in parts/app2.js",
+     "status": "covered",
+     "note": "covered: the changed call - go now wraps it in try/catch and retries instead of retiring the guard; drive244 H4/H5 on a genuinely hidden page (mutation back to the one-line retire fails both)."
+    },
+    {
+     "id": "caller:onStyleReady:parts/app2.js:map:load",
+     "kind": "caller",
+     "source": "derived: handler scan of parts/ - onStyleReady is registered by reference as the map load handler in parts/app2.js; the event invokes it directly",
+     "status": "na",
+     "note": "na: onStyleReady itself is unchanged; only its caller go gained the retry. The initial-load path is graded by every drive's boot (S0 checks)."
+    },
+    {
+     "id": "caller:pickOpeningFilter:parts/app5.js:loadRoute",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - pickOpeningFilter() is called from loadRoute in parts/app5.js",
+     "status": "covered",
+     "note": "covered: the new call, placed after buildGeometry installs the incoming pack; drive245 D1 (mutation removing the call fails with an empty Primaries list)."
+    },
+    {
+     "id": "caller:renderStreets:parts/app2.js:collapseNoteEditor",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderStreets() is called from collapseNoteEditor in parts/app2.js",
+     "status": "na",
+     "note": "na: renderStreets' render behaviour is unchanged; the only edit inside it is the Locate click's stretch argument, graded by drive245 A."
+    },
+    {
+     "id": "caller:renderStreets:parts/app2.js:finishChange",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderStreets() is called from finishChange in parts/app2.js",
+     "status": "na",
+     "note": "na: same as above - re-render callers see no change; the edit lives in the row button's click handler."
+    },
+    {
+     "id": "caller:renderStreets:parts/app2.js:refreshAll",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderStreets() is called from refreshAll in parts/app2.js",
+     "status": "na",
+     "note": "na: same as above - refreshAll's re-render is byte-identical in behaviour."
+    },
+    {
+     "id": "caller:renderStreets:parts/app2.js:selBtn:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderStreets() is called from selBtn:click in parts/app2.js",
+     "status": "na",
+     "note": "na: same as above - the selection button's re-render is unaffected by the Locate handler's argument."
+    },
+    {
+     "id": "caller:renderStreets:parts/app3.js:cancelStart",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderStreets() is called from cancelStart in parts/app3.js",
+     "status": "na",
+     "note": "na: same as above - app3's re-render after cancel is unaffected."
+    },
+    {
+     "id": "caller:renderStreets:parts/app3.js:noteYes:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderStreets() is called from noteYes:click in parts/app3.js",
+     "status": "na",
+     "note": "na: same as above - the note save's re-render is unaffected; the note pop-up's own change is CSS only (drive245 C3)."
+    },
+    {
+     "id": "caller:resetStreetsSession:parts/app5.js:resetSwitchSession",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - resetStreetsSession() is called from resetSwitchSession in parts/app5.js",
+     "status": "na",
+     "note": "na: resetStreetsSession is byte-identical to base in the final tree - the first cut put the #275 choice there, it read the outgoing route, failed drive245 D, and the choice moved to loadRoute (RECORD-P4)."
+    },
+    {
+     "id": "caller:selectStretch:parts/app2.js:renderStreets",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - selectStretch() is called from renderStreets in parts/app2.js",
+     "status": "covered",
+     "note": "covered: the changed call site - its idx argument is now the nearest stretch instead of 0; drive245 A grades the selection and its on-screen points."
+    },
+    {
+     "id": "caller:setBasemap:parts/app1.js:themeTick",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - setBasemap() is called from themeTick in parts/app1.js",
+     "status": "covered",
+     "note": "covered: the tick's swaps now survive a not-ready style instead of losing the stack; drive244 fires the swap path on a hidden page, drive176/drive232 grade the tick's theme behaviour green."
+    },
+    {
+     "id": "caller:setBasemap:parts/app5.js:nightBtn:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - setBasemap() is called from nightBtn:click in parts/app5.js",
+     "status": "covered",
+     "note": "covered: the manual day/night button rides the same setBasemap; drive244 swaps through applyNight (the button's own path) and drive232 grades the button's swaps green."
+    },
+    {
+     "id": "gesture:parts/app2.js:map:click",
+     "kind": "gesture",
+     "source": "derived: handler scan - the map click handler in parts/app2.js touches nearestStretch without dismissing it",
+     "status": "na",
+     "note": "na: the tap gesture and its nearestStretch choice are unchanged; the fix makes the Locate button agree with the tap, not the other way round."
+    }
+   ],
+   "files": {
+    "parts/app1.js": "d99f76bb56b776810dad4f69966ff6dc451d0a11e4e36d7b598df556e7fe6507",
+    "parts/app2.js": "7fc22c50fa190c47accb9452d131e9314549b93777932c7b9042c4c9b73c334a",
+    "parts/app3.js": "e264358498c27ff46bcb22cdc408827ac29c1aa432db1f6373dc703208d57172",
+    "parts/app4.js": "6dc6b82e81db2638e28cffd206559a84744033ea54407f905d3b99886d5a483a",
+    "parts/app5.js": "baf6f45eff48be95e69b72e7b44ea852b52035ec5ce528e94e9f29a994e37826",
+    "parts/brand-snow.js": "2a421c3d4ac2c47455dae4988a4d7aea0204638a51e8a52b19c088e7f26e6db9",
+    "parts/create-cache.js": "5ac2fa634dfde56fdc545ef5963c30247146bf38ec0b64e477560b6db87c6feb",
+    "parts/create-citydata.js": "492abf8d258aa32ca6627c6da40f45fe0b62316b6e6355c3b7896f1bb303c765",
+    "parts/create-fetch.js": "7c3688ffd0e8a83f88377548654d4c65c5e43c49fdf81c1945a208a161e65f7a",
+    "parts/create-packs.js": "6870ba2462fdc054360db129c613f0d8f1a4f23dac53f87f05b8a26aa3885b35",
+    "parts/create-pick.js": "fd81e408faad8e96c713cd75e2a9142b82402b6bd0eac3828e4951059f5bb758",
+    "parts/create-save.js": "f84ccb213df2c923a16a500603dc9b6b6e462058820f53c0a796bfbb2c731c99",
+    "parts/data.js": "b0ba66e297ee43e1caa4339ee607775ebf38cfeafd5c15bd8c0efcc0fae75545",
+    "parts/engine.js": "9c4caf7d6c7d93fd5d1178778a5230182d143e9b53addb00559f54006811b555",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "e33cde8735f3b65ffb38c6af7a1733ec7c8d3deef255c9e4e7180f031029c8e2",
+    "parts/head.html": "e7b9ebbd8fda9a79ce6701dd85746b457f43b06194bbbca87ff8249f20ef8b0f",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-11-29 audit-fixes-phase-4"
+  },
+  {
+   "id": "audit-fixes-phase-4-r6",
+   "kind": "app",
+   "anchors": {
+    "elements": [],
+    "functions": [
+     "setBasemap",
+     "onStyleReady",
+     "renderStreets",
+     "pickOpeningFilter",
+     "resetStreetsSession",
+     "loadRoute",
+     "managePulse",
+     "groundHeightAt",
+     "nearestStretch",
+     "selectStretch"
+    ],
+    "guards": []
+   },
+   "changed": [
+    "parts/app2.js",
+    "parts/app5.js",
+    "parts/brand-snow.js",
+    "parts/engine.js",
+    "parts/head.html",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "id": "caller:groundHeightAt:parts/brand-snow.js:loop",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - groundHeightAt() is called from loop in parts/brand-snow.js",
+     "status": "covered",
+     "note": "covered: the peak now reads BANK_PEAK (same value, 51); the loop's bank is graded in the real app by drive180 SNOW9, green on the fixed tree."
+    },
+    {
+     "id": "caller:groundHeightAt:parts/brand-snow.js:render",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - groundHeightAt() is called from render in parts/brand-snow.js",
+     "status": "covered",
+     "note": "covered: render's gradient anchor uses BANK_PEAK at the same value; drive180 grades the rendered bank, and proof pins c08-gradient-anchor-at-crest re-pinned to the named constant."
+    },
+    {
+     "id": "caller:groundHeightAt:parts/brand-snow.js:snowLayer",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - groundHeightAt() is called from snowLayer in parts/brand-snow.js",
+     "status": "covered",
+     "note": "covered: the handle's ground() reads the same peak value through the named constant; drive180 SNOW9 green."
+    },
+    {
+     "id": "caller:loadRoute:parts/app2.js:top-level",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - loadRoute() is called from top-level in parts/app2.js",
+     "status": "covered",
+     "note": "covered: the menu pick rides the loadRoute funnel, which now also picks the Streets opening group after buildGeometry; drive245 D0/D1 grade the funnel for both route shapes (primaries present, none)."
+    },
+    {
+     "id": "caller:loadRoute:parts/create-save.js:top-level",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - loadRoute() is called from top-level in parts/create-save.js",
+     "status": "covered",
+     "note": "covered: the boot pick rides the same loadRoute funnel; the opening-group choice is a property of the funnel, graded by drive245 D through loadRoute itself."
+    },
+    {
+     "id": "caller:managePulse:parts/engine.js:addStack",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - managePulse() is called from addStack in parts/engine.js",
+     "status": "covered",
+     "note": "covered: the Codex P2 fix - after applyGlow repaints base opacities in a stack rebuild, the pulse state is re-applied; drive245 B4 grades it (red without the call, green with it)."
+    },
+    {
+     "id": "caller:managePulse:parts/engine.js:mqR:change",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - managePulse() is called from mqR:change in parts/engine.js",
+     "status": "covered",
+     "note": "covered: the new caller - a live reduced-motion flip re-runs managePulse; drive245 B2 flips the setting mid-selection and measures the glow steady."
+    },
+    {
+     "id": "caller:managePulse:parts/engine.js:pushSelSources",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - managePulse() is called from pushSelSources in parts/engine.js",
+     "status": "covered",
+     "note": "covered: existing caller; under reduced motion it now gets the steady lit paint instead of a breathing interval - drive245 B3 (fresh selection steady from the start); without reduced motion B1 shows the breath unchanged."
+    },
+    {
+     "id": "caller:managePulse:parts/engine.js:pushSources",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - managePulse() is called from pushSources in parts/engine.js",
+     "status": "covered",
+     "note": "covered: same managePulse change as pushSelSources; drive245 B1-B3 grade both entry shapes through the real selection path."
+    },
+    {
+     "id": "caller:nearestStretch:parts/app2.js:map:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - nearestStretch() is called from map:click in parts/app2.js",
+     "status": "na",
+     "note": "na: the map tap's own call is unchanged - it is the reference behaviour the Locate button now shares."
+    },
+    {
+     "id": "caller:nearestStretch:parts/app2.js:renderStreets",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - nearestStretch() is called from renderStreets in parts/app2.js",
+     "status": "covered",
+     "note": "covered: this is the changed call - the street row's Locate button now selects the stretch nearest the flown-to centre; drive245 A1/A2 (Velmar idx 8 of 14, all points on screen; mutation to stretch 0 fails A1)."
+    },
+    {
+     "id": "caller:onStyleReady:parts/app2.js:go",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - onStyleReady() is called from go in parts/app2.js",
+     "status": "covered",
+     "note": "covered: the changed call - go now wraps it in try/catch and retries instead of retiring the guard; drive244 H4/H5 on a genuinely hidden page (mutation back to the one-line retire fails both)."
+    },
+    {
+     "id": "caller:onStyleReady:parts/app2.js:map:load",
+     "kind": "caller",
+     "source": "derived: handler scan of parts/ - onStyleReady is registered by reference as the map load handler in parts/app2.js; the event invokes it directly",
+     "status": "na",
+     "note": "na: onStyleReady itself is unchanged; only its caller go gained the retry. The initial-load path is graded by every drive's boot (S0 checks)."
+    },
+    {
+     "id": "caller:pickOpeningFilter:parts/app5.js:loadRoute",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - pickOpeningFilter() is called from loadRoute in parts/app5.js",
+     "status": "covered",
+     "note": "covered: the new call, placed after buildGeometry installs the incoming pack; drive245 D1 (mutation removing the call fails with an empty Primaries list)."
+    },
+    {
+     "id": "caller:renderStreets:parts/app2.js:collapseNoteEditor",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderStreets() is called from collapseNoteEditor in parts/app2.js",
+     "status": "na",
+     "note": "na: renderStreets' render behaviour is unchanged; the only edit inside it is the Locate click's stretch argument, graded by drive245 A."
+    },
+    {
+     "id": "caller:renderStreets:parts/app2.js:finishChange",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderStreets() is called from finishChange in parts/app2.js",
+     "status": "na",
+     "note": "na: same as above - re-render callers see no change; the edit lives in the row button's click handler."
+    },
+    {
+     "id": "caller:renderStreets:parts/app2.js:refreshAll",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderStreets() is called from refreshAll in parts/app2.js",
+     "status": "na",
+     "note": "na: same as above - refreshAll's re-render is byte-identical in behaviour."
+    },
+    {
+     "id": "caller:renderStreets:parts/app2.js:selBtn:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderStreets() is called from selBtn:click in parts/app2.js",
+     "status": "na",
+     "note": "na: same as above - the selection button's re-render is unaffected by the Locate handler's argument."
+    },
+    {
+     "id": "caller:renderStreets:parts/app3.js:cancelStart",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderStreets() is called from cancelStart in parts/app3.js",
+     "status": "na",
+     "note": "na: same as above - app3's re-render after cancel is unaffected."
+    },
+    {
+     "id": "caller:renderStreets:parts/app3.js:noteYes:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderStreets() is called from noteYes:click in parts/app3.js",
+     "status": "na",
+     "note": "na: same as above - the note save's re-render is unaffected; the note pop-up's own change is CSS only (drive245 C3)."
+    },
+    {
+     "id": "caller:resetStreetsSession:parts/app5.js:resetSwitchSession",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - resetStreetsSession() is called from resetSwitchSession in parts/app5.js",
+     "status": "na",
+     "note": "na: resetStreetsSession is byte-identical to base in the final tree - the first cut put the #275 choice there, it read the outgoing route, failed drive245 D, and the choice moved to loadRoute (RECORD-P4)."
+    },
+    {
+     "id": "caller:selectStretch:parts/app2.js:renderStreets",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - selectStretch() is called from renderStreets in parts/app2.js",
+     "status": "covered",
+     "note": "covered: the changed call site - its idx argument is now the nearest stretch instead of 0; drive245 A grades the selection and its on-screen points."
+    },
+    {
+     "id": "caller:setBasemap:parts/app1.js:themeTick",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - setBasemap() is called from themeTick in parts/app1.js",
+     "status": "covered",
+     "note": "covered: the tick's swaps now survive a not-ready style instead of losing the stack; drive244 fires the swap path on a hidden page, drive176/drive232 grade the tick's theme behaviour green."
+    },
+    {
+     "id": "caller:setBasemap:parts/app5.js:nightBtn:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - setBasemap() is called from nightBtn:click in parts/app5.js",
+     "status": "covered",
+     "note": "covered: the manual day/night button rides the same setBasemap; drive244 swaps through applyNight (the button's own path) and drive232 grades the button's swaps green."
+    },
+    {
+     "id": "gesture:parts/app2.js:map:click",
+     "kind": "gesture",
+     "source": "derived: handler scan - the map click handler in parts/app2.js touches nearestStretch without dismissing it",
+     "status": "na",
+     "note": "na: the tap gesture and its nearestStretch choice are unchanged; the fix makes the Locate button agree with the tap, not the other way round."
+    }
+   ],
+   "files": {
+    "parts/app1.js": "d99f76bb56b776810dad4f69966ff6dc451d0a11e4e36d7b598df556e7fe6507",
+    "parts/app2.js": "7fc22c50fa190c47accb9452d131e9314549b93777932c7b9042c4c9b73c334a",
+    "parts/app3.js": "e264358498c27ff46bcb22cdc408827ac29c1aa432db1f6373dc703208d57172",
+    "parts/app4.js": "6dc6b82e81db2638e28cffd206559a84744033ea54407f905d3b99886d5a483a",
+    "parts/app5.js": "baf6f45eff48be95e69b72e7b44ea852b52035ec5ce528e94e9f29a994e37826",
+    "parts/brand-snow.js": "2a421c3d4ac2c47455dae4988a4d7aea0204638a51e8a52b19c088e7f26e6db9",
+    "parts/create-cache.js": "5ac2fa634dfde56fdc545ef5963c30247146bf38ec0b64e477560b6db87c6feb",
+    "parts/create-citydata.js": "492abf8d258aa32ca6627c6da40f45fe0b62316b6e6355c3b7896f1bb303c765",
+    "parts/create-fetch.js": "7c3688ffd0e8a83f88377548654d4c65c5e43c49fdf81c1945a208a161e65f7a",
+    "parts/create-packs.js": "6870ba2462fdc054360db129c613f0d8f1a4f23dac53f87f05b8a26aa3885b35",
+    "parts/create-pick.js": "fd81e408faad8e96c713cd75e2a9142b82402b6bd0eac3828e4951059f5bb758",
+    "parts/create-save.js": "f84ccb213df2c923a16a500603dc9b6b6e462058820f53c0a796bfbb2c731c99",
+    "parts/data.js": "b0ba66e297ee43e1caa4339ee607775ebf38cfeafd5c15bd8c0efcc0fae75545",
+    "parts/engine.js": "9c4caf7d6c7d93fd5d1178778a5230182d143e9b53addb00559f54006811b555",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "e33cde8735f3b65ffb38c6af7a1733ec7c8d3deef255c9e4e7180f031029c8e2",
+    "parts/head.html": "e7b9ebbd8fda9a79ce6701dd85746b457f43b06194bbbca87ff8249f20ef8b0f",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-11-29 audit-fixes-phase-4"
   }
  ]
 }

@@ -2,21 +2,35 @@ import { launchDrive, finish, bootThrough } from './harness.mjs';
 const { proc, send, S, ev, consoleLog, sleep, poll: poll120, poll } = await launchDrive();
 await bootThrough(ev, poll); // boots end at the route menu - click through to a loaded route
 
-// drive210: Beta 1.255 (O-03) - Cancel start asks first, through the
-// shared confirmation surface (Andrew's decision 2026-11-19, variant
-// A from the measured samples). Through 1.254 the Pace sheet's Cancel
-// start discarded the run in ONE tap; this drive grades the new
-// contract in the real app:
-// (a) the first tap shows the pill and the run's state is untouched;
-// (b) an outside tap neither confirms nor dismisses (buttons only);
+// drive210: Beta 1.255 (O-03) - Cancel start asks first, through
+// the shared confirmation surface
+
+// (Andrew's decision 2026-11-19, variant A from the measured
+// samples).
+
+// Through 1.254 the Pace sheet's Cancel start discarded the run
+// in ONE tap;
+
+// this drive grades the new contract in the real app:
+
+// (a) the first tap shows the pill and the run's state is
+// untouched;
+
+// (b) an outside tap neither confirms nor dismisses (buttons
+// only);
+
 // (c) Keep going dismisses and the run continues;
-// (d) Yes, cancel discards exactly as the old one-tap path did - the
-//     pre-run board restored from the Start snapshot, the run's
-//     start and snapshot records gone, the sheet closed.
-// The pill's presence, centre and faces are measured in BOTH themes
-// (the failure property itself, per the UI QA rule): it wears the
-// selection pill's box (262px, centred) and faces (white by day,
-// rgba(20,21,27,.97) by night).
+
+// (d) Yes, cancel discards exactly as the old one-tap path did -
+
+//     the pre-run board restored from the Start snapshot, the
+//     run's start and snapshot records gone, the sheet closed.
+
+// The pill's presence, centre and faces are measured in BOTH
+// themes (the failure property itself, per the UI QA rule):
+
+// it wears the selection pill's box (262px, centred) and faces
+// (white by day, the shared night black by night).
 const R = { checks: [] };
 const ok = (name, cond) => R.checks.push([name, cond === true]);
 const J = async (expr) => { const raw = await ev(`(() => { try { return JSON.stringify((${expr})); } catch (e) { return JSON.stringify({ __err: String(e && e.message || e) }); } })()`); return typeof raw === 'string' ? JSON.parse(raw) : {}; };
@@ -150,7 +164,7 @@ const shownNight = await poll(`!!$('confirmPill') && !$('confirmPill').classList
 await poll(pillCentred, 8000).catch(() => false); // T4: same terminal-state wait as the day read
 const P4 = await pillState();
 ok('D1 (night) the pill shows again, centred, wearing the night face | ' + JSON.stringify(P4) + ', night ' + nightOn,
-  nightOn === true && shownNight === true && Math.abs(P4.dx) <= 2 && Math.abs(P4.dy) <= 2 && P4.bg === 'rgba(20, 21, 27, 0.97)');
+  nightOn === true && shownNight === true && Math.abs(P4.dx) <= 2 && Math.abs(P4.dy) <= 2 && P4.bg === 'rgb(32, 33, 37)');
 // The question is bound to the run it was asked about (gate P1): forge
 // a different run underneath it and the danger press must refuse.
 await ev(`(() => { window.__realRunStart = runStart; runStart = runStart + 100000; return true; })()`);

@@ -4,13 +4,13 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "canonical_registry_sha256": "041240bece88fa51660a1e6c6359c92ce2398f397cc38d1b9b6ba61294a8b90b",
+  "canonical_registry_sha256": "7f021ff339d937d55c222af09bc103bff6bd2f2095a73b1fbc9d90fe1d527a62",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "69a52fd738bdbea4adf8b132f5e7980c1acfaba562d768a383a84e0732d667e2",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "canonical": 1892,
-   "included": 1860,
+   "canonical": 1908,
+   "included": 1876,
    "excluded_total": 32,
    "excluded_by_reason": {
     "command references paths outside the repo tree": 9,
@@ -4355,10 +4355,10 @@
   {
    "added": "2026-11-10",
    "file": "parts/brand-snow.js",
-   "fix": "Beta 1.161 (Andrew's condition: accumulating like the original, just higher up): the Falls-and-settles accumulation is byte-identical to 1.158-1.160 except its peak - maxH 58 (was 20), 58 being the rendered height of the app's bottom bar #tabBar measured in the assembled page at 390x844. drive180 SNOW9 proves the painted crest reaches it. Beta 1.192 repoint: the peak follows the tab bar's rendered height down 58 -> 51 (tabbar-standard-height round); pattern updated to the shipped line, id kept for registry stability.",
+   "fix": "Beta 1.161 (Andrew's condition: accumulating like the original, just higher up): the Falls-and-settles accumulation is byte-identical to 1.158-1.160 except its peak - maxH 58 (was 20), 58 being the rendered height of the app's bottom bar #tabBar measured in the assembled page at 390x844. drive180 SNOW9 proves the painted crest reaches it. Beta 1.192 repoint: the peak follows the tab bar's rendered height down 58 -> 51 (tabbar-standard-height round); pattern updated to the shipped line, id kept for registry stability. [Re-pinned 2026-11-29, Audit fixes Phase 4 (Beta 1.314): claim verified intact at the new text.]",
    "fix_id": "snow-stage-e",
    "id": "snow-peak-58",
-   "pattern": "var maxH = 51 * amount;",
+   "pattern": "var maxH = BANK_PEAK * amount;",
    "type": "grep_present"
   },
   {
@@ -4841,10 +4841,10 @@
   {
    "added": "2026-11-11",
    "file": "parts/brand-snow.js",
-   "fix": "Beta 1.173 (c08-gradient round; Andrew's call on Carbon audit C-08, approved on the side-by-side sample): the snowbank fill gradient in brand-snow.js render() anchors at the bank's actual crest, H - 58 * amount - the same 58 x amount peak groundHeightAt paints - so the two-stop fade spreads over the bank's full depth at every point of the settle cycle. Beta 1.192 repoint: the crest anchor follows the snow peak down 58 -> 51 (tabbar-standard-height round); pattern updated to the shipped line.",
+   "fix": "Beta 1.173 (c08-gradient round; Andrew's call on Carbon audit C-08, approved on the side-by-side sample): the snowbank fill gradient in brand-snow.js render() anchors at the bank's actual crest, H - 58 * amount - the same 58 x amount peak groundHeightAt paints - so the two-stop fade spreads over the bank's full depth at every point of the settle cycle. Beta 1.192 repoint: the crest anchor follows the snow peak down 58 -> 51 (tabbar-standard-height round); pattern updated to the shipped line. [Re-pinned 2026-11-29, Audit fixes Phase 4 (Beta 1.314): claim verified intact at the new text.]",
    "fix_id": "c08-gradient",
    "id": "c08-gradient-anchor-at-crest",
-   "pattern": "createLinearGradient(0, H - 51 * amount, 0, H)",
+   "pattern": "createLinearGradient(0, H - BANK_PEAK * amount, 0, H)",
    "type": "grep_present"
   },
   {
@@ -7809,10 +7809,10 @@
   {
    "added": "2026-11-15",
    "file": "parts/head.html",
-   "fix": "Beta 1.209 (PR #84, merge 75d1f49f; rollback: revert the merge -> Beta 1.208 at 7920dabe). Five Andrew-directed fixes from his Beta 1.208 phone session: (1) the sector-trim glow covers only the still-picked sectors; (2) multi-select side arrows follow the driver's path through turns (groupSideMap, tap order = the drive, 20 m join band); (3) the class pills wear true black #000000; (4) the selection card wears Look 2 and its button reads 'Complete entire road'; (5) the progress pill's slot is permanently reserved (visibility toggle) so the dock never moves. Proof: tests/proof/proof-trim-glow-path-pills.mjs (48 checks); gate: all four contexts SUCCESS, key drives name-checked in shard logs (drive125 28/28, drive128 18/18, drive156 36/36, drive194 39/39, drive198 11/11); merged tree == tested tree; live page byte-identical. Scope 4: the selection card's Look 2 night surface.",
+   "fix": "Beta 1.209 (PR #84, merge 75d1f49f; rollback: revert the merge -> Beta 1.208 at 7920dabe). Five Andrew-directed fixes from his Beta 1.208 phone session: (1) the sector-trim glow covers only the still-picked sectors; (2) multi-select side arrows follow the driver's path through turns (groupSideMap, tap order = the drive, 20 m join band); (3) the class pills wear true black #000000; (4) the selection card wears Look 2 and its button reads 'Complete entire road'; (5) the progress pill's slot is permanently reserved (visibility toggle) so the dock never moves. Proof: tests/proof/proof-trim-glow-path-pills.mjs (48 checks); gate: all four contexts SUCCESS, key drives name-checked in shard logs (drive125 28/28, drive128 18/18, drive156 36/36, drive194 39/39, drive198 11/11); merged tree == tested tree; live page byte-identical. Scope 4: the selection card's Look 2 night surface. [Re-pinned 2026-11-29, Audit fixes Phase 4 (Beta 1.314): claim verified intact at the new text.]",
    "fix_id": "trim-glow-path-pills",
    "id": "tgp-card-look2-night",
-   "pattern": "body.night #selPop { background: rgba(20,21,27,.97); color: #f2f3f5;",
+   "pattern": "body.night #selPop { background: var(--card-solid); color: #f2f3f5;",
    "type": "grep_present"
   },
   {
@@ -9258,10 +9258,10 @@
   {
    "added": "2026-11-18",
    "file": "parts/head.html",
-   "fix": "Beta 1.229 Aurora fix round (PR #109, merge 6fbcad76). The confirm's No button wears red text while it reads 'Cancel' (crConfirm toggles the class with the label).",
+   "fix": "Beta 1.229 Aurora fix round (PR #109, merge 6fbcad76). The confirm's No button wears red text while it reads 'Cancel' (crConfirm toggles the class with the label). [Re-pinned 2026-11-29, Audit fixes Phase 4 (Beta 1.314): claim verified intact at the new text.]",
    "fix_id": "cancel-delete-red-1229",
    "id": "red1229-modalno",
-   "pattern": "#crModalNo.cancelRed { color: #e63a2e; }",
+   "pattern": "#crModalNo.cancelRed, #noteNo { color: #e63a2e; }",
    "type": "grep_present"
   },
   {
@@ -11282,10 +11282,10 @@
   {
    "added": "2026-11-20",
    "file": "parts/head.html",
-   "fix": "O-03: the confirm pill wears the selection pill's night face (Beta 1.255)",
+   "fix": "O-03: the confirm pill wears the selection pill's night face (Beta 1.255) [Re-pinned 2026-11-29, Audit fixes Phase 4 (Beta 1.314): claim verified intact at the new text.]",
    "fix_id": "audit-r6-confirm",
    "id": "auditr6-pill-night",
-   "pattern": "body.night #confirmPill { background: rgba(20,21,27,.97);",
+   "pattern": "body.night #confirmPill { background: var(--card-solid);",
    "type": "grep_present"
   },
   {
@@ -16593,6 +16593,150 @@
    "pattern": "crGrid = null; // the refused grid is detached: a retained one would hand a later resume the whole oversized city",
    "fix": "Audit fixes Phase 3 (Create Route, Beta 1.313, 2026-11-29): #287 - the refused grid is detached at the refusal, so a retained grid cannot hand a later resume the whole oversized city (Codex P2 on PR #295, reproduced: resume fetched 1148 cells).",
    "fix_id": "audit-fixes-phase-3",
+   "added": "2026-11-29"
+  },
+  {
+   "id": "audit-p4-270-restack-retry",
+   "type": "grep_present",
+   "file": "parts/app2.js",
+   "pattern": "catch (e) { // style not ready: stay armed and retry - retiring the guard here lost the whole stack",
+   "fix": "Audit fixes Phase 4 (Map & UI, Beta 1.314, 2026-11-29): #270 - setBasemap's restack wraps onStyleReady in try/catch; a throw (style not done loading on a hidden page) keeps the guard armed instead of retiring it and losing the whole stack.",
+   "fix_id": "audit-fixes-phase-4",
+   "added": "2026-11-29"
+  },
+  {
+   "id": "audit-p4-270-retry-queue",
+   "type": "grep_present",
+   "file": "parts/app2.js",
+   "pattern": "if (!retryQueued) { retryQueued = true; setTimeout(() => { retryQueued = false; go(); }, 3000); }",
+   "fix": "Audit fixes Phase 4 (Beta 1.314): #270 - a failed restack queues exactly one 3 s retry; the waiter and the 12 s timer keep calling the guarded go until the stack lands.",
+   "fix_id": "audit-fixes-phase-4",
+   "added": "2026-11-29"
+  },
+  {
+   "id": "audit-p4-270-retire-after-success",
+   "type": "grep_present",
+   "file": "parts/app2.js",
+   "pattern": "running = false; restackArmed = false; map.off('styledata', waiter);",
+   "fix": "Audit fixes Phase 4 (Beta 1.314): #270 - the restack guard retires only after onStyleReady succeeds, never before it runs.",
+   "fix_id": "audit-fixes-phase-4",
+   "added": "2026-11-29"
+  },
+  {
+   "id": "audit-p4-272-locate-nearest",
+   "type": "grep_present",
+   "file": "parts/app2.js",
+   "pattern": "selectStretch(n, nearestStretch(n, projLL(c)).idx, c);",
+   "fix": "Audit fixes Phase 4 (Beta 1.314): #272 - the Locate button selects the stretch nearest the flown-to street centre (the map tap's own helper), never stretch 0 by default.",
+   "fix_id": "audit-fixes-phase-4",
+   "added": "2026-11-29"
+  },
+  {
+   "id": "audit-p4-275-opening-filter",
+   "type": "grep_present",
+   "file": "parts/app2.js",
+   "pattern": "function pickOpeningFilter() {",
+   "fix": "Audit fixes Phase 4 (Beta 1.314): #275 - the Streets list opens on the group that has streets, so a created route with no primaries opens on Secondaries instead of an empty Primaries list.",
+   "fix_id": "audit-fixes-phase-4",
+   "added": "2026-11-29"
+  },
+  {
+   "id": "audit-p4-275-loadroute-call",
+   "type": "grep_present",
+   "file": "parts/app5.js",
+   "pattern": "pickOpeningFilter(); // the Streets opening group follows the incoming pack, not the outgoing one",
+   "fix": "Audit fixes Phase 4 (Beta 1.314): #275 - loadRoute picks the opening group after buildGeometry installs the incoming pack (the switch reset runs before the new pack exists and cannot judge it).",
+   "fix_id": "audit-fixes-phase-4",
+   "added": "2026-11-29"
+  },
+  {
+   "id": "audit-p4-281-bank-peak",
+   "type": "grep_present",
+   "file": "parts/brand-snow.js",
+   "pattern": "var BANK_PEAK = 51;",
+   "fix": "Audit fixes Phase 4 (Beta 1.314): #281 - the snow bank peak is named once (BANK_PEAK, tied to the tab bar's rendered height) instead of a magic 51 at two sites.",
+   "fix_id": "audit-fixes-phase-4",
+   "added": "2026-11-29"
+  },
+  {
+   "id": "audit-p4-281-no-magic-peak",
+   "type": "grep_absent",
+   "file": "parts/brand-snow.js",
+   "pattern": "51 * amount",
+   "fix": "Audit fixes Phase 4 (Beta 1.314): #281 - no site computes the bank peak from the bare magic number; both the max-height line and the gradient line use BANK_PEAK.",
+   "fix_id": "audit-fixes-phase-4",
+   "added": "2026-11-29"
+  },
+  {
+   "id": "audit-p4-282-reduced-branch",
+   "type": "grep_present",
+   "file": "parts/engine.js",
+   "pattern": "if (want && reduced) {",
+   "fix": "Audit fixes Phase 4 (Beta 1.314): #282 - managePulse checks prefers-reduced-motion before starting the breathing interval (Andrew's 2026-11-29 decision).",
+   "fix_id": "audit-fixes-phase-4",
+   "added": "2026-11-29"
+  },
+  {
+   "id": "audit-p4-282-live-flip",
+   "type": "grep_present",
+   "file": "parts/engine.js",
+   "pattern": "mqR.addEventListener('change', () => managePulse())",
+   "fix": "Audit fixes Phase 4 (Beta 1.314): #282 - a live reduced-motion change re-runs managePulse, so the selection stops breathing or resumes without a reload.",
+   "fix_id": "audit-fixes-phase-4",
+   "added": "2026-11-29"
+  },
+  {
+   "id": "audit-p4-popup-note-cancel-red",
+   "type": "grep_present",
+   "file": "parts/head.html",
+   "pattern": "#crModalNo.cancelRed, #noteNo { color: #e63a2e; }",
+   "fix": "Audit fixes Phase 4 (Beta 1.314): Andrew's pop-up fix 1 - the note pop-up's Cancel wears the same cancel red as the other pop-ups' cancels; Save note stays blue.",
+   "fix_id": "audit-fixes-phase-4",
+   "added": "2026-11-29"
+  },
+  {
+   "id": "audit-p4-popup-selpop-night-black",
+   "type": "grep_present",
+   "file": "parts/head.html",
+   "pattern": "body.night #selPop { background: var(--card-solid);",
+   "fix": "Audit fixes Phase 4 (Beta 1.314): Andrew's pop-up fix 2 - the street selection pop-up's night face is the shared night black (var(--card-solid), rgb 32 33 37) the sheets and the note pop-up wear.",
+   "fix_id": "audit-fixes-phase-4",
+   "added": "2026-11-29"
+  },
+  {
+   "id": "audit-p4-popup-no-old-black",
+   "type": "grep_absent",
+   "file": "parts/head.html",
+   "pattern": "20,21,27",
+   "fix": "Audit fixes Phase 4 (Beta 1.314): Andrew's pop-up fix 2 - the old one-off night black rgba(20,21,27) exists nowhere in the stylesheet; no surface can drift back to it.",
+   "fix_id": "audit-fixes-phase-4",
+   "added": "2026-11-29"
+  },
+  {
+   "id": "audit-p4-drive244-hidden",
+   "type": "grep_present",
+   "file": "tests/browser/drive244.mjs",
+   "pattern": "Target.activateTarget",
+   "fix": "Audit fixes Phase 4 (Beta 1.314): #280 restack half - drive244 exercises a theme swap on a genuinely hidden page (a second CDP target takes activation, which suspends rAF for real; a visibilityState stub cannot).",
+   "fix_id": "audit-fixes-phase-4",
+   "added": "2026-11-29"
+  },
+  {
+   "id": "audit-p4-drive245-created-route",
+   "type": "grep_present",
+   "file": "tests/browser/drive245.mjs",
+   "pattern": "a created route with no primaries opens the Streets list on Secondaries",
+   "fix": "Audit fixes Phase 4 (Beta 1.314): drive245 carries the #272/#282/pop-up/#275 claims against the real app.",
+   "fix_id": "audit-fixes-phase-4",
+   "added": "2026-11-29"
+  },
+  {
+   "id": "audit-p4-engine-rebuild-reapply",
+   "type": "grep_present",
+   "file": "parts/engine.js",
+   "pattern": "re-apply the pulse state (the reduced-motion hold has no interval)",
+   "fix": "Audit fixes Phase 4 (Beta 1.314): the stack builder re-applies the pulse state after applyGlow repaints base opacities, so a basemap rebuild under reduced motion keeps the selection's steady lit value (Codex P2 on PR #296, verified real).",
+   "fix_id": "audit-fixes-phase-4",
    "added": "2026-11-29"
   }
  ]

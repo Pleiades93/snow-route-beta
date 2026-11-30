@@ -1,5 +1,44 @@
 # Changelog
 
+## Beta 1.314 — 2026-11-29
+
+The Map and UI round of the outside audit (findings #270, #272, #275,
+#280, #281, #282, graded before fixing; as in the earlier rounds, the
+audit summary's own wording named mechanisms this app does not have, so
+each fix lands on the real defect the graders verified under that
+number), plus two pop-up fixes of Andrew's from the same day. A day or
+night swap while the phone was asleep or the app hidden could lose the
+whole street stack for the rest of the session: the swap's restack
+stood down its own guard before it ran, and when the new map style was
+not ready yet the restack failed silently with nothing left to retry
+it. The guard now stands down only after the restack succeeds, and a
+failed attempt retries until the stack is back; a new drive
+(drive244) exercises the swap on a genuinely hidden page, the case no
+drive covered before. The Locate button centred the map on a street
+but always selected its first stretch, which can sit off screen on a
+long street: it now selects the stretch nearest where the camera
+lands, the same choice a map tap already made. A created route with
+no primaries opened its street list on the empty Primaries tab: the
+list now opens on the group that has streets, picked when the route
+loads. The selection pulse ignored the phone's reduced-motion
+setting: with reduced motion on, the selection now holds its lit
+value with no breathing, per Andrew's call, and a live change of the
+setting is picked up without a reload. The note pop-up's Cancel was
+plain ink while the other pop-ups' cancels are red: it wears the
+shared cancel red now, and Save note stays blue. The street pop-up's
+dark face was a one-off black no other dark menu uses: it and the
+confirm pill that mirrors it now wear the shared night black the
+sheets and the note pop-up wear. Housekeeping: the snow file's long
+version-history header is retired to this changelog (the falling-snow
+recipe picked at Beta 1.158, the Stage E recipe and the higher bank
+at 1.161, the gradient anchored at the bank's crest at 1.173, the
+bank peak settled at 51 with the standard-height tab bar at 1.192,
+and one snow field for every blue menu at 1.299), and the bank peak
+is now one named constant, BANK_PEAK, at both places that use it. A
+new drive (drive245) pins the Locate, reduced-motion, pop-up and
+opening-group behaviour; each new check was observed failing without
+its fix.
+
 ## Beta 1.313 — 2026-11-29
 
 The Create Route round of the outside audit (findings #283 to #292,

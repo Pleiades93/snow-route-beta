@@ -310,8 +310,8 @@ console.log('S4 - selection card Look 2 chrome; button says Complete entire road
   check('the street-colour edge is retired (no --accent in the card shadow, no accent feed left)',
     !selPopRule.includes('--accent') && !app2.includes("setProperty('--accent'") && !app2.includes('oneStreet'));
   const nightRule = (head.match(/body\.night #selPop \{[^}]*\}/) || [''])[0];
-  check('card is Look 2 night: rgba(20,21,27,.97), hairline white border, black shadow',
-    nightRule.includes('background: rgba(20,21,27,.97)') && nightRule.includes('rgba(255,255,255,.07)') && nightRule.includes('0 8px 22px rgba(0,0,0,.4)'), nightRule.slice(0, 120));
+  check('card is Look 2 night: the shared night black, hairline white border, black shadow',
+    nightRule.includes('background: var(--card-solid)') && nightRule.includes('rgba(255,255,255,.07)') && nightRule.includes('0 8px 22px rgba(0,0,0,.4)'), nightRule.slice(0, 120));
   check('title 16px/800, sub-line 12px in the Look 2 greys',
     /#selName \{ font-size: 16px; font-weight: 800;/.test(head) && /#selStatus \{ font-size: 12px; color: #6f757f;/.test(head) && /body\.night #selStatus \{ color: #9aa0aa; \}/.test(head));
   const btnRule = (head.match(/\n  #selPop #selBtn \{[^}]*\}/) || [''])[0];
