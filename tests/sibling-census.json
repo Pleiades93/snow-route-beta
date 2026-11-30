@@ -4836,6 +4836,12 @@
    "kind": "machinery-exempt",
    "reason": "Test-only round: drive245 section B1's sampler now reads until the pulse swing shows (bounded ~5 s) instead of a fixed ~1 s window shorter than the ~2.6-3 s pulse cycle. No parts/ surface changes, so there are no anchors to enumerate.",
    "issued": "2026-11-30 drive245-b1-window"
+  },
+  {
+   "id": "nightly-samplers",
+   "kind": "machinery-exempt",
+   "reason": "Test-only round: drive180 NOTILE2's sampler rebuilt (trace-settle trigger, clipped burst, deferred decode, >=3-shot floor) and drive226's span judge re-anchored at the tap with start-frame onset. No parts/ surface changes, so there are no anchors to enumerate.",
+   "issued": "2026-11-30 nightly-samplers"
   }
  ]
 }

@@ -3895,6 +3895,54 @@
    "red": "frozen-pulse tree at these bytes: drive245 B1 FAIL - the sampler reads a flat 0.11 across all 40 reads (spread 0 against the 0.02 bar); the other 13 checks pass",
    "green": "real tree at these bytes: drive245 14/14 PASS; the pre-refactor bytes passed 14/14 in five consecutive local runs (B1 spreads 0.0299-0.0385, including a run starting at the pulse peak)",
    "issued": "2026-11-30 drive245-b1-window"
+  },
+  {
+   "id": "nightly-samplers-drive180",
+   "check": "tests/browser/drive180.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive180.mjs": "0c7a54f2f1692b9c5e836a945ba0e1af61a002e89ad85da040a72b7bf6335723"
+   },
+   "mutation": "parts/head.html: #splashIcon gains background:#1b2fb6 (the retired tile's opaque navy square), assembled, judged on a scratch page whose splash floor is raised to 6000 ms so the local rig's collapsed hold cannot starve the sample",
+   "red": "NOTILE2 FAILS on the paint: median channel difference 38 over 25 readings (5 points x 5 hold shots) against bound 14",
+   "green": "NOTILE2 passes on the clean tree: median 5 over 25 readings (extended floor, three runs) and median 5 over 15 readings (3 shots) at the real 2700 ms floor on the local rig",
+   "issued": "2026-11-30 nightly-samplers"
+  },
+  {
+   "id": "nightly-samplers-drive226",
+   "check": "tests/browser/drive226.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive226.mjs": "3811a4e95a6861f7e681e8c74c2b4981d9014c9dc0a5243a42e49aa2ff6e5e7a"
+   },
+   "mutation": "parts/app2.js: openRouteMenu defers rm.classList.add('open') by setTimeout 150 ms (a genuine delay in the open path), assembled",
+   "red": "F2 FAILS (moveMs 170) and F9 FAILS (moveMs 193) against the 51 ms bound under the click-anchored start-frame judge",
+   "green": "clean tree: F9 passes locally in two runs (moveMs 40 and 37, snowMs 7 and 4) and F9c passes (moveMs 4 and 5); the throttled cadence budget F9b is CI-judged",
+   "issued": "2026-11-30 nightly-samplers"
+  },
+  {
+   "id": "nightly-samplers-drive180-r2",
+   "check": "tests/browser/drive180.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive180.mjs": "cb7bd5845153195de62b517bd256c7daf40306ea2d2c56058bbf5261f9ae907c"
+   },
+   "mutation": "Same tile mutation as nightly-samplers-drive180 (parts/head.html #splashIcon background:#1b2fb6, assembled, scratch 6000 ms floor), re-issued because the PR-limits wrap split the wait-loop poll template across lines; drive bytes moved, the observed red/green did not",
+   "red": "NOTILE2 FAILS on the paint: median channel difference 38 over 25 readings (5 points x 5 hold shots) against bound 14",
+   "green": "NOTILE2 passes on the clean tree: median 5 over 25 readings (extended floor, three runs) and median 5 over 15 readings (3 shots) at the real 2700 ms floor on the local rig",
+   "issued": "2026-11-30 nightly-samplers"
+  },
+  {
+   "id": "nightly-samplers-drive226-r2",
+   "check": "tests/browser/drive226.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive226.mjs": "3c2da2ece818db8c2fd33def91cb5eec228809c69fa8cb44e30cfc11dac701b5"
+   },
+   "mutation": "Same delay mutation as nightly-samplers-drive226 (parts/app2.js openRouteMenu setTimeout 150 ms on the open class, assembled), re-issued because the PR-limits wrap split the click-probe template across lines; drive bytes moved, the observed red/green did not",
+   "red": "F2 FAILS (moveMs 170) and F9 FAILS (moveMs 193) against the 51 ms bound under the click-anchored start-frame judge",
+   "green": "clean tree: F9 passes locally in two runs (moveMs 40 and 37, snowMs 7 and 4) and F9c passes (moveMs 4 and 5); the throttled cadence budget F9b is CI-judged",
+   "issued": "2026-11-30 nightly-samplers"
   }
  ]
 }

@@ -4,13 +4,13 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "canonical_registry_sha256": "2352f68857b14faa0e91369b39ca3108da133b6274890bb2b350cf0c8cba8832",
+  "canonical_registry_sha256": "a13efba11aa6a8ef3ad166b0b9ce0bd1b06c8c74ac4d8b83923e237156664fa4",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "69a52fd738bdbea4adf8b132f5e7980c1acfaba562d768a383a84e0732d667e2",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "canonical": 1909,
-   "included": 1877,
+   "canonical": 1911,
+   "included": 1879,
    "excluded_total": 32,
    "excluded_by_reason": {
     "command references paths outside the repo tree": 9,
@@ -14098,19 +14098,19 @@
   {
    "added": "2026-11-26",
    "file": "tests/browser/drive180.mjs",
-   "fix": "NOTILE2 fresh look: the capture widens to up to three hold screenshots, so the judged sample spans the hold instead of one instant of falling snow.",
+   "fix": "NOTILE2 fresh look: the capture bursts up to six clipped hold screenshots, so the judged sample spans the hold instead of one instant of falling snow. Re-pinned 2026-11-30 (fix:nightly-samplers): the claim was checked at the new text and holds - the sampler changed shape, the claim did not.",
    "fix_id": "notile2-median-sampler",
    "id": "notile2-multi-shot",
-   "pattern": "const takeNotileShot = async () => {",
+   "pattern": "await send('Page.captureScreenshot', { format: 'png', clip }, S)",
    "type": "grep_present"
   },
   {
    "added": "2026-11-26",
    "file": "tests/browser/drive180.mjs",
-   "fix": "NOTILE2 fresh look: the verdict is the pooled median against the unchanged bound 14 - persistent tile paint (every point, every shot) still convicts; transient flakes are outvoted.",
+   "fix": "NOTILE2 fresh look: the verdict is the pooled median against the unchanged bound 14 - persistent tile paint (every point, every shot) still convicts; transient flakes are outvoted. Re-pinned 2026-11-30 (fix:nightly-samplers): the claim was checked at the new text and holds - the sampler changed shape, the claim did not. The sample floor moved from >=5 pooled readings to >=3 hold shots (>=15 readings), so a thin sample fails as insufficient instead of judging paint.",
    "fix_id": "notile2-median-sampler",
    "id": "notile2-median-verdict",
-   "pattern": "notilePool.length >= 5 && notileDiff >= 0 && notileDiff <= 14",
+   "pattern": "notileShots.length >= 3 && notileDiff >= 0 && notileDiff <= 14",
    "type": "grep_present"
   },
   {
@@ -16747,6 +16747,24 @@
    "fix": "drive245 B1 sampling-window fix (2026-11-30): B1 samples the selection glow until the swing shows (bounded ~5 s) instead of a fixed 8-read ~1 s window shorter than the ~2.6-3 s pulse cycle, which failed on pulse phase twice on PR #297's gate (flake log 2026-11-30). The sampler is parameterized (breath mode), not cloned - Codex P1 on PR #297. If this probe fails, B1's breath sampler has regressed and the check is phase-dependent again.",
    "fix_id": "drive245-b1-window",
    "added": "2026-11-30"
+  },
+  {
+   "added": "2026-11-30",
+   "file": "tests/browser/drive226.mjs",
+   "fix": "drive226 judgeSpan judges first menu movement at the transition-start frame (the frame before the first moved sample), anchored at the tap's own in-page instant - the string-equality judge read one frame late by construction and failed F9 at 53 ms on a healthy series.",
+   "fix_id": "nightly-samplers",
+   "id": "nightly-samplers-226-onset",
+   "pattern": "const moveIdx = firstMove > i0 ? firstMove - 1 : firstMove;",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-30",
+   "file": "tests/browser/drive226.mjs",
+   "fix": "drive226 spans anchor at the tap's in-page click instant, recorded by a capture-phase probe on the judged buttons, not at a mark read one evaluate before the tap.",
+   "fix_id": "nightly-samplers",
+   "id": "nightly-samplers-226-click-anchor",
+   "pattern": "window.__clicks226 = [];",
+   "type": "grep_present"
   }
  ]
 }

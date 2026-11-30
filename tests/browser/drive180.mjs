@@ -1,7 +1,7 @@
 import { launchDrive, finish } from './harness.mjs';
 import fs from 'node:fs';
 import zlib from 'node:zlib';
-const { proc, ev, consoleLog, sleep, shot } = await launchDrive();
+const { proc, send, S, ev, consoleLog, sleep } = await launchDrive();
 
 // drive180: the splash transition - Andrew's Variant A "Rise and
 // settle" (Beta 1.153), re-judged at Beta 1.155 against his phone-test
@@ -852,55 +852,50 @@ await ev(`(() => {
 // fully in, and the title's centre steady across two polls.
 let lastCy = null, steady = 0;
 let notileBox = null; // the artwork-only proof (NOTILE below): the rendered box at the first fully-in hold poll
-let prevIconBox = null; // NOTILE2 hardening (testing-efficiency rollout, 2026-11-23): the box and the screenshot must be simultaneous - the old code took the box from the trace's last sample and shot a CDP round-trip later, so a still-moving icon put the 12%/12% sample on the wrong pixel. The capture now runs only after two consecutive polls report the SAME box, waits two animation frames, reads the box from getBoundingClientRect in the same evaluate, and re-shoots (up to 3 attempts) if the box moved across the shot.
 const readIconBox = async () => await ev(`(async () => { await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); const ic = document.getElementById('splashIcon'); if (!ic) return ''; const r = ic.getBoundingClientRect(); return JSON.stringify({ x: r.left, y: r.top, w: r.width, h: r.height }); })()`).then(x => typeof x === 'string' && x ? JSON.parse(x) : null).catch(() => null);
 const menuShown = async () => await ev(`(() => { const rm = document.getElementById('routeMenu'); return rm && rm.classList.contains('show') ? 'y' : ''; })()`).catch(() => 'y');
 const sameBox = (a, b) => !!a && !!b && Math.abs(a.x - b.x) <= 0.5 && Math.abs(a.y - b.y) <= 0.5 && Math.abs(a.w - b.w) <= 0.5 && Math.abs(a.h - b.h) <= 0.5;
 let notileShots = []; // NOTILE2's decoded hold screenshots, filled by captureNotile
-const takeNotileShot = async () => {
-  try { await shot('drive180-notile.png'); notileShots.push(decodePng(fs.readFileSync('drive180-notile.png'))); } catch (e) { }
-  try { fs.unlinkSync('drive180-notile.png'); } catch (e) { }
-};
-const captureNotile = async () => {
-  for (let attempt = 0; attempt < 3; attempt++) {
-    const boxNow = await readIconBox();
-    if (!boxNow || !(boxNow.w > 0)) return null;
-    const before = notileShots.length;
-    await takeNotileShot();
-    if (notileShots.length === before) return null;
-    if (sameBox(await readIconBox(), boxNow)) {
-      // Snow paints the ground NOTILE2 reads: widen the sample over the hold.
-      for (let extra = 0; extra < 2; extra++) {
-        await sleep(350);
-        if (!sameBox(await readIconBox(), boxNow)) break;
-        if (await menuShown()) break;
-        const n = notileShots.length;
-        await takeNotileShot();
-        if (notileShots.length === n) break;
-        if (await menuShown()) { notileShots.pop(); break; }
-      }
-      return boxNow;
-    }
-    notileShots.pop();
+const captureNotile = async (traceBox) => {
+  // Burst first, verify after: the hold is short, and shots clip
+  // to the artwork box to stay cheap.
+  const boxNow = traceBox;
+  const clip = { x: Math.max(0, boxNow.x - 70), y: Math.max(0, boxNow.y - 10), width: boxNow.w + 80, height: boxNow.h + 20, scale: 1 };
+  const bufs = [];
+  for (let k = 0; k < 6; k++) {
+    if (k > 0 && await menuShown()) break;
+    try { const r = await send('Page.captureScreenshot', { format: 'png', clip }, S); if (!r.result || !r.result.data) break; bufs.push(Buffer.from(r.result.data, 'base64')); } catch (e) { break; }
   }
-  return null;
+  const boxAfter = await readIconBox();
+  const shownAfter = await menuShown();
+  // A shot the flip outran reads the menu, not the splash: drop it.
+  if (bufs.length && shownAfter) bufs.pop();
+  if (!bufs.length) return null;
+  const boxGone = !boxAfter || !(boxAfter.w > 0);
+  if (boxGone ? !shownAfter : !sameBox(boxAfter, boxNow)) return null;
+  for (const b of bufs) {
+    try { const img = decodePng(b); if (Math.abs(img.w - Math.round(clip.width * dpr)) <= 2) { img.ox = clip.x; img.oy = clip.y; img.dsf = img.w / clip.width; notileShots.push(img); } } catch (e) { }
+  }
+  return notileShots.length ? boxNow : null;
 };
+const dprRaw = await ev('window.devicePixelRatio').catch(() => 2);
+const dpr = (typeof dprRaw === 'number' && dprRaw > 0) ? dprRaw : 2;
 const waitT0 = Date.now();
 while (Date.now() - waitT0 < 30000) {
-  const s = await ev(`(() => { const tr = window.__splashTrace; if (!tr || !tr.length) return ''; const last = tr[tr.length - 1]; const pane = document.getElementById('rmMain'); return JSON.stringify({ n: tr.length, shown: last.shown, cy: last.cy, t: last.t, iop: last.iop, ix: last.ix, iy: last.iy, iw: last.iw, ih: last.ih, paneOp: pane ? getComputedStyle(pane).opacity : '' }); })()`).then(x => typeof x === 'string' && x ? JSON.parse(x) : null).catch(() => null);
-  if (!notileBox && s && !s.shown && s.iop >= 0.99 && s.t >= 1600 && s.iw > 0) {
-    const iconNow = { x: s.ix, y: s.iy, w: s.iw, h: s.ih };
-    if (prevIconBox && Math.abs(iconNow.x - prevIconBox.x) <= 0.5 && Math.abs(iconNow.y - prevIconBox.y) <= 0.5 && Math.abs(iconNow.w - prevIconBox.w) <= 0.5 && Math.abs(iconNow.h - prevIconBox.h) <= 0.5) {
-      notileBox = await captureNotile();
-    }
-    prevIconBox = iconNow;
+  const s = await ev(`(() => { const tr = window.__splashTrace; if (!tr || !tr.length) return ''; const last = tr[tr.length - 1]; const l3 = tr.slice(-3);
+const set3 = l3.length >= 3 && l3.every(q => Math.abs(q.ix - last.ix) <= 0.5 && Math.abs(q.iy - last.iy) <= 0.5 && Math.abs(q.iw - last.iw) <= 0.5 && Math.abs(q.ih - last.ih) <= 0.5); const pane = document.getElementById('rmMain');
+return JSON.stringify({ n: tr.length, shown: last.shown, cy: last.cy, t: last.t, iop: last.iop, ix: last.ix, iy: last.iy, iw: last.iw, ih: last.ih, set3, paneOp: pane ? getComputedStyle(pane).opacity : '' });
+})()`).then(x => typeof x === 'string' && x ? JSON.parse(x) : null).catch(() => null);
+  if (!notileBox && s && !s.shown && s.set3 && s.iop >= 0.99 && s.t >= 1600 && s.iw > 0) {
+    notileBox = await captureNotile({ x: s.ix, y: s.iy, w: s.iw, h: s.ih });
   }
   if (s && s.shown && s.paneOp === '1') {
     if (lastCy !== null && Math.abs(s.cy - lastCy) <= 1) { steady++; if (steady >= 2) break; }
     else steady = 0;
     lastCy = s.cy;
   }
-  await sleep(300);
+  // Poll fast: the capture window opens inside this loop.
+  await sleep(120);
 }
 await ev(`(() => { window.__splashTraceStop = true; return true; })()`).catch(() => null);
 await sleep(150);
@@ -1001,10 +996,10 @@ if (notileShots.length && notileBox && trace.length) {
   // Five points the asset carries transparent (alpha 0, margin measured).
   const PTS = [[0.12, 0.12], [0.28, 0.08], [0.5, 0.05], [0.85, 0.1], [0.08, 0.28]];
   for (const sh of notileShots) {
-    const dsf = sh.w / (trace[0].vw || 420);
+    const dsf = sh.dsf || sh.w / (trace[0].vw || 420);
     const samp = (cx, cy) => {
       let r = 0, g = 0, b = 0, n = 0;
-      const xi = Math.round(cx * dsf), yi = Math.round(cy * dsf);
+      const xi = Math.round((cx - (sh.ox || 0)) * dsf), yi = Math.round((cy - (sh.oy || 0)) * dsf);
       for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) { const o = ((yi + dy) * sh.w + (xi + dx)) * 4; r += sh.px[o]; g += sh.px[o + 1]; b += sh.px[o + 2]; n++; }
       return [Math.round(r / n), Math.round(g / n), Math.round(b / n)];
     };
@@ -1025,7 +1020,7 @@ ok('NOTILE2 NO TILE PAINT (artwork-only splash, the rendered proof): in the hold
   ' on the first shot; the judged figure is the MEDIAN channel difference ' + notileDiff + ' over ' + notilePool.length + ' readings (5 transparent points x ' + notileShots.length +
   ' hold shots, each point against the gradient on its own row) (bound 14 - the smooth gradient alone accounts for single digits at every point; the snow scene paints this ground too, ' +
   'and a flake crossing one window at one instant cannot move the median; the tile build painted its opaque navy square at EVERY point, ~25+ per channel away from the gradient)',
-  notilePool.length >= 5 && notileDiff >= 0 && notileDiff <= 14);
+  notileShots.length >= 3 && notileDiff >= 0 && notileDiff <= 14);
 // CUT3 + SOLO (Beta 1.178) replace N4/SLOT/CLEAR: there is no
 // resting pose to pin and no landed title to clear the button -
 // the resting facts are the layer's cut state and the pills'

@@ -20,6 +20,12 @@ const ok = (name, cond) => R.checks.push([name, cond === true]);
 const J = async (expr) => { const raw = await ev(`(() => { try { return JSON.stringify((${expr})); } catch (e) { return JSON.stringify({ __err: String(e && e.message || e) }); } })()`);
   return typeof raw === 'string' ? JSON.parse(raw) : {}; };
 
+// The judged spans anchor at the tap's own in-page instant, not at
+// a mark read one evaluate earlier.
+await ev(`(() => { window.__clicks226 = [];
+  ['routesBtn', 'rmClose'].forEach(id => { const el = document.getElementById(id); if (el) el.addEventListener('click', () => window.__clicks226.push({ id, t: performance.now() }), true); }); return true; })()`);
+const clickT = async (id) => { const arr = await J(`window.__clicks226 ? window.__clicks226.filter(c => c.id === ${JSON.stringify(id)}).map(c => c.t) : []`); return Array.isArray(arr) && arr.length ? arr[arr.length - 1] : null; };
+
 const armRecorder = async () => {
   await ev(`(() => {
     window.__fr = { on: true, times: [], snow: [], menu: [] };
@@ -38,21 +44,27 @@ const armRecorder = async () => {
 const disarmRecorder = async () => { await ev(`(() => { if (window.__fr) window.__fr.on = false; return true; })()`); await sleep(60); };
 const readRecorder = async () => J(`window.__fr ? { times: window.__fr.times, snow: window.__fr.snow, menu: window.__fr.menu } : { times: [], snow: [], menu: [] }`);
 const markTap = async () => J(`({ t: performance.now(), m: getComputedStyle(document.getElementById('routeMenu')).transform })`);
-const judgeSpan = (rec, mark, fPre) => {
-  let i0 = rec.times.findIndex(t => t >= mark.t);
+const parseTy = (m) => { if (!m || m === 'none') return [0, 0]; const p = /matrix\(([^)]+)\)/.exec(m); if (!p) return [0, 0]; const v = p[1].split(',').map(Number); return [v[4] || 0, v[5] || 0]; };
+const judgeSpan = (rec, mark, fPre, clickAt) => {
+  const t0 = (typeof clickAt === 'number' && clickAt > 0) ? clickAt : mark.t;
+  let i0 = rec.times.findIndex(t => t >= t0);
   if (i0 < 0) i0 = rec.times.length;
+  const base = parseTy(mark.m);
   let firstSnow = -1, firstMove = -1;
   for (let i = i0; i < rec.snow.length; i++) {
     if (firstSnow < 0 && fPre !== null && rec.snow[i] > fPre) firstSnow = i;
-    if (firstMove < 0 && rec.menu[i] !== mark.m) firstMove = i;
+    if (firstMove < 0) { const c = parseTy(rec.menu[i]); if (Math.abs(c[0] - base[0]) >= 0.5 || Math.abs(c[1] - base[1]) >= 0.5) firstMove = i; }
     if ((fPre === null || firstSnow >= 0) && firstMove >= 0) break;
   }
+  // The frame before the first moved sample is the transition's
+  // start frame, still reading the start value.
+  const moveIdx = firstMove > i0 ? firstMove - 1 : firstMove;
   const ivals = [];
-  for (let i = i0; i + 1 < rec.times.length && rec.times[i] - mark.t <= 430; i++) ivals.push(rec.times[i + 1] - rec.times[i]);
+  for (let i = i0; i + 1 < rec.times.length && rec.times[i] - t0 <= 430; i++) ivals.push(rec.times[i + 1] - rec.times[i]);
   const sorted = [...ivals].sort((a, b) => a - b);
   const p95 = sorted.length ? sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * 0.95))] : 999;
   const max = sorted.length ? sorted[sorted.length - 1] : 999;
-  return { snowMs: firstSnow >= 0 ? Math.round(rec.times[firstSnow] - mark.t) : -1, moveMs: firstMove >= 0 ? Math.round(rec.times[firstMove] - mark.t) : -1, n: ivals.length, p95, max };
+  return { snowMs: firstSnow >= 0 ? Math.round(rec.times[firstSnow] - t0) : -1, moveMs: firstMove >= 0 ? Math.round(rec.times[moveIdx] - t0) : -1, n: ivals.length, p95, max };
 };
 
 // ---------- F1: parked on the map ----------
@@ -66,10 +78,11 @@ await armRecorder();
 const fPre = await J(`window.__snow.frames()`);
 const markO = await markTap();
 await tapById(ev, 'routesBtn');
+const clickO = await clickT('routesBtn');
 await sleep(750);
 await disarmRecorder();
 const rec1 = await readRecorder();
-const w1 = judgeSpan(rec1, markO, fPre);
+const w1 = judgeSpan(rec1, markO, fPre, clickO);
 ok('F2 first frame: from the click, the first painted snow frame and the menu\'s first movement each land within 51 ms, snow no later than the menu | ' + JSON.stringify(w1),
   w1.snowMs >= 0 && w1.moveMs >= 0 && w1.snowMs <= 51 && w1.moveMs <= 51 && w1.snowMs <= w1.moveMs);
 ok('F3 open budget (60 fps frame = 16.7 ms): >= 20 intervals inside the 420 ms window, p95 gap <= 34 ms, max gap <= 51 ms | ' + JSON.stringify(w1),
@@ -84,10 +97,11 @@ ok('F4 while Routes is open the snow runs and the flakes move | running ' + A1.r
 await armRecorder();
 const markC = await markTap();
 await tapById(ev, 'rmClose');
+const clickC = await clickT('rmClose');
 await sleep(750);
 await disarmRecorder();
 const recC = await readRecorder();
-const wC = judgeSpan(recC, markC, null);
+const wC = judgeSpan(recC, markC, null, clickC);
 const C1 = await J(`({ frames: window.__snow.frames(), amount: window.__snow.amount(), f0: window.__snow.flakes()[0], n: window.__snow.flakes().length, vis: getComputedStyle(document.getElementById('snowCv')).visibility })`);
 await sleep(300);
 const C2 = await J(`({ frames: window.__snow.frames(), running: window.__snow.running(), scene: document.body.classList.contains('snow-scene') })`);
@@ -167,10 +181,11 @@ await armRecorder();
 const fPre9 = await J(`window.__snow.frames()`);
 const mark9 = await markTap();
 await tapById(ev, 'routesBtn');
+const click9 = await clickT('routesBtn');
 await sleep(900);
 await disarmRecorder();
 const rec9 = await readRecorder();
-const w9 = judgeSpan(rec9, mark9, fPre9);
+const w9 = judgeSpan(rec9, mark9, fPre9, click9);
 ok('F9 throttled (4x CPU): from the click, first snow and first menu movement each still land within 51 ms, snow no later than the menu | ' + JSON.stringify(w9),
   w9.snowMs >= 0 && w9.moveMs >= 0 && w9.snowMs <= 51 && w9.moveMs <= 51 && w9.snowMs <= w9.moveMs);
 ok('F9b throttled budget, unchanged: >= 20 intervals in the window, p95 gap <= 34 ms, max gap <= 51 ms | ' + JSON.stringify(w9),
@@ -178,10 +193,11 @@ ok('F9b throttled budget, unchanged: >= 20 intervals in the window, p95 gap <= 3
 await armRecorder();
 const markC9 = await markTap();
 await tapById(ev, 'rmClose');
+const clickC9 = await clickT('rmClose');
 await sleep(900);
 await disarmRecorder();
 const recC9 = await readRecorder();
-const wC9 = judgeSpan(recC9, markC9, null);
+const wC9 = judgeSpan(recC9, markC9, null, clickC9);
 ok('F9c throttled close budget, unchanged: the menu moves within 51 ms of the click and the gaps hold (>= 20 intervals, p95 <= 34 ms, max <= 51 ms) | ' + JSON.stringify(wC9),
   wC9.moveMs >= 0 && wC9.moveMs <= 51 && wC9.n >= 20 && wC9.p95 <= 34 && wC9.max <= 51);
 await send('Emulation.setCPUThrottlingRate', { rate: 1 }, S);
