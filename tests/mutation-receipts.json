@@ -3823,6 +3823,18 @@
    "red": "proof-1229 6e FAIL on the grouped tree before the re-pin - 32 passed, 1 failed (CI run 46356400487 build-and-test log; reproduced locally)",
    "green": "real tree: proof-1229 33 passed, 0 failed; full proof suite 109/109",
    "issued": "2026-11-29 audit-fixes-phase-4"
+  },
+  {
+   "id": "audit-fixes-phase-4-drive180",
+   "check": "tests/browser/drive180.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/drive180.mjs": "3df9097839096ebaf7f67b1f34c1791c35d5f28e6f93168ae230b85db181b585"
+   },
+   "mutation": "parts/brand-snow.js version-history header retired by #281; premise-lint flagged two of its literals ('Stage E is perfect', 'like clockwork') still quoted in drive180's provenance comments. drive180 updated in the same change: both phrases reworded (literals gone) and the header reflowed into <=20-word comment blocks, all 4628 words preserved; no check or code line changed.",
+   "red": "CI premise-lint (PR #296, run 46358119886, build-and-test): 2 premise flags - 'Stage E is perfect' and 'like clockwork', both asserted by drive180.mjs; the step failed the job",
+   "green": "reworded drive180 greps 0 for both literals; push.py plan LIMITS GATE passes the reflowed file; drive180 code byte-identical (local run shows only the documented SEQ1/NOTILE2 rig artifacts - CI adjudicates the drive)",
+   "issued": "2026-11-29 audit-fixes-phase-4"
   }
  ]
 }

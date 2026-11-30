@@ -5,484 +5,792 @@ const { proc, ev, consoleLog, sleep, shot } = await launchDrive();
 
 // drive180: the splash transition - Andrew's Variant A "Rise and
 // settle" (Beta 1.153), re-judged at Beta 1.155 against his phone-test
+
 // verdict on 1.153/1.154: "Right now the splash screen text and the
+
 // text in the second menu are two separate things. We have to make
+
 // them one, so it's just a smooth transition." His operative shape:
+
 // the starting point has to be the same - the title starts EXACTLY
+
 // where the splash shows it, and as the splash's other elements fade
+
 // out the title simply moves into place. The 1.153 implementation
+
 // REPARENTED the title into #routeMenu at the boot gate's arm() and
+
 // FLIP-animated it there; its drive proved same-node / rise / shrink
+
 // / the element's OWN opacity - but never the PAINTED start against
+
 // the hold, and the parent it moved into is itself mid-entrance at
+
 // arm() (visibility hidden until +150 ms, opacity ramping from 0,
 // translateX(-26px) sliding to 0), so the painted title vanished and
+
 // faded back in part-risen: two texts trading places, as reported.
 //
 // This drive samples the title on the page's own
+
 // requestAnimationFrame cadence (an in-page trace installed before
 // boot completes): its rect, its parent id, its ancestor chain's
+
 // visibility, its EFFECTIVE opacity (ancestor-multiplied - the
 // quantity the 1.153 drive's own-opacity check could not see), the
+
 // route menu's own computed opacity/visibility/transform, and the
 // main pane's opacity. "Painted" = chain visible AND effective
+
 // opacity >= 0.99. From the trace it proves, with the measured
 // numbers carried in the check names:
+
 //   F0 the transition's committed from-value (rect read in the
 //      title's own transitionstart handler) equals the splash hold
+
 //      frame - the invert math itself, isolated from the paint path.
+
 //      The compared frame is centre + height: the title's DIV box is
+
 //      shrink-wrapped in the splash pose and full-width in the menu
+
 //      pose by design, so the div's own width is a layout artifact -
+
 //      the painted title is its glyph run, whose frame is its centre
+
 //      and its line height (the run's width follows the font size,
 //      which the line height pins). F0/N1 compare cx/cy/h;
+
 //   S1 the title is settled in the splash hold before the flip;
+
 //   S2 the title's parent NEVER changes across every sample - one
 //      element living through both scenes, no reparent, no swap;
+
 //   N1 the first PAINTED frame after the flip is the hold frame
+
 //      (<= 2 px on centre-x, centre-y and height) - the reported
 //      failure property;
+
 //   N2 the title is painted in every frame from the flip to settle
+
 //      (no disappearance, no fade-in ride on a parent's ramp);
 //   N3 no teleport: across the seam (last hold sample -> settle)
+
 //      no consecutive pair travels further than the animation's own
+
 //      easing can carry it in that pair's window - the bound is the
+
 //      easing's STEEPEST window of the pair's length, wherever on
 //      the curve it falls, over the pair's dt plus one frame
+
 //      (17 ms) of transition-anchor offset (the flip task lands
 //      between frames, so a pair can legitimately contain up to a
+
 //      frame more progress than its stamps suggest), + 3 px. At
 //      Beta 1.155 the easing was ease-out (velocity only decreases,
+
 //      so the start window WAS the steepest); Beta 1.157's
 //      gentle-start cubic-bezier(.65,0,.35,1) peaks mid-flight
+
 //      (dy/dx ~2.86 at the centre - ~12.6 px per true 16 ms pair
+
 //      over this round's 358 px travel), and this drive's first
 //      1.157 candidate kept the start-window construction: 40
+
 //      on-curve pairs 'violated' a bound derived from the curve's
 //      slowest window (worst 13.1 px vs 3.2 px allowed - the
+
 //      title moving exactly at its easing's mid-flight rate).
 //      The bound now scans the curve for the steepest window of
+
 //      each pair's length. An absolute per-pair bound would judge
 //      the sampler, not the title (the 1.154 RED run's 128.6 px
+
 //      'jump' aggregated ~250 ms of starved frames in the ease-out
 //      tail, where the remaining travel was ~8 px);
+
 //   S3/S5 the rise (>= 60 px) and mid-rise samples strictly
 //      between (it travels, it does not jump-cut);
+
 //   N4 at rest the title sits exactly on its menu slot (the rect
+
 //      with inline transform cleared equals the settled rect - no
 //      residual transform holds it off its CSS pose);
+
 //   S7 the menu buttons arrive beneath it; S8 the flip adds no
 //      dwell (gate timing is the boot gate's own).
 //
+
 // Beta 1.157 (Andrew, phone test of 1.155): the one-text structure
 // stands; four refinements, each with a measured check below.
+
 // (a) SPACING: 1.153 had taken the title out of #splashBrand, so
+
 // the splash centred the LONE icon - its centre fell 34 px and
+
 // the hold itself OVERLAPPED the title by 8 px (icon y366..534 vs
+
 // title y526..568 at this viewport). An invisible mirror of the
 // title inside the brand restores the pre-update column: GAP
+
 // proves the hold gap is the original 26 px again (icon h 168).
+
 // (b) ONE SIZE: the 37->28 shrink is retired - SIZE replaces the
+
 // old S4 (which DEMANDED the shrink): every flight sample's
 // height stays within 2 px of the hold's.
+
 // (c) NO OVERLAP IN TRAVEL: the icon's flip fade runs .3 s and
+
 // the rise eases in gently, so OVERLAP proves no frame has the
+
 // title's span intersecting the icon's span while the icon's
 // effective opacity is still > .05. The trace therefore samples
+
 // the icon (rect + effective opacity) beside the title.
 // (d) SLOWER: the flip runs 1.3 s - DURATION measures
+
 // transitionstart -> transitionend against the 1.2-1.45 s band,
 // and N3's bound is re-derived for cubic-bezier(.65,0,.35,1).
 //
+
 // Beta 1.158 (Andrew, from the landing-height examples page -
+
 // Current / +24 / +48 / +72): he picked +48, so the menu slot
+
 // moves 48 px DOWN - head.html's pose top is now
+
 // calc(21% + 27px), the 1.157 -21 px half-line offset plus his
+
 // 48, and the landed centre is the 21% line + 48. The buttons
+
 // do NOT move. Two checks judge exactly this decision: SLOT
+
 // pins the settled centre-y to the 21% line + 48 (on the 1.157
+
 // slot it misses by exactly 48 - the RED is arithmetic from
+
 // the 1.157 CSS: top calc(21% - 21px) over the 42 px line puts
+
 // the centre on the 21% line itself), and CLEAR measures the
 // landed title's bottom edge against the first button's top
+
 // edge - the margin must be positive (the examples page's +72
+
 // crowded the buttons; +48 was picked to clear). The same
 // release also unifies the blue menus' pill styling on the
+
 // examples mock's treatment (Andrew, same page): PILLC
 // measures the boot-menu pills' label centring on the
+
 // rendered text itself (not the computed style), and PILLF
 // their fills - the primary solid white, the secondary
+
 // tinted (through Beta 1.221 with the 1.5 px inset white
+
 // ring; Beta 1.222 retires the ring for the soft fill). SNOW1-SNOW3
 // cover the same release's snowfall layer ("Falls and
+
 // settles", Andrew's pick from the falling-snow examples
 // page): the canvases exist in both halves of the scene,
+
 // flake positions change across sampled frames, and the
 // accumulation is present in the layer's state. Every
+
 // other check is unchanged from 1.157.
 //
 // Beta 1.159 (Andrew, phone test of 1.158 - four items):
+
 // SLOT re-pins to his tap decision: the landing moves to
 // the examples page's LAST option, +72 (slot top
+
 // calc(21% + 51px); settled centre = the 21% line + 72).
+
 // CLEAR keeps its safeguard form - the margin must stay
+
 // positive at +72 (at the 1.158 slot it passes; if +72
+
 // ever broke it this drive goes red and the ship stops).
+
 // The SNOW section is rebuilt for his directed fix of the
-// transition twitch he felt ("like clockwork" at the
+// transition twitch he felt (clockwork-regular at the
+
 // splash-to-menu handoff): 1.158 drew the scene on TWO
 // canvases - #snowCv in the splash and #snowCvM inside
+
 // #routeMenu, whose .boot entrance rides a
 // translateX(-26px) slide and an opacity ramp, so the
+
 // menu-half field slid sideways while fading in over the
 // static splash-half field. 1.159 keeps ONE canvas
+
 // (#snowCv, in the splash layer, never reparented - the
 // 1.155 brand-layer pattern) and the menu's boot
+
 // background goes transparent while the scene is live, so
 // the single field paints through under the panes. SNOW1
+
 // asserts the single canvas + a running engine; SNOW4
 // asserts across EVERY trace sample that exactly one snow
+
 // canvas exists, its parent never changes, and its rect
 // never translates (on the two-canvas build the count
+
 // alone fails it, and #snowCvM's rect sweeps 26px besides
 // - the twitch, measured); SNOW5 samples the canvas's own
+
 // PAINTED field (a downscaled pixel centroid of #snowCv,
 // mapped to screen coordinates through its rect) across
+
 // the handoff window and bounds consecutive-pair lateral
 // displacement at 10px for pairs up to 120ms apart - the
+
 // legitimate motions are sway (<= 7.6px/s per flake, and
 // the centroid of the whole field moves far less) plus respawn
+
 // centroid steps (<= ~5px worst case per respawn, ~0.2
 // expected per pair). TITLE1-TITLE5 judge his title
+
 // lifetime rule (the title lives ONLY on the main pane:
+
 // gone on the route list, the create doors and the city
+
 // list; restored on every return to the main pane), and
 // SNOW6 judges the snow hiding in the sub-panes alongside
+
 // it. ROWC/ROWC2/ROWF judge his city-pill ruling: the
 // blue menus' list rows (the choose list's real rows;
+
 // a city row built by the app's own routeRowShell factory
 // in the real #crCityList, the catalogue being unreachable
+
 // from this drive's file:// page) carry CENTRED name and
 // sub lines (Range-measured, <= 2px) and the unified pill
+
 // font tokens (.routeName at the .rmBtn size/weight, the
 // row wearing the .rmBtn secondary fill/ring/radius).
 //
+
 // Beta 1.160 (Andrew - OPTION 3, adopted after his device verdict on
+
 // the Snow Probe): the opening retimes so the icon and title sit out
+
 // the iOS launch-handoff window - the launch stills are plain blue
+
 // and the live scene opens on blue + snow alone. SEQ1 judges the
+
 // DARK WINDOW (neither the icon nor the title painted before 1.2s,
 // on the trace's effective opacities - the ancestor-multiplied
+
 // quantities, so the brand's flip fade counts toward the icon after
+
 // the flip; every SEQ window is pre-flip by construction). SEQ2
+
 // judges the icon fully in after its 1.25s fade (a .35s fade on
+
 // #splashIcon itself, so SEQ2's window opens at 1.7s). SEQ3 judges
+
 // the title fully in and settled in the hold before the flip (its
+
 // slide ends at 2.15s; the window opens at 2.3s). S8 is RE-PINNED
+
 // to the new gate: arm()'s splash floor is 2700ms on the animated
+
 // path (1900ms under reduced motion, which this drive does not
+
 // emulate), so the flip cannot precede 2400ms on the trace clock
+
 // and the 6000ms escape still caps a stalled boot under the 12000ms
 // ceiling. SNOW7/SNOW8 are Andrew's adoption condition as standing
+
 // guards - the probe (a minimal page with none of the app's
+
 // viewport defences) sometimes showed the snow stopping short of
 // the screen bottom, a blue gap under the ground line: SNOW7
+
 // judges the canvas's BOX at every trace sample (the trace's sn
+
 // entries now carry bottom and height alongside left/top - indices
+
 // 4/5; SNOW4 keeps reading 0-3), top within 2px of the viewport
+
 // top and bottom within 2px of the viewport height; SNOW8 judges
+
 // the PAINT itself at the settle - a downscaled read of the canvas
+
 // requires the bottom rows near-fully near-white while the engine
 // reports ground (it shares SNOW3's moment, deep in the build
+
 // phase, so the ground band is at least ~7px tall and the bottom
+
 // rows sit inside the filled ground polygon at every x). The snow
+
 // engine, its canvas, its container and the viewport defences are
+
 // untouched by 1.160 - these two checks exist so the retime can
 // never smuggle the probe's flaw in.
 //
+
 // Beta 1.161 (Andrew, 2026-11-10: approved Stage E of the
-// snow-realism examples page - "Stage E is perfect" - with his
+
+// snow-realism examples page - Stage E was perfect, his verdict - with his
+
 // condition in the same breath: the snow keeps accumulating
 // like the original, just higher up). The FALLING ports the
+
 // sample's recipe into parts/brand-snow.js (three layers sized
 // by scene area: a dense field of tiny twinkling specks, soft
+
 // sprite flakes, and a few rare extra-soft near blobs drifting
 // past). No check here pins the recipe itself - SNOW1/SNOW2
+
 // keep their structure/motion judgements over the whole field,
 // and SNOW5 keeps its bound and form: the new layers' worst
+
 // lateral sway is 6.6px/s per flake (the mid layer's amplitude
 // x frequency cap), under the 7.6px/s its name states, and
+
 // respawn centroid steps shrink with the far larger particle
 // count. The ACCUMULATION changes by exactly one value: the
+
 // ground peak 20 -> 58px, 58 being the rendered height of the
+
 // app's bottom bar (#tabBar) measured in the assembled page at
 // 390x844 (identically 58 at this drive's 420x900 - the bar's
+
 // height is width-independent). SNOW9 is the proof, not an
 // assumption: it waits for the settle cycle's full amount,
+
 // reads the PAINTED crest off the canvas (the 99th-percentile
 // column height of the unbroken near-white run from the canvas
+
 // floor, the lower of two reads 700ms apart, so a flake caught
+
 // landing cannot fake the crest), and demands it within 5px of
+
 // the expected crest - the pinned 58px peak x the two-sine
+
 // profile's maximum over the live viewport width - while the
 // bar itself, measured live in the same page, stands within
+
 // 2px of the pinned 58.
 // Beta 1.192: the bar takes the standard tab-bar height and
+
 // its rendered height falls 58 -> 51, so the engine peak and
+
 // this pin follow it down together (58 -> 51 in
 // parts/brand-snow.js and SNOW9_PEAK below) - the pin is the
+
 // bar height drive180 itself measures on the built page,
 // re-measured for this change, not carried by arithmetic.
+
 // Beta 1.162 (Andrew's design, 2026-11-10): the icon and the
 // title become ONE BLOCK. He picked Option B on the title-caps
+
 // samples (SNOW ROUTE - capitals only, same size, weight and
 // spacing) and directed the splash restructure in the same
+
 // breath: the icon above the title is the menu look he wants,
+
 // so the two stop being separate acts - both fade in together
+
 // after the snow-only window, both rise together, and the icon
 // no longer fades away. Implementation: #splashBrand and its
+
 // mirror are retired; the icon moves into #brandLayer as the
 // title's sibling inside #brandBlock (a rigid 236px column:
+
 // the icon's 168 + the 26px gap + the title's 42px line - the
+
 // column as it has stood since 1.157); the block's ONE fade-in
+
 // (.35s at 1.25s) is the shared arrival; arm() FLIPs THE BLOCK
+
 // (one element, one transform) to a menu pose whose top puts
 // the TITLE on the unchanged +72 slot (block top
+
 // calc(21% - 143px) = the slot top minus the 194px of icon +
+
 // gap riding above the title), so the landed menu is the icon
+
 // above SNOW ROUTE and everything below the title is unmoved.
 // Judged here: SEQ1 keeps the dark window (the block's opacity
+
 // multiplies both children's effective opacities); SEQ2
 // re-pins to the shared arrival (icon AND title fully in from
+
 // 1.7s - the block's fade ends at 1.6s); SEQ3 keeps its hold
+
 // window (the title arrived with the block at 1.6s; S1 still
+
 // proves the settle); F0 and DURATION re-hook to the BLOCK's
 // transition (the title carries none of its own now), F0
+
 // comparing the block's from-rect against its hold rect on
 // centre + height under the same reasoning as before (the
+
 // block's width is pose-dependent by design - shrink-wrapped
 // in the splash pose, full-width in the menu pose); S2
+
 // extends to the icon (both keep the parent brandBlock across
 // every sample); N1/N2/N3/S1/S3/SIZE/S5 judge the title
+
 // exactly as before - it rides the block, and its painted
 // continuity is still the failure property that started this
+
 // drive; GAP keeps the hold's 26px, now the block's own
 // internal gap. OVERLAP is RETIRED: its premise (the icon
+
 // fading at the flip while the title rises past it) no
 // longer exists. In its place the BLOCK checks judge
+
 // Andrew's explicit requirement - they move together, with
 // no glitches - on the failure properties themselves:
+
 // BLOCK1 the icon-to-title gap stays 26 +/- 2px on every
 // flight sample from the hold to the settle; BLOCK2 BOTH
+
 // opacities stay at 1 through the whole rise (every
 // post-flip sample to settle: icon and title effective
+
 // opacity >= .99 - no fade, either way); BLOCK3 the block's
 // horizontal centre does not drift (centre-x spread across
+
 // the flight within 2px - the rise is purely vertical). N4
 // re-pins to the block. SLOT/CLEAR are untouched (the
+
 // title's landed geometry is the 1.159 slot by
 // construction). drive132 S1 re-pins in the same release
+
 // (the SNOW ROUTE text; the icon's arrival read as effective
 // opacity through the block).
+
 // Beta 1.163 (Andrew's correction + landing pick, 2026-11-10):
 // two changes, both in his words. (1) THE ENTRANCE is the
+
 // original choreography again - "I wanted to keep the original
+
 // animation where the icon fades in, then the text slides in
+
 // like the original, and then they both move up together":
 // 1.162's shared block fade (one release) is retired; the
+
 // icon's own .35s fade at 1.25s (splashIconIn) and the title's
 // own .65s slide at 1.5s (splashSlide) are restored on the
+
 // children inside #brandBlock, byte-for-byte the through-1.161
 // rules (the caps text stands). The RISE is 1.162's, untouched:
+
 // at the flip arm() FLIPs the block and the pair travel as one
+
 // rigid unit. Judged here: SEQ2 restores its 1.161 form (the
+
 // icon's own fade alone: fully in from 1.7s); SEQ3 keeps its
 // hold window with its justification restored (the slide's
+
 // opacity completes at ~1.85s and it settles at 2.15s); SEQ1's
 // dark window is unchanged in form (both children sit at
+
 // opacity 0 before 1.2s - by their own rules now, not the
 // block's); S8's justification returns to the separate
+
 // arrivals. BLOCK1-3 still judge the RISE only, unweakened:
 // during the flight the title's slide fill is identity
+
 // (opacity 1, translateX(0)), so the gap, opacity and
 // straightness measurements read the block's travel exactly
+
 // as in 1.162. (2) THE LANDING drops 24px: his landing-samples
+
 // pick (Option B - 24 lower of today's / 24 / 48 / 72), on the
+
 // axis he corrected himself - not the start ("I didn't mean
+
 // the animation has to start lower") but the menu landing
+
 // ("the final position for the next menu is too high up - I
+
 // want it closer"). The block's menu pose top moves
 // calc(21% - 143px) -> calc(21% - 119px); the title's landed
+
 // centre moves from the 21% line + 72 to the 21% line + 96.
+
 // SLOT re-pins to +96; CLEAR re-measures its margin at the
 // lower landing (the safeguard stands: a non-positive margin
+
 // stops the ship). The splash START - the centred hold - does
+
 // not move, and the block's top clearance only grows.
 // drive132 S1's rationale re-pins in the same release (the
+
 // fade is the icon's own again; its effective-opacity read
 // stands).
 //
 // Re-pin (2026-11-10, Andrew's approval - tests only, the app
+
 // unchanged): Beta 1.164 moved the landing itself (the block
 // pose calc(35.49% - 209.42px), his halved-gap rule) on his
+
 // direct no-battery order, so SLOT's 1.163 pin (the 21% line
+
 // + 96) went stale and failed by exactly 40.0 px at this
+
 // viewport on every build 1.164-1.167 - the failing check
 // behind the GitHub failure emails he objected to. The pin
+
 // now reads the MEASURED landing: the settled centre-y was
 // sampled with this drive's own snippet on the merged build
+
 // at three viewport heights (900/844/740 -> centres
 // 324.98/305.11/268.20, the title riding exactly 215.00 px
+
 // below the block's rendered pose top at every height), so
+
 // centre = 0.3549H + 5.58 with residuals <= 0.01 px and the
+
 // +/-2 px tolerance untouched. CLEAR's wording rolls to the
 // 1.164 landing with it; its margin at this viewport measures
+
 // 40.02 px - the halved gap itself.
 // Beta 1.178 (Andrew, 2026-11-12 - variant A, 'Cut', picked from
+
 // the intro-transition demo): the brand no longer rises into the
+
 // menu. The splash is UNCHANGED (dark window, the icon's own fade
+
 // at 1.25s, the title's own slide at 1.5s, the hold, the 2700ms
+
 // floor - SEQ1-3, S1, S2, GAP and the hold-scoped SIZE judge it
+
 // exactly as before), and at arm() the whole brand layer cuts to
 // display:none (#brandLayer.cut) in the same synchronous block
+
 // that shows the menu: the icon + title are at full paint in the
+
 // hold and absent from the next frame - no fade, no drift, no
+
 // scale, no travel. The doors menu stands solo in every state
+
 // (.cut is never removed; the pane round trips below now judge
+
 // ABSENCE everywhere). The pills fade in on the pane's own .35s
+
 // fade (no delay, no 14px rise - the 1.153 lowered start retires
 // with the flight).
+
 // RETIRED with the flight they judged (named here so the roster
 // change is explicit, not silent): F0 (the FLIP's from-value),
+
 // N1 (first painted frame = hold frame), N2 (painted through the
 // flight), N3 (the easing continuity bound and its bezier
+
 // machinery), S3/S5 (the rise and its mid-rise samples), SIZE's
 // flight scope, BLOCK1-3 (togetherness in travel), DURATION
+
 // (the 1.3s band), N4 (the block at its menu pose), SLOT/CLEAR
+
 // (the landed title's slot and clearance). In their place the
 // CUT family measures the new design's failure properties
+
 // directly: CUT0 no transform transition ever runs on
 // #brandBlock (the trace's transitionstart/end hooks stay
+
 // silent); CUT1 no post-flip sample paints the title (and the
+
 // hold DID paint it - the disappearance is measured against a
+
 // present brand, not a missing one); CUT2 no post-flip sample
+
 // shows the brand at partial opacity, icon or title (a fade-out
+
 // in place of the cut fails here); CUT3 at rest the layer
+
 // computes display:none under .cut and the block carries no
 // inline transform/transition residue. TITLE1-5 invert: the
+
 // title is absent on the main pane (TITLE1, where the snow
 // stays present) and never returns across the round trips
+
 // (TITLE3/TITLE5); SNOW6's snow lifetime is unchanged - its
 // nav waits now key on the canvas's own fade (through 1.177
+
 // the title's shared .away fade was the settle proxy; the
 // title has no fade left to proxy with). SOLO replaces
+
 // SLOT/CLEAR's geometry duty for the menu itself: both pills
 // fully in bounds on the brand-free menu. SNOW5's handoff
+
 // window re-bases from the title's settle (there is none) to
+
 // the fixed 1300ms after the flip - the span the retired
+
 // flight used to occupy, and a superset of the menu's own
+
 // .65s slide-home the twitch would ride - while its pair
 // floor (12) and jump bound (10px, zero violations) stand
+
 // exactly as they were: the property is unchanged, only the
 // window's anchor moved.
+
 // Beta 1.180 (Andrew, 2026-11-12): the splash title is REMOVED.
 // The icon is the only brand element: #splashTitle and its slide-in
+
 // are gone, and the brand layer's existing centring places the
+
 // icon's 168px box at the splash viewport centre. The trace below
+
 // therefore samples #splashIcon as the sole brand subject (its rect
 // rides the trace's x/y/w/h/cx/cy fields, exactly where the title's
+
 // rect used to ride). Judged now: SEQ1's dark window is the icon's
+
 // alone; SEQ2 keeps the icon's own 1.25s fade; CENTRE measures the
 // hold icon's rendered centre against the viewport centre; HOLD1
+
 // replaces SEQ3 (the settled title slide it judged no longer
+
 // exists) with the icon fully in AND centred from 2.3s to the flip;
+
 // ICONSIZE replaces SIZE+GAP (both were title geometry - there is
+
 // no gap with no second element); CUT1/CUT2 judge the icon's cut;
+
 // the TITLE round-trip family becomes the BRAND family, read on
 // #brandLayer itself (the element is absent in every menu state,
+
 // as 1.178 already made it). The boot tail's re-anchored
 // animationend trigger (icon fade, recalibrated breath, same
+
 // ~2.3s landing, 2.6s fallback still fallback-only) is judged by
 // drive132's S5 window. Everything else - snow, pills, rows, the
+
 // 2700ms floor in S8, the cut mechanics - stands as at 1.178.
+
 // Beta 1.191 (Andrew, 2026-11-14 - picked from the splash-icon
 // sample): the splash retires the icon TILE. #splashIcon shows
+
 // the icon artwork alone (truck, blade, snow - the asset pack
 // foreground rendering, cropped tight, inlined as
+
 // splash-artwork-512.png at 512x423), no border-radius, no drop
 // shadow, directly on the splash gradient, at the tile's old
+
 // 168px width and the artwork's own height (138.8px).
 // ICONSIZE re-pins to that box (measured basis in its name);
+
 // NOTILE1 judges the tile dressing absent on the live element
 // (computed radius/shadow, natural size, the asset's measured
+
 // transparent corners); NOTILE2 judges the PAINT in a hold
 // screenshot (the harness shot()): the pixel at a point the
+
 // asset carries transparent must match the splash gradient
 // beside the box - the tile build painted opaque navy there.
+
 // CENTRE/HOLD1/SEQ/S8 stand unmodified and pass on the new
 // box: the choreography is untouched.
+
 // Beta 1.213 (Andrew, 2026-11-16 - the icon swap; he
 // replaced the source pack mid-round and the professional
+
 // pack is what ships): the splash artwork file is the
 // pack's transparent foreground rendering, SQUARE at
+
 // 512x512 where the 1.191 asset was 512x423, so the box
+
 // the icon wears at the same 168px width is now 168x168.
 // ICONSIZE and NOTILE1 re-pin to the square asset (TEST
+
 // class - re-derived from the new asset's own measurements
 // at the same strength: ICONSIZE still demands the
+
 // rendered box wear the asset's aspect within 2px and
 // never change size in the hold; NOTILE1 still demands
+
 // the natural size and a transparent probe at every point
+
 // the artwork leaves clear - the probe set moves to this
 // artwork's clear points, measured alpha 0 before the pin
+
 // moved: both top corners, top-mid, left-mid, right-mid.
 // This artwork's snow band runs opaque across the full
+
 // bottom edge BY DESIGN (bottom row opaque x0..511,
 // corners 255), so the old bottom-corner clauses
+
 // (soft edge <128) cannot describe it; the bottom corners
 // are instead pinned AS artwork (255) - the asset's shape
+
 // is asserted, not assumed, and a tiled asset still fails
 // all five clear probes); NOTILE2's code is unchanged -
+
 // it samples 12%/12% of the box wherever the box is - and
+
 // its name text now cites the square asset's transparent
 // point (61,61), measured alpha 0. CENTRE/HOLD1/SEQ/S8/
+
 // CUT stand unmodified: the brand layer centres the
 // taller box exactly as it centred the shorter one, and
+
 // the choreography is untouched again.
 // Beta 1.238 (Andrew's cold-open report; PR #118 fix round - TESTS
+
 // only, the app fix stands): the Select City sheet at BOOT keeps its
+
 // snowfall - showRmPane's canvas .away toggle carries one exemption
 // (rmCityListPane while #routeMenu carries .boot), because at boot
+
 // the scene behind the sheet is the splash (its blue ground plus
+
 // this canvas) and hiding the canvas left the flat ground standing
+
 // alone around the sheet. SNOW6's city clause (cvCity <= 0.05)
 // contradicted that intended behaviour - CI shard 6 caught it
+
 // (drive180 34/35, cvCity 1) and Codex's P2 on PR #118 named the
+
 // same seat. The re-derivation is STATE-AWARE, no assertion dropped
 // without a replacement: SNOW6 keeps the route-list hidden check
+
 // and the main-pane return; SNOW10 judges the city list AT BOOT
 // (this drive's nav leg reaches rmCityListPane while #routeMenu
+
 // still carries .boot - arm() removes only html.boot, and
 // #routeMenu.boot comes off only at a pick's finish(), which the
+
 // nav leg never performs - so the exemption is live there and the
+
 // canvas must read VISIBLE, >= 0.99); SNOW11 judges the city list
+
 // in TAB mode after a genuine boot pick (finish() has removed the
+
 // splash, so the canvas is absent (-1) or hidden - the 1.159
+
 // lifetime rule's old expectation, kept for the state it describes).
 // Beta 1.239 (Andrew's ruling, 2026-11-18, with a photo of the
+
 // sheet's bottom edge): the sheet itself was never his ask - the
+
 // sample he picked from did not render the two-tone bubble it
+
 // became - and the snow was never wanted anywhere but the splash
+
 // and load screens. BOTH 1.236's sheet and 1.238's exemption are
+
 // reverted: the pane is the plain blue menu again and the canvas
+
 // toggle is the plain 1.159 form in every mode. The expectations
 // re-derive to match, again with no assertion dropped bare:
+
 // SNOW6's original city clause returns (cvCity <= 0.05 in the boot
+
 // nav leg); SNOW10 keeps the boot seat but flips its expectation -
+
 // at BOOT the city pane now HIDES its snow, judged with the .boot
+
 // precondition named, so an exemption returning at exactly this
 // seat fails here first; SNOW11's tab leg stands unchanged in
+
 // substance (absent or hidden), its wording updated for the
 // sheet's absence.
 const R = { checks: [] };
