@@ -3451,6 +3451,18 @@
    "red": "phase tree before the assertion update, CI run 46323697780 offline-e2e: E26c FAIL - a removal earns the full pass (skipped false, fast false, census re-earned at E26c2) but blobs is 0, where the pre-#274 observable expected weighing reads; every live entry's size is in the persisted map",
    "green": "real tree: E26c asserts the full pass with blobs === 0 (the size map covers every live entry; name wrapped at a string seam, text identical); judged by the CI re-run on this head - the e2e suite does not run on the local rig",
    "issued": "2026-11-29 audit-fixes-phase-2"
+  },
+  {
+   "id": "audit-fixes-phase-2-drive224",
+   "check": "tests/browser/drive224.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive224.mjs": "c8d466cd3bb5a355ffeb28cc390f2bf4e3683a211c0ad2d8f3f56c1a964c7fe8"
+   },
+   "mutation": "the phase tree before the boot-marker wait at M4 (that restore drops the foreign snapshot and names an unknown street, so its reload rides 3s behind the new banner while the drive slept 2500ms and evaluated restoreBackup for M5 against the dying page)",
+   "red": "CI run 46327367519 shard 3: drive224 FAIL FATAL - all 10 checks recorded before M5 passed, then the M5 evaluation threw 'restoreBackup is not defined' on the post-reload document",
+   "green": "real tree: drive224 18/18 checks, 0 exceptions, no fatal - PASS; M4's restore now waits for the reload by boot marker before M5 evaluates",
+   "issued": "2026-11-29 audit-fixes-phase-2"
   }
  ]
 }
