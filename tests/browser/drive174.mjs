@@ -60,6 +60,24 @@ try {
     return { threw, err, partsCalls: window.__d174parts, sectorStreet: crSectorSession.street }; })()`);
   ok('T4 crOpenSectors refuses a prototype-named street at its guard (no parts work, no session) | ' + JSON.stringify(t4),
     t4.threw === false && t4.partsCalls === 0 && (t4.sectorStreet === null || t4.sectorStreet === ''));
+
+  // T5 (audit #290): a '__proto__' street must land as an own pending
+  // entry, proven through the real crPendStreet write.
+  const t5 = await J(`(() => { draft = newDraft(); crCov = null;
+    let threw = false, err = '';
+    try { crPendStreet('__proto__', { lat: 43.8005, lng: -79.5005 }, null); } catch (e) { threw = true; err = String(e && e.message || e); }
+    return { threw, err, keys: Object.keys(crPending), own: Object.prototype.hasOwnProperty.call(crPending, '__proto__') }; })()`);
+  ok('T5 the real crPendStreet stores a __proto__ street as an own pending entry | ' + JSON.stringify(t5),
+    t5.threw === false && t5.own === true && Array.isArray(t5.keys) && t5.keys.includes('__proto__'));
+
+  // T6: the wholesale reset (DRAFT.clearAll) re-creates the pending map with
+  // the same prototype-free shape: a __proto__ street pends again afterwards
+  const t6 = await J(`(() => { draft = newDraft();
+    let threw = false, err = '';
+    try { DRAFT.clearAll(); crPendStreet('__proto__', { lat: 43.8005, lng: -79.5005 }, null); } catch (e) { threw = true; err = String(e && e.message || e); }
+    return { threw, err, keys: Object.keys(crPending), own: Object.prototype.hasOwnProperty.call(crPending, '__proto__') }; })()`);
+  ok('T6 after DRAFT.clearAll the pending map is prototype-free again | ' + JSON.stringify(t6),
+    t6.threw === false && t6.own === true && Array.isArray(t6.keys) && t6.keys.includes('__proto__'));
 } catch (e) {
   R.fatal = String(e && e.message || e);
 }

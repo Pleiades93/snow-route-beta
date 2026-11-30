@@ -3348,6 +3348,46 @@
     "parts/whatsnew.js": "9f4061cef5cd07e0b24386c249de3b428fa73dce9b7fe0deb059eaf2c1b8b53d"
    },
    "issued": "2026-11-29 audit-fixes-phase-2"
+  },
+  {
+   "id": "audit-fixes-phase-3",
+   "kind": "no-cut",
+   "reason": "Audit fixes Phase 3 (Beta 1.313): nothing removed, ported or restructured; the create parts gain deadlines, the segment-distance pick, the grid cap refusal and the settlement fixes.",
+   "changed": [
+    "parts/create-cache.js",
+    "parts/create-citydata.js",
+    "parts/create-fetch.js",
+    "parts/create-pick.js",
+    "parts/whatsnew.js"
+   ],
+   "files": {
+    "parts/create-cache.js": "2865a4236f57006dd803a83f7a87bcbdd2b4dd5517a1936af4bb1156b3479d35",
+    "parts/create-citydata.js": "c365bcafc6468d61680b1f00fd0cb52ac13e7fc524b8739ceef555b76b4dfde4",
+    "parts/create-fetch.js": "f98e1321d14349d407be52ab7bac054de67b3eb49f1d5337f741d6a87340371e",
+    "parts/create-pick.js": "1c528815504c4e50b467fbcfbb64114dca931c61bc27afabbe55a7ed15178709",
+    "parts/whatsnew.js": "d5ed9f5416b754b4f09d21851418f4580254d5863606ee3d447878b07221d934"
+   },
+   "issued": "2026-11-29 audit-fixes-phase-3"
+  },
+  {
+   "id": "audit-fixes-phase-3-r2",
+   "kind": "no-cut",
+   "reason": "Audit fixes Phase 3 (Beta 1.313): nothing removed, ported or restructured; the create parts gain deadlines, the segment-distance pick, the grid cap refusal and the settlement fixes.",
+   "changed": [
+    "parts/create-cache.js",
+    "parts/create-citydata.js",
+    "parts/create-fetch.js",
+    "parts/create-pick.js",
+    "parts/whatsnew.js"
+   ],
+   "files": {
+    "parts/create-cache.js": "2865a4236f57006dd803a83f7a87bcbdd2b4dd5517a1936af4bb1156b3479d35",
+    "parts/create-citydata.js": "c365bcafc6468d61680b1f00fd0cb52ac13e7fc524b8739ceef555b76b4dfde4",
+    "parts/create-fetch.js": "7c3688ffd0e8a83f88377548654d4c65c5e43c49fdf81c1945a208a161e65f7a",
+    "parts/create-pick.js": "fd81e408faad8e96c713cd75e2a9142b82402b6bd0eac3828e4951059f5bb758",
+    "parts/whatsnew.js": "d5ed9f5416b754b4f09d21851418f4580254d5863606ee3d447878b07221d934"
+   },
+   "issued": "2026-11-29 audit-fixes-phase-3"
   }
  ]
 }

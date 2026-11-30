@@ -14,9 +14,13 @@ function draftStreets() { return draft ? Object.keys(draft.roads) : []; }
 
 // ---- city-first preparation ---- a picked city loads whole, once; every tap then resolves locally, no per-tap network
 /** @type {CrTiming} */
-const CR_TIMING = { budgetMs: 120000, attempt1Ms: 70000, topupBudgetMs: 90000, topupAttempt1Ms: 60000, capBytes: 2 * 1024 * 1024, cityCapBytes: 60 * 1024 * 1024, attemptStallMs: 60000, packFirstByteMs: 120000, packStallMs: 60000, stallMs: 180000 }; // Beta 1.229: stallMs - the no-progress bound for a whole street-grid / area preparation: if NOTHING has landed for this long the load cannot progress, and the watchdogs (crGridWatchdog in create-cache.js, crPrepWatchdog in create-citydata.js) force the existing failed/degraded landing instead of a readout percentage that never moves again (Andrew's Aurora stall). Sized off the fetch budget above: a full budget of honest trying (120s) plus a minute of slack, so a slow-but-alive load is never cut - the preparation watchdogs see LANDINGS, not bytes, so their bound must stay above the whole fetch budget or they would cut fetches the budget itself would have let live. Beta 1.246: attemptStallMs - the OTHER stall rule, one level down (Andrew's Apple-standard rule): inside crOverpassFetch, an attempt that has produced NO BYTES for this long is aborted and the fetch moves to its next instance inside the same budget; the answer landing and every chunk re-arm it, so a slow-but-alive download (bytes trickling) is never cut by it - it lives or dies by its attempt cap and the budget alone. The two rules are not interchangeable: the attempt rule cannot see the unbudgeted wedges the watchdogs exist for (a pack download, a saved-grid read - promises with no bytes to watch), and the watchdogs cannot see bytes. Beta 1.249: packFirstByteMs / packStallMs - the city pack download's own two windows (crPackDownload, create-citydata.js), the silence rules' third seat: a pack is ONE static file whose host spends real time producing a big city's answer before the first byte moves, so its pre-first-byte window is the generous 120 s (Andrew's ruling, 2026-11-19), and once bytes flow the window tightens to the same 60 s the attempt rule uses. A silence kill there retries inside crPackLoad's cached promise, bounded by stallMs itself (referenced from crPackLoad, never restated) - the preparation watchdogs stay the outer backstop, exactly as they were. The battery shrinks them like every other budget here. // ONE overall deadline per fetch with the attempt budgets defined INSIDE it - the primary may take at most attempt1Ms, so the fallback always keeps a meaningful reserve. Verify round (CG-PF-07): the TOP-UP budgets obey the same measured profile as the batch - the primary's measured successes were 40.6/52.7 s, so a 40 s top-up cap reproduced the PF-02 failure on the exception path; the top-up primary now gets 60 s of its 90 s. An object (not bare consts) as the honest test seam: the battery shrinks budgets and caps instead of waiting out real minutes.
+const CR_TIMING = { budgetMs: 120000, attempt1Ms: 70000, topupBudgetMs: 90000, topupAttempt1Ms: 60000,
+  capBytes: 2 * 1024 * 1024, cityCapBytes: 60 * 1024 * 1024, attemptStallMs: 60000, packFirstByteMs: 120000,
+  packStallMs: 60000, packIndexMs: 15000, citySearchMs: 15000, idbOpenMs: 10000, backoff429Ms: 5000,
+  stallMs: 180000 }; // one deadline table for every create wait; the battery shrinks fields in place
 const CR_INNER_KM = 2, CR_BUFFER_KM = 1, CR_TOPUP_RING_KM = 2; // the fallback footprint: a fixed ~4x4 km box plus 1 km buffer - geographic, never viewport-derived
 const CR_CELL_KM = 4, CR_GRID_PARALLEL = 3, CR_CELL_TRIES = 2; // the grid: ~4x4 km cells, at most 3 fetches in flight, each cell retried once before it is marked failed
+const CR_GRID_MAX_CELLS = 120; // a service-backed grid past the cap is refused whole, never fetched
 let crSession = 0; // bumped on every enterCreate and exitCreate
 /** @type {CrCity|null} */
 let crCity = null; // { name, lat, lon, bbox } - the city in scope (lat/lon/bbox null when only the name is known)
@@ -46,7 +50,7 @@ function crPrepBegin() { crSetPrepState('preparing'); crPrepFail = null; crFailF
 /** @type {any} */
 let crPrepAnchor = null; // where Retry / a not-ready tap re-prepares
 /** @type {Record<string,any>} */
-let crPending = {}; // streets whose shape reaches beyond verified coverage (fail-closed): listed as pending, NEVER added half-known
+let crPending = Object.create(null); // streets whose shape reaches beyond verified coverage (fail-closed): listed as pending, NEVER added half-known
 /** @type {Record<string,boolean>} */
 let crToppedUp = {}; // '<full name>@<gen>' -> true: a street's ONE top-up per coverage generation is spent
 let crCityReturn = 'doors'; // where the city pane's Back lands
@@ -64,7 +68,10 @@ function crAreaQL(box, timeoutS) { return crQL('"name"]["highway"', box, timeout
 /** @param {string} osmName @param {RouteBox} box @param {number} timeoutS @returns {string} */
 function crNameQL(osmName, box, timeoutS) { return crQL('"name"="' + osmName.replace(/(["\\])/g, '\\$1') + '"', box, timeoutS); }
 /** @param {any} op @returns {void} */
-function crAbortOp(op) { try { if (op && op.ctl) op.ctl.abort(); } catch (e) {} } // stop an in-flight fetch's download, not just its right to land (CG-PF-10: Cancel/exit/supersede abort the request itself)
+function crAbortOp(op) { // stop an in-flight download, not just its right to land
+  try { if (op && op.ctl) op.ctl.abort(); } catch (e) {}
+  try { if (op && op.packSlug) crPackAbort(op.packSlug); } catch (e) {}
+}
 /** @param {any} r @param {((total: number) => string|null)|undefined} onChunk @returns {Promise<any>} */
 async function crReadBodyText(r, onChunk) { // the shared response consumption (stream, accumulate, decode); every policy (timers, caps, checks) stays at the callers
   if (!r.body || typeof r.body.getReader !== 'function') return { fallback: true };
@@ -100,7 +107,10 @@ async function crOverpassFetch(ql, budgetMs, attempt1Ms, sessionOk, op) {
     try {
       const r = await fetch(OVERPASS_URLS[i], { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'data=' + encodeURIComponent(ql), signal: ctl ? ctl.signal : undefined });
       armStall(); // the answer landing is progress: the body's silence clock starts from here
-      if (!r.ok) { lastFail = { ok: false, kind: 'error', status: r.status }; clearTimers(); continue; }
+      if (!r.ok) { lastFail = { ok: false, kind: 'error', status: r.status }; clearTimers();
+        if (r.status === 429 && i < OVERPASS_URLS.length - 1)
+          await new Promise(res => setTimeout(res, Math.min(CR_TIMING.backoff429Ms, Math.max(0, deadline - Date.now()))));
+        continue; }
       let text;
       if (r.body && typeof r.body.getReader === 'function') {
         const read = await crReadBodyText(r, (total) => { // consumption is crReadBodyText's; the policies ride the hook in order: byte cap, silence re-arm, session check
@@ -134,7 +144,7 @@ async function crOverpassFetch(ql, budgetMs, attempt1Ms, sessionOk, op) {
 /** @param{RouteBox} box @param{string|null} name @param{number} budgetMs @param{number} attempt1Ms @param{(() => boolean)|null|undefined} sessionOk @param{any} op @returns{Promise<any>} */
 async function crSourceExtract(box, name, budgetMs, attempt1Ms, sessionOk, op) {
   // the seam: every extract comes through this one function; packs plug in behind it, the service is the fallback
-  const pk = await crPackServe(box, name, sessionOk);
+  const pk = await crPackServe(box, name, sessionOk, op, budgetMs);
   if (pk) return pk;
   const ql = name ? crNameQL(name, box, Math.ceil(budgetMs / 1000)) : crAreaQL(box, Math.ceil(budgetMs / 1000));
   return crOverpassFetch(ql, budgetMs, attempt1Ms, sessionOk, op);

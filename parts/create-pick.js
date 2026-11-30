@@ -10,7 +10,8 @@ function crHintAction() { // the one decision for the hint button: label and cli
   }
   if (crPrepState === 'failed') {
     if (crFailFromGrid) return { label: 'Retry', act: 'resume' }; // a failed GRID retries its missing cells
-    if (crPrepFail && crPrepFail.kind === 'dense') return { label: 'Prepare this area', act: 'prepare-centre' }; // a dense BOX failure: retrying the same anchor cannot help (fixed footprint) - prepare wherever the map now sits (CG-PF-09)
+    if (crPrepFail && (crPrepFail.kind === 'dense' || crPrepFail.kind === 'toobig'))
+      return { label: 'Prepare this area', act: 'prepare-centre' }; // a dense BOX failure: retrying the same anchor cannot help (fixed footprint) - prepare wherever the map now sits (CG-PF-09)
     return { label: 'Retry', act: 'retry-anchor' }; // a failed BOX re-runs at its own anchor
   }
   if (crPrepState === 'ready') return { label: '', act: '' }; // an offer in the ready state is the crWanted case above; a healthy city offers no button of its own
@@ -97,7 +98,7 @@ const DRAFT = {
   /** @returns {void} */
   clearAll() { // Clear-all's wholesale reset: maps replaced (null-prototype), generation bumped, pending cleared, session reset, then the one render
     draft.roads = Object.create(null); draft.primaries.clear(); draft.osmNames = Object.create(null); draft.sectors = Object.create(null); draft.parts = Object.create(null);
-    crGeomGen++; crPending = {}; // the wholesale replacement keeps both mutation duties: bump the generation, clear pending (else the sweep re-adds cleared streets)
+    crGeomGen++; crPending = Object.create(null); // the wholesale replacement keeps both mutation duties: bump the generation, clear pending (else the sweep re-adds cleared streets)
     crSectorReset();
     DRAFT.render();
   }
@@ -402,7 +403,7 @@ function crPickCity(it) {
     try { lsSet(LS_GLOBAL.lastArea, name) /* write-safe: only the next area suggestion can be stale */; } catch (e) {}
     crEnterPickFromCity();
   };
-  if (crCity) { askDiscard(() => { draft = newDraft(); crPending = {}; apply(); }); return; } // the reset is guarded: crPickCity is the one landing both doors share; a first pick keeps its draft
+  if (crCity) { askDiscard(() => { draft = newDraft(); crPending = Object.create(null); apply(); }); return; } // the reset is guarded: crPickCity is the one landing both doors share; a first pick keeps its draft
   apply();
 }
 /** @returns {void} */
@@ -945,12 +946,14 @@ async function crRunCitySearch() {
   const landRequest = landIfCurrent(settledText, text => landSearch() && input.value === text);
   if (crCityCtl) { try { crCityCtl.abort(); } catch (e) {} }
   const ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null; crCityCtl = ctl;
+  let timedOut = false, /** @type {any} */ searchTo = null;
   crCityShowSkeletons();
   try {
     const waitMs = 1000 - (Date.now() - crCityOnlineAt); // the service caps one request per second: a search inside the second waits out the remainder
     if (waitMs > 0) await new Promise(r => setTimeout(r, waitMs));
     if (!landRequest()) return; // typed on, cleared or picked during the wait: the settled word is gone, no request fires
     crCityOnlineAt = Date.now();
+    searchTo = ctl ? setTimeout(() => { timedOut = true; try { ctl.abort(); } catch (e) {} }, CR_TIMING.citySearchMs) : null; // a stalled search lands as a failure: the skeletons never wait forever
     const r = await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&featuretype=city&limit=6&countrycodes=ca&viewbox=' + [CR_ON_BOUNDS.w,
       CR_ON_BOUNDS.n,
       CR_ON_BOUNDS.e,
@@ -970,7 +973,8 @@ async function crRunCitySearch() {
       if (!places.length) { const d = document.createElement('div'); d.className = 'rmNote'; d.textContent = 'No city matched that search. Check the spelling, or go Back and pick from the list.'; b.appendChild(d); }
     });
   // a failed search resolves through the animation: the skeletons leave by the glide, never a pop, never stuck
-  } catch (e) { if (landError() && !(e && e.name === 'AbortError')) { crCityBoxSwap(b => { b.innerHTML = ''; }); } }
+  } catch (e) { if (landError() && (timedOut || !(e && e.name === 'AbortError'))) { crCityBoxSwap(b => { b.innerHTML = ''; }); } }
+  finally { if (searchTo) clearTimeout(searchTo); }
 }
 
 // ---- geometry cache ---- stretches compute once per geometry change, shared by every consumer; invalidation keys on identity + generation
@@ -1390,6 +1394,7 @@ function enterCreate(stage) {
   creating = true;
   crSectorReset(); crSectorSession.collapsed = false; crSettleMorph(); // every creation starts un-trimmed with the panel up (any morph an earlier creation left in flight lands first)
   crSession++; // a fresh creation session: async completions born in any earlier session are obsolete from here (CG-PF-05)
+  crPickBusy = false; // a pick still in flight from a closed session never blocks this one's taps
   document.body.classList.add('creating');
   followPaused = true; // the camera belongs to the picking; GPS is device state, not stopped: follow resumes from Locate afterwards
   try { deselect(); } catch (e) {} closeSheets();
@@ -1408,7 +1413,7 @@ function exitCreate() {
   crPackCtx = null; crPackNote = ''; // the pack context belongs to the closed session's city: the next creation re-decides its source
   crAbortOp(crTopOp); crTopOp = null;
   // state routes through the setter; crFailFromGrid clears with the session, never surviving into a new one
-  crCov = null; crCity = null; crSetPrepState('none'); crPrepFail = null; crFailFromGrid = false; crPrepAnchor = null; crPending = {}; crToppedUp = {}; crWanted = null;
+  crCov = null; crCity = null; crSetPrepState('none'); crPrepFail = null; crFailFromGrid = false; crPrepAnchor = null; crPending = Object.create(null); crToppedUp = {}; crWanted = null;
   $('crHintBtn').style.display = 'none';
   crResetSearch(); // the close ends the search through the owner: no in-flight suggestion lands after the flow closes
   crIsectClear(); // the street text dies with the session: emptying runs through crIsectClear, so a crossing's marker dies too
@@ -1986,6 +1991,7 @@ async function pickStreet(osmName, lngLat) {
       const got = await crSourceExtract(box, osmName, CR_TIMING.topupBudgetMs, CR_TIMING.topupAttempt1Ms, () => creating && crSession === session && crCovGen === gen, op);
       if (!creating || crSession !== session || crCovGen !== gen || !draft) return; // obsolete: land nowhere (CG-PF-05)
       if (!got.ok) {
+        if (got.kind === 'unreachable') delete crToppedUp[topKey]; // a transient failure never spends the one-shot: a re-tap retries
         if (got.kind === 'error' || got.kind === 'badjson') showBanner(shortStreetName(name) + ' not added', 'The street service answered with an error');
         else if (got.kind !== 'stale' && got.kind !== 'dense') showBanner(shortStreetName(name) + ' not added', 'The street service did not answer');
         crRenderHint();
@@ -1994,7 +2000,7 @@ async function pickStreet(osmName, lngLat) {
       crCovMerge(got.json.elements, null); // the top-up's box verifies this resolution but never joins coverage: a later street earns its own proof
       const res = crResolve(osmName, lngLat, box);
       if (res.status === 'ok') crAddStreet(name, res.segs); else crPendStreet(name, lngLat, res.run, box);
-    } finally { if (crTopOp === op) crTopOp = null; crPickBusy = false; } // every exit releases the picker: the busy flag is the in-flight pick's alone, never a newer operation's
+    } finally { if (crTopOp === op) crTopOp = null; if (crSession === session) crPickBusy = false; } // every exit releases the picker, but only its own session's flag
     return;
   }
   if (exists) { crOpenSectors(name); return; } // an extract exists but holds no verified box yet - the picked street's sectors are still the honest door

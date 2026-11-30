@@ -1,5 +1,34 @@
 # Changelog
 
+## Beta 1.313 — 2026-11-29
+
+The Create Route round of the outside audit (findings #283 to #292,
+graded before fixing; the audit summary's own wording named files and
+features this app does not have, so each fix lands on the real defect the
+graders verified under that number). Loading the city catalogue could
+hang forever on one stalled answer, and a failed load was then kept for
+the whole session: the load now has a deadline, and only a load that
+answers is kept, so the next try can succeed. Tapping a street picks the
+run the tap actually lies on, measured along the street, not the run
+whose end happens to sit nearest. A city pack read during street loading
+now shares the caller's time budget and stops with it, and stopping or
+leaving a load stops the pack download behind it. The city search gives
+up at a deadline instead of leaving its loading rows up forever. A city
+whose street grid runs past 120 cells is refused whole with a plain
+message, per Andrew's call, rather than loaded in part; a too-busy
+answer (HTTP 429) from the street service now backs off before trying
+the next mirror. A street top-up that never got an answer no longer
+spends its one try, per Andrew's call: the try is spent only when the
+service answers, well or badly. The street cache's database open has a
+deadline, so a wedged open can no longer block every cache save behind
+it silently, and a cache delete settles on abort as well as success and
+error. Pending street bookkeeping now lives in a prototype-free map, so
+a street named like a builtin cannot corrupt it. A finished street grid
+now runs its finish step once, not twice. A new drive (drive243) pins
+the catalogue, pick, search, grid cap, backoff, top-up and cache
+behaviour, and drive174 gains the prototype-named pending checks; each
+new check was observed failing without its fix.
+
 ## Beta 1.312 — 2026-11-29
 
 The Data Guardian round of the outside audit (findings #266, #267, #268,

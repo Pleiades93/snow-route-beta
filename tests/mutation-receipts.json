@@ -3523,6 +3523,114 @@
    "red": "mutation tree: proof-pack-cache-c01 FAIL on exactly the four size-map behaviour checks - refresh invalidation, invalidation-before-first-replacement order, failed-write delete, unweighed-replacement measurement drop (exit 1); the other 14 checks pass",
    "green": "real tree: proof-pack-cache-c01 - all 18 checks PASS, including the op-order assertion (the invalidation is logged before the first cache put) and scenario 6 (a complete pack's full refresh replaces the measured file unweighed and the persisted map carries no entry for it)",
    "issued": "2026-11-29 audit-fixes-phase-2"
+  },
+  {
+   "id": "audit-fixes-phase-3-drive243",
+   "check": "tests/browser/drive243.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive243.mjs": "a4b56efc49cca6ca47eea91ed3302281af4f964fb8948239ed5630841dca3880"
+   },
+   "mutation": "parts/create-cache.js, create-citydata.js, create-fetch.js and create-pick.js restored to their pre-fix content (Beta 1.312) in a scratch copy; full assemble",
+   "red": "scratch copy: drive243 - A1/A2/A3 FAIL (a failed catalogue load is cached for the session; a hung load never settles), B1 FAIL (the vertex-nearer run is picked over the run the tap lies on), C1/C2 FAIL (pack downloads not aborted by grid stop or the op handle), C3/C4 FAIL (stale busy flag kept; an old session's finally clears the new one), D1 FAIL (search skeletons hang), E1 FAIL (the over-cap city is not refused), E2 FAIL (grid finish count 2), E3 FAIL (429 backoff dt 0), F1 FAIL (the one-shot is spent on a transient failure), G1/G2 FAIL (a wedged IndexedDB open never settles); S0/B2/F2/F3/F4 pass",
+   "green": "real tree: drive243 20/20 checks, 0 exceptions - PASS",
+   "issued": "2026-11-29 audit-fixes-phase-3"
+  },
+  {
+   "id": "audit-fixes-phase-3-drive174",
+   "check": "tests/browser/drive174.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive174.mjs": "25fe9f9b7f208b57e9d311526afc6aafbf7c34075766bc431dfddedbf392b607"
+   },
+   "mutation": "parts/create-fetch.js and create-pick.js restored to their pre-fix content (Beta 1.312) in a scratch copy; full assemble",
+   "red": "scratch copy: drive174 - T5 FAIL (the real crPendStreet does not store a __proto__ street as an own pending entry), T6 FAIL (the pending map is not prototype-free after DRAFT.clearAll); T1-T4 pass",
+   "green": "real tree: drive174 6/6 checks, 0 exceptions - PASS",
+   "issued": "2026-11-29 audit-fixes-phase-3"
+  },
+  {
+   "id": "audit-fixes-phase-3-proof-1235",
+   "check": "tests/proof/proof-1235.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-1235.mjs": "bc6559026d3a0fe50c296c4bc2c73f71d51fad7ffea7d268e5fd8933f71b2b5c"
+   },
+   "mutation": "parts/create-pick.js restored to its pre-fix content (Beta 1.312) in a scratch copy - the crRunCitySearch catch line without the search deadline",
+   "red": "scratch copy: proof-1235 17 passed, 1 failed - B11 FAIL (the pinned catch line is the pre-deadline text)",
+   "green": "real tree: proof-1235 18 passed, 0 failed",
+   "issued": "2026-11-29 audit-fixes-phase-3"
+  },
+  {
+   "id": "audit-fixes-phase-3-proof-mut-idb-open",
+   "check": "tests/proof/proof-mut-idb-open.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-mut-idb-open.mjs": "f5c4f5d8cda0395c0bdadff57c11159b159cebe6e7e461ea57bba980509cf61c"
+   },
+   "mutation": "parts/create-cache.js restored to its pre-fix content (Beta 1.312) in a scratch copy - crIdbOpen with no deadline",
+   "red": "scratch copy: proof-mut-idb-open 1 FAILING - a wedged open (no event ever fires) never settles; the five standing contract checks pass",
+   "green": "real tree: proof-mut-idb-open all pass (6 checks, including the wedged-open deadline)",
+   "issued": "2026-11-29 audit-fixes-phase-3"
+  },
+  {
+   "id": "audit-fixes-phase-3-drive243-r2",
+   "check": "tests/browser/drive243.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive243.mjs": "f2dc70a068d60a0fbf08019dadc24761c6f59d43626a8b886ae4d347391590c4"
+   },
+   "mutation": "parts/create-cache.js, create-citydata.js, create-fetch.js and create-pick.js restored to their pre-fix content (Beta 1.312) in a scratch copy; full assemble",
+   "red": "scratch copy: drive243 - A1/A2/A3 FAIL (a failed catalogue load is cached for the session; a hung load never settles), B1 FAIL (the vertex-nearer run is picked over the run the tap lies on), C1/C2 FAIL (pack downloads not aborted by grid stop or the op handle), C3/C4 FAIL (stale busy flag kept; an old session's finally clears the new one), D1 FAIL (search skeletons hang), E1 FAIL (the over-cap city is not refused), E2 FAIL (grid finish count 2), E3 FAIL (429 backoff dt 0), F1 FAIL (the one-shot is spent on a transient failure), G1/G2 FAIL (a wedged IndexedDB open never settles); S0/B2/F2/F3/F4 pass",
+   "green": "real tree: drive243 20/20 checks, 0 exceptions - PASS (re-run after the PR-limits line wraps: still 20/20)",
+   "issued": "2026-11-29 audit-fixes-phase-3"
+  },
+  {
+   "id": "audit-fixes-phase-3-drive174-r2",
+   "check": "tests/browser/drive174.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive174.mjs": "35dceed7f9eef74622830bb69823aa96485f5f0702bf0c4c7ec2791084329540"
+   },
+   "mutation": "parts/create-fetch.js and create-pick.js restored to their pre-fix content (Beta 1.312) in a scratch copy; full assemble",
+   "red": "scratch copy: drive174 - T5 FAIL (the real crPendStreet does not store a __proto__ street as an own pending entry), T6 FAIL (the pending map is not prototype-free after DRAFT.clearAll); T1-T4 pass",
+   "green": "real tree: drive174 6/6 checks, 0 exceptions - PASS (re-run after the comment trims: still 6/6)",
+   "issued": "2026-11-29 audit-fixes-phase-3"
+  },
+  {
+   "id": "audit-fixes-phase-3-proof-mut-idb-open-r2",
+   "check": "tests/proof/proof-mut-idb-open.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-mut-idb-open.mjs": "80200990ccc3fa7d154bf92d398ae98df5caad6da29b9375e2f252347240772d"
+   },
+   "mutation": "parts/create-cache.js restored to its pre-fix content (Beta 1.312) in a scratch copy - crIdbOpen with no deadline",
+   "red": "scratch copy: proof-mut-idb-open 1 FAILING - a wedged open (no event ever fires) never settles; the five standing contract checks pass",
+   "green": "real tree: proof-mut-idb-open all pass (6 checks, including the wedged-open deadline)",
+   "issued": "2026-11-29 audit-fixes-phase-3"
+  },
+  {
+   "id": "audit-fixes-phase-3-drive243-r3",
+   "check": "tests/browser/drive243.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive243.mjs": "86c62fadfed7dd625373c75781d799bc047c5caaf67b2b5c5a22d9781d526d63"
+   },
+   "mutation": "parts/create-cache.js, create-citydata.js, create-fetch.js and create-pick.js restored to their pre-fix content (Beta 1.312) in a scratch copy; full assemble",
+   "red": "scratch copy: drive243 - A1/A2/A3 FAIL (a failed catalogue load is cached for the session; a hung load never settles), B1 FAIL (the vertex-nearer run is picked over the run the tap lies on), C1/C2 FAIL (pack downloads not aborted by grid stop or the op handle), C3/C4 FAIL (stale busy flag kept; an old session's finally clears the new one), D1 FAIL (search skeletons hang), E1 FAIL (the over-cap city is not refused), E2 FAIL (grid finish count 2), E3 FAIL (429 backoff dt 0), F1 FAIL (the one-shot is spent on a transient failure), G1/G2 FAIL (a wedged IndexedDB open never settles); S0/B2/F2/F3/F4 pass",
+   "green": "real tree: drive243 20/20 checks, 0 exceptions - PASS (final bytes, after the PR-limits wraps and comment trims)",
+   "issued": "2026-11-29 audit-fixes-phase-3"
+  },
+  {
+   "id": "audit-fixes-phase-3-drive174-r3",
+   "check": "tests/browser/drive174.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive174.mjs": "798447b115b34b1da696fcc1ac5c6e547d4d1ea39100ece6733f5ef779ab9fc9"
+   },
+   "mutation": "parts/create-fetch.js and create-pick.js restored to their pre-fix content (Beta 1.312) in a scratch copy; full assemble",
+   "red": "scratch copy: drive174 - T5 FAIL (the real crPendStreet does not store a __proto__ street as an own pending entry), T6 FAIL (the pending map is not prototype-free after DRAFT.clearAll); T1-T4 pass",
+   "green": "real tree: drive174 6/6 checks, 0 exceptions - PASS (final bytes, after the comment trims)",
+   "issued": "2026-11-29 audit-fixes-phase-3"
   }
  ]
 }

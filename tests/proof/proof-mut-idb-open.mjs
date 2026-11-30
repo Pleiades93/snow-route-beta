@@ -28,7 +28,7 @@ let fails = 0;
 function check(label, cond) { console.log((cond ? 'PASS: ' : 'FAIL: ') + label); if (!cond) fails++; }
 
 function load(extra) {
-  const ctx = vm.createContext({ CR_IDB_NAME: 'cr-test', CR_IDB_STORE: 'cities', ...extra });
+  const ctx = vm.createContext({ CR_IDB_NAME: 'cr-test', CR_IDB_STORE: 'cities', CR_TIMING: { idbOpenMs: 50 }, setTimeout, clearTimeout, ...extra });
   vm.runInContext(fnText + '\nthis.__open = crIdbOpen;', ctx);
   return ctx.__open;
 }
@@ -58,6 +58,14 @@ function load(extra) {
   check('resolves the opened database when IndexedDB is present', (await p) === fakeDb);
   // The open version is pinned: a higher one poisons later opens.
   check('opens the cache database at version 1', calls.length === 1 && calls[0][0] === 'cr-test' && calls[0][1] === 1);
+}
+// A wedged open (audit #289) settles null at the deadline instead of
+// leaving its caller pending forever.
+{
+  const fakeIdb = { open() { return {}; } };
+  const open = load({ indexedDB: fakeIdb });
+  const settled = await Promise.race([open().then(v => ({ done: true, v })), new Promise(r => setTimeout(() => r({ done: false }), 1000))]);
+  check('a wedged open resolves null at the deadline', settled.done === true && settled.v === null);
 }
 console.log(fails ? `proof-mut-idb-open: ${fails} FAILING` : 'proof-mut-idb-open: all pass');
 process.exit(fails ? 1 : 0);
