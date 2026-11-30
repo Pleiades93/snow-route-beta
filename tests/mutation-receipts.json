@@ -3397,7 +3397,7 @@
    "check": "tests/browser/drive145.mjs",
    "kind": "mutation",
    "files": {
-    "tests/browser/drive145.mjs": "9ff118e68ac0986d67a109c7b3cbbbec6ad8daf934fd13007d28b2def83af3a7"
+    "tests/browser/drive145.mjs": "b07c959c903c5ee4f3b25f953dd4c2d9ef6d2d1751234b0fc25e34837f1b537c"
    },
    "mutation": "parts/app4.js restored to pre-fix content (git HEAD, Beta 1.310) in a scratch copy - the restore drop banner absent; full assemble",
    "red": "scratch copy: drive145 N13d, N13e, N13f, N13g FAIL (no banner on restores carrying unknown names in done, v1 fields, history items or object-form notes); the other 59 checks pass. CI run 46323697780 showed the same four failing on the phase tree before the flip, with banner shown: true in its own data",
@@ -4050,6 +4050,18 @@
    "mutation": "the intermediate alphabet: the retired sheetClose/paceClose actions removed but no tap-away action yet (the state after the app change, before the model learned the new close path)",
    "red": "seed 7 FAILS at step 5: after paceBtn opens the Pace panel the available-action set is empty (the canvas centre is covered at half detent and the X escape is gone) - invariant actionAvailable, expected true, observed false",
    "green": "real tree: fuzz seed 7 clean, 60 steps; the trace shows tap-away chosen at step 5, the dead state, and after every later paceBtn/streetsBtn open",
+   "issued": "2026-11-30 note-popup-phase"
+  },
+  {
+   "id": "note-popup-phase-drive145",
+   "check": "tests/browser/drive145.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive145.mjs": "b0c49b9ca420e6e5d6f5d35e7071734ad62f2d1845fbfa7205014891d2caa55f"
+   },
+   "mutation": "the historical tree: the four changed parts files (head.html, app2.js, app3.js, app4.js) at the branch base (Beta 1.314), full assemble - the sheet X buttons, their corner style and the pack stamp all present",
+   "red": "the re-derived N15 and N15c expressions both read false on the historical tree (sheet-head buttons present; corner artwork stamped); in CI the pre-fix-form checks failed as N15/N15c against the fixed tree (61/63, shard 5)",
+   "green": "real tree: both re-derived expressions read true in a direct probe of the booted app; drive145 judges the rest unchanged in CI",
    "issued": "2026-11-30 note-popup-phase"
   }
  ]
