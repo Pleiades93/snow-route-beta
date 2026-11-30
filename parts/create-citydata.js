@@ -3,7 +3,7 @@
 let crPackCtx = null; // { slug, bbox, failed } while the active city's preparation is pack-backed; null = the service is the source
 let crPackNote = ''; // the pack source state ('' = undecided, 'service' = fell back to the street service)
 /** @type {Promise<any>|null} */
-let crPackIndexP = null; // the session's catalogue promise (null result cached too: no library this session)
+let crPackIndexP = null; // the session's catalogue promise: a successful answer is cached; a failure clears it for a retry
 let crPackIndexKnown = false; // the catalogue answered: an unlisted city is the live service's dataset ('overpass'); an unanswered catalogue states no identity
 let crPackLoads = /** @type {Record<string,Promise<any>>} */ (Object.create(null)); // slug -> Promise<elements>: the session's downloaded packs, adapted once
 const crPackCtls = /** @type {Record<string,any>} */ (Object.create(null)); // slug -> the current download attempt's AbortController, owned by the load: dropping the load can abort the attempt itself
@@ -14,16 +14,21 @@ function crPackSlugOk(s) { return typeof s === 'string' && /^[a-z0-9][a-z0-9_-]*
 /** @returns {Promise<any>} */
 function crPackIndexLoad() {
   if (!crPackIndexP) {
-    crPackIndexP = (async () => {
+    const p = (async () => {
+      const ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+      const kill = () => { if (ctl) { try { ctl.abort(); } catch (e) {} } };
+      const to = ctl ? setTimeout(kill, CR_TIMING.packIndexMs) : null; // a stalled catalogue answers within the deadline, never whenever the network feels like it
       try {
-        const r = await fetch('packs/index.json', { cache: 'no-cache' });
+        const r = await fetch('packs/index.json', { cache: 'no-cache', signal: ctl ? ctl.signal : undefined });
         if (!r.ok) return null;
         const ix = await r.json();
         const cities = (ix && Array.isArray(ix.cities) && ix.cities.length) ? ix.cities : null;
         if (cities) crPackIndexKnown = true;
         return cities;
-      } catch (e) { return null; }
+      } catch (e) { return null; } finally { if (to) clearTimeout(to); }
     })();
+    crPackIndexP = p;
+    p.then(cities => { if (!cities && crPackIndexP === p) crPackIndexP = null; }); // only a real answer is cached: a failure frees the next open to retry
   }
   return crPackIndexP;
 }
@@ -97,15 +102,19 @@ function crPackLoad(slug, force) { // adapted into the extract shape; ids are ne
   p.catch(() => { if (crPackLoads[slug] === p) delete crPackLoads[slug]; });
   return p;
 }
-/** @param{RouteBox} box @param{string|null} name @param{(() => boolean)|null|undefined} sessionOk @returns{Promise<any>} */
-async function crPackServe(box, name, sessionOk) { // a way belongs when any of its points lies in the box, geometry returned whole; null when no pack applies
+/** @param{RouteBox} box @param{string|null} name @param{(() => boolean)|null|undefined} sessionOk @param{any} op @param{number} budgetMs @returns{Promise<any>} */
+async function crPackServe(box, name, sessionOk, op, budgetMs) { // a way belongs when any of its points lies in the box, geometry returned whole; null when no pack applies
   const ctx = crPackCtx;
   if (!ctx || ctx.failed) return null;
   const EPS = 2e-6; // grid edges round to 6 decimals (~5 cm out): the grid's own rounding, not a coverage gap
   if (!(box.s >= ctx.bbox.s - EPS && box.n <= ctx.bbox.n + EPS && box.w >= ctx.bbox.w - EPS && box.e <= ctx.bbox.e + EPS)) return null; // outside the pack's coverage the service answers (its extract is the honest one there)
-  let els = null;
-  try { els = await crPackLoad(ctx.slug); } catch (e) { els = null; }
+  if (op) op.packSlug = ctx.slug; // the caller's abort handle reaches this download too, through crAbortOp
+  let els = /** @type {any} */ (null), budgetOut = false;
+  let /** @type {any} */ raceTo = null;
+  const loadP = crPackLoad(ctx.slug);
+  try { els = await (budgetMs > 0 ? Promise.race([loadP, new Promise(res => { raceTo = setTimeout(() => { budgetOut = true; res(null); }, budgetMs); })]) : loadP); } catch (e) { els = null; } finally { if (raceTo) clearTimeout(raceTo); }
   if (sessionOk && !sessionOk()) return { ok: false, kind: 'stale' }; // superseded while the pack downloaded: land nowhere (CG-PF-05)
+  if (budgetOut) return { ok: false, kind: 'unreachable' }; // the caller's budget ran out on the pack: a failed extract, not a second full budget at the service
   if (!els) {
     ctx.failed = true;
     if (!crPackNote) { crPackNote = 'service'; crRenderHint(); } // the pack fell back to the service; the state is recorded, not announced
@@ -113,7 +122,9 @@ async function crPackServe(box, name, sessionOk) { // a way belongs when any of 
   }
   const t0 = Date.now();
   const out = [];
-  for (const el of els) { if (name && el.tags.name !== name) continue; if (el.geometry.some(g => g.lat >= box.s && g.lat <= box.n && g.lon >= box.w && g.lon <= box.e)) out.push(el); }
+  /** @param {any} g @returns {boolean} */
+  const inBox = g => g.lat >= box.s && g.lat <= box.n && g.lon >= box.w && g.lon <= box.e;
+  for (const el of els) { if (name && el.tags.name !== name) continue; if (el.geometry.some(inBox)) out.push(el); }
   return { ok: true, json: { elements: out }, ms: Date.now() - t0 };
 }
 // the point normalisation for both cleaners: 1e7 rounding; a point survives only past 0.1 m from the last kept
@@ -207,7 +218,11 @@ function crResolve(osmName, lngLat, boundary) { // a run end is closed only insi
   if (!ways || !ways.length) return { status: 'absent' };
   const runs = chainWays(ways.map(w => w.pts));
   let best = null, bestD = Infinity;
-  for (const run of runs) for (const p of run.line) { const d = distM(p, [lngLat.lat, lngLat.lng]); if (d < bestD) { bestD = d; best = run; } }
+  for (const run of runs) { // segment distance, the clip step's own rule: a vertex-only choice hands the tap to the wrong run
+    let d = run.line.length === 1 ? distM(run.line[0], [lngLat.lat, lngLat.lng]) : Infinity;
+    for (let i = 1; i < run.line.length; i++) { const sd = crSegProjM([lngLat.lat, lngLat.lng], run.line[i - 1], run.line[i]).d; if (sd < d) d = sd; }
+    if (d < bestD) { bestD = d; best = run; }
+  }
   if (!best) return { status: 'absent' };
   // city clip: runs are cut at the boundary; a cut end is complete by definition, an original end is not
   if (!boundary && crCity && crCity.bbox && crInBox(crCity.bbox, lngLat.lat, lngLat.lng) && best.line.some(p => !crInBox(crCity.bbox, p[0], p[1]))) {

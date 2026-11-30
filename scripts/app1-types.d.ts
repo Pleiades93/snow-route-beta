@@ -259,7 +259,9 @@ type CrCity = { name: string, lat: number | null, lon: number | null, bbox?: Rou
 type CrPackCity = { slug: string, gen: string, bbox: RouteBox };
 
 /** The create fetch timing budget (create-fetch, CR_TIMING). */
-type CrTiming = { budgetMs: number, attempt1Ms: number, topupBudgetMs: number, topupAttempt1Ms: number, capBytes: number, cityCapBytes: number, attemptStallMs: number, packFirstByteMs: number, packStallMs: number, stallMs: number };
+type CrTiming = { budgetMs: number, attempt1Ms: number, topupBudgetMs: number, topupAttempt1Ms: number,
+  capBytes: number, cityCapBytes: number, attemptStallMs: number, packFirstByteMs: number, packStallMs: number,
+  packIndexMs: number, citySearchMs: number, idbOpenMs: number, backoff429Ms: number, stallMs: number };
 
 /** The fallback preparation's record (create-fetch owns the binding). */
 type CrPrepRec = { gen: number, session: number, anchor: any, startedAt: number, ticker: number | null, op: any };

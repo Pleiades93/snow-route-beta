@@ -175,6 +175,23 @@ The refresh and the boot heal each delete the map before
 replacing cached bodies, so a mid-refresh shutdown
 cannot leave stale sizes behind either; a replacement
 whose size cannot be read keeps no old measurement.
+AUDIT FIXES PHASE 3 (Beta 1.313, 2026-11-29): the one
+notification surface (#banner) gains one more line of
+work - a service city whose street grid runs past the
+120-cell cap is refused whole under the banner head
+"<city> is too large to load whole", and the create
+hint offers its standing Prepare this area door for
+that refusal. No new surface or element, no snow
+status changed; the banner's shape, stay and styling
+are the standing ones. The rest of the phase is below
+the surface: load and search deadlines, the tapped
+run chosen by distance along the street, pack budget
+and abort wiring, the top-up one-shot rule, and the
+street cache's settlement deadlines. Follow-ups at
+the same head re-pinned proof-1253 for the extended
+hint remedy, reworded one comment, and detached the
+refused grid so its resume cannot fetch the refused
+city whole; no surface change.
 
 ## The snow rule (one rule, app-wide)
 

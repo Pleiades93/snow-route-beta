@@ -4,13 +4,13 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "canonical_registry_sha256": "274a7d965a8b9334710b8764510c43b4cf87ae83ff4d9b2ce86c4ae9cdc2bf7e",
+  "canonical_registry_sha256": "041240bece88fa51660a1e6c6359c92ce2398f397cc38d1b9b6ba61294a8b90b",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "69a52fd738bdbea4adf8b132f5e7980c1acfaba562d768a383a84e0732d667e2",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "canonical": 1870,
-   "included": 1838,
+   "canonical": 1892,
+   "included": 1860,
    "excluded_total": 32,
    "excluded_by_reason": {
     "command references paths outside the repo tree": 9,
@@ -2521,7 +2521,7 @@
    "file": "parts/create-pick.js",
    "fix": "The pick-busy flag clears in a FINALLY (Beta 1.120): every exit path of a pick \u2014 success, failure, stale \u2014 must release the busy flag, or one failed pick bricks the whole create flow.",
    "id": "beta-1120-pick-busy-finally",
-   "pattern": "finally { if (crTopOp === op) crTopOp = null; crPickBusy = false; }",
+   "pattern": "finally { if (crTopOp === op) crTopOp = null; if (crSession === session) crPickBusy = false; }",
    "type": "grep_present"
   },
   {
@@ -2754,7 +2754,7 @@
    "file": "parts/create-citydata.js",
    "fix": "Streets are served through the PACK SEAM (crPackServe): the shipped street library is tried before the service \u2014 one seam decides provenance, so coverage from both sources is judged identically.",
    "id": "create-pack-seam",
-   "pattern": "async function crPackServe(box, name, sessionOk) {",
+   "pattern": "async function crPackServe(box, name, sessionOk, op, budgetMs) {",
    "type": "grep_present"
   },
   {
@@ -2762,7 +2762,7 @@
    "file": "parts/create-citydata.js",
    "fix": "The pack INDEX is fetched fresh (no-cache): a cached index would hide newly shipped city packs until the browser feels like revalidating.",
    "id": "create-pack-index-fetch",
-   "pattern": "const r = await fetch('packs/index.json', { cache: 'no-cache' });",
+   "pattern": "const r = await fetch('packs/index.json', { cache: 'no-cache', signal: ctl ? ctl.signal : undefined });",
    "type": "grep_present"
   },
   {
@@ -3689,7 +3689,7 @@
    "fix": "D-01 (2026-11-24): the discard guard on a city replacement lives in crPickCity's D-08 branch - the one landing every door shares. Beta 1.147's local askDiscard wrap on crPackPickCity is REMOVED by D-01: it reset the draft even on a first pick and double-reset on a replacement. The catalogue door now calls crPickCity directly, so a first pick keeps its draft and a replacement asks exactly once, here. Proven by drive170's three catalogue cases.",
    "fix_id": "d01-catalogue-guard-home",
    "id": "hypothesis-h2-askdiscard-wrap",
-   "pattern": "if (crCity) { askDiscard(() => { draft = newDraft(); crPending = {}; apply(); }); return; }",
+   "pattern": "if (crCity) { askDiscard(() => { draft = newDraft(); crPending = Object.create(null); apply(); }); return; }",
    "type": "grep_present"
   },
   {
@@ -4601,7 +4601,7 @@
    "fix": "D-08: a city pick that replaces a chosen city goes through askDiscard + full draft reset (fresh draft, pending cleared); a first pick applies directly and keeps its draft.",
    "fix_id": "carbon-phase1",
    "id": "carbon-b169-d08-city-switch-discard",
-   "pattern": "if (crCity) { askDiscard(() => { draft = newDraft(); crPending = {}; apply(); }); return; }",
+   "pattern": "if (crCity) { askDiscard(() => { draft = newDraft(); crPending = Object.create(null); apply(); }); return; }",
    "type": "grep_present"
   },
   {
@@ -4775,7 +4775,7 @@
    "fix": "D-04: Clear all bumps the geometry generation and clears the pending rows - the two duties every other roads mutation obeys (a cleared street could be re-added by the pending sweep).",
    "fix_id": "carbon-phase2",
    "id": "carbon-b170-d04-clearall-duties",
-   "pattern": "crGeomGen++; crPending = {}; // the wholesale replacement keeps both mutation duties",
+   "pattern": "crGeomGen++; crPending = Object.create(null); // the wholesale replacement keeps both mutation duties",
    "type": "grep_present"
   },
   {
@@ -11150,7 +11150,7 @@
    "fix": "Beta 1.253 (PR #138, merge 09b515d0; rollback: a revert PR restoring the Beta 1.252 behaviour under Beta 1.254). Cross-audit fix round 4 (#20): the create pick-stage hint button's label (crRenderHint) and its click handler interpreted the preparation state independently - the renderer keyed the failed state on crGrid's existence, the handler on crFailFromGrid (the failure's source) - so a fallback-box failure landing while a grid existed read 'Retry' while the click prepared a new area at the map centre, and crFailText's dense branch keyed its instructions the same wrong way. Both sides now consume ONE decision (crHintAction in create-pick.js: renderer takes the label, handler dispatches on the action and interprets no state; precedence Cancel > outstanding offer > state remedies; the failed state keys on crFailFromGrid), and crFailText's dense branch keys on crFailFromGrid too. The ready state offers no button and no dispatch (the Beta 1.153 design); degraded without a grid offers no button. Pinned in tests by proof-1253 (13 checks) + drive208 (both-ways: the dense-over-grid label and hint text fail on the 1.252 tree). If a probe here fails, the round has regressed - restore the shipped form. Re-pinned in the popup-round2 round (Beta 1.296): crFailText is deleted; the dense remedy keys on the failure source inside crHintAction itself (create-pick.js), which is what this probe pins now.",
    "fix_id": "audit-r4-hint",
    "id": "auditr4-failtext-key",
-   "pattern": "kind === 'dense') return { label: 'Prepare this area', act: 'prepare-centre' };",
+   "pattern": "(crPrepFail.kind === 'dense' || crPrepFail.kind === 'toobig')",
    "type": "grep_present"
   },
   {
@@ -16396,6 +16396,204 @@
    "id": "audit-p2-274-unweighed-drops-measurement",
    "pattern": "await packCache.put(u, res.clone()); packSizes.delete(href);",
    "type": "grep_present"
+  },
+  {
+   "id": "audit-p3-283-index-deadline",
+   "type": "grep_present",
+   "file": "parts/create-citydata.js",
+   "pattern": "const to = ctl ? setTimeout(kill, CR_TIMING.packIndexMs) : null;",
+   "fix": "Audit fixes Phase 3 (Create Route, Beta 1.313, 2026-11-29): #283 - crPackIndexLoad arms an AbortController deadline (CR_TIMING.packIndexMs) on the catalogue fetch, so one stalled answer cannot wedge the load.",
+   "fix_id": "audit-fixes-phase-3",
+   "added": "2026-11-29"
+  },
+  {
+   "id": "audit-p3-283-no-latch",
+   "type": "grep_present",
+   "file": "parts/create-citydata.js",
+   "pattern": "p.then(cities => { if (!cities && crPackIndexP === p) crPackIndexP = null; });",
+   "fix": "Audit fixes Phase 3 (Create Route, Beta 1.313, 2026-11-29): #283 - only a successful catalogue answer stays cached; a failed or timed-out load clears its own cache slot so the next attempt retries.",
+   "fix_id": "audit-fixes-phase-3",
+   "added": "2026-11-29"
+  },
+  {
+   "id": "audit-p3-284-segment-choice",
+   "type": "grep_present",
+   "file": "parts/create-citydata.js",
+   "pattern": "const sd = crSegProjM([lngLat.lat, lngLat.lng], run.line[i - 1], run.line[i]).d;",
+   "fix": "Audit fixes Phase 3 (Create Route, Beta 1.313, 2026-11-29): #284 - crResolve ranks runs by true point-to-segment distance along the run, not by nearest vertex.",
+   "fix_id": "audit-fixes-phase-3",
+   "added": "2026-11-29"
+  },
+  {
+   "id": "audit-p3-285-packserve-budget",
+   "type": "grep_present",
+   "file": "parts/create-citydata.js",
+   "pattern": "if (budgetOut) return { ok: false, kind: 'unreachable' };",
+   "fix": "Audit fixes Phase 3 (Create Route, Beta 1.313, 2026-11-29): #285 - crPackServe races the pack load against the caller's remaining budget and answers unreachable when it runs out, never a second hidden budget.",
+   "fix_id": "audit-fixes-phase-3",
+   "added": "2026-11-29"
+  },
+  {
+   "id": "audit-p3-285-op-packslug",
+   "type": "grep_present",
+   "file": "parts/create-citydata.js",
+   "pattern": "if (op) op.packSlug = ctx.slug;",
+   "fix": "Audit fixes Phase 3 (Create Route, Beta 1.313, 2026-11-29): #285 - crPackServe records its pack slug on the caller op before awaiting, so the op abort handle can stop the download.",
+   "fix_id": "audit-fixes-phase-3",
+   "added": "2026-11-29"
+  },
+  {
+   "id": "audit-p3-285-abortop-pack",
+   "type": "grep_present",
+   "file": "parts/create-fetch.js",
+   "pattern": "try { if (op && op.packSlug) crPackAbort(op.packSlug); } catch (e) {}",
+   "fix": "Audit fixes Phase 3 (Create Route, Beta 1.313, 2026-11-29): #285 - crAbortOp also aborts the pack download its op started.",
+   "fix_id": "audit-fixes-phase-3",
+   "added": "2026-11-29"
+  },
+  {
+   "id": "audit-p3-285-gridstop-pack",
+   "type": "grep_present",
+   "file": "parts/create-cache.js",
+   "pattern": "if (g.fromPack) crPackAbort(g.fromPack);",
+   "fix": "Audit fixes Phase 3 (Create Route, Beta 1.313, 2026-11-29): #285 - crGridStop aborts the pack behind a pack-backed grid, mirroring the stall path.",
+   "fix_id": "audit-fixes-phase-3",
+   "added": "2026-11-29"
+  },
+  {
+   "id": "audit-p3-285-busy-session",
+   "type": "grep_present",
+   "file": "parts/create-pick.js",
+   "pattern": "if (crSession === session) crPickBusy = false;",
+   "fix": "Audit fixes Phase 3 (Create Route, Beta 1.313, 2026-11-29): #285 - a finished pick clears the busy flag only for its own session.",
+   "fix_id": "audit-fixes-phase-3",
+   "added": "2026-11-29"
+  },
+  {
+   "id": "audit-p3-285-enter-resets-busy",
+   "type": "grep_present",
+   "file": "parts/create-pick.js",
+   "pattern": "crPickBusy = false; // a pick still in flight from a closed session never blocks this one's taps",
+   "fix": "Audit fixes Phase 3 (Create Route, Beta 1.313, 2026-11-29): #285 - entering Create clears a busy flag left over from a closed session.",
+   "fix_id": "audit-fixes-phase-3",
+   "added": "2026-11-29"
+  },
+  {
+   "id": "audit-p3-286-search-deadline",
+   "type": "grep_present",
+   "file": "parts/create-pick.js",
+   "pattern": "searchTo = ctl ? setTimeout(() => { timedOut = true;",
+   "fix": "Audit fixes Phase 3 (Create Route, Beta 1.313, 2026-11-29): #286 - the city search arms a deadline timer that aborts the fetch, so its loading rows cannot hang.",
+   "fix_id": "audit-fixes-phase-3",
+   "added": "2026-11-29"
+  },
+  {
+   "id": "audit-p3-286-timedout-catch",
+   "type": "grep_present",
+   "file": "parts/create-pick.js",
+   "pattern": "(timedOut || !(e && e.name === 'AbortError'))",
+   "fix": "Audit fixes Phase 3 (Create Route, Beta 1.313, 2026-11-29): #286 - a search that hit its deadline lands the error state (clears the box) instead of reading as a silent abort.",
+   "fix_id": "audit-fixes-phase-3",
+   "added": "2026-11-29"
+  },
+  {
+   "id": "audit-p3-287-grid-cap",
+   "type": "grep_present",
+   "file": "parts/create-fetch.js",
+   "pattern": "const CR_GRID_MAX_CELLS = 120;",
+   "fix": "Audit fixes Phase 3 (Create Route, Beta 1.313, 2026-11-29): #287 - the city grid cap is 120 cells (Andrew's 2026-11-29 decision).",
+   "fix_id": "audit-fixes-phase-3",
+   "added": "2026-11-29"
+  },
+  {
+   "id": "audit-p3-287-refusal",
+   "type": "grep_present",
+   "file": "parts/create-cache.js",
+   "pattern": "crPrepFail = { kind: 'toobig' };",
+   "fix": "Audit fixes Phase 3 (Create Route, Beta 1.313, 2026-11-29): #287 - a service city over the cap is refused whole with the toobig failure kind, never prepped in part.",
+   "fix_id": "audit-fixes-phase-3",
+   "added": "2026-11-29"
+  },
+  {
+   "id": "audit-p3-287-backoff429",
+   "type": "grep_present",
+   "file": "parts/create-fetch.js",
+   "pattern": "if (r.status === 429 && i < OVERPASS_URLS.length - 1)",
+   "fix": "Audit fixes Phase 3 (Create Route, Beta 1.313, 2026-11-29): #287 - an HTTP 429 from the street service backs off before the failover to the next mirror.",
+   "fix_id": "audit-fixes-phase-3",
+   "added": "2026-11-29"
+  },
+  {
+   "id": "audit-p3-288-unspend",
+   "type": "grep_present",
+   "file": "parts/create-pick.js",
+   "pattern": "if (got.kind === 'unreachable') delete crToppedUp[topKey];",
+   "fix": "Audit fixes Phase 3 (Create Route, Beta 1.313, 2026-11-29): #288 - a transient top-up failure does not spend the one-shot (Andrew's 2026-11-29 decision); only a definitive answer spends it.",
+   "fix_id": "audit-fixes-phase-3",
+   "added": "2026-11-29"
+  },
+  {
+   "id": "audit-p3-289-idb-deadline",
+   "type": "grep_present",
+   "file": "parts/create-cache.js",
+   "pattern": "const to = setTimeout(() => done(null), CR_TIMING.idbOpenMs);",
+   "fix": "Audit fixes Phase 3 (Create Route, Beta 1.313, 2026-11-29): #289 - crIdbOpen settles null at a deadline, so a wedged open cannot block the cache queue forever.",
+   "fix_id": "audit-fixes-phase-3",
+   "added": "2026-11-29"
+  },
+  {
+   "id": "audit-p3-291-delete-onabort",
+   "type": "grep_present",
+   "file": "parts/create-cache.js",
+   "pattern": "tx.oncomplete = settle; tx.onerror = settle; tx.onabort = settle;",
+   "fix": "Audit fixes Phase 3 (Create Route, Beta 1.313, 2026-11-29): #291 - crIdbDelete settles on abort as well as complete and error.",
+   "fix_id": "audit-fixes-phase-3",
+   "added": "2026-11-29"
+  },
+  {
+   "id": "audit-p3-290-pending-decl",
+   "type": "grep_present",
+   "file": "parts/create-fetch.js",
+   "pattern": "let crPending = Object.create(null);",
+   "fix": "Audit fixes Phase 3 (Create Route, Beta 1.313, 2026-11-29): #290 - the pending street map is prototype-free at its declaration.",
+   "fix_id": "audit-fixes-phase-3",
+   "added": "2026-11-29"
+  },
+  {
+   "id": "audit-p3-290-no-plain-reset",
+   "type": "grep_absent",
+   "file": "parts/create-pick.js",
+   "pattern": "crPending = {};",
+   "fix": "Audit fixes Phase 3 (Create Route, Beta 1.313, 2026-11-29): #290 - no reset site re-creates the pending map as a plain object.",
+   "fix_id": "audit-fixes-phase-3",
+   "added": "2026-11-29"
+  },
+  {
+   "id": "audit-p3-292-single-finish",
+   "type": "grep_present",
+   "file": "parts/create-cache.js",
+   "pattern": "crGridPump(g); // the pump's own tail settles the grid when nothing is left: one finish per completion",
+   "fix": "Audit fixes Phase 3 (Create Route, Beta 1.313, 2026-11-29): #292 - the cell-landing continuation hands completion to the pump tail alone: one grid finish per completion.",
+   "fix_id": "audit-fixes-phase-3",
+   "added": "2026-11-29"
+  },
+  {
+   "id": "audit-p3-timing-fields",
+   "type": "grep_present",
+   "file": "parts/create-fetch.js",
+   "pattern": "packIndexMs: 15000, citySearchMs: 15000, idbOpenMs: 10000, backoff429Ms: 5000",
+   "fix": "Audit fixes Phase 3 (Create Route, Beta 1.313, 2026-11-29): the phase timing fields ride the shared CR_TIMING table (catalogue 15 s, city search 15 s, cache open 10 s, 429 backoff 5 s).",
+   "fix_id": "audit-fixes-phase-3",
+   "added": "2026-11-29"
+  },
+  {
+   "id": "audit-p3-287-refusal-detach",
+   "type": "grep_present",
+   "file": "parts/create-cache.js",
+   "pattern": "crGrid = null; // the refused grid is detached: a retained one would hand a later resume the whole oversized city",
+   "fix": "Audit fixes Phase 3 (Create Route, Beta 1.313, 2026-11-29): #287 - the refused grid is detached at the refusal, so a retained grid cannot hand a later resume the whole oversized city (Codex P2 on PR #295, reproduced: resume fetched 1148 cells).",
+   "fix_id": "audit-fixes-phase-3",
+   "added": "2026-11-29"
   }
  ]
 }

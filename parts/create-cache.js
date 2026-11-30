@@ -8,13 +8,16 @@ let crCacheQueue = Promise.resolve(); // serializes cache read-modify-writes (pa
 /** @returns {Promise<any>} */
 function crIdbOpen() {
   return new Promise(res => {
+    let settled = false;
+    /** @param {any} v @returns {void} */
+    const done = v => { if (!settled) { settled = true; res(v); } }; // first settle wins: a late answer after any settle is closed, never used
     try {
       if (typeof indexedDB === 'undefined') { res(null); return; }
       const rq = indexedDB.open(CR_IDB_NAME, 1);
+      const to = setTimeout(() => done(null), CR_TIMING.idbOpenMs); // a wedged open settles as failure instead of freezing the cache queue
       rq.onupgradeneeded = () => { try { rq.result.createObjectStore(CR_IDB_STORE, { keyPath: 'cityName' }); } catch (e) {} };
-      rq.onsuccess = () => res(rq.result);
-      rq.onerror = () => res(null);
-      rq.onblocked = () => res(null);
+      rq.onsuccess = () => { if (settled) { try { rq.result.close(); } catch (e) {} return; } clearTimeout(to); done(rq.result); };
+      rq.onerror = rq.onblocked = () => { clearTimeout(to); done(null); };
     } catch (e) { res(null); }
   });
 }
@@ -49,8 +52,8 @@ async function crIdbDelete(name) {
     try {
       const tx = db.transaction(CR_IDB_STORE, 'readwrite');
       tx.objectStore(CR_IDB_STORE).delete(name);
-      tx.oncomplete = () => { try { db.close(); } catch (e) {} res(); };
-      tx.onerror = () => { try { db.close(); } catch (e) {} res(); };
+      const settle = () => { try { db.close(); } catch (e) {} res(); }; // every transaction end settles the same way: complete, error or abort
+      tx.oncomplete = settle; tx.onerror = settle; tx.onabort = settle;
     } catch (e) { try { db.close(); } catch (e2) {} res(); }
   }));
 }
@@ -129,6 +132,7 @@ function crGridStop(why) { // stop scheduling, abort the downloads in flight, KE
   g.stopped = why;
   if (g.ticker) { clearInterval(g.ticker); g.ticker = null; }
   for (const op of Array.from(g.ops)) crAbortOp(op);
+  if (g.fromPack) crPackAbort(g.fromPack); // a pack-backed grid's download stops too, as the stall path already stops it
   g.ops.clear(); g.active = 0;
   for (const c of g.cells) if (c.state === 'fetching') c.state = 'pending';
 }
@@ -188,8 +192,7 @@ function crGridPump(g) { // at most CR_GRID_PARALLEL in flight; a failed cell re
       else if (cell.tries < CR_CELL_TRIES) { cell.state = 'pending'; g.lastFail = res; }
       else { cell.state = 'failed'; g.lastFail = res; }
       crRenderHint();
-      crGridPump(g);
-      if (g.active === 0 && crGridPendingCount() === 0) crGridFinish(g);
+      crGridPump(g); // the pump's own tail settles the grid when nothing is left: one finish per completion
     });
   }
   if (g.active === 0 && crGridPendingCount() === 0) crGridFinish(g);
@@ -242,6 +245,14 @@ function crCityPrepare() { // load the picked city's whole extract: from the cac
       if (restored) { g.fromCache = true; g.savedAt = rec.savedAt || null; }
     }
     if (restored === g.cells.length) { crSetPrepState('ready'); crSweepPending(); crRenderHint(); return; } // fully saved: instant ready, ZERO downloads (amendment C)
+    if (!pk && g.cells.length > CR_GRID_MAX_CELLS) { // over the cap the service grid is refused whole: no cell fetches, no claimed coverage
+      if (g.ticker) { clearInterval(g.ticker); g.ticker = null; }
+      crGrid = null; // the refused grid is detached: a retained one would hand a later resume the whole oversized city
+      crSetPrepState('failed'); crPrepFail = { kind: 'toobig' }; crFailFromGrid = false;
+      showBanner(name + ' is too large to load whole', 'Zoom in on the part you need, then tap Prepare this area.');
+      crRenderHint();
+      return;
+    }
     crGridArmTicker(g); // re-armed fresh for the pump phase (the heartbeat has run since preparation entry)
     crRenderHint();
     crGridPump(g);
