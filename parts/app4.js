@@ -866,7 +866,8 @@ const list = preloadUrlList();
         if (dSz < 0) packBytes += dSz;
         } catch (e) { if (dSz > 0) packBytes -= dSz;
         /* a failed pack write releases its reservation (growth only) and never confirms in the count below */ } } }
-        else { try { await packCache.put(u, res.clone()); } catch (e) { /* a failed pack write simply never confirms in the count below */ } } } } catch (e) { /* failures and timeouts simply never confirm below */ } clearTimeout(to); }; // Beta 1.92 (audit F07): one stalled file gives up at 30 s instead of holding the whole job open forever. Beta 1.94 (F-03): a good response is ALSO stored into the pack cache by the page itself - the worker's pass-through copy in the browsing cache is the duplicate that gets cleaned up below, never the guarantee
+        else { try { await packCache.put(u, res.clone()); packSizes.delete(href); }
+        catch (e) { /* a failed pack write simply never confirms in the count below */ } } } } catch (e) { /* failures and timeouts simply never confirm below */ } clearTimeout(to); }; // one stalled file gives up at 30 s
     if (packCache) lsDel(PACKSIZE_KEY); // the refresh replaces bodies from here: the persisted map must not outlive a termination mid-refresh
     const preWorker = async () => { while (nextU < targets.length && !capHit) { const u = targets[nextU++]; await preFetch(u); done++; } }; // five at a time: one at a time was the slowest wait; a cap stop ends workers too
     await Promise.all([preWorker(), preWorker(), preWorker(), preWorker(), preWorker()]);

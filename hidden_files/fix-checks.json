@@ -4,13 +4,13 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "canonical_registry_sha256": "dda26e7e699876599a7d5f3a6cc79707317a49098bf041fbb876c4df88fc3a58",
+  "canonical_registry_sha256": "274a7d965a8b9334710b8764510c43b4cf87ae83ff4d9b2ce86c4ae9cdc2bf7e",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "69a52fd738bdbea4adf8b132f5e7980c1acfaba562d768a383a84e0732d667e2",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "canonical": 1869,
-   "included": 1837,
+   "canonical": 1870,
+   "included": 1838,
    "excluded_total": 32,
    "excluded_by_reason": {
     "command references paths outside the repo tree": 9,
@@ -1087,9 +1087,9 @@
   {
    "added": "2026-11-03",
    "file": "parts/app4.js",
-   "fix": "A stalled preload file gives up at 30 s (Beta 1.92, F07) instead of holding the whole job open forever \u2014 the stall is absorbed per-file and the count stays honest.",
+   "fix": "A stalled preload file gives up at 30 s (Beta 1.92, F07) instead of holding the whole job open forever \u2014 the stall is absorbed per-file and the count stays honest. Pattern re-pinned at Beta 1.312 (audit fixes Phase 2, PR #294): the trailing history comment on the preFetch line was compressed to the short why when the line was split for the limits gate; the 30 s abort itself is unchanged.",
    "id": "beta-preload-stall-tested",
-   "pattern": "one stalled file gives up at 30 s instead of holding the whole job open forever",
+   "pattern": "one stalled file gives up at 30 s",
    "type": "grep_present"
   },
   {
@@ -16386,6 +16386,15 @@
    "fix_id": "audit-fixes-phase-2",
    "id": "audit-p2-274-heal-invalidates-sizemap",
    "pattern": "lsDel(PACKSIZE_KEY); // the heal replaces bodies from here",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-11-29",
+   "file": "parts/app4.js",
+   "fix": "Audit fixes Phase 2 (Data Guardian, Beta 1.312, 2026-11-29): #274 (Codex round-5 finding on PR #294) - a refresh replacement whose size cannot be read is stored unweighed and its previous size measurement is deleted in the same step, so the persisted map never describes a body it did not measure.",
+   "fix_id": "audit-fixes-phase-2",
+   "id": "audit-p2-274-unweighed-drops-measurement",
+   "pattern": "await packCache.put(u, res.clone()); packSizes.delete(href);",
    "type": "grep_present"
   }
  ]

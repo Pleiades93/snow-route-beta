@@ -173,7 +173,8 @@ looks exactly as before. The size map deletes itself when
 its own write fails, so stale sizes are never trusted.
 The refresh and the boot heal each delete the map before
 replacing cached bodies, so a mid-refresh shutdown
-cannot leave stale sizes behind either.
+cannot leave stale sizes behind either; a replacement
+whose size cannot be read keeps no old measurement.
 
 ## The snow rule (one rule, app-wide)
 

@@ -3499,6 +3499,30 @@
    "red": "mutation tree: proof-pack-cache-c01 FAIL on 'refresh invalidates the persisted size map before replacing bodies' and 'failed size-map write deletes the persisted map' (exit 1); the other 13 checks pass",
    "green": "real tree: proof-pack-cache-c01 - all 15 checks PASS (the refresh invalidates then re-persists the map; a landed write stands; a failed write deletes the map)",
    "issued": "2026-11-29 audit-fixes-phase-2"
+  },
+  {
+   "id": "audit-fixes-phase-2-proof-c01-r6",
+   "check": "tests/proof/proof-pack-cache-c01.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-pack-cache-c01.mjs": "450555090fa3dd1dc0a7a34e07d1e03080536f85c17d81b85b6f91b6cad7474c"
+   },
+   "mutation": "parts/app4.js and parts/app5.js in their pre-round-3 form (no size-map invalidation before the refresh, no delete on a failed map write, an unweighed replacement keeping its old measurement)",
+   "red": "mutation tree: proof-pack-cache-c01 FAIL on exactly the four size-map behaviour checks - refresh invalidation, invalidation-before-first-replacement order, failed-write delete, unweighed-replacement measurement drop (exit 1); the other 14 checks pass",
+   "green": "real tree: proof-pack-cache-c01 - all 18 checks PASS, including the op-order assertion (the invalidation is logged before the first cache put) and scenario 6 (a complete pack's full refresh replaces the measured file unweighed and the persisted map carries no entry for it)",
+   "issued": "2026-11-29 audit-fixes-phase-2"
+  },
+  {
+   "id": "audit-fixes-phase-2-proof-c01-r7",
+   "check": "tests/proof/proof-pack-cache-c01.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-pack-cache-c01.mjs": "3f602f3e4bacc518a0e6b40df5ef334ce8ddf32257e052ad9b2816144b755133"
+   },
+   "mutation": "parts/app4.js and parts/app5.js in their pre-round-3 form (no size-map invalidation before the refresh, no delete on a failed map write, an unweighed replacement keeping its old measurement)",
+   "red": "mutation tree: proof-pack-cache-c01 FAIL on exactly the four size-map behaviour checks - refresh invalidation, invalidation-before-first-replacement order, failed-write delete, unweighed-replacement measurement drop (exit 1); the other 14 checks pass",
+   "green": "real tree: proof-pack-cache-c01 - all 18 checks PASS, including the op-order assertion (the invalidation is logged before the first cache put) and scenario 6 (a complete pack's full refresh replaces the measured file unweighed and the persisted map carries no entry for it)",
+   "issued": "2026-11-29 audit-fixes-phase-2"
   }
  ]
 }
