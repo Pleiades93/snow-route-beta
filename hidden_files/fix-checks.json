@@ -4,13 +4,13 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "canonical_registry_sha256": "7f021ff339d937d55c222af09bc103bff6bd2f2095a73b1fbc9d90fe1d527a62",
+  "canonical_registry_sha256": "2352f68857b14faa0e91369b39ca3108da133b6274890bb2b350cf0c8cba8832",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "69a52fd738bdbea4adf8b132f5e7980c1acfaba562d768a383a84e0732d667e2",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "canonical": 1908,
-   "included": 1876,
+   "canonical": 1909,
+   "included": 1877,
    "excluded_total": 32,
    "excluded_by_reason": {
     "command references paths outside the repo tree": 9,
@@ -15149,10 +15149,10 @@
   {
    "added": "2026-11-28",
    "file": "docs/BOOT-WATERFALL.md",
-   "fix": "GF3 (2026-11-28): the cold-start budget stays unset until Andrew sets it - GF3 was diagnostic only and proposed no budget. If this fails, the budget line was set or removed outside Andrew's call; restore 'budget: null' in docs/BOOT-WATERFALL.md.",
+   "fix": "GF3 (2026-11-28): the cold-start budget stays unset until Andrew sets it - GF3 was diagnostic only and proposed no budget. RE-PINNED 2026-11-30 (the claim inverts under Andrew's own call): Andrew set the budget by his 2026-11-29 ruling - whatever the current speed is becomes the standard - measured on Beta 1.314 (slow-leg settled picker paint median 17,470 ms, 5 of 5 valid runs; docs/BOOT-WATERFALL.md 'Budget' section) and written in the same round. If this fails, the budget line drifted from Andrew's set value or was unset outside his call; restore 'budget: 17470' in docs/BOOT-WATERFALL.md, or re-measure and re-set it under his ruling in the same round.",
    "fix_id": "gf3-waterfall",
    "id": "gf3-budget-null",
-   "pattern": "budget: null",
+   "pattern": "budget: 17470",
    "type": "grep_present"
   },
   {
@@ -16738,6 +16738,15 @@
    "fix": "Audit fixes Phase 4 (Beta 1.314): the stack builder re-applies the pulse state after applyGlow repaints base opacities, so a basemap rebuild under reduced motion keeps the selection's steady lit value (Codex P2 on PR #296, verified real).",
    "fix_id": "audit-fixes-phase-4",
    "added": "2026-11-29"
+  },
+  {
+   "id": "drive245-b1-sampler-until-swing",
+   "type": "grep_present",
+   "file": "tests/browser/drive245.mjs",
+   "pattern": "const sample = async (breath = false)",
+   "fix": "drive245 B1 sampling-window fix (2026-11-30): B1 samples the selection glow until the swing shows (bounded ~5 s) instead of a fixed 8-read ~1 s window shorter than the ~2.6-3 s pulse cycle, which failed on pulse phase twice on PR #297's gate (flake log 2026-11-30). The sampler is parameterized (breath mode), not cloned - Codex P1 on PR #297. If this probe fails, B1's breath sampler has regressed and the check is phase-dependent again.",
+   "fix_id": "drive245-b1-window",
+   "added": "2026-11-30"
   }
  ]
 }

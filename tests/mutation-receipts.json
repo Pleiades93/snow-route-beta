@@ -3859,6 +3859,42 @@
    "red": "CI build-and-test on head b81d247f (run 46362722611): proof-1300.mjs exit 1, ReferenceError from the extracted addStack calling the unstubbed managePulse; proofs 108/109",
    "green": "harness stubs managePulse as a recorded refresh step and the order claims now read labels, push, glow, pulse, theme: proof-1300 6/6 PASS and the full proof suite 109/109 locally",
    "issued": "2026-11-29 audit-fixes-phase-4"
+  },
+  {
+   "id": "drive245-b1-sampling-window",
+   "check": "tests/browser/drive245.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive245.mjs": "adb1060a7ba445f5478aff413fb91d61ff9a3c5c38af8cf8020a42e7ff9596e0"
+   },
+   "mutation": "parts/engine.js managePulse interval frozen in the real tree: the breathing factor s replaced by the constant 0.5 in the glow and road paints, so the interval runs but paints one fixed opacity; full assemble + build-pages",
+   "red": "frozen-pulse tree: drive245 B1 FAIL - the sampler reads a flat 0.11 across all 40 reads (spread 0 against the 0.02 bar); the other 13 checks pass",
+   "green": "real tree: drive245 14/14 PASS in five consecutive local runs; B1 spreads 0.0299-0.0385, including a run starting at the pulse peak (0.16, descending; spread 0.0330) - the phase that failed twice on PR #297's gate",
+   "issued": "2026-11-30 drive245-b1-window"
+  },
+  {
+   "id": "drive245-b1-sampling-window-r2",
+   "check": "tests/browser/drive245.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive245.mjs": "be3e5bc4dbd73dfc6effe3264d2f13a97cd8170219a9f92c4944fb0975c82f9c"
+   },
+   "mutation": "parts/engine.js managePulse interval frozen in the real tree: the breathing factor s replaced by the constant 0.5 in the glow and road paints, so the interval runs but paints one fixed opacity; full assemble + build-pages. Re-issue of drive245-b1-sampling-window at the PR-limits-wrapped bytes (the sampler line wrapped to <=240 chars; logic unchanged).",
+   "red": "frozen-pulse tree: drive245 B1 FAIL - the sampler reads a flat 0.11 across all 40 reads (spread 0 against the 0.02 bar); the other 13 checks pass",
+   "green": "real tree: drive245 14/14 PASS in five consecutive local runs at the unwrapped bytes (B1 spreads 0.0299-0.0385, including a run starting at the pulse peak) and 14/14 again at these wrapped final bytes",
+   "issued": "2026-11-30 drive245-b1-window"
+  },
+  {
+   "id": "drive245-b1-sampling-window-r3",
+   "check": "tests/browser/drive245.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive245.mjs": "37e9ed29edc9d23de67a54b5a5918bcc501641996c238607e30e660b353aeb82"
+   },
+   "mutation": "parts/engine.js managePulse interval frozen in the real tree: the breathing factor s replaced by the constant 0.5 in the glow and road paints, so the interval runs but paints one fixed opacity; full assemble + build-pages. Re-issue of drive245-b1-sampling-window-r2 at the Codex-refactored bytes (PR #297 P1: the breath sampler parameterized into the existing sample helper instead of a cloned second sampler; sampling semantics unchanged).",
+   "red": "frozen-pulse tree at these bytes: drive245 B1 FAIL - the sampler reads a flat 0.11 across all 40 reads (spread 0 against the 0.02 bar); the other 13 checks pass",
+   "green": "real tree at these bytes: drive245 14/14 PASS; the pre-refactor bytes passed 14/14 in five consecutive local runs (B1 spreads 0.0299-0.0385, including a run starting at the pulse peak)",
+   "issued": "2026-11-30 drive245-b1-window"
   }
  ]
 }
