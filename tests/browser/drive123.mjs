@@ -70,11 +70,11 @@ await sleep(700);
 const clearedH = await ev(`$('sheet').style.height`);
 ok('A5 the frozen height clears once the close motion has ended | ' + JSON.stringify(clearedH), clearedH === '');
 
-// A6 (Beta 1.31): the close X belongs in the sheet's very corner - top-right, above the title line.
+// A6: neither sheet carries a corner close button; tap-away and
+// swipe are the close paths now (drive246 pins both).
 await ev(`(() => { $('sheet').classList.add('open'); return true; })()`); await sleep(500);
-const A6 = JSON.parse(await ev(`(() => { const sh = $('sheet').getBoundingClientRect(), cl = $('sheetClose').getBoundingClientRect(), ti = document.querySelector('#sheet .sheetTitle').getBoundingClientRect(); return JSON.stringify({ topGap: Math.round(cl.top - sh.top), rightGap: Math.round(sh.right - cl.right), closeTop: Math.round(cl.top), titleMid: Math.round(ti.top + ti.height / 2), pacePos: getComputedStyle($('paceClose')).position }); })()`));
-ok('A6 close X pinned to the top-right corner, above the title (both sheets) | ' + JSON.stringify(A6),
-  A6.topGap >= 0 && A6.topGap <= 8 && A6.rightGap >= 0 && A6.rightGap <= 10 && A6.closeTop < A6.titleMid && A6.pacePos === 'absolute');
+const A6 = JSON.parse(await ev(`JSON.stringify({ headBtns: document.querySelectorAll('#sheet .sheetHead button, #pacePanel .sheetHead button').length })`));
+ok('A6 neither sheet carries the retired corner X | ' + JSON.stringify(A6), A6.headBtns === 0);
 await ev(`closeSheets()`); await sleep(300);
 
 // A7 (Beta 1.34, Andrew; re-scoped Beta 1.296): the SHEET closes keep the same plain red
@@ -87,7 +87,7 @@ await ev(`(() => { $('finModal').classList.remove('hidden'); $('noteModal').clas
 const A7 = JSON.parse(await ev(`(() => { const one = id => { const e = $(id), cs = getComputedStyle(e), card = e.closest('.card').getBoundingClientRect(), r = e.getBoundingClientRect(); return { bg: cs.backgroundColor, col: cs.color, fs: cs.fontSize, pos: cs.position, topGap: Math.round(r.top - card.top), rightGap: Math.round(card.right - r.right), inGrid: !!e.closest('.grid') }; }; const bx = id => { const cs = getComputedStyle($(id)); return { bg: cs.backgroundColor, col: cs.color, fs: cs.fontSize, fw: cs.fontWeight }; }; return JSON.stringify({ fin: one('finNo'), note: one('noteNo'), set: bx('setClose'), rm: bx('rmClose') }); })()`));
 const xOk = o => o.bg === 'rgba(0, 0, 0, 0)' && o.col === 'rgb(230, 58, 46)' && o.fs === '21px' && o.pos === 'absolute' && o.topGap >= 0 && o.topGap <= 8 && o.rightGap >= 0 && o.rightGap <= 10 && o.inGrid === false;
 const cancelOk = o => o.pos === 'static' && o.fs !== '21px' && o.col !== 'rgb(230, 58, 46)';
-const noteCancelOk = o => o.pos === 'static' && o.fs !== '21px' && o.col === 'rgb(230, 58, 46)'; // Andrew 2026-11-29: the note pop-up's Cancel wears the shared cancel red
+const noteCancelOk = o => o.pos === 'static' && o.bg === 'rgb(230, 58, 46)' && o.col === 'rgb(255, 255, 255)'; // Andrew 2026-11-30: the note Cancel is the shared danger solid, white text
 ok('A7 the dialogs carry NO corner X (their No buttons are Cancel in the row) and the settings X computes IDENTICAL to the routes X - one bare-white-X rule for the blue menus (Beta 1.88) ' +
   '| ' + JSON.stringify(A7), cancelOk(A7.fin) && noteCancelOk(A7.note) && JSON.stringify(A7.set) === JSON.stringify(A7.rm) && A7.set.col === 'rgb(255, 255, 255)' && A7.set.fs === '30px');
 ok('A7b both dialog No buttons read Cancel', await ev(`$('finNo').textContent === 'Cancel' && $('noteNo').textContent === 'Cancel'`));

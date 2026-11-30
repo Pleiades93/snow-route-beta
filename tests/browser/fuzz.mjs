@@ -23,11 +23,10 @@ function random() {
 }
 
 const buttons = ['routesBtn', 'setBtn', 'rmClose', 'rmChoose', 'rmBack',
-  'stBtn', 'jobBtn', 'aboutBtn', 'setBack', 'setClose', 'sheetClose', 'paceClose',
+  'stBtn', 'jobBtn', 'aboutBtn', 'setBack', 'setClose',
   'gpsBtn', 'homeBtn', 'streetsBtn', 'paceBtn', 'statusBack', 'jobBack', 'aboutBack', 'startBtn'];
-const sheets = { streetsBtn: ['sheet', true], sheetClose: ['sheet', false],
-  paceBtn: ['pacePanel', true], paceClose: ['pacePanel', false] };
-export const alphabet = [...buttons, 'clearBtn', 'map-press', 'zoom-crossing', 'discard-cancel', 'finish-cancel'];
+const sheets = { streetsBtn: ['sheet', true], paceBtn: ['pacePanel', true] };
+export const alphabet = [...buttons, 'clearBtn', 'map-press', 'zoom-crossing', 'discard-cancel', 'finish-cancel', 'tap-away'];
 
 const crossing = 15.2;
 const lowerZoom = 13.98;
@@ -78,6 +77,13 @@ function pointFor(element) {
 }
 const buttonPoint = id => pointFor(`document.getElementById(${JSON.stringify(id)})`);
 const mapPoint = pointFor('window.map && map.getCanvas()');
+// A sheet's tap-away point: on the map just above the open sheet's top edge
+const tapAwayPoint = `(() => {
+  const open = [...document.querySelectorAll('.sheet')].find(s => s.classList.contains('open'));
+  if (!open || !window.map) return null;
+  const x = Math.round(innerWidth / 2), y = Math.max(8, Math.round(open.getBoundingClientRect().top) - 30);
+  return document.elementFromPoint(x, y) === map.getCanvas() ? { x, y } : null;
+})()`;
 async function touch(point) {
   await h.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] }, h.S);
   await h.sleep(70);
@@ -132,6 +138,13 @@ async function runAction(action) {
       const target = await h.ev(`map.getZoom() < ${crossing} ? 15.7 : ${lowerZoom}`);
       await h.ev(`map.zoomTo(${target}, { duration: 900 }); true`);
       await waitFor('zoomCrossingLanded', `!!window.map && !map.isMoving() && Math.abs(map.getZoom() - ${target}) < ${zoomTolerance}`);
+      return;
+    }
+    case 'tap-away': {
+      const point = await read(tapAwayPoint);
+      assert('tapAwayTarget', true, !!point);
+      await touch(point);
+      await waitFor('tapAwayClosed', `![...document.querySelectorAll('.sheet')].some(s => s.classList.contains('open'))`);
       return;
     }
     case 'clearBtn':
@@ -299,7 +312,8 @@ async function availableActions() {
       ['map-press', mapExposed],
       ['zoom-crossing', mapExposed],
       ['discard-cancel', mapExposed && !creating && !${routesUp} && !$('setMenu').classList.contains('open')],
-      ['finish-cancel', !!${buttonPoint('resetBtn')}]
+      ['finish-cancel', !!${buttonPoint('resetBtn')}],
+      ['tap-away', !!${tapAwayPoint}]
     ].filter(([, enabled]) => enabled).map(([name]) => name);
   })()`);
 }

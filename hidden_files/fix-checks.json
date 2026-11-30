@@ -4,13 +4,13 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "canonical_registry_sha256": "a13efba11aa6a8ef3ad166b0b9ce0bd1b06c8c74ac4d8b83923e237156664fa4",
+  "canonical_registry_sha256": "ce4913458d74cc7c0ae94f3d6f987f9b3257308651512dcf2f20633b7363c318",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "69a52fd738bdbea4adf8b132f5e7980c1acfaba562d768a383a84e0732d667e2",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "canonical": 1911,
-   "included": 1879,
+   "canonical": 1920,
+   "included": 1888,
    "excluded_total": 32,
    "excluded_by_reason": {
     "command references paths outside the repo tree": 9,
@@ -649,10 +649,10 @@
   {
    "added": "2026-11-01",
    "file": "parts/head.html",
-   "fix": "ONE corner-X rule styles every sheet/dialog close (Beta 1.30/1.31, completed 1.34): a plain red X, no box, top-right. The 1.34 bug was dialogs carrying their own overrides that repainted the X as a red box; a NEW menu's X joins this selector the day the menu is built. Re-pinned in the popup-round2 round (Beta 1.296): the dialog closes (finNo, noteNo, crModalX) are retired - the blurred-backdrop dialogs carry two buttons and no X now; this rule styles the three sheet closes only.",
+   "fix": "ONE corner-X rule styles every sheet/dialog close (Beta 1.30/1.31, completed 1.34): a plain red X, no box, top-right. The 1.34 bug was dialogs carrying their own overrides that repainted the X as a red box; a NEW menu's X joins this selector the day the menu is built. Re-pinned in the popup-round2 round (Beta 1.296): the dialog closes (finNo, noteNo, crModalX) are retired - the blurred-backdrop dialogs carry two buttons and no X now; this rule styles the three sheet closes only. RETIRED 2026-11-30, Note Pop-up Phase (Beta 1.315): Andrew removed the red corner X from both sheets (tap-away and swipe close them; drive246 pins both paths on both panels); the rule is deleted and this probe now pins its absence.",
    "id": "beta-cornerx-rule-sheets-dialogs",
    "pattern": "#sheetClose, #paceClose, #xClose {",
-   "type": "grep_present"
+   "type": "grep_absent"
   },
   {
    "added": "2026-11-01",
@@ -9249,19 +9249,19 @@
   {
    "added": "2026-11-18",
    "file": "parts/head.html",
-   "fix": "Beta 1.229 Aurora fix round (PR #109, merge 6fbcad76). The preparation readout's button wears the destructive red while labelled Cancel (crRenderHint toggles the class with the label). Re-pinned at Beta 1.271 (danger cohesion, Andrew Set A): the hint button's Cancel face now takes the ONE shared danger solid (#e63a2e) instead of its own #c22f24 rule - the wearer and the destructive meaning are unchanged.",
+   "fix": "Beta 1.229 Aurora fix round (PR #109, merge 6fbcad76). The preparation readout's button wears the destructive red while labelled Cancel (crRenderHint toggles the class with the label). Re-pinned at Beta 1.271 (danger cohesion, Andrew Set A): the hint button's Cancel face now takes the ONE shared danger solid (#e63a2e) instead of its own #c22f24 rule - the wearer and the destructive meaning are unchanged. [Re-pinned 2026-11-30, Note Pop-up Phase (Beta 1.315): the shared rule gained #noteNo as a wearer on Andrew's ruling; the claim is unchanged.]",
    "fix_id": "cancel-delete-red-1229",
    "id": "red1229-hintbtn",
-   "pattern": "#crHintBtn.danger, .routeDrop .dropDel, #pvStartOverBtn { background: #e63a2e; color: #fff; }",
+   "pattern": "#crHintBtn.danger, .routeDrop .dropDel, #pvStartOverBtn, #noteNo { background: #e63a2e; color: #fff; }",
    "type": "grep_present"
   },
   {
    "added": "2026-11-18",
    "file": "parts/head.html",
-   "fix": "Beta 1.229 Aurora fix round (PR #109, merge 6fbcad76). The confirm's No button wears red text while it reads 'Cancel' (crConfirm toggles the class with the label). [Re-pinned 2026-11-29, Audit fixes Phase 4 (Beta 1.314): claim verified intact at the new text.]",
+   "fix": "Beta 1.229 Aurora fix round (PR #109, merge 6fbcad76). The confirm's No button wears red text while it reads 'Cancel' (crConfirm toggles the class with the label). [Re-pinned 2026-11-29, Audit fixes Phase 4 (Beta 1.314): claim verified intact at the new text.] [Re-pinned 2026-11-30, Note Pop-up Phase (Beta 1.315): #noteNo left this rule for the shared danger solid on Andrew's ruling; the crModalNo claim is unchanged.]",
    "fix_id": "cancel-delete-red-1229",
    "id": "red1229-modalno",
-   "pattern": "#crModalNo.cancelRed, #noteNo { color: #e63a2e; }",
+   "pattern": "#crModalNo.cancelRed { color: #e63a2e; }",
    "type": "grep_present"
   },
   {
@@ -12253,10 +12253,10 @@
   {
    "added": "2026-11-22",
    "file": "parts/head.html",
-   "fix": "Beta 1.271 MENUS round (Andrew's six rulings, 2026-11-21): the route dropdown (Option D, SMALL) with a live Delete on every route; ONE shared danger solid #e63a2e; tab-bar Clear and the stale-clean question on the shared confirmation pill; the GPS suggestion banner removed whole (coverage stands); the re-centre drop retired. Pinned by proof-1271 and drives 154/155/188/196/128.",
+   "fix": "Beta 1.271 MENUS round (Andrew's six rulings, 2026-11-21): the route dropdown (Option D, SMALL) with a live Delete on every route; ONE shared danger solid #e63a2e; tab-bar Clear and the stale-clean question on the shared confirmation pill; the GPS suggestion banner removed whole (coverage stands); the re-centre drop retired. Pinned by proof-1271 and drives 154/155/188/196/128. [Re-pinned 2026-11-30, Note Pop-up Phase (Beta 1.315): #noteNo joined the shared solid; the one-solid claim is unchanged.]",
    "fix_id": "registry-roll-1271",
    "id": "menus1271-shared-danger-solid",
-   "pattern": "#confirmPill #cfDanger, #stDel, #stDel:active, #finYes, #crModalYes.danger, #crHintBtn.danger, .routeDrop .dropDel, #pvStartOverBtn { background: #e63a2e; color: #fff; }",
+   "pattern": "#confirmPill #cfDanger, #stDel, #stDel:active, #finYes, #crModalYes.danger, #crHintBtn.danger, .routeDrop .dropDel, #pvStartOverBtn, #noteNo { background: #e63a2e; color: #fff; }",
    "type": "grep_present"
   },
   {
@@ -16689,8 +16689,8 @@
    "id": "audit-p4-popup-note-cancel-red",
    "type": "grep_present",
    "file": "parts/head.html",
-   "pattern": "#crModalNo.cancelRed, #noteNo { color: #e63a2e; }",
-   "fix": "Audit fixes Phase 4 (Beta 1.314): Andrew's pop-up fix 1 - the note pop-up's Cancel wears the same cancel red as the other pop-ups' cancels; Save note stays blue.",
+   "pattern": "#pvStartOverBtn, #noteNo { background: #e63a2e; color: #fff; }",
+   "fix": "Audit fixes Phase 4 (Beta 1.314): Andrew's pop-up fix 1 - the note pop-up's Cancel wears the same cancel red as the other pop-ups' cancels; Save note stays blue. [SUPERSEDED in form 2026-11-30, Note Pop-up Phase (Beta 1.315): Andrew ruled the red text was not what he wanted; #noteNo now wears the shared danger solid (red fill, white text) and this probe pins the solid grouping.]",
    "fix_id": "audit-fixes-phase-4",
    "added": "2026-11-29"
   },
@@ -16765,6 +16765,87 @@
    "id": "nightly-samplers-226-click-anchor",
    "pattern": "window.__clicks226 = [];",
    "type": "grep_present"
+  },
+  {
+   "id": "note-popup-backdrop-blur",
+   "type": "grep_present",
+   "file": "parts/head.html",
+   "pattern": "#noteModal { -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }",
+   "fix": "Note Pop-up Phase (Beta 1.315, Andrew's decisions of 2026-11-30): the note pop-up's backdrop blurs 3px behind its dim - the confirmation backdrop's own value - so it reads as the same style of pop-up. drive245 C5 reads it computed.",
+   "fix_id": "note-popup-phase",
+   "added": "2026-11-30"
+  },
+  {
+   "id": "note-popup-title-name",
+   "type": "grep_present",
+   "file": "parts/app3.js",
+   "pattern": "$('noteTitle').textContent = name;",
+   "fix": "Note Pop-up Phase (Beta 1.315, Andrew's decisions of 2026-11-30): openNote titles the pop-up with the street name alone. drive245 C4 reads it live.",
+   "fix_id": "note-popup-phase",
+   "added": "2026-11-30"
+  },
+  {
+   "id": "note-popup-title-no-prefix",
+   "type": "grep_absent",
+   "file": "parts/app3.js",
+   "pattern": "'Note: ' + name",
+   "fix": "Note Pop-up Phase (Beta 1.315, Andrew's decisions of 2026-11-30): the 'Note: ' prefix never comes back onto the pop-up's title.",
+   "fix_id": "note-popup-phase",
+   "added": "2026-11-30"
+  },
+  {
+   "id": "note-popup-sheetx-absent",
+   "type": "grep_absent",
+   "file": "parts/head.html",
+   "pattern": "id=\"sheetClose\"",
+   "fix": "Note Pop-up Phase (Beta 1.315, Andrew's decisions of 2026-11-30): the Streets sheet's red corner X is removed; tap-away and swipe close the sheet (drive246).",
+   "fix_id": "note-popup-phase",
+   "added": "2026-11-30"
+  },
+  {
+   "id": "note-popup-pacex-absent",
+   "type": "grep_absent",
+   "file": "parts/head.html",
+   "pattern": "id=\"paceClose\"",
+   "fix": "Note Pop-up Phase (Beta 1.315, Andrew's decisions of 2026-11-30): the Pace panel's red corner X is removed; tap-away and swipe close the panel (drive246).",
+   "fix_id": "note-popup-phase",
+   "added": "2026-11-30"
+  },
+  {
+   "id": "note-popup-sheetx-listener-absent",
+   "type": "grep_absent",
+   "file": "parts/app2.js",
+   "pattern": "$('sheetClose').addEventListener",
+   "fix": "Note Pop-up Phase (Beta 1.315, Andrew's decisions of 2026-11-30): no listener reaches for the removed Streets X.",
+   "fix_id": "note-popup-phase",
+   "added": "2026-11-30"
+  },
+  {
+   "id": "note-popup-pacex-listener-absent",
+   "type": "grep_absent",
+   "file": "parts/app2.js",
+   "pattern": "$('paceClose').addEventListener",
+   "fix": "Note Pop-up Phase (Beta 1.315, Andrew's decisions of 2026-11-30): no listener reaches for the removed Pace X.",
+   "fix_id": "note-popup-phase",
+   "added": "2026-11-30"
+  },
+  {
+   "id": "note-popup-corner-loop-absent",
+   "type": "grep_absent",
+   "file": "parts/app4.js",
+   "pattern": "['sheetClose', 'paceClose', 'xClose']",
+   "fix": "Note Pop-up Phase (Beta 1.315, Andrew's decisions of 2026-11-30): the pack-artwork loop that dressed the corner closes is gone with them.",
+   "fix_id": "note-popup-phase",
+   "added": "2026-11-30"
+  },
+  {
+   "id": "note-popup-drive246-close-paths",
+   "type": "grep_present",
+   "file": "tests/browser/drive246.mjs",
+   "pattern": "tap-away and swipe close the Streets sheet and the Pace panel",
+   "fix": "Note Pop-up Phase (Beta 1.315, Andrew's decisions of 2026-11-30): drive246 pins tap-away and swipe close paths on both panels that lost their X.",
+   "fix_id": "note-popup-phase",
+   "added": "2026-11-30"
   }
  ]
 }

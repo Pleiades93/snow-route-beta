@@ -179,9 +179,9 @@ try {
   await ev(`(() => { const r = [...document.querySelectorAll('.srow')].find(x => x.querySelector('.nm').textContent === 'Velmar'); r.querySelector('.nwrap').click(); return true; })()`);
   await poll(`typeof NOTEEDIT !== 'undefined' && NOTEEDIT.openFor === 'Velmar' && !!document.querySelector('.noteEd textarea')`, 10000); await sleep(300);
   const kb4Armed = await ev(`NOTEEDIT.openFor === 'Velmar' && !!document.querySelector('.noteEd textarea')`);
-  await ev(`$('sheetClose').click(); true`);
+  await ev(`$('streetsBtn').click(); true`);
   await poll(`!$('sheet').classList.contains('open')`, 10000); await sleep(300);
-  ok('KB4 closing the sheet on its X resets the note editor (no editor survives to the next open)', kb4Armed === true && await ev(`NOTEEDIT.openFor === null && !document.querySelector('.noteEd')`) === true);
+  ok('KB4 closing the sheet from the tab bar resets the note editor (no editor survives to the next open)', kb4Armed === true && await ev(`NOTEEDIT.openFor === null && !document.querySelector('.noteEd')`) === true);
   await ev(`(() => { if (!$('sheet').classList.contains('open')) $('streetsBtn').click(); return true; })()`); await sleep(650);
   await ev(`(() => { if (NOTEEDIT.openFor !== 'Velmar') { const r = [...document.querySelectorAll('.srow')].find(x => x.querySelector('.nm').textContent === 'Velmar'); r.querySelector('.nwrap').click(); } return true; })()`);
   await poll(`typeof NOTEEDIT !== 'undefined' && NOTEEDIT.openFor === 'Velmar' && !!document.querySelector('.noteEd textarea')`, 10000); await sleep(300);
@@ -216,8 +216,9 @@ try {
         ok(`D detents ${theme} ${w}x${h} ${id}: open half (${h0}) -> full (${hFull}) -> half (${hHalf}) -> closed`,
           Math.abs(h0 - h / 2) <= 12 && Math.abs(hFull - (h - (titleTop - 8))) <= 16 && Math.abs(hHalf - h / 2) <= 12 && closed === true);
         await ev(opener); await sleep(650);
-        const b = await J(`(() => { const s = document.getElementById('${id}'); const hd = s.querySelector('.sheetHead').getBoundingClientRect(); const x = s.querySelector('.sheetHead button').getBoundingClientRect(); return { l: hd.left, r: hd.right, xl: x.left, xr: x.right }; })()`);
-        ok(`D bounds ${theme} ${w}x${h} ${id}: head and close button in-bounds at half`, b.l >= -1 && b.r <= w + 1 && b.xl >= 0 && b.xr <= w + 1);
+        const b = await J(`(() => { const hd = document.getElementById('${id}').querySelector('.sheetHead').getBoundingClientRect(); return { l: hd.left, r: hd.right }; })()`);
+        const xb = await J(`document.querySelectorAll('#${id} .sheetHead button').length`);
+        ok(`D bounds ${theme} ${w}x${h} ${id}: head in-bounds at half, no close button in the head`, b.l >= -1 && b.r <= w + 1 && xb === 0);
         await ev(`closeSheets(); true`); await sleep(500);
       }
     }

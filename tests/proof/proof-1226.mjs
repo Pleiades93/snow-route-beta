@@ -35,7 +35,8 @@ check('1d: the switch transition merges its background fade with the shrink (the
 // The flash is gone: the six :active background rules hold their rest fills.
 check('1e: the menu flash value is gone from the page (rgba(255,255,255,.28) survives nowhere)', !head.includes('rgba(255,255,255,.28)'));
 check('1f: the primary flash is gone (the old #dbe4fd :active rule no longer exists)', !head.includes('.rmBtn.primary:active { background: #dbe4fd; }') && head.includes('.rmBtn.primary:active { background: #fff; }'));
-check('1g: the delete flash is gone (rgba(230,57,46,.34) survives nowhere) and the retired .routeDel hold is replaced by the dropdown Delete wearing the shared solid (Beta 1.271)', !head.includes('rgba(230,57,46,.34)') && !head.includes('.routeDel:active') && head.includes('.routeDrop .dropDel, #pvStartOverBtn { background: #e63a2e; color: #fff; }'));
+check('1g: the delete flash is gone (rgba(230,57,46,.34) survives nowhere) and the retired .routeDel hold is replaced by the dropdown Delete wearing the shared solid (Beta 1.271)',
+  !head.includes('rgba(230,57,46,.34)') && !head.includes('.routeDel:active') && head.includes('.routeDrop .dropDel, #pvStartOverBtn, #noteNo { background: #e63a2e; color: #fff; }'));
 check('1h: the :active holds wear the rest fills (menu pills, cards, rows, create results; Beta 1.243: the quiet door hold retires with the door)',
    head.includes('.rmBtn:active { background: rgba(255,255,255,.18); }')
   && !head.includes('.rmBtn.quiet:active')

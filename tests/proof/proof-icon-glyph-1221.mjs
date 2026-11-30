@@ -128,7 +128,7 @@ console.log('C - MASK_PACKS stands with the glyph row only; renderIcons reads it
 check('C: the MASK_PACKS table stands in the registry', app4.includes('const MASK_PACKS = {'));
 check('C: the glyph row reads the shipped glyph maps', app4.includes("glyph: { icons: GLYPH_ICONS, states: GLYPH_GPS_STATES, extras: GLYPH_EXTRAS, pace: GLYPH_PACE_ICONS, x: GLYPH_X }"));
 check('C: renderIcons reads the glyph row directly', app4.includes('const MP = MASK_PACKS.glyph;'));
-check('C: the X stamp loops read the table (both jobs)', app4.includes('${MP.x.corner}') && app4.includes('${MP.x.bottom}'));
+check('C: the X stamp loop reads the table (the bottom pair; the corner job retired with its buttons, Beta 1.315)', app4.includes('${MP.x.bottom}') && !app4.includes('${MP.x.corner}'));
 
 // ================= D - the retired packs and the picker leave no trace =================
 console.log('D - glyph-only: no pack maps, no picker, no stored choice, no backup field');

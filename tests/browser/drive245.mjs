@@ -5,8 +5,8 @@ await bootThrough(ev, poll);
 // drive245: the Map & UI round - Locate selects the stretch it
 // flies to, the selection pulse honours reduced motion,
 
-// the note pop-up's Cancel wears the shared cancel red, the street
-// pop-up wears the one night black,
+// the note pop-up: solid red Cancel, street-name title, blurred
+// backdrop; the street pop-up wears the one night black,
 
 // and a created route with no primaries opens on Secondaries.
 
@@ -70,9 +70,14 @@ ok('C1 the street pop-up wears the same night black as the sheets | ' + JSON.str
   !!c1 && c1.popShown === true && c1.sp === c1.sheet && c1.sp === 'rgb(32, 33, 37)');
 ok('C2 the confirm pill mirrors the same black, never its own | ' + JSON.stringify(c1), !!c1 && c1.cp === c1.sp);
 await ev(`openNote('Velmar'); true`); await sleep(500);
-const c3 = await J(`(() => ({ open: !$('noteModal').classList.contains('hidden'), noColor: getComputedStyle($('noteNo')).color, yesBg: getComputedStyle($('noteYes')).backgroundImage }))()`);
-ok('C3 the note pop-up Cancel wears the shared cancel red; Save note stays blue | ' + JSON.stringify(c3),
-  !!c3 && c3.open === true && c3.noColor === 'rgb(230, 58, 46)' && (c3.yesBg || '').includes('61, 101, 239'));
+const c3 = await J(`(() => { const cs = getComputedStyle; return { open: !$('noteModal').classList.contains('hidden'),
+  noBg: cs($('noteNo')).backgroundColor, noColor: cs($('noteNo')).color, yesBg: cs($('noteYes')).backgroundImage,
+  title: $('noteTitle').textContent, bf: cs($('noteModal')).backdropFilter, dim: cs($('noteModal')).backgroundColor }; })()`);
+ok('C3 the note pop-up Cancel wears the shared danger solid, white text; Save note stays blue | ' + JSON.stringify(c3),
+  !!c3 && c3.open === true && c3.noBg === 'rgb(230, 58, 46)' && c3.noColor === 'rgb(255, 255, 255)' && (c3.yesBg || '').includes('61, 101, 239'));
+ok('C4 the note pop-up title is the street name alone | ' + JSON.stringify(c3), !!c3 && c3.title === 'Velmar');
+ok('C5 the note pop-up backdrop dims and blurs like the other pop-ups | ' + JSON.stringify(c3),
+  !!c3 && c3.bf === 'blur(3px)' && c3.dim === 'rgba(10, 12, 16, 0.55)');
 await ev(`$('noteNo').click(); true`);
 
 // ---------- D: a created route with no primaries opens on Secondaries ----------

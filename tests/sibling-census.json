@@ -4842,6 +4842,212 @@
    "kind": "machinery-exempt",
    "reason": "Test-only round: drive180 NOTILE2's sampler rebuilt (trace-settle trigger, clipped burst, deferred decode, >=3-shot floor) and drive226's span judge re-anchored at the tap with start-frame onset. No parts/ surface changes, so there are no anchors to enumerate.",
    "issued": "2026-11-30 nightly-samplers"
+  },
+  {
+   "id": "note-popup-phase",
+   "kind": "app",
+   "anchors": {
+    "elements": [
+     "noteModal",
+     "noteNo",
+     "noteTitle",
+     "sheet",
+     "pacePanel",
+     "sheetClose",
+     "paceClose"
+    ],
+    "functions": [
+     "openNote"
+    ],
+    "guards": []
+   },
+   "changed": [
+    "parts/head.html,parts/app2.js,parts/app3.js,parts/app4.js,parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "id": "caller:openNote:parts/app2.js:selNote:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - openNote() is called from selNote:click in parts/app2.js",
+     "status": "covered",
+     "note": "covered: the pop-up's only door; drive245 C3/C4/C5 and drive123 A7 grade the title, the Cancel solid and the blurred backdrop through it on the fixed tree."
+    },
+    {
+     "id": "theme:noteModal",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #noteModal has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "covered: the blur rule is a single theme-independent rule (no body.night override names #noteModal before or after); the dim is the shared .modal face, graded day and night by drive210 and drive245."
+    },
+    {
+     "id": "theme:noteNo",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #noteNo has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "covered: the shared danger group carries no night variant - one solid for both themes; drive123 A7 and drive245 C3 read the computed solid on the fixed tree."
+    },
+    {
+     "id": "theme:noteTitle",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #noteTitle has NO day rule and NO body.night rule",
+     "status": "na",
+     "note": "na: no stylesheet rule names #noteTitle in either theme; the change is text content only (the street name alone), graded by drive245 C4."
+    },
+    {
+     "id": "theme:paceClose",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #paceClose has NO day rule and NO body.night rule",
+     "status": "na",
+     "note": "na: the element is removed in this round; no rule names it in either theme - that absence is the change, pinned by registry probe note-popup-pacex-absent and drive246 A1."
+    },
+    {
+     "id": "theme:pacePanel",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #pacePanel has NO day rule and NO body.night rule",
+     "status": "na",
+     "note": "na: the panel's own rules are untouched in both themes; only the removed button inside its head changed. Its close paths are pinned by drive246 D/E at day; the sheet machinery is shared with the Streets sheet."
+    },
+    {
+     "id": "theme:sheet",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #sheet has NO day rule and NO body.night rule",
+     "status": "na",
+     "note": "na: the sheet's own rules are untouched in both themes; only the removed button inside its head changed. Its close paths are pinned by drive246 B/C and drive192's detent family day and night."
+    },
+    {
+     "id": "theme:sheetClose",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #sheetClose has NO day rule and NO body.night rule",
+     "status": "na",
+     "note": "na: the element is removed in this round; no rule names it in either theme - that absence is the change, pinned by registry probe note-popup-sheetx-absent and drive246 A1."
+    }
+   ],
+   "files": {
+    "parts/app1.js": "d99f76bb56b776810dad4f69966ff6dc451d0a11e4e36d7b598df556e7fe6507",
+    "parts/app2.js": "44ac57a9e112399a7084399a228bf64cf36d7457cc9697c54ed14f7dacaf9a0f",
+    "parts/app3.js": "afafce4b8aa4b5701894eb70d870d04cc80a5b11033af3d4c04c8c5b93123abb",
+    "parts/app4.js": "b1d4423b5683f6417abdec6d4c66f58174bb3cfd9a0e232144d5bc776709e473",
+    "parts/app5.js": "baf6f45eff48be95e69b72e7b44ea852b52035ec5ce528e94e9f29a994e37826",
+    "parts/brand-snow.js": "2a421c3d4ac2c47455dae4988a4d7aea0204638a51e8a52b19c088e7f26e6db9",
+    "parts/create-cache.js": "5ac2fa634dfde56fdc545ef5963c30247146bf38ec0b64e477560b6db87c6feb",
+    "parts/create-citydata.js": "492abf8d258aa32ca6627c6da40f45fe0b62316b6e6355c3b7896f1bb303c765",
+    "parts/create-fetch.js": "7c3688ffd0e8a83f88377548654d4c65c5e43c49fdf81c1945a208a161e65f7a",
+    "parts/create-packs.js": "6870ba2462fdc054360db129c613f0d8f1a4f23dac53f87f05b8a26aa3885b35",
+    "parts/create-pick.js": "fd81e408faad8e96c713cd75e2a9142b82402b6bd0eac3828e4951059f5bb758",
+    "parts/create-save.js": "f84ccb213df2c923a16a500603dc9b6b6e462058820f53c0a796bfbb2c731c99",
+    "parts/data.js": "b0ba66e297ee43e1caa4339ee607775ebf38cfeafd5c15bd8c0efcc0fae75545",
+    "parts/engine.js": "9c4caf7d6c7d93fd5d1178778a5230182d143e9b53addb00559f54006811b555",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "65d527308d8f1b29cbd93b0e7ea6d3aa241e84561c7a517ac80f1d85bcce94f2",
+    "parts/head.html": "dee5a3ce860601e35e47c559538704704ad9def24e54fadd8be18a3cac898012",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-11-30 note-popup-phase"
+  },
+  {
+   "id": "note-popup-phase-r2",
+   "kind": "app",
+   "anchors": {
+    "elements": [
+     "noteModal",
+     "noteNo",
+     "noteTitle",
+     "sheet",
+     "pacePanel",
+     "sheetClose",
+     "paceClose"
+    ],
+    "functions": [
+     "openNote"
+    ],
+    "guards": []
+   },
+   "changed": [
+    "parts/app2.js",
+    "parts/app3.js",
+    "parts/app4.js",
+    "parts/head.html",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "id": "caller:openNote:parts/app2.js:selNote:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - openNote() is called from selNote:click in parts/app2.js",
+     "status": "covered",
+     "note": "covered: the pop-up's only door; drive245 C3/C4/C5 and drive123 A7 grade the title, the Cancel solid and the blurred backdrop through it on the fixed tree."
+    },
+    {
+     "id": "theme:noteModal",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #noteModal has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "covered: the blur rule is a single theme-independent rule (no body.night override names #noteModal before or after); the dim is the shared .modal face, graded day and night by drive210 and drive245."
+    },
+    {
+     "id": "theme:noteNo",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #noteNo has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "covered: the shared danger group carries no night variant - one solid for both themes; drive123 A7 and drive245 C3 read the computed solid on the fixed tree."
+    },
+    {
+     "id": "theme:noteTitle",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #noteTitle has NO day rule and NO body.night rule",
+     "status": "na",
+     "note": "na: no stylesheet rule names #noteTitle in either theme; the change is text content only (the street name alone), graded by drive245 C4."
+    },
+    {
+     "id": "theme:paceClose",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #paceClose has NO day rule and NO body.night rule",
+     "status": "na",
+     "note": "na: the element is removed in this round; no rule names it in either theme - that absence is the change, pinned by registry probe note-popup-pacex-absent and drive246 A1."
+    },
+    {
+     "id": "theme:pacePanel",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #pacePanel has NO day rule and NO body.night rule",
+     "status": "na",
+     "note": "na: the panel's own rules are untouched in both themes; only the removed button inside its head changed. Its close paths are pinned by drive246 D/E at day; the sheet machinery is shared with the Streets sheet."
+    },
+    {
+     "id": "theme:sheet",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #sheet has NO day rule and NO body.night rule",
+     "status": "na",
+     "note": "na: the sheet's own rules are untouched in both themes; only the removed button inside its head changed. Its close paths are pinned by drive246 B/C and drive192's detent family day and night."
+    },
+    {
+     "id": "theme:sheetClose",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #sheetClose has NO day rule and NO body.night rule",
+     "status": "na",
+     "note": "na: the element is removed in this round; no rule names it in either theme - that absence is the change, pinned by registry probe note-popup-sheetx-absent and drive246 A1."
+    }
+   ],
+   "files": {
+    "parts/app1.js": "d99f76bb56b776810dad4f69966ff6dc451d0a11e4e36d7b598df556e7fe6507",
+    "parts/app2.js": "44ac57a9e112399a7084399a228bf64cf36d7457cc9697c54ed14f7dacaf9a0f",
+    "parts/app3.js": "afafce4b8aa4b5701894eb70d870d04cc80a5b11033af3d4c04c8c5b93123abb",
+    "parts/app4.js": "b1d4423b5683f6417abdec6d4c66f58174bb3cfd9a0e232144d5bc776709e473",
+    "parts/app5.js": "baf6f45eff48be95e69b72e7b44ea852b52035ec5ce528e94e9f29a994e37826",
+    "parts/brand-snow.js": "2a421c3d4ac2c47455dae4988a4d7aea0204638a51e8a52b19c088e7f26e6db9",
+    "parts/create-cache.js": "5ac2fa634dfde56fdc545ef5963c30247146bf38ec0b64e477560b6db87c6feb",
+    "parts/create-citydata.js": "492abf8d258aa32ca6627c6da40f45fe0b62316b6e6355c3b7896f1bb303c765",
+    "parts/create-fetch.js": "7c3688ffd0e8a83f88377548654d4c65c5e43c49fdf81c1945a208a161e65f7a",
+    "parts/create-packs.js": "6870ba2462fdc054360db129c613f0d8f1a4f23dac53f87f05b8a26aa3885b35",
+    "parts/create-pick.js": "fd81e408faad8e96c713cd75e2a9142b82402b6bd0eac3828e4951059f5bb758",
+    "parts/create-save.js": "f84ccb213df2c923a16a500603dc9b6b6e462058820f53c0a796bfbb2c731c99",
+    "parts/data.js": "b0ba66e297ee43e1caa4339ee607775ebf38cfeafd5c15bd8c0efcc0fae75545",
+    "parts/engine.js": "9c4caf7d6c7d93fd5d1178778a5230182d143e9b53addb00559f54006811b555",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "65d527308d8f1b29cbd93b0e7ea6d3aa241e84561c7a517ac80f1d85bcce94f2",
+    "parts/head.html": "dee5a3ce860601e35e47c559538704704ad9def24e54fadd8be18a3cac898012",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-11-30 note-popup-phase"
   }
  ]
 }

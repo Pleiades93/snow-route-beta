@@ -3817,7 +3817,7 @@
    "check": "tests/proof/proof-1229.mjs",
    "kind": "mutation",
    "files": {
-    "tests/proof/proof-1229.mjs": "cc430bf1a2c82558d4bef507d31671c71084ef2cca30cb9c0485fdfab6f04925"
+    "tests/proof/proof-1229.mjs": "6e2edc487a5d15ebb17f5b35d10ca71420fb5721517f22271cb5185315637f89"
    },
    "mutation": "the phase's own parts/head.html change: #noteNo grouped into the cancel-red rule, so the rule head the proof sliced ('#crModalNo.cancelRed {') no longer exists; the re-pin slices the selector prefix, and the colour claim is unchanged",
    "red": "proof-1229 6e FAIL on the grouped tree before the re-pin - 32 passed, 1 failed (CI run 46356400487 build-and-test log; reproduced locally)",
@@ -3943,6 +3943,114 @@
    "red": "F2 FAILS (moveMs 170) and F9 FAILS (moveMs 193) against the 51 ms bound under the click-anchored start-frame judge",
    "green": "clean tree: F9 passes locally in two runs (moveMs 40 and 37, snowMs 7 and 4) and F9c passes (moveMs 4 and 5); the throttled cadence budget F9b is CI-judged",
    "issued": "2026-11-30 nightly-samplers"
+  },
+  {
+   "id": "note-popup-phase-drive245",
+   "check": "tests/browser/drive245.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive245.mjs": "d57e5cc4885f325db7baa13c0b3639f35087aca3f56c590f0f53f8b0d26a0d88"
+   },
+   "mutation": "the note pop-up revert, in-tree, full assemble: #noteNo out of the shared danger group and back into the red-text rule, the #noteModal backdrop blur rule deleted, openNote's title back to 'Note: ' + name (the Beta 1.314 form)",
+   "red": "C3 FAIL (Cancel bg rgb(239, 239, 239), red text rgb(230, 58, 46)), C4 FAIL (title 'Note: Velmar'), C5 FAIL (backdropFilter 'none'); 13/16",
+   "green": "real tree: drive245 16/16 checks PASS",
+   "issued": "2026-11-30 note-popup-phase"
+  },
+  {
+   "id": "note-popup-phase-drive123",
+   "check": "tests/browser/drive123.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive123.mjs": "e24a1e956dfc991df1810f743beeb5ce6955a8e56dea6baae78bf5b83a3d7107"
+   },
+   "mutation": "the note pop-up revert, in-tree, full assemble: #noteNo out of the shared danger group and back into the red-text rule, the #noteModal backdrop blur rule deleted, openNote's title back to 'Note: ' + name (the Beta 1.314 form); separately, the two sheet-head X buttons restored to the markup (the pre-fix form)",
+   "red": "under the note revert: A7 FAIL (note Cancel bg rgb(239, 239, 239), col rgb(230, 58, 46)), 18/19; under the X restoration: A6 FAIL (headBtns 2), 18/19",
+   "green": "real tree: drive123 19/19 checks PASS",
+   "issued": "2026-11-30 note-popup-phase"
+  },
+  {
+   "id": "note-popup-phase-drive192",
+   "check": "tests/browser/drive192.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive192.mjs": "5eaec53e4bbd580b034ed54f6950ef8e39e6be2b981078f97082a693dd1558de"
+   },
+   "mutation": "the two sheet-head X buttons restored to the markup (the pre-fix form); full assemble",
+   "red": "D bounds FAIL at all 12 viewport/theme cells (a close button back in each head), 41/54 with one unrelated local detent flake cell; KB4 (re-pointed to the tab-toggle funnel) passes both ways by design - the funnel predates the change, and drive246 pins the replacement close paths",
+   "green": "real tree: drive192 54/54 checks PASS",
+   "issued": "2026-11-30 note-popup-phase"
+  },
+  {
+   "id": "note-popup-phase-drive246",
+   "check": "tests/browser/drive246.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive246.mjs": "abb5e8ad05833cda4e36ae6429ce254c9baa1964beb5b114cd1e17591af3c0fd"
+   },
+   "mutation": "three in-tree mutations, one at a time, full assemble after each: (1) the two sheet-head X buttons restored to the markup; (2) the map tap-away handler's closeSheets() call removed (app5.js); (3) both closeGesture exits in the sheets' drag-end settle replaced with settleStop(naturalH) (app2.js)",
+   "red": "(1) A1 FAIL (headBtns 2), 9/10; (2) B1 and D1 FAIL (tap-away closes neither panel; C0/E0 cascade), 6/10; (3) C1 and E1 FAIL (swipe closes neither panel), 8/10",
+   "green": "real tree: drive246 10/10 checks PASS, twice",
+   "issued": "2026-11-30 note-popup-phase"
+  },
+  {
+   "id": "note-popup-phase-proof-1226",
+   "check": "tests/proof/proof-1226.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-1226.mjs": "e042d04040755e9a5dc53bf5400ba2e978b46914db78366753491d8948fa1511"
+   },
+   "mutation": "the note pop-up revert, in-tree, full assemble: #noteNo out of the shared danger group and back into the red-text rule, the #noteModal backdrop blur rule deleted, openNote's title back to 'Note: ' + name (the Beta 1.314 form)",
+   "red": "1g FAIL - the re-pinned pin reads the danger rule tail with #noteNo, absent on the reverted tree; 15/16",
+   "green": "real tree: proof-1226 16/16 checks passed",
+   "issued": "2026-11-30 note-popup-phase"
+  },
+  {
+   "id": "note-popup-phase-proof-1229",
+   "check": "tests/proof/proof-1229.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-1229.mjs": "5b9cdaa8461cccdc168ae74638837a7917cda2d3928dca539348e36a08053a3c"
+   },
+   "mutation": "the note pop-up revert, in-tree, full assemble: #noteNo out of the shared danger group and back into the red-text rule, the #noteModal backdrop blur rule deleted, openNote's title back to 'Note: ' + name (the Beta 1.314 form)",
+   "red": "6a FAIL - the re-pinned pin reads the danger rule tail with #noteNo, absent on the reverted tree; 32 passed, 1 failed",
+   "green": "real tree: proof-1229 33 passed, 0 failed",
+   "issued": "2026-11-30 note-popup-phase"
+  },
+  {
+   "id": "note-popup-phase-proof-1271",
+   "check": "tests/proof/proof-1271.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-1271.mjs": "83ba66a80e2f4a1315e8ba06efcfdeb163220738f0004b868838af4717b0b915"
+   },
+   "mutation": "the note pop-up revert, in-tree, full assemble: #noteNo out of the shared danger group and back into the red-text rule, the #noteModal backdrop blur rule deleted, openNote's title back to 'Note: ' + name (the Beta 1.314 form)",
+   "red": "the shared-danger-solid pin FAILS - it reads the full rule with #noteNo, absent on the reverted tree; 14 pass, 1 fail",
+   "green": "real tree: proof-1271 15 pass, 0 fail",
+   "issued": "2026-11-30 note-popup-phase"
+  },
+  {
+   "id": "note-popup-phase-proof-icon-glyph-1221",
+   "check": "tests/proof/proof-icon-glyph-1221.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-icon-glyph-1221.mjs": "d7de157437457d552b7d8324d5a97270d7242460f515b5709481666aee2a69b8"
+   },
+   "mutation": "the retired corner stamp loop restored in parts/app4.js (the pre-fix form): the sheetClose/paceClose/xClose line stamping MP.x.corner",
+   "red": "C FAIL - the re-derived check asserts the corner stamp usage is gone; 119 pass, 1 fail",
+   "green": "real tree: proof-icon-glyph-1221 passes inside the full battery, 109/109 proofs",
+   "issued": "2026-11-30 note-popup-phase"
+  },
+  {
+   "id": "note-popup-phase-fuzz",
+   "check": "tests/browser/fuzz.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/fuzz.mjs": "816dfeae8e67ba75d6c748921a108dea7ed6270d19fdd9d70281931ce696cc0f"
+   },
+   "mutation": "the intermediate alphabet: the retired sheetClose/paceClose actions removed but no tap-away action yet (the state after the app change, before the model learned the new close path)",
+   "red": "seed 7 FAILS at step 5: after paceBtn opens the Pace panel the available-action set is empty (the canvas centre is covered at half detent and the X escape is gone) - invariant actionAvailable, expected true, observed false",
+   "green": "real tree: fuzz seed 7 clean, 60 steps; the trace shows tap-away chosen at step 5, the dead state, and after every later paceBtn/streetsBtn open",
+   "issued": "2026-11-30 note-popup-phase"
   }
  ]
 }

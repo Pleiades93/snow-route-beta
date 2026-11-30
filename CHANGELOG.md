@@ -1,5 +1,25 @@
 # Changelog
 
+## Beta 1.315 — 2026-11-30
+
+The note pop-up round (Andrew's decisions of 2026-11-30, one phase).
+The note pop-up stood on the dim alone: its backdrop now also blurs
+(3px, the confirmation backdrop's own value), so it reads as the same
+style of pop-up as the app's other two-button pop-ups. Its Cancel wore
+red text after Beta 1.314 grouped it with the create dialog's cancel;
+Andrew ruled he wanted the button itself red, so Cancel now wears the
+shared danger solid (red fill, white text) the other pop-ups' red
+buttons wear, and Save note stays blue. The pop-up's title read
+"Note: " plus the street name; it is the street name alone now. The
+Streets sheet and the Pace panel each carried the red corner X: both
+are removed, on Andrew's word that tap-away and swipe already close
+those menus - drive246 pins both close paths on both panels, and
+drive192's editor-reset check moves from the X to the tap-away path.
+The corner-X CSS family and the pack-artwork loop that dressed the
+two buttons retire with them; the white X on the blue Routes and
+Settings menus is a different button and stays. Plus 2 maintenance
+PRs since Beta 1.314.
+
 ## Beta 1.314 — 2026-11-29
 
 The Map and UI round of the outside audit (findings #270, #272, #275,

@@ -27,7 +27,7 @@ const check = (name, ok) => { console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}`); o
 
 // ---- the one danger solid -------------------------------------------------
 check('1a the shared danger solid: ONE rule, every solid wearer, #e63a2e on white',
-  head.includes('#confirmPill #cfDanger, #stDel, #stDel:active, #finYes, #crModalYes.danger, #crHintBtn.danger, .routeDrop .dropDel, #pvStartOverBtn { background: #e63a2e; color: #fff; }'));
+  head.includes('#confirmPill #cfDanger, #stDel, #stDel:active, #finYes, #crModalYes.danger, #crHintBtn.danger, .routeDrop .dropDel, #pvStartOverBtn, #noteNo { background: #e63a2e; color: #fff; }'));
 check('1b the copied second red is retired from the solid wearers (no #c22f24 backgrounds, no stDel tint)',
   !head.includes('#finYes { background: #c22f24') && !head.includes('#crModalYes.danger { background: #c22f24') &&
   !head.includes('#crHintBtn.danger { background: #c22f24') && !head.includes('rgba(230,58,46,.14)'));

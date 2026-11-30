@@ -219,6 +219,19 @@ reduced motion re-applies the selection's steady lit
 value after the rebuild's base repaint, so the
 selection no longer sits dim after a theme swap; no
 surface change.
+NOTE POP-UP PHASE (Beta 1.315, 2026-11-30): the note
+pop-up (#noteModal) takes the dim/blur backdrop
+treatment the other pop-ups carry - its backdrop now
+blurs 3px behind the dim - and its Cancel (#noteNo)
+wears the shared danger solid (red fill, white text),
+superseding Phase 4's red-text form above; Save note
+stays blue, and the pop-up's title is the street name
+alone. Two elements are removed: the Streets sheet's
+and the Pace panel's red corner X buttons (#sheetClose,
+#paceClose) - tap-away and swipe close both sheets
+now, as they already could. No new surface, no snow
+status changed; the sheets keep their shape, detents
+and dismissal rules.
 
 ## The snow rule (one rule, app-wide)
 

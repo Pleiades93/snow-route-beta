@@ -1081,8 +1081,6 @@ wireRouteRows($('rmRoutes'), id => {
 });
 $('streetsBtn').addEventListener('click', ev => { if (!tapGuard('streetsBtn', ev)) return; const open = $('sheet').classList.contains('open'); closeSheets();
   if (!open) { SHEETS.open($('sheet'), renderStreets); seatFilterPill(false); } });
-$('sheetClose').addEventListener('click', closeSheets);
-$('paceClose').addEventListener('click', closeSheets);
 $('paceBtn').addEventListener('click', ev => { if (!tapGuard('paceBtn', ev)) return; if ($('pacePanel').classList.contains('open')) closePace(); else openPace(); });
 /** @returns {void} */
 function refreshAll() { updateCount(); renderPanel(); renderStreets(); }
