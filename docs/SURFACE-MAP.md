@@ -263,6 +263,17 @@ unchanged: there it is the discard action and stays
 solid red. No new surface or element, no snow status
 changed; the modals keep their shape, buttons and
 dismissal rules.
+FINISH POP-UP PHASE (Beta 1.318, 2026-12-01): in the
+finish pop-up (#finModal) the two buttons trade faces.
+Cancel (#finNo) takes the shared danger solid - it had
+no authored style and wore the device default - and
+Finish clean (#finYes) takes the confirmation pill's
+Keep ghost beside the delete confirm's Cancel, the
+light tint by day and the white tint at night. Red on
+Cancel here is Andrew's scoped exception to his
+red-is-destructive rule, taken after two sample
+rounds. The delete and note pop-ups are unchanged.
+No new surface or element, no snow status changed.
 
 ## The snow rule (one rule, app-wide)
 

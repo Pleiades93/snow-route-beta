@@ -4167,6 +4167,54 @@
    "red": "scratch-tree mutant run 2026-12-01: proof-1263 fails exactly check 6 (12 passed, 1 failed) with the needle phrase removed from app2.js",
    "green": "proof-1263 passes on the clean tree: 13 passed, 0 failed (real tree and unmutated scratch tree alike)",
    "issued": "2026-12-01 receipts-fix"
+  },
+  {
+   "id": "finish-popup-phase-drive249",
+   "check": "tests/browser/drive249.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/drive249.mjs": "0c1d7df6ee08748678759567061ba0f0f1314352fac71258f2328db346a74c6b"
+   },
+   "mutation": "the historical Beta 1.317 tree (main dbc7cb5f): the Finish pop-up's Cancel (#finNo) carries no authored style and wears the device default face; Finish clean (#finYes) sits in the shared danger group",
+   "red": "drive249 on the pre-fix build: F1 FAIL (finNo bg rgb(239,239,239), color rgb(0,0,0)), F2 FAIL (finYes bg rgb(230,58,46), color rgb(255,255,255)), F3/F4 FAIL (the same at night); guards G1-G5 and the A/S checks passed - 14/18, 0 exceptions",
+   "green": "drive249 on the Beta 1.318 build at final bytes: 18/18 passed (F1/F3 finNo danger solid both themes; F2 finYes ghost day rgba(20,22,26,0.05) / rgb(20,22,26); F4 finYes ghost night rgba(255,255,255,0.06) / rgb(242,243,245); guards unchanged)",
+   "issued": "2026-12-01 finish-popup-phase"
+  },
+  {
+   "id": "finish-popup-phase-proof-1229",
+   "check": "tests/proof/proof-1229.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-1229.mjs": "dd19fdc637ce5eddd1d791caf8ff6a4428ce337fd389eec91ef46fc7608f8c28"
+   },
+   "mutation": "scratch copy of the shipped tree: the phase swap reverted in parts/head.html (#finYes back into the shared danger group, #finNo out of it, #finYes out of both ghost rules)",
+   "red": "proof-1229 on the mutant: 32 passed, 1 failed - 6d only",
+   "green": "proof-1229 on the shipped tree: 33 passed, 0 failed",
+   "issued": "2026-12-01 finish-popup-phase"
+  },
+  {
+   "id": "finish-popup-phase-proof-1271",
+   "check": "tests/proof/proof-1271.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-1271.mjs": "5fc1218a43f8fd2450936b2751aae14f1ec5003a135a46263c2c48b5f09f51f0"
+   },
+   "mutation": "scratch copy of the shipped tree: the phase swap reverted in parts/head.html (#finYes back into the shared danger group, #finNo out of it, #finYes out of both ghost rules)",
+   "red": "proof-1271 on the mutant: 14 pass, 1 fail - 1a (the shared danger solid) only",
+   "green": "proof-1271 on the shipped tree: 15 pass, 0 fail",
+   "issued": "2026-12-01 finish-popup-phase"
+  },
+  {
+   "id": "finish-popup-phase-drive249-r2",
+   "check": "tests/browser/drive249.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/drive249.mjs": "1cd2923954e69b4f2cdfa6f5b4b671ec35239b2f12a913531833ad3f6208c4d1"
+   },
+   "mutation": "the historical Beta 1.317 tree (main dbc7cb5f): the Finish pop-up's Cancel (#finNo) carries no authored style and wears the device default face; Finish clean (#finYes) sits in the shared danger group",
+   "red": "drive249 on the pre-fix build: F1 FAIL (finNo bg rgb(239,239,239), color rgb(0,0,0)), F2 FAIL (finYes bg rgb(230,58,46), color rgb(255,255,255)), F3/F4 FAIL (the same at night); guards G1-G5 and the A/S checks passed - 14/18, 0 exceptions. Supersedes finish-popup-phase-drive249: since that issue the only change is the header comment trimmed under the PR comment word limit; no check logic moved",
+   "green": "drive249 on the Beta 1.318 build at final bytes: 18/18 passed, re-run after the comment trim (F1/F3 finNo danger solid both themes; F2 finYes ghost day; F4 finYes ghost night; guards unchanged)",
+   "issued": "2026-12-01 finish-popup-phase"
   }
  ]
 }

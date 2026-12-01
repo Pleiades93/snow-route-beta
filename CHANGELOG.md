@@ -1,5 +1,21 @@
 # Changelog
 
+## Beta 1.318 — 2026-12-01
+
+The finish pop-up phase (Andrew's decision of 2026-12-01, after
+two sample rounds). In the Finish clean pop-up the two buttons
+trade faces. Cancel takes the shared danger solid: it had no
+authored style at all and wore whatever face the device gave
+it. Finish clean takes the white-button ghost the delete
+pop-up's Cancel wears, the light tint by day and the dark tint
+by night, joining the same grouped rules. This is Andrew's
+scoped exception to the rule that red belongs to the
+destructive button: in this one pop-up red sits on Cancel, by
+his call. The delete and note pop-ups keep their faces;
+drive249 pins the Finish pop-up's two faces in both themes,
+with the neighbours standing as guards. Plus 2 maintenance
+PRs since Beta 1.317.
+
 ## Beta 1.317 — 2026-11-30
 
 The delete pop-up phase (Andrew's approvals of 2026-11-30). The

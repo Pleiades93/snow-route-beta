@@ -3819,6 +3819,59 @@
     "parts/whatsnew.js": "56bfe811bcb869f1c83088eaeb377ad3dbb134d9e8957665c7095fe17ab488d0"
    },
    "issued": "2026-11-30"
+  },
+  {
+   "id": "finish-popup-phase",
+   "kind": "cut",
+   "surface": "the Finish pop-up (#finModal) and its buttons (#finNo, #finYes), on the shared danger and ghost rules",
+   "cut": "#finYes leaves the shared danger group and joins the ghost rules beside #cfKeep; #finNo joins the danger group (it had no authored rule)",
+   "changed": [
+    "parts/head.html",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "behaviour": "Delete in the create confirm keeps the shared danger solid with white text by day",
+     "case": "G1 Delete keeps the danger solid (day, guard)",
+     "check": "tests/browser/drive249.mjs",
+     "observes": "the Delete button's computed background and color in the open delete pop-up, day theme"
+    },
+    {
+     "behaviour": "Delete in the create confirm keeps the shared danger solid with white text at night",
+     "case": "G4 Delete keeps the danger solid (night, guard)",
+     "check": "tests/browser/drive249.mjs",
+     "observes": "the Delete button's computed background and color in the open delete pop-up, night theme"
+    },
+    {
+     "behaviour": "The delete confirm's Cancel keeps the keep ghost by day",
+     "case": "G2 the delete Cancel keeps the keep ghost (day, guard)",
+     "check": "tests/browser/drive249.mjs",
+     "observes": "the delete Cancel's computed background and color in the open delete pop-up, day theme"
+    },
+    {
+     "behaviour": "The delete confirm's Cancel keeps the keep ghost at night",
+     "case": "G5 the delete Cancel keeps the keep ghost (night, guard)",
+     "check": "tests/browser/drive249.mjs",
+     "observes": "the delete Cancel's computed background and color in the open delete pop-up, night theme"
+    },
+    {
+     "behaviour": "The note pop-up's Cancel keeps the shared danger solid with white text",
+     "case": "G3 the note Cancel keeps the danger solid (guard)",
+     "check": "tests/browser/drive249.mjs",
+     "observes": "the note Cancel's computed background and color in the open note pop-up"
+    },
+    {
+     "behaviour": "The confirmation pill still shows wearing its day face and Andrew's copy",
+     "case": "A1 (day) the first tap shows the pill, centred at the selection pill\\'s width, wearing the day face and Andrew\\'s copy",
+     "check": "tests/browser/drive210.mjs",
+     "observes": "the confirmation pill's rendered face, width and copy on its first show, day theme"
+    }
+   ],
+   "files": {
+    "parts/head.html": "b3063e8f600c73c2a5671e2359fe061dea14786fb836db93f20fe640af2617fe",
+    "parts/whatsnew.js": "be13f9bae2f334c0539962879912ea9b83d54968eab0d6a725e59e259141bbd2"
+   },
+   "issued": "2026-12-01"
   }
  ]
 }

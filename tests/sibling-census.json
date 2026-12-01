@@ -5476,6 +5476,123 @@
     "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
    },
    "issued": "2026-11-30"
+  },
+  {
+   "id": "finish-popup-phase",
+   "kind": "app",
+   "anchors": {
+    "elements": [
+     "finModal",
+     "finNo",
+     "finYes",
+     "crModal",
+     "crModalNo",
+     "crModalYes",
+     "noteModal",
+     "noteNo",
+     "cfKeep",
+     "cfDanger"
+    ],
+    "functions": [],
+    "guards": []
+   },
+   "changed": [
+    "parts/head.html",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "id": "theme:cfDanger",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #cfDanger has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "covered: the danger group's membership changed around it (#finYes out, #finNo in); #cfDanger's own selector and the group's declarations are untouched. drive210 A1 reads the pill wearing its day face and D1 its night face, and D3 proves the danger press still discards."
+    },
+    {
+     "id": "theme:cfKeep",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #cfKeep has a day rule and a body.night rule",
+     "status": "covered",
+     "note": "covered: the ghost group gained #finYes beside it; #cfKeep's declarations are untouched in both themes. drive210 A1/D1 read the pill's day and night faces and C1/C3 dismiss through Keep."
+    },
+    {
+     "id": "theme:crModal",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #crModal has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "covered: not touched this round. drive248 B1 reads its backdrop blur(3px) in day and B3 at night, at these bytes."
+    },
+    {
+     "id": "theme:crModalNo",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #crModalNo has a day rule and a body.night rule",
+     "status": "covered",
+     "note": "covered: its ghost rules gained a group member; its own selector text and both faces are unchanged. drive249 G2 reads the ghost in day and G5 at night; drive248 C1/C3 read the same."
+    },
+    {
+     "id": "theme:crModalYes",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #crModalYes has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "covered: it never left the danger group. drive249 G1 reads the danger solid in day and G4 at night; drive248 C2/C4 read the same."
+    },
+    {
+     "id": "theme:finModal",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #finModal has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "covered: its backdrop rule is untouched this round. drive248 B2 reads blur(3px); drive249 A1 opens it in day and A5 at night."
+    },
+    {
+     "id": "theme:finNo",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #finNo has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "covered: the round's named change - #finNo joins the shared danger group, which carries no night variant, so one rule serves both themes. drive249 F1 reads the danger solid computed in day and F3 at night."
+    },
+    {
+     "id": "theme:finYes",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #finYes has a day rule and a body.night rule",
+     "status": "covered",
+     "note": "covered: the round's named change - #finYes joins the ghost rules. drive249 F2 reads the day ghost computed and F4 the night ghost."
+    },
+    {
+     "id": "theme:noteModal",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #noteModal has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "covered: untouched this round. drive245 C5 reads its dim and blur; drive249 A3 opens it."
+    },
+    {
+     "id": "theme:noteNo",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #noteNo has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "covered: its selector never left the danger group - the in-place token swap kept its text verbatim, and proof-1271's re-derived pin holds the full group line. drive249 G3 reads its danger face and drive245 C3 reads it at night."
+    }
+   ],
+   "files": {
+    "parts/app1.js": "4433f60e301e2a437f1042bf27e78a58b44445fc65abffffc904a73a93c74a05",
+    "parts/app2.js": "c281d73e9b58c16e9980fd5f97caccaf534cc3013a03f2bc389c1c7c429c7a36",
+    "parts/app3.js": "687b0c00497457b05def1ffb7460b7af1128237b8ea5b63dd820e01597a25810",
+    "parts/app4.js": "604d2532349c433ad06076a9fa4ab6b22e1962604166555e5994a9975e06c118",
+    "parts/app5.js": "8c9e93960fb38a7cbafc1faefaaffcff2a27e7459e37e7611de53bd61eabbb10",
+    "parts/brand-snow.js": "2a421c3d4ac2c47455dae4988a4d7aea0204638a51e8a52b19c088e7f26e6db9",
+    "parts/create-cache.js": "5ac2fa634dfde56fdc545ef5963c30247146bf38ec0b64e477560b6db87c6feb",
+    "parts/create-citydata.js": "492abf8d258aa32ca6627c6da40f45fe0b62316b6e6355c3b7896f1bb303c765",
+    "parts/create-fetch.js": "7c3688ffd0e8a83f88377548654d4c65c5e43c49fdf81c1945a208a161e65f7a",
+    "parts/create-packs.js": "6870ba2462fdc054360db129c613f0d8f1a4f23dac53f87f05b8a26aa3885b35",
+    "parts/create-pick.js": "c38c2101d9e52d98db73c16eeb799af49fbbc93b6ad9da3d150f21b907b711ef",
+    "parts/create-save.js": "f84ccb213df2c923a16a500603dc9b6b6e462058820f53c0a796bfbb2c731c99",
+    "parts/data.js": "b0ba66e297ee43e1caa4339ee607775ebf38cfeafd5c15bd8c0efcc0fae75545",
+    "parts/engine.js": "9c4caf7d6c7d93fd5d1178778a5230182d143e9b53addb00559f54006811b555",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "be13f9bae2f334c0539962879912ea9b83d54968eab0d6a725e59e259141bbd2",
+    "parts/head.html": "b3063e8f600c73c2a5671e2359fe061dea14786fb836db93f20fe640af2617fe",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-12-01"
   }
  ]
 }
