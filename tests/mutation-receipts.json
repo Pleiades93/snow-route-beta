@@ -4101,6 +4101,42 @@
    "red": "drive247 on the pre-fix build: A1 FAIL (switches=2, vibLabel=true), B1 FAIL (vibrate calls=1 after onStreetComplete with vib=true), B2 FAIL (calls=2 after onFinishFeedback), C2 FAIL (VIB_UI_ON undef); controls S0, A0, A0b, A2, C1 passed",
    "green": "drive247 on the Beta 1.316 build at final bytes: 9/9 passed (A1 switches=1 vibLabel=false; B1/B2 calls=0; C2 uiOn=false)",
    "issued": "2026-11-30 comment-fix-round"
+  },
+  {
+   "id": "delete-popup-phase-drive248",
+   "check": "tests/browser/drive248.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/drive248.mjs": "1de9600c46eaf98c6e90d1969ce5f007badf01d98377a6347646799ee7523c08"
+   },
+   "mutation": "the historical Beta 1.316 tree (main 9d1f4dc7): the modal pop-ups carry no backdrop blur rule beyond #noteModal's, and the create confirm's Cancel form wears red text via #crModalNo.cancelRed",
+   "red": "drive248 on the pre-fix build: B1/B2/B3 FAIL (backdropFilter \"none\" on the delete and Finish pop-ups, day and night), C0 FAIL (cls \"cancelRed\"), C1 FAIL (bg rgb(239,239,239), color rgb(230,58,46)), C3 FAIL (same at night); guards and controls C2, C4, X1 and the A-checks passed",
+   "green": "drive248 on the Beta 1.317 build at final bytes: 16/16 passed (B1/B3 backdropFilter blur(3px); C1 bg rgba(20, 22, 26, 0.05) color rgb(20, 22, 26); C3 bg rgba(255, 255, 255, 0.06) color rgb(242, 243, 245); C2/C4 Delete danger guards unchanged)",
+   "issued": "2026-11-30 delete-popup-phase"
+  },
+  {
+   "id": "delete-popup-phase-proof-1229",
+   "check": "tests/proof/proof-1229.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-1229.mjs": "0b3bf9ef9890a8d8535ddf897fc0b3fc38477a2f2eb6a758798853fd058b9d66"
+   },
+   "mutation": "scratch copy of the shipped tree: cancelGhost renamed back to cancelRed in parts/head.html (both grouped ghost rules) and parts/create-pick.js (the crConfirm toggle)",
+   "red": "proof-1229 on the mutant: 32 passed, 1 failed - 6e only, exit 1. The same 32/1 (6e) reading was taken on the pre-fix tree after the 6e re-derivation, before the parts edits",
+   "green": "proof-1229 on the shipped tree: 33 passed, 0 failed",
+   "issued": "2026-11-30 delete-popup-phase"
+  },
+  {
+   "id": "delete-popup-phase-proof-1229-r2",
+   "check": "tests/proof/proof-1229.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-1229.mjs": "8c888f80ac5225667ecda083920c4651f4a0e07e5e2c3a5b4d9d1891832d1aa0"
+   },
+   "mutation": "scratch copy of the shipped tree: cancelGhost renamed back to cancelRed in parts/head.html (both grouped ghost rules) and parts/create-pick.js (the crConfirm toggle)",
+   "red": "proof-1229 on the mutant at final bytes: 32 passed, 1 failed - 6e only, exit 1. Supersedes delete-popup-phase-proof-1229: since that issue the only change is the 6e check name shortened under the PR line limit; the logic is unchanged and the mutant was re-run at the final bytes",
+   "green": "proof-1229 on the shipped tree: 33 passed, 0 failed",
+   "issued": "2026-11-30 delete-popup-phase"
   }
  ]
 }

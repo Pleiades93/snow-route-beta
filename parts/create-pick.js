@@ -1354,7 +1354,7 @@ function crConfirm(title, msg, cb, labels) { $('crModalTitle').textContent = tit
   crConfirmOneBtn = !!(labels && labels.oneBtn); $('crModalYes').textContent = (labels && labels.yes) || 'Discard';
   $('crModalYes').classList.toggle('danger', !!(labels && labels.danger) || crConfirmOneBtn);
   $('crModalNo').textContent = crConfirmOneBtn ? 'Cancel' : ((labels && labels.no) || '✕');
-  $('crModalNo').classList.toggle('cancelRed', crConfirmOneBtn || (!!labels && labels.no === 'Cancel')); showSurface($('crModal')); } // two buttons are the only doors
+  $('crModalNo').classList.toggle('cancelGhost', crConfirmOneBtn || (!!labels && labels.no === 'Cancel')); showSurface($('crModal')); } // two buttons are the only doors
 /** @returns {void} */
 function crConfirmDismiss() { hideSurface($('crModal')); crConfirmCb = null; }
 $('crModalYes').addEventListener('click', () => { hideSurface($('crModal')); const cb = crConfirmCb; crConfirmCb = null; if (cb) cb(); });

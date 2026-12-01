@@ -1,5 +1,21 @@
 # Changelog
 
+## Beta 1.317 — 2026-11-30
+
+The delete pop-up phase (Andrew's approvals of 2026-11-30). The
+route-delete confirmation stood on the dim alone: the modal
+pop-ups (route delete, finish, note) now share one blur rule, so
+every modal in the app sits on the dimmed, blurred background.
+In that same pop-up, Delete and Cancel both read red. Red now
+belongs to the destructive button alone: Delete keeps the shared
+danger solid, and Cancel takes the app's existing white-button
+style (the confirmation pill's Keep ghost, a light tint by day
+and a dark tint by night) in both themes. The clear-all and
+discard confirmations share the same Cancel mechanism and take
+the same face; the note pop-up's Cancel is the discard action
+there and stays red. drive248 pins the blurred backdrop and
+both button faces, day and night.
+
 ## Beta 1.316 — 2026-11-30
 
 The comment fix round (Andrew's approvals of 2026-11-30, from the
