@@ -4137,6 +4137,18 @@
    "red": "proof-1229 on the mutant at final bytes: 32 passed, 1 failed - 6e only, exit 1. Supersedes delete-popup-phase-proof-1229: since that issue the only change is the 6e check name shortened under the PR line limit; the logic is unchanged and the mutant was re-run at the final bytes",
    "green": "proof-1229 on the shipped tree: 33 passed, 0 failed",
    "issued": "2026-11-30 delete-popup-phase"
+  },
+  {
+   "id": "delete-popup-phase-proof-1229-r3",
+   "check": "tests/proof/proof-1229.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-1229.mjs": "aaf97f54f23781841346c0324480cb1f281d45a57a58d786bbaf75a3490f801f"
+   },
+   "mutation": "scratch copy of the shipped tree: cancelGhost renamed back to cancelRed in parts/head.html (both grouped ghost rules) and parts/create-pick.js (the crConfirm toggle)",
+   "red": "proof-1229 on the mutant at final bytes: 32 passed, 1 failed - 6e only, exit 1. Supersedes r2: since r2 the only change is the section-6 header shortened on Codex's P1 (release history out of the comment); no check logic moved, and the mutant was re-run at the final bytes",
+   "green": "proof-1229 on the shipped tree: 33 passed, 0 failed",
+   "issued": "2026-11-30 delete-popup-phase"
   }
  ]
 }

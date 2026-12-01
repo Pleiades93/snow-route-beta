@@ -88,7 +88,7 @@ check('5d: the city search filters its results', pick.includes('.filter(crIsPlac
 check('5e: the street search bounds its answers to the picked city (Beta 1.234 re-derived: there are no service results to filter - the crossings computation itself drops crossings outside the city box)', pick.includes('xs.filter(x => !cityBox || crInBox(cityBox, x.pt[0], x.pt[1]))') && !pick.includes('results = results.filter(crInOntario);'));
 check('5f: the no-city street path makes no request at all (Beta 1.234 re-derived: the Ontario bound holds by construction - the street search URL builder is gone; the CITY search keeps the live bounded request, proof-1232 check 1p)', !pick.includes("else url += '&countrycodes=ca&viewbox='") && !pick.includes('&bounded=0'));
 
-// ---------- 6: Cancel/Delete wear red (the confirm's own Cancel excepted, 1.317) ----------
+// ---------- 6: red is the destructive buttons' alone ----------
 check('6a: the readout pill wears the destructive red while it reads Cancel (Beta 1.271: via the ONE shared danger rule, its own #c22f24 rule retired)',
   head.includes('#crHintBtn.danger, .routeDrop .dropDel, #pvStartOverBtn, #noteNo { background: #e63a2e; color: #fff; }')
   && !head.includes('#crHintBtn.danger { background: #c22f24;') && pick.includes("btn.classList.toggle('danger', btnLabel === 'Cancel')"));
