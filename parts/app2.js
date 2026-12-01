@@ -53,6 +53,28 @@ onMapReady(() => map.on('error', /** @type {(e: any) => void} */ (e => { if (!gl
 onMapReady(() => map.on('sourcedata', /** @type {(e: any) => void} */ (e => { if (e.dataType === 'source' && e.sourceId === 'protomaps' && e.tile) { tilesOk++; if (basemapDead) { basemapDead = false; noteMapState(); } } })));
 /** @type {string[]} */
 const ROUTE_TILE_NAMES = []; // every street's name as the tiles spell it (drives the exclusion in glUnifyLabels); pack data, refilled per load
+// Andrew's standard short suffixes, for tight seats only
+const DISP_SUFFIX = /** @type {Record<string, string>} */ ({ Boulevard: 'Blvd', Avenue: 'Ave', Street: 'St', Road: 'Rd', Drive: 'Dr', Crescent: 'Cres', Court: 'Ct', Lane: 'Ln', Place: 'Pl' });
+/** @param {string} full @returns {string} */
+function suffixShort(full) { // the tight-space form of a full name: only the suffix shortens
+  const m = /\s+(Boulevard|Avenue|Street|Road|Drive|Crescent|Court|Lane|Place)$/.exec(full);
+  return m ? full.slice(0, m.index) + ' ' + DISP_SUFFIX[m[1]] : full;
+}
+/** @type {{ sig: string, map: Map<string, string> }} */
+let dispCache = { sig: '', map: new Map() };
+/** @returns {Map<string, string>} */
+function dispPairs() { // key -> full name, paired from the tile spellings by the short-name rule
+  const sig = ROUTE_TILE_NAMES.join('|');
+  if (dispCache.sig === sig) return dispCache.map;
+  const map = new Map();
+  for (const t of ROUTE_TILE_NAMES) { const k = shortStreetName(t); if (!map.has(k) || (map.get(k) === k && t !== k)) map.set(k, t); }
+  dispCache = { sig, map };
+  return map;
+}
+/** @param {string} n @returns {string} */
+function dispName(n) { return dispPairs().get(n) || n; } // display form of a street key: its full name, else the key itself
+/** @param {string} n @returns {string} */
+function dispFitName(n) { return suffixShort(dispName(n)); } // the tight-space display form of a street key
 const ROUTE_LABEL_ZOOM = 15.2; // the one handover threshold: titles cap here, the route clones start here
 /** @param {any} m @param {any} _ctx @returns {void} */
 function addRouteTitles(m, { newStack, data, ids, fontStack }) { // the naming owner builds the title layers (engine passes its stack context through the host hook)
@@ -601,7 +623,7 @@ function renderPanel() { // one selection pop-up: header strip and multi-select 
   showSurface(p); // renderPanel no longer raises body.selOpen: its consumer is retired; the button holds its seat in every state
   const multi = selSet.length >= 2; // single and multi are the SAME size: same box, same two rows; only the words and buttons change
   if (!multi) {
-    $('selName').textContent = sel.name;
+    $('selName').textContent = dispFitName(sel.name);
     const total = STRETCH[sel.name].parts.length;
     const val = pieces[sel.name][sel.idx];
     const doneSides = (val & 1 ? 1 : 0) + (val & 2 ? 1 : 0);
@@ -754,7 +776,7 @@ function renderStreets() { // tap a street's name area to open its note editor (
     const d = document.createElement('div');
     d.className = srowClass(n);
     d.innerHTML = '<div class="dot"></div><div class="nwrap"><div class="nmrow"><div class="nm"></div><button class="sbtn sloc">Locate</button><span class="nmNote" style="display:none"></span></div><div class="nt"><span class="ntIco"></span><span class="ntTxt"></span></div></div><div class="tm"></div>'; // Beta 1.184: the pin rides INSIDE the name row, immediately right of the name; a note icon joins it only while the street carries note text; the COMPLETED pill is retired - its state folds into the status slot (srowStatus). Beta 1.228 (Andrew): the pin is a labelled 'Locate' pill now - same seat in the name row, same handler below, but a word instead of a bare glyph (the glyph was too small to hit cleanly, and its press read as the row's own)
-    d.querySelector('.nm').textContent = n;
+    d.querySelector('.nm').textContent = dispName(n);
     const ntEl = d.querySelector('.nt');
     d.querySelector('.ntIco').innerHTML = ICONS.note; d.querySelector('.nmNote').innerHTML = ICONS.note; // glyphs ride the chosen pack (ICONS.*), re-stamped on a switch; the locate control is stamped with nothing
     const paintNt = () => { // one painter for row state: class, status, note icon, quiet line (length, or note text while it exists)
@@ -786,7 +808,7 @@ function renderStreets() { // tap a street's name area to open its note editor (
       const ed = document.createElement('div');
       ed.className = 'noteEd';
       ed.innerHTML = '<div class="nedLbl"></div><textarea placeholder="Note for this street. E.g. driveway at #12 could not be cleaned, car blocking"></textarea><div class="nedActs"><button class="nedSave">Save note</button><button class="nedDone">Done</button><div class="nhint">Saves automatically</div></div>'; // Beta 1.184: the redesign editor furniture - a Note label and explicit Save/Done actions over the SAME autosave mechanism (Save flushes the same setNoteText call now; Done closes the editor, like tapping the row again)
-      ed.querySelector('.nedLbl').textContent = n;
+      ed.querySelector('.nedLbl').textContent = dispName(n);
       const ta = ed.querySelector('textarea');
       ta.value = NOTEEDIT.takeDraft(n, draft, draftFor);
       // a failed flush says so, never 'Saved': the editor tells the truth about the finalized save

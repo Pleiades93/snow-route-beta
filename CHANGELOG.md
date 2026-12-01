@@ -1,5 +1,31 @@
 # Changelog
 
+## Beta 1.320 — 2026-12-01
+
+The full street names phase (Andrew's ruling of 2026-12-01).
+Wherever a street name for the route appears, it now shows
+in full, with its suffix: Velmar Drive, Mellings Drive,
+Astona Boulevard, Santa Barbara Place. The labels on the
+map itself keep the short form, as Andrew ruled - full
+names would crowd them. Where a full name takes too much
+room, only the suffix shortens, to the standard short
+forms (Boulevard to Blvd, Avenue to Ave, Drive to Dr,
+and the rest), and no layout changes size: the street
+selection pop-up's title and the route-creation pick rows
+wear the short-suffix form; everything else - the Streets
+sheet, the note editor's heading, the note pop-up's title,
+Previous cleans, the exported snow log, the creation
+preview rows and selection bar - wears the full name.
+The change is display only: the short names stay the
+app's keys underneath, so saved cleans, notes, backups
+and the geometry fingerprint are unchanged byte for byte.
+Routes Andrew creates already keyed on full names; their
+rows now read the same way as the main app's. drive250
+pins the pairing (all 34 streets, Fifth to 5th Avenue),
+each surface's landed form, and the display-only guards;
+the drives whose premises moved (88, 128, 135, 143, 150,
+156, 165, 187, 192, 245) were re-derived.
+
 ## Beta 1.319 — 2026-12-01
 
 The note editor label phase (Andrew's decision of 2026-12-01).

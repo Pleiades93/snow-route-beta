@@ -281,6 +281,19 @@ gone, matching the note pop-up's title (Beta 1.315).
 The label stays in the code (its class and element
 are unchanged); only the visible prefix changed.
 No new surface or element, no snow status changed.
+FULL STREET NAMES PHASE (Beta 1.320, 2026-12-01):
+street names render in full, with their suffix,
+everywhere they appear off the map - the Streets
+sheet rows, the note editor's heading, the note
+pop-up's title, Previous cleans, the exported snow
+log, and the create flow's rows, preview and
+selection bar. Two tight seats wear the short-suffix
+form (Blvd, Ave, Dr, and the rest): the selection
+pop-up's title and the create pick rows. The on-map
+labels keep the short form, and the short names stay
+the storage keys throughout - the change is display
+only. No new surface or element, no snow status
+changed.
 
 ## The snow rule (one rule, app-wide)
 

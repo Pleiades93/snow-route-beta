@@ -5690,6 +5690,574 @@
     "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
    },
    "issued": "2026-12-01 note-editor-label"
+  },
+  {
+   "id": "full-street-names",
+   "kind": "app",
+   "anchors": {
+    "elements": [
+     "selName",
+     "noteTitle"
+    ],
+    "functions": [
+     "renderStreets",
+     "renderPanel",
+     "openNote",
+     "renderCleanStreetRows",
+     "renderCleanNotedOnlyRows",
+     "buildReport",
+     "crRowEl",
+     "crPanelRowEl",
+     "renderSectorBar",
+     "dispName",
+     "dispFitName",
+     "suffixShort"
+    ],
+    "guards": []
+   },
+   "changed": [
+    "parts/app2.js,parts/app3.js,parts/app4.js,parts/create-pick.js,parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "id": "caller:crPanelRowEl:parts/create-pick.js:renderCrLists",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - crPanelRowEl() is called from renderCrLists in parts/create-pick.js",
+     "status": "covered",
+     "note": "covered: renderCrLists is the only builder path; drive250 F reads the panel rows' landed full names and delete titles, drive156 B works the panel rows end to end, both at final bytes."
+    },
+    {
+     "id": "caller:crRowEl:parts/create-pick.js:renderCrLists",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - crRowEl() is called from renderCrLists in parts/create-pick.js",
+     "status": "covered",
+     "note": "covered: drive250 F reads the preview rows' fit form and drive150's preview find ('Bordeaux Dr') lands at final bytes; the fit-audit measured this seat (167px) - the longest full name overflows it, so the seat wears the fit form."
+    },
+    {
+     "id": "caller:dispFitName:parts/app2.js:renderPanel",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - dispFitName() is called from renderPanel in parts/app2.js",
+     "status": "covered",
+     "note": "covered: drive250 B1/B2 read #selName's fit form with the pop-up open (Kingsnorth Blvd, scrollW 188 = clientW 188, no truncation; fit-audit3 confirms) and drive128's SS.txt reads 'Velmar Dr'."
+    },
+    {
+     "id": "caller:dispName:parts/app2.js:dispFitName",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - dispName() is called from dispFitName in parts/app2.js",
+     "status": "covered",
+     "note": "covered: the mechanism's own composition; drive250 P6 reads dispFitName('Kingsnorth') = 'Kingsnorth Blvd' and P2 resolves all 34 pairings."
+    },
+    {
+     "id": "caller:dispName:parts/app2.js:renderStreets",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - dispName() is called from renderStreets in parts/app2.js",
+     "status": "covered",
+     "note": "covered: drive250 A1-A3 read the row and editor label forms; drive192's S sections and drive88 render the list through every state at final bytes (54/54 and 17/17)."
+    },
+    {
+     "id": "caller:dispName:parts/app3.js:openNote",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - dispName() is called from openNote in parts/app3.js",
+     "status": "covered",
+     "note": "covered: drive245 C4 reads the pop-up title 'Velmar Drive' (16/16) and drive250 C1 reads the same surface."
+    },
+    {
+     "id": "caller:dispName:parts/app3.js:renderCleanNotedOnlyRows",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - dispName() is called from renderCleanNotedOnlyRows in parts/app3.js",
+     "status": "covered",
+     "note": "covered: drive192 P9/P10 read the noted-only rows in the clean detail and drive250's clean-detail reads pass at final bytes."
+    },
+    {
+     "id": "caller:dispName:parts/app3.js:renderCleanStreetRows",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - dispName() is called from renderCleanStreetRows in parts/app3.js",
+     "status": "covered",
+     "note": "covered: drive192 P7/P8 open a saved clean's detail rows (54/54), drive187's B3 reads bind to the full-name rows (19/19), drive88 P3 reads the mark-order row names in full."
+    },
+    {
+     "id": "caller:dispName:parts/app4.js:buildReport",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - dispName() is called from buildReport in parts/app4.js",
+     "status": "covered",
+     "note": "covered: drive143 X9 reads the archived-clean lines in full ('Velmar Drive, ...') and the whole drive passes 23/23 at final bytes; all four name loops in buildReport took the same one-line change."
+    },
+    {
+     "id": "caller:dispName:parts/app4.js:startMs",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - dispName() is called from startMs in parts/app4.js",
+     "status": "covered",
+     "note": "covered: scanner attribution artifact - startMs is a const inside buildReport, not a function; the calls it attributes are buildReport's own, covered by the buildReport row and drive143."
+    },
+    {
+     "id": "caller:openNote:parts/app2.js:selNote:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - openNote() is called from selNote:click in parts/app2.js",
+     "status": "covered",
+     "note": "covered: the selection pop-up's note door; drive128 runs the selection flow at final bytes (27/27) and drive245 opens the pop-up from the row path."
+    },
+    {
+     "id": "caller:renderCleanNotedOnlyRows:parts/app3.js:openClean",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderCleanNotedOnlyRows() is called from openClean in parts/app3.js",
+     "status": "covered",
+     "note": "covered: openClean is the only caller; drive192 P7-P11 and drive88 P3 exercise it at final bytes."
+    },
+    {
+     "id": "caller:renderCleanStreetRows:parts/app3.js:openClean",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderCleanStreetRows() is called from openClean in parts/app3.js",
+     "status": "covered",
+     "note": "covered: openClean is the only caller; drive192 P7/P8 and drive187 B3 exercise it at final bytes."
+    },
+    {
+     "id": "caller:renderPanel:parts/app2.js:deselect",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderPanel() is called from deselect in parts/app2.js",
+     "status": "covered",
+     "note": "covered: deselect re-renders the panel through the same edited function; drive128's deselect paths pass at final bytes (27/27) and drive250 B reads the panel it produces."
+    },
+    {
+     "id": "caller:renderPanel:parts/app2.js:finishChange",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderPanel() is called from finishChange in parts/app2.js",
+     "status": "covered",
+     "note": "covered: same edited function; drive128's change/finish flows re-render the panel at final bytes."
+    },
+    {
+     "id": "caller:renderPanel:parts/app2.js:refreshAll",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderPanel() is called from refreshAll in parts/app2.js",
+     "status": "covered",
+     "note": "covered: refreshAll is the render path the selection drives drive throughout; drive128 and drive250 B pass at final bytes."
+    },
+    {
+     "id": "caller:renderPanel:parts/app2.js:refreshSelUI",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderPanel() is called from refreshSelUI in parts/app2.js",
+     "status": "covered",
+     "note": "covered: same edited function; drive128's selection UI reads (SS section) pass at final bytes."
+    },
+    {
+     "id": "caller:renderPanel:parts/app3.js:cancelStart",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderPanel() is called from cancelStart in parts/app3.js",
+     "status": "covered",
+     "note": "covered: not touched this round; the cancel-start path re-renders through the same edited function and drive192 P6b exercises that confirm path at final bytes."
+    },
+    {
+     "id": "caller:renderSectorBar:parts/create-pick.js:crOpenSectors",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderSectorBar() is called from crOpenSectors in parts/create-pick.js",
+     "status": "covered",
+     "note": "covered: drive156 A2/157-B1 open the sector bar (its title now the full name; the bar wraps, no nowrap) and drive165's sector flows pass at final bytes."
+    },
+    {
+     "id": "caller:renderSectorBar:parts/create-pick.js:crSbWhole:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderSectorBar() is called from crSbWhole:click in parts/create-pick.js",
+     "status": "covered",
+     "note": "covered: drive156 A-section's whole-road return through the bar passes at final bytes."
+    },
+    {
+     "id": "caller:renderSectorBar:parts/create-pick.js:crToggleSector",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderSectorBar() is called from crToggleSector in parts/create-pick.js",
+     "status": "covered",
+     "note": "covered: drive156 A3-A6 toggle sectors and re-render the bar at final bytes."
+    },
+    {
+     "id": "caller:renderSectorBar:parts/create-pick.js:syncCrPanel",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderSectorBar() is called from syncCrPanel in parts/create-pick.js",
+     "status": "covered",
+     "note": "covered: drive156 B5-B7 run the panel/strip sync at final bytes (the two 158 frame-evidence checks are a local sampling adjudication; CI judges them)."
+    },
+    {
+     "id": "caller:renderStreets:parts/app2.js:collapseNoteEditor",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderStreets() is called from collapseNoteEditor in parts/app2.js",
+     "status": "covered",
+     "note": "covered: the edited lines live inside renderStreets itself, so every caller renders the same body; drive192's KB sections close the sheet with the editor open and S10 reads the label the render builds."
+    },
+    {
+     "id": "caller:renderStreets:parts/app2.js:finishChange",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderStreets() is called from finishChange in parts/app2.js",
+     "status": "covered",
+     "note": "covered: finishChange re-renders through the same edited function; drive192's Streets section renders the list through its state changes (S5-S9) at final bytes."
+    },
+    {
+     "id": "caller:renderStreets:parts/app2.js:refreshAll",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderStreets() is called from refreshAll in parts/app2.js",
+     "status": "covered",
+     "note": "covered: refreshAll is the render path drive192 and drive88 drive throughout (tab swaps, marks) at final bytes."
+    },
+    {
+     "id": "caller:renderStreets:parts/app2.js:selBtn:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderStreets() is called from selBtn:click in parts/app2.js",
+     "status": "covered",
+     "note": "covered: the selection flow re-renders via the same function; drive192's row interactions run the render with the editor open and closed at final bytes."
+    },
+    {
+     "id": "caller:renderStreets:parts/app3.js:cancelStart",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderStreets() is called from cancelStart in parts/app3.js",
+     "status": "covered",
+     "note": "covered: not touched this round; drive192 P6b exercises the cancel-start confirm path, which re-renders through the same edited function, at final bytes."
+    },
+    {
+     "id": "caller:renderStreets:parts/app3.js:noteYes:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderStreets() is called from noteYes:click in parts/app3.js",
+     "status": "covered",
+     "note": "covered: saving in the note pop-up re-renders the list through the same function; drive245 passes 16/16 at final bytes and drive192 S11 proves the saved note lands."
+    },
+    {
+     "id": "caller:suffixShort:parts/app2.js:dispFitName",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - suffixShort() is called from dispFitName in parts/app2.js",
+     "status": "covered",
+     "note": "covered: drive250 P5 reads suffixShort directly (Ridge untouched, Avenue shortens) and P6 reads the composed fit forms."
+    },
+    {
+     "id": "caller:suffixShort:parts/create-pick.js:crRowEl",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - suffixShort() is called from crRowEl in parts/create-pick.js",
+     "status": "covered",
+     "note": "covered: drive250 F5 reads the fit form on a created name ('Bordeaux Dr') and drive150's preview find lands on it at final bytes."
+    },
+    {
+     "id": "caller:suffixShort:parts/create-pick.js:renderCrLists",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - suffixShort() is called from renderCrLists in parts/create-pick.js",
+     "status": "covered",
+     "note": "covered: the pending-row site shares crRowEl's seat and form; drive250 F and drive156's pending flows pass at final bytes."
+    },
+    {
+     "id": "theme:noteTitle",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #noteTitle has NO day rule and NO body.night rule",
+     "status": "covered",
+     "note": "covered: no style rule for #noteTitle changed this round - only the text it carries; drive245 reads the pop-up's faces in both themes (C3/C5) at final bytes."
+    },
+    {
+     "id": "theme:selName",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #selName has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "covered: no style rule for #selName changed this round - its nowrap/ellipsis seat is why this surface wears the fit form; the seat's rules are pinned by proof-selcard-width-262 and proof-selcard-note-move, and fit-audit3 measured the open pop-up."
+    }
+   ],
+   "files": {
+    "parts/app1.js": "4433f60e301e2a437f1042bf27e78a58b44445fc65abffffc904a73a93c74a05",
+    "parts/app2.js": "f795d6da5bfaa1426e611ee5a1a59c7262da6bb4245bc3f4bab4da1f207b341f",
+    "parts/app3.js": "0ac6bfcd2036c524a54c4b3c42a67578dda6003431b4a4cf96b1fe91e4c37484",
+    "parts/app4.js": "efd82bf61fbfb7462bbb707e6754bce0bd0ebf8b38800bdb5a16c18e97d9e033",
+    "parts/app5.js": "8c9e93960fb38a7cbafc1faefaaffcff2a27e7459e37e7611de53bd61eabbb10",
+    "parts/brand-snow.js": "2a421c3d4ac2c47455dae4988a4d7aea0204638a51e8a52b19c088e7f26e6db9",
+    "parts/create-cache.js": "5ac2fa634dfde56fdc545ef5963c30247146bf38ec0b64e477560b6db87c6feb",
+    "parts/create-citydata.js": "492abf8d258aa32ca6627c6da40f45fe0b62316b6e6355c3b7896f1bb303c765",
+    "parts/create-fetch.js": "7c3688ffd0e8a83f88377548654d4c65c5e43c49fdf81c1945a208a161e65f7a",
+    "parts/create-packs.js": "6870ba2462fdc054360db129c613f0d8f1a4f23dac53f87f05b8a26aa3885b35",
+    "parts/create-pick.js": "fd713d8f89ee4ed2b425d7ff6c22e53fd1bd4e90e8143ee56b81b87eb5827d4d",
+    "parts/create-save.js": "f84ccb213df2c923a16a500603dc9b6b6e462058820f53c0a796bfbb2c731c99",
+    "parts/data.js": "b0ba66e297ee43e1caa4339ee607775ebf38cfeafd5c15bd8c0efcc0fae75545",
+    "parts/engine.js": "9c4caf7d6c7d93fd5d1178778a5230182d143e9b53addb00559f54006811b555",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "5aa0a3c2e3447b2edcf30b6bf6eb8e44b6ed2221c46d5636738f5187a80191e2",
+    "parts/head.html": "b3063e8f600c73c2a5671e2359fe061dea14786fb836db93f20fe640af2617fe",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-12-01 full-street-names (Beta 1.320)"
+  },
+  {
+   "id": "full-street-names-r2",
+   "kind": "app",
+   "anchors": {
+    "elements": [
+     "selName",
+     "noteTitle"
+    ],
+    "functions": [
+     "renderStreets",
+     "renderPanel",
+     "openNote",
+     "renderCleanStreetRows",
+     "renderCleanNotedOnlyRows",
+     "buildReport",
+     "crRowEl",
+     "crPanelRowEl",
+     "renderSectorBar",
+     "dispName",
+     "dispFitName",
+     "suffixShort"
+    ],
+    "guards": []
+   },
+   "changed": [
+    "parts/app2.js",
+    "parts/app3.js",
+    "parts/app4.js",
+    "parts/create-pick.js",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "id": "caller:crPanelRowEl:parts/create-pick.js:renderCrLists",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - crPanelRowEl() is called from renderCrLists in parts/create-pick.js",
+     "status": "covered",
+     "note": "covered: renderCrLists is the only builder path; drive250 F reads the panel rows' landed full names and delete titles, drive156 B works the panel rows end to end, both at final bytes."
+    },
+    {
+     "id": "caller:crRowEl:parts/create-pick.js:renderCrLists",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - crRowEl() is called from renderCrLists in parts/create-pick.js",
+     "status": "covered",
+     "note": "covered: drive250 F reads the preview rows' fit form and drive150's preview find ('Bordeaux Dr') lands at final bytes; the fit-audit measured this seat (167px) - the longest full name overflows it, so the seat wears the fit form."
+    },
+    {
+     "id": "caller:dispFitName:parts/app2.js:renderPanel",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - dispFitName() is called from renderPanel in parts/app2.js",
+     "status": "covered",
+     "note": "covered: drive250 B1/B2 read #selName's fit form with the pop-up open (Kingsnorth Blvd, scrollW 188 = clientW 188, no truncation; fit-audit3 confirms) and drive128's SS.txt reads 'Velmar Dr'."
+    },
+    {
+     "id": "caller:dispName:parts/app2.js:dispFitName",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - dispName() is called from dispFitName in parts/app2.js",
+     "status": "covered",
+     "note": "covered: the mechanism's own composition; drive250 P6 reads dispFitName('Kingsnorth') = 'Kingsnorth Blvd' and P2 resolves all 34 pairings."
+    },
+    {
+     "id": "caller:dispName:parts/app2.js:renderStreets",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - dispName() is called from renderStreets in parts/app2.js",
+     "status": "covered",
+     "note": "covered: drive250 A1-A3 read the row and editor label forms; drive192's S sections and drive88 render the list through every state at final bytes (54/54 and 17/17)."
+    },
+    {
+     "id": "caller:dispName:parts/app3.js:openNote",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - dispName() is called from openNote in parts/app3.js",
+     "status": "covered",
+     "note": "covered: drive245 C4 reads the pop-up title 'Velmar Drive' (16/16) and drive250 C1 reads the same surface."
+    },
+    {
+     "id": "caller:dispName:parts/app3.js:renderCleanNotedOnlyRows",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - dispName() is called from renderCleanNotedOnlyRows in parts/app3.js",
+     "status": "covered",
+     "note": "covered: drive192 P9/P10 read the noted-only rows in the clean detail and drive250's clean-detail reads pass at final bytes."
+    },
+    {
+     "id": "caller:dispName:parts/app3.js:renderCleanStreetRows",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - dispName() is called from renderCleanStreetRows in parts/app3.js",
+     "status": "covered",
+     "note": "covered: drive192 P7/P8 open a saved clean's detail rows (54/54), drive187's B3 reads bind to the full-name rows (19/19), drive88 P3 reads the mark-order row names in full."
+    },
+    {
+     "id": "caller:dispName:parts/app4.js:buildReport",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - dispName() is called from buildReport in parts/app4.js",
+     "status": "covered",
+     "note": "covered: drive143 X9 reads the archived-clean lines in full ('Velmar Drive, ...') and the whole drive passes 23/23 at final bytes; all four name loops in buildReport took the same one-line change."
+    },
+    {
+     "id": "caller:dispName:parts/app4.js:startMs",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - dispName() is called from startMs in parts/app4.js",
+     "status": "covered",
+     "note": "covered: scanner attribution artifact - startMs is a const inside buildReport, not a function; the calls it attributes are buildReport's own, covered by the buildReport row and drive143."
+    },
+    {
+     "id": "caller:openNote:parts/app2.js:selNote:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - openNote() is called from selNote:click in parts/app2.js",
+     "status": "covered",
+     "note": "covered: the selection pop-up's note door; drive128 runs the selection flow at final bytes (27/27) and drive245 opens the pop-up from the row path."
+    },
+    {
+     "id": "caller:renderCleanNotedOnlyRows:parts/app3.js:openClean",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderCleanNotedOnlyRows() is called from openClean in parts/app3.js",
+     "status": "covered",
+     "note": "covered: openClean is the only caller; drive192 P7-P11 and drive88 P3 exercise it at final bytes."
+    },
+    {
+     "id": "caller:renderCleanStreetRows:parts/app3.js:openClean",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderCleanStreetRows() is called from openClean in parts/app3.js",
+     "status": "covered",
+     "note": "covered: openClean is the only caller; drive192 P7/P8 and drive187 B3 exercise it at final bytes."
+    },
+    {
+     "id": "caller:renderPanel:parts/app2.js:deselect",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderPanel() is called from deselect in parts/app2.js",
+     "status": "covered",
+     "note": "covered: deselect re-renders the panel through the same edited function; drive128's deselect paths pass at final bytes (27/27) and drive250 B reads the panel it produces."
+    },
+    {
+     "id": "caller:renderPanel:parts/app2.js:finishChange",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderPanel() is called from finishChange in parts/app2.js",
+     "status": "covered",
+     "note": "covered: same edited function; drive128's change/finish flows re-render the panel at final bytes."
+    },
+    {
+     "id": "caller:renderPanel:parts/app2.js:refreshAll",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderPanel() is called from refreshAll in parts/app2.js",
+     "status": "covered",
+     "note": "covered: refreshAll is the render path the selection drives drive throughout; drive128 and drive250 B pass at final bytes."
+    },
+    {
+     "id": "caller:renderPanel:parts/app2.js:refreshSelUI",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderPanel() is called from refreshSelUI in parts/app2.js",
+     "status": "covered",
+     "note": "covered: same edited function; drive128's selection UI reads (SS section) pass at final bytes."
+    },
+    {
+     "id": "caller:renderPanel:parts/app3.js:cancelStart",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderPanel() is called from cancelStart in parts/app3.js",
+     "status": "covered",
+     "note": "covered: not touched this round; the cancel-start path re-renders through the same edited function and drive192 P6b exercises that confirm path at final bytes."
+    },
+    {
+     "id": "caller:renderSectorBar:parts/create-pick.js:crOpenSectors",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderSectorBar() is called from crOpenSectors in parts/create-pick.js",
+     "status": "covered",
+     "note": "covered: drive156 A2/157-B1 open the sector bar (its title now the full name; the bar wraps, no nowrap) and drive165's sector flows pass at final bytes."
+    },
+    {
+     "id": "caller:renderSectorBar:parts/create-pick.js:crSbWhole:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderSectorBar() is called from crSbWhole:click in parts/create-pick.js",
+     "status": "covered",
+     "note": "covered: drive156 A-section's whole-road return through the bar passes at final bytes."
+    },
+    {
+     "id": "caller:renderSectorBar:parts/create-pick.js:crToggleSector",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderSectorBar() is called from crToggleSector in parts/create-pick.js",
+     "status": "covered",
+     "note": "covered: drive156 A3-A6 toggle sectors and re-render the bar at final bytes."
+    },
+    {
+     "id": "caller:renderSectorBar:parts/create-pick.js:syncCrPanel",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderSectorBar() is called from syncCrPanel in parts/create-pick.js",
+     "status": "covered",
+     "note": "covered: drive156 B5-B7 run the panel/strip sync at final bytes (the two 158 frame-evidence checks are a local sampling adjudication; CI judges them)."
+    },
+    {
+     "id": "caller:renderStreets:parts/app2.js:collapseNoteEditor",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderStreets() is called from collapseNoteEditor in parts/app2.js",
+     "status": "covered",
+     "note": "covered: the edited lines live inside renderStreets itself, so every caller renders the same body; drive192's KB sections close the sheet with the editor open and S10 reads the label the render builds."
+    },
+    {
+     "id": "caller:renderStreets:parts/app2.js:finishChange",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderStreets() is called from finishChange in parts/app2.js",
+     "status": "covered",
+     "note": "covered: finishChange re-renders through the same edited function; drive192's Streets section renders the list through its state changes (S5-S9) at final bytes."
+    },
+    {
+     "id": "caller:renderStreets:parts/app2.js:refreshAll",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderStreets() is called from refreshAll in parts/app2.js",
+     "status": "covered",
+     "note": "covered: refreshAll is the render path drive192 and drive88 drive throughout (tab swaps, marks) at final bytes."
+    },
+    {
+     "id": "caller:renderStreets:parts/app2.js:selBtn:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderStreets() is called from selBtn:click in parts/app2.js",
+     "status": "covered",
+     "note": "covered: the selection flow re-renders via the same function; drive192's row interactions run the render with the editor open and closed at final bytes."
+    },
+    {
+     "id": "caller:renderStreets:parts/app3.js:cancelStart",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderStreets() is called from cancelStart in parts/app3.js",
+     "status": "covered",
+     "note": "covered: not touched this round; drive192 P6b exercises the cancel-start confirm path, which re-renders through the same edited function, at final bytes."
+    },
+    {
+     "id": "caller:renderStreets:parts/app3.js:noteYes:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderStreets() is called from noteYes:click in parts/app3.js",
+     "status": "covered",
+     "note": "covered: saving in the note pop-up re-renders the list through the same function; drive245 passes 16/16 at final bytes and drive192 S11 proves the saved note lands."
+    },
+    {
+     "id": "caller:suffixShort:parts/app2.js:dispFitName",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - suffixShort() is called from dispFitName in parts/app2.js",
+     "status": "covered",
+     "note": "covered: drive250 P5 reads suffixShort directly (Ridge untouched, Avenue shortens) and P6 reads the composed fit forms."
+    },
+    {
+     "id": "caller:suffixShort:parts/create-pick.js:crRowEl",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - suffixShort() is called from crRowEl in parts/create-pick.js",
+     "status": "covered",
+     "note": "covered: drive250 F5 reads the fit form on a created name ('Bordeaux Dr') and drive150's preview find lands on it at final bytes."
+    },
+    {
+     "id": "caller:suffixShort:parts/create-pick.js:renderCrLists",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - suffixShort() is called from renderCrLists in parts/create-pick.js",
+     "status": "covered",
+     "note": "covered: the pending-row site shares crRowEl's seat and form; drive250 F and drive156's pending flows pass at final bytes."
+    },
+    {
+     "id": "theme:noteTitle",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #noteTitle has NO day rule and NO body.night rule",
+     "status": "covered",
+     "note": "covered: no style rule for #noteTitle changed this round - only the text it carries; drive245 reads the pop-up's faces in both themes (C3/C5) at final bytes."
+    },
+    {
+     "id": "theme:selName",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #selName has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "covered: no style rule for #selName changed this round - its nowrap/ellipsis seat is why this surface wears the fit form; the seat's rules are pinned by proof-selcard-width-262 and proof-selcard-note-move, and fit-audit3 measured the open pop-up."
+    }
+   ],
+   "files": {
+    "parts/app1.js": "4433f60e301e2a437f1042bf27e78a58b44445fc65abffffc904a73a93c74a05",
+    "parts/app2.js": "b4f813a80f804cdd50bb52e5320b52051c0e4aa0423f0c6c05e6dab287d1e620",
+    "parts/app3.js": "0ac6bfcd2036c524a54c4b3c42a67578dda6003431b4a4cf96b1fe91e4c37484",
+    "parts/app4.js": "efd82bf61fbfb7462bbb707e6754bce0bd0ebf8b38800bdb5a16c18e97d9e033",
+    "parts/app5.js": "8c9e93960fb38a7cbafc1faefaaffcff2a27e7459e37e7611de53bd61eabbb10",
+    "parts/brand-snow.js": "2a421c3d4ac2c47455dae4988a4d7aea0204638a51e8a52b19c088e7f26e6db9",
+    "parts/create-cache.js": "5ac2fa634dfde56fdc545ef5963c30247146bf38ec0b64e477560b6db87c6feb",
+    "parts/create-citydata.js": "492abf8d258aa32ca6627c6da40f45fe0b62316b6e6355c3b7896f1bb303c765",
+    "parts/create-fetch.js": "7c3688ffd0e8a83f88377548654d4c65c5e43c49fdf81c1945a208a161e65f7a",
+    "parts/create-packs.js": "6870ba2462fdc054360db129c613f0d8f1a4f23dac53f87f05b8a26aa3885b35",
+    "parts/create-pick.js": "fd713d8f89ee4ed2b425d7ff6c22e53fd1bd4e90e8143ee56b81b87eb5827d4d",
+    "parts/create-save.js": "f84ccb213df2c923a16a500603dc9b6b6e462058820f53c0a796bfbb2c731c99",
+    "parts/data.js": "b0ba66e297ee43e1caa4339ee607775ebf38cfeafd5c15bd8c0efcc0fae75545",
+    "parts/engine.js": "9c4caf7d6c7d93fd5d1178778a5230182d143e9b53addb00559f54006811b555",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "5aa0a3c2e3447b2edcf30b6bf6eb8e44b6ed2221c46d5636738f5187a80191e2",
+    "parts/head.html": "b3063e8f600c73c2a5671e2359fe061dea14786fb836db93f20fe640af2617fe",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-12-01 full-street-names (Beta 1.320)"
   }
  ]
 }

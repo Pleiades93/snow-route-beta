@@ -4,13 +4,13 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "canonical_registry_sha256": "7602f13764b79f6d4e586c923999b5822c8c0afd590a2c24f354027890738b18",
+  "canonical_registry_sha256": "dd8a907cfdac7aaf118f3d8ac9584a73bb8a2760a249ebbece4a4449a45fd17a",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "69a52fd738bdbea4adf8b132f5e7980c1acfaba562d768a383a84e0732d667e2",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "canonical": 1946,
-   "included": 1914,
+   "canonical": 1957,
+   "included": 1925,
    "excluded_total": 32,
    "excluded_by_reason": {
     "target outside the repo tree": 19,
@@ -2910,9 +2910,9 @@
   {
    "added": "2026-11-03",
    "file": "tests/browser/drive135.mjs",
-   "fix": "drive135 picks its row BY NAME (the .nm text), same rule as drive88 \u2014 never by index into a sorted list.",
+   "fix": "drive135 picks its row BY NAME (the .nm text), same rule as drive88 \u2014 never by index into a sorted list. Beta 1.320: rows display the full name, so the by-name find reads 'Velmar Drive'.",
    "id": "beta-drives-name-based-rows-135",
-   "pattern": ".find(x => x.querySelector('.nm').textContent === 'Velmar')",
+   "pattern": ".find(x => x.querySelector('.nm').textContent === 'Velmar Drive')",
    "type": "grep_present"
   },
   {
@@ -11190,10 +11190,10 @@
   {
    "added": "2026-12-01",
    "file": "parts/app2.js",
-   "fix": "Note Editor Label Phase (Beta 1.319, Andrew's decision of 2026-12-01): the Streets sheet's inline note editor heads itself with the street name alone. drive192 S10 reads it live.",
+   "fix": "Note Editor Label Phase (Beta 1.319, Andrew's decision of 2026-12-01): the Streets sheet's inline note editor heads itself with the street name alone. drive192 S10 reads it live. Beta 1.320: the heading renders the street name in full through dispName - still the street name alone, no prefix.",
    "fix_id": "note-editor-label",
    "id": "note-editor-label-name-alone",
-   "pattern": "ed.querySelector('.nedLbl').textContent = n;",
+   "pattern": "ed.querySelector('.nedLbl').textContent = dispName(n);",
    "type": "grep_present"
   },
   {
@@ -11271,10 +11271,10 @@
   {
    "added": "2026-11-30",
    "file": "parts/app3.js",
-   "fix": "Note Pop-up Phase (Beta 1.315, Andrew's decisions of 2026-11-30): openNote titles the pop-up with the street name alone. drive245 C4 reads it live.",
+   "fix": "Note Pop-up Phase (Beta 1.315, Andrew's decisions of 2026-11-30): openNote titles the pop-up with the street name alone. drive245 C4 reads it live. Beta 1.320: the title renders the street name in full through dispName.",
    "fix_id": "note-popup-phase",
    "id": "note-popup-title-name",
-   "pattern": "$('noteTitle').textContent = name;",
+   "pattern": "$('noteTitle').textContent = dispName(name);",
    "type": "grep_present"
   },
   {
@@ -17077,6 +17077,105 @@
    "fix_id": "widths-1268",
    "id": "widths1268-widthk-value",
    "pattern": "const WIDTH_K = 1.3;",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-01",
+   "file": "parts/app2.js",
+   "fix": "Full Street Names Phase (Beta 1.320, Andrew's ruling of 2026-12-01): street names render in full with their suffix everywhere off the map; tight seats shorten only the suffix; the short names stay the storage keys. drive250 reads the pairing and every landed form live.",
+   "fix_id": "full-street-names",
+   "id": "full-names-mechanism",
+   "pattern": "function dispName(n) { return dispPairs().get(n) || n; }",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-01",
+   "file": "parts/app2.js",
+   "fix": "Full Street Names Phase (Beta 1.320, Andrew's ruling of 2026-12-01): street names render in full with their suffix everywhere off the map; tight seats shorten only the suffix; the short names stay the storage keys. drive250 reads the pairing and every landed form live.",
+   "fix_id": "full-street-names",
+   "id": "full-names-fit-form",
+   "pattern": "function dispFitName(n) { return suffixShort(dispName(n)); }",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-01",
+   "file": "parts/app2.js",
+   "fix": "Full Street Names Phase (Beta 1.320, Andrew's ruling of 2026-12-01): street names render in full with their suffix everywhere off the map; tight seats shorten only the suffix; the short names stay the storage keys. drive250 reads the pairing and every landed form live.",
+   "fix_id": "full-street-names",
+   "id": "full-names-suffix-table",
+   "pattern": "Boulevard: 'Blvd', Avenue: 'Ave', Street: 'St', Road: 'Rd', Drive: 'Dr', Crescent: 'Cres', Court: 'Ct', Lane: 'Ln', Place: 'Pl'",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-01",
+   "file": "parts/app2.js",
+   "fix": "Full Street Names Phase (Beta 1.320, Andrew's ruling of 2026-12-01): street names render in full with their suffix everywhere off the map; tight seats shorten only the suffix; the short names stay the storage keys. drive250 reads the pairing and every landed form live.",
+   "fix_id": "full-street-names",
+   "id": "full-names-pairing-source",
+   "pattern": "const k = shortStreetName(t); if (!map.has(k) || (map.get(k) === k && t !== k)) map.set(k, t);",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-01",
+   "file": "parts/app2.js",
+   "fix": "Full Street Names Phase (Beta 1.320, Andrew's ruling of 2026-12-01): street names render in full with their suffix everywhere off the map; tight seats shorten only the suffix; the short names stay the storage keys. drive250 reads the pairing and every landed form live.",
+   "fix_id": "full-street-names",
+   "id": "full-names-selname-fit",
+   "pattern": "$('selName').textContent = dispFitName(sel.name);",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-01",
+   "file": "parts/app2.js",
+   "fix": "Full Street Names Phase (Beta 1.320, Andrew's ruling of 2026-12-01): street names render in full with their suffix everywhere off the map; tight seats shorten only the suffix; the short names stay the storage keys. drive250 reads the pairing and every landed form live.",
+   "fix_id": "full-street-names",
+   "id": "full-names-streets-row-full",
+   "pattern": "d.querySelector('.nm').textContent = dispName(n);",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-01",
+   "file": "parts/app4.js",
+   "fix": "Full Street Names Phase (Beta 1.320, Andrew's ruling of 2026-12-01): street names render in full with their suffix everywhere off the map; tight seats shorten only the suffix; the short names stay the storage keys. drive250 reads the pairing and every landed form live.",
+   "fix_id": "full-street-names",
+   "id": "full-names-report-full",
+   "pattern": "'Not done: ' + todo.map(dispName).join(', ')",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-01",
+   "file": "parts/app3.js",
+   "fix": "Full Street Names Phase (Beta 1.320, Andrew's ruling of 2026-12-01): street names render in full with their suffix everywhere off the map; tight seats shorten only the suffix; the short names stay the storage keys. drive250 reads the pairing and every landed form live.",
+   "fix_id": "full-street-names",
+   "id": "full-names-cleans-full",
+   "pattern": "top.querySelector('.cvNm').textContent = dispName(s.name);",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-01",
+   "file": "parts/create-pick.js",
+   "fix": "Full Street Names Phase (Beta 1.320, Andrew's ruling of 2026-12-01): street names render in full with their suffix everywhere off the map; tight seats shorten only the suffix; the short names stay the storage keys. drive250 reads the pairing and every landed form live.",
+   "fix_id": "full-street-names",
+   "id": "full-names-create-pick-fit",
+   "pattern": "nm.textContent = suffixShort(n); row.appendChild(nm);",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-01",
+   "file": "parts/create-pick.js",
+   "fix": "Full Street Names Phase (Beta 1.320, Andrew's ruling of 2026-12-01): street names render in full with their suffix everywhere off the map; tight seats shorten only the suffix; the short names stay the storage keys. drive250 reads the pairing and every landed form live.",
+   "fix_id": "full-street-names",
+   "id": "full-names-create-panel-full",
+   "pattern": "nm.className = 'crPName'; nm.textContent = n;",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-01",
+   "file": "parts/create-pick.js",
+   "fix": "Full Street Names Phase (Beta 1.320, Andrew's ruling of 2026-12-01): street names render in full with their suffix everywhere off the map; tight seats shorten only the suffix; the short names stay the storage keys. drive250 reads the pairing and every landed form live.",
+   "fix_id": "full-street-names",
+   "id": "full-names-create-bar-full",
+   "pattern": "$('crSbName').textContent = s;",
    "type": "grep_present"
   }
  ]

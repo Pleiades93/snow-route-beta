@@ -103,8 +103,9 @@ await ev(SEED);
 await pick('Addington Avenue', 43.8020, -79.4990);
 await pick('Addington Place', 43.8020, -79.4960);
 const c1 = await J(`({ keys: Object.keys(draft.roads).sort(), rows: [...document.querySelectorAll('#crPickList .crPName')].map(e => e.textContent) })`);
-ok('C1 DA-04: BOTH colliding streets are in the draft under their full names (pre-1.144 the second tap opened the first street\'s sectors and Place could never be added); the panel rows still display the short form | ' + JSON.stringify(c1),
-  c1.keys.join() === 'Addington Avenue,Addington Place' && c1.rows.length === 2 && c1.rows.every(t => t === 'Addington'));
+ok('C1 DA-04: BOTH colliding streets are in the draft under their full names (pre-1.144 the second tap opened the first street\'s sectors and Place could never be added); '
+  + 'the panel rows display the full names, so the pair reads distinctly (Beta 1.320) | ' + JSON.stringify(c1),
+  c1.keys.join() === 'Addington Avenue,Addington Place' && c1.rows.length === 2 && c1.rows.join() === 'Addington Avenue,Addington Place');
 await ev(`crOpenSectors('Addington Place')`);
 const c2 = await ev(`crSectorSession.street`);
 ok('C2 each street opens its OWN sectors: opening Addington Place\'s trimming names Addington Place, not the Avenue | sectorStreet ' + c2, c2 === 'Addington Place');

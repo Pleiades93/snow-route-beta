@@ -75,7 +75,7 @@ const c3 = await J(`(() => { const cs = getComputedStyle; return { open: !$('not
   title: $('noteTitle').textContent, bf: cs($('noteModal')).backdropFilter, dim: cs($('noteModal')).backgroundColor }; })()`);
 ok('C3 the note pop-up Cancel wears the shared danger solid, white text; Save note stays blue | ' + JSON.stringify(c3),
   !!c3 && c3.open === true && c3.noBg === 'rgb(230, 58, 46)' && c3.noColor === 'rgb(255, 255, 255)' && (c3.yesBg || '').includes('61, 101, 239'));
-ok('C4 the note pop-up title is the street name alone | ' + JSON.stringify(c3), !!c3 && c3.title === 'Velmar');
+ok('C4 the note pop-up title is the full street name | ' + JSON.stringify(c3), !!c3 && c3.title === 'Velmar Drive');
 ok('C5 the note pop-up backdrop dims and blurs like the other pop-ups | ' + JSON.stringify(c3),
   !!c3 && c3.bf === 'blur(3px)' && c3.dim === 'rgba(10, 12, 16, 0.55)');
 await ev(`$('noteNo').click(); true`);

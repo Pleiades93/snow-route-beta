@@ -292,7 +292,7 @@ function renderCleanStreetRows(cv, pd) {
     const top = document.createElement('div'); top.className = 'cvTop';
     // cleaned rows wear the done dot; NO pin in the detail (pins are the live list's locate control)
     top.innerHTML = '<span class="dot dot-done"></span><div class="cvNm"></div><div class="cvTm"></div>';
-    top.querySelector('.cvNm').textContent = s.name;
+    top.querySelector('.cvNm').textContent = dispName(s.name);
     // one-moment sides (span 0) read as marked in one go; stamp-less falls back to a labelled gap
     top.querySelector('.cvTm').textContent = (!isNaN(t) ? fmtClock(new Date(t)) : '–') + ((span > 0) ? (' · span ' + fmtDur(span)) : (stArr.length ? ' · marked in one go' : (!isNaN(dur) ? (' · gap ' + fmtDur(dur)) : '')));
     rowEl.appendChild(top);
@@ -322,7 +322,7 @@ function renderCleanNotedOnlyRows(cv, pd) {
       const rowEl = document.createElement('div'); rowEl.className = 'cvRow';
       const top = document.createElement('div'); top.className = 'cvTop';
       top.innerHTML = '<span class="dot ' + (s.primary ? 'dot-gold' : 'dot-rose') + '"></span><div class="cvNm"></div>'; // not-cleaned rows wear their group pending dot
-      top.querySelector('.cvNm').textContent = s.name;
+      top.querySelector('.cvNm').textContent = dispName(s.name);
       rowEl.appendChild(top);
       s.noteLines.forEach(L => { const p = document.createElement('div'); p.className = 'cvNt'; p.textContent = L; rowEl.appendChild(p); });
       cv.appendChild(rowEl);
@@ -706,7 +706,7 @@ function setNoteText(n, txt) {
 function flagText(n) { return (Array.isArray(notes[n]) ? notes[n] : []).map(f => f.k === 'note' ? ('📝 ' + (f.text || '')) : (FLAGS[f.k] || f.k) + (f.at ? ' ' + fmtClock(new Date(f.at)) : '')).join('; '); }
 let noteFor = /** @type {string|null} */ (null);
 /** @param {string} name @returns {void} */
-function openNote(name) { noteFor = name; $('noteTitle').textContent = name; $('noteText').value = noteTextOf(name); showSurface($('noteModal')); }
+function openNote(name) { noteFor = name; $('noteTitle').textContent = dispName(name); $('noteText').value = noteTextOf(name); showSurface($('noteModal')); }
 $('noteNo').addEventListener('click', () => hideSurface($('noteModal')));
 $('noteYes').addEventListener('click', () => {
   if (!noteFor) return;

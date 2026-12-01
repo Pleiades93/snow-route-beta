@@ -44,7 +44,7 @@ const DRAFT = {
   /** @returns {void} */
   renderLists() { renderDraft(); renderCrLists(); }, // the category toggle's tail: the hint does not read the primaries, so it is not re-rendered
   /** @param {string} name @param {LatLng[][]} segs @returns {void} */
-  addStreet(name, segs) { // the draft keys on the full map name (streets sharing a short name would collide); shortStreetName is display-only now
+  addStreet(name, segs) { // the draft keys on the full map name (streets sharing a short name would collide); shortStreetName is matching-only now
     draft.roads[name] = segs; draft.osmNames[name] = name; crGeomGen++; // a tapped street joins as a secondary (flip it in the list); the bump invalidates the draft-geometry cache
     delete crPending[name];
     crIsectClear(); // the first road selection ends the POI surface: the crossing's name and marker clear
@@ -256,7 +256,7 @@ function renderSectorBar() {
   const s = crSectorSession.street; if (!s || !draft || !draft.roads[s]) return;
   const rec = crStreetParts(s); if (!rec) return;
   const chosen = crChosenSet(s, rec);
-  $('crSbName').textContent = shortStreetName(s); // the bar's title is a display surface: the short name, while the draft keys on the full one
+  $('crSbName').textContent = s; // the bar's title shows the full name; the draft keys on it too
   // honest about unsplittable streets (many compute to one part): never promise a trim whose outcome is deleting the road
   if (rec.parts.length === 1) { $('crSbSub').textContent = 'One piece · ' + fmtLenM(rec.total) + ', no cross-streets to split it at, so it goes into your route whole'; return; }
   $('crSbSub').textContent = chosen.size >= rec.parts.length
@@ -1283,13 +1283,13 @@ function crRowEl(n, g) {
   const row = document.createElement('div'); row.className = 'crRow';
   const primary = draft.primaries.has(n);
   const dot = document.createElement('span'); dot.className = 'crDot ' + (primary ? 'primary' : 'sec'); row.appendChild(dot);
-  const nm = document.createElement('span'); nm.className = 'crName'; nm.textContent = shortStreetName(n); row.appendChild(nm); // rows display the short name; the draft key behind them is the full map name
+  const nm = document.createElement('span'); nm.className = 'crName'; nm.textContent = suffixShort(n); row.appendChild(nm); // rows show the fit form (tight seat); the draft key behind them is the full map name
   // the preview's rows bill the CHOSEN length through the same helper as the panel's rows and every total
   const ln = document.createElement('span'); ln.className = 'crLen'; ln.textContent = fmtLenM(crStreetChosenM(n, g)); row.appendChild(ln);
   const chip = document.createElement('button'); chip.className = 'crChip ' + (primary ? 'primary' : 'sec'); chip.textContent = primary ? 'PRIMARY' : 'SECONDARY';
   chip.addEventListener('click', () => DRAFT.togglePrimary(n)); // the toggle lives on the DRAFT owner
   row.appendChild(chip);
-  const del = document.createElement('button'); del.className = 'crDel'; del.textContent = '✕'; del.title = 'Remove ' + shortStreetName(n);
+  const del = document.createElement('button'); del.className = 'crDel'; del.textContent = '✕'; del.title = 'Remove ' + n;
   del.addEventListener('click', () => crRemoveStreet(n)); // the shared removal path (sector state leaves with the street)
   row.appendChild(del);
   return row;
@@ -1300,7 +1300,7 @@ function crPanelRowEl(n, g) { // one row per road: dot, name, length, in-row typ
   const row = document.createElement('div'); row.className = 'crPRow';
   const dot = document.createElement('span'); dot.className = 'crDot ' + (primary ? 'primary' : 'sec'); row.appendChild(dot);
   const meta = document.createElement('span'); meta.className = 'crPMeta';
-  const nm = document.createElement('span'); nm.className = 'crPName'; nm.textContent = shortStreetName(n); meta.appendChild(nm); // display form, as in the preview rows
+  const nm = document.createElement('span'); nm.className = 'crPName'; nm.textContent = n; meta.appendChild(nm); // the full name: this wider seat fits it
   const sub = document.createElement('span'); sub.className = 'crPSub';
   const sel = DRAFT.trimOf(n);
   if (sel) { const rec = crStreetParts(n); sub.textContent = sel.length + ' of ' + (rec ? rec.parts.length : sel.length) + ' sectors · ' + fmtLenM(crStreetChosenM(n, g)); }
@@ -1312,7 +1312,7 @@ function crPanelRowEl(n, g) { // one row per road: dot, name, length, in-row typ
   const chip = document.createElement('button'); chip.className = 'crPChip ' + (primary ? 'primary' : 'sec'); chip.textContent = primary ? 'PRIMARY' : 'SECONDARY';
   chip.addEventListener('click', e => { e.stopPropagation(); DRAFT.togglePrimary(n); }); // the toggle lives on the DRAFT owner
   row.appendChild(chip);
-  const del = document.createElement('button'); del.className = 'crPDel'; del.textContent = '✕'; del.title = 'Remove ' + shortStreetName(n);
+  const del = document.createElement('button'); del.className = 'crPDel'; del.textContent = '✕'; del.title = 'Remove ' + n;
   del.addEventListener('click', e => { e.stopPropagation(); crRemoveStreet(n); });
   row.appendChild(del);
   row.addEventListener('click', () => crOpenSectors(n));
@@ -1332,9 +1332,9 @@ function renderCrLists() {
     if (Object.prototype.hasOwnProperty.call(draft.roads, pk)) continue; // an own-key test, not truthiness: 'constructor'/'toString' read truthy via the prototype and hid the pending row
     const row = document.createElement('div'); row.className = 'crRow pending';
     const dot = document.createElement('span'); dot.className = 'crDot sec'; row.appendChild(dot);
-    const nm = document.createElement('span'); nm.className = 'crName'; nm.textContent = shortStreetName(pk); row.appendChild(nm); // display form
+    const nm = document.createElement('span'); nm.className = 'crName'; nm.textContent = suffixShort(pk); row.appendChild(nm); // the fit form, as in the preview rows
     const chip = document.createElement('span'); chip.className = 'crChip pend'; chip.textContent = 'PENDING'; row.appendChild(chip);
-    const del = document.createElement('button'); del.className = 'crDel'; del.textContent = '✕'; del.title = 'Drop ' + shortStreetName(pk);
+    const del = document.createElement('button'); del.className = 'crDel'; del.textContent = '✕'; del.title = 'Drop ' + pk;
     del.addEventListener('click', () => { delete crPending[pk]; renderCrLists(); });
     row.appendChild(del);
     $('crPickList').appendChild(row);
@@ -1992,8 +1992,8 @@ async function pickStreet(osmName, lngLat) {
       if (!creating || crSession !== session || crCovGen !== gen || !draft) return; // obsolete: land nowhere (CG-PF-05)
       if (!got.ok) {
         if (got.kind === 'unreachable') delete crToppedUp[topKey]; // a transient failure never spends the one-shot: a re-tap retries
-        if (got.kind === 'error' || got.kind === 'badjson') showBanner(shortStreetName(name) + ' not added', 'The street service answered with an error');
-        else if (got.kind !== 'stale' && got.kind !== 'dense') showBanner(shortStreetName(name) + ' not added', 'The street service did not answer');
+        if (got.kind === 'error' || got.kind === 'badjson') showBanner(name + ' not added', 'The street service answered with an error');
+        else if (got.kind !== 'stale' && got.kind !== 'dense') showBanner(name + ' not added', 'The street service did not answer');
         crRenderHint();
         return;
       }

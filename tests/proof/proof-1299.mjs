@@ -56,6 +56,7 @@ const context = vm.createContext({
   clearTimeout: id => timers.delete(id),
   fmtDate3: value => value, fmtClock: date => String(date.getTime()), fmtHM: ms => ms + 'ms',
   fmtDur: ms => ms + 'ms', fmtRate: rate => String(rate), fmtWhen: value => value,
+  dispName: name => name, // the full-name mapping is pinned live by drive250; here names pass through
   statCell: (icon, value, label) => '[' + icon + '/' + value + '/' + label + ']',
   ICONS: { note: 'note icon' },
 });
