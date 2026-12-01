@@ -342,8 +342,8 @@
     touch-action: manipulation;
     white-space: nowrap;
     } /* the pill action buttons' geometry (42px / 11px / 14.5px-700) */
-  #confirmPill #cfKeep, #crModalNo.cancelGhost { background: rgba(20,22,26,.05); color: #14161a; } /* the ghost: the note button's day tint (#selNote); the create confirm's Cancel wears it too */
-  body.night #confirmPill #cfKeep, body.night #crModalNo.cancelGhost { background: rgba(255,255,255,.06); color: #f2f3f5; }
+  #confirmPill #cfKeep, #finYes, #crModalNo.cancelGhost { background: rgba(20,22,26,.05); color: #14161a; } /* the ghost: the note button's day tint (#selNote); the create confirm's Cancel and Finish clean wear it too */
+  body.night #confirmPill #cfKeep, body.night #finYes, body.night #crModalNo.cancelGhost { background: rgba(255,255,255,.06); color: #f2f3f5; }
   /* #cfDanger wears the one shared danger solid (defined at .routeDel below); no colour rule of its own */
   /* tightened so the four buttons' 358px min-content floor fits the card's 313px inner row, not pushing Clear past the edge */
   #selPop button { border: 0; border-radius: 999px; padding: 7px 8px; font-size: 12px; font-weight: 700; cursor: pointer; touch-action: manipulation; min-height: 36px; white-space: nowrap; }
@@ -562,7 +562,7 @@
   .modal .card p { font-size: 13px; color: var(--ink-dim); line-height: 1.5; margin-bottom: 14px; white-space: pre-wrap; }
   .modal .row { display: flex; gap: 8px; }
   .modal .row button { flex: 1; border: none; border-radius: var(--rad-btn); padding: 11px; font-size: 14px; font-weight: 700; min-height: 44px; }
-  /* #finYes wears the shared danger solid (menu block below); its own rule retired */
+  /* #finYes wears the ghost beside #cfKeep; #finNo wears the shared danger solid */
   #finModal, #crModal, #noteModal { -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); } /* the modal pop-ups blur behind themselves, like the confirmation's backdrop */
   #noteYes { background: linear-gradient(135deg, #3d65ef, #1b2fb6); color: #fff; }
   #noteText { width: 100%;
@@ -737,7 +737,7 @@ body.snow-scene #snowCv ~ #routeMenu, body.snow-scene #snowCv ~ #setMenu { backg
 .rmBtn:active { background: rgba(255,255,255,.18); } /* holds the rest soft fill on press */
 .routeChev { font-size: 22px; color: rgba(255,255,255,.7); flex: none; } /* the city list rows' chevron */
 /* THE danger solid: one definition for every solid destructive pill, day and night; tint, ghost and glyph forms stay separate */
-#confirmPill #cfDanger, #stDel, #stDel:active, #finYes, #crModalYes.danger, #crHintBtn.danger, .routeDrop .dropDel, #pvStartOverBtn, #noteNo { background: #e63a2e; color: #fff; }
+#confirmPill #cfDanger, #stDel, #stDel:active, #finNo, #crModalYes.danger, #crHintBtn.danger, .routeDrop .dropDel, #pvStartOverBtn, #noteNo { background: #e63a2e; color: #fff; }
 .routeDrop { --drop-pill: 40px; --drop-fs: 14px; --drop-pad: 6px; --drop-gap: 5px; --drop-rad: 10px; --drop-h: 97px; display: none; height: 0; overflow: hidden; margin: -10px 0 10px; border-radius: 0 0 14px 14px; background: rgba(255,255,255,.18); box-shadow: 0 2px 8px rgba(10,16,60,.25); transition: height 335ms var(--ease-close); } /* Beta 1.273 (Andrew, the dropdown rebuilt after his live rejection of 1.271's separate card): the dropdown GROWS OUT of its pill - the card is the pill's own tint (.18, was the lighter .10), flush at the joint (top corners square; the pill's bottom corners morph shut in the #routeMenu .routeRow.ddOpen rule below), rounded 14px at the bottom, and exactly the pill's width (the #rmRoutes width rule above). The card is a growing clip: its height animates 0 to --drop-h while .routeDropIn slides down inside it; the base rule carries the CLOSE timing (335ms on --ease-close - Andrew's pick from the close-feel research: Charles Liu's rule, exits run about 20% shorter than entrances) and the .open rule below carries the OPEN timing (the house 420ms on --ease-open) - a transition always takes its destination state's spec, so each direction gets its own duration and curve from these two rules. The size still lives ONCE in the custom properties (the pills, spacing and now the grown height all read them). The -10px top margin cancels the row's own bottom margin so pill and card sit flush in every animation phase, the bottom margin keeps the list's 10px stride, and the net growth is exactly --drop-h. Through 1.272: display none/flex, the .10 tint, 10px radius all round */
 .routeDrop.open { height: var(--drop-h); transition: height var(--anim-dur) var(--ease-open); }
 /* the insides ride the slide: parked above the clip at rest, seated at translateY(0) open, on the clip's per-direction timing */
