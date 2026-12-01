@@ -244,7 +244,7 @@
   /* (the tab bar's night surface comes from --card via body.night - no separate override) */
   body.night .tabItem { color: #dde5ec; }
   body.night .tabItem.on { color: #2c4ad2; }
-  .tabItem.rec { color: #d92c1e; } /* the Locate tab wears red while a clean's GPS is recording (blue = view only) */
+  .tabItem.rec { color: #d92c1e; } /* the rec colour for a tab item; on the Locate tab the #gpsBtn.rec mint overrides it */
   body.night .tabItem.rec { color: #ff6b5e; }
   .tabItem.red { color: #ff6b5e; }
   #gpsBtn.on { color: #d92c1e; } /* only the Locate tab wears state colours (red view-only, green recording), scoped to #gpsBtn */
@@ -1115,10 +1115,6 @@ html.theme-swap *:not(.nbIco), html.theme-swap *::before, html.theme-swap *::aft
     <div class="m-card m-togRow">
       <div class="m-togTxt"><div class="m-togLbl">Keep screen awake</div><div class="m-togDesc">Screen won't dim while cleaning</div></div>
       <button class="m-switch" id="swAwake" role="switch" aria-checked="false" aria-label="Keep screen awake"></button>
-    </div>
-    <div class="m-card m-togRow">
-      <div class="m-togTxt"><div class="m-togLbl">Vibration when marking</div><div class="m-togDesc">A buzz when a street is finished</div></div>
-      <button class="m-switch" id="swVib" role="switch" aria-checked="false" aria-label="Vibration when marking"></button>
     </div>
     <button class="m-card m-navRow" id="chimeRow">
       <div class="m-togTxt"><div class="m-togLbl">Done chime</div></div>

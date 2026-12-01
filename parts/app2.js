@@ -734,7 +734,7 @@ function renderStreets() { // tap a street's name area to open its note editor (
   const stGN = $('stGroupN'), stGC = $('stGroupC');
   // the list leads with the primaries (gold, cleaned first), then the secondaries (raspberry), alphabetical inside each colour
   if (stGN && stGC) { stGN.textContent = listFilter === 'primaries' ? 'PRIMARIES' : 'SECONDARIES'; stGC.textContent = ' · ' + arr.length + ' streets'; }
-  // unreachable with shipped route data (both groups non-empty by construction): kept as the safety net it was
+  // the shipped route always has both groups; a created route can empty one, and this renders its empty-group note
   if (!arr.length) { el.innerHTML = '<div style="padding:14px 4px;color:#8fa0b3">No streets in this group</div>'; srowCache = { sig: '', rows: new Map() }; return; }
   // unchanged set/order and no editor open: update in place; anything structural rebuilds fully
   const sig = listFilter + '|' + arr.join(',');

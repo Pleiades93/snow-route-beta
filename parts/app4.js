@@ -1097,14 +1097,19 @@ function renderBakAge() { const el = $('bakAge'); if (el) el.textContent = 'Last
 /** @param {AppElement} el @param {boolean|undefined} on */
 function renderSwitch(el, on) { el.classList.toggle('on', !!on); el.setAttribute('aria-checked', on ? 'true' : 'false'); }
 // ---- Display and Sound ----
+const VIB_UI_ON = false; // the vibration revival switch: true restores the Settings row and the buzz together
+if (VIB_UI_ON) { const vibRow = document.createElement('div'); vibRow.className = 'm-card m-togRow';
+  vibRow.innerHTML = '<div class="m-togTxt"><div class="m-togLbl">Vibration when marking</div><div class="m-togDesc">A buzz when a street is finished</div></div>'
+    + '<button class="m-switch" id="swVib" role="switch" aria-checked="false" aria-label="Vibration when marking"></button>';
+  $('setJobPane').insertBefore(vibRow, $('chimeRow')); }
 function renderJob() {
   renderSwitch($('swAwake'), settings.awake);
-  renderSwitch($('swVib'), settings.vib);
+  if (VIB_UI_ON) renderSwitch($('swVib'), settings.vib);
   $('chimeVal').textContent = settings.chime ? CHIME_SOUNDS[settings.chimeSound].name : 'Off';
 }
 $('swAwake').addEventListener('click', () => { const prevAwake = settings.awake; settings.awake = !settings.awake; if (!saveSettings()) { settings.awake = prevAwake; showBanner('Not saved');
 } renderSwitch($('swAwake'), settings.awake); if (settings.awake !== prevAwake) syncWake(); }); // a failed save reverts the switch and says so; syncWake runs only on a saved flip
-$('swVib').addEventListener('click', () => { const prevVib = settings.vib; settings.vib = !settings.vib; if (!saveSettings()) { settings.vib = prevVib; renderSwitch($('swVib'), settings.vib); showBanner('Not saved'); return;
+if (VIB_UI_ON) $('swVib').addEventListener('click', () => { const prevVib = settings.vib; settings.vib = !settings.vib; if (!saveSettings()) { settings.vib = prevVib; renderSwitch($('swVib'), settings.vib); showBanner('Not saved'); return;
 } renderSwitch($('swVib'), settings.vib); if (settings.vib && navigator.vibrate) { try { navigator.vibrate(60); } catch (e) {} } }); // a failed save reverts the value and the render; a saved flip buzzes where supported
 $('chimeRow').addEventListener('click', () => { renderChime(); showSetPane('setChimePane'); });
 $('jobBtn').addEventListener('click', () => { renderJob(); showSetPane('setJobPane'); });
@@ -1151,13 +1156,13 @@ function playChime(key, times) { // FULLY guarded: an audio failure can never br
 function onStreetComplete() { // called the moment a street flips complete: feedback only, guarded end to end, can never throw into marking
   try {
     if (settings.chime) playChime(settings.chimeSound, 1);
-    if (settings.vib && navigator.vibrate) { try { navigator.vibrate(60); } catch (e) {} } // iOS apps cannot vibrate: a designed no-op there (the toggle is a persisted placeholder for a possible native app)
+    if (VIB_UI_ON && settings.vib && navigator.vibrate) { try { navigator.vibrate(60); } catch (e) {} } // iOS cannot vibrate: a designed no-op there
   } catch (e) {}
 }
 function onFinishFeedback() { // the Finish fanfare, committed path only: the sound twice around (Melody once, already four notes) plus vibration
   try {
     if (settings.chime) playChime(settings.chimeSound, settings.chimeSound === 'melody' ? 1 : 2);
-    if (settings.vib && navigator.vibrate) { try { navigator.vibrate([90, 70, 90]); } catch (e) {} }
+    if (VIB_UI_ON && settings.vib && navigator.vibrate) { try { navigator.vibrate([90, 70, 90]); } catch (e) {} }
   } catch (e) {}
 }
 function renderChime() {

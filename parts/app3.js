@@ -1694,7 +1694,7 @@ function startGps(fromRun, restart) {
     }
   }, 15000); // run ownership is captured before stopGps clears it, so the restart keeps its run and follow state
   $('gpsBtn').classList.add('on');
-  $('gpsBtn').classList.toggle('rec', gpsFromRun); // recording wears red on the Locate tab; view-only wears blue
+  $('gpsBtn').classList.toggle('rec', gpsFromRun); // view-only wears red on the Locate tab; recording wears mint (the later #gpsBtn.rec rule wins)
   renderIcons(); // the Locate face follows the state flip at once
   // the speed gate is the watch: it appears with location on, reading 0 until a fix prices speed
   setSpdNum('0'); $('spdPill').classList.remove('hidden');

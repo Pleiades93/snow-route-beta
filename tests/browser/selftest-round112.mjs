@@ -142,9 +142,9 @@ const t = (name, cond) => { if (cond) pass++; else { fail++; console.log('FAIL',
     const body = [region, renderSwitch, vibLine, chimeLine,
       "const row = __row; const key = 'rising';", rowLine,
       'return { settings };'].join('\n');
-    const api = new Function('lsGet', 'lsSet', 'parseJ', 'SETTINGS_KEY', 'SETTINGS_DEF', 'CHIME_KEYS', '$', 'showBanner', 'renderChime', 'renderJob', 'playChime', 'navigator', '__row',
+    const api = new Function('lsGet', 'lsSet', 'parseJ', 'SETTINGS_KEY', 'SETTINGS_DEF', 'CHIME_KEYS', '$', 'showBanner', 'renderChime', 'renderJob', 'playChime', 'navigator', '__row', 'VIB_UI_ON',
       body)(lsGet, lsSet, parseJ, 'snowroute.v2.settings', { vib: false, chime: false, chimeSound: 'two' },
-      ['bell', 'two', 'rising', 'pop', 'melody'], $, h => toasts.push(h), () => {}, () => {}, k => plays.push(k), {}, row);
+      ['bell', 'two', 'rising', 'pop', 'melody'], $, h => toasts.push(h), () => {}, () => {}, k => plays.push(k), {}, row, true); // VIB_UI_ON composed true: the fixture's subject is the handler's save-honesty with the row live
     return { api, els, toasts, plays, store, handlers };
   };
   const bad = env(false);

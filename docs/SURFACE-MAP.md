@@ -232,6 +232,21 @@ and the Pace panel's red corner X buttons (#sheetClose,
 now, as they already could. No new surface, no snow
 status changed; the sheets keep their shape, detents
 and dismissal rules.
+COMMENT FIX ROUND (Beta 1.316, 2026-11-30): one
+element is removed: the Display and Sound pane's
+Vibration switch (#swVib) no longer renders - the
+toggle is out of Settings on Andrew's shape, with
+the machinery kept dormant in the code behind one
+revival switch (VIB_UI_ON, app4.js); a persisted
+vibration setting buzzes nothing while the row is
+hidden. The rest of the round is below the surface:
+six comment corrections (the Locate tab's state
+colours stated as they render, the reset list
+trimmed of removed mechanisms, two file names
+corrected to create-packs.js, the empty-group
+guard's reach stated plainly). No new surface, no
+snow status changed; the pane keeps its remaining
+rows and shape.
 
 ## The snow rule (one rule, app-wide)
 
