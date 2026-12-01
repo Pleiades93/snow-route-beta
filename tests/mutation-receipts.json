@@ -4149,6 +4149,24 @@
    "red": "proof-1229 on the mutant at final bytes: 32 passed, 1 failed - 6e only, exit 1. Supersedes r2: since r2 the only change is the section-6 header shortened on Codex's P1 (release history out of the comment); no check logic moved, and the mutant was re-run at the final bytes",
    "green": "proof-1229 on the shipped tree: 33 passed, 0 failed",
    "issued": "2026-11-30 delete-popup-phase"
+  },
+  {
+   "id": "comment-trims-1263-r2",
+   "check": "tests/proof/proof-1263.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-1263.mjs": {
+     "span": [
+      "check(\"6: R1 symbol-spacing is owned in glUnifyLabels at the top of the road branch, value 250 (Beta 1.294 premise update: Andrew re-picked the repetition on 2026-11-24; the write now covers the originals and the handover clones)\",",
+      "  app2.indexOf(\"setL(L.id, 'symbol-spacing', 250);\") > app2.indexOf('LABEL RULE: titles name the route below 15.2'));"
+     ],
+     "sha256": "cbd264c93d2885e52d840365eea98d3d7c73f7339071d26c3e8efaefdfec7212"
+    }
+   },
+   "mutation": "parts/app2.js: the LABEL RULE comment's pinned phrase 'LABEL RULE: titles name the route below 15.2' removed (the Phase 4 comment-trim mutation re-observed at current bytes; the original comment-trims-1263 receipt pinned the pre-1.294 needle in the one-line proof form that later rounds restructured away, leaving its span marker absent)",
+   "red": "scratch-tree mutant run 2026-12-01: proof-1263 fails exactly check 6 (12 passed, 1 failed) with the needle phrase removed from app2.js",
+   "green": "proof-1263 passes on the clean tree: 13 passed, 0 failed (real tree and unmutated scratch tree alike)",
+   "issued": "2026-12-01 receipts-fix"
   }
  ]
 }
