@@ -77,6 +77,20 @@ function dispPairs() { // key -> full name, paired from the tile spellings by th
 function dispName(n) { return dispPairs().get(n) || n; } // display form of a street key: its full name, else the key itself
 /** @param {string} n @returns {string} */
 function dispFitName(n) { return suffixShort(dispName(n)); } // the tight-space display form of a street key
+const SELNAME_GAP_PX = 30; // empty seat the selection title must keep beside the note button
+/** @type {any} */
+let selMeasureCtx = null;
+/** @param {string} name @returns {string} */
+function selNameText(name) { // full name unless it crowds the note button; then that street's fit form alone
+  const full = dispName(name);
+  try {
+    const el = /** @type {any} */ ($('selName')), cs = /** @type {any} */ (getComputedStyle(el));
+    if (!selMeasureCtx) selMeasureCtx = document.createElement('canvas').getContext('2d');
+    if (!selMeasureCtx) return dispFitName(name);
+    selMeasureCtx.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+    return selMeasureCtx.measureText(full).width <= el.clientWidth - SELNAME_GAP_PX ? full : dispFitName(name);
+  } catch (e) { return dispFitName(name); }
+}
 const ROUTE_LABEL_ZOOM = 15.2; // the one handover threshold: titles cap here, the route clones start here
 /** @param {any} m @param {any} _ctx @returns {void} */
 function addRouteTitles(m, { newStack, data, ids, fontStack }) { // the naming owner builds the title layers (engine passes its stack context through the host hook)
@@ -625,7 +639,7 @@ function renderPanel() { // one selection pop-up: header strip and multi-select 
   showSurface(p); // renderPanel no longer raises body.selOpen: its consumer is retired; the button holds its seat in every state
   const multi = selSet.length >= 2; // single and multi are the SAME size: same box, same two rows; only the words and buttons change
   if (!multi) {
-    $('selName').textContent = dispFitName(sel.name);
+    $('selName').textContent = selNameText(sel.name);
     const total = STRETCH[sel.name].parts.length;
     const val = pieces[sel.name][sel.idx];
     const doneSides = (val & 1 ? 1 : 0) + (val & 2 ? 1 : 0);

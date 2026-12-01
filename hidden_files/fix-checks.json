@@ -4,13 +4,13 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "canonical_registry_sha256": "f66ee7056159042e1bba45b5b4fdc72c6ea804478b47de5a36bc2c5c8e109aad",
+  "canonical_registry_sha256": "634a59220b865fe2a9d76a34526d6c31372af8a8a0ab208597035e34113b1f8c",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "69a52fd738bdbea4adf8b132f5e7980c1acfaba562d768a383a84e0732d667e2",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "canonical": 1958,
-   "included": 1926,
+   "canonical": 1961,
+   "included": 1929,
    "excluded_total": 32,
    "excluded_by_reason": {
     "target outside the repo tree": 19,
@@ -17118,10 +17118,10 @@
   {
    "added": "2026-12-01",
    "file": "parts/app2.js",
-   "fix": "Full Street Names Phase (Beta 1.320, Andrew's ruling of 2026-12-01): street names render in full with their suffix everywhere off the map; tight seats shorten only the suffix; the short names stay the storage keys. drive250 reads the pairing and every landed form live.",
+   "fix": "Full Street Names Phase (Beta 1.320, Andrew's ruling of 2026-12-01): street names render in full with their suffix everywhere off the map; tight seats shorten only the suffix; the short names stay the storage keys. drive250 reads the pairing and every landed form live. Beta 1.321: the blanket fit call was superseded by Andrew's per-street correction - the title now routes through selNameText (full unless that street crowds the note button).",
    "fix_id": "full-street-names",
    "id": "full-names-selname-fit",
-   "pattern": "$('selName').textContent = dispFitName(sel.name);",
+   "pattern": "$('selName').textContent = selNameText(sel.name);",
    "type": "grep_present"
   },
   {
@@ -17185,6 +17185,33 @@
    "fix_id": "full-street-names",
    "id": "full-names-pairing-key-guard",
    "pattern": "if (STREETNAMES.indexOf(t) >= 0) continue;",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-01",
+   "file": "parts/app2.js",
+   "fix": "Selection Pop-up Per-Street Fit (Beta 1.321, Andrew's correction of 2026-12-01): the selection pop-up title decides per street - the full name unless its rendered width crowds the note button (30px gap, measured live in the pill); only that street shortens. drive250's B section reads the rule live across all 34 streets.",
+   "fix_id": "selname-per-street-fit",
+   "id": "selname-gap-rule",
+   "pattern": "const SELNAME_GAP_PX = 30;",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-01",
+   "file": "parts/app2.js",
+   "fix": "Selection Pop-up Per-Street Fit (Beta 1.321, Andrew's correction of 2026-12-01): the selection pop-up title decides per street - the full name unless its rendered width crowds the note button (30px gap, measured live in the pill); only that street shortens. drive250's B section reads the rule live across all 34 streets.",
+   "fix_id": "selname-per-street-fit",
+   "id": "selname-helper",
+   "pattern": "function selNameText(name) {",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-01",
+   "file": "parts/app2.js",
+   "fix": "Selection Pop-up Per-Street Fit (Beta 1.321, Andrew's correction of 2026-12-01): the selection pop-up title decides per street - the full name unless its rendered width crowds the note button (30px gap, measured live in the pill); only that street shortens. drive250's B section reads the rule live across all 34 streets.",
+   "fix_id": "selname-per-street-fit",
+   "id": "selname-decision",
+   "pattern": "selMeasureCtx.measureText(full).width <= el.clientWidth - SELNAME_GAP_PX",
    "type": "grep_present"
   }
  ]

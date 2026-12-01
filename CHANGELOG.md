@@ -1,5 +1,28 @@
 # Changelog
 
+## Beta 1.321 — 2026-12-01
+
+The selection pop-up per-street fit (Andrew's correction of
+2026-12-01). Beta 1.320 put the short-suffix form on the
+selection pop-up's title for every street. The title now
+decides street by street: a street whose full name fits the
+pill with room to spare beside the note button shows in
+full - Velmar Drive, Frankie Lane, Santa Barbara Place -
+and only a street whose full name would crowd the button
+shortens, and only that street. On the reference measure
+the four widest Boulevards shorten (Kingsnorth, Cartwright,
+Greenpark, Blackburn); the other thirty streets show full.
+The decision is measured live in the pill on the device
+that renders it, so it follows each device's own font: the
+full name must keep at least 30px of its seat empty or it
+shortens, and if the measure ever fails the title falls
+back to the Beta 1.320 form. Nothing else changes: the
+create flow's pick rows keep their short-suffix form,
+storage keys stay the short names, the map labels stay
+short. drive250's B section pins the widest name shortened,
+names that fit shown in full, and the rule across all 34
+streets. Plus 1 maintenance PR since Beta 1.320.
+
 ## Beta 1.320 — 2026-12-01
 
 The full street names phase (Andrew's ruling of 2026-12-01).
