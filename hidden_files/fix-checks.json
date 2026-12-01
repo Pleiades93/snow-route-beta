@@ -4,13 +4,13 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "canonical_registry_sha256": "feb44fad6c34dce38202843c99fd59f8a1ad616ca2006098b2caa038f0f1c692",
+  "canonical_registry_sha256": "f9ad7ff0cf01dcf88dea432184899080b5d980ed1401791ad3242acd09d2033e",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "69a52fd738bdbea4adf8b132f5e7980c1acfaba562d768a383a84e0732d667e2",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "canonical": 1939,
-   "included": 1907,
+   "canonical": 1940,
+   "included": 1908,
    "excluded_total": 32,
    "excluded_by_reason": {
     "command references paths outside the repo tree": 9,
@@ -17016,6 +17016,14 @@
    "id": "delete-popup-cancelred-absent-pick",
    "pattern": "cancelRed",
    "type": "grep_absent"
+  },
+  {
+   "added": "2026-12-01",
+   "command": "cd . && python3 scripts/check-receipts.py verify .",
+   "fix": "Receipts fix round (2026-12-01, PR #303): check-receipts verify reports zero BROKEN/INVALID receipts across the active ledger and its archive. The three comment-trims span receipts (1263/1230/1232) computed BROKEN after later gate fixes restructured their marker lines away; 1230/1232 were already superseded by CURRENT -r2 receipts, 1263 was re-issued as comment-trims-1263-r2 after its mutation was re-observed at current bytes, and the broken originals were retired from the archive. If this probe fails, a receipt has broken again: diagnose with check-receipts verify and repair it the same way - a broken receipt never just stands.",
+   "fix_id": "receipts-fix",
+   "id": "receipts-verify-zero-broken",
+   "type": "command_exit0"
   }
  ]
 }
