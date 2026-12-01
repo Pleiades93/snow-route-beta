@@ -4215,6 +4215,18 @@
    "red": "drive249 on the pre-fix build: F1 FAIL (finNo bg rgb(239,239,239), color rgb(0,0,0)), F2 FAIL (finYes bg rgb(230,58,46), color rgb(255,255,255)), F3/F4 FAIL (the same at night); guards G1-G5 and the A/S checks passed - 14/18, 0 exceptions. Supersedes finish-popup-phase-drive249: since that issue the only change is the header comment trimmed under the PR comment word limit; no check logic moved",
    "green": "drive249 on the Beta 1.318 build at final bytes: 18/18 passed, re-run after the comment trim (F1/F3 finNo danger solid both themes; F2 finYes ghost day; F4 finYes ghost night; guards unchanged)",
    "issued": "2026-12-01 finish-popup-phase"
+  },
+  {
+   "id": "note-editor-label-drive192",
+   "check": "tests/browser/drive192.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/drive192.mjs": "6fb99c154b73be2ae0f253aacababe63be086a45ebcea8b259dc9f0b2b328d7b"
+   },
+   "mutation": "the label change observed fail-first: drive192 carried the extended S10 (the street name alone) against the unedited Beta 1.318 app, then against the edited tree after a full assemble",
+   "red": "Beta 1.318 tree: drive192 53/54 checks, S10 FAIL - the open editor's label read 'Note: Velmar'",
+   "green": "Beta 1.319 tree: drive192 54/54 checks PASS, 0 exceptions; guard drive245 16/16 PASS",
+   "issued": "2026-12-01 note-editor-label"
   }
  ]
 }

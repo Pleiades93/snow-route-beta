@@ -5593,6 +5593,103 @@
     "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
    },
    "issued": "2026-12-01"
+  },
+  {
+   "id": "note-editor-label",
+   "kind": "app",
+   "anchors": {
+    "elements": [
+     "sheet",
+     "noteModal"
+    ],
+    "functions": [
+     "renderStreets"
+    ],
+    "guards": []
+   },
+   "changed": [
+    "parts/app2.js",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "id": "caller:renderStreets:parts/app2.js:collapseNoteEditor",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderStreets() is called from collapseNoteEditor in parts/app2.js",
+     "status": "covered",
+     "note": "covered: the edited line lives inside renderStreets itself, so every caller renders the same body. drive192 KB4/KB5 close the sheet with the editor open and re-render on the next open; S10 reads the label that render produces."
+    },
+    {
+     "id": "caller:renderStreets:parts/app2.js:finishChange",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderStreets() is called from finishChange in parts/app2.js",
+     "status": "covered",
+     "note": "covered: finishChange re-renders through the same edited function; drive192's Streets section renders the list through its state changes (S5-S9) at these bytes and S10 reads the editor the render builds."
+    },
+    {
+     "id": "caller:renderStreets:parts/app2.js:refreshAll",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderStreets() is called from refreshAll in parts/app2.js",
+     "status": "covered",
+     "note": "covered: refreshAll is the render path drive192 drives throughout (tab swaps S1/S4, marks S5-S9); the editor label it can build is read by S10."
+    },
+    {
+     "id": "caller:renderStreets:parts/app2.js:selBtn:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderStreets() is called from selBtn:click in parts/app2.js",
+     "status": "covered",
+     "note": "covered: the selection flow re-renders via the same function; drive192's row interactions (S10-S13) run the render with the editor open and closed at these bytes."
+    },
+    {
+     "id": "caller:renderStreets:parts/app3.js:cancelStart",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderStreets() is called from cancelStart in parts/app3.js",
+     "status": "covered",
+     "note": "covered: not touched this round; drive192 P6b exercises the cancel-start confirm path, which re-renders the board through the same edited function, and the drive passes at these bytes."
+    },
+    {
+     "id": "caller:renderStreets:parts/app3.js:noteYes:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderStreets() is called from noteYes:click in parts/app3.js",
+     "status": "covered",
+     "note": "covered: saving in the note pop-up re-renders the list through the same function; drive245 passes 16/16 at these bytes and drive192 S11 proves the saved note lands and paints its icon."
+    },
+    {
+     "id": "theme:noteModal",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #noteModal has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "covered: not touched this round. drive245 C4 reads the pop-up title (the street name alone) and C3 its button faces at these bytes; the 1.315 census of this surface stands."
+    },
+    {
+     "id": "theme:sheet",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #sheet has NO day rule and NO body.night rule",
+     "status": "covered",
+     "note": "covered: the sheet's own rules are untouched; only the editor label text inside its rows changed. drive192's D section measures the sheet detents in both themes at these bytes, and S10 reads the label in the day theme."
+    }
+   ],
+   "files": {
+    "parts/app1.js": "4433f60e301e2a437f1042bf27e78a58b44445fc65abffffc904a73a93c74a05",
+    "parts/app2.js": "4ba4e8b1be211b0916c6cb59e811a948ff70173b95ee4d0fc4b9216b36f8f9bc",
+    "parts/app3.js": "687b0c00497457b05def1ffb7460b7af1128237b8ea5b63dd820e01597a25810",
+    "parts/app4.js": "604d2532349c433ad06076a9fa4ab6b22e1962604166555e5994a9975e06c118",
+    "parts/app5.js": "8c9e93960fb38a7cbafc1faefaaffcff2a27e7459e37e7611de53bd61eabbb10",
+    "parts/brand-snow.js": "2a421c3d4ac2c47455dae4988a4d7aea0204638a51e8a52b19c088e7f26e6db9",
+    "parts/create-cache.js": "5ac2fa634dfde56fdc545ef5963c30247146bf38ec0b64e477560b6db87c6feb",
+    "parts/create-citydata.js": "492abf8d258aa32ca6627c6da40f45fe0b62316b6e6355c3b7896f1bb303c765",
+    "parts/create-fetch.js": "7c3688ffd0e8a83f88377548654d4c65c5e43c49fdf81c1945a208a161e65f7a",
+    "parts/create-packs.js": "6870ba2462fdc054360db129c613f0d8f1a4f23dac53f87f05b8a26aa3885b35",
+    "parts/create-pick.js": "c38c2101d9e52d98db73c16eeb799af49fbbc93b6ad9da3d150f21b907b711ef",
+    "parts/create-save.js": "f84ccb213df2c923a16a500603dc9b6b6e462058820f53c0a796bfbb2c731c99",
+    "parts/data.js": "b0ba66e297ee43e1caa4339ee607775ebf38cfeafd5c15bd8c0efcc0fae75545",
+    "parts/engine.js": "9c4caf7d6c7d93fd5d1178778a5230182d143e9b53addb00559f54006811b555",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "462f75a174c9bfd66cd1d3aacd8335c7c972e000815d3dd954168df78cdb6a01",
+    "parts/head.html": "b3063e8f600c73c2a5671e2359fe061dea14786fb836db93f20fe640af2617fe",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-12-01 note-editor-label"
   }
  ]
 }

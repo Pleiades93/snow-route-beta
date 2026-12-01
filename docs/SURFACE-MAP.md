@@ -274,6 +274,13 @@ Cancel here is Andrew's scoped exception to his
 red-is-destructive rule, taken after two sample
 rounds. The delete and note pop-ups are unchanged.
 No new surface or element, no snow status changed.
+NOTE EDITOR LABEL PHASE (Beta 1.319, 2026-12-01): in
+the Streets sheet, the inline note editor's heading
+is the street name alone - the 'Note: ' prefix is
+gone, matching the note pop-up's title (Beta 1.315).
+The label stays in the code (its class and element
+are unchanged); only the visible prefix changed.
+No new surface or element, no snow status changed.
 
 ## The snow rule (one rule, app-wide)
 
