@@ -1,5 +1,19 @@
 # Changelog
 
+## Beta 1.319 — 2026-12-01
+
+The note editor label phase (Andrew's decision of 2026-12-01).
+In the Streets sheet, the inline note editor headed itself
+'Note: ' plus the street name. The heading is the street name
+alone now, matching the note pop-up's title (Beta 1.315).
+Andrew's ruling: the label stays in the code - its class, its
+element and every internal name are unchanged - he just does
+not see the prefix. A census of parts/ found this was the
+only 'Note: ' string in the app. drive192's S10 check, which
+read the old label, now reads the street name alone: it
+failed first on the Beta 1.318 tree and passes here, with
+the note save flow and the note pop-up standing as guards.
+
 ## Beta 1.318 — 2026-12-01
 
 The finish pop-up phase (Andrew's decision of 2026-12-01, after

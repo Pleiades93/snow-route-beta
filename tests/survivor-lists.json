@@ -3872,6 +3872,96 @@
     "parts/whatsnew.js": "be13f9bae2f334c0539962879912ea9b83d54968eab0d6a725e59e259141bbd2"
    },
    "issued": "2026-12-01"
+  },
+  {
+   "id": "note-editor-label",
+   "kind": "cut",
+   "surface": "Streets sheet inline note editor",
+   "cut": "the visible 'Note: ' prefix on the editor's heading label",
+   "changed": [
+    "parts/app2.js"
+   ],
+   "rows": [
+    {
+     "behaviour": "The Streets sheet note editor still opens headed by the street it belongs to",
+     "case": "S10 a row tap opens the note editor with the street-name label and Save/Done actions",
+     "check": "tests/browser/drive192.mjs",
+     "observes": "the .nedLbl text of the inline note editor opened for Velmar in the Streets sheet"
+    },
+    {
+     "behaviour": "Saving a note in the inline editor still writes through the same store and paints the note icon",
+     "case": "S11 Save note writes through the same store, and the note icon appears on that street only",
+     "check": "tests/browser/drive192.mjs",
+     "observes": "noteTextOf('Velmar') after Save and the note icon's visibility on Velmar's row only"
+    },
+    {
+     "behaviour": "The note pop-up still titles itself with the street name alone",
+     "case": "C4 the note pop-up title is the street name alone",
+     "check": "tests/browser/drive245.mjs",
+     "observes": "the note pop-up's title text for Velmar, opened from the selection pop-up"
+    }
+   ],
+   "files": {
+    "parts/app2.js": "4ba4e8b1be211b0916c6cb59e811a948ff70173b95ee4d0fc4b9216b36f8f9bc"
+   },
+   "issued": "2026-12-01 note-editor-label"
+  },
+  {
+   "id": "comment-fix-round-r4",
+   "kind": "cut",
+   "surface": "the Display and Sound pane in Settings (#setJobPane)",
+   "cut": "the vibration row (#swVib) is out of the Settings markup; it is built only when the revival switch VIB_UI_ON (app4.js) is on, and the buzz sites are gated on it; key, handler and call sites stay, dormant; others: comments only",
+   "changed": [
+    "parts/app1.js",
+    "parts/app2.js",
+    "parts/app3.js",
+    "parts/app4.js",
+    "parts/app5.js",
+    "parts/head.html",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "behaviour": "The Display and Sound pane renders without a vibration row",
+     "case": "A1 no vibration row renders: one switch (Keep screen awake) and no Vibration label",
+     "check": "tests/browser/drive247.mjs",
+     "observes": "the pane's switch count and row labels in the rendered app"
+    },
+    {
+     "behaviour": "The pane's other rows survive the cut",
+     "case": "A2 the pane keeps its other rows (control)",
+     "check": "tests/browser/drive247.mjs",
+     "observes": "the Keep screen awake switch and the Done chime row present in the rendered pane"
+    },
+    {
+     "behaviour": "A street completing buzzes nothing while the row is hidden, even with vibration persisted on",
+     "case": "B1 street-complete feedback buzzes nothing with vib persisted on",
+     "check": "tests/browser/drive247.mjs",
+     "observes": "navigator.vibrate calls around onStreetComplete, with vibrate stubbed and settings.vib forced true"
+    },
+    {
+     "behaviour": "The finish fanfare buzzes nothing while the row is hidden",
+     "case": "B2 finish feedback buzzes nothing with vib persisted on",
+     "check": "tests/browser/drive247.mjs",
+     "observes": "navigator.vibrate calls around onFinishFeedback under the same stub"
+    },
+    {
+     "behaviour": "The vibration setting still persists, dormant, for a rollback or a revival",
+     "case": "C1 the vib key still persists through saveSettings (control)",
+     "check": "tests/browser/drive247.mjs",
+     "observes": "the saved settings record in localStorage still carrying the vib key"
+    }
+   ],
+   "files": {
+    "parts/app1.js": "4433f60e301e2a437f1042bf27e78a58b44445fc65abffffc904a73a93c74a05",
+    "parts/app2.js": "4ba4e8b1be211b0916c6cb59e811a948ff70173b95ee4d0fc4b9216b36f8f9bc",
+    "parts/app3.js": "687b0c00497457b05def1ffb7460b7af1128237b8ea5b63dd820e01597a25810",
+    "parts/app4.js": "604d2532349c433ad06076a9fa4ab6b22e1962604166555e5994a9975e06c118",
+    "parts/app5.js": "8c9e93960fb38a7cbafc1faefaaffcff2a27e7459e37e7611de53bd61eabbb10",
+    "parts/head.html": "b3063e8f600c73c2a5671e2359fe061dea14786fb836db93f20fe640af2617fe",
+    "parts/whatsnew.js": "462f75a174c9bfd66cd1d3aacd8335c7c972e000815d3dd954168df78cdb6a01"
+   },
+   "issued": "2026-12-01 note-editor-label (re-issue of comment-fix-round-r3 on the frozen tree)"
   }
  ]
 }
