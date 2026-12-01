@@ -342,8 +342,8 @@
     touch-action: manipulation;
     white-space: nowrap;
     } /* the pill action buttons' geometry (42px / 11px / 14.5px-700) */
-  #confirmPill #cfKeep { background: rgba(20,22,26,.05); color: #14161a; } /* the ghost: the note button's day tint (#selNote) */
-  body.night #confirmPill #cfKeep { background: rgba(255,255,255,.06); color: #f2f3f5; }
+  #confirmPill #cfKeep, #crModalNo.cancelGhost { background: rgba(20,22,26,.05); color: #14161a; } /* the ghost: the note button's day tint (#selNote); the create confirm's Cancel wears it too */
+  body.night #confirmPill #cfKeep, body.night #crModalNo.cancelGhost { background: rgba(255,255,255,.06); color: #f2f3f5; }
   /* #cfDanger wears the one shared danger solid (defined at .routeDel below); no colour rule of its own */
   /* tightened so the four buttons' 358px min-content floor fits the card's 313px inner row, not pushing Clear past the edge */
   #selPop button { border: 0; border-radius: 999px; padding: 7px 8px; font-size: 12px; font-weight: 700; cursor: pointer; touch-action: manipulation; min-height: 36px; white-space: nowrap; }
@@ -563,7 +563,7 @@
   .modal .row { display: flex; gap: 8px; }
   .modal .row button { flex: 1; border: none; border-radius: var(--rad-btn); padding: 11px; font-size: 14px; font-weight: 700; min-height: 44px; }
   /* #finYes wears the shared danger solid (menu block below); its own rule retired */
-  #noteModal { -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); } /* the note pop-up blurs behind itself, like the confirmation's backdrop */
+  #finModal, #crModal, #noteModal { -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); } /* the modal pop-ups blur behind themselves, like the confirmation's backdrop */
   #noteYes { background: linear-gradient(135deg, #3d65ef, #1b2fb6); color: #fff; }
   #noteText { width: 100%;
     min-height: 74px;
@@ -760,7 +760,6 @@ body.snow-scene #snowCv ~ #routeMenu, body.snow-scene #snowCv ~ #setMenu { backg
 .routeDrop .dropLoaded { background: #fff; color: #173a8a; opacity: .55; cursor: default; } /* the loaded route's inert pill: same white face, dimmed, so the live Delete under it always reads stronger */
 #crModal { z-index: 10002; } /* the confirm also serves route deletion from inside the route menu, so the modal rises above the takeovers */
 /* #crModalYes.danger wears the shared danger solid (above) */
-#crModalNo.cancelRed { color: #e63a2e; } /* a No that reads 'Cancel' wears red text; the plain close form keeps the card ink */
 .rmTitle { color: #fff; font-size: 22px; font-weight: 700; text-align: center; } /* pane titles centred here in the base rule, covering every .rmTitle wearer in both blue menus */
 .rmNote { color: rgba(255,255,255,.88); font-size: 16px; line-height: 1.45; }
 .rmBack { appearance: none;

@@ -5258,6 +5258,224 @@
     "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
    },
    "issued": "2026-11-30 comment-fix-round"
+  },
+  {
+   "id": "delete-popup-phase",
+   "kind": "app",
+   "anchors": {
+    "elements": [
+     "crModal",
+     "finModal",
+     "crModalNo",
+     "crModalYes",
+     "noteModal"
+    ],
+    "functions": [
+     "crConfirm",
+     "askDeleteRoute"
+    ],
+    "guards": []
+   },
+   "changed": [
+    "parts/create-pick.js",
+    "parts/head.html",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "id": "caller:askDeleteRoute:parts/app2.js:container:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - askDeleteRoute() is called from container:click in parts/app2.js",
+     "status": "covered",
+     "note": "covered: the container-click door into askDeleteRoute opens the same crConfirm pop-up; drive248 opens it through the Routes menu and reads its faces (A1, B1, C0-C2), and drive245 walks the route rows' delete door 16/16 at the shipped bytes."
+    },
+    {
+     "id": "caller:crConfirm:parts/app5.js:askDeleteRoute",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - crConfirm() is called from askDeleteRoute in parts/app5.js",
+     "status": "covered",
+     "note": "covered: this is the round's named path - drive248 A1 opens the delete pop-up here and B1/C1/C2 read the backdrop blur, the Cancel ghost and the Delete danger solid computed, day; B3/C3/C4 repeat at night."
+    },
+    {
+     "id": "caller:crConfirm:parts/create-pick.js:askDiscard",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - crConfirm() is called from askDiscard in parts/create-pick.js",
+     "status": "covered",
+     "note": "covered by the shared mechanism: the discard-draft confirm is crConfirm's oneBtn form, and the ghost class hangs on the same single toggle line (crConfirmOneBtn || labels.no === 'Cancel') that drive248 C0 reads applied; proof-1229 check 6e pins that line verbatim. Its computed face is not separately driven - the class, the rules and the element are one mechanism with the driven forms."
+    },
+    {
+     "id": "caller:crConfirm:parts/create-pick.js:crClearAll:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - crConfirm() is called from crClearAll:click in parts/create-pick.js",
+     "status": "covered",
+     "note": "covered: drive248 S1 opens the clear-all-roads confirm and reads its Cancel wearing the same ghost face (the shared-mechanism consequence, disclosed in the PR body)."
+    },
+    {
+     "id": "theme:crModal",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #crModal has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "covered: drive248 B1 reads backdrop-filter blur(3px) computed in day and B3 at night; the grouped rule carries no theme variant, and the .modal dim rgba(10,12,16,.55) is untouched."
+    },
+    {
+     "id": "theme:crModalNo",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #crModalNo has a day rule and a body.night rule",
+     "status": "covered",
+     "note": "covered: drive248 C0/C1 read the ghost class and face in day, C3 at night; X1 is the control - the plain close form (a No that does not read Cancel) keeps the UA face and no ghost class in both themes."
+    },
+    {
+     "id": "theme:crModalYes",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #crModalYes has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "covered: drive248 C2 (day) and C4 (night) are guards on the danger solid rgb(230,58,46) with white text - they passed on the pre-fix build and pass now; the danger rule text is byte-identical."
+    },
+    {
+     "id": "theme:finModal",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #finModal has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "covered: drive248 B2 reads the Finish pop-up's backdrop blur computed in day; the grouped rule has no night variant, so the night face follows from the same rule (the pre-fix census read none in both themes)."
+    },
+    {
+     "id": "theme:noteModal",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #noteModal has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "covered: the note pop-up's blur declarations moved into the grouped selector byte-identical; drive248 S0 reads its Cancel still wearing the danger solid (out of scope, untouched), drive123's note-modal checks pass, and registry probe note-popup-backdrop-blur is re-pinned to the grouped text."
+    }
+   ],
+   "files": {
+    "parts/app1.js": "4433f60e301e2a437f1042bf27e78a58b44445fc65abffffc904a73a93c74a05",
+    "parts/app2.js": "c281d73e9b58c16e9980fd5f97caccaf534cc3013a03f2bc389c1c7c429c7a36",
+    "parts/app3.js": "687b0c00497457b05def1ffb7460b7af1128237b8ea5b63dd820e01597a25810",
+    "parts/app4.js": "604d2532349c433ad06076a9fa4ab6b22e1962604166555e5994a9975e06c118",
+    "parts/app5.js": "8c9e93960fb38a7cbafc1faefaaffcff2a27e7459e37e7611de53bd61eabbb10",
+    "parts/brand-snow.js": "2a421c3d4ac2c47455dae4988a4d7aea0204638a51e8a52b19c088e7f26e6db9",
+    "parts/create-cache.js": "5ac2fa634dfde56fdc545ef5963c30247146bf38ec0b64e477560b6db87c6feb",
+    "parts/create-citydata.js": "492abf8d258aa32ca6627c6da40f45fe0b62316b6e6355c3b7896f1bb303c765",
+    "parts/create-fetch.js": "7c3688ffd0e8a83f88377548654d4c65c5e43c49fdf81c1945a208a161e65f7a",
+    "parts/create-packs.js": "6870ba2462fdc054360db129c613f0d8f1a4f23dac53f87f05b8a26aa3885b35",
+    "parts/create-pick.js": "c38c2101d9e52d98db73c16eeb799af49fbbc93b6ad9da3d150f21b907b711ef",
+    "parts/create-save.js": "f84ccb213df2c923a16a500603dc9b6b6e462058820f53c0a796bfbb2c731c99",
+    "parts/data.js": "b0ba66e297ee43e1caa4339ee607775ebf38cfeafd5c15bd8c0efcc0fae75545",
+    "parts/engine.js": "9c4caf7d6c7d93fd5d1178778a5230182d143e9b53addb00559f54006811b555",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "56bfe811bcb869f1c83088eaeb377ad3dbb134d9e8957665c7095fe17ab488d0",
+    "parts/head.html": "ca911feeadc2967347061c489e7411038beacb2fa06aaad4c0466bb9e5f796c8",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-11-30"
+  },
+  {
+   "id": "delete-popup-phase-r2",
+   "kind": "app",
+   "anchors": {
+    "elements": [
+     "crModal",
+     "finModal",
+     "crModalNo",
+     "crModalYes",
+     "noteModal"
+    ],
+    "functions": [
+     "crConfirm",
+     "askDeleteRoute"
+    ],
+    "guards": []
+   },
+   "changed": [
+    "parts/create-pick.js",
+    "parts/head.html",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "id": "caller:askDeleteRoute:parts/app2.js:container:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - askDeleteRoute() is called from container:click in parts/app2.js",
+     "status": "covered",
+     "note": "covered: the container-click door calls the same askDeleteRoute and opens the same crConfirm pop-up that drive248 opens through the Routes menu (A0/A0b/A1) and reads in both themes (B1/B3, C0-C4); the surface judged is the pop-up, not the door."
+    },
+    {
+     "id": "caller:crConfirm:parts/app5.js:askDeleteRoute",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - crConfirm() is called from askDeleteRoute in parts/app5.js",
+     "status": "covered",
+     "note": "covered: this is the round's named path - drive248 A1 opens the delete pop-up here and B1/C1/C2 read the backdrop blur, the Cancel ghost and the Delete danger solid computed, day; B3/C3/C4 repeat at night."
+    },
+    {
+     "id": "caller:crConfirm:parts/create-pick.js:askDiscard",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - crConfirm() is called from askDiscard in parts/create-pick.js",
+     "status": "covered",
+     "note": "covered by the shared mechanism: the discard-draft confirm is crConfirm's oneBtn form, and the ghost class hangs on the same single toggle line (crConfirmOneBtn || labels.no === 'Cancel') that drive248 C0 reads applied on the delete form; proof-1229 check 6e pins that line verbatim. Its computed face is not separately driven - the class, the rules and the element are one mechanism with the driven forms."
+    },
+    {
+     "id": "caller:crConfirm:parts/create-pick.js:crClearAll:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - crConfirm() is called from crClearAll:click in parts/create-pick.js",
+     "status": "covered",
+     "note": "covered by the shared mechanism: the clear-all-roads confirm is a crConfirm caller whose No reads 'Cancel', so the same toggle line applies the ghost class; proof-1229 check 6e pins the line and drive248 C0/C1/C3 read the class and face applied on the delete form. No drive reads the clear-all form's computed face separately - one mechanism, proven once. (Corrects the r1 mark, which cited a drive248 check that does not exist.)"
+    },
+    {
+     "id": "theme:crModal",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #crModal has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "covered: drive248 B1 reads backdrop-filter blur(3px) computed in day and B3 at night; the grouped rule carries no theme variant, and the .modal dim rgba(10,12,16,.55) is untouched."
+    },
+    {
+     "id": "theme:crModalNo",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #crModalNo has a day rule and a body.night rule",
+     "status": "covered",
+     "note": "covered: drive248 C0/C1 read the ghost class and face in day, C3 at night; X1 is the control - the plain close form (a No that does not read Cancel) keeps the card-ink face and no ghost class."
+    },
+    {
+     "id": "theme:crModalYes",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #crModalYes has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "covered: drive248 C2 (day) and C4 (night) are guards on the danger solid rgb(230,58,46) with white text - they passed on the pre-fix build and pass now; the danger rule text is byte-identical."
+    },
+    {
+     "id": "theme:finModal",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #finModal has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "covered: drive248 B2 reads the Finish pop-up's backdrop blur computed in day; the grouped rule has no night variant, so the night face follows from the same rule (the pre-fix census read none in both themes)."
+    },
+    {
+     "id": "theme:noteModal",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #noteModal has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "covered: the note pop-up's blur declarations moved into the grouped selector byte-identical; drive245 C5 reads its backdrop still dimming and blurring and C3 its Cancel still wearing the danger solid (out of scope, untouched), and registry probe note-popup-backdrop-blur is re-pinned to the grouped text. (Corrects the r1 mark's drive citation.)"
+    }
+   ],
+   "files": {
+    "parts/app1.js": "4433f60e301e2a437f1042bf27e78a58b44445fc65abffffc904a73a93c74a05",
+    "parts/app2.js": "c281d73e9b58c16e9980fd5f97caccaf534cc3013a03f2bc389c1c7c429c7a36",
+    "parts/app3.js": "687b0c00497457b05def1ffb7460b7af1128237b8ea5b63dd820e01597a25810",
+    "parts/app4.js": "604d2532349c433ad06076a9fa4ab6b22e1962604166555e5994a9975e06c118",
+    "parts/app5.js": "8c9e93960fb38a7cbafc1faefaaffcff2a27e7459e37e7611de53bd61eabbb10",
+    "parts/brand-snow.js": "2a421c3d4ac2c47455dae4988a4d7aea0204638a51e8a52b19c088e7f26e6db9",
+    "parts/create-cache.js": "5ac2fa634dfde56fdc545ef5963c30247146bf38ec0b64e477560b6db87c6feb",
+    "parts/create-citydata.js": "492abf8d258aa32ca6627c6da40f45fe0b62316b6e6355c3b7896f1bb303c765",
+    "parts/create-fetch.js": "7c3688ffd0e8a83f88377548654d4c65c5e43c49fdf81c1945a208a161e65f7a",
+    "parts/create-packs.js": "6870ba2462fdc054360db129c613f0d8f1a4f23dac53f87f05b8a26aa3885b35",
+    "parts/create-pick.js": "c38c2101d9e52d98db73c16eeb799af49fbbc93b6ad9da3d150f21b907b711ef",
+    "parts/create-save.js": "f84ccb213df2c923a16a500603dc9b6b6e462058820f53c0a796bfbb2c731c99",
+    "parts/data.js": "b0ba66e297ee43e1caa4339ee607775ebf38cfeafd5c15bd8c0efcc0fae75545",
+    "parts/engine.js": "9c4caf7d6c7d93fd5d1178778a5230182d143e9b53addb00559f54006811b555",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "56bfe811bcb869f1c83088eaeb377ad3dbb134d9e8957665c7095fe17ab488d0",
+    "parts/head.html": "ca911feeadc2967347061c489e7411038beacb2fa06aaad4c0466bb9e5f796c8",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-11-30"
   }
  ]
 }

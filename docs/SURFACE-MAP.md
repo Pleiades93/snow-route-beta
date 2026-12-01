@@ -247,6 +247,22 @@ corrected to create-packs.js, the empty-group
 guard's reach stated plainly). No new surface, no
 snow status changed; the pane keeps its remaining
 rows and shape.
+DELETE POP-UP PHASE (Beta 1.317, 2026-11-30): the
+two remaining modal pop-ups (#crModal, #finModal)
+take the dim/blur backdrop treatment the note pop-up
+already carries - their backdrops now blur 3px
+behind the dim, on one grouped rule with #noteModal.
+In the create confirm (#crModal), the Cancel button
+(#crModalNo) no longer wears red: red is the
+destructive button's alone (Andrew's rule), and the
+Cancel form wears the confirmation pill's Keep ghost
+- the light tint with dark text by day, the white
+tint with light text at night. Delete keeps the
+shared danger solid. The note pop-up's Cancel is
+unchanged: there it is the discard action and stays
+solid red. No new surface or element, no snow status
+changed; the modals keep their shape, buttons and
+dismissal rules.
 
 ## The snow rule (one rule, app-wide)
 

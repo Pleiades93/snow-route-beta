@@ -3764,6 +3764,61 @@
     "parts/whatsnew.js": "6c1f011fd5c0fd9d69b0d88b0e774e638294873de3aca95456b01b107b2e711a"
    },
    "issued": "2026-11-30 comment-fix-round"
+  },
+  {
+   "id": "delete-popup-phase",
+   "kind": "cut",
+   "surface": "the create confirm pop-up (#crModal) and its No/Yes buttons (#crModalNo, #crModalYes), with the Finish modal (#finModal) beside it",
+   "cut": "the confirm Cancel's red-text rule is deleted and its class token renamed; its face comes from the pill's Keep ghost rules it joins; the modal blur moves to one grouped rule for all three modals",
+   "changed": [
+    "parts/create-pick.js",
+    "parts/head.html",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "behaviour": "Delete in the create confirm keeps the shared danger solid with white text by day",
+     "case": "C2 Delete keeps the danger solid (day, guard)",
+     "check": "tests/browser/drive248.mjs",
+     "observes": "the Delete button's computed background and color in the open delete pop-up, day theme"
+    },
+    {
+     "behaviour": "Delete in the create confirm keeps the shared danger solid with white text at night",
+     "case": "C4 Delete keeps the danger solid (night, guard)",
+     "check": "tests/browser/drive248.mjs",
+     "observes": "the Delete button's computed background and color in the open delete pop-up, night theme"
+    },
+    {
+     "behaviour": "A create confirm whose No does not read Cancel (the plain close form) keeps its card-ink face and gains no ghost class",
+     "case": "X1 the plain close form keeps the card-ink face (control)",
+     "check": "tests/browser/drive248.mjs",
+     "observes": "the plain form's computed background and color and its class list in the discard-changes confirm"
+    },
+    {
+     "behaviour": "The note pop-up's Cancel keeps the danger solid with white text and Save note stays blue - there Cancel is the discard action, out of this round's scope",
+     "case": "C3 the note pop-up Cancel wears the shared danger solid, white text; Save note stays blue",
+     "check": "tests/browser/drive245.mjs",
+     "observes": "the note pop-up's two buttons' computed faces at night"
+    },
+    {
+     "behaviour": "The note pop-up's backdrop keeps the dim/blur treatment while its rule moves into the grouped selector",
+     "case": "C5 the note pop-up backdrop dims and blurs like the other pop-ups",
+     "check": "tests/browser/drive245.mjs",
+     "observes": "the note pop-up's computed backdrop treatment at night"
+    },
+    {
+     "behaviour": "The confirmation pill still shows centred with its Keep and danger buttons and copy intact",
+     "case": "A1 (day) the first tap shows the pill, centred at the selection pill",
+     "check": "tests/browser/drive210.mjs",
+     "observes": "the pill's geometry, face, title, sub, Keep label, danger label and danger background on the first tap"
+    }
+   ],
+   "files": {
+    "parts/create-pick.js": "c38c2101d9e52d98db73c16eeb799af49fbbc93b6ad9da3d150f21b907b711ef",
+    "parts/head.html": "ca911feeadc2967347061c489e7411038beacb2fa06aaad4c0466bb9e5f796c8",
+    "parts/whatsnew.js": "56bfe811bcb869f1c83088eaeb377ad3dbb134d9e8957665c7095fe17ab488d0"
+   },
+   "issued": "2026-11-30"
   }
  ]
 }

@@ -88,14 +88,18 @@ check('5d: the city search filters its results', pick.includes('.filter(crIsPlac
 check('5e: the street search bounds its answers to the picked city (Beta 1.234 re-derived: there are no service results to filter - the crossings computation itself drops crossings outside the city box)', pick.includes('xs.filter(x => !cityBox || crInBox(cityBox, x.pt[0], x.pt[1]))') && !pick.includes('results = results.filter(crInOntario);'));
 check('5f: the no-city street path makes no request at all (Beta 1.234 re-derived: the Ontario bound holds by construction - the street search URL builder is gone; the CITY search keeps the live bounded request, proof-1232 check 1p)', !pick.includes("else url += '&countrycodes=ca&viewbox='") && !pick.includes('&bounded=0'));
 
-// ---------- 6: Cancel/Delete wear red ----------
+// ---------- 6: red is the destructive buttons' alone ----------
 check('6a: the readout pill wears the destructive red while it reads Cancel (Beta 1.271: via the ONE shared danger rule, its own #c22f24 rule retired)',
   head.includes('#crHintBtn.danger, .routeDrop .dropDel, #pvStartOverBtn, #noteNo { background: #e63a2e; color: #fff; }')
   && !head.includes('#crHintBtn.danger { background: #c22f24;') && pick.includes("btn.classList.toggle('danger', btnLabel === 'Cancel')"));
 check('6b: the sector bar\'s destructive slot is red (Beta 1.269: the button is Deselect now, wearing the red Cancel wore)', rule('#crSbDeselect {').includes('color: #e63a2e;'));
 check('6c: the selection card Clear is red', rule('#selPop #selClearBtn {').includes('color: #e63a2e;'));
 check('6d: Delete maps wears the shared danger solid (Beta 1.271 Set A - the in-menu tint retired)', head.includes('#confirmPill #cfDanger, #stDel, #stDel:active, #finYes') && !head.includes('#stDel { background: rgba(230,57,46,.18);'));
-check('6e: the confirm No button is red while it reads Cancel', rule('#crModalNo.cancelRed').includes('color: #e63a2e;') && pick.includes("classList.toggle('cancelRed', crConfirmOneBtn || (!!labels && labels.no === 'Cancel'))"));
+check('6e: the confirm No button wears the keep ghost while it reads Cancel (Beta 1.317 re-derived: red is the destructive button\'s alone; the Cancel form joins the #cfKeep ghost rules in both themes)',
+  rule('#crModalNo.cancelGhost').includes('background: rgba(20,22,26,.05);') && rule('#crModalNo.cancelGhost').includes('color: #14161a;')
+  && rule('body.night #crModalNo.cancelGhost').includes('background: rgba(255,255,255,.06);') && rule('body.night #crModalNo.cancelGhost').includes('color: #f2f3f5;')
+  && !head.includes('#crModalNo.cancelRed') && !pick.includes('cancelRed')
+  && pick.includes("classList.toggle('cancelGhost', crConfirmOneBtn || (!!labels && labels.no === 'Cancel'))"));
 
 
 console.log(`proof-1229: ${pass} passed, ${fail} failed`);
