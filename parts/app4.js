@@ -13,15 +13,15 @@ function buildReport() {
     if (trail.length > 1) L.push('GPS distance since start: ' + trailKm(startMs).toFixed(1) + ' km');
   }
   L.push('', 'Street, Completed');
-  [...doneSet].sort(byTime(doneTimes)).forEach(n => L.push(n + ', ' + (doneTimes[n] ? fmtStamp(doneTimes[n]) : '(no time)') + (doneVia[n] === 'gps' ? ' (GPS-verified)' : '')));
+  [...doneSet].sort(byTime(doneTimes)).forEach(n => L.push(dispName(n) + ', ' + (doneTimes[n] ? fmtStamp(doneTimes[n]) : '(no time)') + (doneVia[n] === 'gps' ? ' (GPS-verified)' : '')));
   const todo = STREETNAMES.filter(n => !doneSet.has(n));
-  if (todo.length) L.push('', 'Not done: ' + todo.join(', '));
+  if (todo.length) L.push('', 'Not done: ' + todo.map(dispName).join(', '));
   const fl = STREETNAMES.filter(n => Array.isArray(notes[n]) && notes[n].length); // Array.isArray: a street named 'constructor' would read the inherited member, whose .length is arity, not a count
-  if (fl.length) { L.push('', 'Notes & flags:'); fl.forEach(n => L.push(n + ': ' + flagText(n))); }
+  if (fl.length) { L.push('', 'Notes & flags:'); fl.forEach(n => L.push(dispName(n) + ': ' + flagText(n))); }
   history.slice().reverse().forEach(h => {
     const items = h.items || {}, ks = Object.keys(items).sort(byTime(items));
     L.push('', 'Archived clean (finished ' + fmtStamp(h.at) + ', ' + ks.length + ' streets' + (h.startedAt ? ', started ' + fmtStamp(h.startedAt) : '') + (h.km ? ', ' + h.km + ' km' : '') + ')');
-    ks.forEach(n => L.push(n + ', ' + (items[n] ? fmtStamp(items[n]) : '(no time)') + ((h.via || {})[n] === 'gps' ? ' (GPS-verified)' : '')));
+    ks.forEach(n => L.push(dispName(n) + ', ' + (items[n] ? fmtStamp(items[n]) : '(no time)') + ((h.via || {})[n] === 'gps' ? ' (GPS-verified)' : '')));
   });
   return L.join('\n');
 }

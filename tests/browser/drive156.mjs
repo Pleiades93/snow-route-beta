@@ -1,4 +1,6 @@
-// Beta 1.144 TEST-PREMISE UPDATE (Package C, DA-04): draft keys, sector state, panel feature properties and saved-pack keys are the FULL map names now ('Long Road', 'Alpha Street'); through 1.143 they were the shortened forms. Key reads below follow the full name; row-text finds still match the displayed short form ('Long', 'Alpha').
+// Premise: draft keys, sector state, panel properties and saved-pack keys are the FULL map names ('Long Road', 'Alpha Street').
+
+// Row-text finds match the panel's display: the full name on panel rows, the fit form in tight seats.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -139,10 +141,11 @@ ok('B1 THE PANEL CAPS AND THE LIST SCROLLS: with 8 roads picked the sheet stays 
 const nightB = await J(`(() => { document.body.classList.add('night'); const probe = document.createElement('div'); probe.style.background = 'var(--card-solid)'; document.body.appendChild(probe); const token = getComputedStyle(probe).backgroundColor; probe.remove(); const out = { token, surface: getComputedStyle(document.getElementById('createSheet')).backgroundColor, panel: getComputedStyle(document.getElementById('crPanel')).backgroundColor, strip: getComputedStyle(document.getElementById('crStrip')).backgroundColor, bar: getComputedStyle(document.getElementById('crSectorBar')).backgroundColor }; document.body.classList.remove('night'); return out; })()`);
 ok('B2 NIGHT TOKENS: at night the ONE surface wears --card-solid exactly and the three faces inside it are transparent contents (no hardcoded white card) | ' + JSON.stringify(nightB),
   nightB.surface === nightB.token && nightB.panel === 'rgba(0, 0, 0, 0)' && nightB.strip === 'rgba(0, 0, 0, 0)' && nightB.bar === 'rgba(0, 0, 0, 0)');
-await ev2(`(() => { const r = [...document.querySelectorAll('#crPickList .crPRow')].find(x => (x.querySelector('.crPName') || {}).textContent === 'Long'); if (r) r.querySelector('.crPChip').click(); return true; })()`);
+await ev2(`(() => { const r = [...document.querySelectorAll('#crPickList .crPRow')].find(x => (x.querySelector('.crPName') || {}).textContent === 'Long Road'); if (r) r.querySelector('.crPChip').click(); return true; })()`);
 const chipB = await poll(`draft.primaries.has('Long Road')`, 10000);
-const chipTxt = await J(`(() => { const r = [...document.querySelectorAll('#crPickList .crPRow')].find(x => (x.querySelector('.crPName') || {}).textContent === 'Long'); return r ? (r.querySelector('.crPChip') || {}).textContent || '' : ''; })()`);
-await ev2(`(() => { const r = [...document.querySelectorAll('#crPickList .crPRow')].find(x => (x.querySelector('.crPName') || {}).textContent === 'Long'); if (r) r.querySelector('.crPChip').click(); return true; })()`);
+const chipTxt = await J(`(() => { const r = [...document.querySelectorAll('#crPickList .crPRow')].find(x => (x.querySelector('.crPName') || {}).textContent === 'Long Road');
+  return r ? (r.querySelector('.crPChip') || {}).textContent || '' : ''; })()`);
+await ev2(`(() => { const r = [...document.querySelectorAll('#crPickList .crPRow')].find(x => (x.querySelector('.crPName') || {}).textContent === 'Long Road'); if (r) r.querySelector('.crPChip').click(); return true; })()`);
 const chipBack = await poll(`!draft.primaries.has('Long Road') && crSectorSession.street === null`, 10000);
 ok('B3 THE IN-ROW CHIP FLIPS PRIMARY/SECONDARY: one tap on Long\'s chip puts it in the primaries set and the chip reads PRIMARY; a second tap flips it back - and neither tap opened sector mode (the chip keeps its own tap) | to primaries: ' + chipB + ' (' + chipTxt + '), back: ' + chipBack,
   chipB === true && chipTxt === 'PRIMARY' && chipBack === true);
@@ -151,7 +154,7 @@ await ev2(`pickStreet('Alpha Street', { lat: 43.79, lng: -79.578 })`);
 const secB = await poll(`crSectorSession.street === 'Alpha Street' && draft && !!draft.roads['Alpha Street'] && Object.keys(draft.roads).length === 8`, 10000);
 await ev2(`document.getElementById('crSbDone').click()`);
 await poll(`crSectorSession.street === null`, 10000);
-await ev2(`(() => { const r = [...document.querySelectorAll('#crPickList .crPRow')].find(x => (x.querySelector('.crPName') || {}).textContent === 'Alpha'); if (r) r.querySelector('.crPDel').click(); return true; })()`);
+await ev2(`(() => { const r = [...document.querySelectorAll('#crPickList .crPRow')].find(x => (x.querySelector('.crPName') || {}).textContent === 'Alpha Street'); if (r) r.querySelector('.crPDel').click(); return true; })()`);
 const deselB = await poll(`draft && !draft.roads['Alpha Street'] && Object.keys(draft.roads).length === 7`, 10000);
 ok('B4 TAP A PICKED STREET OPENS ITS SECTORS (Beta 1.128 - it no longer removes); the row x is the removal (7 roads left) | sectors opened: ' + secB + ', removed by x: ' + deselB,
   secB === true && deselB === true);
@@ -347,7 +350,7 @@ await faceSettled('crPanel');
 // ================= B: one-piece honesty =================
 await ev2(`pickStreet('Alpha Street', { lat: 43.79, lng: -79.578 })`);
 const twoB = await poll(`draft && Object.keys(draft.roads).length === 2`, 10000);
-await ev2(`(() => { const r = [...document.querySelectorAll('#crPickList .crPRow')].find(x => (x.querySelector('.crPName') || {}).textContent === 'Alpha'); if (r) r.click(); return true; })()`);
+await ev2(`(() => { const r = [...document.querySelectorAll('#crPickList .crPRow')].find(x => (x.querySelector('.crPName') || {}).textContent === 'Alpha Street'); if (r) r.click(); return true; })()`);
 const secB = await poll(`crSectorSession.street === 'Alpha Street'`, 10000);
 const barB = await J(`document.getElementById('crSbSub').textContent`);
 await ev2(`crSectorTap({ lat: 43.79, lng: -79.578 })`); // dead on Alpha's only sector

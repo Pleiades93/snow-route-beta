@@ -40,10 +40,10 @@ try {
     openClean(0);
     const rowFor = nm => [...document.querySelectorAll('.cvRow')].find(x => { const n = x.querySelector('.cvNm'); return n && n.textContent === nm; });
     const read = nm => { const r = rowFor(nm); if (!r) return { tm: '', det: '' }; r.click(); return { tm: r.querySelector('.cvTm').textContent, det: r.querySelector('.cvDet').textContent }; };
-    const aA = read('Astona'), aV = read('Velmar'), aM = read('Mellings');
+    const aA = read('Astona Boulevard'), aV = read('Velmar Drive'), aM = read('Mellings Drive');
     const metaA = document.querySelector('.cvMeta').textContent;
     openClean(1);
-    const bV = read('Velmar');
+    const bV = read('Velmar Drive');
     const metaB = document.querySelector('.cvMeta').textContent;
     return { metaA, metaB, aA, aV, aM, bV, f30: fmtDur(1800000), f60: fmtDur(3600000), f10: fmtDur(600000), f25: fmtDur(1500000) };
   })()`);

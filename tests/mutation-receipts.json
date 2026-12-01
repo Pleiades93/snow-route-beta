@@ -4227,6 +4227,294 @@
    "red": "Beta 1.318 tree: drive192 53/54 checks, S10 FAIL - the open editor's label read 'Note: Velmar'",
    "green": "Beta 1.319 tree: drive192 54/54 checks PASS, 0 exceptions; guard drive245 16/16 PASS",
    "issued": "2026-12-01 note-editor-label"
+  },
+  {
+   "id": "full-names-drive250",
+   "check": "tests/browser/drive250.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/drive250.mjs": "ceb7c1d38e23b9275d0f43efefaa6716340cd60cf7ef21d752cca0073522b3c3"
+   },
+   "mutation": "the display change observed fail-first: the new drive250 ran against the unedited Beta 1.319 tree, then against the edited tree after a full assemble",
+   "red": "Beta 1.319 tree: drive250 10/32 checks PASS, 22 FAIL - the whole P section (no dispName mechanism), the pairing, and every surface's landed form",
+   "green": "Beta 1.320 tree: drive250 32/32 checks PASS, 0 exceptions",
+   "issued": "2026-12-01 full-street-names (Beta 1.320)"
+  },
+  {
+   "id": "full-names-drive88",
+   "check": "tests/browser/drive88.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/drive88.mjs": "bc9fc9b2b18a5bcd4894e34dc1817560fbddbd880d53df5b1fc12b55d72cf788"
+   },
+   "mutation": "drive88's row finds re-derived to the full display names ('Velmar Drive', 'Angie Place') and its P3 row-names expectation to the full forms",
+   "red": "Beta 1.319 tree (scratch rebuild of main 2e6176e8): the re-derived drive88 crashes at its line-20 find - the old app renders 'Velmar' and the find returns nothing",
+   "green": "Beta 1.320 tree: drive88 17/17 checks PASS, 0 exceptions",
+   "issued": "2026-12-01 full-street-names (Beta 1.320)"
+  },
+  {
+   "id": "full-names-drive114",
+   "check": "tests/browser/drive114.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/drive114.mjs": "22a9a5f311b6d6ec8b0c9d087cccbde6fe0a5064515e7bb715303dc0538e19ff"
+   },
+   "mutation": "drive114's M11 list-order expectation re-derived: the sorted key lists are mapped through dispName before comparing to the rendered rows",
+   "red": "Beta 1.319 tree: drive114 22/23, M11 FAIL - dispName does not exist there and the rendered rows are the short keys",
+   "green": "Beta 1.320 tree: drive114 23/23 checks PASS",
+   "issued": "2026-12-01 full-street-names (Beta 1.320)"
+  },
+  {
+   "id": "full-names-drive128",
+   "check": "tests/browser/drive128.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/drive128.mjs": "84ad7c26a0ac83d9ed9bf8128864f4ec88de68f564968d9b35312f6624660249"
+   },
+   "mutation": "drive128's SS.txt expectation re-derived to the selection pop-up's fit form ('Velmar Dr')",
+   "red": "post-fix app, pre-derivation drive: drive128 M7 FAIL - SS.txt read 'Velmar Dr' against the old 'Velmar' expectation",
+   "green": "Beta 1.320 tree: drive128 27/27 checks PASS (one local M8 tap-away flake at identical bytes, green on re-run)",
+   "issued": "2026-12-01 full-street-names (Beta 1.320)"
+  },
+  {
+   "id": "full-names-drive135",
+   "check": "tests/browser/drive135.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/drive135.mjs": "b30e7c0edad6a31dcdd3ca74b6efc00e1b271a1e9ab6b02ce5f2184b24077ff7"
+   },
+   "mutation": "drive135's row finds re-derived to the full display name ('Velmar Drive')",
+   "red": "Beta 1.319 tree: the re-derived drive135 crashes at its line-180 find - the old app renders 'Velmar' and the find returns nothing",
+   "green": "Beta 1.320 tree: drive135 43/43 checks PASS",
+   "issued": "2026-12-01 full-street-names (Beta 1.320)"
+  },
+  {
+   "id": "full-names-drive143",
+   "check": "tests/browser/drive143.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/drive143.mjs": "bc3f9140735f6b2e54f7c86bfd0f46fed40db2436b65822a91657d70f2434a9e"
+   },
+   "mutation": "drive143's X9 expectation re-derived to the snow log's full-name lines ('Velmar Drive, ', 'Mellings Drive, ')",
+   "red": "post-fix app, pre-derivation drive: drive143 X9 FAIL - the archived lines print 'Velmar Drive, ...' against the old 'Velmar, ' expectation",
+   "green": "Beta 1.320 tree: drive143 23/23 checks PASS",
+   "issued": "2026-12-01 full-street-names (Beta 1.320)"
+  },
+  {
+   "id": "full-names-drive150",
+   "check": "tests/browser/drive150.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/drive150.mjs": "ca5b624bad167c164e55d423100c4712eee1e4cbf5cd882b4395ed0b9f280aa6"
+   },
+   "mutation": "drive150's panel/preview finds re-derived: .crPName reads 'Bordeaux Drive' (full seat), the preview .crName reads 'Bordeaux Dr' (fit seat)",
+   "red": "Beta 1.319 tree: the re-derived drive150 crashes at its line-226 A7 find - the old app renders 'Bordeaux' in the panel row",
+   "green": "Beta 1.320 tree: drive150 38/38 checks PASS",
+   "issued": "2026-12-01 full-street-names (Beta 1.320)"
+  },
+  {
+   "id": "full-names-drive156",
+   "check": "tests/browser/drive156.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/drive156.mjs": "80e403537aa4b7f3201541652b2a033b6a6c1343da1961357221c2322248ed61"
+   },
+   "mutation": "drive156's panel finds re-derived to the full display names ('Long Road', 'Alpha Street')",
+   "red": "Beta 1.319 build (the round's stale-index run): drive156 B3/B4/B5/B7 and 157-B1 FAIL - every .crPName find missed the short-rendered rows and the draft kept 8 roads",
+   "green": "Beta 1.320 tree: every name-premise check PASS (B3/B4/B5/B7, 157-B1 green); the 158-B3/B4 frame-evidence checks read INSUFFICIENT OBSERVATION on the local rig in both runs (frame counts 6/14 then 9/13) and stand for CI",
+   "issued": "2026-12-01 full-street-names (Beta 1.320)"
+  },
+  {
+   "id": "full-names-drive165",
+   "check": "tests/browser/drive165.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/drive165.mjs": "1550d2b55c78dfedd2407d95f4ea1ca6ff629e9482c041d6228659e41a464108"
+   },
+   "mutation": "drive165's C1 expectation re-derived: the colliding Addington panel rows now read distinctly ('Addington Avenue', 'Addington Place')",
+   "red": "Beta 1.319 tree: drive165 C1 FAIL - both panel rows read 'Addington' on the old app",
+   "green": "Beta 1.320 tree: drive165 15/15 checks PASS",
+   "issued": "2026-12-01 full-street-names (Beta 1.320)"
+  },
+  {
+   "id": "full-names-drive187",
+   "check": "tests/browser/drive187.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/drive187.mjs": "69108dcb476ad75a51bc959f5f1ed251be344d089386b0443e8ece26f3324bdd"
+   },
+   "mutation": "drive187's clean-detail reads re-derived to the full display names ('Astona Boulevard', 'Velmar Drive', 'Mellings Drive')",
+   "red": "Beta 1.319 tree: drive187 B3c/B3d/B3e FAIL - the .cvNm finds for the full names return no rows",
+   "green": "Beta 1.320 tree: drive187 19/19 checks PASS",
+   "issued": "2026-12-01 full-street-names (Beta 1.320)"
+  },
+  {
+   "id": "full-names-drive192",
+   "check": "tests/browser/drive192.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/drive192.mjs": "304a47dea3a2b9a2271c5db769b4ea2f997c04a361e128517d3e942b2cf25cc5"
+   },
+   "mutation": "drive192 re-derived in two passes: the .cvNm/.nm finds and S10 to the full names, then the S4 cross filter (full primary names) and the S5 rd() callers the first pass missed",
+   "red": "post-fix app, pre-derivation drive: P7-P9 FAIL (the .cvNm 'Velmar' find returns nothing); the intermediate drive then died at S5 with fatal 'Cannot read properties of undefined (reading tm)' - 16 checks recorded before the catch",
+   "green": "Beta 1.320 tree: drive192 54/54 checks PASS, 0 exceptions, no fatal",
+   "issued": "2026-12-01 full-street-names (Beta 1.320)"
+  },
+  {
+   "id": "full-names-drive245",
+   "check": "tests/browser/drive245.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/drive245.mjs": "6bce55844d0958bcf4fd92e795fb9279951d7e617decdf811251460c9699a60d"
+   },
+   "mutation": "drive245's C4 expectation re-derived: the note pop-up title is the full street name ('Velmar Drive')",
+   "red": "post-fix app, pre-derivation drive: drive245 C4 FAIL - the title read 'Velmar Drive' against the old 'Velmar' expectation",
+   "green": "Beta 1.320 tree: drive245 16/16 checks PASS",
+   "issued": "2026-12-01 full-street-names (Beta 1.320)"
+  },
+  {
+   "id": "full-names-proof1299",
+   "check": "tests/proof/proof-1299.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/proof/proof-1299.mjs": "3d96ff54ce7f25741825a5c189d6341fdebf9e4e08f178186bd5f0e816482b6d"
+   },
+   "mutation": "app3's clean-row builders gained the dispName call (defined in app2.js); proof-1299's vm sandbox, which extracts those builders, gained the matching pass-through stub - the mapping itself is pinned live by drive250",
+   "red": "pre-fix bytes at this round: proof-1299 crashes with ReferenceError: dispName is not defined at renderCleanStreetRows; the proof suite reads 108/109",
+   "green": "Beta 1.320 tree: proof suite 109/109 PASS",
+   "issued": "2026-12-01 full-street-names (Beta 1.320)"
+  },
+  {
+   "id": "full-names-drive250-r2",
+   "check": "tests/browser/drive250.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/drive250.mjs": "710abdddd3d3787da3e740b47accca9eaf84751a87ed5dd3f69e27f92d7bec1f"
+   },
+   "mutation": "re-observation after the PR-limits pass wrapped over-long added lines and trimmed touched comment spans to the 20-word limit (whitespace and comment text only; no check logic changed). Original observation: the display change observed fail-first: the new drive250 ran against the unedited Beta 1.319 tree, then against the edited tree after a full assemble",
+   "red": "Beta 1.319 tree: drive250 10/32 checks PASS, 22 FAIL - the whole P section (no dispName mechanism), the pairing, and every surface's landed form",
+   "green": "Beta 1.320 tree at final bytes (post PR-limits wrap): drive250 32/32 checks PASS",
+   "issued": "2026-12-01 full-street-names (Beta 1.320)"
+  },
+  {
+   "id": "full-names-drive88-r2",
+   "check": "tests/browser/drive88.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/drive88.mjs": "c904c7c1f638f40f53b0e878f722f8f623aa940e5923762a82f0b43fbfc07054"
+   },
+   "mutation": "re-observation after the PR-limits pass wrapped over-long added lines and trimmed touched comment spans to the 20-word limit (whitespace and comment text only; no check logic changed). Original observation: drive88's row finds re-derived to the full display names ('Velmar Drive', 'Angie Place') and its P3 row-names expectation to the full forms",
+   "red": "Beta 1.319 tree (scratch rebuild of main 2e6176e8): the re-derived drive88 crashes at its line-20 find - the old app renders 'Velmar' and the find returns nothing",
+   "green": "Beta 1.320 tree at final bytes (post PR-limits wrap): drive88 17/17 checks PASS, 0 exceptions",
+   "issued": "2026-12-01 full-street-names (Beta 1.320)"
+  },
+  {
+   "id": "full-names-drive114-r2",
+   "check": "tests/browser/drive114.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/drive114.mjs": "187eee46303e60ca01e455c2c5bbf2de28432c89061152f7a9e8164ac43fd100"
+   },
+   "mutation": "re-observation after the PR-limits pass wrapped over-long added lines and trimmed touched comment spans to the 20-word limit (whitespace and comment text only; no check logic changed). Original observation: drive114's M11 list-order expectation re-derived: the sorted key lists are mapped through dispName before comparing to the rendered rows",
+   "red": "Beta 1.319 tree: drive114 22/23, M11 FAIL - dispName does not exist there and the rendered rows are the short keys",
+   "green": "Beta 1.320 tree at final bytes (post PR-limits wrap): drive114 23/23 checks PASS, 0 exceptions",
+   "issued": "2026-12-01 full-street-names (Beta 1.320)"
+  },
+  {
+   "id": "full-names-drive143-r2",
+   "check": "tests/browser/drive143.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/drive143.mjs": "684e7a8f1597a88946401a21227024f82a92e4cdcd54e83d662ddec8231b2d8c"
+   },
+   "mutation": "re-observation after the PR-limits pass wrapped over-long added lines and trimmed touched comment spans to the 20-word limit (whitespace and comment text only; no check logic changed). Original observation: drive143's X9 expectation re-derived to the snow log's full-name lines ('Velmar Drive, ', 'Mellings Drive, ')",
+   "red": "post-fix app, pre-derivation drive: drive143 X9 FAIL - the archived lines print 'Velmar Drive, ...' against the old 'Velmar, ' expectation",
+   "green": "Beta 1.320 tree at final bytes (post PR-limits wrap): drive143 23/23 checks PASS, 0 exceptions",
+   "issued": "2026-12-01 full-street-names (Beta 1.320)"
+  },
+  {
+   "id": "full-names-drive150-r2",
+   "check": "tests/browser/drive150.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/drive150.mjs": "4fcaf21c7a729aaf78b3dc325aef0e1152b70638775809efea24e8a0b793feaf"
+   },
+   "mutation": "re-observation after the PR-limits pass wrapped over-long added lines and trimmed touched comment spans to the 20-word limit (whitespace and comment text only; no check logic changed). Original observation: drive150's panel/preview finds re-derived: .crPName reads 'Bordeaux Drive' (full seat), the preview .crName reads 'Bordeaux Dr' (fit seat)",
+   "red": "Beta 1.319 tree: the re-derived drive150 crashes at its line-226 A7 find - the old app renders 'Bordeaux' in the panel row",
+   "green": "Beta 1.320 tree at final bytes (post PR-limits wrap): drive150 38/38 checks PASS, 0 exceptions",
+   "issued": "2026-12-01 full-street-names (Beta 1.320)"
+  },
+  {
+   "id": "full-names-drive156-r2",
+   "check": "tests/browser/drive156.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/drive156.mjs": "80b5a6ff023c78f50ce99cbeef90162b6a18a504e17bc16243fbd39607bcac38"
+   },
+   "mutation": "re-observation after the PR-limits pass wrapped over-long added lines and trimmed touched comment spans to the 20-word limit (whitespace and comment text only; no check logic changed). Original observation: drive156's panel finds re-derived to the full display names ('Long Road', 'Alpha Street')",
+   "red": "Beta 1.319 build (the round's stale-index run): drive156 B3/B4/B5/B7 and 157-B1 FAIL - every .crPName find missed the short-rendered rows and the draft kept 8 roads",
+   "green": "Beta 1.320 tree at final bytes (post PR-limits wrap): drive156 39/41 - the only misses are 158-B3/B4 frame-evidence checks (INSUFFICIENT OBSERVATION on the shared rig, standing adjudication; CI judges)",
+   "issued": "2026-12-01 full-street-names (Beta 1.320)"
+  },
+  {
+   "id": "full-names-drive165-r2",
+   "check": "tests/browser/drive165.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/drive165.mjs": "1e59c3be040931a86aa6e24e5c77b7f006749af95e68f50d2c8d65ddfb734a20"
+   },
+   "mutation": "re-observation after the PR-limits pass wrapped over-long added lines and trimmed touched comment spans to the 20-word limit (whitespace and comment text only; no check logic changed). Original observation: drive165's C1 expectation re-derived: the colliding Addington panel rows now read distinctly ('Addington Avenue', 'Addington Place')",
+   "red": "Beta 1.319 tree: drive165 C1 FAIL - both panel rows read 'Addington' on the old app",
+   "green": "Beta 1.320 tree at final bytes (post PR-limits wrap): drive165 15/15 checks PASS, 0 exceptions",
+   "issued": "2026-12-01 full-street-names (Beta 1.320)"
+  },
+  {
+   "id": "full-names-drive192-r2",
+   "check": "tests/browser/drive192.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/drive192.mjs": "21f8be53e43f60c57d4e5b0f794a9efd7d715c59a78e887553ac130bec8c93f8"
+   },
+   "mutation": "re-observation after the PR-limits pass wrapped over-long added lines and trimmed touched comment spans to the 20-word limit (whitespace and comment text only; no check logic changed). Original observation: drive192 re-derived in two passes: the .cvNm/.nm finds and S10 to the full names, then the S4 cross filter (full primary names) and the S5 rd() callers the first pass missed",
+   "red": "post-fix app, pre-derivation drive: P7-P9 FAIL (the .cvNm 'Velmar' find returns nothing); the intermediate drive then died at S5 with fatal 'Cannot read properties of undefined (reading tm)' - 16 checks recorded before the catch",
+   "green": "Beta 1.320 tree at final bytes (post PR-limits wrap): drive192 54/54 checks PASS, 0 exceptions",
+   "issued": "2026-12-01 full-street-names (Beta 1.320)"
+  },
+  {
+   "id": "full-names-drive250-r3",
+   "check": "tests/browser/drive250.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/drive250.mjs": "41b73fd054255aad982b8c2ed825289f141fc7ddf3f06b94f6ca4c400d6c80cd"
+   },
+   "mutation": "review hardening: drive250 gained P7, the pairing collision case (a tile spelling that is itself a street key); parts/app2.js dispPairs gained the matching guard (skip key spellings; cache keyed on both lists)",
+   "red": "pre-guard app at the round's final bytes: drive250 32/33 - P7 FAIL, dispName('Broadway') returned 'Broadway Avenue' for the bare street",
+   "green": "post-guard tree: drive250 33/33 checks PASS (P2 pairing still 34/34 on the shipped pack)",
+   "issued": "2026-12-01 full-street-names (Beta 1.320)"
+  },
+  {
+   "id": "full-names-drive150-r3",
+   "check": "tests/browser/drive150.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/drive150.mjs": "7b197f64528f8efecc0e1b4e402879f4ee62b94d1cd5f5e44253170318aca25b"
+   },
+   "mutation": "review pass: the file's header premise block was rewritten as short rationale spans with no version history (Codex P1 on PR #307)",
+   "red": "PR #307 codex review gate FAILURE - thread on drive150's header: historical version changes recorded in code comments, against the repo's blocking comment rule",
+   "green": "post-rewrite tree: drive150 38/38 checks PASS, 0 exceptions; limits worklist clean",
+   "issued": "2026-12-01 full-street-names (Beta 1.320)"
+  },
+  {
+   "id": "full-names-drive156-r3",
+   "check": "tests/browser/drive156.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/drive156.mjs": "9d040dd8a33ba75db56a5e6a344fb1a7a1b78c20403f1605d3799cf902c738e9"
+   },
+   "mutation": "review pass: the file's header premise block was rewritten as short rationale spans with no version history (same shape as the drive150 Codex P1)",
+   "red": "PR #307 codex review gate FAILURE on the drive150 header of the same shape - history in code comments against the repo's blocking comment rule",
+   "green": "post-rewrite tree: drive156 39/41 - the only misses are 158-B3/B4 frame-evidence checks (INSUFFICIENT OBSERVATION on the shared rig, standing adjudication; CI judges)",
+   "issued": "2026-12-01 full-street-names (Beta 1.320)"
   }
  ]
 }

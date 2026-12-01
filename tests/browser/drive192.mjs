@@ -78,7 +78,7 @@ try {
   await ev(`document.querySelector('#pacePad .histRow').click(); true`); await sleep(400);
   const dm = await J(cellMap('#cleanView'));
   const dt = await J(`(() => { const cv = $('cleanView');
-    const velmar = [...cv.querySelectorAll('.cvRow')].find(r => r.querySelector('.cvNm').textContent === 'Velmar');
+    const velmar = [...cv.querySelectorAll('.cvRow')].find(r => r.querySelector('.cvNm').textContent === 'Velmar Drive');
     return { open: $('pacePanel').classList.contains('open'), cvShown: cv.style.display !== 'none', padHidden: $('pacePad').style.display === 'none',
       ttl: cv.querySelector('.cvTtl').textContent, sub: cv.querySelector('.cvSub').textContent,
       locs: cv.querySelectorAll('.sloc').length, icons: cv.querySelectorAll('.cvNoteIco').length,
@@ -89,8 +89,9 @@ try {
     dt.ttl === seed.ttl && dt.sub.includes(PACK5W.names + ' streets · finished') && dm['STREETS DONE IN'] === seed.last && dm['GPS TRAIL'] === '21.4 km' && dm['ROAD CLEARED'] === seed.tw + ' km' && dm['ROAD CLEARED'] !== dm['GPS TRAIL'] && dm['PACE'] === seed.pace + ' /km' && dt.rows === PACK5W.names);
   ok('P9 no Locate pill anywhere in the detail; a note icon ONLY on the street that had a note saved on this clean | pills ' + dt.locs + ' icons ' + dt.icons,
     dt.locs === 0 && dt.icons === 1 && dt.velmarIcon === true);
-  await ev(`(() => { const r = [...$('cleanView').querySelectorAll('.cvRow')].find(x => x.querySelector('.cvNm').textContent === 'Velmar'); r.click(); return true; })()`); await sleep(200);
-  const det = await J(`(() => { const r = [...$('cleanView').querySelectorAll('.cvRow')].find(x => x.querySelector('.cvNm').textContent === 'Velmar'); const d = r.querySelector('.cvDet'); return { vis: d.style.display !== 'none', txt: d.textContent }; })()`);
+  await ev(`(() => { const r = [...$('cleanView').querySelectorAll('.cvRow')].find(x => x.querySelector('.cvNm').textContent === 'Velmar Drive'); r.click(); return true; })()`); await sleep(200);
+  const det = await J(`(() => { const r = [...$('cleanView').querySelectorAll('.cvRow')].find(x => x.querySelector('.cvNm').textContent === 'Velmar Drive');
+    const d = r.querySelector('.cvDet'); return { vis: d.style.display !== 'none', txt: d.textContent }; })()`);
   ok('P10 the noted street detail opens read-only with the note readable | ' + (det.txt || '').slice(0, 80), det.vis === true && (det.txt || '').includes('drive192 detail note'));
   await ev(`$('cleanView').querySelector('.cvDel').click(); true`); await sleep(850); // Beta 1.284 (#174): the confirm tap must land at least 700 ms after the arming tap (the delete's arm minimum)
   const armed = await ev(`$('cleanView').querySelector('.cvDel').textContent`);
@@ -119,7 +120,7 @@ try {
   const s1 = await J(`(() => { const rows = [...document.querySelectorAll('.srow')]; return {
     rows: rows.length, anyPrimary: rows.some(r => r.classList.contains('primary')),
     grp: $('stGroupN').textContent + $('stGroupC').textContent,
-    cross: rows.filter(r => PRIMARIES.has(r.querySelector('.nm').textContent)).length }; })()`);
+    cross: rows.filter(r => ['Velmar Drive', 'Mellings Drive', 'Astona Boulevard', 'Santa Barbara Place', 'Valeria Boulevard', 'Greenpark Boulevard'].includes(r.querySelector('.nm').textContent)).length }; })()`);
   ok('S4 the Secondaries tab swaps the WHOLE list: 28 rows, no main among them, heading follows | ' + JSON.stringify(s1),
     s1.rows === 28 && s1.anyPrimary === false && s1.cross === 0 && s1.grp === 'SECONDARIES · 28 streets');
   await ev(`document.querySelector('#filters button[data-f="primaries"]').click(); true`); await sleep(300);
@@ -128,7 +129,7 @@ try {
   const s2 = await J(`(() => { const rowOf = n => [...document.querySelectorAll('.srow')].find(r => r.querySelector('.nm').textContent === n);
     const rd = n => { const r = rowOf(n); const dot = r.querySelector('.dot'); return { cls: r.className, tm: r.querySelector('.tm').textContent, tmCls: r.querySelector('.tm').className, dotBg: getComputedStyle(dot).backgroundImage, dotW: dot.getBoundingClientRect().width,
       locInRow: !!r.querySelector('.nmrow .sloc'), noteIco: r.querySelector('.nmNote').style.display !== 'none' }; };
-    return { v: rd('Velmar'), m: rd('Mellings'), a: rd('Astona'), hero: $('stHero').textContent }; })()`);
+    return { v: rd('Velmar Drive'), m: rd('Mellings Drive'), a: rd('Astona Boulevard'), hero: $('stHero').textContent }; })()`);
   ok('S5 a completed street keeps its full done string in the status slot | ' + s2.v.tm, /^done /.test(s2.v.tm) && s2.v.tmCls.includes('st-done') && s2.v.cls.includes('done'));
   ok('S6 a half street reads "one side done" with the split-disc dot | ' + JSON.stringify(s2.m), s2.m.tm === 'one side done' && s2.m.cls.includes('half') && (s2.m.dotBg || '').includes('linear-gradient'));
   ok('S7 an untouched street reads an em dash; the Locate pill rides in the name row of every row; dots measure 9px | ' + JSON.stringify(s2.a),
@@ -137,13 +138,15 @@ try {
   ok('S9 no note icons yet (no street carries note text) | ' + JSON.stringify({ v: s2.v.noteIco, m: s2.m.noteIco }), s2.v.noteIco === false && s2.m.noteIco === false);
 
   // ---------- note editor: row tap, label, Save/Done, icon appears ----------
-  await ev(`(() => { const r = [...document.querySelectorAll('.srow')].find(x => x.querySelector('.nm').textContent === 'Velmar'); r.querySelector('.nwrap').click(); return true; })()`);
+  await ev(`(() => { const r = [...document.querySelectorAll('.srow')].find(x => x.querySelector('.nm').textContent === 'Velmar Drive'); r.querySelector('.nwrap').click(); return true; })()`);
   await poll(`typeof NOTEEDIT !== 'undefined' && NOTEEDIT.openFor === 'Velmar' && !!document.querySelector('.noteEd textarea')`, 10000);
   const e0 = await J(`(() => ({ lbl: document.querySelector('.noteEd .nedLbl').textContent, save: !!document.querySelector('.noteEd .nedSave'), done: !!document.querySelector('.noteEd .nedDone') }))()`);
   ok('S10 a row tap opens the note editor with the street-name label and Save/Done actions | ' + JSON.stringify(e0),
-    e0.lbl === 'Velmar' && e0.save === true && e0.done === true);
+    e0.lbl === 'Velmar Drive' && e0.save === true && e0.done === true);
   await ev(`(() => { const ta = document.querySelector('.noteEd textarea'); ta.value = 'drive192 note'; ta.dispatchEvent(new Event('input', { bubbles: true })); document.querySelector('.noteEd .nedSave').click(); return true; })()`); await sleep(300);
-  const e1 = await J(`(() => { const r = [...document.querySelectorAll('.srow')].find(x => x.querySelector('.nm').textContent === 'Velmar'); const r2 = [...document.querySelectorAll('.srow')].find(x => x.querySelector('.nm').textContent === 'Astona'); return { saved: noteTextOf('Velmar'), ico: r.querySelector('.nmNote').style.display !== 'none', ico2: r2.querySelector('.nmNote').style.display !== 'none' }; })()`);
+  const e1 = await J(`(() => { const r = [...document.querySelectorAll('.srow')].find(x => x.querySelector('.nm').textContent === 'Velmar Drive');
+    const r2 = [...document.querySelectorAll('.srow')].find(x => x.querySelector('.nm').textContent === 'Astona Boulevard');
+    return { saved: noteTextOf('Velmar'), ico: r.querySelector('.nmNote').style.display !== 'none', ico2: r2.querySelector('.nmNote').style.display !== 'none' }; })()`);
   ok('S11 Save note writes through the same store, and the note icon appears on that street only | ' + JSON.stringify(e1),
     e1.saved === 'drive192 note' && e1.ico === true && e1.ico2 === false);
   await ev(`(() => { document.querySelector('.noteEd .nedDone').click(); return true; })()`); await sleep(300);
@@ -151,7 +154,7 @@ try {
 
   // ---------- Locate pill tap locates ----------
   const pinRes = await J(`(() => { const c = STRETCH['Astona'].line[Math.floor(STRETCH['Astona'].line.length / 2)]; // the pill handler's own target (app2): the middle point of the street's line
-    const r = [...document.querySelectorAll('.srow')].find(x => x.querySelector('.nm').textContent === 'Astona'); r.querySelector('.sloc').click();
+    const r = [...document.querySelectorAll('.srow')].find(x => x.querySelector('.nm').textContent === 'Astona Boulevard'); r.querySelector('.sloc').click();
     return { la: c[0], ln: c[1] }; })()`);
   await poll(`!$('sheet').classList.contains('open')`, 10000);
   await poll(`(() => { const c = map.getCenter(); return Math.abs(c.lat - ${pinRes.la}) < 0.0015 && Math.abs(c.lng - ${pinRes.ln}) < 0.002; })()`, 15000); // the flyTo's terminal state: the centre ON the street's middle point
@@ -163,7 +166,7 @@ try {
   // ---------- KB: the note editor stays reachable above the keyboard (Codex PR #22) ----------
   await setVp(390, 844);
   await ev(`(() => { if (!$('sheet').classList.contains('open')) $('streetsBtn').click(); return true; })()`); await sleep(650);
-  await ev(`(() => { const r = [...document.querySelectorAll('.srow')].find(x => x.querySelector('.nm').textContent === 'Velmar'); r.querySelector('.nwrap').click(); return true; })()`);
+  await ev(`(() => { const r = [...document.querySelectorAll('.srow')].find(x => x.querySelector('.nm').textContent === 'Velmar Drive'); r.querySelector('.nwrap').click(); return true; })()`);
   await poll(`typeof NOTEEDIT !== 'undefined' && NOTEEDIT.openFor === 'Velmar' && !!document.querySelector('.noteEd textarea')`, 10000); await sleep(700);
   const kb = await J(`(() => { const sb = $('sheetBody').getBoundingClientRect(); const ta = document.querySelector('.noteEd textarea').getBoundingClientRect(); return { h: $('sheet').offsetHeight, full: $('sheet').classList.contains('full'), sbTop: Math.round(sb.top), taTop: Math.round(ta.top), taBot: Math.round(ta.bottom), sbBot: Math.round(sb.bottom), titleTop: document.querySelector('#hud .title').getBoundingClientRect().top }; })()`);
   ok('KB1 opening the note editor raises the Streets sheet to the full stop (Beta 1.228: the title cap - viewport less the title top, less the 8px margin) | ' + JSON.stringify(kb), kb.full === true && Math.abs(kb.h - (844 - (kb.titleTop - 8))) <= 10);
@@ -172,14 +175,14 @@ try {
   await ev(`(() => { document.querySelector('.noteEd .nedDone').click(); return true; })()`); await sleep(700);
   const kb2 = await J(`(() => ({ h: $('sheet').offsetHeight, full: $('sheet').classList.contains('full') }))()`);
   ok('KB3 closing the editor returns the sheet to the half stop | ' + JSON.stringify(kb2), kb2.full === false && Math.abs(kb2.h - 422) <= 10);
-  await ev(`(() => { const r = [...document.querySelectorAll('.srow')].find(x => x.querySelector('.nm').textContent === 'Velmar'); r.querySelector('.nwrap').click(); return true; })()`);
+  await ev(`(() => { const r = [...document.querySelectorAll('.srow')].find(x => x.querySelector('.nm').textContent === 'Velmar Drive'); r.querySelector('.nwrap').click(); return true; })()`);
   await poll(`typeof NOTEEDIT !== 'undefined' && NOTEEDIT.openFor === 'Velmar' && !!document.querySelector('.noteEd textarea')`, 10000); await sleep(300);
   const kb4Armed = await ev(`NOTEEDIT.openFor === 'Velmar' && !!document.querySelector('.noteEd textarea')`);
   await ev(`$('streetsBtn').click(); true`);
   await poll(`!$('sheet').classList.contains('open')`, 10000); await sleep(300);
   ok('KB4 closing the sheet from the tab bar resets the note editor (no editor survives to the next open)', kb4Armed === true && await ev(`NOTEEDIT.openFor === null && !document.querySelector('.noteEd')`) === true);
   await ev(`(() => { if (!$('sheet').classList.contains('open')) $('streetsBtn').click(); return true; })()`); await sleep(650);
-  await ev(`(() => { if (NOTEEDIT.openFor !== 'Velmar') { const r = [...document.querySelectorAll('.srow')].find(x => x.querySelector('.nm').textContent === 'Velmar'); r.querySelector('.nwrap').click(); } return true; })()`);
+  await ev(`(() => { if (NOTEEDIT.openFor !== 'Velmar') { const r = [...document.querySelectorAll('.srow')].find(x => x.querySelector('.nm').textContent === 'Velmar Drive'); r.querySelector('.nwrap').click(); } return true; })()`);
   await poll(`typeof NOTEEDIT !== 'undefined' && NOTEEDIT.openFor === 'Velmar' && !!document.querySelector('.noteEd textarea')`, 10000); await sleep(300);
   const kb5Armed = await ev(`NOTEEDIT.openFor === 'Velmar' && !!document.querySelector('.noteEd textarea')`);
   const kbp1 = await grabPt('sheet');

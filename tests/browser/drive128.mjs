@@ -87,7 +87,7 @@ await ev(`(() => { selectStretch('Velmar', 0, [${MIDS[0][0]}, ${MIDS[0][1]}]); r
 await ev(`document.querySelectorAll('.sideChip .chipBtn')[0].click()`); await sleep(400);
 SS = await selState();
 ok('M7 single-select: the chip toggles only the one stretch and the merged pop-up shows the street (one pop-up for every selection since 1.30) | ' + JSON.stringify(SS),
-  SS.n === 1 && SS.bar === true && SS.txt === 'Velmar' && SS.pieces[0] === 3 && SS.pieces[1] === 2 && SS.pieces[2] === 2);
+  SS.n === 1 && SS.bar === true && SS.txt === 'Velmar Dr' && SS.pieces[0] === 3 && SS.pieces[1] === 2 && SS.pieces[2] === 2);
 const PM7 = await popMetrics();
 ok('M7 a single selection shows the card with its status line | ' + JSON.stringify(PM7), PM7.status !== 'none');
 // M7b (Beta 1.34, Andrew): adding a second section must NOT change the pop-up's size -

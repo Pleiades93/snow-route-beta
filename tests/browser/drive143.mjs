@@ -88,7 +88,8 @@ ok('X4b (B05 mirror) a start recorded after the first completion is not used: th
 const x9 = JSON.parse(await ev(`(() => { const saved = history; const at = '2026-01-15T12:00:00.000Z'; history = [{ at, items: { Velmar: '2026-01-15T12:05:00.000Z', Mellings: '2026-01-15T12:25:00.000Z' }, via: {} }]; ` +
   `const rep = buildReport(); const lines = rep.split(String.fromCharCode(10)); const hi = lines.findIndex(l => l.indexOf('Archived clean (finished ' + fmtStamp(at)) === 0); ` +
   `const out = { head: hi >= 0 ? lines[hi] : '', l1: hi >= 0 ? (lines[hi + 1] || '') : '', l2: hi >= 0 ? (lines[hi + 2] || '') : '' }; history = saved; return JSON.stringify(out); })()`));
-ok('X9 an archived clean prints its street count and street lines in the snow log | ' + x9.head + ' / ' + x9.l1 + ' / ' + x9.l2, /, 2 streets/.test(x9.head) && x9.l1.indexOf('Velmar, ') === 0 && x9.l2.indexOf('Mellings, ') === 0);
+ok('X9 an archived clean prints its street count and street lines in the snow log | ' + x9.head + ' / ' + x9.l1 + ' / ' + x9.l2,
+  /, 2 streets/.test(x9.head) && x9.l1.indexOf('Velmar Drive, ') === 0 && x9.l2.indexOf('Mellings Drive, ') === 0);
 // X5 (B02): recorded session markers split adjacent cleans in the GPX export;
 // without markers the same points stay one segment (legacy heuristic kept).
 const x5 = JSON.parse(await ev(`(() => { const t0 = 1700001000; trail = [[43.82, -79.56, t0], [43.8201, -79.56, t0 + 10], [43.8202, -79.56, t0 + 20], [43.8203, -79.56, t0 + 50], [43.8204, -79.56, t0 + 60]]; trailSessions = [t0, t0 + 50]; const withM = buildGpx().split('<trkseg>').length - 1; trailSessions = []; const withoutM = buildGpx().split('<trkseg>').length - 1; trail = []; return JSON.stringify({ withM, withoutM }); })()`));
