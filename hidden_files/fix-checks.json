@@ -4,13 +4,13 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "canonical_registry_sha256": "f66ee7056159042e1bba45b5b4fdc72c6ea804478b47de5a36bc2c5c8e109aad",
+  "canonical_registry_sha256": "87a428e024c680a9496a9e1b1003df61a84170dbbabbbdd3bb1f0c7deb79596f",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "69a52fd738bdbea4adf8b132f5e7980c1acfaba562d768a383a84e0732d667e2",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "canonical": 1958,
-   "included": 1926,
+   "canonical": 1962,
+   "included": 1930,
    "excluded_total": 32,
    "excluded_by_reason": {
     "target outside the repo tree": 19,
@@ -17118,10 +17118,10 @@
   {
    "added": "2026-12-01",
    "file": "parts/app2.js",
-   "fix": "Full Street Names Phase (Beta 1.320, Andrew's ruling of 2026-12-01): street names render in full with their suffix everywhere off the map; tight seats shorten only the suffix; the short names stay the storage keys. drive250 reads the pairing and every landed form live.",
+   "fix": "Full Street Names Phase (Beta 1.320, Andrew's ruling of 2026-12-01): street names render in full with their suffix everywhere off the map; tight seats shorten only the suffix; the short names stay the storage keys. drive250 reads the pairing and every landed form live. Beta 1.321: the blanket fit call was superseded by Andrew's per-street correction - the title now routes through selNameText (full unless that street crowds the note button).",
    "fix_id": "full-street-names",
    "id": "full-names-selname-fit",
-   "pattern": "$('selName').textContent = dispFitName(sel.name);",
+   "pattern": "$('selName').textContent = selNameText(sel.name);",
    "type": "grep_present"
   },
   {
@@ -17185,6 +17185,42 @@
    "fix_id": "full-street-names",
    "id": "full-names-pairing-key-guard",
    "pattern": "if (STREETNAMES.indexOf(t) >= 0) continue;",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-01",
+   "file": "parts/app2.js",
+   "fix": "Selection Pop-up Per-Street Fit (Beta 1.321, Andrew's correction of 2026-12-01): the selection pop-up title decides per street - the full name unless its rendered width crowds the note button (30px gap, measured live in the pill); only that street shortens. drive250's B section reads the rule live across all 34 streets.",
+   "fix_id": "selname-per-street-fit",
+   "id": "selname-gap-rule",
+   "pattern": "const SELNAME_GAP_PX = 30;",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-01",
+   "file": "parts/app2.js",
+   "fix": "Selection Pop-up Per-Street Fit (Beta 1.321, Andrew's correction of 2026-12-01): the selection pop-up title decides per street - the full name unless its rendered width crowds the note button (30px gap, measured live in the pill); only that street shortens. drive250's B section reads the rule live across all 34 streets.",
+   "fix_id": "selname-per-street-fit",
+   "id": "selname-helper",
+   "pattern": "function selNameText(name) {",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-01",
+   "file": "parts/app2.js",
+   "fix": "Selection Pop-up Per-Street Fit (Beta 1.321, Andrew's correction of 2026-12-01): the selection pop-up title decides per street - the full name unless its rendered width crowds the note button (30px gap, measured live in the pill); only that street shortens. drive250's B section reads the rule live across all 34 streets.",
+   "fix_id": "selname-per-street-fit",
+   "id": "selname-decision",
+   "pattern": "selMeasureCtx.measureText(full).width <= el.clientWidth - SELNAME_GAP_PX",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-01",
+   "file": "parts/app2.js",
+   "fix": "Codex finding on PR #309: renderPanel set the note button's visibility after the title measured, so a multi selection thinned back to one street measured the seat with the button still hidden and could land a full name that then crowded it. The visibility line now sits above the branch, before selNameText runs; drive250 B5 pins the thinned-to-single Kingsnorth landing on the fit form.",
+   "fix_id": "selname-per-street-fit",
+   "id": "selname-note-seated-first",
+   "pattern": "$('selNote').style.display = multi ? 'none' : ''; // seated before the title measures: its width is the title's seat",
    "type": "grep_present"
   }
  ]

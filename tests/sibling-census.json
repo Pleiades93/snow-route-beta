@@ -6648,6 +6648,647 @@
     "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
    },
    "issued": "2026-12-01 garden-duty"
+  },
+  {
+   "id": "selname-per-street-fit",
+   "kind": "app",
+   "anchors": {
+    "elements": [
+     "selName"
+    ],
+    "functions": [
+     "renderPanel",
+     "selNameText",
+     "dispName",
+     "dispFitName"
+    ],
+    "guards": []
+   },
+   "changed": [
+    "parts/app2.js",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "id": "caller:dispFitName:parts/app2.js:selNameText",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - dispFitName() is called from selNameText in parts/app2.js",
+     "status": "covered",
+     "note": "covered: selNameText is the new fallback caller; drive250 B4 verifies every street's landed form against the rule and B1 pins the widest street's fit landing (Kingsnorth Blvd) at final bytes."
+    },
+    {
+     "id": "caller:dispName:parts/app2.js:dispFitName",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - dispName() is called from dispFitName in parts/app2.js",
+     "status": "covered",
+     "note": "covered: dispFitName is byte-unchanged in this round; drive250 P6 pins its outputs (Kingsnorth Blvd, Velmar Dr) at final bytes."
+    },
+    {
+     "id": "caller:dispName:parts/app2.js:renderStreets",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - dispName() is called from renderStreets in parts/app2.js",
+     "status": "covered",
+     "note": "covered: the Streets rows are an untouched caller (full form, shipped 1.320); drive250 A1/A2 read them green at final bytes."
+    },
+    {
+     "id": "caller:dispName:parts/app2.js:selNameText",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - dispName() is called from selNameText in parts/app2.js",
+     "status": "covered",
+     "note": "covered: the new primary path; drive250 B2 (Velmar Drive), B3 (Frankie Lane) and B4 (all 34 streets against the gap rule) pin the full-form landings at final bytes."
+    },
+    {
+     "id": "caller:dispName:parts/app3.js:openNote",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - dispName() is called from openNote in parts/app3.js",
+     "status": "covered",
+     "note": "covered: the note pop-up title is an untouched caller (full form, shipped 1.320); drive250 C1 reads it green at final bytes."
+    },
+    {
+     "id": "caller:dispName:parts/app3.js:renderCleanNotedOnlyRows",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - dispName() is called from renderCleanNotedOnlyRows in parts/app3.js",
+     "status": "covered",
+     "note": "covered: untouched caller; drive250 D1 reads the noted-only rows' full names green at final bytes."
+    },
+    {
+     "id": "caller:dispName:parts/app3.js:renderCleanStreetRows",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - dispName() is called from renderCleanStreetRows in parts/app3.js",
+     "status": "covered",
+     "note": "covered: untouched caller; drive250 D1 reads the cleaned rows' full names green at final bytes."
+    },
+    {
+     "id": "caller:dispName:parts/app4.js:buildReport",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - dispName() is called from buildReport in parts/app4.js",
+     "status": "covered",
+     "note": "covered: untouched caller; drive250 E1-E4 read the exported log's full names green at final bytes."
+    },
+    {
+     "id": "caller:dispName:parts/app4.js:startMs",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - dispName() is called from startMs in parts/app4.js",
+     "status": "covered",
+     "note": "covered: dispName's contract is unchanged and pinned by drive250 P1-P7 at final bytes; this call site is byte-identical in the round's diff."
+    },
+    {
+     "id": "caller:renderPanel:parts/app2.js:deselect",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderPanel() is called from deselect in parts/app2.js",
+     "status": "covered",
+     "note": "covered: deselect hides the pop-up between selections; drive250's B section runs 34 select/deselect cycles and drive128 M6/M8 work the exit paths at final bytes."
+    },
+    {
+     "id": "caller:renderPanel:parts/app2.js:finishChange",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderPanel() is called from finishChange in parts/app2.js",
+     "status": "covered",
+     "note": "covered: board changes re-render the panel through the same helper; drive128 M7 toggles pieces and re-reads the title (Velmar Drive) green at final bytes."
+    },
+    {
+     "id": "caller:renderPanel:parts/app2.js:refreshAll",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderPanel() is called from refreshAll in parts/app2.js",
+     "status": "covered",
+     "note": "covered: refreshAll re-renders after loads and route switches; the title decision is a pure function of the standing selection and live layout, re-derived on every render (drive250 boot + 34 selections exercise it)."
+    },
+    {
+     "id": "caller:renderPanel:parts/app2.js:refreshSelUI",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderPanel() is called from refreshSelUI in parts/app2.js",
+     "status": "covered",
+     "note": "covered: selection-state refreshes re-render through the same path; drive128's selState snapshots read the title across toggles at final bytes."
+    },
+    {
+     "id": "caller:renderPanel:parts/app3.js:cancelStart",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderPanel() is called from cancelStart in parts/app3.js",
+     "status": "covered",
+     "note": "covered: cancelStart re-renders the panel from the standing selection through renderPanel, so the same per-street rule applies; no separate title path exists there."
+    },
+    {
+     "id": "caller:selNameText:parts/app2.js:renderPanel",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - selNameText() is called from renderPanel in parts/app2.js",
+     "status": "covered",
+     "note": "covered: renderPanel is the helper's only caller (the single-selection branch); drive250 B0-B4 exercise it end to end at final bytes."
+    },
+    {
+     "id": "theme:selName",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #selName has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "covered: #selName has no night rule of its own - the font the rule measures is theme-invariant (only the pop-up's colour changes at night); drive125's cross-theme snapshots read the title text across the day/night swap."
+    }
+   ],
+   "files": {
+    "parts/app1.js": "4433f60e301e2a437f1042bf27e78a58b44445fc65abffffc904a73a93c74a05",
+    "parts/app2.js": "26c607912af6fc9fb42bfaa2f24acba0505a32886423fbd4e258552674b41300",
+    "parts/app3.js": "0ac6bfcd2036c524a54c4b3c42a67578dda6003431b4a4cf96b1fe91e4c37484",
+    "parts/app4.js": "efd82bf61fbfb7462bbb707e6754bce0bd0ebf8b38800bdb5a16c18e97d9e033",
+    "parts/app5.js": "8c9e93960fb38a7cbafc1faefaaffcff2a27e7459e37e7611de53bd61eabbb10",
+    "parts/brand-snow.js": "2a421c3d4ac2c47455dae4988a4d7aea0204638a51e8a52b19c088e7f26e6db9",
+    "parts/create-cache.js": "5ac2fa634dfde56fdc545ef5963c30247146bf38ec0b64e477560b6db87c6feb",
+    "parts/create-citydata.js": "492abf8d258aa32ca6627c6da40f45fe0b62316b6e6355c3b7896f1bb303c765",
+    "parts/create-fetch.js": "7c3688ffd0e8a83f88377548654d4c65c5e43c49fdf81c1945a208a161e65f7a",
+    "parts/create-packs.js": "eb45b2fd96582e9c0e8d6c5016e01acacbf4428ff378970705f00460d79dcfc7",
+    "parts/create-pick.js": "fd713d8f89ee4ed2b425d7ff6c22e53fd1bd4e90e8143ee56b81b87eb5827d4d",
+    "parts/create-save.js": "f84ccb213df2c923a16a500603dc9b6b6e462058820f53c0a796bfbb2c731c99",
+    "parts/data.js": "b0ba66e297ee43e1caa4339ee607775ebf38cfeafd5c15bd8c0efcc0fae75545",
+    "parts/engine.js": "6dc83a5196f146ebc566505398f3c8dea18d8598be304ac579682efb15dab4fd",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "13af9bd4344d2993094d45ac252f671227b06ae5fb558f959331a9768c68e1d4",
+    "parts/head.html": "b3063e8f600c73c2a5671e2359fe061dea14786fb836db93f20fe640af2617fe",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-12-01 selname-per-street-fit (Beta 1.321)"
+  },
+  {
+   "id": "selname-per-street-fit-r2",
+   "kind": "app",
+   "anchors": {
+    "elements": [
+     "selName"
+    ],
+    "functions": [
+     "renderPanel",
+     "selNameText",
+     "dispName",
+     "dispFitName"
+    ],
+    "guards": []
+   },
+   "changed": [
+    "parts/app2.js",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "id": "caller:dispFitName:parts/app2.js:el",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - dispFitName() is called from el in parts/app2.js",
+     "status": "unmarked",
+     "note": ""
+    },
+    {
+     "id": "caller:dispFitName:parts/app2.js:selNameText",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - dispFitName() is called from selNameText in parts/app2.js",
+     "status": "covered",
+     "note": "covered: selNameText is the new fallback caller; drive250 B4 verifies every street's landed form against the rule and B1 pins the widest street's fit landing (Kingsnorth Blvd) at final bytes."
+    },
+    {
+     "id": "caller:dispName:parts/app2.js:dispFitName",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - dispName() is called from dispFitName in parts/app2.js",
+     "status": "covered",
+     "note": "covered: dispFitName is byte-unchanged in this round; drive250 P6 pins its outputs (Kingsnorth Blvd, Velmar Dr) at final bytes."
+    },
+    {
+     "id": "caller:dispName:parts/app2.js:renderStreets",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - dispName() is called from renderStreets in parts/app2.js",
+     "status": "covered",
+     "note": "covered: the Streets rows are an untouched caller (full form, shipped 1.320); drive250 A1/A2 read them green at final bytes."
+    },
+    {
+     "id": "caller:dispName:parts/app2.js:selNameText",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - dispName() is called from selNameText in parts/app2.js",
+     "status": "covered",
+     "note": "covered: the new primary path; drive250 B2 (Velmar Drive), B3 (Frankie Lane) and B4 (all 34 streets against the gap rule) pin the full-form landings at final bytes."
+    },
+    {
+     "id": "caller:dispName:parts/app3.js:openNote",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - dispName() is called from openNote in parts/app3.js",
+     "status": "covered",
+     "note": "covered: the note pop-up title is an untouched caller (full form, shipped 1.320); drive250 C1 reads it green at final bytes."
+    },
+    {
+     "id": "caller:dispName:parts/app3.js:renderCleanNotedOnlyRows",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - dispName() is called from renderCleanNotedOnlyRows in parts/app3.js",
+     "status": "covered",
+     "note": "covered: untouched caller; drive250 D1 reads the noted-only rows' full names green at final bytes."
+    },
+    {
+     "id": "caller:dispName:parts/app3.js:renderCleanStreetRows",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - dispName() is called from renderCleanStreetRows in parts/app3.js",
+     "status": "covered",
+     "note": "covered: untouched caller; drive250 D1 reads the cleaned rows' full names green at final bytes."
+    },
+    {
+     "id": "caller:dispName:parts/app4.js:buildReport",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - dispName() is called from buildReport in parts/app4.js",
+     "status": "covered",
+     "note": "covered: untouched caller; drive250 E1-E4 read the exported log's full names green at final bytes."
+    },
+    {
+     "id": "caller:dispName:parts/app4.js:startMs",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - dispName() is called from startMs in parts/app4.js",
+     "status": "covered",
+     "note": "covered: dispName's contract is unchanged and pinned by drive250 P1-P7 at final bytes; this call site is byte-identical in the round's diff."
+    },
+    {
+     "id": "caller:renderPanel:parts/app2.js:deselect",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderPanel() is called from deselect in parts/app2.js",
+     "status": "covered",
+     "note": "covered: deselect hides the pop-up between selections; drive250's B section runs 34 select/deselect cycles and drive128 M6/M8 work the exit paths at final bytes."
+    },
+    {
+     "id": "caller:renderPanel:parts/app2.js:finishChange",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderPanel() is called from finishChange in parts/app2.js",
+     "status": "covered",
+     "note": "covered: board changes re-render the panel through the same helper; drive128 M7 toggles pieces and re-reads the title (Velmar Drive) green at final bytes."
+    },
+    {
+     "id": "caller:renderPanel:parts/app2.js:refreshAll",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderPanel() is called from refreshAll in parts/app2.js",
+     "status": "covered",
+     "note": "covered: refreshAll re-renders after loads and route switches; the title decision is a pure function of the standing selection and live layout, re-derived on every render (drive250 boot + 34 selections exercise it)."
+    },
+    {
+     "id": "caller:renderPanel:parts/app2.js:refreshSelUI",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderPanel() is called from refreshSelUI in parts/app2.js",
+     "status": "covered",
+     "note": "covered: selection-state refreshes re-render through the same path; drive128's selState snapshots read the title across toggles at final bytes."
+    },
+    {
+     "id": "caller:renderPanel:parts/app3.js:cancelStart",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderPanel() is called from cancelStart in parts/app3.js",
+     "status": "covered",
+     "note": "covered: cancelStart re-renders the panel from the standing selection through renderPanel, so the same per-street rule applies; no separate title path exists there."
+    },
+    {
+     "id": "caller:selNameText:parts/app2.js:renderPanel",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - selNameText() is called from renderPanel in parts/app2.js",
+     "status": "covered",
+     "note": "covered: renderPanel is the helper's only caller (the single-selection branch); drive250 B0-B4 exercise it end to end at final bytes."
+    },
+    {
+     "id": "theme:selName",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #selName has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "covered: #selName has no night rule of its own - the font the rule measures is theme-invariant (only the pop-up's colour changes at night); drive125's cross-theme snapshots read the title text across the day/night swap."
+    }
+   ],
+   "files": {
+    "parts/app1.js": "4433f60e301e2a437f1042bf27e78a58b44445fc65abffffc904a73a93c74a05",
+    "parts/app2.js": "5b2f73b902ea9a5eef22d28a0e9a1d887725cbe069e4bac3654284f55b37dbe4",
+    "parts/app3.js": "0ac6bfcd2036c524a54c4b3c42a67578dda6003431b4a4cf96b1fe91e4c37484",
+    "parts/app4.js": "efd82bf61fbfb7462bbb707e6754bce0bd0ebf8b38800bdb5a16c18e97d9e033",
+    "parts/app5.js": "8c9e93960fb38a7cbafc1faefaaffcff2a27e7459e37e7611de53bd61eabbb10",
+    "parts/brand-snow.js": "2a421c3d4ac2c47455dae4988a4d7aea0204638a51e8a52b19c088e7f26e6db9",
+    "parts/create-cache.js": "5ac2fa634dfde56fdc545ef5963c30247146bf38ec0b64e477560b6db87c6feb",
+    "parts/create-citydata.js": "492abf8d258aa32ca6627c6da40f45fe0b62316b6e6355c3b7896f1bb303c765",
+    "parts/create-fetch.js": "7c3688ffd0e8a83f88377548654d4c65c5e43c49fdf81c1945a208a161e65f7a",
+    "parts/create-packs.js": "eb45b2fd96582e9c0e8d6c5016e01acacbf4428ff378970705f00460d79dcfc7",
+    "parts/create-pick.js": "fd713d8f89ee4ed2b425d7ff6c22e53fd1bd4e90e8143ee56b81b87eb5827d4d",
+    "parts/create-save.js": "f84ccb213df2c923a16a500603dc9b6b6e462058820f53c0a796bfbb2c731c99",
+    "parts/data.js": "b0ba66e297ee43e1caa4339ee607775ebf38cfeafd5c15bd8c0efcc0fae75545",
+    "parts/engine.js": "6dc83a5196f146ebc566505398f3c8dea18d8598be304ac579682efb15dab4fd",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "13af9bd4344d2993094d45ac252f671227b06ae5fb558f959331a9768c68e1d4",
+    "parts/head.html": "b3063e8f600c73c2a5671e2359fe061dea14786fb836db93f20fe640af2617fe",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-12-01 selname-per-street-fit (Beta 1.321, re-issue after the annotation-only tsc fix)"
+  },
+  {
+   "id": "selname-per-street-fit-r3",
+   "kind": "app",
+   "anchors": {
+    "elements": [
+     "selName"
+    ],
+    "functions": [
+     "renderPanel",
+     "selNameText",
+     "dispName",
+     "dispFitName"
+    ],
+    "guards": []
+   },
+   "changed": [
+    "parts/app2.js",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "id": "caller:dispFitName:parts/app2.js:el",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - dispFitName() is called from el in parts/app2.js",
+     "status": "covered",
+     "note": "covered: the deriver's scope label for selNameText's fallback returns of dispFitName (the no-context early return and the crowding branch); the crowding branch is exercised by every shortened street in drive250 B4 and B1 pins the landed fit form."
+    },
+    {
+     "id": "caller:dispFitName:parts/app2.js:selNameText",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - dispFitName() is called from selNameText in parts/app2.js",
+     "status": "covered",
+     "note": "covered: selNameText is the new fallback caller; drive250 B4 verifies every street's landed form against the rule and B1 pins the widest street's fit landing (Kingsnorth Blvd) at final bytes."
+    },
+    {
+     "id": "caller:dispName:parts/app2.js:dispFitName",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - dispName() is called from dispFitName in parts/app2.js",
+     "status": "covered",
+     "note": "covered: dispFitName is byte-unchanged in this round; drive250 P6 pins its outputs (Kingsnorth Blvd, Velmar Dr) at final bytes."
+    },
+    {
+     "id": "caller:dispName:parts/app2.js:renderStreets",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - dispName() is called from renderStreets in parts/app2.js",
+     "status": "covered",
+     "note": "covered: the Streets rows are an untouched caller (full form, shipped 1.320); drive250 A1/A2 read them green at final bytes."
+    },
+    {
+     "id": "caller:dispName:parts/app2.js:selNameText",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - dispName() is called from selNameText in parts/app2.js",
+     "status": "covered",
+     "note": "covered: the new primary path; drive250 B2 (Velmar Drive), B3 (Frankie Lane) and B4 (all 34 streets against the gap rule) pin the full-form landings at final bytes."
+    },
+    {
+     "id": "caller:dispName:parts/app3.js:openNote",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - dispName() is called from openNote in parts/app3.js",
+     "status": "covered",
+     "note": "covered: the note pop-up title is an untouched caller (full form, shipped 1.320); drive250 C1 reads it green at final bytes."
+    },
+    {
+     "id": "caller:dispName:parts/app3.js:renderCleanNotedOnlyRows",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - dispName() is called from renderCleanNotedOnlyRows in parts/app3.js",
+     "status": "covered",
+     "note": "covered: untouched caller; drive250 D1 reads the noted-only rows' full names green at final bytes."
+    },
+    {
+     "id": "caller:dispName:parts/app3.js:renderCleanStreetRows",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - dispName() is called from renderCleanStreetRows in parts/app3.js",
+     "status": "covered",
+     "note": "covered: untouched caller; drive250 D1 reads the cleaned rows' full names green at final bytes."
+    },
+    {
+     "id": "caller:dispName:parts/app4.js:buildReport",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - dispName() is called from buildReport in parts/app4.js",
+     "status": "covered",
+     "note": "covered: untouched caller; drive250 E1-E4 read the exported log's full names green at final bytes."
+    },
+    {
+     "id": "caller:dispName:parts/app4.js:startMs",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - dispName() is called from startMs in parts/app4.js",
+     "status": "covered",
+     "note": "covered: dispName's contract is unchanged and pinned by drive250 P1-P7 at final bytes; this call site is byte-identical in the round's diff."
+    },
+    {
+     "id": "caller:renderPanel:parts/app2.js:deselect",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderPanel() is called from deselect in parts/app2.js",
+     "status": "covered",
+     "note": "covered: deselect hides the pop-up between selections; drive250's B section runs 34 select/deselect cycles and drive128 M6/M8 work the exit paths at final bytes."
+    },
+    {
+     "id": "caller:renderPanel:parts/app2.js:finishChange",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderPanel() is called from finishChange in parts/app2.js",
+     "status": "covered",
+     "note": "covered: board changes re-render the panel through the same helper; drive128 M7 toggles pieces and re-reads the title (Velmar Drive) green at final bytes."
+    },
+    {
+     "id": "caller:renderPanel:parts/app2.js:refreshAll",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderPanel() is called from refreshAll in parts/app2.js",
+     "status": "covered",
+     "note": "covered: refreshAll re-renders after loads and route switches; the title decision is a pure function of the standing selection and live layout, re-derived on every render (drive250 boot + 34 selections exercise it)."
+    },
+    {
+     "id": "caller:renderPanel:parts/app2.js:refreshSelUI",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderPanel() is called from refreshSelUI in parts/app2.js",
+     "status": "covered",
+     "note": "covered: selection-state refreshes re-render through the same path; drive128's selState snapshots read the title across toggles at final bytes."
+    },
+    {
+     "id": "caller:renderPanel:parts/app3.js:cancelStart",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderPanel() is called from cancelStart in parts/app3.js",
+     "status": "covered",
+     "note": "covered: cancelStart re-renders the panel from the standing selection through renderPanel, so the same per-street rule applies; no separate title path exists there."
+    },
+    {
+     "id": "caller:selNameText:parts/app2.js:renderPanel",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - selNameText() is called from renderPanel in parts/app2.js",
+     "status": "covered",
+     "note": "covered: renderPanel is the helper's only caller (the single-selection branch); drive250 B0-B4 exercise it end to end at final bytes."
+    },
+    {
+     "id": "theme:selName",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #selName has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "covered: #selName has no night rule of its own - the font the rule measures is theme-invariant (only the pop-up's colour changes at night); drive125's cross-theme snapshots read the title text across the day/night swap."
+    }
+   ],
+   "files": {
+    "parts/app1.js": "4433f60e301e2a437f1042bf27e78a58b44445fc65abffffc904a73a93c74a05",
+    "parts/app2.js": "5b2f73b902ea9a5eef22d28a0e9a1d887725cbe069e4bac3654284f55b37dbe4",
+    "parts/app3.js": "0ac6bfcd2036c524a54c4b3c42a67578dda6003431b4a4cf96b1fe91e4c37484",
+    "parts/app4.js": "efd82bf61fbfb7462bbb707e6754bce0bd0ebf8b38800bdb5a16c18e97d9e033",
+    "parts/app5.js": "8c9e93960fb38a7cbafc1faefaaffcff2a27e7459e37e7611de53bd61eabbb10",
+    "parts/brand-snow.js": "2a421c3d4ac2c47455dae4988a4d7aea0204638a51e8a52b19c088e7f26e6db9",
+    "parts/create-cache.js": "5ac2fa634dfde56fdc545ef5963c30247146bf38ec0b64e477560b6db87c6feb",
+    "parts/create-citydata.js": "492abf8d258aa32ca6627c6da40f45fe0b62316b6e6355c3b7896f1bb303c765",
+    "parts/create-fetch.js": "7c3688ffd0e8a83f88377548654d4c65c5e43c49fdf81c1945a208a161e65f7a",
+    "parts/create-packs.js": "eb45b2fd96582e9c0e8d6c5016e01acacbf4428ff378970705f00460d79dcfc7",
+    "parts/create-pick.js": "fd713d8f89ee4ed2b425d7ff6c22e53fd1bd4e90e8143ee56b81b87eb5827d4d",
+    "parts/create-save.js": "f84ccb213df2c923a16a500603dc9b6b6e462058820f53c0a796bfbb2c731c99",
+    "parts/data.js": "b0ba66e297ee43e1caa4339ee607775ebf38cfeafd5c15bd8c0efcc0fae75545",
+    "parts/engine.js": "6dc83a5196f146ebc566505398f3c8dea18d8598be304ac579682efb15dab4fd",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "13af9bd4344d2993094d45ac252f671227b06ae5fb558f959331a9768c68e1d4",
+    "parts/head.html": "b3063e8f600c73c2a5671e2359fe061dea14786fb836db93f20fe640af2617fe",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-12-01 selname-per-street-fit (Beta 1.321, re-issue with the fallback caller row marked)"
+  },
+  {
+   "id": "selname-per-street-fit-r4",
+   "kind": "app",
+   "anchors": {
+    "elements": [
+     "selName"
+    ],
+    "functions": [
+     "renderPanel",
+     "selNameText",
+     "dispName",
+     "dispFitName"
+    ],
+    "guards": []
+   },
+   "changed": [
+    "parts/app2.js",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "id": "caller:dispFitName:parts/app2.js:el",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - dispFitName() is called from el in parts/app2.js",
+     "status": "covered",
+     "note": "covered: the deriver's scope label for selNameText's fallback returns of dispFitName (the no-context early return and the crowding branch); the crowding branch is exercised by every shortened street in drive250 B4 and B1 pins the landed fit form."
+    },
+    {
+     "id": "caller:dispFitName:parts/app2.js:selNameText",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - dispFitName() is called from selNameText in parts/app2.js",
+     "status": "covered",
+     "note": "covered: selNameText is the new fallback caller; drive250 B4 verifies every street's landed form against the rule and B1 pins the widest street's fit landing (Kingsnorth Blvd) at final bytes."
+    },
+    {
+     "id": "caller:dispName:parts/app2.js:dispFitName",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - dispName() is called from dispFitName in parts/app2.js",
+     "status": "covered",
+     "note": "covered: dispFitName is byte-unchanged in this round; drive250 P6 pins its outputs (Kingsnorth Blvd, Velmar Dr) at final bytes."
+    },
+    {
+     "id": "caller:dispName:parts/app2.js:renderStreets",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - dispName() is called from renderStreets in parts/app2.js",
+     "status": "covered",
+     "note": "covered: the Streets rows are an untouched caller (full form, shipped 1.320); drive250 A1/A2 read them green at final bytes."
+    },
+    {
+     "id": "caller:dispName:parts/app2.js:selNameText",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - dispName() is called from selNameText in parts/app2.js",
+     "status": "covered",
+     "note": "covered: the new primary path; drive250 B2 (Velmar Drive), B3 (Frankie Lane) and B4 (all 34 streets against the gap rule) pin the full-form landings at final bytes."
+    },
+    {
+     "id": "caller:dispName:parts/app3.js:openNote",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - dispName() is called from openNote in parts/app3.js",
+     "status": "covered",
+     "note": "covered: the note pop-up title is an untouched caller (full form, shipped 1.320); drive250 C1 reads it green at final bytes."
+    },
+    {
+     "id": "caller:dispName:parts/app3.js:renderCleanNotedOnlyRows",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - dispName() is called from renderCleanNotedOnlyRows in parts/app3.js",
+     "status": "covered",
+     "note": "covered: untouched caller; drive250 D1 reads the noted-only rows' full names green at final bytes."
+    },
+    {
+     "id": "caller:dispName:parts/app3.js:renderCleanStreetRows",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - dispName() is called from renderCleanStreetRows in parts/app3.js",
+     "status": "covered",
+     "note": "covered: untouched caller; drive250 D1 reads the cleaned rows' full names green at final bytes."
+    },
+    {
+     "id": "caller:dispName:parts/app4.js:buildReport",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - dispName() is called from buildReport in parts/app4.js",
+     "status": "covered",
+     "note": "covered: untouched caller; drive250 E1-E4 read the exported log's full names green at final bytes."
+    },
+    {
+     "id": "caller:dispName:parts/app4.js:startMs",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - dispName() is called from startMs in parts/app4.js",
+     "status": "covered",
+     "note": "covered: dispName's contract is unchanged and pinned by drive250 P1-P7 at final bytes; this call site is byte-identical in the round's diff."
+    },
+    {
+     "id": "caller:renderPanel:parts/app2.js:deselect",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderPanel() is called from deselect in parts/app2.js",
+     "status": "covered",
+     "note": "covered: deselect hides the pop-up between selections; drive250's B section runs 34 select/deselect cycles and drive128 M6/M8 work the exit paths at final bytes."
+    },
+    {
+     "id": "caller:renderPanel:parts/app2.js:finishChange",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderPanel() is called from finishChange in parts/app2.js",
+     "status": "covered",
+     "note": "covered: board changes re-render the panel through the same helper; drive128 M7 toggles pieces and re-reads the title (Velmar Drive) green at final bytes."
+    },
+    {
+     "id": "caller:renderPanel:parts/app2.js:refreshAll",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderPanel() is called from refreshAll in parts/app2.js",
+     "status": "covered",
+     "note": "covered: refreshAll re-renders after loads and route switches; the title decision is a pure function of the standing selection and live layout, re-derived on every render (drive250 boot + 34 selections exercise it)."
+    },
+    {
+     "id": "caller:renderPanel:parts/app2.js:refreshSelUI",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderPanel() is called from refreshSelUI in parts/app2.js",
+     "status": "covered",
+     "note": "covered: selection-state refreshes re-render through the same path; drive128's selState snapshots read the title across toggles at final bytes."
+    },
+    {
+     "id": "caller:renderPanel:parts/app3.js:cancelStart",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderPanel() is called from cancelStart in parts/app3.js",
+     "status": "covered",
+     "note": "covered: cancelStart re-renders the panel from the standing selection through renderPanel, so the same per-street rule applies; no separate title path exists there."
+    },
+    {
+     "id": "caller:selNameText:parts/app2.js:renderPanel",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - selNameText() is called from renderPanel in parts/app2.js",
+     "status": "covered",
+     "note": "covered: renderPanel is the helper's only caller (the single-selection branch); drive250 B0-B4 exercise it end to end at final bytes."
+    },
+    {
+     "id": "theme:selName",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #selName has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "covered: #selName has no night rule of its own - the font the rule measures is theme-invariant (only the pop-up's colour changes at night); drive125's cross-theme snapshots read the title text across the day/night swap."
+    }
+   ],
+   "files": {
+    "parts/app1.js": "4433f60e301e2a437f1042bf27e78a58b44445fc65abffffc904a73a93c74a05",
+    "parts/app2.js": "b79b361170b2faaeb19d6996209e7a4fd659736aba43bfd6a8c05b3c360bc8ff",
+    "parts/app3.js": "0ac6bfcd2036c524a54c4b3c42a67578dda6003431b4a4cf96b1fe91e4c37484",
+    "parts/app4.js": "efd82bf61fbfb7462bbb707e6754bce0bd0ebf8b38800bdb5a16c18e97d9e033",
+    "parts/app5.js": "8c9e93960fb38a7cbafc1faefaaffcff2a27e7459e37e7611de53bd61eabbb10",
+    "parts/brand-snow.js": "2a421c3d4ac2c47455dae4988a4d7aea0204638a51e8a52b19c088e7f26e6db9",
+    "parts/create-cache.js": "5ac2fa634dfde56fdc545ef5963c30247146bf38ec0b64e477560b6db87c6feb",
+    "parts/create-citydata.js": "492abf8d258aa32ca6627c6da40f45fe0b62316b6e6355c3b7896f1bb303c765",
+    "parts/create-fetch.js": "7c3688ffd0e8a83f88377548654d4c65c5e43c49fdf81c1945a208a161e65f7a",
+    "parts/create-packs.js": "eb45b2fd96582e9c0e8d6c5016e01acacbf4428ff378970705f00460d79dcfc7",
+    "parts/create-pick.js": "fd713d8f89ee4ed2b425d7ff6c22e53fd1bd4e90e8143ee56b81b87eb5827d4d",
+    "parts/create-save.js": "f84ccb213df2c923a16a500603dc9b6b6e462058820f53c0a796bfbb2c731c99",
+    "parts/data.js": "b0ba66e297ee43e1caa4339ee607775ebf38cfeafd5c15bd8c0efcc0fae75545",
+    "parts/engine.js": "6dc83a5196f146ebc566505398f3c8dea18d8598be304ac579682efb15dab4fd",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "13af9bd4344d2993094d45ac252f671227b06ae5fb558f959331a9768c68e1d4",
+    "parts/head.html": "b3063e8f600c73c2a5671e2359fe061dea14786fb836db93f20fe640af2617fe",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-12-01 selname-per-street-fit (Beta 1.321, re-issue after the Codex ordering fix)"
   }
  ]
 }

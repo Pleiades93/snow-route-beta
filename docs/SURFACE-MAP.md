@@ -304,6 +304,24 @@ that is itself a street key, so a bare street name is
 never shown under a suffixed twin's full name.
 No new surface or element, no snow status
 changed.
+SELECTION POP-UP PER-STREET FIT (Beta 1.321,
+2026-12-01): the selection pop-up's title no longer
+wears the short-suffix form for every street. It
+decides street by street, measured live in the pill:
+the full name shows unless its rendered width would
+crowd the note button - the name must keep 30px of
+its seat empty - and only that street shortens. On
+the reference measure the four widest Boulevards
+shorten (Kingsnorth, Cartwright, Greenpark,
+Blackburn); the other thirty streets show full. The
+create pick rows keep the short-suffix form for
+every row, as before. No new surface or element, no
+snow status changed; the pop-up keeps its shape,
+buttons and dismissal rules. Follow-up at the same
+head: the note button takes its seat before the
+title measures, so a selection thinned from several
+streets back to one decides against the true seat;
+no surface change.
 
 ## The snow rule (one rule, app-wide)
 

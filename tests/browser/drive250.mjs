@@ -74,7 +74,7 @@ ok('A3 the note editor label shows the full name | ' + A4, A4 === 'Velmar Drive'
 await ev(`(() => { const b = document.querySelector('.noteEd .nedDone'); if (b) b.click(); return true; })()`);
 await sleep(300);
 
-// ---------- B: the selection pop-up title (fit form, no clipping) ----------
+// ---------- B: the selection pop-up title (per-street fit: full unless that street crowds the note button) ----------
 await ev(`selectStretch('Kingsnorth', 0, STRETCH.Kingsnorth.line[0]); true`);
 ok('B0 the selection pop-up opens', await poll(`!$('selPop').classList.contains('hidden')`, 10000));
 const B1 = await J(`({ text: $('selName').textContent, scrollW: $('selName').scrollWidth, clientW: $('selName').clientWidth })`);
@@ -83,7 +83,36 @@ ok('B1 selName shows the fit form with no clipping (Kingsnorth Blvd) | ' + JSON.
 await ev(`selectStretch('Velmar', 0, STRETCH.Velmar.line[0]); true`);
 await sleep(300);
 const B2 = await ev(`$('selName').textContent`);
-ok('B2 selName fit form for Velmar | ' + B2, B2 === 'Velmar Dr');
+ok('B2 a name that fits shows FULL (Velmar Drive) | ' + B2, B2 === 'Velmar Drive');
+await ev(`selectStretch('Frankie', 0, STRETCH.Frankie.line[0]); true`);
+await sleep(300);
+const B3 = await ev(`$('selName').textContent`);
+ok('B3 a Lane name that fits shows FULL (Frankie Lane) | ' + B3, B3 === 'Frankie Lane');
+const B4viol = [];
+for (const k of Object.keys(EXPECTED)) {
+  await ev(`selectStretch(${JSON.stringify(k)}, 0, STRETCH[${JSON.stringify(k)}].line[0]); true`);
+  await sleep(120);
+  const row = await J(`(() => { const el = $('selName'); const cs = getComputedStyle(el);
+    const cv = document.createElement('canvas').getContext('2d');
+    cv.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+    const full = dispName(${JSON.stringify(k)});
+    return { text: el.textContent, seat: el.clientWidth,
+      gap: (typeof SELNAME_GAP_PX === 'number') ? SELNAME_GAP_PX : -1,
+      want: cv.measureText(full).width <= el.clientWidth - ((typeof SELNAME_GAP_PX === 'number') ? SELNAME_GAP_PX : -1e9) ? full : dispFitName(${JSON.stringify(k)}) }; })()`);
+  if (row.gap < 0 || row.text !== row.want) B4viol.push(k + ': shown ' + JSON.stringify(row.text) + ', want ' + JSON.stringify(row.want) + ', gap ' + row.gap);
+}
+ok('B4 all 34 streets follow the per-street rule (full iff the full name keeps the gap) | ' + B4viol.join('; '), B4viol.length === 0);
+await ev(`deselect(); true`);
+await sleep(200);
+
+// B5: a multi selection thinned back to Kingsnorth alone must still
+// shorten: the note button seats before the title decides.
+await ev(`tapStretch('Kingsnorth', 0, [-79.5621, 43.5903]); true`);
+await ev(`tapStretch('Velmar', 0, [-79.5621, 43.5903]); true`);
+const b5multi = await ev(`$('selName').textContent`);
+await ev(`tapStretch('Velmar', 0, [-79.5621, 43.5903]); true`);
+const b5 = JSON.parse(await ev(`JSON.stringify({ t: $('selName').textContent, note: $('selNote').style.display })`));
+ok('B5 multi-thinned-to-single Kingsnorth still shortens (Kingsnorth Blvd)', b5multi === '2 sections selected' && b5.t === 'Kingsnorth Blvd' && b5.note === '', JSON.stringify({ b5multi, ...b5 }));
 await ev(`deselect(); true`);
 await sleep(200);
 

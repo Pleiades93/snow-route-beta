@@ -4304,6 +4304,171 @@
     "parts/engine.js": "6dc83a5196f146ebc566505398f3c8dea18d8598be304ac579682efb15dab4fd"
    },
    "issued": "2026-12-01 garden-duty"
+  },
+  {
+   "id": "selname-per-street-fit",
+   "kind": "cut",
+   "surface": "selection pop-up title (#selName in #selPop)",
+   "cut": "the blanket fit-form call on the selection pop-up title (every street shortened, Beta 1.320)",
+   "changed": [
+    "parts/app2.js",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "behaviour": "The selection pop-up still names the selected street in its title",
+     "case": "B2 a name that fits shows FULL (Velmar Drive)",
+     "check": "tests/browser/drive250.mjs",
+     "observes": "the #selName text after selecting Velmar"
+    },
+    {
+     "behaviour": "The widest street still shortens instead of crowding or clipping against the note button",
+     "case": "B1 selName shows the fit form with no clipping (Kingsnorth Blvd)",
+     "check": "tests/browser/drive250.mjs",
+     "observes": "the #selName text and its scroll/client widths after selecting Kingsnorth"
+    },
+    {
+     "behaviour": "A Lane name that fits shows in full, suffix spelled out",
+     "case": "B3 a Lane name that fits shows FULL (Frankie Lane)",
+     "check": "tests/browser/drive250.mjs",
+     "observes": "the #selName text after selecting Frankie"
+    },
+    {
+     "behaviour": "Every street follows the one rule: full iff the full name keeps the gap beside the note button",
+     "case": "B4 all 34 streets follow the per-street rule (full iff the full name keeps the gap)",
+     "check": "tests/browser/drive250.mjs",
+     "observes": "the #selName text for all 34 streets against a live canvas measure and the live seat"
+    },
+    {
+     "behaviour": "Multi-select still shows the section count in the title, never a street name",
+     "case": "M1 three taps select three sections, the pill shows, and all three highlight",
+     "check": "tests/browser/drive128.mjs",
+     "observes": "the #selName text ('3 sections selected') on a three-section selection"
+    },
+    {
+     "behaviour": "Single-select still shows the street in the merged pop-up when a chip toggles one stretch",
+     "case": "M7 single-select: the chip toggles only the one stretch and the merged pop-up shows the street (one pop-up for every selection since 1.30)",
+     "check": "tests/browser/drive128.mjs",
+     "observes": "the #selName text ('Velmar Drive') in drive128's single-select state read"
+    }
+   ],
+   "files": {
+    "parts/app2.js": "26c607912af6fc9fb42bfaa2f24acba0505a32886423fbd4e258552674b41300",
+    "parts/whatsnew.js": "13af9bd4344d2993094d45ac252f671227b06ae5fb558f959331a9768c68e1d4"
+   },
+   "issued": "2026-12-01 selname-per-street-fit (Beta 1.321)"
+  },
+  {
+   "id": "selname-per-street-fit-r2",
+   "kind": "cut",
+   "surface": "selection pop-up title (#selName in #selPop)",
+   "cut": "the blanket fit-form call on the selection pop-up title (every street shortened, Beta 1.320)",
+   "changed": [
+    "parts/app2.js",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "behaviour": "The selection pop-up still names the selected street in its title",
+     "case": "B2 a name that fits shows FULL (Velmar Drive)",
+     "check": "tests/browser/drive250.mjs",
+     "observes": "the #selName text after selecting Velmar"
+    },
+    {
+     "behaviour": "The widest street still shortens instead of crowding or clipping against the note button",
+     "case": "B1 selName shows the fit form with no clipping (Kingsnorth Blvd)",
+     "check": "tests/browser/drive250.mjs",
+     "observes": "the #selName text and its scroll/client widths after selecting Kingsnorth"
+    },
+    {
+     "behaviour": "A Lane name that fits shows in full, suffix spelled out",
+     "case": "B3 a Lane name that fits shows FULL (Frankie Lane)",
+     "check": "tests/browser/drive250.mjs",
+     "observes": "the #selName text after selecting Frankie"
+    },
+    {
+     "behaviour": "Every street follows the one rule: full iff the full name keeps the gap beside the note button",
+     "case": "B4 all 34 streets follow the per-street rule (full iff the full name keeps the gap)",
+     "check": "tests/browser/drive250.mjs",
+     "observes": "the #selName text for all 34 streets against a live canvas measure and the live seat"
+    },
+    {
+     "behaviour": "Multi-select still shows the section count in the title, never a street name",
+     "case": "M1 three taps select three sections, the pill shows, and all three highlight",
+     "check": "tests/browser/drive128.mjs",
+     "observes": "the #selName text ('3 sections selected') on a three-section selection"
+    },
+    {
+     "behaviour": "Single-select still shows the street in the merged pop-up when a chip toggles one stretch",
+     "case": "M7 single-select: the chip toggles only the one stretch and the merged pop-up shows the street (one pop-up for every selection since 1.30)",
+     "check": "tests/browser/drive128.mjs",
+     "observes": "the #selName text ('Velmar Drive') in drive128's single-select state read"
+    }
+   ],
+   "files": {
+    "parts/app2.js": "5b2f73b902ea9a5eef22d28a0e9a1d887725cbe069e4bac3654284f55b37dbe4",
+    "parts/whatsnew.js": "13af9bd4344d2993094d45ac252f671227b06ae5fb558f959331a9768c68e1d4"
+   },
+   "issued": "2026-12-01 selname-per-street-fit (Beta 1.321, re-issue on the frozen tree)"
+  },
+  {
+   "id": "selname-per-street-fit-r3",
+   "kind": "cut",
+   "surface": "selection pop-up title (#selName in #selPop)",
+   "cut": "the blanket fit-form call on the selection pop-up title (every street shortened, Beta 1.320)",
+   "changed": [
+    "parts/app2.js",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "behaviour": "The selection pop-up still names the selected street in its title",
+     "case": "B2 a name that fits shows FULL (Velmar Drive)",
+     "check": "tests/browser/drive250.mjs",
+     "observes": "the #selName text after selecting Velmar"
+    },
+    {
+     "behaviour": "The widest street still shortens instead of crowding or clipping against the note button",
+     "case": "B1 selName shows the fit form with no clipping (Kingsnorth Blvd)",
+     "check": "tests/browser/drive250.mjs",
+     "observes": "the #selName text and its scroll/client widths after selecting Kingsnorth"
+    },
+    {
+     "behaviour": "A Lane name that fits shows in full, suffix spelled out",
+     "case": "B3 a Lane name that fits shows FULL (Frankie Lane)",
+     "check": "tests/browser/drive250.mjs",
+     "observes": "the #selName text after selecting Frankie"
+    },
+    {
+     "behaviour": "Every street follows the one rule: full iff the full name keeps the gap beside the note button",
+     "case": "B4 all 34 streets follow the per-street rule (full iff the full name keeps the gap)",
+     "check": "tests/browser/drive250.mjs",
+     "observes": "the #selName text for all 34 streets against a live canvas measure and the live seat"
+    },
+    {
+     "behaviour": "A selection thinned from multi back to the widest street still shortens: the note button is seated before the title measures",
+     "case": "B5 multi-thinned-to-single Kingsnorth still shortens (Kingsnorth Blvd)",
+     "check": "tests/browser/drive250.mjs",
+     "observes": "the #selName text after tapStretch builds a two-street selection and removes the other street"
+    },
+    {
+     "behaviour": "Multi-select still shows the section count in the title, never a street name",
+     "case": "M1 three taps select three sections, the pill shows, and all three highlight",
+     "check": "tests/browser/drive128.mjs",
+     "observes": "the #selName text ('3 sections selected') on a three-section selection"
+    },
+    {
+     "behaviour": "Single-select still shows the street in the merged pop-up when a chip toggles one stretch",
+     "case": "M7 single-select: the chip toggles only the one stretch and the merged pop-up shows the street (one pop-up for every selection since 1.30)",
+     "check": "tests/browser/drive128.mjs",
+     "observes": "the #selName text ('Velmar Drive') in drive128's single-select state read"
+    }
+   ],
+   "files": {
+    "parts/app2.js": "b79b361170b2faaeb19d6996209e7a4fd659736aba43bfd6a8c05b3c360bc8ff",
+    "parts/whatsnew.js": "13af9bd4344d2993094d45ac252f671227b06ae5fb558f959331a9768c68e1d4"
+   },
+   "issued": "2026-12-01 selname-per-street-fit (Beta 1.321, re-issue with B5 pinned)"
   }
  ]
 }

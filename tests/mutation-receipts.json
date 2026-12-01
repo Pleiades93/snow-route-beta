@@ -4528,6 +4528,54 @@
    "red": "proof-topo-ranges 13 passed, 1 failed: check 2c (13 sites) fails alone under the mutation (run 2026-12-01, this tree)",
    "green": "proof-topo-ranges 14 passed, 0 failed on the clean garden-duty tree (run 2026-12-01)",
    "issued": "2026-12-01 garden-duty"
+  },
+  {
+   "id": "selname-fit-drive250",
+   "check": "tests/browser/drive250.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive250.mjs": "8f61d56771c5f2450e3376a1f83da21aa76232fc6b775eed3d73c76c5c8d3d1e"
+   },
+   "mutation": "renderPanel's title assignment reverted to the Beta 1.320 blanket dispFitName(sel.name) call - the per-street choice (selNameText and the 30px gap rule) removed",
+   "red": "drive250 on the pre-round tree (blanket call in place): 35 checks, 3 fail - B2 shows Velmar Dr, B3 shows Frankie Ln, B4 finds no SELNAME_GAP_PX and every fitting street shortened (drive250-failfirst.log)",
+   "green": "drive250 on the round tree at final bytes: 35/35, no exceptions (drive250-final.log)",
+   "issued": "2026-12-01 selname-per-street-fit (Beta 1.321)"
+  },
+  {
+   "id": "selname-fit-drive128",
+   "check": "tests/browser/drive128.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive128.mjs": "e77a0638e8746c975d1d75cebde97f60abc8858bd9822a6939db633301b6cd14"
+   },
+   "mutation": "M7 re-derived: the per-street title rule (Beta 1.321) expired its expected pop-up title - Velmar now shows in full, so the expectation moves from the fit form to Velmar Drive; the claim (the chip toggles only the one stretch and the pop-up shows the street) is unchanged",
+   "red": "drive128 on the round tree with the old expectation: M7 fails, its state read shows txt Velmar Drive against the expected fit form (drive128-postfix.log)",
+   "green": "drive128 after re-derivation: M7 passes (26/27; the only failure is M8, adjudicated a rig flake - the pristine-main control run fails M8 with the identical reading, sheetOpen false and n 0)",
+   "issued": "2026-12-01 selname-per-street-fit (Beta 1.321)"
+  },
+  {
+   "id": "selname-fit-drive250-r2",
+   "check": "tests/browser/drive250.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive250.mjs": "8d23bc4ca560aec1b856a9f51b1f4fb0095d3254593667d21d299ec9cc095a10"
+   },
+   "mutation": "two mutations observed on drive250's B section: (1) renderPanel's title assignment reverted to the Beta 1.320 blanket dispFitName(sel.name) call; (2) the note button's visibility restored after the title decision (the pre-fix renderPanel order)",
+   "red": "mutation 1 on the pre-round tree: 35 checks, B2/B3/B4 fail (drive250-failfirst.log). mutation 2 on the first-push tree: 36 checks, exactly B5 fails - the thinned-to-single Kingsnorth lands on the full name measured against the button-less seat (drive250-b5-failfirst.log)",
+   "green": "drive250 at final bytes with both fixes in: 36/36, no exceptions (drive250-fixed.log)",
+   "issued": "2026-12-01 selname-per-street-fit (Beta 1.321, re-issue after the Codex ordering fix)"
+  },
+  {
+   "id": "selname-fit-drive250-r3",
+   "check": "tests/browser/drive250.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive250.mjs": "487eb4361acce33e2f1d547e8204b3da0dbeb5629b84b316e1ffdaea39b09d6b"
+   },
+   "mutation": "two mutations observed on drive250's B section: (1) renderPanel's title assignment reverted to the Beta 1.320 blanket dispFitName(sel.name) call; (2) the note button's visibility restored after the title decision (the pre-fix renderPanel order)",
+   "red": "mutation 1 on the pre-round tree: 35 checks, B2/B3/B4 fail (drive250-failfirst.log). mutation 2 on the first-push tree: 36 checks, exactly B5 fails - the thinned-to-single Kingsnorth lands on the full name measured against the button-less seat (drive250-b5-failfirst.log)",
+   "green": "drive250 at final bytes with both fixes in: 36/36, no exceptions (drive250-final2.log; the earlier 36/36 at drive250-fixed.log predates a comment-only trim)",
+   "issued": "2026-12-01 selname-per-street-fit (Beta 1.321, re-issue at the comment-trimmed bytes)"
   }
  ]
 }
