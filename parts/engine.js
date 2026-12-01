@@ -548,25 +548,9 @@ function junctionPairs() {
       if (H.jDistM(A.pt, B.pt) > 9.5) continue;
       const J = GEO[A.n].stitched[A.vi];
       const hitP = polyCorner(A.n, A.side, B.n, B.side, J, A.vi, B.vi);
-      /** @type {(pts: AnyPoint[]) => boolean} */
-      const pathBad = pts => {
-        for (let s2 = 0; s2 + 1 < pts.length; s2++) {
-          if (H.ptSegM(J, pts[s2], pts[s2 + 1]) < 1.5) return true;   // through the junction's middle = a mouth cut
-          for (const n2 of H.names) {
-            const st = GEO[n2].stitched;
-            for (let si = 0; si + 1 < st.length; si++) {
-              if (!TOPO.segReal(n2, si)) continue; // not a real segment
-              if (H.ptSegM(J, st[si], st[si + 1]) >= 13 || !segCross(pts[s2], pts[s2 + 1], st[si], st[si + 1])) continue;
-              const X = lineHit(pts[s2], pts[s2 + 1], st[si], st[si + 1]);
-              if (!X || H.jDistM(X, J) > 6) return true;   // corner-blob crossings sit at the offset distance (~3.3 m); far crossings are excursions
-            }
-          }
-        }
-        return false;
-      };
       let pts = hitP && H.jDistM(hitP, J) < 10 ? [A.pt, hitP, B.pt] : [A.pt, B.pt];
-      if (pathBad(pts)) pts = [A.pt, B.pt];
-      if (pathBad(pts)) continue;
+      if (pathBadNear(pts, J)) pts = [A.pt, B.pt];
+      if (pathBadNear(pts, J)) continue;
       link(A, B, pts.length === 3 ? pts[1] : null);
     }
   });
@@ -592,14 +576,14 @@ function junctionPairs() {
 // join touching slices to a fixpoint; the bridge veto lives in one copy here, shared by both passes
 const pathBadNear = /** @param {AnyPoint[]} pts @param {AnyPoint} J */ (pts, J) => {
     for (let s2 = 0; s2 + 1 < pts.length; s2++) {
-      if (H.ptSegM(J, pts[s2], pts[s2 + 1]) < 1.5) return true;
+      if (H.ptSegM(J, pts[s2], pts[s2 + 1]) < 1.5) return true;   // through the junction's middle = a mouth cut
       for (const n2 of H.names) {
         const st = GEO[n2].stitched;
         for (let si = 0; si + 1 < st.length; si++) {
           if (!TOPO.segReal(n2, si)) continue; // not a real segment
           if (H.ptSegM(J, st[si], st[si + 1]) >= 13 || !segCross(pts[s2], pts[s2 + 1], st[si], st[si + 1])) continue;
           const X = lineHit(pts[s2], pts[s2 + 1], st[si], st[si + 1]);
-          if (!X || H.jDistM(X, J) > 6) return true;
+          if (!X || H.jDistM(X, J) > 6) return true;   // corner-blob crossings sit at the offset distance (~3.3 m); far crossings are excursions
         }
       }
     }

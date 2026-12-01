@@ -6544,6 +6544,110 @@
     "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
    },
    "issued": "2026-12-01 full-street-names (Beta 1.320)"
+  },
+  {
+   "id": "garden-duty-2026-12-01",
+   "kind": "app",
+   "anchors": {
+    "elements": [],
+    "functions": [
+     "junctionPairs",
+     "pathBadNear",
+     "computeBoundaryEnds",
+     "sliceLine"
+    ],
+    "guards": []
+   },
+   "changed": [
+    "parts/create-packs.js",
+    "parts/engine.js"
+   ],
+   "rows": [
+    {
+     "id": "caller:computeBoundaryEnds:parts/create-packs.js:computeDeadEnds",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - computeBoundaryEnds() is called from computeDeadEnds in parts/create-packs.js",
+     "status": "covered",
+     "note": "covered: computeDeadEnds consumes computeBoundaryEnds unchanged (same signature, same records); drive220 A1/A3 and drive214 A1 pin the derived ends census."
+    },
+    {
+     "id": "caller:computeBoundaryEnds:parts/create-save.js:crSaveBtn:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - computeBoundaryEnds() is called from crSaveBtn:click in parts/create-save.js",
+     "status": "covered",
+     "note": "covered: the save path calls computeBoundaryEnds as before; the derivation's outputs are pinned by drive214 A1 and drive220 A1, and atD's delegation was proven byte-identical to the deleted copy over 10,000 randomized lines."
+    },
+    {
+     "id": "caller:junctionPairs:parts/engine.js:buildFamilies",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - junctionPairs() is called from buildFamilies in parts/engine.js",
+     "status": "covered",
+     "note": "covered: buildFamilies builds the board through junctionPairs as before; drive214 C5/C7 read the merged paint end-to-end."
+    },
+    {
+     "id": "caller:junctionPairs:parts/engine.js:throughOK",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - junctionPairs() is called from throughOK in parts/engine.js",
+     "status": "covered",
+     "note": "covered: throughOK reads junctionPairs' pairs as before; the veto body it now shares is the token-identical pathBadNear copy, and drive214 C7 pins the junction run-through."
+    },
+    {
+     "id": "caller:pathBadNear:parts/engine.js:bridgeStragglers",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - pathBadNear() is called from bridgeStragglers in parts/engine.js",
+     "status": "covered",
+     "note": "covered: pre-existing caller, untouched; the only change to pathBadNear is two comments moved from the deleted clone, no code token changed."
+    },
+    {
+     "id": "caller:pathBadNear:parts/engine.js:joinInfo",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - pathBadNear() is called from joinInfo in parts/engine.js",
+     "status": "covered",
+     "note": "covered: pre-existing caller, untouched; pathBadNear's code is byte-identical apart from the two moved comments."
+    },
+    {
+     "id": "caller:pathBadNear:parts/engine.js:junctionPairs",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - pathBadNear() is called from junctionPairs in parts/engine.js",
+     "status": "covered",
+     "note": "covered: the new seat - junctionPairs' two veto calls, formerly its private clone pathBad(pts) closing over J, now pathBadNear(pts, J) with the same body and thresholds; drive214 C5/C7 observe the outcome on the built board."
+    },
+    {
+     "id": "caller:sliceLine:parts/app1.js:finishJunctionCuts",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - sliceLine() is called from finishJunctionCuts in parts/app1.js",
+     "status": "covered",
+     "note": "covered: finishJunctionCuts calls sliceLine as before; sliceLine itself is untouched by this round."
+    },
+    {
+     "id": "caller:sliceLine:parts/create-packs.js:t",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - sliceLine() is called from t in parts/create-packs.js",
+     "status": "covered",
+     "note": "covered: the new seat - computeBoundaryEnds' atD delegates to sliceLine(line, cum, d, d)[0]; proven identical to the deleted atD copy over 10,000 randomized lines and pinned by drive214 A1 / drive220 A1."
+    }
+   ],
+   "files": {
+    "parts/app1.js": "4433f60e301e2a437f1042bf27e78a58b44445fc65abffffc904a73a93c74a05",
+    "parts/app2.js": "33ea91cd7d254f72c8b360f17bdff0d88224bd2fb4dc55d872af22ea60df6b4b",
+    "parts/app3.js": "0ac6bfcd2036c524a54c4b3c42a67578dda6003431b4a4cf96b1fe91e4c37484",
+    "parts/app4.js": "efd82bf61fbfb7462bbb707e6754bce0bd0ebf8b38800bdb5a16c18e97d9e033",
+    "parts/app5.js": "8c9e93960fb38a7cbafc1faefaaffcff2a27e7459e37e7611de53bd61eabbb10",
+    "parts/brand-snow.js": "2a421c3d4ac2c47455dae4988a4d7aea0204638a51e8a52b19c088e7f26e6db9",
+    "parts/create-cache.js": "5ac2fa634dfde56fdc545ef5963c30247146bf38ec0b64e477560b6db87c6feb",
+    "parts/create-citydata.js": "492abf8d258aa32ca6627c6da40f45fe0b62316b6e6355c3b7896f1bb303c765",
+    "parts/create-fetch.js": "7c3688ffd0e8a83f88377548654d4c65c5e43c49fdf81c1945a208a161e65f7a",
+    "parts/create-packs.js": "eb45b2fd96582e9c0e8d6c5016e01acacbf4428ff378970705f00460d79dcfc7",
+    "parts/create-pick.js": "fd713d8f89ee4ed2b425d7ff6c22e53fd1bd4e90e8143ee56b81b87eb5827d4d",
+    "parts/create-save.js": "f84ccb213df2c923a16a500603dc9b6b6e462058820f53c0a796bfbb2c731c99",
+    "parts/data.js": "b0ba66e297ee43e1caa4339ee607775ebf38cfeafd5c15bd8c0efcc0fae75545",
+    "parts/engine.js": "6dc83a5196f146ebc566505398f3c8dea18d8598be304ac579682efb15dab4fd",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "5aa0a3c2e3447b2edcf30b6bf6eb8e44b6ed2221c46d5636738f5187a80191e2",
+    "parts/head.html": "b3063e8f600c73c2a5671e2359fe061dea14786fb836db93f20fe640af2617fe",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-12-01 garden-duty"
   }
  ]
 }

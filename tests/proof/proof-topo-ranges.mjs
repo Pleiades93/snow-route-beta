@@ -66,8 +66,8 @@ check('2a: the direction-window clamp lives exactly once - both former copies (d
   count(engine, 'TOPO.win(') === 2);
 check('2b: the spans predicate lives exactly once - both former copies call TOPO.interior',
   count(engine, 'TOPO.interior(') === 2);
-check('2c: the segment walks read TOPO.segReal (14 sites) and the run-boundary reads read TOPO.runStart (9 calls)',
-  count(engine, 'TOPO.segReal(') === 14 && count(engine, 'TOPO.runStart(') === 9);
+check('2c: the segment walks read TOPO.segReal (13 sites) and the run-boundary reads read TOPO.runStart (9 calls)',
+  count(engine, 'TOPO.segReal(') === 13 && count(engine, 'TOPO.runStart(') === 9);
 
 // ---------- 3-5: the real build, graded against the cuts derivation ----------
 // The shipped 5W pack's roads, verbatim from parts/data.js.

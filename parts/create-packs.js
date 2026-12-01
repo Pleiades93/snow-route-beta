@@ -119,15 +119,7 @@ function computeBoundaryEnds(roads, allStreets) {
       const cum = [0]; for (let i = 1; i < line.length; i++) cum.push(cum[i - 1] + distM(line[i - 1], line[i]));
       const total = cum[cum.length - 1];
       /** @param {number} d @returns {LatLng} */
-      const atD = d => { // the point at along-run distance d (sliceLine's interpolation)
-        for (let i = 1;
-        i < line.length;
-        i++) { if (d <= cum[i] || i === line.length - 1) { const span = cum[i] - cum[i - 1] || 1;
-        const t = Math.max(0, Math.min(1, (d - cum[i - 1]) / span));
-        return [line[i - 1][0] + (line[i][0] - line[i - 1][0]) * t, line[i - 1][1] + (line[i][1] - line[i - 1][1]) * t];
-        } }
-        return line[line.length - 1];
-      };
+      const atD = d => sliceLine(line, cum, d, d)[0]; // the point at along-run distance d, via sliceLine's interpolation
       for (const atStart of [true, false]) {
         const E = atStart ? line[0] : line[line.length - 1];
         if (endsJunction(routeNames, runsOf, n, E)) continue; // another route street's vertex at E: a route junction owns this end
