@@ -4552,6 +4552,30 @@
    "red": "drive128 on the round tree with the old expectation: M7 fails, its state read shows txt Velmar Drive against the expected fit form (drive128-postfix.log)",
    "green": "drive128 after re-derivation: M7 passes (26/27; the only failure is M8, adjudicated a rig flake - the pristine-main control run fails M8 with the identical reading, sheetOpen false and n 0)",
    "issued": "2026-12-01 selname-per-street-fit (Beta 1.321)"
+  },
+  {
+   "id": "selname-fit-drive250-r2",
+   "check": "tests/browser/drive250.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive250.mjs": "8d23bc4ca560aec1b856a9f51b1f4fb0095d3254593667d21d299ec9cc095a10"
+   },
+   "mutation": "two mutations observed on drive250's B section: (1) renderPanel's title assignment reverted to the Beta 1.320 blanket dispFitName(sel.name) call; (2) the note button's visibility restored after the title decision (the pre-fix renderPanel order)",
+   "red": "mutation 1 on the pre-round tree: 35 checks, B2/B3/B4 fail (drive250-failfirst.log). mutation 2 on the first-push tree: 36 checks, exactly B5 fails - the thinned-to-single Kingsnorth lands on the full name measured against the button-less seat (drive250-b5-failfirst.log)",
+   "green": "drive250 at final bytes with both fixes in: 36/36, no exceptions (drive250-fixed.log)",
+   "issued": "2026-12-01 selname-per-street-fit (Beta 1.321, re-issue after the Codex ordering fix)"
+  },
+  {
+   "id": "selname-fit-drive250-r3",
+   "check": "tests/browser/drive250.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive250.mjs": "487eb4361acce33e2f1d547e8204b3da0dbeb5629b84b316e1ffdaea39b09d6b"
+   },
+   "mutation": "two mutations observed on drive250's B section: (1) renderPanel's title assignment reverted to the Beta 1.320 blanket dispFitName(sel.name) call; (2) the note button's visibility restored after the title decision (the pre-fix renderPanel order)",
+   "red": "mutation 1 on the pre-round tree: 35 checks, B2/B3/B4 fail (drive250-failfirst.log). mutation 2 on the first-push tree: 36 checks, exactly B5 fails - the thinned-to-single Kingsnorth lands on the full name measured against the button-less seat (drive250-b5-failfirst.log)",
+   "green": "drive250 at final bytes with both fixes in: 36/36, no exceptions (drive250-final2.log; the earlier 36/36 at drive250-fixed.log predates a comment-only trim)",
+   "issued": "2026-12-01 selname-per-street-fit (Beta 1.321, re-issue at the comment-trimmed bytes)"
   }
  ]
 }

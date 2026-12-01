@@ -317,7 +317,11 @@ Blackburn); the other thirty streets show full. The
 create pick rows keep the short-suffix form for
 every row, as before. No new surface or element, no
 snow status changed; the pop-up keeps its shape,
-buttons and dismissal rules.
+buttons and dismissal rules. Follow-up at the same
+head: the note button takes its seat before the
+title measures, so a selection thinned from several
+streets back to one decides against the true seat;
+no surface change.
 
 ## The snow rule (one rule, app-wide)
 

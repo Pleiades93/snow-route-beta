@@ -638,6 +638,7 @@ function renderPanel() { // one selection pop-up: header strip and multi-select 
   if (!sel) { hideSurface(p); return; }
   showSurface(p); // renderPanel no longer raises body.selOpen: its consumer is retired; the button holds its seat in every state
   const multi = selSet.length >= 2; // single and multi are the SAME size: same box, same two rows; only the words and buttons change
+  $('selNote').style.display = multi ? 'none' : ''; // seated before the title measures: its width is the title's seat
   if (!multi) {
     $('selName').textContent = selNameText(sel.name);
     const total = STRETCH[sel.name].parts.length;
@@ -651,7 +652,6 @@ function renderPanel() { // one selection pop-up: header strip and multi-select 
     $('selStatus').textContent = dn + ' of ' + (selSet.length * 2) + ' sides done'; // multi carries the same second line a single does: the sides tally for the whole set
   }
   $('selStatus').style.display = '';
-  $('selNote').style.display = multi ? 'none' : ''; // multi carries ONLY the count, Mark both sides and Clear - the reference pill's contents, nothing crammed
   $('selAllBtn').style.display = multi ? '' : 'none';
   $('selClearBtn').style.display = multi ? '' : 'none';
   const b = $('selBtn');

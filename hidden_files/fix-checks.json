@@ -4,13 +4,13 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "canonical_registry_sha256": "634a59220b865fe2a9d76a34526d6c31372af8a8a0ab208597035e34113b1f8c",
+  "canonical_registry_sha256": "87a428e024c680a9496a9e1b1003df61a84170dbbabbbdd3bb1f0c7deb79596f",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "69a52fd738bdbea4adf8b132f5e7980c1acfaba562d768a383a84e0732d667e2",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "canonical": 1961,
-   "included": 1929,
+   "canonical": 1962,
+   "included": 1930,
    "excluded_total": 32,
    "excluded_by_reason": {
     "target outside the repo tree": 19,
@@ -17212,6 +17212,15 @@
    "fix_id": "selname-per-street-fit",
    "id": "selname-decision",
    "pattern": "selMeasureCtx.measureText(full).width <= el.clientWidth - SELNAME_GAP_PX",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-01",
+   "file": "parts/app2.js",
+   "fix": "Codex finding on PR #309: renderPanel set the note button's visibility after the title measured, so a multi selection thinned back to one street measured the seat with the button still hidden and could land a full name that then crowded it. The visibility line now sits above the branch, before selNameText runs; drive250 B5 pins the thinned-to-single Kingsnorth landing on the fit form.",
+   "fix_id": "selname-per-street-fit",
+   "id": "selname-note-seated-first",
+   "pattern": "$('selNote').style.display = multi ? 'none' : ''; // seated before the title measures: its width is the title's seat",
    "type": "grep_present"
   }
  ]

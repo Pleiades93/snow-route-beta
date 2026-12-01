@@ -105,6 +105,17 @@ ok('B4 all 34 streets follow the per-street rule (full iff the full name keeps t
 await ev(`deselect(); true`);
 await sleep(200);
 
+// B5: a multi selection thinned back to Kingsnorth alone must still
+// shorten: the note button seats before the title decides.
+await ev(`tapStretch('Kingsnorth', 0, [-79.5621, 43.5903]); true`);
+await ev(`tapStretch('Velmar', 0, [-79.5621, 43.5903]); true`);
+const b5multi = await ev(`$('selName').textContent`);
+await ev(`tapStretch('Velmar', 0, [-79.5621, 43.5903]); true`);
+const b5 = JSON.parse(await ev(`JSON.stringify({ t: $('selName').textContent, note: $('selNote').style.display })`));
+ok('B5 multi-thinned-to-single Kingsnorth still shortens (Kingsnorth Blvd)', b5multi === '2 sections selected' && b5.t === 'Kingsnorth Blvd' && b5.note === '', JSON.stringify({ b5multi, ...b5 }));
+await ev(`deselect(); true`);
+await sleep(200);
+
 // ---------- C: the note pop-up title + the note save guard ----------
 await ev(`openNote('Velmar'); true`);
 ok('C0 the note pop-up opens', await poll(`!$('noteModal').classList.contains('hidden')`, 10000));
