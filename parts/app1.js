@@ -31,7 +31,7 @@ const GPS_STALE_MS = 45000; // silence this long restarts the watch, running fro
 const TRAIL_FLUSH_MS = 45000; // the buffered trail write's flush interval (PERSIST.flush, below) - a STORAGE policy; see the fence above
 const COV_SAVE_MS = 15000; // the coverage write's throttle window (PERSIST.flush below; declared here with the rule constants)
 const RETRY_MS = 15000; // a failed write's retry cadence on unforced flushes (PERSIST.flush below; the heartbeat's own interval)
-const PACK_NAME_MAX = 60, PACK_AREA_MAX = 60, PACK_STREET_NAME_MAX = 60; // the pack validator's per-field character caps (normalizePack, create.js) - separate constants per field, per the fence above
+const PACK_NAME_MAX = 60, PACK_AREA_MAX = 60, PACK_STREET_NAME_MAX = 60; // the pack validator's per-field character caps (normalizePack, create-packs.js) - separate constants per field, per the fence above
 const PACK_STREETS_MAX = 300, PACK_SEGS_MAX = 80, PACK_SEG_PTS_MAX = 4000, PACK_POINTS_MAX = 150000; // the validator's shape caps: two of them are both 80 by coincidence - different policies, separate constants
 const PACK_TILENAME_MAX = 80, PACK_TILENAMES_MAX = 400;
 const PACK_BOX_MAX_DEG = 4, PACK_LENGTH_MAX_M = 12000000; // the validator's extent/length ceilings, sized ~7.6x/~4x above the measured maxima; the length ceiling bounds samplesFor

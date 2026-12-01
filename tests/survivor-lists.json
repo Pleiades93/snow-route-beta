@@ -3603,6 +3603,167 @@
     "parts/whatsnew.js": "65d527308d8f1b29cbd93b0e7ea6d3aa241e84561c7a517ac80f1d85bcce94f2"
    },
    "issued": "2026-11-30 note-popup-phase"
+  },
+  {
+   "id": "comment-fix-round",
+   "kind": "cut",
+   "surface": "the Display and Sound pane in Settings (#setJobPane)",
+   "cut": "the vibration row (#swVib) is out of the Settings markup; it is built only when the revival switch VIB_UI_ON (app4.js) is on, and the buzz sites are gated on it too; key, handler and call sites stay, dormant",
+   "changed": [
+    "parts/app4.js",
+    "parts/head.html"
+   ],
+   "rows": [
+    {
+     "behaviour": "The Display and Sound pane renders without a vibration row",
+     "case": "A1 no vibration row renders: one switch (Keep screen awake) and no Vibration label",
+     "check": "tests/browser/drive247.mjs",
+     "observes": "the pane's switch count and row labels in the rendered app"
+    },
+    {
+     "behaviour": "The pane's other rows survive the cut",
+     "case": "A2 the pane keeps its other rows (control)",
+     "check": "tests/browser/drive247.mjs",
+     "observes": "the Keep screen awake switch and the Done chime row present in the rendered pane"
+    },
+    {
+     "behaviour": "A street completing buzzes nothing while the row is hidden, even with vibration persisted on",
+     "case": "B1 street-complete feedback buzzes nothing with vib persisted on",
+     "check": "tests/browser/drive247.mjs",
+     "observes": "navigator.vibrate calls around onStreetComplete, with vibrate stubbed and settings.vib forced true"
+    },
+    {
+     "behaviour": "The finish fanfare buzzes nothing while the row is hidden",
+     "case": "B2 finish feedback buzzes nothing with vib persisted on",
+     "check": "tests/browser/drive247.mjs",
+     "observes": "navigator.vibrate calls around onFinishFeedback under the same stub"
+    },
+    {
+     "behaviour": "The vibration setting still persists, dormant, for a rollback or a revival",
+     "case": "C1 the vib key still persists through saveSettings (control)",
+     "check": "tests/browser/drive247.mjs",
+     "observes": "the saved settings record in localStorage still carrying the vib key"
+    }
+   ],
+   "files": {
+    "parts/app4.js": "3c828ba6eb4f17fc095f9ae62c134566624b17c5796a1a828738daceff35d59c",
+    "parts/head.html": "80558b477a51a0298fc9c2a951bf6d03ebdf2dbbfb4debdacb6d29d51a55ee74"
+   },
+   "issued": "2026-11-30 comment-fix-round"
+  },
+  {
+   "id": "comment-fix-round-r2",
+   "kind": "cut",
+   "surface": "the Display and Sound pane in Settings (#setJobPane)",
+   "cut": "the vibration row (#swVib) is out of the Settings markup; it is built only when the revival switch VIB_UI_ON (app4.js) is on, and the buzz sites are gated on it; key, handler and call sites stay, dormant; others: comments only",
+   "changed": [
+    "parts/app1.js",
+    "parts/app2.js",
+    "parts/app3.js",
+    "parts/app4.js",
+    "parts/app5.js",
+    "parts/head.html",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "behaviour": "The Display and Sound pane renders without a vibration row",
+     "case": "A1 no vibration row renders: one switch (Keep screen awake) and no Vibration label",
+     "check": "tests/browser/drive247.mjs",
+     "observes": "the pane's switch count and row labels in the rendered app"
+    },
+    {
+     "behaviour": "The pane's other rows survive the cut",
+     "case": "A2 the pane keeps its other rows (control)",
+     "check": "tests/browser/drive247.mjs",
+     "observes": "the Keep screen awake switch and the Done chime row present in the rendered pane"
+    },
+    {
+     "behaviour": "A street completing buzzes nothing while the row is hidden, even with vibration persisted on",
+     "case": "B1 street-complete feedback buzzes nothing with vib persisted on",
+     "check": "tests/browser/drive247.mjs",
+     "observes": "navigator.vibrate calls around onStreetComplete, with vibrate stubbed and settings.vib forced true"
+    },
+    {
+     "behaviour": "The finish fanfare buzzes nothing while the row is hidden",
+     "case": "B2 finish feedback buzzes nothing with vib persisted on",
+     "check": "tests/browser/drive247.mjs",
+     "observes": "navigator.vibrate calls around onFinishFeedback under the same stub"
+    },
+    {
+     "behaviour": "The vibration setting still persists, dormant, for a rollback or a revival",
+     "case": "C1 the vib key still persists through saveSettings (control)",
+     "check": "tests/browser/drive247.mjs",
+     "observes": "the saved settings record in localStorage still carrying the vib key"
+    }
+   ],
+   "files": {
+    "parts/app1.js": "4433f60e301e2a437f1042bf27e78a58b44445fc65abffffc904a73a93c74a05",
+    "parts/app2.js": "c281d73e9b58c16e9980fd5f97caccaf534cc3013a03f2bc389c1c7c429c7a36",
+    "parts/app3.js": "687b0c00497457b05def1ffb7460b7af1128237b8ea5b63dd820e01597a25810",
+    "parts/app4.js": "3c828ba6eb4f17fc095f9ae62c134566624b17c5796a1a828738daceff35d59c",
+    "parts/app5.js": "8c9e93960fb38a7cbafc1faefaaffcff2a27e7459e37e7611de53bd61eabbb10",
+    "parts/head.html": "80558b477a51a0298fc9c2a951bf6d03ebdf2dbbfb4debdacb6d29d51a55ee74",
+    "parts/whatsnew.js": "6c1f011fd5c0fd9d69b0d88b0e774e638294873de3aca95456b01b107b2e711a"
+   },
+   "issued": "2026-11-30 comment-fix-round"
+  },
+  {
+   "id": "comment-fix-round-r3",
+   "kind": "cut",
+   "surface": "the Display and Sound pane in Settings (#setJobPane)",
+   "cut": "the vibration row (#swVib) is out of the Settings markup; it is built only when the revival switch VIB_UI_ON (app4.js) is on, and the buzz sites are gated on it; key, handler and call sites stay, dormant; others: comments only",
+   "changed": [
+    "parts/app1.js",
+    "parts/app2.js",
+    "parts/app3.js",
+    "parts/app4.js",
+    "parts/app5.js",
+    "parts/head.html",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "behaviour": "The Display and Sound pane renders without a vibration row",
+     "case": "A1 no vibration row renders: one switch (Keep screen awake) and no Vibration label",
+     "check": "tests/browser/drive247.mjs",
+     "observes": "the pane's switch count and row labels in the rendered app"
+    },
+    {
+     "behaviour": "The pane's other rows survive the cut",
+     "case": "A2 the pane keeps its other rows (control)",
+     "check": "tests/browser/drive247.mjs",
+     "observes": "the Keep screen awake switch and the Done chime row present in the rendered pane"
+    },
+    {
+     "behaviour": "A street completing buzzes nothing while the row is hidden, even with vibration persisted on",
+     "case": "B1 street-complete feedback buzzes nothing with vib persisted on",
+     "check": "tests/browser/drive247.mjs",
+     "observes": "navigator.vibrate calls around onStreetComplete, with vibrate stubbed and settings.vib forced true"
+    },
+    {
+     "behaviour": "The finish fanfare buzzes nothing while the row is hidden",
+     "case": "B2 finish feedback buzzes nothing with vib persisted on",
+     "check": "tests/browser/drive247.mjs",
+     "observes": "navigator.vibrate calls around onFinishFeedback under the same stub"
+    },
+    {
+     "behaviour": "The vibration setting still persists, dormant, for a rollback or a revival",
+     "case": "C1 the vib key still persists through saveSettings (control)",
+     "check": "tests/browser/drive247.mjs",
+     "observes": "the saved settings record in localStorage still carrying the vib key"
+    }
+   ],
+   "files": {
+    "parts/app1.js": "4433f60e301e2a437f1042bf27e78a58b44445fc65abffffc904a73a93c74a05",
+    "parts/app2.js": "c281d73e9b58c16e9980fd5f97caccaf534cc3013a03f2bc389c1c7c429c7a36",
+    "parts/app3.js": "687b0c00497457b05def1ffb7460b7af1128237b8ea5b63dd820e01597a25810",
+    "parts/app4.js": "604d2532349c433ad06076a9fa4ab6b22e1962604166555e5994a9975e06c118",
+    "parts/app5.js": "8c9e93960fb38a7cbafc1faefaaffcff2a27e7459e37e7611de53bd61eabbb10",
+    "parts/head.html": "80558b477a51a0298fc9c2a951bf6d03ebdf2dbbfb4debdacb6d29d51a55ee74",
+    "parts/whatsnew.js": "6c1f011fd5c0fd9d69b0d88b0e774e638294873de3aca95456b01b107b2e711a"
+   },
+   "issued": "2026-11-30 comment-fix-round"
   }
  ]
 }

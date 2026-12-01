@@ -1,5 +1,23 @@
 # Changelog
 
+## Beta 1.316 — 2026-11-30
+
+The comment fix round (Andrew's approvals of 2026-11-30, from the
+comment sweep audit and its second-verifier pass). Five stale
+comments and one imprecise one are corrected. The Locate tab
+comments in app3.js and head.html had the GPS state colours
+backwards: view-only wears red, recording wears mint. The
+route-switch reset list named the suggestion set and banners, both
+long removed. Two comments pointed at a create.js that does not
+exist; the create flow lives in create-packs.js. The Streets
+empty-group guard called itself unreachable, when a created route
+can empty a group and reach it. The vibration toggle leaves the
+Settings menu on Andrew's shape: the row is out, the machinery
+stays in the code dormant behind one revival switch (VIB_UI_ON in
+app4.js), a persisted vibration setting buzzes nothing while the
+row is hidden, and one flip restores row and buzz together.
+drive247 pins the hidden row and the silent buzz.
+
 ## Beta 1.315 — 2026-11-30
 
 The note pop-up round (Andrew's decisions of 2026-11-30, one phase).

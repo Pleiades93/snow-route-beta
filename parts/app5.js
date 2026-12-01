@@ -243,7 +243,7 @@ async function migratePack() { let migRelease = () => {}; // the move, honestly:
     return { ok: flagOk, flag: flagOk ? fp : null, pruneOk };
   } catch (e) { return { ok: false, why: String((e && e.message) || e) }; } finally { migRelease(); }
 }
-// migratePack() runs from create.js after mergeUserPacks (here the manifest would miss created packs); offsets follow the live report while typing
+// migratePack() runs from create-packs.js after mergeUserPacks (here the manifest would miss created packs); offsets follow the live report while typing
 let fullH = 0;
 /** @returns {boolean} */
 const inStandalone = () => !!(window.navigator.standalone || ((/** @type {any} */ (window)).matchMedia && matchMedia('(display-mode: standalone)').matches));
@@ -416,7 +416,7 @@ let loadInGen = 0;
 /** @returns {void} */
 function resetSwitchSession() { // the reset a switch runs: everything naming the outgoing route's session dies here, before the new pack exists
   // the knowledge lives with the owners: this block only calls their hooks and clears dirty flags via markClean
-  resetNotesHistorySession(); // app3: runSnap, history panel + clean-delete arming, modal note, suggestion set + banners
+  resetNotesHistorySession(); // app3: runSnap, history panel + clean-delete arming, modal note
   resetStreetsSession(); // app2: selection (deselect), note editor + its timer, Streets filter, street-row cache, storage-warning episode
   markClean('trail'); markClean('sess'); markClean('snap'); markClean('start'); markClean('aux'); markClean('primary'); // the flags described the outgoing route's writes; the incoming route starts clean - a stale flag never re-fires
 }

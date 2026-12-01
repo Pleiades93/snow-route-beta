@@ -4065,6 +4065,42 @@
    "red": "the re-derived N15 and N15c expressions both read false on the historical tree (sheet-head buttons present; corner artwork stamped); in CI the pre-fix-form checks failed as N15/N15c against the fixed tree (61/63, shard 5)",
    "green": "real tree: both re-derived expressions read true in a direct probe of the booted app; drive145 judges the rest unchanged in CI",
    "issued": "2026-11-30 note-popup-phase"
+  },
+  {
+   "id": "comment-fix-round-drive247",
+   "check": "tests/browser/drive247.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/drive247.mjs": "8928f79964b6e6d3858e27e58d11d7561b25dd8b0a17ad669fe49d6aafacd978"
+   },
+   "mutation": "the historical Beta 1.315 tree (assembled src sha256 e1817782): the vibration row stands in the Settings markup, both feedback buzz sites are ungated, and no revival switch exists",
+   "red": "drive247 on the pre-fix build: A1 FAIL (switches=2, vibLabel=true), B1 FAIL (vibrate calls=1 after onStreetComplete with vib=true), B2 FAIL (calls=2 after onFinishFeedback), C2 FAIL (VIB_UI_ON undef); controls S0, A0, A0b, A2, C1 passed",
+   "green": "drive247 on the Beta 1.316 build: 9/9 passed (A1 switches=1 vibLabel=false; B1/B2 calls=0; C2 uiOn=false)",
+   "issued": "2026-11-30 comment-fix-round"
+  },
+  {
+   "id": "comment-fix-round-selftest-round112",
+   "check": "tests/browser/selftest-round112.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/selftest-round112.mjs": "8c6e11265ce76e4e5c47c2b0612455bbad0188bcfc709e53922bd5bca0244b80"
+   },
+   "mutation": "scratch copy: parts/app4.js vib handler's save-and-revert condition if (!saveSettings()) replaced by if (false), so a flip neither saves nor reverts; the fixture composes the shipped handler lines verbatim with VIB_UI_ON=true in its sandbox (the re-derivation this round ships)",
+   "red": "selftest-round112 on the mutated scratch tree: 13 passed, 4 failed; first failure '03 writes blocked: vib flip reverts (value + switch) and warns'",
+   "green": "selftest-round112 on the shipped tree: 17 passed, 0 failed",
+   "issued": "2026-11-30 comment-fix-round"
+  },
+  {
+   "id": "comment-fix-round-drive247-r2",
+   "check": "tests/browser/drive247.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/drive247.mjs": "bb940a566ca4003c917e9392c80c64644a5db2815b314d8e2cffc592cc39c5cf"
+   },
+   "mutation": "the historical Beta 1.315 tree (assembled src sha256 e1817782): the vibration row stands in the Settings markup, both feedback buzz sites are ungated, and no revival switch exists",
+   "red": "drive247 on the pre-fix build: A1 FAIL (switches=2, vibLabel=true), B1 FAIL (vibrate calls=1 after onStreetComplete with vib=true), B2 FAIL (calls=2 after onFinishFeedback), C2 FAIL (VIB_UI_ON undef); controls S0, A0, A0b, A2, C1 passed",
+   "green": "drive247 on the Beta 1.316 build at final bytes: 9/9 passed (A1 switches=1 vibLabel=false; B1/B2 calls=0; C2 uiOn=false)",
+   "issued": "2026-11-30 comment-fix-round"
   }
  ]
 }
