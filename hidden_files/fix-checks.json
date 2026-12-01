@@ -4,13 +4,13 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "canonical_registry_sha256": "87a428e024c680a9496a9e1b1003df61a84170dbbabbbdd3bb1f0c7deb79596f",
+  "canonical_registry_sha256": "95e836d3c27b59cc186aed1ae37cef9df4fdab533285712dff8a02ba760b510a",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "69a52fd738bdbea4adf8b132f5e7980c1acfaba562d768a383a84e0732d667e2",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "canonical": 1962,
-   "included": 1930,
+   "canonical": 1967,
+   "included": 1935,
    "excluded_total": 32,
    "excluded_by_reason": {
     "target outside the repo tree": 19,
@@ -11289,10 +11289,55 @@
   {
    "added": "2026-11-26",
    "file": "tests/browser/drive180.mjs",
-   "fix": "NOTILE2 fresh look: the verdict is the pooled median against the unchanged bound 14 - persistent tile paint (every point, every shot) still convicts; transient flakes are outvoted. Re-pinned 2026-11-30 (fix:nightly-samplers): the claim was checked at the new text and holds - the sampler changed shape, the claim did not. The sample floor moved from >=5 pooled readings to >=3 hold shots (>=15 readings), so a thin sample fails as insufficient instead of judging paint.",
+   "fix": "NOTILE2 fresh look: the verdict is the pooled median against the bound (24 since 2026-12-01; 14 before) - persistent tile paint (every point, every shot) still convicts; transient flakes are outvoted. Re-pinned 2026-11-30 (fix:nightly-samplers): the claim was checked at the new text and holds - the sampler changed shape, the claim did not. The sample floor moved from >=5 pooled readings to >=3 hold shots (>=15 readings), so a thin sample fails as insufficient instead of judging paint. Re-pinned 2026-12-01 (fix:notile2-bound-24): Andrew raised the bound 14 -> 24 after the calibration look (healthy CI medians reached 15 and 18 at bound 14 - 2 false fails in 25 attempts; tile paint medians 38 with every reading >=25, so 24 still convicts by construction; re-proven live the same day: mutant median 38 FAILS, healthy medians 5-6 PASS, both over 30 readings).",
    "fix_id": "notile2-median-sampler",
    "id": "notile2-median-verdict",
-   "pattern": "notileShots.length >= 3 && notileDiff >= 0 && notileDiff <= 14",
+   "pattern": "notileShots.length >= 3 && notileDiff >= 0 && notileDiff <= 24",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-01",
+   "file": "tests/browser/drive180.mjs",
+   "fix": "NOTILE2 bound 14 -> 24 (Andrew's decision, 2026-12-01, after the calibration look in work/notile2-calibration-2026-12-01): the assertion at the bound's one home judges the pooled median against 24. Healthy CI paint reached 15 and 18 at bound 14 (2 false fails in 25 attempts, app bytes identical to main); tile paint medians 38 with every reading >=25, so 24 still convicts by construction - re-proven live 2026-12-01 (mutant median 38 over 30 readings FAILS; healthy medians 5 and 6 over 30 readings PASS). Nothing else about the check moved: >=3 shots / >=15 readings, lower median, five points, 60px reference.",
+   "fix_id": "notile2-bound-24",
+   "id": "notile2-bound-24-assertion",
+   "pattern": "notileDiff >= 0 && notileDiff <= 24",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-01",
+   "file": "tests/browser/drive180.mjs",
+   "fix": "NOTILE2 bound 14 -> 24: the check's own name text cites the new bound, so a failure line read in a CI log states the bound it was judged against.",
+   "fix_id": "notile2-bound-24",
+   "id": "notile2-bound-24-name",
+   "pattern": "(bound 24 - the smooth gradient alone accounts",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-01",
+   "file": "tests/browser/drive180.mjs",
+   "fix": "NOTILE2 bound 14 -> 24: the old bound's assertion text is gone from the drive - no second live copy of 14 can quietly judge a run.",
+   "fix_id": "notile2-bound-24",
+   "id": "notile2-bound-14-assertion-gone",
+   "pattern": "notileDiff <= 14",
+   "type": "grep_absent"
+  },
+  {
+   "added": "2026-12-01",
+   "file": "tests/browser/drive180.mjs",
+   "fix": "NOTILE2 bound 14 -> 24: the old bound's name text is gone from the drive - a CI failure line can never cite 14 again.",
+   "fix_id": "notile2-bound-24",
+   "id": "notile2-bound-14-name-gone",
+   "pattern": "(bound 14",
+   "type": "grep_absent"
+  },
+  {
+   "added": "2026-12-01",
+   "file": "tests/browser/drive180.mjs",
+   "fix": "NOTILE2 bound tripwire (2026-12-01 calibration): if a healthy CI attempt ever reads a median of 25+, noise and signal floors overlap and the remedy is protocol-side, not another bound move. The tripwire comment stands at the bound so the next agent reads it before touching the number.",
+   "fix_id": "notile2-bound-24",
+   "id": "notile2-bound-tripwire",
+   "pattern": "Tripwire: a healthy CI median of 25+ means noise meets signal",
    "type": "grep_present"
   },
   {

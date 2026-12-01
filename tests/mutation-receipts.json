@@ -4576,6 +4576,18 @@
    "red": "mutation 1 on the pre-round tree: 35 checks, B2/B3/B4 fail (drive250-failfirst.log). mutation 2 on the first-push tree: 36 checks, exactly B5 fails - the thinned-to-single Kingsnorth lands on the full name measured against the button-less seat (drive250-b5-failfirst.log)",
    "green": "drive250 at final bytes with both fixes in: 36/36, no exceptions (drive250-final2.log; the earlier 36/36 at drive250-fixed.log predates a comment-only trim)",
    "issued": "2026-12-01 selname-per-street-fit (Beta 1.321, re-issue at the comment-trimmed bytes)"
+  },
+  {
+   "id": "nightly-samplers-drive180-r3",
+   "check": "tests/browser/drive180.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive180.mjs": "3f2ba606e94337e48a3793929b9481ec6c4516ff3a719e2f7d948443f76c64e7"
+   },
+   "mutation": "parts/head.html: #splashIcon gains background:#1b2fb6 (the retired tile's opaque navy square), assembled, judged on a scratch page whose splash floor is raised to 6000 ms so the local rig's collapsed hold cannot starve the sample (validation floor only; CI judges the real floor)",
+   "red": "NOTILE2 FAILS on the paint at bound 24: median channel difference 38 over 30 readings (5 points x 6 hold shots), two runs; the 12%/12% point reads exactly rgb(27,47,182) - the navy itself",
+   "green": "NOTILE2 passes on the clean tree at bound 24: medians 5 and 6 over 30 readings (extended floor, two runs); at the real 2700 ms floor the paint median is 5 over 10 readings (local sample starved at 2 shots, the count floor refuses - CI judges the real floor)",
+   "issued": "2026-12-01 notile2-bound-24"
   }
  ]
 }

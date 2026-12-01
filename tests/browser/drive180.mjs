@@ -1015,12 +1015,13 @@ if (notileShots.length && notileBox && trace.length) {
   // The median reading: persistent paint judged, transient flakes outvoted.
   notileDiff = notilePool[Math.floor((notilePool.length - 1) / 2)];
 }
+// Tripwire: a healthy CI median of 25+ means noise meets signal; fix the protocol, not the bound.
 ok('NOTILE2 NO TILE PAINT (artwork-only splash, the rendered proof): in the hold screenshots the pixel at 12%/12% of the artwork box - a spot the asset itself carries as fully transparent ' +
   '(alpha 0 at asset (61,61) - the square asset\'s 12%/12% point) - reads rgb' + JSON.stringify(notileIn) + ' against the splash gradient 60px left of the box at rgb' + JSON.stringify(notileRef) +
   ' on the first shot; the judged figure is the MEDIAN channel difference ' + notileDiff + ' over ' + notilePool.length + ' readings (5 transparent points x ' + notileShots.length +
-  ' hold shots, each point against the gradient on its own row) (bound 14 - the smooth gradient alone accounts for single digits at every point; the snow scene paints this ground too, ' +
+  ' hold shots, each point against the gradient on its own row) (bound 24 - the smooth gradient alone accounts for single digits at every point; the snow scene paints this ground too, ' +
   'and a flake crossing one window at one instant cannot move the median; the tile build painted its opaque navy square at EVERY point, ~25+ per channel away from the gradient)',
-  notileShots.length >= 3 && notileDiff >= 0 && notileDiff <= 14);
+  notileShots.length >= 3 && notileDiff >= 0 && notileDiff <= 24);
 // CUT3 + SOLO (Beta 1.178) replace N4/SLOT/CLEAR: there is no
 // resting pose to pin and no landed title to clear the button -
 // the resting facts are the layer's cut state and the pills'
