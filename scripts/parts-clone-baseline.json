@@ -152,10 +152,6 @@
     ],
     [
       "parts/app1.js/sliceLine/at",
-      "parts/create-packs.js/computeBoundaryEnds/atD"
-    ],
-    [
-      "parts/app1.js/sliceLine/at",
       "parts/engine.js/<callback>/splitBoundaryEnd/sub/at"
     ],
     [
@@ -627,10 +623,6 @@
       "parts/create-fetch.js/crOverpassFetch/armStall/<callback>@59040031"
     ],
     [
-      "parts/create-packs.js/computeBoundaryEnds/atD",
-      "parts/engine.js/<callback>/splitBoundaryEnd/sub/at"
-    ],
-    [
       "parts/create-packs.js/computeBoundaryEnds/r6",
       "parts/create-packs.js/computeDeadEnds/r6"
     ],
@@ -945,10 +937,6 @@
     [
       "parts/engine.js/<callback>/junctionPairs/<callback:forEach>/<callback>@76163de7",
       "parts/engine.js/<callback>/lastResortConnect/<callback:map>/<callback>@76163de7"
-    ],
-    [
-      "parts/engine.js/<callback>/junctionPairs/<callback:forEach>/pathBad",
-      "parts/engine.js/<callback>/pathBadNear"
     ],
     [
       "parts/engine.js/<callback>/lastResortConnect/<callback:filter>#2/<callback>@00449ce0",

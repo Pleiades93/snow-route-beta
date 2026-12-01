@@ -4263,6 +4263,47 @@
     "parts/whatsnew.js": "5aa0a3c2e3447b2edcf30b6bf6eb8e44b6ed2221c46d5636738f5187a80191e2"
    },
    "issued": "2026-12-01 full-street-names (Beta 1.320)"
+  },
+  {
+   "id": "garden-duty-2026-12-01",
+   "kind": "cut",
+   "surface": "the paint engine's junction bridge veto (engine.js junctionPairs/pathBadNear) and the create flow's boundary-end derivation (create-packs.js computeBoundaryEnds, interpolating through app1.js sliceLine)",
+   "cut": "junctionPairs' private bridge-veto copy (pathBad) deleted: its calls run through pathBadNear(pts, J). computeBoundaryEnds' interpolation copy (atD) deleted: it delegates to sliceLine.",
+   "changed": [
+    "parts/create-packs.js",
+    "parts/engine.js"
+   ],
+   "rows": [
+    {
+     "behaviour": "Junction corner links are vetoed when the corner path cuts the junction middle or crosses far: fall back to the chord, and a vetoed chord drops the link",
+     "case": "C5 no board paint crosses a join: at the two overshoot ends (and every other fixture end) no centres/bands/fills/fades vertex projects past the join by more than 0.75 m",
+     "check": "tests/browser/drive214.mjs",
+     "observes": "the built board's centres/bands/fills/fades vertices projected against every fixture end's join, end-to-end through buildFamilies, junctionPairs and mergeStrands"
+    },
+    {
+     "behaviour": "A junction run-through stays intact: a street's centre paint passes through a route-junction vertex with paint on both sides and no fade near it",
+     "case": "C7 junction run-through intact: Velmar\\'s centre paint passes through the Astona W junction vertex with at least 10 m of paint on both sides, and no fade feature comes within 25 m of it",
+     "check": "tests/browser/drive214.mjs",
+     "observes": "the built board's centre features around the Astona W junction vertex and the fade features' distance to it"
+    },
+    {
+     "behaviour": "computeBoundaryEnds derives each boundary end's record at the interpolated point along the run: the census fixture's 7 records at their census ends with their census join distances",
+     "case": "A1 computeBoundaryEnds derives exactly the census fixture from the Vaughan extract: 7 records, each at its census end with its census join distance",
+     "check": "tests/browser/drive214.mjs",
+     "observes": "computeBoundaryEnds run in the page over the Vaughan extract, compared record-for-record with the census fixture"
+    },
+    {
+     "behaviour": "Pack end derivation keeps its census: exactly 15 records (7 boundary at fade 15, 8 dead at fade 10), every dead join at its end",
+     "case": "A1 pack ends: exactly 15 records - 7 boundary at fade 15, 8 dead at fade 10 on the proven streets, every dead join == its end",
+     "check": "tests/browser/drive220.mjs",
+     "observes": "the shipped pack's ends records and their fade lengths, derived through computeBoundaryEnds and computeDeadEnds"
+    }
+   ],
+   "files": {
+    "parts/create-packs.js": "eb45b2fd96582e9c0e8d6c5016e01acacbf4428ff378970705f00460d79dcfc7",
+    "parts/engine.js": "6dc83a5196f146ebc566505398f3c8dea18d8598be304ac579682efb15dab4fd"
+   },
+   "issued": "2026-12-01 garden-duty"
   }
  ]
 }

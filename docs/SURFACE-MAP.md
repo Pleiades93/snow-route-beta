@@ -6,6 +6,13 @@ and the rule that governs it. Seeded from the snow surface census of
 surface change - briefs reference this map when a change touches a
 surface.
 
+GARDEN DUTY (2026-12-01): clone burn-down in the paint
+engine and the create flow - junctionPairs' private bridge
+veto copy deleted (its calls run through pathBadNear) and
+computeBoundaryEnds' interpolation copy deleted (atD
+delegates to sliceLine). No surface, element or behaviour
+changed. Map reviewed; no update needed beyond this note.
+
 S1 type-safety round (2026-11-27): parts/ changed by JSDoc
 annotation only - no surface, element or behaviour changed. Map
 reviewed against the change; no update needed.

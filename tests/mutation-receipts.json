@@ -4515,6 +4515,19 @@
    "red": "PR #307 codex review gate FAILURE on the drive150 header of the same shape - history in code comments against the repo's blocking comment rule",
    "green": "post-rewrite tree: drive156 39/41 - the only misses are 158-B3/B4 frame-evidence checks (INSUFFICIENT OBSERVATION on the shared rig, standing adjudication; CI judges)",
    "issued": "2026-12-01 full-street-names (Beta 1.320)"
+  },
+  {
+   "id": "garden-topo-ranges-segreal-2026-12-01",
+   "check": "tests/proof/proof-topo-ranges.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-topo-ranges.mjs": "e6269f5930a30062fe6d44631c135f3e0091b3cea2c92d30d7377db8bd40b0b7",
+    "parts/engine.js": "6dc83a5196f146ebc566505398f3c8dea18d8598be304ac579682efb15dab4fd"
+   },
+   "mutation": "one TOPO.segReal( call site in pathBadNear (parts/engine.js) renamed to TOPO.segRealGone(, dropping the site count 13 -> 12",
+   "red": "proof-topo-ranges 13 passed, 1 failed: check 2c (13 sites) fails alone under the mutation (run 2026-12-01, this tree)",
+   "green": "proof-topo-ranges 14 passed, 0 failed on the clean garden-duty tree (run 2026-12-01)",
+   "issued": "2026-12-01 garden-duty"
   }
  ]
 }
