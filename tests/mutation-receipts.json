@@ -4479,6 +4479,42 @@
    "red": "post-fix app, pre-derivation drive: P7-P9 FAIL (the .cvNm 'Velmar' find returns nothing); the intermediate drive then died at S5 with fatal 'Cannot read properties of undefined (reading tm)' - 16 checks recorded before the catch",
    "green": "Beta 1.320 tree at final bytes (post PR-limits wrap): drive192 54/54 checks PASS, 0 exceptions",
    "issued": "2026-12-01 full-street-names (Beta 1.320)"
+  },
+  {
+   "id": "full-names-drive250-r3",
+   "check": "tests/browser/drive250.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/drive250.mjs": "41b73fd054255aad982b8c2ed825289f141fc7ddf3f06b94f6ca4c400d6c80cd"
+   },
+   "mutation": "review hardening: drive250 gained P7, the pairing collision case (a tile spelling that is itself a street key); parts/app2.js dispPairs gained the matching guard (skip key spellings; cache keyed on both lists)",
+   "red": "pre-guard app at the round's final bytes: drive250 32/33 - P7 FAIL, dispName('Broadway') returned 'Broadway Avenue' for the bare street",
+   "green": "post-guard tree: drive250 33/33 checks PASS (P2 pairing still 34/34 on the shipped pack)",
+   "issued": "2026-12-01 full-street-names (Beta 1.320)"
+  },
+  {
+   "id": "full-names-drive150-r3",
+   "check": "tests/browser/drive150.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/drive150.mjs": "7b197f64528f8efecc0e1b4e402879f4ee62b94d1cd5f5e44253170318aca25b"
+   },
+   "mutation": "review pass: the file's header premise block was rewritten as short rationale spans with no version history (Codex P1 on PR #307)",
+   "red": "PR #307 codex review gate FAILURE - thread on drive150's header: historical version changes recorded in code comments, against the repo's blocking comment rule",
+   "green": "post-rewrite tree: drive150 38/38 checks PASS, 0 exceptions; limits worklist clean",
+   "issued": "2026-12-01 full-street-names (Beta 1.320)"
+  },
+  {
+   "id": "full-names-drive156-r3",
+   "check": "tests/browser/drive156.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/drive156.mjs": "9d040dd8a33ba75db56a5e6a344fb1a7a1b78c20403f1605d3799cf902c738e9"
+   },
+   "mutation": "review pass: the file's header premise block was rewritten as short rationale spans with no version history (same shape as the drive150 Codex P1)",
+   "red": "PR #307 codex review gate FAILURE on the drive150 header of the same shape - history in code comments against the repo's blocking comment rule",
+   "green": "post-rewrite tree: drive156 39/41 - the only misses are 158-B3/B4 frame-evidence checks (INSUFFICIENT OBSERVATION on the shared rig, standing adjudication; CI judges)",
+   "issued": "2026-12-01 full-street-names (Beta 1.320)"
   }
  ]
 }

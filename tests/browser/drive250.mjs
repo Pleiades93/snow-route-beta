@@ -42,6 +42,16 @@ ok('P5 the fit form shortens only the listed suffixes (Ridge untouched, Avenue s
 ok('P6 dispFitName: Kingsnorth Blvd, Velmar Dr | ' + P.fitKings + ' / ' + P.fitVelmar,
   P.fitKings === 'Kingsnorth Blvd' && P.fitVelmar === 'Velmar Dr');
 
+const P7 = await J(`(() => { const tn = ROUTE_TILE_NAMES.slice(); const sn = STREETNAMES.slice();
+  ROUTE_TILE_NAMES.length = 0; ROUTE_TILE_NAMES.push('Broadway', 'Broadway Avenue', 'Velmar Drive');
+  STREETNAMES.length = 0; STREETNAMES.push('Broadway', 'Broadway Avenue', 'Velmar');
+  const r = { bare: dispName('Broadway'), full: dispName('Broadway Avenue'), mate: dispName('Velmar') };
+  ROUTE_TILE_NAMES.length = 0; ROUTE_TILE_NAMES.push(...tn);
+  STREETNAMES.length = 0; STREETNAMES.push(...sn);
+  return r; })()`);
+ok('P7 a spelling that is itself a street key is never the full form of another street | ' + JSON.stringify(P7),
+  P7.bare === 'Broadway' && P7.full === 'Broadway Avenue' && P7.mate === 'Velmar Drive');
+
 // ---------- A: Streets sheet rows + the note editor label ----------
 await ev(`$('streetsBtn').click(); true`);
 ok('A0 the Streets sheet opens', await poll(`document.querySelectorAll('.srow').length > 0`, 10000));

@@ -1,8 +1,8 @@
 import { launchDrive, bootThrough, finish, resetRoute } from './harness.mjs';
 import { PACK5W } from './pack-expect.mjs'; // premise derivation (Tranche 4 / T2, 2026-11-08): expectations about the shipped world derive from source - see pack-expect.mjs
-// Premise (DA-04, Beta 1.144): draft and saved packs key streets by FULL map name; display forms follow Beta 1.320.
+// Premise: the create draft and the packs it saves key streets by their FULL map name.
 
-// J-section streets ('Faraway Avenue', 'Farfaraway Avenue', 'Edgewater Avenue', 'Crosscell Avenue', the crPending key) read full-name, as does P1's expectation.
+// Panel rows show the full name; preview rows show the fit form; J-section fixture streets and P1's expectation read full-name.
 
 // The photo-import fixtures keep their authored keys ('Bordeaux') - the import keeps the file's own keys.
 import fs from 'node:fs';

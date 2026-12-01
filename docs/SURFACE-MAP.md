@@ -292,7 +292,10 @@ form (Blvd, Ave, Dr, and the rest): the selection
 pop-up's title and the create pick rows. The on-map
 labels keep the short form, and the short names stay
 the storage keys throughout - the change is display
-only. No new surface or element, no snow status
+only. The pairing behind it skips any tile spelling
+that is itself a street key, so a bare street name is
+never shown under a suffixed twin's full name.
+No new surface or element, no snow status
 changed.
 
 ## The snow rule (one rule, app-wide)

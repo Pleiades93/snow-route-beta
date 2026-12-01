@@ -4,13 +4,13 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "canonical_registry_sha256": "dd8a907cfdac7aaf118f3d8ac9584a73bb8a2760a249ebbece4a4449a45fd17a",
+  "canonical_registry_sha256": "f66ee7056159042e1bba45b5b4fdc72c6ea804478b47de5a36bc2c5c8e109aad",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "69a52fd738bdbea4adf8b132f5e7980c1acfaba562d768a383a84e0732d667e2",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "canonical": 1957,
-   "included": 1925,
+   "canonical": 1958,
+   "included": 1926,
    "excluded_total": 32,
    "excluded_by_reason": {
     "target outside the repo tree": 19,
@@ -17176,6 +17176,15 @@
    "fix_id": "full-street-names",
    "id": "full-names-create-bar-full",
    "pattern": "$('crSbName').textContent = s;",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-01",
+   "file": "parts/app2.js",
+   "fix": "Full Street Names Phase (Beta 1.320): the display pairing skips any tile spelling that is itself a street key, so a bare street name is never shown under a suffixed twin's full name. drive250 P7 reads the case live.",
+   "fix_id": "full-street-names",
+   "id": "full-names-pairing-key-guard",
+   "pattern": "if (STREETNAMES.indexOf(t) >= 0) continue;",
    "type": "grep_present"
   }
  ]

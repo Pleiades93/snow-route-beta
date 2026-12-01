@@ -1,6 +1,6 @@
-// Premise (DA-04, Beta 1.144): draft keys, sector state, panel properties and saved-pack keys are the FULL map names.
+// Premise: draft keys, sector state, panel properties and saved-pack keys are the FULL map names ('Long Road', 'Alpha Street').
 
-// Through 1.143 they were the shortened forms ('Long', 'Alpha'); row-text finds now match the panel's full-name display (Beta 1.320).
+// Row-text finds match the panel's display: the full name on panel rows, the fit form in tight seats.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

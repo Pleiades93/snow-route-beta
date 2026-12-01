@@ -4162,6 +4162,107 @@
     "parts/whatsnew.js": "5aa0a3c2e3447b2edcf30b6bf6eb8e44b6ed2221c46d5636738f5187a80191e2"
    },
    "issued": "2026-12-01 full-street-names (Beta 1.320)"
+  },
+  {
+   "id": "full-street-names-r3",
+   "kind": "cut",
+   "surface": "street name display across the app (Streets sheet, note editor, selection pop-up, note pop-up, Previous cleans, snow log, create flow)",
+   "cut": "the short form as the displayed street name on every off-map surface",
+   "changed": [
+    "parts/app2.js",
+    "parts/app3.js",
+    "parts/app4.js",
+    "parts/create-pick.js",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "behaviour": "Streets sheet rows still name their street - now in full",
+     "case": "A1 a Streets row shows the full name (Velmar Drive)",
+     "check": "tests/browser/drive250.mjs",
+     "observes": "the .nm text of Velmar's row in the Streets sheet"
+    },
+    {
+     "behaviour": "The longest row name still fits its row on one line with the Locate pill seated",
+     "case": "A2 the longest secondary shows full, one line, pill seated (Kingsnorth Boulevard)",
+     "check": "tests/browser/drive250.mjs",
+     "observes": "Kingsnorth's row: text, row height, name height and the pill's containment"
+    },
+    {
+     "behaviour": "The note editor still heads itself with its street - now in full",
+     "case": "A3 the note editor label shows the full name",
+     "check": "tests/browser/drive250.mjs",
+     "observes": "the .nedLbl text of the inline note editor opened for Velmar"
+    },
+    {
+     "behaviour": "The selection pop-up still titles itself with its street - the fit form, unclipped",
+     "case": "B1 selName shows the fit form with no clipping (Kingsnorth Blvd)",
+     "check": "tests/browser/drive250.mjs",
+     "observes": "#selName's text and scroll/client widths with the pop-up open on Kingsnorth"
+    },
+    {
+     "behaviour": "The note pop-up still titles itself with its street - now in full",
+     "case": "C4 the note pop-up title is the full street name",
+     "check": "tests/browser/drive245.mjs",
+     "observes": "the note pop-up's title text for Velmar, opened from the selection pop-up"
+    },
+    {
+     "behaviour": "Notes still save and read back under the short key (the display change touches no stored byte)",
+     "case": "C2 the note saves under the SHORT key and reads back (display-only)",
+     "check": "tests/browser/drive250.mjs",
+     "observes": "the stored note record's key after saving from the pop-up titled in full"
+    },
+    {
+     "behaviour": "Previous cleans rows still name their streets - now in full, cleaned and noted-only alike",
+     "case": "D1 Previous cleans rows show full names (cleaned + noted-only)",
+     "check": "tests/browser/drive250.mjs",
+     "observes": "the .cvNm texts in a saved clean's detail, both row families"
+    },
+    {
+     "behaviour": "The exported snow log still names its streets - now in full",
+     "case": "X9 an archived clean prints its street count and street lines in the snow log",
+     "check": "tests/browser/drive143.mjs",
+     "observes": "the archived clean's street lines in buildReport's output"
+    },
+    {
+     "behaviour": "Create preview rows still name their street - the fit form in the tight seat",
+     "case": "F1 the preview row shows the fit form, unclipped (Kingsnorth Blvd)",
+     "check": "tests/browser/drive250.mjs",
+     "observes": "the .crName text and scroll/client widths of a preview row"
+    },
+    {
+     "behaviour": "Create panel rows still name their street - in full in the wider seat",
+     "case": "F3 the panel row shows the full name",
+     "check": "tests/browser/drive250.mjs",
+     "observes": "the .crPName text of a panel row"
+    },
+    {
+     "behaviour": "The on-map labels still carry the short names, as Andrew ruled",
+     "case": "G1 the on-map label features still carry the SHORT keys",
+     "check": "tests/browser/drive250.mjs",
+     "observes": "the label features' name properties for all 34 streets"
+    },
+    {
+     "behaviour": "The geometry fingerprint is unchanged by the display pass",
+     "case": "G3 the geometry fingerprint is unchanged by the display pass",
+     "check": "tests/browser/drive250.mjs",
+     "observes": "geoFingerprint() before and after exercising every renamed surface"
+    },
+    {
+     "behaviour": "A fresh save still keys on the short name",
+     "case": "G4 a fresh save still keys on the SHORT name",
+     "check": "tests/browser/drive250.mjs",
+     "observes": "the stored save JSON's keys after a fresh save"
+    }
+   ],
+   "files": {
+    "parts/app2.js": "33ea91cd7d254f72c8b360f17bdff0d88224bd2fb4dc55d872af22ea60df6b4b",
+    "parts/app3.js": "0ac6bfcd2036c524a54c4b3c42a67578dda6003431b4a4cf96b1fe91e4c37484",
+    "parts/app4.js": "efd82bf61fbfb7462bbb707e6754bce0bd0ebf8b38800bdb5a16c18e97d9e033",
+    "parts/create-pick.js": "fd713d8f89ee4ed2b425d7ff6c22e53fd1bd4e90e8143ee56b81b87eb5827d4d",
+    "parts/whatsnew.js": "5aa0a3c2e3447b2edcf30b6bf6eb8e44b6ed2221c46d5636738f5187a80191e2"
+   },
+   "issued": "2026-12-01 full-street-names (Beta 1.320)"
   }
  ]
 }

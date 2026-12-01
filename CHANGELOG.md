@@ -24,7 +24,13 @@ rows now read the same way as the main app's. drive250
 pins the pairing (all 34 streets, Fifth to 5th Avenue),
 each surface's landed form, and the display-only guards;
 the drives whose premises moved (88, 128, 135, 143, 150,
-156, 165, 187, 192, 245) were re-derived.
+156, 165, 187, 192, 245) were re-derived. Review hardening,
+same round: the pairing now skips any tile spelling that
+is itself a street key, so a created route holding both a
+bare name and its suffixed twin (Broadway beside Broadway
+Avenue) can never show the bare street under the twin's
+name - drive250's P7 pins the case, red before the guard,
+green after.
 
 ## Beta 1.319 — 2026-12-01
 

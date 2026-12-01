@@ -64,10 +64,12 @@ function suffixShort(full) { // the tight-space form of a full name: only the su
 let dispCache = { sig: '', map: new Map() };
 /** @returns {Map<string, string>} */
 function dispPairs() { // key -> full name, paired from the tile spellings by the short-name rule
-  const sig = ROUTE_TILE_NAMES.join('|');
+  const sig = ROUTE_TILE_NAMES.join('|') + '#' + STREETNAMES.join('|');
   if (dispCache.sig === sig) return dispCache.map;
   const map = new Map();
-  for (const t of ROUTE_TILE_NAMES) { const k = shortStreetName(t); if (!map.has(k) || (map.get(k) === k && t !== k)) map.set(k, t); }
+  for (const t of ROUTE_TILE_NAMES) { // a spelling that is itself a street key names its own street only
+    if (STREETNAMES.indexOf(t) >= 0) continue;
+    const k = shortStreetName(t); if (!map.has(k) || (map.get(k) === k && t !== k)) map.set(k, t); }
   dispCache = { sig, map };
   return map;
 }
