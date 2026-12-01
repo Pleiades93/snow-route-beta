@@ -5476,6 +5476,130 @@
     "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
    },
    "issued": "2026-11-30"
+  },
+  {
+   "id": "m009-settlement",
+   "kind": "app",
+   "anchors": {
+    "elements": [
+     "mapNote"
+    ],
+    "functions": [
+     "bootMap",
+     "noteMapState"
+    ],
+    "guards": []
+   },
+   "changed": [
+    "parts/app2.js"
+   ],
+   "rows": [
+    {
+     "id": "caller:bootMap:parts/app2.js:waitForLib",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - bootMap() is called from waitForLib in parts/app2.js",
+     "status": "na",
+     "note": "na: an entry door into bootMap, not a reader of the changed value. The mutant changes only tilesOk's initial value, read solely by bootMap's watchdog (the covered row); bootMap's invocation from waitForLib is unchanged."
+    },
+    {
+     "id": "caller:bootMap:parts/app5.js:__bootTail",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - bootMap() is called from __bootTail in parts/app5.js",
+     "status": "na",
+     "note": "na: the normal entry door into bootMap; invocation unchanged by the mutant, and this path never reads tilesOk."
+    },
+    {
+     "id": "caller:noteMapState:parts/app2.js:bootMap",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - noteMapState() is called from bootMap in parts/app2.js",
+     "status": "covered",
+     "note": "covered: the changed mechanism itself - bootMap's 9 s watchdog reads tilesOk's initial value and calls noteMapState with basemapDead set. drive115 A3 and B3 read basemapDead after a dead-tile boot; this PR's CI runs drive115 against the mutant (expect A3/B3 FAIL) and the clean nightly (run 46586828605) read it 18/18 PASS."
+    },
+    {
+     "id": "caller:noteMapState:parts/app2.js:map:error",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - noteMapState() is called from map:error in parts/app2.js",
+     "status": "na",
+     "note": "na: the error handler arms mapNoteArmed on fetch failures; it never reads tilesOk, so the mutant cannot change its behaviour."
+    },
+    {
+     "id": "caller:noteMapState:parts/app2.js:map:load",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - noteMapState() is called from map:load in parts/app2.js",
+     "status": "na",
+     "note": "na: the load handler re-evaluates the notice from glOk and basemapDead. basemapDead starts false on both trees; only the watchdog's later write differs, and that write is the covered bootMap row."
+    },
+    {
+     "id": "caller:noteMapState:parts/app2.js:map:sourcedata",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - noteMapState() is called from map:sourcedata in parts/app2.js",
+     "status": "covered",
+     "note": "covered: the recovery sibling - a landed tile increments tilesOk here and clears basemapDead through this call. drive115 C1 observes the clear (first successful load auto-hides the notice). The counter's absolute value is read nowhere else, so the mutant cannot change this path's behaviour."
+    },
+    {
+     "id": "caller:noteMapState:parts/app2.js:top-level",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - noteMapState() is called from top-level in parts/app2.js",
+     "status": "na",
+     "note": "na: the 15 s arming timer reads glOk only; it never reads tilesOk."
+    },
+    {
+     "id": "caller:noteMapState:parts/app2.js:waitForLib",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - noteMapState() is called from waitForLib in parts/app2.js",
+     "status": "na",
+     "note": "na: the library-never-arrives path sets basemapDead itself at 15 s and calls noteMapState directly; it never reads tilesOk, so the mutant cannot reach it."
+    },
+    {
+     "id": "gesture:parts/app2.js:map:error",
+     "kind": "gesture",
+     "source": "derived: handler scan - the map error handler in parts/app2.js touches noteMapState without dismissing it",
+     "status": "na",
+     "note": "na: the same error handler as the caller row; it arms mapNoteArmed and never reads tilesOk."
+    },
+    {
+     "id": "gesture:parts/app2.js:map:load",
+     "kind": "gesture",
+     "source": "derived: handler scan - the map load handler in parts/app2.js touches noteMapState without dismissing it",
+     "status": "na",
+     "note": "na: the same load handler as the caller row; it reads glOk and basemapDead, whose initial values the mutant does not change."
+    },
+    {
+     "id": "gesture:parts/app2.js:map:sourcedata",
+     "kind": "gesture",
+     "source": "derived: handler scan - the map sourcedata handler in parts/app2.js touches noteMapState without dismissing it",
+     "status": "covered",
+     "note": "covered: the same sourcedata handler as the caller row; drive115 C1 observes its recovery effect on the notice."
+    },
+    {
+     "id": "theme:mapNote",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #mapNote has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "covered: drive115 reads the notice's geometry in both themes on this battery - A6-A8 (day) and D4-D6 (night). The mutant changes no face, colour or layout value those checks read."
+    }
+   ],
+   "files": {
+    "parts/app1.js": "4433f60e301e2a437f1042bf27e78a58b44445fc65abffffc904a73a93c74a05",
+    "parts/app2.js": "d130595e376e6ec8263487764c5e625d5114d75e7735b12824024204e36122b1",
+    "parts/app3.js": "687b0c00497457b05def1ffb7460b7af1128237b8ea5b63dd820e01597a25810",
+    "parts/app4.js": "604d2532349c433ad06076a9fa4ab6b22e1962604166555e5994a9975e06c118",
+    "parts/app5.js": "8c9e93960fb38a7cbafc1faefaaffcff2a27e7459e37e7611de53bd61eabbb10",
+    "parts/brand-snow.js": "2a421c3d4ac2c47455dae4988a4d7aea0204638a51e8a52b19c088e7f26e6db9",
+    "parts/create-cache.js": "5ac2fa634dfde56fdc545ef5963c30247146bf38ec0b64e477560b6db87c6feb",
+    "parts/create-citydata.js": "492abf8d258aa32ca6627c6da40f45fe0b62316b6e6355c3b7896f1bb303c765",
+    "parts/create-fetch.js": "7c3688ffd0e8a83f88377548654d4c65c5e43c49fdf81c1945a208a161e65f7a",
+    "parts/create-packs.js": "6870ba2462fdc054360db129c613f0d8f1a4f23dac53f87f05b8a26aa3885b35",
+    "parts/create-pick.js": "c38c2101d9e52d98db73c16eeb799af49fbbc93b6ad9da3d150f21b907b711ef",
+    "parts/create-save.js": "f84ccb213df2c923a16a500603dc9b6b6e462058820f53c0a796bfbb2c731c99",
+    "parts/data.js": "b0ba66e297ee43e1caa4339ee607775ebf38cfeafd5c15bd8c0efcc0fae75545",
+    "parts/engine.js": "9c4caf7d6c7d93fd5d1178778a5230182d143e9b53addb00559f54006811b555",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "56bfe811bcb869f1c83088eaeb377ad3dbb134d9e8957665c7095fe17ab488d0",
+    "parts/head.html": "ca911feeadc2967347061c489e7411038beacb2fa06aaad4c0466bb9e5f796c8",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-12-01"
   }
  ]
 }

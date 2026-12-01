@@ -3819,6 +3819,18 @@
     "parts/whatsnew.js": "56bfe811bcb869f1c83088eaeb377ad3dbb134d9e8957665c7095fe17ab488d0"
    },
    "issued": "2026-11-30"
+  },
+  {
+   "id": "m009-settlement",
+   "kind": "no-cut",
+   "reason": "M009 settlement experiment: the branch carries the deliberate tilesOk 0->1 mutant so CI can run drive115 against it; nothing is cut, the PR is closed unmerged and no behaviour change is proposed for main",
+   "changed": [
+    "parts/app2.js"
+   ],
+   "files": {
+    "parts/app2.js": "d130595e376e6ec8263487764c5e625d5114d75e7735b12824024204e36122b1"
+   },
+   "issued": "2026-12-01"
   }
  ]
 }

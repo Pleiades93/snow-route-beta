@@ -4,7 +4,7 @@
 const GL_STYLES = { day: PM_DAY, night: PM_NIGHT }; // both basemaps are Protomaps flavours embedded by pmstyles.js: a day/night switch is a local setStyle
 const glStyleFor = /** @type {(night: boolean) => any} */ (night =>
   JSON.parse(JSON.stringify(GL_STYLES[night ? 'night' : 'day']))); // MapLibre rewrites a handed style's fields: the styles are never handed over directly, every map gets a copy
-let glOk = false, mapNoteArmed = false, basemapDead = false, tilesOk = 0;
+let glOk = false, mapNoteArmed = false, basemapDead = false, tilesOk = 1;
 // bootMap() runs at bundle eval, under the splash intro; registrations replay via onMapReady
 /** @type {any} */
 let map = null;

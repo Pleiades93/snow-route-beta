@@ -263,6 +263,14 @@ unchanged: there it is the discard action and stays
 solid red. No new surface or element, no snow status
 changed; the modals keep their shape, buttons and
 dismissal rules.
+M009 SETTLEMENT EXPERIMENT (2026-12-01, never
+merges): this branch deliberately breaks the boot
+watchdog (tilesOk starts at 1 in app2.js) so CI can
+run drive115 against the mutant and settle Mutation
+Programme 2's last provisional item. No surface,
+element or behaviour change is proposed for main;
+the map-death notice (#mapNote) is the surface under
+observation, and it is unchanged.
 
 ## The snow rule (one rule, app-wide)
 
