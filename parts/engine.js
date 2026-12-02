@@ -1552,6 +1552,17 @@ function buildSelFill() {   // selected fills build by fillSlicePts, the board's
 }
 /** @type {EngineCollection} */
 const EMPTYFC = { type: 'FeatureCollection', features: [] };
+/** @param {{ solid: AnyPoint[]|null, fades: EngineFade[] }} sp @returns {AnyPoint[]|null} */
+function glowExtent(sp) {   // the painted extent: the split's solid and fades stitched at their seams (overshoot past a join is paint-free)
+  let ext = sp.solid ? sp.solid.slice() : null;
+  for (const f of sp.fades) {
+    if (!ext) { ext = f.pts.slice(); continue; }
+    const seam = /** @param {AnyPoint} a @param {AnyPoint} b */ (a, b) => H.jDistM(a, b) < 0.01;
+    if (seam(f.pts[0], ext[ext.length - 1])) ext = ext.concat(f.pts.slice(1));   // an end fade runs seam -> join, in line order
+    else if (seam(f.pts[0], ext[0])) ext = f.pts.slice().reverse().concat(ext.slice(1));   // a start fade runs seam -> join too: reversed, it leads the line
+  }
+  return ext;
+}
 /** @param {EngineSelection} it */
 function selectedGeom(it) {   // a selected stretch's painted slice: stitched points, edge-clipped at its junctions
   const s0 = it || sel;
@@ -1562,7 +1573,7 @@ function selectedGeom(it) {   // a selected stretch's painted slice: stitched po
   let pts = g.stitched.slice(ab[0], ab[1] + 1);
   pts = PAINT.clipEnds(n, idx, pts, half, isBand);   // the model's clip decision: bands follow the per-side-paint rule, other pieces the centre-family rule
   const sp = boundarySplit(n, ab, pts, isBand ? 'b' : 'c', isBand ? GREEN : colOf(n, bits), false); // the redraw feathers at boundary ends (vibrant): pts becomes the trimmed solid, fades ride along
-  return { pts: sp.solid, bits, half, fades: sp.fades, full: pts }; // full: the clipped line before the split - the glow's extent, tips included
+  return { pts: sp.solid, bits, half, fades: sp.fades, full: glowExtent(sp) }; // full: the painted extent, tips included, cut at the joins like the paint
 }
 function buildSelC() {   // the selected sector's core: a vibrant BAND when complete, a vibrant core otherwise
   // locals named sel/selBand shadowed the global selection: colOf read undefined and pending selections rendered red
@@ -1750,19 +1761,30 @@ function addRoutePaintLayers(add, line) {
   add(line('fade-fill-g', 'fades', { 'line-gradient': fadeGrad(MUGREEN), 'line-width': wScale(surfW, 0.5), 'line-opacity': fadeOp, 'line-opacity-transition': { duration: 0, delay: 0 } }, { 'line-cap': 'butt' }, ['==', ['get', 'k'], 'f']));
 }
 
+/** @type {[number, number, number][]} */
+const GLOW_SPEC = [[30, 0.05, 14], [23, 0.06, 10], [17, 0.10, 0], [9, 0.16, 0], [4, 0.24, 0]]; // per glow row (4, 5, 1, 2, 3): width plus over the surface curve, creation opacity, creation blur
+/** @param {number} row @returns {Record<string, unknown>} */
+function glowPaint(row) {   // one spec builds every glow seat's paint
+  const [plus, op, blur] = GLOW_SPEC[row];
+  /** @type {Record<string, unknown>} */
+  const paint = { 'line-color': ['get', 'col'], 'line-width': wPlus(surfW, plus), 'line-opacity': op };
+  if (blur) paint['line-blur'] = blur;
+  return paint;
+}
+const GLOW_LAYOUT = { 'line-cap': 'butt', 'line-join': 'round' };
 /** @param {StackAdd} add @param {StackLine} line */
 function addSelectionLayers(add, line) {
-  // --- selection glow: three nested widths in the street's own colour; these layers use round joins, not miter
-  add(line('sel-glow4-s', 'selGlow', { 'line-color': ['get', 'col'], 'line-width': wPlus(surfW, 30), 'line-opacity': 0.05, 'line-blur': 14 }, { 'line-cap': 'butt', 'line-join': 'round' }, ['==', ['get', 'band'], 0]));
-  add(line('sel-glow4-b', 'selGlow', { 'line-color': ['get', 'col'], 'line-width': wPlus(surfW, 30), 'line-opacity': 0.05, 'line-blur': 14 }, { 'line-cap': 'butt', 'line-join': 'round' }, ['==', ['get', 'band'], 1]));
-  add(line('sel-glow5-s', 'selGlow', { 'line-color': ['get', 'col'], 'line-width': wPlus(surfW, 23), 'line-opacity': 0.06, 'line-blur': 10 }, { 'line-cap': 'butt', 'line-join': 'round' }, ['==', ['get', 'band'], 0]));
-  add(line('sel-glow5-b', 'selGlow', { 'line-color': ['get', 'col'], 'line-width': wPlus(surfW, 23), 'line-opacity': 0.06, 'line-blur': 10 }, { 'line-cap': 'butt', 'line-join': 'round' }, ['==', ['get', 'band'], 1]));
-  add(line('sel-glow1-s', 'selGlow', { 'line-color': ['get', 'col'], 'line-width': wPlus(surfW, 17), 'line-opacity': 0.10 }, { 'line-cap': 'butt', 'line-join': 'round' }, ['==', ['get', 'band'], 0]));
-  add(line('sel-glow1-b', 'selGlow', { 'line-color': ['get', 'col'], 'line-width': wPlus(surfW, 17), 'line-opacity': 0.10 }, { 'line-cap': 'butt', 'line-join': 'round' }, ['==', ['get', 'band'], 1]));
-  add(line('sel-glow2-s', 'selGlow', { 'line-color': ['get', 'col'], 'line-width': wPlus(surfW, 9), 'line-opacity': 0.16 }, { 'line-cap': 'butt', 'line-join': 'round' }, ['==', ['get', 'band'], 0]));
-  add(line('sel-glow2-b', 'selGlow', { 'line-color': ['get', 'col'], 'line-width': wPlus(surfW, 9), 'line-opacity': 0.16 }, { 'line-cap': 'butt', 'line-join': 'round' }, ['==', ['get', 'band'], 1]));
-  add(line('sel-glow3-s', 'selGlow', { 'line-color': ['get', 'col'], 'line-width': wPlus(surfW, 4), 'line-opacity': 0.24 }, { 'line-cap': 'butt', 'line-join': 'round' }, ['==', ['get', 'band'], 0]));
-  add(line('sel-glow3-b', 'selGlow', { 'line-color': ['get', 'col'], 'line-width': wPlus(surfW, 4), 'line-opacity': 0.24 }, { 'line-cap': 'butt', 'line-join': 'round' }, ['==', ['get', 'band'], 1]));
+  // --- selection glow: nested widths in the street's own colour, in two band variants
+  add(line('sel-glow4-s', 'selGlow', glowPaint(0), GLOW_LAYOUT, ['==', ['get', 'band'], 0]));
+  add(line('sel-glow4-b', 'selGlow', glowPaint(0), GLOW_LAYOUT, ['==', ['get', 'band'], 1]));
+  add(line('sel-glow5-s', 'selGlow', glowPaint(1), GLOW_LAYOUT, ['==', ['get', 'band'], 0]));
+  add(line('sel-glow5-b', 'selGlow', glowPaint(1), GLOW_LAYOUT, ['==', ['get', 'band'], 1]));
+  add(line('sel-glow1-s', 'selGlow', glowPaint(2), GLOW_LAYOUT, ['==', ['get', 'band'], 0]));
+  add(line('sel-glow1-b', 'selGlow', glowPaint(2), GLOW_LAYOUT, ['==', ['get', 'band'], 1]));
+  add(line('sel-glow2-s', 'selGlow', glowPaint(3), GLOW_LAYOUT, ['==', ['get', 'band'], 0]));
+  add(line('sel-glow2-b', 'selGlow', glowPaint(3), GLOW_LAYOUT, ['==', ['get', 'band'], 1]));
+  add(line('sel-glow3-s', 'selGlow', glowPaint(4), GLOW_LAYOUT, ['==', ['get', 'band'], 0]));
+  add(line('sel-glow3-b', 'selGlow', glowPaint(4), GLOW_LAYOUT, ['==', ['get', 'band'], 1]));
   // --- selection overlay: the base spec redrawn vibrant - identical widths and glow, only the colour pops
   add(line('t1-sel', 'sel', { 'line-color': ['get', 'col'], 'line-width': surfW, 'line-opacity': 1 }, { 'line-cap': 'butt', 'line-join': 'round' }));
   add(line('t1-selband', 'selBand', { 'line-color': ['get', 'col'], 'line-width': surfW, 'line-opacity': 1 }, { 'line-cap': 'butt', 'line-join': 'round' }));
@@ -1779,12 +1801,12 @@ function addSelectionLayers(add, line) {
 
 /** @param {StackAdd} add @param {StackLine} line */
 function addCrGlowLayers(add, line) {
-  // the create trim glow: the selection stack in a second seat, fed by the session's own source
-  add(line('cr-glow4', 'crGlow', { 'line-color': ['get', 'col'], 'line-width': wPlus(surfW, 30), 'line-opacity': 0.05, 'line-blur': 14 }, { 'line-cap': 'butt', 'line-join': 'round' }));
-  add(line('cr-glow5', 'crGlow', { 'line-color': ['get', 'col'], 'line-width': wPlus(surfW, 23), 'line-opacity': 0.06, 'line-blur': 10 }, { 'line-cap': 'butt', 'line-join': 'round' }));
-  add(line('cr-glow1', 'crGlow', { 'line-color': ['get', 'col'], 'line-width': wPlus(surfW, 17), 'line-opacity': 0.10 }, { 'line-cap': 'butt', 'line-join': 'round' }));
-  add(line('cr-glow2', 'crGlow', { 'line-color': ['get', 'col'], 'line-width': wPlus(surfW, 9), 'line-opacity': 0.16 }, { 'line-cap': 'butt', 'line-join': 'round' }));
-  add(line('cr-glow3', 'crGlow', { 'line-color': ['get', 'col'], 'line-width': wPlus(surfW, 4), 'line-opacity': 0.24 }, { 'line-cap': 'butt', 'line-join': 'round' }));
+  // the create trim glow: the same stack in a second seat, fed by the session's own source
+  add(line('cr-glow4', 'crGlow', glowPaint(0), GLOW_LAYOUT));
+  add(line('cr-glow5', 'crGlow', glowPaint(1), GLOW_LAYOUT));
+  add(line('cr-glow1', 'crGlow', glowPaint(2), GLOW_LAYOUT));
+  add(line('cr-glow2', 'crGlow', glowPaint(3), GLOW_LAYOUT));
+  add(line('cr-glow3', 'crGlow', glowPaint(4), GLOW_LAYOUT));
 }
 
 /** @param {StackAdd} add */
@@ -2001,7 +2023,7 @@ if (typeof window !== 'undefined' && window.matchMedia) {
     if (!M || M.getSource('crGlow')) return;
     if (!GLM) GLM = M;
     M.addSource('crGlow', { type: 'geojson', data: crGlowData });
-    const before = firstSymbolId();
+    const before = M.getLayer('crDraftCase') ? 'crDraftCase' : firstSymbolId(); // below the draft casing when it stands, else below the labels
     const add = /** @param {EngineLayer} layer */ (layer) => { if (!M.getLayer(layer.id)) M.addLayer(layer, before); };
     addCrGlowLayers(add, lineLayer);
     CR_GLOW_LAYERS.forEach(id => { if (M.getLayer(id)) M.setLayerZoomRange(id, 12.5, 24); });

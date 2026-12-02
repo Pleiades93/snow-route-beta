@@ -4915,6 +4915,152 @@
     "parts/whatsnew.js": "ce1c7602a3fad0408d069dff36565e41e5572bc2fd75eeded967aab70e431949"
    },
    "issued": "2026-12-01 glow-phase r6 (final bytes, post-restore repair)"
+  },
+  {
+   "id": "glow-phase-r7",
+   "kind": "cut",
+   "surface": "the create-flow trim glow (syncCrGlow's feed and its paint seat)",
+   "cut": "the metre-built WebGL shader glow was deleted whole; the create glow is now the engine's selection-glow stack in a second seat (crGlow source + cr-glow layers), fed through GLP.setCrGlow",
+   "changed": [
+    "parts/create-pick.js",
+    "parts/engine.js",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "behaviour": "The trim street glows while its sector session is open, in the street's own colour",
+     "case": "C2 the create glow is the engine stack in a second seat: five cr-glow layers over a fed crGlow source",
+     "check": "tests/browser/drive251.mjs",
+     "observes": "the crGlow source's feature count and the five cr-glow layers' presence with the Valeria session open"
+    },
+    {
+     "behaviour": "The trim glow's size and softness equal the in-route glow's at every zoom (the deleted shader ballooned in ground metres)",
+     "case": "the create halo extent matches the in-route extent within 8 px",
+     "check": "tests/browser/drive251.mjs",
+     "observes": "perpendicular halo extents at z14/z17/z19 on both surfaces (3.5/25/55 px each side at final bytes)"
+    },
+    {
+     "behaviour": "The trim glow breathes with the selection glow's pulse and holds lit under reduced motion",
+     "case": "C7 under reduced motion the create glow holds the same lit value as the route glow (0.04 + 0.05 = 0.09)",
+     "check": "tests/browser/drive251.mjs",
+     "observes": "cr-glow4's live line-opacity under emulated prefers-reduced-motion"
+    },
+    {
+     "behaviour": "A removed sector never glows",
+     "case": "with every sector unchosen the glow source is empty (a removed sector never glows)",
+     "check": "tests/browser/drive251.mjs",
+     "observes": "the crGlow source's feature count after unchoosing all sectors and re-rendering the draft"
+    },
+    {
+     "behaviour": "Closing the trim session puts the glow out",
+     "case": "closing the trim session leaves the glow source empty",
+     "check": "tests/browser/drive251.mjs",
+     "observes": "the crGlow source's feature count after crCloseSectors"
+    },
+    {
+     "behaviour": "The glow seats below the draft stack and the labels (the shader inserted before crDraftCase)",
+     "case": "B1 every draft layer seats BELOW the first label layer, the trim glow (the engine cr-glow stack) seats below the labels AND below crDraftCase, and the WebGL shader layer is gone",
+     "check": "tests/browser/drive220.mjs",
+     "observes": "live layer order indices for the five cr-glow layers, crDraftCase, the first label layer, and crGlowShader's absence"
+    },
+    {
+     "behaviour": "syncCrGlow stays the one writer: the session street's chosen sectors only, while trimming",
+     "case": "S1 - trim glow covers the chosen sectors only",
+     "check": "tests/proof/proof-trim-glow-path-pills.mjs",
+     "observes": "the feature set handed to GLP.setCrGlow for chosen [0,2], [1], whole-street and closed-session states"
+    },
+    {
+     "behaviour": "Fed parts are stitched into continuous runs so interior joints carry no cap fans (the anti-blotch rule the mesh needed, kept for the line stack)",
+     "case": "G: the defect feed stitches to two features - the chained street and the unmerged crossing street",
+     "check": "tests/proof/proof-create-glow-casing-fix.mjs",
+     "observes": "crGlowStitchFeats' output on chained parts with repeated points"
+    },
+    {
+     "behaviour": "The shader construction stays deleted (no custom layer, mesh builder, ring table or casing-half coupling in create-pick)",
+     "case": "G: the shader construction is deleted (no custom layer, no mesh builder, no rings, no casing-half helper)",
+     "check": "tests/proof/proof-shader-glow-round.mjs",
+     "observes": "absence of the shader's construction literals in parts/create-pick.js"
+    }
+   ],
+   "files": {
+    "parts/create-pick.js": "816458748793009b19d4afddd27b3fba39fc69ecaf01c4509bf8519c466f4c40",
+    "parts/engine.js": "9cf7b654adb4b90130c8de5f0f47bb1c357d3c66fb55bc43477ed6e37d5e4a3f",
+    "parts/whatsnew.js": "ce1c7602a3fad0408d069dff36565e41e5572bc2fd75eeded967aab70e431949"
+   },
+   "issued": "2026-12-01 glow-phase r7 (final bytes)"
+  },
+  {
+   "id": "glow-phase-r8",
+   "kind": "cut",
+   "surface": "the create-flow trim glow (syncCrGlow's feed and its paint seat)",
+   "cut": "the metre-built WebGL shader glow was deleted whole; the create glow is now the engine's selection-glow stack in a second seat (crGlow source + cr-glow layers), fed through GLP.setCrGlow",
+   "changed": [
+    "parts/create-pick.js",
+    "parts/engine.js",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "behaviour": "The trim street glows while its sector session is open, in the street's own colour",
+     "case": "C2 the create glow is the engine stack in a second seat: five cr-glow layers over a fed crGlow source",
+     "check": "tests/browser/drive251.mjs",
+     "observes": "the crGlow source's feature count and the five cr-glow layers' presence with the Valeria session open"
+    },
+    {
+     "behaviour": "The trim glow's size and softness equal the in-route glow's at every zoom (the deleted shader ballooned in ground metres)",
+     "case": "the create halo extent matches the in-route extent within 8 px",
+     "check": "tests/browser/drive251.mjs",
+     "observes": "perpendicular halo extents at z14/z17/z19 on both surfaces (3.5/25/55 px each side at final bytes)"
+    },
+    {
+     "behaviour": "The trim glow breathes with the selection glow's pulse and holds lit under reduced motion",
+     "case": "C7 under reduced motion the create glow holds the same lit value as the route glow (0.04 + 0.05 = 0.09)",
+     "check": "tests/browser/drive251.mjs",
+     "observes": "cr-glow4's live line-opacity under emulated prefers-reduced-motion"
+    },
+    {
+     "behaviour": "A removed sector never glows",
+     "case": "with every sector unchosen the glow source is empty (a removed sector never glows)",
+     "check": "tests/browser/drive251.mjs",
+     "observes": "the crGlow source's feature count after unchoosing all sectors and re-rendering the draft"
+    },
+    {
+     "behaviour": "Closing the trim session puts the glow out",
+     "case": "closing the trim session leaves the glow source empty",
+     "check": "tests/browser/drive251.mjs",
+     "observes": "the crGlow source's feature count after crCloseSectors"
+    },
+    {
+     "behaviour": "The glow seats below the draft stack and the labels (the shader inserted before crDraftCase)",
+     "case": "B1 every draft layer seats BELOW the first label layer, the trim glow (the engine cr-glow stack) seats below the labels AND below crDraftCase, and the WebGL shader layer is gone",
+     "check": "tests/browser/drive220.mjs",
+     "observes": "live layer order indices for the five cr-glow layers, crDraftCase, the first label layer, and crGlowShader's absence"
+    },
+    {
+     "behaviour": "syncCrGlow stays the one writer: the session street's chosen sectors only, while trimming",
+     "case": "S1 - trim glow covers the chosen sectors only",
+     "check": "tests/proof/proof-trim-glow-path-pills.mjs",
+     "observes": "the feature set handed to GLP.setCrGlow for chosen [0,2], [1], whole-street and closed-session states"
+    },
+    {
+     "behaviour": "Fed parts are stitched into continuous runs so interior joints carry no cap fans (the anti-blotch rule the mesh needed, kept for the line stack)",
+     "case": "G: the defect feed stitches to two features - the chained street and the unmerged crossing street",
+     "check": "tests/proof/proof-create-glow-casing-fix.mjs",
+     "observes": "crGlowStitchFeats' output on chained parts with repeated points"
+    },
+    {
+     "behaviour": "The shader construction stays deleted (no custom layer, mesh builder, ring table or casing-half coupling in create-pick)",
+     "case": "G: the shader construction is deleted (no custom layer, no mesh builder, no rings, no casing-half helper)",
+     "check": "tests/proof/proof-shader-glow-round.mjs",
+     "observes": "absence of the shader's construction literals in parts/create-pick.js"
+    }
+   ],
+   "files": {
+    "parts/create-pick.js": "816458748793009b19d4afddd27b3fba39fc69ecaf01c4509bf8519c466f4c40",
+    "parts/engine.js": "b4a97c0fa49e315b55be7d4aaa168a312779b8c4e07de6060fae41d379d9405d",
+    "parts/whatsnew.js": "ce1c7602a3fad0408d069dff36565e41e5572bc2fd75eeded967aab70e431949"
+   },
+   "issued": "2026-12-01 glow-phase r8 (final bytes)"
   }
  ]
 }

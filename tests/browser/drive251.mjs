@@ -128,6 +128,7 @@ ok('P2a the glow feature reaches the stretch\u2019s own end point (gap <= 2.5 m;
   typeof TIPD.gapM === 'number' && TIPD.gapM <= 2.5);
 const GPCOL = TIPD.col || '#ffc233';
 
+
 // camera helpers for the route side
 const camTo = async (lnglat, z) => { await ev(`map.jumpTo({ center: [${lnglat[1]}, ${lnglat[0]}], zoom: ${z}, pitch: 0, bearing: 0 }); true`); await settle(); };
 const rayOf = async (line, t, max) => { const r = await J(`window.__ray(${JSON.stringify(line)}, ${t})`); return { ...r, max }; };
@@ -206,6 +207,22 @@ ok('P2d no bleed: beside the unselected neighbouring stretch the halo reading st
 const LIT = await J(`map.getPaintProperty('sel-glow4-s', 'line-opacity')`);
 ok('S3 under reduced motion the glow holds its lit value (0.04 + 0.05 = 0.09) | ' + LIT, Math.abs(LIT - 0.09) <= 0.006);
 
+// P2e: at a boundary join the glow is cut at the join like the paint
+await ev(`selectStretch('Valeria', 0, STRETCH.Valeria.line[0]); true`);
+await poll(`(() => { const d = map.getSource('selGlow').serialize().data; return d && d.features && d.features.length === 1; })()`, 15000);
+const JOIN = await J(`(() => {
+  const dM = (a, b) => Math.hypot((a[0] - b[0]) * 111320, (a[1] - b[1]) * 85390);
+  const endsOf = (srcId) => { const d = map.getSource(srcId).serialize().data; const out = [];
+    for (const f of (d.features || [])) { const cs = f.geometry.coordinates.map(c => [c[1], c[0]]); out.push(cs[0], cs[cs.length - 1]); } return out; };
+  const glow = map.getSource('selGlow').serialize().data.features[0].geometry.coordinates.map(c => [c[1], c[0]]);
+  const paintEnds = [...endsOf('sel'), ...endsOf('selBand'), ...endsOf('selFades')];
+  const far = (pt) => Math.min(...paintEnds.map(e => dM(e, pt)));
+  return { off0: far(glow[0]), off1: far(glow[glow.length - 1]) };
+})()`);
+ok('P2e the glow is cut at the boundary join like the paint (both ends within 2.5 m of a paint end) | off ' + JOIN.off0.toFixed(1) + ' / ' + JOIN.off1.toFixed(1) + ' m',
+  JOIN.off0 <= 2.5 && JOIN.off1 <= 2.5);
+await ev(`deselect(); true`);
+
 // ---------- Part 1: the create trim glow ----------
 // profiles project onto Valeria's in-route colour
 await ev(`selectStretch('Valeria', 0, STRETCH.Valeria.line[0]); true`);
@@ -281,11 +298,13 @@ await ev(`(() => { enterCreate('pick'); return true; })()`);
 await ev(`(() => { const pack = ROUTE_PACKS.find(p => p.id === '5w'); crAddStreet('Greenpark', pack.roads['Greenpark']); return true; })()`);
 await ev(`crOpenSectors('Greenpark'); true`);
 await settle();
-const COLD = await J(`(() => { const out = { src: !!map.getSource('crGlow'), feats: -1, layers: 0 };
+const COLD = await J(`(() => { const out = { src: !!map.getSource('crGlow'), feats: -1, layers: 0, glowIdx: -1, caseIdx: -1 };
   try { const d = map.getSource('crGlow').serialize().data; out.feats = d && d.features ? d.features.length : -1; } catch (e) {}
   for (const n of [1, 2, 3, 4, 5]) if (map.getLayer('cr-glow' + n)) out.layers++;
+  const ls = map.getStyle().layers.map(l => l.id);
+  out.glowIdx = ls.indexOf('cr-glow4'); out.caseIdx = ls.indexOf('crDraftCase');
   return out; })()`);
-ok('C8 cold start (no route loaded): the trim session seats the create glow on its own | ' + JSON.stringify(COLD) + ' routeLoaded ' + PRE.loaded,
-  PRE.loaded === false && PRE.src === false && COLD.src === true && COLD.feats >= 1 && COLD.layers === 5);
+ok('C8 cold start (no route loaded): the trim session seats the create glow on its own, below the draft casing | ' + JSON.stringify(COLD) + ' routeLoaded ' + PRE.loaded,
+  PRE.loaded === false && PRE.src === false && COLD.src === true && COLD.feats >= 1 && COLD.layers === 5 && COLD.glowIdx >= 0 && COLD.caseIdx >= 0 && COLD.glowIdx < COLD.caseIdx);
 
 finish(R, proc);

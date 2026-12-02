@@ -4780,6 +4780,42 @@
    "red": "throws ReferenceError (ensureCrGlowLayers is not defined) inside S1 on the 1.321 writer at current bytes, after the earlier sections pass",
    "green": "48 pass / 0 fail on the final tree",
    "issued": "2026-12-01 glow-phase codex-fix"
+  },
+  {
+   "id": "glow-phase-drive251-r3",
+   "check": "tests/browser/drive251.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive251.mjs": "bf83a93f4283351af5ad587165f214013e27b0adaaf712c0a4ff2b34060cab62"
+   },
+   "mutation": "selectedGeom's full reverted to the pre-split clipped line (full: pts) on the final tree - the Finding-A regression: boundarySplit cuts the paint at the recorded join and discards the overshoot, the pre-split line keeps it",
+   "red": "21/22 under the mutation: P2e fails at off 12.9 / 0.0 m (Valeria stretch 0's glow end sits 12.9 m past the nearest paint end, onto the neighbouring street); every other check passes, Greenpark's dead-end feather included",
+   "green": "22/22 on the final tree: P2e off 0.0 / 0.0 m; P2a gap 0.0 m; tip 37.4 vs body 33.9; bleed 0.0; extents 3.5/25/55 px both surfaces; C8 cold seat below the draft casing",
+   "issued": "2026-12-01 glow-phase codex-fix-2"
+  },
+  {
+   "id": "glow-phase-proof-1300-r3",
+   "check": "tests/proof/proof-1300.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/proof/proof-1300.mjs": "7b1f8903ee2ced81b9ed5fbeca1cf952e5a4c0ae4cae16aedad64b44936fdf25"
+   },
+   "mutation": "the unmodified Beta 1.321 engine (no lineLayer / glowPaint / GLOW_SPEC - the glow construction was inline literals)",
+   "red": "throws on the 1.321 engine at current bytes: extract-fn extraction failed - a roster function not found",
+   "green": "proof-add-stack: 6 passed, 0 failed on the final tree",
+   "issued": "2026-12-01 glow-phase codex-fix-2"
+  },
+  {
+   "id": "glow-phase-drive251-r4",
+   "check": "tests/browser/drive251.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive251.mjs": "64ad4200e849f143e0695b237333cd185a72b35b61c4cb7eb841d7932b0d7916"
+   },
+   "mutation": "selectedGeom's full reverted to the pre-split clipped line (full: pts) - the Finding-A regression (boundarySplit cuts the paint at the recorded join and discards the overshoot)",
+   "red": "21/22 under the mutation (receipt glow-phase-drive251-r3, same check logic; the file changed since only by a comment trim): P2e fails at off 12.9 / 0.0 m, every other check passes",
+   "green": "22/22 re-run on the final bytes after the comment trim: P2e off 0.0 / 0.0 m; P2a gap 0.0 m; tip 37.4 vs body 33.9; bleed 0.0; extents 3.5/25/55 px both surfaces; C8 cold seat below the draft casing",
+   "issued": "2026-12-01 glow-phase codex-fix-2"
   }
  ]
 }

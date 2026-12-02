@@ -4,7 +4,7 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "canonical_registry_sha256": "cf312bde1137953f12ad9bfb8af058616edd3d14128a8524e47e3ede6272566f",
+  "canonical_registry_sha256": "934069221e5ea71a6e4dc3ee2a56de2d577dec4687c5fe861b67f922734ea4d1",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "69a52fd738bdbea4adf8b132f5e7980c1acfaba562d768a383a84e0732d667e2",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
@@ -13648,7 +13648,7 @@
    "fix": "S2 ROUND 2 (2026-11-27): proof-1300 is addStack's characterization contract - it extracts the host plus all four sections and pins source seating, drawing order and the refresh. If this fails, the proof no longer extracts the split shape - update the extraction list with the sections, never weaken the claims.",
    "fix_id": "s2-addstack",
    "id": "s2-addstack-proof-extracts-sections",
-   "pattern": "'addRouteStackSources', 'addRoutePaintLayers', 'addSelectionLayers', 'addCrGlowLayers', 'addRoutePoiLayers', 'lineLayer', 'addStack'",
+   "pattern": "'addRouteStackSources', 'addRoutePaintLayers', 'addSelectionLayers', 'addCrGlowLayers', 'addRoutePoiLayers', 'lineLayer', 'glowPaint'",
    "type": "grep_present"
   },
   {
@@ -17193,7 +17193,7 @@
    "fix": "Glow Phase (Beta 1.322, Andrew's two reports of 2026-12-01): (1) the in-route selection glow covers the selected stretch's full painted extent, feathered tips included - selectedGeom also returns the clipped line before boundarySplit (full) and buildSelGlow draws on it; a stretch wholly inside a fade zone now glows too. (2) The create trim glow is IDENTICAL to the in-route glow: the metre-built WebGL shader (crGlowShader and its mesh) is deleted and the engine's glow stack paints the session features from a second seat (crGlow source, cr-glow layers, applyGlow paints both seats from the one GLOW preset, manageCrPulse mirrors managePulse); syncCrGlow sinks the stitched features through GLP.setCrGlow. Rollback: revert the merge -> Beta 1.321.",
    "fix_id": "glow-phase",
    "id": "glow-phase-full-line",
-   "pattern": "fades: sp.fades, full: pts",
+   "pattern": "fades: sp.fades, full: glowExtent(sp)",
    "type": "grep_present"
   },
   {

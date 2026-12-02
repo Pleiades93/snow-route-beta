@@ -5,7 +5,7 @@ import vm from 'node:vm';
 import { extractFn } from '../browser/extract-fn.mjs';
 
 const engine = readFileSync(new URL('../../parts/engine.js', import.meta.url), 'utf8');
-const body = ['addRouteStackSources', 'addRoutePaintLayers', 'addSelectionLayers', 'addCrGlowLayers', 'addRoutePoiLayers', 'lineLayer', 'addStack']
+const body = ['addRouteStackSources', 'addRoutePaintLayers', 'addSelectionLayers', 'addCrGlowLayers', 'addRoutePoiLayers', 'lineLayer', 'glowPaint', 'addStack']
   .map(n => extractFn(engine, 'function ' + n + '(')).join('\n');
 const sources = new Map(), layers = new Map();
 const events = [], ranges = [];
@@ -19,6 +19,8 @@ const labelpts = { type: 'FeatureCollection', features: [] };
 const catalogue = engine.match(/^const LAYERS = \{[\s\S]*?^\};/m)[0];
 const LAYERS = vm.runInNewContext(catalogue + '\nLAYERS');
 const CR_GLOW_LAYERS = vm.runInNewContext(engine.match(/^const CR_GLOW_LAYERS = .*$/m)[0] + '\nCR_GLOW_LAYERS');
+const GLOW_SPEC = vm.runInNewContext(engine.match(/^const GLOW_SPEC = .*$/m)[0] + '\nGLOW_SPEC');
+const GLOW_LAYOUT = vm.runInNewContext(engine.match(/^const GLOW_LAYOUT = .*$/m)[0] + '\nGLOW_LAYOUT');
 const ranged = [...LAYERS.paint, ...LAYERS.glow, ...CR_GLOW_LAYERS];
 const fontStack = ['Noto Sans Regular'];
 const GLM = {
@@ -31,7 +33,7 @@ const GLM = {
 let stackArgs;
 const context = vm.createContext({
   GLM, CUR, fontStack, LABELPTS: labelpts, HIT: CUR.hit, ROUTEPOI: CUR.routepoi,
-  LAYERS, CR_GLOW_LAYERS, crGlowData: CUR.crGlow,
+  LAYERS, CR_GLOW_LAYERS, GLOW_SPEC, GLOW_LAYOUT, crGlowData: CUR.crGlow,
   H: {
     activeRoute: { name: 'Route 5W' }, isNight: () => true,
     glUnifyLabels: args => { events.push('labels'); stackArgs = args; },
