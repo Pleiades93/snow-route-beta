@@ -4816,6 +4816,42 @@
    "red": "21/22 under the mutation (receipt glow-phase-drive251-r3, same check logic; the file changed since only by a comment trim): P2e fails at off 12.9 / 0.0 m, every other check passes",
    "green": "22/22 re-run on the final bytes after the comment trim: P2e off 0.0 / 0.0 m; P2a gap 0.0 m; tip 37.4 vs body 33.9; bleed 0.0; extents 3.5/25/55 px both surfaces; C8 cold seat below the draft casing",
    "issued": "2026-12-01 glow-phase codex-fix-2"
+  },
+  {
+   "id": "glow-phase-seat-pre-style",
+   "check": "tests/proof/proof-glow-seat-pre-style.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-glow-seat-pre-style.mjs": "9dcda6f9cb860385725454dfdc77ba465108227376195309ba637e3f44897116"
+   },
+   "mutation": "seatCrGlow's install unguarded (the try/catch and style.load deferral removed, the pre-fix body restored)",
+   "red": "the proof fails under the mutation: 'a still-loading style never throws out of the seat' and 'the seat defers to style.load' FAIL (the stub's addSource throw escapes), exit 1",
+   "green": "proof-glow-seat-pre-style: 6 passed, 0 failed on the final tree - no throw, nothing installs early, the retry installs the source and all five layers, a second call no-ops",
+   "issued": "2026-12-01 glow-phase codex-fix-3"
+  },
+  {
+   "id": "glow-phase-seat-pre-style-r2",
+   "check": "tests/proof/proof-glow-seat-pre-style.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-glow-seat-pre-style.mjs": "aeadbaded6e65a2022ac00d738b98f97c148a8dd40f65e86a4b4c529b0e3251c"
+   },
+   "mutation": "seatCrGlow's install unguarded (the try/catch and style.load deferral removed, the pre-fix body restored)",
+   "red": "the proof fails under the mutation (receipt glow-phase-seat-pre-style, same check logic; the file changed since only by a header trim): the no-throw and defer checks FAIL, exit 1",
+   "green": "proof-glow-seat-pre-style: 6 passed, 0 failed re-run on the final bytes after the header trim",
+   "issued": "2026-12-01 glow-phase codex-fix-3"
+  },
+  {
+   "id": "glow-phase-seat-pre-style-r3",
+   "check": "tests/proof/proof-glow-seat-pre-style.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-glow-seat-pre-style.mjs": "d57c01220b3e12a0eb0b35f11306cc9cf5c3d25feb7705346cad4e4a2f9ca366"
+   },
+   "mutation": "seatCrGlow's install unguarded (the try/catch and style.load deferral removed, the pre-fix body restored)",
+   "red": "the proof fails under the mutation (receipt glow-phase-seat-pre-style, same check logic; the file changed since only by header trims): the no-throw and defer checks FAIL, exit 1",
+   "green": "proof-glow-seat-pre-style: 6 passed, 0 failed re-run on the final bytes after the header trims",
+   "issued": "2026-12-01 glow-phase codex-fix-3"
   }
  ]
 }

@@ -14,7 +14,8 @@ engine's own selection-glow stack in a second seat (crGlow
 source, cr-glow layers) in place of the deleted metre-built
 WebGL shader, so it matches the route glow at every zoom. The
 fix rounds on the same PR: the create seat also installs before
-any route loads (a cold-start create session), both seats share
+any route loads (a cold-start create session, deferring safely
+while the map style is still loading), both seats share
 one breathing lifecycle and one glow paint spec, and the
 in-route glow is cut at boundary joins exactly like the paint
 (the pre-split line overshot some joins). No surface, element or snow

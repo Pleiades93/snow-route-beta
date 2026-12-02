@@ -2020,15 +2020,20 @@ if (typeof window !== 'undefined' && window.matchMedia) {
   /** @param {EngineMap} gl */
   function seatCrGlow(gl) {    // a create session before any route load: the seat installs on its own
     const M = GLM || gl;
-    if (!M || M.getSource('crGlow')) return;
-    if (!GLM) GLM = M;
-    M.addSource('crGlow', { type: 'geojson', data: crGlowData });
-    const before = M.getLayer('crDraftCase') ? 'crDraftCase' : firstSymbolId(); // below the draft casing when it stands, else below the labels
-    const add = /** @param {EngineLayer} layer */ (layer) => { if (!M.getLayer(layer.id)) M.addLayer(layer, before); };
-    addCrGlowLayers(add, lineLayer);
-    CR_GLOW_LAYERS.forEach(id => { if (M.getLayer(id)) M.setLayerZoomRange(id, 12.5, 24); });
-    applyGlow();
-    manageCrPulse();
+    if (!M) return;
+    try {
+      if (M.getSource('crGlow')) return;
+      if (!GLM) GLM = M;
+      M.addSource('crGlow', { type: 'geojson', data: crGlowData });
+      const before = M.getLayer('crDraftCase') ? 'crDraftCase' : firstSymbolId(); // below the draft casing when it stands, else below the labels
+      const add = /** @param {EngineLayer} layer */ (layer) => { if (!M.getLayer(layer.id)) M.addLayer(layer, before); };
+      addCrGlowLayers(add, lineLayer);
+      CR_GLOW_LAYERS.forEach(id => { if (M.getLayer(id)) M.setLayerZoomRange(id, 12.5, 24); });
+      applyGlow();
+      manageCrPulse();
+    } catch (e) {   // the style is still loading (boot-mode creation): retry once it lands, never throw into the ready queue
+      if (gl && gl.once) gl.once('style.load', () => seatCrGlow(gl));
+    }
   }
   function active() { return !!GLM; }
   /** @param {string[]} stack */

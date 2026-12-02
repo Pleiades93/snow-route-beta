@@ -4,13 +4,13 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "canonical_registry_sha256": "934069221e5ea71a6e4dc3ee2a56de2d577dec4687c5fe861b67f922734ea4d1",
+  "canonical_registry_sha256": "cfac11166b8b215829b5ec1226f9528c493637dc216f6c81e98bffbd8a84f570",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "69a52fd738bdbea4adf8b132f5e7980c1acfaba562d768a383a84e0732d667e2",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "canonical": 1972,
-   "included": 1940,
+   "canonical": 1973,
+   "included": 1941,
    "excluded_total": 32,
    "excluded_by_reason": {
     "target outside the repo tree": 19,
@@ -17312,6 +17312,14 @@
    "fix": "Glow Phase (Beta 1.322, Andrew's two reports of 2026-12-01): (1) the in-route selection glow covers the selected stretch's full painted extent, feathered tips included - selectedGeom also returns the clipped line before boundarySplit (full) and buildSelGlow draws on it; a stretch wholly inside a fade zone now glows too. (2) The create trim glow is IDENTICAL to the in-route glow: the metre-built WebGL shader (crGlowShader and its mesh) is deleted and the engine's glow stack paints the session features from a second seat (crGlow source, cr-glow layers, applyGlow paints both seats from the one GLOW preset, manageCrPulse mirrors managePulse); syncCrGlow sinks the stitched features through GLP.setCrGlow. Rollback: revert the merge -> Beta 1.321.",
    "added": "2026-12-01",
    "file": "parts/engine.js"
+  },
+  {
+   "id": "glow-phase-seat-style-defer",
+   "type": "grep_present",
+   "file": "parts/engine.js",
+   "pattern": "gl.once('style.load', () => seatCrGlow(gl))",
+   "fix_id": "glow-phase",
+   "note": "Glow Phase (PR #311, Codex round 3): the cold create seat defers to style.load instead of throwing into the boot ready queue."
   }
  ]
 }
