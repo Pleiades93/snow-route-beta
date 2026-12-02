@@ -1562,7 +1562,7 @@ function selectedGeom(it) {   // a selected stretch's painted slice: stitched po
   let pts = g.stitched.slice(ab[0], ab[1] + 1);
   pts = PAINT.clipEnds(n, idx, pts, half, isBand);   // the model's clip decision: bands follow the per-side-paint rule, other pieces the centre-family rule
   const sp = boundarySplit(n, ab, pts, isBand ? 'b' : 'c', isBand ? GREEN : colOf(n, bits), false); // the redraw feathers at boundary ends (vibrant): pts becomes the trimmed solid, fades ride along
-  return { pts: sp.solid, bits, half, fades: sp.fades };
+  return { pts: sp.solid, bits, half, fades: sp.fades, full: pts }; // full: the clipped line before the split - the glow's extent, tips included
 }
 function buildSelC() {   // the selected sector's core: a vibrant BAND when complete, a vibrant core otherwise
   // locals named sel/selBand shadowed the global selection: colOf read undefined and pending selections rendered red
@@ -1715,6 +1715,7 @@ function addRouteStackSources() {
   GLM.addSource('selBand', { type: 'geojson', data: CUR.selBand });
   GLM.addSource('selFill', { type: 'geojson', data: CUR.selFill });
   GLM.addSource('selGlow', { type: 'geojson', data: buildSelGlow() });
+  GLM.addSource('crGlow', { type: 'geojson', data: crGlowData });
   GLM.addSource('hit', { type: 'geojson', data: HIT });
   GLM.addSource('routepoi', { type: 'geojson', data: ROUTEPOI });
 }
@@ -1776,6 +1777,16 @@ function addSelectionLayers(add, line) {
   add(line('selfade-fill', 'selFades', { 'line-gradient': fadeGrad(GREEN), 'line-width': wScale(surfW, 0.5), 'line-opacity': 1 }, { 'line-cap': 'butt' }, ['==', ['get', 'k'], 'f']));
 }
 
+/** @param {StackAdd} add @param {StackLine} line */
+function addCrGlowLayers(add, line) {
+  // the create trim glow: the selection stack in a second seat, fed by the session's own source
+  add(line('cr-glow4', 'crGlow', { 'line-color': ['get', 'col'], 'line-width': wPlus(surfW, 30), 'line-opacity': 0.05, 'line-blur': 14 }, { 'line-cap': 'butt', 'line-join': 'round' }));
+  add(line('cr-glow5', 'crGlow', { 'line-color': ['get', 'col'], 'line-width': wPlus(surfW, 23), 'line-opacity': 0.06, 'line-blur': 10 }, { 'line-cap': 'butt', 'line-join': 'round' }));
+  add(line('cr-glow1', 'crGlow', { 'line-color': ['get', 'col'], 'line-width': wPlus(surfW, 17), 'line-opacity': 0.10 }, { 'line-cap': 'butt', 'line-join': 'round' }));
+  add(line('cr-glow2', 'crGlow', { 'line-color': ['get', 'col'], 'line-width': wPlus(surfW, 9), 'line-opacity': 0.16 }, { 'line-cap': 'butt', 'line-join': 'round' }));
+  add(line('cr-glow3', 'crGlow', { 'line-color': ['get', 'col'], 'line-width': wPlus(surfW, 4), 'line-opacity': 0.24 }, { 'line-cap': 'butt', 'line-join': 'round' }));
+}
+
 /** @param {StackAdd} add */
 function addRoutePoiLayers(add) {
   // at 12.6 the paint and names pop out, the POI in: no fading (Andrew), never one alone
@@ -1801,14 +1812,16 @@ function addStack() {
   // NOTE: a present-but-undefined `filter` key makes MapLibre silently drop the layer
   addRoutePaintLayers(add, line);
   addSelectionLayers(add, line);
+  addCrGlowLayers(add, line);
   // --- hit (every treatment) ---
   add(line('hit', 'hit', { 'line-color': '#fff', 'line-width': 24 * WIDTH_K, 'line-opacity': 0 }));
   addRoutePoiLayers(add);
-  LAYERS.paint.concat(LAYERS.glow).forEach(id => { if (GLM.getLayer(id)) GLM.setLayerZoomRange(id, 12.5, 24); }); // the paint and glow groups are the catalogue's
+  LAYERS.paint.concat(LAYERS.glow, CR_GLOW_LAYERS).forEach(id => { if (GLM.getLayer(id)) GLM.setLayerZoomRange(id, 12.5, 24); }); // the paint and glow groups are the catalogue's
   H.glUnifyLabels({ m: GLM, stack: { newStack, data: LABELPTS, ids: LAYERS.titles, fontStack } });
   pushSources();
   applyGlow();
   managePulse(); // applyGlow just repainted base opacities: re-apply the pulse state (the reduced-motion hold has no interval)
+  manageCrPulse();
   syncTheme();
 }
 // ---- selection glow (the five style toggle buttons were removed at Andrew's order) ----
@@ -1816,13 +1829,22 @@ function addStack() {
 let pulseTimer = null;
 /** @type {{ op:Record<string,number[]>,road:number[] }} */
 let glowAnim = { op: {}, road: [0, 0] }; // declared: this was an implicit global (a ReferenceError waiting for strict mode); applyGlow replaces it wholesale
+/** @type {EngineCollection} */
+let crGlowData = EMPTYFC; // the create trim session's glow features, painted by this same stack in its second seat
+/** @type {Record<string,number[]>} */
+let crGlowAnimOp = {};
+/** @type {number|null} */
+let crPulseTimer = null;
+const CR_GLOW_LAYERS = ['cr-glow1', 'cr-glow2', 'cr-glow3', 'cr-glow4', 'cr-glow5'];
 function buildSelGlow() {
   const feats = []; // one glow feature per selected stretch (buildSel's iteration): a multi-select glows all, not just the anchor
   for (const it of currentSelList()) {
     const sg = selectedGeom(it);
-    if (!sg || !sg.pts || sg.pts.length < 2) continue; // a stretch fully inside a boundary fade zone has no solid line to glow under
+    if (!sg || !sg.full || sg.full.length < 2) continue;
     const c = colOf(it.name, sg.bits);
-    feats.push({ type: 'Feature', properties: { col: c, colHot: lighten(c, 0.68), colLit: lighten(c, 0.30), band: sg.bits === 3 ? 1 : 0 }, geometry: { type: 'LineString', coordinates: GJ(sg.pts) } });
+    // the glow covers the full painted extent, feathered tips included
+    feats.push({ type: 'Feature', properties: { col: c, colHot: lighten(c, 0.68), colLit: lighten(c, 0.30),
+      band: sg.bits === 3 ? 1 : 0 }, geometry: { type: 'LineString', coordinates: GJ(sg.full) } });
   }
   return feats.length ? { type: 'FeatureCollection', features: feats } : EMPTYFC;
 }
@@ -1848,31 +1870,45 @@ const GLOW = [
 function applyGlow() {
   const P = GLOW[glowPreset];
   glowAnim = { op: {}, road: P.road };
+  crGlowAnimOp = {};
   if (!GLM || !GLM.getLayer) return;   // GLP seam fix: the prototype guarded on its own map global; here the GL handle is the only guard
+  const M = GLM; // narrowed once: both loops' callbacks read the map through here
   Object.keys(P.layers).forEach(base => {
     ['-s', '-b'].forEach(sfx => {
       const id = base + sfx, L = P.layers[base];
-      if (!GLM.getLayer(id)) return;
-      GLM.setLayoutProperty(id, 'visibility', L ? 'visible' : 'none');
+      if (!M.getLayer(id)) return;
+      M.setLayoutProperty(id, 'visibility', L ? 'visible' : 'none');
       if (!L) return;
       const curve = surfW;   // bands draw at the surface's width, so the '-b' glow variants follow surfW too
-      GLM.setPaintProperty(id, 'line-width', L.p !== undefined ? glowW(curve, L.p) : wScale(curve, L.s));
-      GLM.setPaintProperty(id, 'line-blur', L.b ? glowB(L.b) : 0);
-      if (L.c) GLM.setPaintProperty(id, 'line-color', ['get', L.c]);
-      GLM.setPaintProperty(id, 'line-opacity', L.o);
+      M.setPaintProperty(id, 'line-width', L.p !== undefined ? glowW(curve, L.p) : wScale(curve, L.s));
+      M.setPaintProperty(id, 'line-blur', L.b ? glowB(L.b) : 0);
+      if (L.c) M.setPaintProperty(id, 'line-color', ['get', L.c]);
+      M.setPaintProperty(id, 'line-opacity', L.o);
       glowAnim.op[id] = [L.o, L.a];
     });
   });
+  Object.keys(P.layers).forEach(base => {
+    if (base.indexOf('sel-glow') !== 0) return;
+    const id = 'cr-' + base.slice(4), L = P.layers[base];
+    if (!M.getLayer(id)) return;
+    M.setLayoutProperty(id, 'visibility', L ? 'visible' : 'none');
+    if (!L) return;
+    M.setPaintProperty(id, 'line-width', glowW(surfW, /** @type {number} */ (L.p)));
+    M.setPaintProperty(id, 'line-blur', L.b ? glowB(L.b) : 0);
+    M.setPaintProperty(id, 'line-opacity', L.o);
+    crGlowAnimOp[id] = [L.o, L.a];
+  });
 }
+/** @param {string} id @param {number} v */
+function setGlowOp(id, v) { if (GLM.getLayer(id)) GLM.setPaintProperty(id, 'line-opacity', v); } // both pulse managers set glow opacity through here
 function managePulse() {
   // the selection breathes in the street's own colour: glow stack and vibrant redraw pulse together, lit from within
   const want = currentSelList().length > 0 && !!GLM && !!GLM.getLayer('sel-glow1-s'); // the pulse follows the selection LIST, not the anchor - a selection held only in selSet breathes too
-  const setOp = /** @param {string} id @param {number} v */ (id, v) => { if (GLM.getLayer(id)) GLM.setPaintProperty(id, 'line-opacity', v); };
   const reduced = typeof window !== 'undefined' && !!window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (want && reduced) { // reduced motion: the selection holds its lit value, no breathing
     if (pulseTimer) { clearInterval(pulseTimer); pulseTimer = null; }
-    Object.keys(glowAnim.op).forEach(id => setOp(id, glowAnim.op[id][0] + glowAnim.op[id][1]));
-    setOp('t1-sel', glowAnim.road[0] + glowAnim.road[1]); setOp('t1-selband', glowAnim.road[0] + glowAnim.road[1]);
+    Object.keys(glowAnim.op).forEach(id => setGlowOp(id, glowAnim.op[id][0] + glowAnim.op[id][1]));
+    setGlowOp('t1-sel', glowAnim.road[0] + glowAnim.road[1]); setGlowOp('t1-selband', glowAnim.road[0] + glowAnim.road[1]);
     return;
   }
   if (want && !pulseTimer) {
@@ -1882,14 +1918,34 @@ function managePulse() {
       if (typeof document !== 'undefined' && document.hidden) return; // no paint churn while the app is not on screen - the phase simply waits and resumes on return
       ph += pulseRate;
       const s = 0.5 + 0.5 * Math.sin(ph);   // 0..1 breathing cycle
-      Object.keys(glowAnim.op).forEach(id => setOp(id, glowAnim.op[id][0] + glowAnim.op[id][1] * s));
-      setOp('t1-sel', glowAnim.road[0] + glowAnim.road[1] * s); setOp('t1-selband', glowAnim.road[0] + glowAnim.road[1] * s);
+      Object.keys(glowAnim.op).forEach(id => setGlowOp(id, glowAnim.op[id][0] + glowAnim.op[id][1] * s));
+      setGlowOp('t1-sel', glowAnim.road[0] + glowAnim.road[1] * s); setGlowOp('t1-selband', glowAnim.road[0] + glowAnim.road[1] * s);
     }, 50);
   } else if (!want && pulseTimer) { clearInterval(pulseTimer); pulseTimer = null; }
 }
+function manageCrPulse() {
+  // the create seat breathes with the selection's own pulse: same rate, same lit hold
+  const want = crGlowData.features.length > 0 && !!GLM && !!GLM.getLayer('cr-glow1');
+  const reduced = typeof window !== 'undefined' && !!window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (want && reduced) { // reduced motion: the create glow holds its lit value, no breathing
+    if (crPulseTimer) { clearInterval(crPulseTimer); crPulseTimer = null; }
+    Object.keys(crGlowAnimOp).forEach(id => setGlowOp(id, crGlowAnimOp[id][0] + crGlowAnimOp[id][1]));
+    return;
+  }
+  if (want && !crPulseTimer) {
+    let ph = 0;
+    crPulseTimer = setInterval(() => {
+      if (!GLM) return;
+      if (typeof document !== 'undefined' && document.hidden) return; // no paint churn while the app is not on screen
+      ph += pulseRate;
+      const s = 0.5 + 0.5 * Math.sin(ph);   // 0..1 breathing cycle
+      Object.keys(crGlowAnimOp).forEach(id => setGlowOp(id, crGlowAnimOp[id][0] + crGlowAnimOp[id][1] * s));
+    }, 50);
+  } else if (!want && crPulseTimer) { clearInterval(crPulseTimer); crPulseTimer = null; }
+}
 if (typeof window !== 'undefined' && window.matchMedia) {
   const mqR = (/** @type {any} */ (window)).matchMedia('(prefers-reduced-motion: reduce)');
-  if (mqR && typeof mqR.addEventListener === 'function') mqR.addEventListener('change', () => managePulse());
+  if (mqR && typeof mqR.addEventListener === 'function') { mqR.addEventListener('change', () => managePulse()); mqR.addEventListener('change', () => manageCrPulse()); }
 }
   // ---- public API (the app's only handles on the engine) ----
   function stateSig() { return JSON.stringify(H.pieces); }
@@ -1918,6 +1974,7 @@ if (typeof window !== 'undefined' && window.matchMedia) {
   function drop() {       // GL failed / fell back to raster: stop touching GL entirely
     GLM = null; lastNight = null;
     if (pulseTimer) { clearInterval(pulseTimer); pulseTimer = null; }
+    if (crPulseTimer) { clearInterval(crPulseTimer); crPulseTimer = null; }
   }
   function sync() {       // call after any pieces change; a signature check makes repeats free
     if (!GLM) return;
@@ -1935,6 +1992,13 @@ if (typeof window !== 'undefined' && window.matchMedia) {
     const SF = buildSelFill();
     CUR.sel = SC.sel; CUR.selBand = SC.selBand; CUR.selFill = SF.fill; CUR.selFades = fadeFC([...SC.selFades, ...SF.fades]);
     pushSelSources();
+  }
+  /** @param {EngineCollection} fc */
+  function setCrGlow(fc) {    // the create trim session feeds its glow features here; an empty set clears the seat
+    crGlowData = fc && fc.features ? fc : EMPTYFC;
+    const src = GLM && GLM.getSource('crGlow');
+    if (src) src.setData(crGlowData);
+    manageCrPulse();
   }
   function active() { return !!GLM; }
   /** @param {string[]} stack */
@@ -1958,6 +2022,6 @@ if (typeof window !== 'undefined' && window.matchMedia) {
   }
   /** @param {number} z */
   function tapTolPx(z) { return Math.max(24, evalCurvePx(surfCASE, z) / 2 + 2); } // tolerance follows the widest paint at the zoom, floored at 24 px: a tap on paint selects
-  return { init, drop, sync, syncSel, syncTheme, active, setFont, rebuildRoute, tapTolPx, layers: LAYERS, mute }; // layers exported for cross-part readers; mute for create-pick's draft renderer (a bare call threw at init)
+  return { init, drop, sync, syncSel, setCrGlow, syncTheme, active, setFont, rebuildRoute, tapTolPx, layers: LAYERS, mute }; // layers exported for cross-part readers; mute for create-pick's draft renderer (a bare call threw at init)
 })();
 window.GLP = GLP;

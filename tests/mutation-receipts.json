@@ -4588,6 +4588,114 @@
    "red": "NOTILE2 FAILS on the paint at bound 24: median channel difference 38 over 30 readings (5 points x 6 hold shots), two runs; the 12%/12% point reads exactly rgb(27,47,182) - the navy itself",
    "green": "NOTILE2 passes on the clean tree at bound 24: medians 5 and 6 over 30 readings (extended floor, two runs); at the real 2700 ms floor the paint median is 5 over 10 readings (local sample starved at 2 shots, the count floor refuses - CI judges the real floor)",
    "issued": "2026-12-01 notile2-bound-24"
+  },
+  {
+   "id": "glow-phase-drive251",
+   "check": "tests/browser/drive251.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/drive251.mjs": "c7e1113a7509e46645af745e1f6fb0489413bb5b67a02d3cfc255e4f45c9320f"
+   },
+   "mutation": "the unmodified Beta 1.321 build: metre-built crGlowShader in create-pick, selGlow built from the trimmed solid line only",
+   "red": "11 pass / 9 fail on the 1.321 build: P2a gap 15.9 m of a 15 m fade; P2b tip 0.0 (peak 87.5) vs body 33.9; C1 shader present true; C2 all five cr-glow layers false; C3 paintEq false; C7 null; C4-z19 create 79.5 vs route 55; C5/C6 crGlow source absent (feats -1)",
+   "green": "20/20 on the final tree: P2a gap 0.0 m; P2b tip 37.4 (peak 164.3) vs body 33.9 (peak 185.2); P2d bleed 0.0; C4 extents create 3.5/25/55 px vs route 3.5/25/55 px; C7 lit hold 0.09",
+   "issued": "2026-12-01 glow-phase"
+  },
+  {
+   "id": "glow-phase-drive220",
+   "check": "tests/browser/drive220.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/drive220.mjs": "fd7162a5b6fe13a2dd82b908380be358703d89c7493a2d73a25b4cd0f40d75c0"
+   },
+   "mutation": "the unmodified Beta 1.321 build (crGlowShader layer, no cr-glow layers)",
+   "red": "9/10 on the 1.321 build: B1 fails - the trim glow is the shader layer, not the engine stack seat",
+   "green": "10/10 on the final tree: the five cr-glow layers seat below the first label and below crDraftCase, shader absent",
+   "issued": "2026-12-01 glow-phase"
+  },
+  {
+   "id": "glow-phase-proof-1267",
+   "check": "tests/proof/proof-1267.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/proof/proof-1267.mjs": "df2c4e43e57262570bde95311855fbbe258c752731b6c2fc705b8aebdcecbc36"
+   },
+   "mutation": "the unmodified Beta 1.321 parts (shader writer, no engine glow seat)",
+   "red": "16 pass / 2 fail on the 1.321 parts: 2c (GLP.setCrGlow sink) and 2d (engine seat) fail",
+   "green": "18 pass / 0 fail on the final tree",
+   "issued": "2026-12-01 glow-phase"
+  },
+  {
+   "id": "glow-phase-proof-1300",
+   "check": "tests/proof/proof-1300.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/proof/proof-1300.mjs": "699174bcd90e22b0d38cfb0fb4bbaef6f84311d2595b0f914f61b34710c03370"
+   },
+   "mutation": "the unmodified Beta 1.321 engine (no crGlow source, no cr-glow layers, no addCrGlowLayers)",
+   "red": "throws on the 1.321 engine: extract-fn extraction failed - addCrGlowLayers not found",
+   "green": "6/6 pass on the final tree",
+   "issued": "2026-12-01 glow-phase"
+  },
+  {
+   "id": "glow-phase-proof-casing-fix",
+   "check": "tests/proof/proof-create-glow-casing-fix.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/proof/proof-create-glow-casing-fix.mjs": "ba73156f705f0d33932d5f428d3ca89206ec2610546845a5d4476da8754edf2c"
+   },
+   "mutation": "the unmodified Beta 1.321 parts (shader mesh present, writer sinks to crGlowSetFeatures)",
+   "red": "11 pass / 3 fail on the 1.321 parts: G shader-gone, G feed contract and the C deletion pin fail",
+   "green": "14 pass / 0 fail on the final tree",
+   "issued": "2026-12-01 glow-phase"
+  },
+  {
+   "id": "glow-phase-proof-tapaway",
+   "check": "tests/proof/proof-create-zoom-tapaway.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/proof/proof-create-zoom-tapaway.mjs": "42d6180651610f3c82b9c54c30b585ebecc38eb52bf4c779de8c5168ccbf5046"
+   },
+   "mutation": "the unmodified Beta 1.321 parts (shader layer and ring table present)",
+   "red": "27 pass / 1 fail on the 1.321 parts: S1 (shader wiring gone, GLP sink) fails",
+   "green": "28 pass / 0 fail on the final tree",
+   "issued": "2026-12-01 glow-phase"
+  },
+  {
+   "id": "glow-phase-proof-b05",
+   "check": "tests/proof/proof-leftside-removal-b05.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-leftside-removal-b05.mjs": "1c319bba10555dd13b9a6529c8796f9c1cbd1d1e08e98809854a25c19dbbf584"
+   },
+   "mutation": "the crGlow exclusion removed from the ten-source filter on the final tree (the session source's empty FeatureCollection joins the hashed set)",
+   "red": "both geometry-identity checks FAIL (exit 1) under the mutation; on the historical engine the proof passes with the original pinned hashes, so the exclusion is inert there",
+   "green": "10 pass / 0 fail on the final tree with the exclusion in place",
+   "issued": "2026-12-01 glow-phase"
+  },
+  {
+   "id": "glow-phase-proof-shader-round",
+   "check": "tests/proof/proof-shader-glow-round.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/proof/proof-shader-glow-round.mjs": "5c041aba390b7fb72cc9dfd356f6bee82f2dfe594c6624b2ff46f79261b93c95"
+   },
+   "mutation": "the unmodified Beta 1.321 parts (shader construction present)",
+   "red": "12 pass / 3 fail on the 1.321 parts: all three G checks fail (deletion, writer sink, engine seat)",
+   "green": "15 pass / 0 fail on the final tree",
+   "issued": "2026-12-01 glow-phase"
+  },
+  {
+   "id": "glow-phase-proof-pills",
+   "check": "tests/proof/proof-trim-glow-path-pills.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/proof/proof-trim-glow-path-pills.mjs": "46adf0875c531f1bfe837df0b617d7b2964f236889f47132fded5468ac741708"
+   },
+   "mutation": "the unmodified Beta 1.321 writer (syncCrGlow sinks to crGlowSetFeatures, which the GLP-sink harness no longer provides)",
+   "red": "throws inside S1 on the 1.321 writer after the earlier sections pass - the historical sink does not exist in the harness context",
+   "green": "48 pass / 0 fail on the final tree",
+   "issued": "2026-12-01 glow-phase"
   }
  ]
 }

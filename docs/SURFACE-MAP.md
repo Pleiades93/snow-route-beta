@@ -6,6 +6,17 @@ and the rule that governs it. Seeded from the snow surface census of
 surface change - briefs reference this map when a change touches a
 surface.
 
+GLOW PHASE (Beta 1.322, 2026-12-01): two glow paints change
+under the existing surfaces. The in-route selection glow now
+covers a selected stretch's feathered tips (it stopped at the
+solid line before), and the create flow's trim glow is the
+engine's own selection-glow stack in a second seat (crGlow
+source, cr-glow layers) in place of the deleted metre-built
+WebGL shader, so it matches the route glow at every zoom. No
+surface, element or snow status changed - only the glow paint
+beneath the map surfaces. Map reviewed; no table update needed
+beyond this note.
+
 GARDEN DUTY (2026-12-01): clone burn-down in the paint
 engine and the create flow - junctionPairs' private bridge
 veto copy deleted (its calls run through pathBadNear) and

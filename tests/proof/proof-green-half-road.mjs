@@ -367,17 +367,14 @@ check('R7: the create glow writer exists and reads the sector session',
   // the same line and must not carry this pin.
   pick.includes('function syncCrGlow()') &&
   pick.slice(pick.indexOf('function syncCrGlow()'), pick.indexOf('function renderDraft()')).includes('const name = crSectorSession.street;'));
-// Beta 1.211 re-derivation (TEST, deliberate scope replacement): R7's
-// five-layer blur stack was replaced by Andrew's approved shader glow -
-// ONE custom layer fed by the same writer. The invariant that survives:
-// the writer feeds exactly one glow sink, the shader layer, and no blur
-// stack remains in the create flow (mesh/shader pins live in
-// proof-shader-glow-round.mjs).
-check('R7: the glow is one custom shader layer fed by the writer, blur stack gone',
+// Beta 1.322: the writer feeds exactly one glow sink - GLP.setCrGlow
+// into the engine's stack; no shader remains.
+check('R7: the glow is the engine stack fed by the writer through GLP.setCrGlow, shader gone',
   // issue #179: the feed call is scoped to the writer - its own declaration
   // line contains the same text and must not carry this pin.
-  pick.includes("id: 'crGlowShader', type: 'custom'") &&
-  pick.slice(pick.indexOf('function syncCrGlow()'), pick.indexOf('function renderDraft()')).includes('crGlowSetFeatures(feats)') && !pick.includes('crGlow4') && !pick.includes("paint['line-blur'] = s[3]"));
+  !pick.includes("id: 'crGlowShader'") &&
+  pick.slice(pick.indexOf('function syncCrGlow()'), pick.indexOf('function renderDraft()')).includes('window.GLP.setCrGlow') &&
+  pick.slice(pick.indexOf('function syncCrGlow()'), pick.indexOf('function renderDraft()')).includes('crGlowStitchFeats(feats)') && !pick.includes('crGlow4') && !pick.includes("paint['line-blur'] = s[3]"));
 // Beta 1.223 re-derivation (TEST, same invariant): the sector close still puts
 // the glow out explicitly (syncCrGlow stands in crCloseSectors), and since the
 // Codex P2 fix on PR #100 the close ALSO re-renders the draft between the reset

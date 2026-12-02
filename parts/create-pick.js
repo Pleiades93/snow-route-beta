@@ -1002,7 +1002,10 @@ function ensureDraftLayers() {
   try {
     if (!map.getSource(DRAFT_SRC)) map.addSource(DRAFT_SRC, { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
     const before = crFirstLabelLayerId(); // every draft layer seats below the labels (their relative order among themselves is the add order, unchanged)
-    if (!map.getLayer('crDraftCase')) map.addLayer({ id: 'crDraftCase', type: 'line', source: DRAFT_SRC, filter: ['==', ['get', 'chosen'], 1], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': 'rgba(10,14,34,.55)', 'line-width': crZoomW(9.75) } }, before); // Beta 1.127: the casing underlines CHOSEN geometry only - an unchosen sector wears no casing, like the mockup's plain grey ends. Beta 1.182: 12.75 = the 1.127 casing x 1.5 - the draft's DRAWN widths carry the same factor Beta 1.181 gave every road (ROAD_WIDTH_K in the generator, WIDTH_K in the engine; both live outside this part's scope, so the coupled values are literals here), and a chosen street's selection again spans the widened road it sits on (measured on the live 1.181 build: casing 8.5 and line 4.5 against a 12 px minor road at z17 - the selection sat INSIDE the road with white showing both sides). Beta 1.210: the literal is now the crZoomW curve's anchor (its value at z15 and above) - below z15 the casing thins with the zoom instead of blobbing over zoomed-out streets. Beta 1.216 (Andrew, from the casing samples): the anchor drops 12.75 -> 9.75 - the casing's EXTRA width over the line is halved (the dark reveal per side 3.0 -> 1.5 px at the anchor, the drawn band 8.25 -> 6.75 m at z16.5), same near-black, same round caps; at the old reveal the near-black outline around the thin 4.1 m core read thick and bulgy (outline-to-core 0.89 against the finished rim's 0.24). crGlowCasingHalfM below follows this anchor (4.875 px)
+    // casing underlines chosen geometry only; 9.75 is the crZoomW anchor
+    if (!map.getLayer('crDraftCase')) map.addLayer({ id: 'crDraftCase', type: 'line', source: DRAFT_SRC,
+      filter: ['==', ['get', 'chosen'], 1], layout: { 'line-cap': 'round', 'line-join': 'round' },
+      paint: { 'line-color': 'rgba(10,14,34,.55)', 'line-width': crZoomW(9.75) } }, before);
     if (!map.getLayer('crDraftLineDim')) map.addLayer({ id: 'crDraftLineDim', type: 'line', source: DRAFT_SRC, filter: ['!=', ['get', 'chosen'], 1], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#b9c1cb', 'line-width': crZoomW(4.5) } }, before); // Beta 1.223 (Andrew's corrected model): a REMOVED sector is flat GREY - the #b9c1cb this layer wore through 1.220, restored. The 1.221 muted-category-colour paint is reverted: muted colour now belongs to the SELECTED-but-not-active road (crDraftLine below), never to a removed sector. Beta 1.210: the unchosen line as its OWN layer under the chosen one - see the crDraftLine note below for why the 1.127 single layer became two Beta 1.210: the unchosen line as its OWN layer under the chosen one - see the crDraftLine note below for why the 1.127 single layer became two
     if (!map.getLayer('crDraftLine')) map.addLayer({ id: 'crDraftLine', type: 'line', source: DRAFT_SRC, filter: ['all', ['==', ['get', 'chosen'], 1], ['!=', ['get', 'active'], 1]], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': ['case', ['==', ['get', 'primary'], 1], '#dbb457', '#d2647e'], 'line-width': crZoomW(6.75) } }, before); // Beta 1.223 (Andrew's corrected model): a chosen street that is NOT the one being trimmed paints GENTLE-MUTED - its category colour at saturation x0.65, lightness unchanged (gold #ffc233 -> #dbb457, red #ef476f -> #d2647e; the strength Andrew approved from the create-route-states sample: just enough to notice the step up when the road goes active). The ACTIVE street (the sector session's, features carry active=1) paints full colour on crDraftLineActive below, with the session glow - the muted->vibrant step is at ROAD level, on the click that opens the trim, not per sector tap (the 1.221 model tied the raise to sector picking; reverted). Beta 1.127: chosen = category colour at full width; unchosen = thin grey. Beta 1.182: both widths x 1.5 with the casing above (6.75 chosen, 4.5 unchosen) - the chosen/unchosen ratio is the 1.127 design's, unchanged; crDraftHit below is the pick TARGET, not drawing, and is deliberately NOT scaled (the tap boxes are Andrew's device-tuned precision, 1.156). Beta 1.210: both widths ride crZoomW like the casing - the literals are the z15-and-above anchors; below z15 the line thins with the zoom (crDraftHit still does NOT scale: it is a tap target, not paint, so picking keeps its generous reach at every zoom). The widths ride the curve in TWO layers (this one filtered to chosen, crDraftLineDim above it to unchosen) because MapLibre silently drops a layer whose line-width nests a zoom curve inside the chosen switch (['case', ..., interpolate, interpolate] never enters the style - measured in the 1.210 round's rendered QA: addLayer does not throw, getLayer stays false); a bare curve as the whole width is fine
     if (!map.getLayer('crDraftLineActive')) map.addLayer({ id: 'crDraftLineActive', type: 'line', source: DRAFT_SRC, filter: ['all', ['==', ['get', 'chosen'], 1], ['==', ['get', 'active'], 1]], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': ['case', ['==', ['get', 'primary'], 1], '#ffc233', '#ef476f'], 'line-width': crZoomW(6.75) } }, before); // Beta 1.223: the ACTIVE street's chosen sectors at FULL category colour - the vibrant half of the corrected model (its glow rides the crGlowShader, session-only since 1.209). A separate layer on the same two-layer pattern as crDraftLine/crDraftLineDim: the widths stay bare crZoomW curves (a case nested around the width curve is dropped by MapLibre - see the crDraftLine note)
@@ -1011,10 +1014,6 @@ function ensureDraftLayers() {
     // Beta 1.127: the sector pick's fat-finger target - invisible, queryable (crSectorTap)
   } catch (e) { /* the style may still be loading - renderDraft retries on every change */ }
 }
-// the glow is a shader (one WebGL layer): a metre-built ribbon mesh, per-pixel falloff, scaling like real paint
-const CR_GLOW_RINGS = [-20, -13, -9.9, -4.95, 0, 4.95, 9.9, 13, 20]; // signed distances: the kerb (4.95), falloff rings (9.9), outer rings (13, 20) carrying the low-zoom floor's tail
-/** @param {string} hex @returns {number[]} */
-function crGlowRgb(hex) { const n = parseInt(hex.slice(1), 16); return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255]; }
 /** @param {any} feats @returns {any} */
 function crGlowStitchFeats(feats) { // chain coincident same-colour features into lines: interior joints get no end-cap fans (fans composite and bump the glow)
   const same = /** @type {(a: number[], b: number[]) => boolean} */ ((a, b) => Math.abs(a[0] - b[0]) < 1e-9 && Math.abs(a[1] - b[1]) < 1e-9);
@@ -1031,152 +1030,8 @@ function crGlowStitchFeats(feats) { // chain coincident same-colour features int
   }
   return lines.map(L => ({ type: 'Feature', properties: { col: L.col }, geometry: { type: 'LineString', coordinates: L.coords } }));
 }
-/** @param {any} feats @returns {Float32Array} */
-function crGlowBuildMesh(feats) { // features -> one triangle vertex array, 6 floats per vertex: mercator x, y, |distance| in metres, r, g, b
-  feats = (/** @type {any[]} */ (crGlowStitchFeats(feats))).map(f => ({ type: 'Feature', properties: f.properties,
-    geometry: { type: 'LineString', coordinates: (/** @type {any[]} */ (f.geometry.coordinates)).filter((c, i, a) =>
-      i === 0 || Math.abs(c[0] - a[i - 1][0]) > 1e-12 || Math.abs(c[1] - a[i - 1][1]) > 1e-12) } })); // Beta 1.216: stitch parts into runs, drop repeated points before normals - a repeated point's zero normal spears the miter
-  const verts = /** @type {number[]} */ ([]);
-  const push = /** @type {(x: number, y: number, d: number, rgb: number[]) => void} */ ((x, y, d, rgb) => { verts.push(x, y, d, rgb[0], rgb[1], rgb[2]); });
-  for (const f of feats) {
-    const coords = f.geometry && f.geometry.coordinates; if (!coords || coords.length < 2) continue;
-    const rgb = crGlowRgb(f.properties.col);
-    const mc = (/** @type {any[]} */ (coords)).map(c => maplibregl.MercatorCoordinate.fromLngLat({ lng: c[0], lat: c[1] }));
-    const mm = mc[0].meterInMercatorCoordinateUnits();
-    const P = mc.map(p => [p.x, p.y]);
-    const N = P.length;
-    const segN = [];
-    for (let i = 0; i < N - 1; i++) { const dx = P[i + 1][0] - P[i][0], dy = P[i + 1][1] - P[i][1]; const L = Math.hypot(dx, dy) || 1; segN.push([-dy / L, dx / L]); }
-    const staN = /** @type {number[][]} */ ([]);
-    for (let i = 0; i < N; i++) {
-      if (i === 0) staN.push(segN[0]); else if (i === N - 1) staN.push(segN[N - 2]);
-      else { let nx = segN[i - 1][0] + segN[i][0], ny = segN[i - 1][1] + segN[i][1];
-      const nl = Math.hypot(nx, ny);
-      if (nl < 1e-9) { nx = segN[i][0]; ny = segN[i][1]; } else { nx /= nl; ny /= nl; const cos = Math.max(0.45, nx * segN[i][0] + ny * segN[i][1]); nx /= cos; ny /= cos; } staN.push([nx, ny]);
-      }
-    }
-    const ringPt = /** @type {(i: number, off: number) => number[]} */ ((i, off) => [P[i][0] + staN[i][0] * off * mm, P[i][1] + staN[i][1] * off * mm]);
-    const R = CR_GLOW_RINGS.length;
-    for (let i = 0; i < N - 1; i++) for (let k = 0; k < R - 1; k++) { // the ribbon: two triangles per station pair per ring band
-      const a = ringPt(i, CR_GLOW_RINGS[k]), b = ringPt(i, CR_GLOW_RINGS[k + 1]), c = ringPt(i + 1, CR_GLOW_RINGS[k]), d2 = ringPt(i + 1, CR_GLOW_RINGS[k + 1]);
-      const da = Math.abs(CR_GLOW_RINGS[k]), db = Math.abs(CR_GLOW_RINGS[k + 1]);
-      push(a[0], a[1], da, rgb); push(c[0], c[1], da, rgb); push(b[0], b[1], db, rgb);
-      push(b[0], b[1], db, rgb); push(c[0], c[1], da, rgb); push(d2[0], d2[1], db, rgb);
-    }
-    for (const endCap of [0, N - 1]) { // end-cap fans: centre at distance 0, rim at the 20 m outer edge, five steps sweeping the half-circle
-      const i = endCap, sgn = i === 0 ? -1 : 1;
-      const dirx = sgn * (i === 0 ? (P[1][0] - P[0][0]) : (P[N - 1][0] - P[N - 2][0])), diry = sgn * (i === 0 ? (P[1][1] - P[0][1]) : (P[N - 1][1] - P[N - 2][1]));
-      const dl = Math.hypot(dirx, diry) || 1, dx = dirx / dl, dy = diry / dl;
-      const nx = segN[i === 0 ? 0 : N - 2][0], ny = segN[i === 0 ? 0 : N - 2][1];
-      let prev = null;
-      for (let j = 0;
-      j <= 5;
-      j++) { const th = (j / 5) * Math.PI, ox = nx * Math.cos(th) + dx * Math.sin(th), oy = ny * Math.cos(th) + dy * Math.sin(th);
-      const rim = [P[i][0] + ox * 20 * mm, P[i][1] + oy * 20 * mm];
-      if (prev) { push(P[i][0], P[i][1], 0, rgb); push(prev[0], prev[1], 20, rgb); push(rim[0], rim[1], 20, rgb); } prev = rim;
-      }
-    }
-  }
-  return new Float32Array(verts);
-}
-/** @type {any} */
-let crGlowShaderLayer = null;
-/** @returns {any} */
-function crGlowLayerObj() {
-  if (crGlowShaderLayer) return crGlowShaderLayer;
-  crGlowShaderLayer = /** @type {any} */ ({
-    id: 'crGlowShader', type: 'custom', _data: null, _dirty: false, _prog: null, _buf: null, _aPos: -1, _aDist: -1, _aCol: -1, _u: {},
-    /** @param {any} m @param {any} gl @returns {void} */
-    onAdd(m, gl) {
-      const sh = /** @type {(type: any, src: string) => any} */ ((type,
-        src) => { const s2 = gl.createShader(type); gl.shaderSource(s2, src); gl.compileShader(s2); if (!gl.getShaderParameter(s2, gl.COMPILE_STATUS)) console.log('CRGLOWSHADER compile failed: ' + gl.getShaderInfoLog(s2)); return s2; });
-      const prog = gl.createProgram();
-      gl.attachShader(prog, sh(gl.VERTEX_SHADER, [
-        'attribute vec2 a_pos;',
-        'attribute float a_dist;',
-        'attribute vec3 a_col;',
-        'uniform mat4 u_matrix;',
-        'varying float v_dist;',
-        'varying vec3 v_col;',
-        'void main() { v_dist = a_dist; v_col = a_col; gl_Position = u_matrix * vec4(a_pos, 0.0, 1.0); }'
-      ].join('\n')));
-      gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, [
-        'precision highp float;',
-        'varying float v_dist;',
-        'varying vec3 v_col;',
-        'uniform float u_half;',
-        'uniform float u_reach;',
-        'uniform float u_peak;',
-        'void main() { float d = abs(v_dist); float a; if (d <= u_half) { a = u_peak; } else { float t = clamp((d - u_half) / u_reach, 0.0, 1.0); a = u_peak * (1.0 - t) * (1.0 - t); } gl_FragColor = vec4(v_col * a, a); }'
-      ].join('\n')));
-      gl.linkProgram(prog);
-      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { console.log('CRGLOWSHADER link failed: ' + gl.getProgramInfoLog(prog)); this._prog = null; return; }
-      this._prog = prog;
-      this._aPos = gl.getAttribLocation(prog, 'a_pos'); this._aDist = gl.getAttribLocation(prog, 'a_dist'); this._aCol = gl.getAttribLocation(prog, 'a_col');
-      this._u = { matrix: gl.getUniformLocation(prog, 'u_matrix'), half: gl.getUniformLocation(prog, 'u_half'), reach: gl.getUniformLocation(prog, 'u_reach'), peak: gl.getUniformLocation(prog, 'u_peak') };
-      this._buf = gl.createBuffer();
-      if (this._data) this._dirty = true;
-    },
-    /** @param {any} gl @param {any} matrix @returns {void} */
-    render(gl, matrix) {
-      if (!this._prog || !this._data || !this._data.length) return; // no features: draw nothing and request no frame - the repaint runs only while the glow is live
-      if (this._dirty && this._buf) { gl.bindBuffer(gl.ARRAY_BUFFER, this._buf); gl.bufferData(gl.ARRAY_BUFFER, this._data, gl.DYNAMIC_DRAW); this._dirty = false; }
-      const t = (typeof performance !== 'undefined' ? performance.now() : Date.now()) / 1000;
-      const s = 0.5 + 0.5 * Math.sin(2 * Math.PI * ((t % 4) / 4) - Math.PI / 2); // the 4.0 s breath, trough at t=0 (the sample's measured phase form)
-      const prevProg = gl.getParameter(gl.CURRENT_PROGRAM);
-      const prevBuf = gl.getParameter(gl.ARRAY_BUFFER_BINDING);
-      const prevBlend = gl.getParameter(gl.BLEND);
-      const prevDepth = gl.getParameter(gl.DEPTH_TEST);
-      const prevDepthMask = gl.getParameter(gl.DEPTH_WRITEMASK);
-      const prevStencil = gl.getParameter(gl.STENCIL_TEST);
-      const prevScissor = gl.getParameter(gl.SCISSOR_TEST);
-      const prevSrc = gl.getParameter(gl.BLEND_SRC_RGB);
-      const prevDst = gl.getParameter(gl.BLEND_DST_RGB);
-      gl.disable(gl.DEPTH_TEST); gl.depthMask(false);
-      gl.disable(gl.STENCIL_TEST); gl.disable(gl.SCISSOR_TEST);
-      gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-      gl.useProgram(this._prog);
-      gl.bindBuffer(gl.ARRAY_BUFFER, this._buf);
-      gl.enableVertexAttribArray(this._aPos); gl.vertexAttribPointer(this._aPos, 2, gl.FLOAT, false, 24, 0);
-      gl.enableVertexAttribArray(this._aDist); gl.vertexAttribPointer(this._aDist, 1, gl.FLOAT, false, 24, 8);
-      gl.enableVertexAttribArray(this._aCol); gl.vertexAttribPointer(this._aCol, 3, gl.FLOAT, false, 24, 12);
-      gl.uniformMatrix4fv(this._u.matrix, false, matrix);
-      gl.uniform1f(this._u.half, 4.95);
-      gl.uniform1f(this._u.reach, Math.max(5 + 4 * s, (crGlowCasingHalfM() - 4.95) * 2.21)); // the reach floor: sized so the falloff holds 30% of peak alpha at the casing's edge when zoomed out
-      gl.uniform1f(this._u.peak, 0.50 + 0.30 * s);
-      gl.drawArrays(gl.TRIANGLES, 0, this._data.length / 6);
-      gl.disableVertexAttribArray(this._aPos); gl.disableVertexAttribArray(this._aDist); gl.disableVertexAttribArray(this._aCol);
-      gl.bindBuffer(gl.ARRAY_BUFFER, prevBuf);
-      gl.useProgram(prevProg);
-      gl.blendFunc(prevSrc, prevDst);
-      if (!prevBlend) gl.disable(gl.BLEND);
-      if (prevDepth) gl.enable(gl.DEPTH_TEST);
-      gl.depthMask(prevDepthMask);
-      if (prevStencil) gl.enable(gl.STENCIL_TEST);
-      if (prevScissor) gl.enable(gl.SCISSOR_TEST);
-      if (map) map.triggerRepaint(); // breathing: keep frames coming while the glow is live
-    },
-    /** @param {any} m @param {any} gl @returns {void} */
-    onRemove(m, gl) { if (this._prog) gl.deleteProgram(this._prog); if (this._buf) gl.deleteBuffer(this._buf); this._prog = null; this._buf = null; }
-  });
-  return crGlowShaderLayer;
-}
-/** @param {any} feats @returns {void} */
-function crGlowSetFeatures(feats) { const layer = crGlowLayerObj(); layer._data = crGlowBuildMesh(feats); layer._dirty = true; if (map && typeof map.triggerRepaint === 'function') map.triggerRepaint(); }
-/** @returns {number} */
-function crGlowCasingHalfM() { // the casing's half-width in metres here: the crZoomW anchor holds z15 up, and its z15 metres below
-  if (!map) return 0;
-  const c = map.getCenter(); const lat = c ? c.lat * Math.PI / 180 : 0.765;
-  return 4.875 * (40075016.686 * Math.cos(lat)) / (512 * Math.pow(2, Math.max(map.getZoom(), 15)));
-}
-/** @returns {void} */
-function ensureCrGlowLayers() {
-  if (!map || typeof map.addLayer !== 'function') return;
-  try { if (!map.getLayer('crGlowShader')) map.addLayer(crGlowLayerObj(), 'crDraftCase'); } catch (e) { /* the style may still be loading - renderDraft retries on every change */ }
-}
 /** @returns {void} */
 function syncCrGlow() { // the glow's one writer: the session street's chosen sectors, only while trimming; a removed sector never glows
-  ensureCrGlowLayers();
   if (!map) return;
   const feats = [];
   const name = crSectorSession.street;
@@ -1194,7 +1049,7 @@ function syncCrGlow() { // the glow's one writer: the session street's chosen se
     const st = g && g[name];
     if (st) { for (const run of st.runs) { const L = run.line; if (L && L.length > 1) feats.push({ type: 'Feature', properties: { col }, geometry: { type: 'LineString', coordinates: L.map(p => [p[1], p[0]]) } }); } } }
   }
-  crGlowSetFeatures(feats);
+  if (window.GLP && window.GLP.setCrGlow) window.GLP.setCrGlow({ type: 'FeatureCollection', features: crGlowStitchFeats(feats) });
 }
 /** @returns {void} */
 function renderDraft() { // the draft renders from its own roads through its own source: the active route's geometry/storage are never touched

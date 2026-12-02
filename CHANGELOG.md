@@ -1,5 +1,29 @@
 # Changelog
 
+## Beta 1.322 — 2026-12-01
+
+The glow phase (Andrew's two reports of 2026-12-01). In his
+own route, a selected stretch's feathered tip only deepened
+in colour and never glowed: the selection glow stopped
+where the solid line stops, a full fade short of the
+stretch's own end. The glow now covers the stretch's whole
+painted extent, tips included, and still stops at the
+stretch's own ends - the neighbouring stretch stays dark.
+In the create flow, the trim glow was a custom shader built
+in ground metres, so it ballooned as the zoom rose (the
+Valeria Boulevard screenshot: the pink halo swallowed the
+screen up close and was unnoticeable zoomed out). Andrew's
+ruling: the create glow must be identical to the glow in
+his own route. The shader is deleted; the create session
+now feeds the engine's own glow stack - the same layers,
+widths, blurs, opacities and breathing - from its own
+source, so the two glows are one construction, not a copy.
+drive251 measures them equal at zooms 14, 17 and 19 (halo
+extents 3.5, 25 and 55 px on both sides), proves the
+feathered tip glows at full body strength, and proves no
+glow bleeds onto the next stretch. Plus 1 maintenance PR
+since Beta 1.321.
+
 ## Beta 1.321 — 2026-12-01
 
 The selection pop-up per-street fit (Andrew's correction of

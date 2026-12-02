@@ -87,8 +87,11 @@ check('2b: every draft layer is added with the beforeId (below the first label l
   draftIds.map(id => id + ':' + (pick.includes("id: '" + id + "'") && new RegExp("id: '" + id + "'[\\s\\S]{0,3000}\\},\\s*before\\)").test(pick))).join(' '),
   
   draftIds.every(id => new RegExp("id: '" + id + "'[\\s\\S]{0,3000}\\},\\s*before\\)").test(pick)));
-check('2c: the trim glow still inserts before crDraftCase (it follows the draft stack below the labels)',
-  pick.includes("map.addLayer(crGlowLayerObj(), 'crDraftCase')"));
+check('2c: the trim glow is fed, not built, here: syncCrGlow sinks the stitched session features through GLP.setCrGlow and no shader layer is constructed',
+  pick.includes('window.GLP.setCrGlow') && pick.includes('crGlowStitchFeats(feats)') && !pick.includes('crGlowLayerObj') && !pick.includes("id: 'crGlowShader'"));
+check('2d: the glow seat is the engine stack: addCrGlowLayers builds the five cr-glow layers over the crGlow source inside addStack (below the first label, under the draft stack)',
+  engine.includes('function addCrGlowLayers(add, line)') && engine.includes('addCrGlowLayers(add, line);') &&
+  engine.includes("GLM.addSource('crGlow'") && engine.includes("add(line('cr-glow4', 'crGlow'"));
 
 // ---------- (3) Done flight ----------
 const fdStart = pick.indexOf('function fitDraft() {');
