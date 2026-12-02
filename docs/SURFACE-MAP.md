@@ -12,10 +12,12 @@ covers a selected stretch's feathered tips (it stopped at the
 solid line before), and the create flow's trim glow is the
 engine's own selection-glow stack in a second seat (crGlow
 source, cr-glow layers) in place of the deleted metre-built
-WebGL shader, so it matches the route glow at every zoom. No
-surface, element or snow status changed - only the glow paint
-beneath the map surfaces. Map reviewed; no table update needed
-beyond this note.
+WebGL shader, so it matches the route glow at every zoom. The
+fix round on the same PR: the create seat also installs before
+any route loads (a cold-start create session), and both seats
+share one breathing lifecycle. No surface, element or snow
+status changed - only the glow paint beneath the map surfaces.
+Map reviewed; no table update needed beyond this note.
 
 GARDEN DUTY (2026-12-01): clone burn-down in the paint
 engine and the create flow - junctionPairs' private bridge

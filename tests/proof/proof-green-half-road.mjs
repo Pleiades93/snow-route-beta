@@ -367,8 +367,8 @@ check('R7: the create glow writer exists and reads the sector session',
   // the same line and must not carry this pin.
   pick.includes('function syncCrGlow()') &&
   pick.slice(pick.indexOf('function syncCrGlow()'), pick.indexOf('function renderDraft()')).includes('const name = crSectorSession.street;'));
-// Beta 1.322: the writer feeds exactly one glow sink - GLP.setCrGlow
-// into the engine's stack; no shader remains.
+// The writer feeds exactly one glow sink: GLP.setCrGlow, the engine
+// stack's second seat.
 check('R7: the glow is the engine stack fed by the writer through GLP.setCrGlow, shader gone',
   // issue #179: the feed call is scoped to the writer - its own declaration
   // line contains the same text and must not carry this pin.

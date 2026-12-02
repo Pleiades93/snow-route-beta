@@ -33,7 +33,7 @@ import vm from 'node:vm';
 //
 // Run from the repo root:  node tests/proof/proof-shader-glow-round.mjs
 
-// 1.322: the shader is deleted; the writer sinks through GLP.setCrGlow into the engine's stack.
+// The writer sinks through GLP.setCrGlow into the engine's own glow stack.
 
 let pass = 0, fail = 0;
 function check(name, cond, detail) {

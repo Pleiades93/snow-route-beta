@@ -156,7 +156,7 @@ function sourcesHash(pieces) {
   // engine - it is the title source, not a paint source, and the titles'
   // return must not move the paint hashes (and does not: the pins pass
   // unchanged with it excluded, which is the geometry-identity claim).
-  const ten = Object.fromEntries(Object.entries(byId).filter(([k]) => k !== 'fades' && k !== 'selFades' && k !== 'labelpts' && k !== 'crGlow')); // 1.322: crGlow excluded - session glow source, not board paint
+  const ten = Object.fromEntries(Object.entries(byId).filter(([k]) => k !== 'fades' && k !== 'selFades' && k !== 'labelpts' && k !== 'crGlow')); // crGlow excluded by name - session glow source, not board paint
   const fadesEmpty = !!(byId.fades && byId.selFades && (byId.fades.features || []).length === 0 && (byId.selFades.features || []).length === 0);
   return { tenHash: hash(ten), fadesEmpty };
 }

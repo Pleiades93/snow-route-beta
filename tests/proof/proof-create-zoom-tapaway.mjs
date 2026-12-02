@@ -117,8 +117,8 @@ check('S1: no line-width nests a curve inside a case (MapLibre silently drops su
 // the shader layer + its ring table are present (mesh pins live in
 // proof-shader-glow-round.mjs).
 check('S1: the glow no longer rides crZoomW (shader mesh since 1.211)', !pick.includes('crZoomW(s[1])') && !pick.includes('crGlow4'));
-// Beta 1.322: the shader is deleted; the writer sinks through
-// GLP.setCrGlow - no metre-built glow wiring remains.
+// No metre-built glow wiring remains in create-pick; the writer
+// sinks through GLP.setCrGlow.
 check('S1: the shader glow layer and its metre ring table are gone; the writer sinks through GLP.setCrGlow', !pick.includes("id: 'crGlowShader'") && !pick.includes('CR_GLOW_RINGS') && pick.includes('window.GLP.setCrGlow'));
 check('S1: crDraftHit stays the constant 24 px tap target (no crZoomW)', /crDraftHit'[^;]*'line-width': 24/.test(pick));
 

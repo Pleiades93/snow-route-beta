@@ -1715,7 +1715,7 @@ function addRouteStackSources() {
   GLM.addSource('selBand', { type: 'geojson', data: CUR.selBand });
   GLM.addSource('selFill', { type: 'geojson', data: CUR.selFill });
   GLM.addSource('selGlow', { type: 'geojson', data: buildSelGlow() });
-  GLM.addSource('crGlow', { type: 'geojson', data: crGlowData });
+  if (!GLM.getSource('crGlow')) GLM.addSource('crGlow', { type: 'geojson', data: crGlowData }); // a pre-route create session may have seated it already
   GLM.addSource('hit', { type: 'geojson', data: HIT });
   GLM.addSource('routepoi', { type: 'geojson', data: ROUTEPOI });
 }
@@ -1800,16 +1800,20 @@ function addRoutePoiLayers(add) {
       'text-opacity-transition': { duration: 0, delay: 0 }, 'text-halo-width': 1.6 } });
 }
 
+/** @param {string} id @param {string} source @param {Record<string, unknown>} paint
+ * @param {Record<string, unknown>} [layout] @param {unknown} [filter] @returns {EngineLayer} */
+function lineLayer(id, source, paint, layout, filter) {
+  /** @type {EngineLayer} */
+  const o = { id, type: 'line', source, layout: Object.assign({ 'line-cap': 'round', 'line-join': 'miter' }, layout || {}), paint }; if (filter) o.filter = filter; return o; }
+  // NOTE: a present-but-undefined `filter` key makes MapLibre silently drop the layer
+
 function addStack() {
   tunePlaceLabels();
   const newStack = !GLM.getSource('centres');
   if (newStack) addRouteStackSources();
   const before = firstSymbolId();
   const add = /** @param {EngineLayer} layer */ (layer) => { if (!GLM.getLayer(layer.id)) GLM.addLayer(layer, before); };
-  const line = /** @param {string} id @param {string} source @param {Record<string, unknown>} paint @param {Record<string, unknown>} [layout] @param {unknown} [filter] */ (id, source, paint, layout, filter) => {
-    /** @type {EngineLayer} */
-    const o = { id, type: 'line', source, layout: Object.assign({ 'line-cap': 'round', 'line-join': 'miter' }, layout || {}), paint }; if (filter) o.filter = filter; return o; };
-  // NOTE: a present-but-undefined `filter` key makes MapLibre silently drop the layer
+  const line = lineLayer;
   addRoutePaintLayers(add, line);
   addSelectionLayers(add, line);
   addCrGlowLayers(add, line);
@@ -1825,16 +1829,16 @@ function addStack() {
   syncTheme();
 }
 // ---- selection glow (the five style toggle buttons were removed at Andrew's order) ----
-/** @type {number|null} */
-let pulseTimer = null;
+/** @type {{ timer: number|null }} */
+const selPulse = { timer: null };
 /** @type {{ op:Record<string,number[]>,road:number[] }} */
 let glowAnim = { op: {}, road: [0, 0] }; // declared: this was an implicit global (a ReferenceError waiting for strict mode); applyGlow replaces it wholesale
 /** @type {EngineCollection} */
 let crGlowData = EMPTYFC; // the create trim session's glow features, painted by this same stack in its second seat
 /** @type {Record<string,number[]>} */
 let crGlowAnimOp = {};
-/** @type {number|null} */
-let crPulseTimer = null;
+/** @type {{ timer: number|null }} */
+const crPulse = { timer: null };
 const CR_GLOW_LAYERS = ['cr-glow1', 'cr-glow2', 'cr-glow3', 'cr-glow4', 'cr-glow5'];
 function buildSelGlow() {
   const feats = []; // one glow feature per selected stretch (buildSel's iteration): a multi-select glows all, not just the anchor
@@ -1901,47 +1905,38 @@ function applyGlow() {
 }
 /** @param {string} id @param {number} v */
 function setGlowOp(id, v) { if (GLM.getLayer(id)) GLM.setPaintProperty(id, 'line-opacity', v); } // both pulse managers set glow opacity through here
-function managePulse() {
-  // the selection breathes in the street's own colour: glow stack and vibrant redraw pulse together, lit from within
-  const want = currentSelList().length > 0 && !!GLM && !!GLM.getLayer('sel-glow1-s'); // the pulse follows the selection LIST, not the anchor - a selection held only in selSet breathes too
+/** @param {{ timer: number|null }} seat @param {boolean} want @param {(s: number) => void} apply */
+function pulseSeat(seat, want, apply) {
+  // one breathing lifecycle for both glow seats: lit hold under reduced motion, a 50 ms tick otherwise
   const reduced = typeof window !== 'undefined' && !!window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (want && reduced) { // reduced motion: the selection holds its lit value, no breathing
-    if (pulseTimer) { clearInterval(pulseTimer); pulseTimer = null; }
-    Object.keys(glowAnim.op).forEach(id => setGlowOp(id, glowAnim.op[id][0] + glowAnim.op[id][1]));
-    setGlowOp('t1-sel', glowAnim.road[0] + glowAnim.road[1]); setGlowOp('t1-selband', glowAnim.road[0] + glowAnim.road[1]);
+  if (want && reduced) { // reduced motion: the seat holds its lit value, no breathing
+    if (seat.timer) { clearInterval(seat.timer); seat.timer = null; }
+    apply(1);
     return;
   }
-  if (want && !pulseTimer) {
+  if (want && !seat.timer) {
     let ph = 0;
-    pulseTimer = setInterval(() => {
+    seat.timer = setInterval(() => {
       if (!GLM) return;
       if (typeof document !== 'undefined' && document.hidden) return; // no paint churn while the app is not on screen - the phase simply waits and resumes on return
       ph += pulseRate;
-      const s = 0.5 + 0.5 * Math.sin(ph);   // 0..1 breathing cycle
-      Object.keys(glowAnim.op).forEach(id => setGlowOp(id, glowAnim.op[id][0] + glowAnim.op[id][1] * s));
-      setGlowOp('t1-sel', glowAnim.road[0] + glowAnim.road[1] * s); setGlowOp('t1-selband', glowAnim.road[0] + glowAnim.road[1] * s);
+      apply(0.5 + 0.5 * Math.sin(ph));   // 0..1 breathing cycle
     }, 50);
-  } else if (!want && pulseTimer) { clearInterval(pulseTimer); pulseTimer = null; }
+  } else if (!want && seat.timer) { clearInterval(seat.timer); seat.timer = null; }
+}
+function managePulse() {
+  // the selection breathes in the street's own colour: glow stack and vibrant redraw pulse together, lit from within
+  const want = currentSelList().length > 0 && !!GLM && !!GLM.getLayer('sel-glow1-s'); // the pulse follows the selection LIST, not the anchor - a selection held only in selSet breathes too
+  pulseSeat(selPulse, want, s => {
+    Object.keys(glowAnim.op).forEach(id => setGlowOp(id, glowAnim.op[id][0] + glowAnim.op[id][1] * s));
+    setGlowOp('t1-sel', glowAnim.road[0] + glowAnim.road[1] * s); setGlowOp('t1-selband', glowAnim.road[0] + glowAnim.road[1] * s);
+  });
 }
 function manageCrPulse() {
-  // the create seat breathes with the selection's own pulse: same rate, same lit hold
   const want = crGlowData.features.length > 0 && !!GLM && !!GLM.getLayer('cr-glow1');
-  const reduced = typeof window !== 'undefined' && !!window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (want && reduced) { // reduced motion: the create glow holds its lit value, no breathing
-    if (crPulseTimer) { clearInterval(crPulseTimer); crPulseTimer = null; }
-    Object.keys(crGlowAnimOp).forEach(id => setGlowOp(id, crGlowAnimOp[id][0] + crGlowAnimOp[id][1]));
-    return;
-  }
-  if (want && !crPulseTimer) {
-    let ph = 0;
-    crPulseTimer = setInterval(() => {
-      if (!GLM) return;
-      if (typeof document !== 'undefined' && document.hidden) return; // no paint churn while the app is not on screen
-      ph += pulseRate;
-      const s = 0.5 + 0.5 * Math.sin(ph);   // 0..1 breathing cycle
-      Object.keys(crGlowAnimOp).forEach(id => setGlowOp(id, crGlowAnimOp[id][0] + crGlowAnimOp[id][1] * s));
-    }, 50);
-  } else if (!want && crPulseTimer) { clearInterval(crPulseTimer); crPulseTimer = null; }
+  pulseSeat(crPulse, want, s => {
+    Object.keys(crGlowAnimOp).forEach(id => setGlowOp(id, crGlowAnimOp[id][0] + crGlowAnimOp[id][1] * s));
+  });
 }
 if (typeof window !== 'undefined' && window.matchMedia) {
   const mqR = (/** @type {any} */ (window)).matchMedia('(prefers-reduced-motion: reduce)');
@@ -1973,8 +1968,8 @@ if (typeof window !== 'undefined' && window.matchMedia) {
   }
   function drop() {       // GL failed / fell back to raster: stop touching GL entirely
     GLM = null; lastNight = null;
-    if (pulseTimer) { clearInterval(pulseTimer); pulseTimer = null; }
-    if (crPulseTimer) { clearInterval(crPulseTimer); crPulseTimer = null; }
+    if (selPulse.timer) { clearInterval(selPulse.timer); selPulse.timer = null; }
+    if (crPulse.timer) { clearInterval(crPulse.timer); crPulse.timer = null; }
   }
   function sync() {       // call after any pieces change; a signature check makes repeats free
     if (!GLM) return;
@@ -2000,6 +1995,19 @@ if (typeof window !== 'undefined' && window.matchMedia) {
     if (src) src.setData(crGlowData);
     manageCrPulse();
   }
+  /** @param {EngineMap} gl */
+  function seatCrGlow(gl) {    // a create session before any route load: the seat installs on its own
+    const M = GLM || gl;
+    if (!M || M.getSource('crGlow')) return;
+    if (!GLM) GLM = M;
+    M.addSource('crGlow', { type: 'geojson', data: crGlowData });
+    const before = firstSymbolId();
+    const add = /** @param {EngineLayer} layer */ (layer) => { if (!M.getLayer(layer.id)) M.addLayer(layer, before); };
+    addCrGlowLayers(add, lineLayer);
+    CR_GLOW_LAYERS.forEach(id => { if (M.getLayer(id)) M.setLayerZoomRange(id, 12.5, 24); });
+    applyGlow();
+    manageCrPulse();
+  }
   function active() { return !!GLM; }
   /** @param {string[]} stack */
   function setFont(stack) { if (Array.isArray(stack) && stack.length) { fontStack = stack.slice(); if (GLM) { for (const id of LAYERS.text) { if (GLM.getLayer(id)) { try { GLM.setLayoutProperty(id, 'text-font', fontStack); } catch (e) {} } } } } } // Beta 1.170 (Carbon fix round Phase 2, B-09): layers already on the map take the new stack too - through 1.169 setFont replaced only the variable FUTURE layers are built from, so a basemap restyle (which re-picks the font, then calls sync - not init) left the live label layers rendering the retired stack until the next full rebuild
@@ -2022,6 +2030,7 @@ if (typeof window !== 'undefined' && window.matchMedia) {
   }
   /** @param {number} z */
   function tapTolPx(z) { return Math.max(24, evalCurvePx(surfCASE, z) / 2 + 2); } // tolerance follows the widest paint at the zoom, floored at 24 px: a tap on paint selects
-  return { init, drop, sync, syncSel, setCrGlow, syncTheme, active, setFont, rebuildRoute, tapTolPx, layers: LAYERS, mute }; // layers exported for cross-part readers; mute for create-pick's draft renderer (a bare call threw at init)
+  return { init, drop, sync, syncSel, setCrGlow, seatCrGlow, syncTheme, active, setFont,
+    rebuildRoute, tapTolPx, layers: LAYERS, mute }; // layers exported for cross-part readers; mute for create-pick's draft renderer
 })();
 window.GLP = GLP;

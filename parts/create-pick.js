@@ -1049,6 +1049,7 @@ function syncCrGlow() { // the glow's one writer: the session street's chosen se
     const st = g && g[name];
     if (st) { for (const run of st.runs) { const L = run.line; if (L && L.length > 1) feats.push({ type: 'Feature', properties: { col }, geometry: { type: 'LineString', coordinates: L.map(p => [p[1], p[0]]) } }); } } }
   }
+  if (window.GLP && window.GLP.seatCrGlow) window.GLP.seatCrGlow(map); // before any route loads, the seat installs on its own
   if (window.GLP && window.GLP.setCrGlow) window.GLP.setCrGlow({ type: 'FeatureCollection', features: crGlowStitchFeats(feats) });
 }
 /** @returns {void} */

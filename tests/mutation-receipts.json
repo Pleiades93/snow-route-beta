@@ -4696,6 +4696,90 @@
    "red": "throws inside S1 on the 1.321 writer after the earlier sections pass - the historical sink does not exist in the harness context",
    "green": "48 pass / 0 fail on the final tree",
    "issued": "2026-12-01 glow-phase"
+  },
+  {
+   "id": "glow-phase-drive251-r2",
+   "check": "tests/browser/drive251.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive251.mjs": "8801558090b13b38e2ebcfab55f6229c7cd98232e88eed671df95b79d40e666d"
+   },
+   "mutation": "the GLP.seatCrGlow call removed from syncCrGlow on the final tree (the pre-route seat install is the only cold-start path; the route-loaded path seats through addStack)",
+   "red": "20/21 under the mutation: C8 fails with {src:false, feats:-1, layers:0} at routeLoaded false - no crGlow source, no cr-glow layers; the other 20 checks pass (historical red on the 1.321 build also stands: 11 pass / 9 fail, recorded on receipt glow-phase-drive251)",
+   "green": "21/21 on the final tree: C8 seats the glow cold ({src:true, feats:1, layers:5}); extents 3.5/25/55 px both surfaces; tip 37.4 vs body 33.9; bleed 0.0",
+   "issued": "2026-12-01 glow-phase codex-fix"
+  },
+  {
+   "id": "glow-phase-proof-1300-r2",
+   "check": "tests/proof/proof-1300.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/proof/proof-1300.mjs": "dd4ad0043dac288dd2cebbf956d49cb025299e361c7c08dbc436858e13f0e186"
+   },
+   "mutation": "the unmodified Beta 1.321 engine (no lineLayer function - the stack's line builder was a closure inside addStack; no crGlow seat)",
+   "red": "throws on the 1.321 engine: extract-fn extraction failed - a roster function (lineLayer / addCrGlowLayers) not found",
+   "green": "proof-add-stack: 6 passed, 0 failed on the final tree",
+   "issued": "2026-12-01 glow-phase codex-fix"
+  },
+  {
+   "id": "glow-phase-proof-casing-fix-r2",
+   "check": "tests/proof/proof-create-glow-casing-fix.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/proof/proof-create-glow-casing-fix.mjs": "2a4bcb491f06160ab16eadb04b59c6d6fefb655a76fa32552f75e7e18d737243"
+   },
+   "mutation": "the unmodified Beta 1.321 parts (shader mesh present, writer sinks to crGlowSetFeatures)",
+   "red": "11 pass / 3 fail on the 1.321 parts at current bytes: G shader-gone, G feed contract and the C deletion pin fail (re-observed after the comment-discipline edit, which changed no check)",
+   "green": "14 pass / 0 fail on the final tree",
+   "issued": "2026-12-01 glow-phase codex-fix"
+  },
+  {
+   "id": "glow-phase-proof-tapaway-r2",
+   "check": "tests/proof/proof-create-zoom-tapaway.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/proof/proof-create-zoom-tapaway.mjs": "654bb1cdc37826cac64cbc58ca533992e62a4cbba076cd22c8eec4e2d5961b3e"
+   },
+   "mutation": "the unmodified Beta 1.321 parts (shader layer and ring table present)",
+   "red": "27 pass / 1 fail on the 1.321 parts at current bytes: S1 fails (re-observed after the comment-discipline edit)",
+   "green": "28 pass / 0 fail on the final tree",
+   "issued": "2026-12-01 glow-phase codex-fix"
+  },
+  {
+   "id": "glow-phase-proof-b05-r2",
+   "check": "tests/proof/proof-leftside-removal-b05.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-leftside-removal-b05.mjs": "7e56bd192c4865053cc01a98eff55cc578e9662143df100f999507bb0460cdb7"
+   },
+   "mutation": "the crGlow exclusion removed from the ten-source filter on the final tree",
+   "red": "both geometry-identity checks FAIL (exit 1) under the mutation at current bytes; on the historical engine the proof passes with the original pinned hashes",
+   "green": "10 pass / 0 fail on the final tree with the exclusion in place",
+   "issued": "2026-12-01 glow-phase codex-fix"
+  },
+  {
+   "id": "glow-phase-proof-shader-round-r2",
+   "check": "tests/proof/proof-shader-glow-round.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/proof/proof-shader-glow-round.mjs": "0059ef4b72933ea62d22a1b2b52696f4dfcb1a5a709f1b02eb9405f52ddb75cf"
+   },
+   "mutation": "the unmodified Beta 1.321 parts (shader construction present)",
+   "red": "12 pass / 3 fail on the 1.321 parts at current bytes: all three G checks fail (re-observed after the comment-discipline edit)",
+   "green": "15 pass / 0 fail on the final tree",
+   "issued": "2026-12-01 glow-phase codex-fix"
+  },
+  {
+   "id": "glow-phase-proof-pills-r2",
+   "check": "tests/proof/proof-trim-glow-path-pills.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/proof/proof-trim-glow-path-pills.mjs": "98ca456e97121e063f768d3d81c45aea44dcc68739ab150cfbe18a2025063aec"
+   },
+   "mutation": "the unmodified Beta 1.321 writer (syncCrGlow calls the deleted ensureCrGlowLayers / crGlowSetFeatures path the GLP-sink harness no longer provides)",
+   "red": "throws ReferenceError (ensureCrGlowLayers is not defined) inside S1 on the 1.321 writer at current bytes, after the earlier sections pass",
+   "green": "48 pass / 0 fail on the final tree",
+   "issued": "2026-12-01 glow-phase codex-fix"
   }
  ]
 }

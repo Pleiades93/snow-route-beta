@@ -4,13 +4,13 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "canonical_registry_sha256": "e83f1b3a4723b33ac56453fed72382131fe5beab9d79b1255d0d86bd93fb3c16",
+  "canonical_registry_sha256": "cf312bde1137953f12ad9bfb8af058616edd3d14128a8524e47e3ede6272566f",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "69a52fd738bdbea4adf8b132f5e7980c1acfaba562d768a383a84e0732d667e2",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "canonical": 1969,
-   "included": 1937,
+   "canonical": 1972,
+   "included": 1940,
    "excluded_total": 32,
    "excluded_by_reason": {
     "target outside the repo tree": 19,
@@ -13648,7 +13648,7 @@
    "fix": "S2 ROUND 2 (2026-11-27): proof-1300 is addStack's characterization contract - it extracts the host plus all four sections and pins source seating, drawing order and the refresh. If this fails, the proof no longer extracts the split shape - update the extraction list with the sections, never weaken the claims.",
    "fix_id": "s2-addstack",
    "id": "s2-addstack-proof-extracts-sections",
-   "pattern": "'addRouteStackSources', 'addRoutePaintLayers', 'addSelectionLayers', 'addCrGlowLayers', 'addRoutePoiLayers', 'addStack'",
+   "pattern": "'addRouteStackSources', 'addRoutePaintLayers', 'addSelectionLayers', 'addCrGlowLayers', 'addRoutePoiLayers', 'lineLayer', 'addStack'",
    "type": "grep_present"
   },
   {
@@ -17285,6 +17285,33 @@
    "id": "glow-phase-shader-layer-gone",
    "pattern": "id: 'crGlowShader', type: 'custom'",
    "type": "grep_absent"
+  },
+  {
+   "id": "glow-phase-seat-install",
+   "type": "grep_present",
+   "pattern": "function seatCrGlow(gl)",
+   "fix_id": "glow-phase",
+   "fix": "Glow Phase (Beta 1.322, Andrew's two reports of 2026-12-01): (1) the in-route selection glow covers the selected stretch's full painted extent, feathered tips included - selectedGeom also returns the clipped line before boundarySplit (full) and buildSelGlow draws on it; a stretch wholly inside a fade zone now glows too. (2) The create trim glow is IDENTICAL to the in-route glow: the metre-built WebGL shader (crGlowShader and its mesh) is deleted and the engine's glow stack paints the session features from a second seat (crGlow source, cr-glow layers, applyGlow paints both seats from the one GLOW preset, manageCrPulse mirrors managePulse); syncCrGlow sinks the stitched features through GLP.setCrGlow. Rollback: revert the merge -> Beta 1.321.",
+   "added": "2026-12-01",
+   "file": "parts/engine.js"
+  },
+  {
+   "id": "glow-phase-seat-call",
+   "type": "grep_present",
+   "pattern": "window.GLP.seatCrGlow(map)",
+   "fix_id": "glow-phase",
+   "fix": "Glow Phase (Beta 1.322, Andrew's two reports of 2026-12-01): (1) the in-route selection glow covers the selected stretch's full painted extent, feathered tips included - selectedGeom also returns the clipped line before boundarySplit (full) and buildSelGlow draws on it; a stretch wholly inside a fade zone now glows too. (2) The create trim glow is IDENTICAL to the in-route glow: the metre-built WebGL shader (crGlowShader and its mesh) is deleted and the engine's glow stack paints the session features from a second seat (crGlow source, cr-glow layers, applyGlow paints both seats from the one GLOW preset, manageCrPulse mirrors managePulse); syncCrGlow sinks the stitched features through GLP.setCrGlow. Rollback: revert the merge -> Beta 1.321.",
+   "added": "2026-12-01",
+   "file": "parts/create-pick.js"
+  },
+  {
+   "id": "glow-phase-pulse-seat",
+   "type": "grep_present",
+   "pattern": "function pulseSeat(seat, want, apply)",
+   "fix_id": "glow-phase",
+   "fix": "Glow Phase (Beta 1.322, Andrew's two reports of 2026-12-01): (1) the in-route selection glow covers the selected stretch's full painted extent, feathered tips included - selectedGeom also returns the clipped line before boundarySplit (full) and buildSelGlow draws on it; a stretch wholly inside a fade zone now glows too. (2) The create trim glow is IDENTICAL to the in-route glow: the metre-built WebGL shader (crGlowShader and its mesh) is deleted and the engine's glow stack paints the session features from a second seat (crGlow source, cr-glow layers, applyGlow paints both seats from the one GLOW preset, manageCrPulse mirrors managePulse); syncCrGlow sinks the stitched features through GLP.setCrGlow. Rollback: revert the merge -> Beta 1.321.",
+   "added": "2026-12-01",
+   "file": "parts/engine.js"
   }
  ]
 }

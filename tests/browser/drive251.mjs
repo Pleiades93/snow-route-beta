@@ -271,4 +271,21 @@ const CLOSED = await J(`(() => { try { const src = map.getSource('crGlow'); if (
 ok('C6 closing the trim session leaves the glow source empty | features ' + CLOSED, CLOSED === 0);
 await ev(`(() => { exitCreate(); return true; })()`);
 
+// ---------- C8: a create session before any route loads seats the glow itself ----------
+const bootAt0 = await J(`window.__bootAt || 0`);
+await ev(`location.reload(); true`);
+await poll(`(window.__bootAt || 0) > ${bootAt0}`, 30000);
+await poll(`typeof enterCreate === 'function' && typeof map !== 'undefined' && !!map`, 20000);
+const PRE = await J(`({ loaded: typeof routeLoaded !== 'undefined' ? routeLoaded : null, src: !!map.getSource('crGlow') })`);
+await ev(`(() => { enterCreate('pick'); return true; })()`);
+await ev(`(() => { const pack = ROUTE_PACKS.find(p => p.id === '5w'); crAddStreet('Greenpark', pack.roads['Greenpark']); return true; })()`);
+await ev(`crOpenSectors('Greenpark'); true`);
+await settle();
+const COLD = await J(`(() => { const out = { src: !!map.getSource('crGlow'), feats: -1, layers: 0 };
+  try { const d = map.getSource('crGlow').serialize().data; out.feats = d && d.features ? d.features.length : -1; } catch (e) {}
+  for (const n of [1, 2, 3, 4, 5]) if (map.getLayer('cr-glow' + n)) out.layers++;
+  return out; })()`);
+ok('C8 cold start (no route loaded): the trim session seats the create glow on its own | ' + JSON.stringify(COLD) + ' routeLoaded ' + PRE.loaded,
+  PRE.loaded === false && PRE.src === false && COLD.src === true && COLD.feats >= 1 && COLD.layers === 5);
+
 finish(R, proc);

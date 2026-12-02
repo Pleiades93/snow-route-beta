@@ -46,7 +46,7 @@ import vm from 'node:vm';
 //
 // Run from the repo root:  node tests/proof/proof-create-glow-casing-fix.mjs
 
-// 1.322: the shader mesh is deleted; G pins the stitch, the GLP sink, the shader's absence.
+// The create glow is the engine stack's second seat; G pins the stitch, the sink, the absence.
 
 let pass = 0, fail = 0;
 function check(name, cond, detail) {

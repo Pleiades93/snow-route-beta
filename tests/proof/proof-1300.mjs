@@ -5,7 +5,7 @@ import vm from 'node:vm';
 import { extractFn } from '../browser/extract-fn.mjs';
 
 const engine = readFileSync(new URL('../../parts/engine.js', import.meta.url), 'utf8');
-const body = ['addRouteStackSources', 'addRoutePaintLayers', 'addSelectionLayers', 'addCrGlowLayers', 'addRoutePoiLayers', 'addStack']
+const body = ['addRouteStackSources', 'addRoutePaintLayers', 'addSelectionLayers', 'addCrGlowLayers', 'addRoutePoiLayers', 'lineLayer', 'addStack']
   .map(n => extractFn(engine, 'function ' + n + '(')).join('\n');
 const sources = new Map(), layers = new Map();
 const events = [], ranges = [];

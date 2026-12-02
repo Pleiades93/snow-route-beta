@@ -112,7 +112,7 @@ console.log('S1 - trim glow covers the chosen sectors only');
     // a four-sector street; each sector a distinct two-point line
     const parts = [0, 1, 2, 3].map(i => [[43.80 + i * 0.01, -79.55], [43.80 + i * 0.01 + 0.004, -79.54]]);
     const wholeRun = [[43.80, -79.55], [43.85, -79.53]];
-    // Beta 1.322: syncCrGlow sinks the stitched feature set through
+    // syncCrGlow sinks the stitched feature set through
     // window.GLP.setCrGlow; S1's invariant is the feature set (chosen sectors only).
     let glowFeats = null;
     const ctx = { console };
