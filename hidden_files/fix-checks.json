@@ -4,17 +4,17 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "canonical_registry_sha256": "cfac11166b8b215829b5ec1226f9528c493637dc216f6c81e98bffbd8a84f570",
+  "canonical_registry_sha256": "8cf553a13e5022c0baab9d74c6681e7a3a38f4c0da5ce26ee969ccc24755df9b",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "69a52fd738bdbea4adf8b132f5e7980c1acfaba562d768a383a84e0732d667e2",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "canonical": 1973,
-   "included": 1941,
-   "excluded_total": 32,
+   "canonical": 1981,
+   "included": 1948,
+   "excluded_total": 33,
    "excluded_by_reason": {
     "target outside the repo tree": 19,
-    "command references paths outside the repo tree": 9,
+    "command references paths outside the repo tree": 10,
     "cron_job: no scheduler in CI": 4
    }
   }
@@ -4826,10 +4826,10 @@
   {
    "added": "2026-11-16",
    "file": "parts/create-pick.js",
-   "fix": "Beta 1.216 (PR #93, merge 27f2bde4; rollback: revert the merge -> Beta 1.215 at 932cfd5b). Create glow + casing fix, Andrew-approved from his Davos trim-view screenshots: (1) crGlowBuildMesh stitches sector parts into continuous runs (crGlowStitchFeats) and drops repeated consecutive points before normals are computed, so no mesh vertex sits beyond its claimed ring distance + 1 m (the spear assertion) \u2014 base had 336 excess vertices, worst +24.76 m; fixed 0 over, worst +0.86 m. (2) Draft casing anchor crZoomW(12.75) -> crZoomW(9.75) (variant B: extra width over the line halved, reveal 3.0 -> 1.5 px/side), crGlowCasingHalfM follows at 4.875 px. Proof: tests/proof/proof-create-glow-casing-fix.mjs wired into checks.yml. Gate: checks run 43904998801 SUCCESS on head 6f9405de, Codex clean for that head; the codex-bridge startup-failed three times under GitHub's pull_request_target brownout (window ended 2026-11-16 18:00 UTC), then bridge run 43925488510 SUCCESS after one close/reopen trigger, fresh checks 43925487690 SUCCESS, auto-merge fired 18:15:24Z. Merged tree == tested tree (267 blobs, 0 differing); live page byte-identical (sha256 a9f96866) reading Beta 1.216.",
+   "fix": "Beta 1.216 (PR #93, merge 27f2bde4; rollback: revert the merge -> Beta 1.215 at 932cfd5b). Create glow + casing fix, Andrew-approved from his Davos trim-view screenshots: (1) crGlowBuildMesh stitches sector parts into continuous runs (crGlowStitchFeats) and drops repeated consecutive points before normals are computed, so no mesh vertex sits beyond its claimed ring distance + 1 m (the spear assertion) \u2014 base had 336 excess vertices, worst +24.76 m; fixed 0 over, worst +0.86 m. (2) Draft casing anchor crZoomW(12.75) -> crZoomW(9.75) (variant B: extra width over the line halved, reveal 3.0 -> 1.5 px/side), crGlowCasingHalfM follows at 4.875 px. Proof: tests/proof/proof-create-glow-casing-fix.mjs wired into checks.yml. Gate: checks run 43904998801 SUCCESS on head 6f9405de, Codex clean for that head; the codex-bridge startup-failed three times under GitHub's pull_request_target brownout (window ended 2026-11-16 18:00 UTC), then bridge run 43925488510 SUCCESS after one close/reopen trigger, fresh checks 43925487690 SUCCESS, auto-merge fired 18:15:24Z. Merged tree == tested tree (267 blobs, 0 differing); live page byte-identical (sha256 a9f96866) reading Beta 1.216. (Re-pinned 2026-12-02 by glow-fix2, Beta 1.323: the flat crZoomW family was deleted; the draft widths ride the engine's crRoadW curve via crRoadScale, and GLP exports crRoadW. The guarded claim is unchanged.)",
    "fix_id": "create-glow-casing-fix",
    "id": "cgcf-casing-anchor",
-   "pattern": "'line-width': crZoomW(9.75)",
+   "pattern": "'line-width': crRoadScale(9.75 / 6.75)",
    "type": "grep_present"
   },
   {
@@ -6920,19 +6920,19 @@
   {
    "added": "2026-11-15",
    "file": "parts/create-pick.js",
-   "fix": "Beta 1.210 (PR #85, merge 09cfe7f5; rollback: revert the merge -> Beta 1.209 at 75d1f49f). Two Andrew-directed create-flow fixes from his Beta 1.209 phone session: (1) the create selection paint (draft casing, draft line, trim glow) rides crZoomW - anchor px at z15+, halving per level below, holding its z15 metre width down the range instead of blobbing at far zoom; crDraftHit stays a constant 24 px tap target; the draft line is two layers (crDraftLine chosen / crDraftLineDim unchosen) because MapLibre silently drops a layer whose line-width nests a zoom curve inside a case. (2) A during-trim map tap that resolves to no sector runs the existing crCancelSectors path (tap-away = Cancel): crSectorTap answers whether it toggled and crMapTap routes a miss to crCancelSectors. Proof: tests/proof/proof-create-zoom-tapaway.mjs (30 checks, wired into CI); rendered QA day+night (extent 22.4 m at z15 -> 24.1 m z13 -> 27.6 m z12 with gaps surviving; on 1.209: 165 m / 248 m merged; real-mouse tap-away closes + restores + glow out). Gate: round 1 shard 3 failed drive182 S4, classified TEST (the drive premised the trim session surviving far taps - the gesture Scope 2 redefines), re-derived at the same strength + 2 pinning checks (13/13); round 2 all four contexts SUCCESS, create family name-checked in shard logs; merged tree == tested tree; live page byte-identical (sha256 8cb921be).",
+   "fix": "Beta 1.210 (PR #85, merge 09cfe7f5; rollback: revert the merge -> Beta 1.209 at 75d1f49f). Two Andrew-directed create-flow fixes from his Beta 1.209 phone session: (1) the create selection paint (draft casing, draft line, trim glow) rides crZoomW - anchor px at z15+, halving per level below, holding its z15 metre width down the range instead of blobbing at far zoom; crDraftHit stays a constant 24 px tap target; the draft line is two layers (crDraftLine chosen / crDraftLineDim unchosen) because MapLibre silently drops a layer whose line-width nests a zoom curve inside a case. (2) A during-trim map tap that resolves to no sector runs the existing crCancelSectors path (tap-away = Cancel): crSectorTap answers whether it toggled and crMapTap routes a miss to crCancelSectors. Proof: tests/proof/proof-create-zoom-tapaway.mjs (30 checks, wired into CI); rendered QA day+night (extent 22.4 m at z15 -> 24.1 m z13 -> 27.6 m z12 with gaps surviving; on 1.209: 165 m / 248 m merged; real-mouse tap-away closes + restores + glow out). Gate: round 1 shard 3 failed drive182 S4, classified TEST (the drive premised the trim session surviving far taps - the gesture Scope 2 redefines), re-derived at the same strength + 2 pinning checks (13/13); round 2 all four contexts SUCCESS, create family name-checked in shard logs; merged tree == tested tree; live page byte-identical (sha256 8cb921be). (Re-pinned 2026-12-02 by glow-fix2, Beta 1.323: the flat crZoomW family was deleted; the draft widths ride the engine's crRoadW curve via crRoadScale, and GLP exports crRoadW. The guarded claim is unchanged.)",
    "fix_id": "create-zoom-tapaway",
    "id": "czt-curve-helper",
-   "pattern": "function crZoomW(w) {",
+   "pattern": "function crRoadScale(f) {",
    "type": "grep_present"
   },
   {
    "added": "2026-11-15",
-   "file": "parts/create-pick.js",
-   "fix": "Beta 1.210 (PR #85, merge 09cfe7f5; rollback: revert the merge -> Beta 1.209 at 75d1f49f). Two Andrew-directed create-flow fixes from his Beta 1.209 phone session: (1) the create selection paint (draft casing, draft line, trim glow) rides crZoomW - anchor px at z15+, halving per level below, holding its z15 metre width down the range instead of blobbing at far zoom; crDraftHit stays a constant 24 px tap target; the draft line is two layers (crDraftLine chosen / crDraftLineDim unchosen) because MapLibre silently drops a layer whose line-width nests a zoom curve inside a case. (2) A during-trim map tap that resolves to no sector runs the existing crCancelSectors path (tap-away = Cancel): crSectorTap answers whether it toggled and crMapTap routes a miss to crCancelSectors. Proof: tests/proof/proof-create-zoom-tapaway.mjs (30 checks, wired into CI); rendered QA day+night (extent 22.4 m at z15 -> 24.1 m z13 -> 27.6 m z12 with gaps surviving; on 1.209: 165 m / 248 m merged; real-mouse tap-away closes + restores + glow out). Gate: round 1 shard 3 failed drive182 S4, classified TEST (the drive premised the trim session surviving far taps - the gesture Scope 2 redefines), re-derived at the same strength + 2 pinning checks (13/13); round 2 all four contexts SUCCESS, create family name-checked in shard logs; merged tree == tested tree; live page byte-identical (sha256 8cb921be).",
+   "file": "parts/engine.js",
+   "fix": "Beta 1.210 (PR #85, merge 09cfe7f5; rollback: revert the merge -> Beta 1.209 at 75d1f49f). Two Andrew-directed create-flow fixes from his Beta 1.209 phone session: (1) the create selection paint (draft casing, draft line, trim glow) rides crZoomW - anchor px at z15+, halving per level below, holding its z15 metre width down the range instead of blobbing at far zoom; crDraftHit stays a constant 24 px tap target; the draft line is two layers (crDraftLine chosen / crDraftLineDim unchosen) because MapLibre silently drops a layer whose line-width nests a zoom curve inside a case. (2) A during-trim map tap that resolves to no sector runs the existing crCancelSectors path (tap-away = Cancel): crSectorTap answers whether it toggled and crMapTap routes a miss to crCancelSectors. Proof: tests/proof/proof-create-zoom-tapaway.mjs (30 checks, wired into CI); rendered QA day+night (extent 22.4 m at z15 -> 24.1 m z13 -> 27.6 m z12 with gaps surviving; on 1.209: 165 m / 248 m merged; real-mouse tap-away closes + restores + glow out). Gate: round 1 shard 3 failed drive182 S4, classified TEST (the drive premised the trim session surviving far taps - the gesture Scope 2 redefines), re-derived at the same strength + 2 pinning checks (13/13); round 2 all four contexts SUCCESS, create family name-checked in shard logs; merged tree == tested tree; live page byte-identical (sha256 8cb921be). (Re-pinned 2026-12-02 by glow-fix2, Beta 1.323: the flat crZoomW family was deleted; the draft widths ride the engine's crRoadW curve via crRoadScale, and GLP exports crRoadW. The guarded claim is unchanged.)",
    "fix_id": "create-zoom-tapaway",
    "id": "czt-curve-stops",
-   "pattern": "return ['interpolate', ['linear'], ['zoom'], 8, w / 128, 9, w / 64, 10, w / 32, 11, w / 16, 12, w / 8, 13, w / 4, 14, w / 2, 15, w, 19, w];",
+   "pattern": "11, 0, 12.5, 0.75, 14, 1.78, 15, 3, 16, 5.62, 16.5, 7.46, 17, 9.8, 18, 16.5, 19, 16.5",
    "type": "grep_present"
   },
   {
@@ -6956,10 +6956,10 @@
   {
    "added": "2026-11-15",
    "file": "parts/create-pick.js",
-   "fix": "Beta 1.210 (PR #85, merge 09cfe7f5; rollback: revert the merge -> Beta 1.209 at 75d1f49f). Two Andrew-directed create-flow fixes from his Beta 1.209 phone session: (1) the create selection paint (draft casing, draft line, trim glow) rides crZoomW - anchor px at z15+, halving per level below, holding its z15 metre width down the range instead of blobbing at far zoom; crDraftHit stays a constant 24 px tap target; the draft line is two layers (crDraftLine chosen / crDraftLineDim unchosen) because MapLibre silently drops a layer whose line-width nests a zoom curve inside a case. (2) A during-trim map tap that resolves to no sector runs the existing crCancelSectors path (tap-away = Cancel): crSectorTap answers whether it toggled and crMapTap routes a miss to crCancelSectors. Proof: tests/proof/proof-create-zoom-tapaway.mjs (30 checks, wired into CI); rendered QA day+night (extent 22.4 m at z15 -> 24.1 m z13 -> 27.6 m z12 with gaps surviving; on 1.209: 165 m / 248 m merged; real-mouse tap-away closes + restores + glow out). Gate: round 1 shard 3 failed drive182 S4, classified TEST (the drive premised the trim session surviving far taps - the gesture Scope 2 redefines), re-derived at the same strength + 2 pinning checks (13/13); round 2 all four contexts SUCCESS, create family name-checked in shard logs; merged tree == tested tree; live page byte-identical (sha256 8cb921be).",
+   "fix": "Beta 1.210 (PR #85, merge 09cfe7f5; rollback: revert the merge -> Beta 1.209 at 75d1f49f). Two Andrew-directed create-flow fixes from his Beta 1.209 phone session: (1) the create selection paint (draft casing, draft line, trim glow) rides crZoomW - anchor px at z15+, halving per level below, holding its z15 metre width down the range instead of blobbing at far zoom; crDraftHit stays a constant 24 px tap target; the draft line is two layers (crDraftLine chosen / crDraftLineDim unchosen) because MapLibre silently drops a layer whose line-width nests a zoom curve inside a case. (2) A during-trim map tap that resolves to no sector runs the existing crCancelSectors path (tap-away = Cancel): crSectorTap answers whether it toggled and crMapTap routes a miss to crCancelSectors. Proof: tests/proof/proof-create-zoom-tapaway.mjs (30 checks, wired into CI); rendered QA day+night (extent 22.4 m at z15 -> 24.1 m z13 -> 27.6 m z12 with gaps surviving; on 1.209: 165 m / 248 m merged; real-mouse tap-away closes + restores + glow out). Gate: round 1 shard 3 failed drive182 S4, classified TEST (the drive premised the trim session surviving far taps - the gesture Scope 2 redefines), re-derived at the same strength + 2 pinning checks (13/13); round 2 all four contexts SUCCESS, create family name-checked in shard logs; merged tree == tested tree; live page byte-identical (sha256 8cb921be). (Re-pinned 2026-12-02 by glow-fix2, Beta 1.323: the flat crZoomW family was deleted; the draft widths ride the engine's crRoadW curve via crRoadScale, and GLP exports crRoadW. The guarded claim is unchanged.)",
    "fix_id": "create-zoom-tapaway",
    "id": "czt-line-chosen-width",
-   "pattern": "'line-width': crZoomW(6.75)",
+   "pattern": "'line-width': window.GLP.crRoadW",
    "type": "grep_present"
   },
   {
@@ -6974,10 +6974,10 @@
   {
    "added": "2026-11-15",
    "file": "parts/create-pick.js",
-   "fix": "Beta 1.210 (PR #85, merge 09cfe7f5; rollback: revert the merge -> Beta 1.209 at 75d1f49f). Two Andrew-directed create-flow fixes from his Beta 1.209 phone session: (1) the create selection paint (draft casing, draft line, trim glow) rides crZoomW - anchor px at z15+, halving per level below, holding its z15 metre width down the range instead of blobbing at far zoom; crDraftHit stays a constant 24 px tap target; the draft line is two layers (crDraftLine chosen / crDraftLineDim unchosen) because MapLibre silently drops a layer whose line-width nests a zoom curve inside a case. (2) A during-trim map tap that resolves to no sector runs the existing crCancelSectors path (tap-away = Cancel): crSectorTap answers whether it toggled and crMapTap routes a miss to crCancelSectors. Proof: tests/proof/proof-create-zoom-tapaway.mjs (30 checks, wired into CI); rendered QA day+night (extent 22.4 m at z15 -> 24.1 m z13 -> 27.6 m z12 with gaps surviving; on 1.209: 165 m / 248 m merged; real-mouse tap-away closes + restores + glow out). Gate: round 1 shard 3 failed drive182 S4, classified TEST (the drive premised the trim session surviving far taps - the gesture Scope 2 redefines), re-derived at the same strength + 2 pinning checks (13/13); round 2 all four contexts SUCCESS, create family name-checked in shard logs; merged tree == tested tree; live page byte-identical (sha256 8cb921be).",
+   "fix": "Beta 1.210 (PR #85, merge 09cfe7f5; rollback: revert the merge -> Beta 1.209 at 75d1f49f). Two Andrew-directed create-flow fixes from his Beta 1.209 phone session: (1) the create selection paint (draft casing, draft line, trim glow) rides crZoomW - anchor px at z15+, halving per level below, holding its z15 metre width down the range instead of blobbing at far zoom; crDraftHit stays a constant 24 px tap target; the draft line is two layers (crDraftLine chosen / crDraftLineDim unchosen) because MapLibre silently drops a layer whose line-width nests a zoom curve inside a case. (2) A during-trim map tap that resolves to no sector runs the existing crCancelSectors path (tap-away = Cancel): crSectorTap answers whether it toggled and crMapTap routes a miss to crCancelSectors. Proof: tests/proof/proof-create-zoom-tapaway.mjs (30 checks, wired into CI); rendered QA day+night (extent 22.4 m at z15 -> 24.1 m z13 -> 27.6 m z12 with gaps surviving; on 1.209: 165 m / 248 m merged; real-mouse tap-away closes + restores + glow out). Gate: round 1 shard 3 failed drive182 S4, classified TEST (the drive premised the trim session surviving far taps - the gesture Scope 2 redefines), re-derived at the same strength + 2 pinning checks (13/13); round 2 all four contexts SUCCESS, create family name-checked in shard logs; merged tree == tested tree; live page byte-identical (sha256 8cb921be). (Re-pinned 2026-12-02 by glow-fix2, Beta 1.323: the flat crZoomW family was deleted; the draft widths ride the engine's crRoadW curve via crRoadScale, and GLP exports crRoadW. The guarded claim is unchanged.)",
    "fix_id": "create-zoom-tapaway",
    "id": "czt-line-dim-width",
-   "pattern": "'line-width': crZoomW(4.5)",
+   "pattern": "'line-width': crRoadScale(4.5 / 6.75)",
    "type": "grep_present"
   },
   {
@@ -8806,10 +8806,10 @@
   {
    "added": "2026-11-17",
    "file": "parts/engine.js",
-   "fix": "Beta 1.221 GATE FIX (Codex P1, PR #98): create-pick's draft renderer called the engine's mute() bare, but the helper is private to the GLP IIFE - draft-layer init threw (swallowed by its catch) and only crDraftCase ever rendered; the dim/chosen/hit draft layers were missing in the create flow. mute is now exported on GLP's returned object and create-pick calls GLP.mute. Regression: drive151 N5b asserts all four draft layers stand; proof-create-zoom-tapaway pins the GLP.mute literal. Verified in the rendered page (1 layer before, 4 after). (Pattern rolled 2026-11-19 by labelbug-1248: the GLP export list grew by rePlaceTitles in Beta 1.248; mute's export - the claim this probe guards - is unchanged.) (Rolled 2026-11-20 by labelretire-1258, Beta 1.258: the subject retired or moved with the app-title retirement - this probe now pins the shipped form.) (Rolled 2026-11-20 by labelmix-1261, Beta 1.261: the GLP export list carries rePlaceTitles again after mute; mute's export - the claim this probe guards - is unchanged) (Rolled 2026-11-23 by layers-catalogue-1282, Beta 1.282: the GLP export list grew by layers: LAYERS before mute; mute's export - the claim this probe guards - is unchanged.) RE-PINNED 2026-11-24 by the label round (Beta 1.290): rePlaceTitles was deleted from the GLP export whole; the pattern now pins the export tail as it stands.",
+   "fix": "Beta 1.221 GATE FIX (Codex P1, PR #98): create-pick's draft renderer called the engine's mute() bare, but the helper is private to the GLP IIFE - draft-layer init threw (swallowed by its catch) and only crDraftCase ever rendered; the dim/chosen/hit draft layers were missing in the create flow. mute is now exported on GLP's returned object and create-pick calls GLP.mute. Regression: drive151 N5b asserts all four draft layers stand; proof-create-zoom-tapaway pins the GLP.mute literal. Verified in the rendered page (1 layer before, 4 after). (Pattern rolled 2026-11-19 by labelbug-1248: the GLP export list grew by rePlaceTitles in Beta 1.248; mute's export - the claim this probe guards - is unchanged.) (Rolled 2026-11-20 by labelretire-1258, Beta 1.258: the subject retired or moved with the app-title retirement - this probe now pins the shipped form.) (Rolled 2026-11-20 by labelmix-1261, Beta 1.261: the GLP export list carries rePlaceTitles again after mute; mute's export - the claim this probe guards - is unchanged) (Rolled 2026-11-23 by layers-catalogue-1282, Beta 1.282: the GLP export list grew by layers: LAYERS before mute; mute's export - the claim this probe guards - is unchanged.) RE-PINNED 2026-11-24 by the label round (Beta 1.290): rePlaceTitles was deleted from the GLP export whole; the pattern now pins the export tail as it stands. (Re-pinned 2026-12-02 by glow-fix2, Beta 1.323: the flat crZoomW family was deleted; the draft widths ride the engine's crRoadW curve via crRoadScale, and GLP exports crRoadW. The guarded claim is unchanged.)",
    "fix_id": "glp-mute-export",
    "id": "gts-glp-mute-export",
-   "pattern": "rebuildRoute, tapTolPx, layers: LAYERS, mute }",
+   "pattern": "rebuildRoute, tapTolPx, layers: LAYERS, mute, crRoadW }",
    "type": "grep_present"
   },
   {
@@ -9615,10 +9615,10 @@
   {
    "added": "2026-11-23",
    "file": "parts/engine.js",
-   "fix": "Beta 1.282 (architecture #13): the engine exports its LAYERS catalogue on GLP (layers: LAYERS, seated before mute so the historical export tail survives) - app2, app5 and create-pick read the catalogue through it. This probe pins the export seat. RE-PINNED 2026-11-24 by the label round (Beta 1.290): rePlaceTitles was deleted from the GLP export whole; the pattern now pins the export tail as it stands.",
+   "fix": "Beta 1.282 (architecture #13): the engine exports its LAYERS catalogue on GLP (layers: LAYERS, seated before mute so the historical export tail survives) - app2, app5 and create-pick read the catalogue through it. This probe pins the export seat. RE-PINNED 2026-11-24 by the label round (Beta 1.290): rePlaceTitles was deleted from the GLP export whole; the pattern now pins the export tail as it stands. (Re-pinned 2026-12-02 by glow-fix2, Beta 1.323: the flat crZoomW family was deleted; the draft widths ride the engine's crRoadW curve via crRoadScale, and GLP exports crRoadW. The guarded claim is unchanged.)",
    "fix_id": "layers-catalogue-1282",
    "id": "layers-catalogue-1282-export",
-   "pattern": "layers: LAYERS, mute }",
+   "pattern": "layers: LAYERS, mute, crRoadW }",
    "type": "grep_present"
   },
   {
@@ -17320,6 +17320,69 @@
    "pattern": "gl.once('style.load', () => seatCrGlow(gl))",
    "fix_id": "glow-phase",
    "note": "Glow Phase (PR #311, Codex round 3): the cold create seat defers to style.load instead of throwing into the boot ready queue."
+  },
+  {
+   "added": "2026-12-02",
+   "fix": "Beta 1.323 (glow-fix2; Andrew's 2026-12-02 report: at max zoom in create, the glow was a wide halo and the picked line sat thin down the middle of the street). The create draft line held at 6.75 px at every zoom while the basemap street grows to ~19 px, and the shared glow stack (sized off the route paint) sat on that hairline. The draft family now rides crRoadW, the basemap residential street's own width curve, and the create glow seat is built from that curve by the same glowPaint/glowW recipe as the route seat. drive252 measures the look per zoom z14-z19: paint vs road, glow margin vs route margin (within 1.5 px everywhere post-fix; z19 read 52 vs 16 before).",
+   "fix_id": "glow-fix2",
+   "id": "glow-fix2-crroadw-curve",
+   "type": "grep_present",
+   "file": "parts/engine.js",
+   "pattern": "const crRoadW"
+  },
+  {
+   "added": "2026-12-02",
+   "fix": "Beta 1.323 (glow-fix2; Andrew's 2026-12-02 report: at max zoom in create, the glow was a wide halo and the picked line sat thin down the middle of the street). The create draft line held at 6.75 px at every zoom while the basemap street grows to ~19 px, and the shared glow stack (sized off the route paint) sat on that hairline. The draft family now rides crRoadW, the basemap residential street's own width curve, and the create glow seat is built from that curve by the same glowPaint/glowW recipe as the route seat. drive252 measures the look per zoom z14-z19: paint vs road, glow margin vs route margin (within 1.5 px everywhere post-fix; z19 read 52 vs 16 before).",
+   "fix_id": "glow-fix2",
+   "id": "glow-fix2-glowpaint-param",
+   "type": "grep_present",
+   "file": "parts/engine.js",
+   "pattern": "function glowPaint(row, curve)"
+  },
+  {
+   "added": "2026-12-02",
+   "fix": "Beta 1.323 (glow-fix2; Andrew's 2026-12-02 report: at max zoom in create, the glow was a wide halo and the picked line sat thin down the middle of the street). The create draft line held at 6.75 px at every zoom while the basemap street grows to ~19 px, and the shared glow stack (sized off the route paint) sat on that hairline. The draft family now rides crRoadW, the basemap residential street's own width curve, and the create glow seat is built from that curve by the same glowPaint/glowW recipe as the route seat. drive252 measures the look per zoom z14-z19: paint vs road, glow margin vs route margin (within 1.5 px everywhere post-fix; z19 read 52 vs 16 before).",
+   "fix_id": "glow-fix2",
+   "id": "glow-fix2-cr-seat-road-curve",
+   "type": "grep_present",
+   "file": "parts/engine.js",
+   "pattern": "glowPaint(0, crRoadW)"
+  },
+  {
+   "added": "2026-12-02",
+   "fix": "Beta 1.323 (glow-fix2; Andrew's 2026-12-02 report: at max zoom in create, the glow was a wide halo and the picked line sat thin down the middle of the street). The create draft line held at 6.75 px at every zoom while the basemap street grows to ~19 px, and the shared glow stack (sized off the route paint) sat on that hairline. The draft family now rides crRoadW, the basemap residential street's own width curve, and the create glow seat is built from that curve by the same glowPaint/glowW recipe as the route seat. drive252 measures the look per zoom z14-z19: paint vs road, glow margin vs route margin (within 1.5 px everywhere post-fix; z19 read 52 vs 16 before).",
+   "fix_id": "glow-fix2",
+   "id": "glow-fix2-apply-cr-curve",
+   "type": "grep_present",
+   "file": "parts/engine.js",
+   "pattern": "glowW(crRoadW,"
+  },
+  {
+   "added": "2026-12-02",
+   "fix": "Beta 1.323 (glow-fix2; Andrew's 2026-12-02 report: at max zoom in create, the glow was a wide halo and the picked line sat thin down the middle of the street). The create draft line held at 6.75 px at every zoom while the basemap street grows to ~19 px, and the shared glow stack (sized off the route paint) sat on that hairline. The draft family now rides crRoadW, the basemap residential street's own width curve, and the create glow seat is built from that curve by the same glowPaint/glowW recipe as the route seat. drive252 measures the look per zoom z14-z19: paint vs road, glow margin vs route margin (within 1.5 px everywhere post-fix; z19 read 52 vs 16 before).",
+   "fix_id": "glow-fix2",
+   "id": "glow-fix2-crzoomw-gone",
+   "type": "grep_absent",
+   "file": "parts/create-pick.js",
+   "pattern": "crZoomW"
+  },
+  {
+   "added": "2026-12-02",
+   "fix": "Beta 1.323 (glow-fix2; Andrew's 2026-12-02 report: at max zoom in create, the glow was a wide halo and the picked line sat thin down the middle of the street). The create draft line held at 6.75 px at every zoom while the basemap street grows to ~19 px, and the shared glow stack (sized off the route paint) sat on that hairline. The draft family now rides crRoadW, the basemap residential street's own width curve, and the create glow seat is built from that curve by the same glowPaint/glowW recipe as the route seat. drive252 measures the look per zoom z14-z19: paint vs road, glow margin vs route margin (within 1.5 px everywhere post-fix; z19 read 52 vs 16 before).",
+   "fix_id": "glow-fix2",
+   "id": "glow-fix2-draft-rides-curve",
+   "type": "grep_present",
+   "file": "parts/create-pick.js",
+   "pattern": "'line-width': window.GLP.crRoadW"
+  },
+  {
+   "added": "2026-12-02",
+   "fix": "Beta 1.323 (glow-fix2; Andrew's 2026-12-02 report: at max zoom in create, the glow was a wide halo and the picked line sat thin down the middle of the street). The create draft line held at 6.75 px at every zoom while the basemap street grows to ~19 px, and the shared glow stack (sized off the route paint) sat on that hairline. The draft family now rides crRoadW, the basemap residential street's own width curve, and the create glow seat is built from that curve by the same glowPaint/glowW recipe as the route seat. drive252 measures the look per zoom z14-z19: paint vs road, glow margin vs route margin (within 1.5 px everywhere post-fix; z19 read 52 vs 16 before).",
+   "fix_id": "glow-fix2",
+   "id": "glow-fix2-casing-ratio",
+   "type": "grep_present",
+   "file": "parts/create-pick.js",
+   "pattern": "crRoadScale(9.75 / 6.75)"
   }
  ]
 }
