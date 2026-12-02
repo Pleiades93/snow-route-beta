@@ -4852,6 +4852,30 @@
    "red": "the proof fails under the mutation (receipt glow-phase-seat-pre-style, same check logic; the file changed since only by header trims): the no-throw and defer checks FAIL, exit 1",
    "green": "proof-glow-seat-pre-style: 6 passed, 0 failed re-run on the final bytes after the header trims",
    "issued": "2026-12-01 glow-phase codex-fix-3"
+  },
+  {
+   "id": "glow-phase-drive251-r5",
+   "check": "tests/browser/drive251.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive251.mjs": "a733696331c2d9093a97c61e1f9748d682dc8ebf478880f5e452c7ed3dad9394"
+   },
+   "mutation": "the shared PNG decoder (tests/browser/png-decode.mjs, extracted this round from the two cloned copies) returning blank pixels",
+   "red": "19/22 under the mutation: exactly the three pixel-reading checks fail (P1-ref extents, P2b tip glow, P2c body glow) - the decoder the clone fix centralized is load-bearing for the drive's pixel claims",
+   "green": "22/22 on the final tree with the shared decoder imported (P2e 0.0/0.0 m; tip 37.4 vs body 33.9; extents 3.5/25/55 px both surfaces)",
+   "issued": "2026-12-01 glow-phase codex-fix-4"
+  },
+  {
+   "id": "glow-phase-drive180-shared-decoder",
+   "check": "tests/browser/drive180.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive180.mjs": "b3949eee9e3e647264542f5d9bc24dc00a9861c563d4be1a6c23098001366348"
+   },
+   "mutation": "drive180's decoder copy deleted and rewired to the shared tests/browser/png-decode.mjs (Codex round 4 clone fix); mutation: the shared module removed",
+   "red": "with the shared module removed drive180 dies at import (ERR_MODULE_NOT_FOUND, exit 1, zero checks) - the drive's NOTILE pixel path runs through the shared decoder; the decoder's pixel correctness itself is mutation-observed through drive251 (blank pixels fail exactly its three pixel checks)",
+   "green": "35/37 locally, the two failures zero-sample rig artifacts identical on the unmodified base tree (SEQ1: 0 trace samples at t <= 1200 ms; NOTILE2: median over 0 readings, 0 hold shots captured locally) - the full green is CI-judged, as on both prior heads of this PR",
+   "issued": "2026-12-01 glow-phase codex-fix-4"
   }
  ]
 }
