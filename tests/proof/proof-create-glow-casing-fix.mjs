@@ -119,11 +119,11 @@ if (stitchSrc) {
 
 // ================= C - casing variant B =================
 console.log('C - the draft casing is variant B, the floor follows it');
-check('C: crDraftCase wears the halved anchor crZoomW(9.75), same near-black',
-  pick.includes("'line-color': 'rgba(10,14,34,.55)', 'line-width': crZoomW(9.75)"));
-check('C: the old 12.75 anchor is gone from the casing', !pick.includes('crZoomW(12.75)'));
-check('C: crDraftLine unchanged (crZoomW(6.75)) and crDraftHit unchanged (24 px tap target)',
-  pick.includes("'line-width': crZoomW(6.75)") && pick.includes("'line-width': 24 }"));
+check('C: crDraftCase wears the halved casing ratio on the road curve, same near-black (Beta 1.323 re-derivation: the 9.75 anchor is now the kept ratio 9.75/6.75 off crRoadW)',
+  pick.includes("'line-color': 'rgba(10,14,34,.55)', 'line-width': crRoadScale(9.75 / 6.75)"));
+check('C: the old anchors are gone from the casing (no 12.75, no crZoomW anywhere)', !pick.includes('crZoomW(12.75)') && !pick.includes('crZoomW'));
+check('C: crDraftLine wears the road curve itself and crDraftHit stays the 24 px tap target',
+  pick.includes("'line-width': window.GLP.crRoadW") && pick.includes("'line-width': 24 }"));
 check('C: the shader-era casing coupling is deleted with the shader (no casing-half helper, no reach floor)',
   !pick.includes('crGlowCasingHalfM') && !pick.includes('crGlowSetFeatures'));
 

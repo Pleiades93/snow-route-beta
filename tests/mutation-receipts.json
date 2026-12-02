@@ -4876,6 +4876,138 @@
    "red": "with the shared module removed drive180 dies at import (ERR_MODULE_NOT_FOUND, exit 1, zero checks) - the drive's NOTILE pixel path runs through the shared decoder; the decoder's pixel correctness itself is mutation-observed through drive251 (blank pixels fail exactly its three pixel checks)",
    "green": "35/37 locally, the two failures zero-sample rig artifacts identical on the unmodified base tree (SEQ1: 0 trace samples at t <= 1200 ms; NOTILE2: median over 0 readings, 0 hold shots captured locally) - the full green is CI-judged, as on both prior heads of this PR",
    "issued": "2026-12-01 glow-phase codex-fix-4"
+  },
+  {
+   "id": "glow-fix2-drive252",
+   "check": "tests/browser/drive252.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/drive252.mjs": "8ef62e06cd48a1d8aa4484d4c7e2bd995c5d30debe5ba72f661b35a45f648a4e"
+   },
+   "mutation": "the unmodified Beta 1.322 tree: flat crZoomW draft widths (chosen anchor 6.75 px at every zoom) and the cr-glow seat built off surfW",
+   "red": "9 of 29 checks fail on the 1.322 tree, all for the contract reasons: P-z18 paint 2 vs road 17, P-z19 paint 5 vs road 19, P-z15 paint 6 vs road 2, M-z18 margin 33.5 vs 15.5, M-z19 margin 52 vs 16, S-z18 shape 0.93 vs 0.31, W1 flat (act 6.75 px at z19), W3 cr-glow4 118.3 px (the route seat's width verbatim). Log: beta1/work/glow-fix2-2026-12-02/drive252-failfirst.json",
+   "green": "28/28 on the final tree (the S-z14 sample was scoped out during the round with the reason recorded in the drive: at z14 the whole halo is ~3.5 px, inside the profile's own smoothing window; M-z14 carries z14)",
+   "issued": "2026-12-02 glow-fix2"
+  },
+  {
+   "id": "glow-fix2-drive251",
+   "check": "tests/browser/drive251.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive251.mjs": "49fd9516b099a343a3cc54f90489475b67a9ab8e6ed11578b6f49c7476d50736"
+   },
+   "mutation": "applyGlow's create-seat repaint pointed back at surfW (glowW(surfW, L.p)) on the final tree - the Beta 1.322 construction restored at the repaint seat",
+   "red": "1 of 19 checks fails under the mutation, exactly C3: cr-glow4 reads 9.1 px at z14 and 118.3 px at z19 (the surfW-built widths) against the recipe's 7.63 / 55.5; blurEq stays true, every other check green",
+   "green": "19/19 on the final tree",
+   "issued": "2026-12-02 glow-fix2"
+  },
+  {
+   "id": "glow-fix2-proof-1223",
+   "check": "tests/proof/proof-1223.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/proof/proof-1223.mjs": "b90904528bbf1f90d197a26a02f3c1d8f87ea32ff4dd5b9599782bf27c8b4937"
+   },
+   "mutation": "the unmodified Beta 1.322 parts (crDraftLine / crDraftLineActive wear crZoomW's flat curve)",
+   "red": "26 passed, 1 failed on the 1.322 parts: 1f (the chosen layers' width expressions)",
+   "green": "27 passed, 0 failed on the final tree (full local suite 110/110)",
+   "issued": "2026-12-02 glow-fix2"
+  },
+  {
+   "id": "glow-fix2-proof-casing-fix",
+   "check": "tests/proof/proof-create-glow-casing-fix.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/proof/proof-create-glow-casing-fix.mjs": "a663f4f826f381af34ca81c959a84d04d79407e0d5cd63fb75aeada71bf6f3e1"
+   },
+   "mutation": "the unmodified Beta 1.322 parts (casing and draft lines on the flat crZoomW family)",
+   "red": "11 pass, 3 fail on the 1.322 parts (the C section: casing curve, crZoomW retired, road-curve draft line)",
+   "green": "14 passed, 0 failed on the final tree (full local suite 110/110)",
+   "issued": "2026-12-02 glow-fix2"
+  },
+  {
+   "id": "glow-fix2-proof-tapaway",
+   "check": "tests/proof/proof-create-zoom-tapaway.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/proof/proof-create-zoom-tapaway.mjs": "7522b5446d526a2e94cb5f44b3e56dc58b70dee56150a93ff72e515494d53010"
+   },
+   "mutation": "the unmodified Beta 1.322 parts (no crRoadW in the engine, crZoomW in create-pick)",
+   "red": "11 pass, 6 fail on the 1.322 parts (the S1 road-curve family checks)",
+   "green": "27 passed, 0 failed on the final tree (full local suite 110/110)",
+   "issued": "2026-12-02 glow-fix2"
+  },
+  {
+   "id": "glow-fix2-proof-1300",
+   "check": "tests/proof/proof-1300.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-1300.mjs": "c38374100ee30ec4dd9077097563d9c7e8502b89b4fc09c36cd842f5f380e532"
+   },
+   "mutation": "the proof's VM harness without the crRoadW stub (the pre-round harness): the extracted glowPaint/applyGlow code reads the crRoadW free variable the round added",
+   "red": "the proof throws in the VM without the stub (crRoadW undefined) - it cannot run the stack construction at all",
+   "green": "6 passed, 0 failed on the final tree (full local suite 110/110)",
+   "issued": "2026-12-02 glow-fix2"
+  },
+  {
+   "id": "glow-fix2-proof-seat-pre-style",
+   "check": "tests/proof/proof-glow-seat-pre-style.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-glow-seat-pre-style.mjs": "0396680780c33e4ce488f8d49f6098ac5687c3a80245a4898d859e071a4d516f"
+   },
+   "mutation": "the proof's VM harness without the crRoadW stub (the pre-round harness): seatCrGlow's applyGlow path reads the crRoadW free variable the round added",
+   "red": "4 passed, 2 failed without the stub (the seat's second-call and paint checks)",
+   "green": "6 passed, 0 failed on the final tree (full local suite 110/110)",
+   "issued": "2026-12-02 glow-fix2"
+  },
+  {
+   "id": "glow-fix2-drive252-r2",
+   "check": "tests/browser/drive252.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/drive252.mjs": "5917ec00c0f7556767c80b86f93287c4192e5c14295e6ddffa0030bc94f33291"
+   },
+   "mutation": "the unmodified Beta 1.322 tree: flat crZoomW draft widths (chosen anchor 6.75 px at every zoom) and the cr-glow seat built off surfW",
+   "red": "9 of 29 checks fail on the 1.322 tree, all for the contract reasons: P-z18 paint 2 vs road 17, P-z19 paint 5 vs road 19, P-z15 paint 6 vs road 2, M-z18 margin 33.5 vs 15.5, M-z19 margin 52 vs 16, S-z18 shape 0.93 vs 0.31, W1 flat (act 6.75 px at z19), W3 cr-glow4 118.3 px (the route seat's width verbatim). Log: beta1/work/glow-fix2-2026-12-02/drive252-failfirst.json",
+   "green": "28/28 on the final tree (re-run at the shipped bytes after the PR-limits wraps; the S-z14 sample was scoped out during the round with the reason recorded in the drive)",
+   "issued": "2026-12-02 glow-fix2 r2"
+  },
+  {
+   "id": "glow-fix2-drive251-r2",
+   "check": "tests/browser/drive251.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive251.mjs": "aba8ba54b706c9a38f263e88167472cfd9fbcb622f4423620763c1eea95e3c52"
+   },
+   "mutation": "applyGlow's create-seat repaint pointed back at surfW (glowW(surfW, L.p)) on the final tree - the Beta 1.322 construction restored at the repaint seat",
+   "red": "1 of 19 checks fails under the mutation, exactly C3: cr-glow4 reads 9.1 px at z14 and 118.3 px at z19 (the surfW-built widths) against the recipe's 7.63 / 55.5; blurEq stays true, every other check green",
+   "green": "19/19 on the final tree (re-run at the shipped bytes after the PR-limits comment trims)",
+   "issued": "2026-12-02 glow-fix2 r2"
+  },
+  {
+   "id": "glow-fix2-proof-tapaway-r2",
+   "check": "tests/proof/proof-create-zoom-tapaway.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/proof/proof-create-zoom-tapaway.mjs": "1e0bcc0d6de05732a317262028fc22214b04f8fde179da7ab3657621c7f334bf"
+   },
+   "mutation": "the unmodified Beta 1.322 parts (no crRoadW in the engine, crZoomW in create-pick)",
+   "red": "11 pass, 6 fail on the 1.322 parts (the S1 road-curve family checks)",
+   "green": "27 passed, 0 failed on the final tree (re-run at the shipped bytes; the layer-def wraps in create-pick kept the pinned spans on single lines)",
+   "issued": "2026-12-02 glow-fix2 r2"
+  },
+  {
+   "id": "glow-fix2-proof-tapaway-r3",
+   "check": "tests/proof/proof-create-zoom-tapaway.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/proof/proof-create-zoom-tapaway.mjs": "974222f7fe63debe7ec7de3f1d081d9cb68d7fc9902666d234bed620ab808e8e"
+   },
+   "mutation": "the unmodified Beta 1.322 parts (no crRoadW in the engine, crZoomW in create-pick)",
+   "red": "11 pass, 6 fail on the 1.322 parts (the S1 road-curve family checks)",
+   "green": "27 passed, 0 failed on the final tree (re-run at the shipped bytes after the PR-limits comment trims)",
+   "issued": "2026-12-02 glow-fix2 r3"
   }
  ]
 }

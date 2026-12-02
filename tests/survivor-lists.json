@@ -5134,6 +5134,85 @@
     "parts/whatsnew.js": "ce1c7602a3fad0408d069dff36565e41e5572bc2fd75eeded967aab70e431949"
    },
    "issued": "2026-12-01 glow-phase r9 (final bytes)"
+  },
+  {
+   "id": "glow-fix2-r2",
+   "kind": "cut",
+   "surface": "the create-flow draft paint family and trim glow seat (create-pick's draft layers, the engine's cr-glow seat)",
+   "cut": "the flat crZoomW width family is deleted (draft widths held at z15 values at every zoom); the family now rides crRoadW, the basemap street width curve, and the cr-glow seat is built from it by the shared recipe",
+   "changed": [
+    "parts/create-pick.js",
+    "parts/engine.js",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "behaviour": "The picked street's coloured line is the street's own size at every zoom",
+     "case": "the create line is the street",
+     "check": "tests/browser/drive252.mjs",
+     "observes": "rendered paint width vs rendered basemap road width on Greenpark at z14-z19 (post-fix 2/2, 2/2, 4/5, 9/9, 17/17, 16/19)"
+    },
+    {
+     "behaviour": "The trim glow stays relative to the line: its margin beyond the paint matches the in-route glow's margin at every zoom, max zoom included",
+     "case": "the create glow margin beyond the line matches the in-route margin",
+     "check": "tests/browser/drive252.mjs",
+     "observes": "baseline-differenced halo profiles both surfaces (post-fix margins within 1.5 px at every zoom; z19 read 52 vs 16 pre-fix)"
+    },
+    {
+     "behaviour": "The glow's softness profile shape matches the route's halfway out",
+     "case": "the glow falloff shape matches halfway out",
+     "check": "tests/browser/drive252.mjs",
+     "observes": "the differenced profile's value at paint-half plus half the route margin, normalized by peak, both surfaces"
+    },
+    {
+     "behaviour": "The 1.223 colour model is untouched: chosen-not-active streets gentle-muted, the active street full colour, removed sectors flat grey",
+     "case": "1f: both chosen layers keep the bare road-curve width",
+     "check": "tests/proof/proof-1223.mjs",
+     "observes": "the draft layers' colour expressions and bare-curve widths in parts/create-pick.js"
+    },
+    {
+     "behaviour": "The casing underlines the chosen geometry at the z15 casing-to-paint ratio at every zoom",
+     "case": "the family shares the one curve at the z15 ratios",
+     "check": "tests/browser/drive252.mjs",
+     "observes": "the live draft layers' evaluated widths at z19 (casing 23.83, active 16.5, dim 11; ratios 1.44 / 0.67)"
+    },
+    {
+     "behaviour": "Widths stay bare zoom curves as the whole width expression (the 1.210 MapLibre trap)",
+     "case": "S1: the engine carries the road curve (crRoadW)",
+     "check": "tests/proof/proof-create-zoom-tapaway.mjs",
+     "observes": "crRoadW's stops pinned at z14-z19 and crRoadScale's evaluated casing/dim curves in a VM, no case nesting"
+    },
+    {
+     "behaviour": "The draft tap target stays a constant 24 px (a hit layer, not paint)",
+     "case": "C: crDraftLine wears the road curve itself and crDraftHit stays the 24 px tap target",
+     "check": "tests/proof/proof-create-glow-casing-fix.mjs",
+     "observes": "the draft layer definitions in parts/create-pick.js"
+    },
+    {
+     "behaviour": "The in-route glow is untouched: the sel seat's widths and blurs are the target spec, unchanged",
+     "case": "the create glow follows the in-route recipe off the local paint",
+     "check": "tests/browser/drive252.mjs",
+     "observes": "sel-glow4's evaluated z19 width (118.3 px) beside the cr seat's 55.5 px; drive251 S1/S2 pin the sel target spec"
+    },
+    {
+     "behaviour": "A removed sector never glows, and closing the trim session puts the glow out",
+     "case": "C5 with every sector unchosen the glow source is empty (a removed sector never glows)",
+     "check": "tests/browser/drive251.mjs",
+     "observes": "the crGlow source's feature count after unchoosing every sector and after closing the session (C6)"
+    },
+    {
+     "behaviour": "The trim glow breathes through the shared pulseSeat and holds lit under reduced motion",
+     "case": "C7 under reduced motion the create glow holds the same lit value as the route glow",
+     "check": "tests/browser/drive251.mjs",
+     "observes": "the cr seat's applied opacity under reduced motion beside the sel seat's"
+    }
+   ],
+   "files": {
+    "parts/create-pick.js": "88c12bc9745ce48c292ee4b2ee246566391a1abeea3e4a5385522621f340f896",
+    "parts/engine.js": "5d262311145fef159159cd677bc65966fea5b77e04c9c6ff9a4d27ecb128fd75",
+    "parts/whatsnew.js": "3495d484e3a15f6c9ecde8661ba73ae04e5f3252957a213183481fe29cff285e"
+   },
+   "issued": "2026-12-02 glow-fix2 r2 (final bytes)"
   }
  ]
 }

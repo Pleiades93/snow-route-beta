@@ -12,7 +12,7 @@ const body = ['lineLayer', 'glowPaint', 'addCrGlowLayers', 'seatCrGlow']
 const crGlowData = { type: 'FeatureCollection', features: [] };
 const context = vm.createContext({
   GLOW_SPEC, GLOW_LAYOUT, CR_GLOW_LAYERS, crGlowData,
-  GLM: null, surfW: 8, WIDTH_K: 1.3,
+  GLM: null, surfW: 8, crRoadW: 9, WIDTH_K: 1.3,
   wPlus: (w, n) => w + n, wScale: (w, f) => w * f,
   firstSymbolId: () => 'road-label',
   applyGlow: () => {}, manageCrPulse: () => {},

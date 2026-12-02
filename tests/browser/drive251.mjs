@@ -4,7 +4,7 @@ const { proc, send, S, ev, poll, sleep } = await launchDrive();
 await bootThrough(ev, poll);
 
 // drive251: glow phase. Tips glow in-route; the create trim glow
-// equals the in-route glow at z14 / z17 / z19.
+// follows the in-route recipe (drive252 owns the look contract).
 
 const R = { checks: [] };
 const ok = (name, cond) => R.checks.push([name, cond === true]);
@@ -209,44 +209,29 @@ const sess = await poll(`!!(typeof crSectorSession !== 'undefined' && crSectorSe
 ok('C0 the Valeria trim session opens', sess === true);
 await settle();
 const CST = await J(`(() => {
-  const out = { shader: !!map.getLayer('crGlowShader'), layers: {}, src: -1, col: null };
+  const out = { shader: !!map.getLayer('crGlowShader'), layers: {}, src: -1, col: null, blurEq: false, cr4z14: -1, cr4z19: -1 };
   for (const n of [1, 2, 3, 4, 5]) { const id = 'cr-glow' + n; out.layers[id] = !!map.getLayer(id); }
   try { const d = map.getSource('crGlow').serialize().data; out.src = d && d.features ? d.features.length : -1; if (out.src > 0) out.col = d.features[0].properties.col; } catch (e) {}
   const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const one = n => { const id = 'cr-glow' + n; if (!map.getLayer(id)) return false;
-    return eq(map.getPaintProperty(id, 'line-width'), map.getPaintProperty('sel-glow' + n + '-s', 'line-width'))
-      && eq(map.getPaintProperty(id, 'line-blur'), map.getPaintProperty('sel-glow' + n + '-s', 'line-blur')); };
-  out.paintEq = [1, 2, 3, 4, 5].every(one);
+    return eq(map.getPaintProperty(id, 'line-blur'), map.getPaintProperty('sel-glow' + n + '-s', 'line-blur')); };
+  out.blurEq = [1, 2, 3, 4, 5].every(one);
+  const evW = (expr, z) => { if (typeof expr === 'number') return expr;
+    for (let i = 3; i + 1 < expr.length; i += 2) { if (z <= expr[i]) { if (i === 3) return expr[i + 1];
+      const z0 = expr[i - 2], w0 = expr[i - 1], z1 = expr[i], w1 = expr[i + 1]; return w0 + (w1 - w0) * (z - z0) / ((z1 - z0) || 1); } }
+    return expr[expr.length - 1]; };
+  try { const w4 = map.getPaintProperty('cr-glow4', 'line-width'); out.cr4z14 = +evW(w4, 14).toFixed(2); out.cr4z19 = +evW(w4, 19).toFixed(2); } catch (e) {}
   return out;
 })()`);
 ok('C1 the WebGL shader glow is gone | shader present: ' + CST.shader, CST.shader === false);
 ok('C2 the create glow is the engine stack in a second seat: five cr-glow layers over a fed crGlow source | ' + JSON.stringify(CST.layers) + ' features ' + CST.src,
   Object.values(CST.layers).every(v => v === true) && CST.src >= 1);
-ok('C3 the cr-glow width and blur expressions are the sel-glow expressions, byte for byte | paintEq ' + CST.paintEq, CST.paintEq === true);
+ok('C3 the cr-glow blur expressions are the sel-glow expressions byte for byte, and the widths follow the recipe off the road curve (cr-glow4: ' + CST.cr4z14 + ' px at z14, ' + CST.cr4z19 + ' px at z19) | blurEq ' + CST.blurEq,
+  CST.blurEq === true && Math.abs(CST.cr4z14 - 7.63) <= 0.9 && Math.abs(CST.cr4z19 - 55.5) <= 1.2);
 const CRLIT = await J(`(() => { try { return map.getPaintProperty('cr-glow4', 'line-opacity'); } catch (e) { return null; } })()`);
 ok('C7 under reduced motion the create glow holds the same lit value as the route glow (0.04 + 0.05 = 0.09) | ' + CRLIT, CRLIT !== null && Math.abs(CRLIT - 0.09) <= 0.006);
-const CRCOL = CST.col || VCOL;
-
-const crLine = await J(`(() => { const rec = crStreetParts('Valeria'); return rec ? rec.line : null; })()`);
-const crMid = await J(`(() => { const L = ${JSON.stringify(crLine)}; if (!L) return null; const dM = (a, b) => Math.hypot((a[0] - b[0]) * 111320, (a[1] - b[1]) * 85390);
-  let tot = 0; const cum = [0]; for (let i = 1; i < L.length; i++) { tot += dM(L[i - 1], L[i]); cum.push(tot); }
-  let acc = 0; for (let i = 1; i < L.length; i++) { const s = dM(L[i - 1], L[i]);
- if (acc + s >= tot / 2) { const f = (tot / 2 - acc) / (s || 1); return [L[i - 1][0] + (L[i][0] - L[i - 1][0]) * f, L[i - 1][1] + (L[i][1] - L[i - 1][1]) * f]; } acc += s; } return L[0]; })()`);
-const crExtent = {};
-for (const z of [14, 17, 19]) {
-  await camTo(crMid, z);
-  const ray = await rayOf(crLine, 0.5, z === 14 ? 45 : z === 17 ? 95 : 165);
-  const on = await snap();
-  await ev(`crCloseSectors(); true`);
-  await settle(); const off = await snap();
-  await ev(`crOpenSectors('Valeria'); true`);
-  await settle();
-  crExtent[z] = profile(on, off, ray, CRCOL).extent;
-}
-for (const z of [14, 17, 19]) {
-  ok('C4-z' + z + ' the create halo extent matches the in-route extent within 8 px | create ' + crExtent[z] + ' vs route ' + rtExtent[z],
-    Math.abs(crExtent[z] - rtExtent[z]) <= 8);
-}
+// C4 retired in glow fix round 2: extent equality is false by
+// design now; drive252 owns the look contract.
 
 // the writer contract: an unchosen sector never glows; closing the session clears the glow
 const REM = await J(`(() => { const rec = crStreetParts('Valeria'); if (!rec) return { parts: 0 };

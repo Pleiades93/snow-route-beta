@@ -41,7 +41,7 @@ const context = vm.createContext({
   tunePlaceLabels: () => events.push('tune'), firstSymbolId: () => 'road-label',
   buildSelGlow: () => CUR.selGlow, pushSources: () => events.push('push'),
   applyGlow: () => events.push('glow'), managePulse: () => events.push('pulse'), manageCrPulse: () => events.push('crpulse'), syncTheme: () => events.push('theme'),
-  surfW: 8, surfCASE: 10, WIDTH_K: 1.3, wScale: (w, f) => w * f, wPlus: (w, n) => w + n,
+  surfW: 8, crRoadW: 9, surfCASE: 10, WIDTH_K: 1.3, wScale: (w, f) => w * f, wPlus: (w, n) => w + n,
   YELLOW: '#ffff00', RED: '#ff0000', GREEN: '#00ff00', MUGREEN: '#008800',
   mute: color => color,
 });

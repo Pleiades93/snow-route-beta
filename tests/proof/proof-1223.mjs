@@ -55,8 +55,8 @@ check('1e: renderDraft stamps active=1 only on the sector session street',
   pick.includes("active: crSectorSession.street === n ? 1 : 0") && pick.includes("active: 0, sector: -1"));
 check('1g: the Done close path re-renders the draft (the active flags live in the source; without the rebuild the closed street stays vibrant - Codex P2, PR #100)',
   pick.includes('function crCloseSectors() { if (!crSectorSession.street) return; crSectorReset(); renderDraft();'));
-check('1f: both chosen layers keep the bare crZoomW(6.75) width (no case-nested width curve)',
-  (pick.match(/'line-width': crZoomW\(6\.75\)/g) || []).length >= 2 && !/'line-width': \['case'/.test(pick));
+check('1f: both chosen layers keep the bare road-curve width (no case-nested width curve; Beta 1.323 re-derivation: the curve is the engine\u2019s crRoadW, the basemap street width)',
+  (pick.match(/'line-width': window\.GLP\.crRoadW/g) || []).length >= 2 && !/'line-width': \['case'/.test(pick));
 
 // ---------- 2: About breathing room + short What's New ----------
 check('2a: #setMenu top padding carries the safe-area inset (Beta 1.256: the top is now the bottom\'s equal - 88px + the larger inset at both ends - so the panes centre on the viewport; both 1.223 clearances stand, the top carries its inset and more, the bottom never drops below 88 + an inset)',

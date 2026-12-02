@@ -6,6 +6,17 @@ and the rule that governs it. Seeded from the snow surface census of
 surface change - briefs reference this map when a change touches a
 surface.
 
+GLOW FIX ROUND 2 (Beta 1.323, 2026-12-02): the create
+flow's paints change size, not shape. The draft line family
+(casing, chosen, active, dim) now rides the basemap
+residential street's own width curve at every zoom instead
+of holding at its z15 size, and the create glow seat is
+built from that curve by the same recipe as the route seat
+(line width plus the tapered margins), so the glow stays
+relative to the line at max zoom. No surface, element or
+snow status changed - only the create paints' widths.
+Map reviewed; no table update needed beyond this note.
+
 GLOW PHASE (Beta 1.322, 2026-12-01): two glow paints change
 under the existing surfaces. The in-route selection glow now
 covers a selected stretch's feathered tips (it stopped at the

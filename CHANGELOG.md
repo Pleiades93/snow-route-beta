@@ -1,5 +1,32 @@
 # Changelog
 
+## Beta 1.323 — 2026-12-02
+
+Create glow fix round 2 (Andrew's report of 2026-12-02,
+with a phone screenshot at max zoom in the create flow:
+the glow was still a wide halo, and the coloured line sat
+thin down the middle of the street). Beta 1.322 had
+matched the glow's own size between create and route, but
+the create line itself never widened with the street
+under it - it held at 6.75 px at every zoom while the map
+street grows to about 19 px at max zoom - so the
+route-sized glow stack sat on a hairline and read as a
+halo around nothing. Andrew's clarification: identical
+means LOOK identical - the line the same size as the
+street at every zoom, and the glow staying relative to
+that line. The create line now rides the map street's own
+width curve at every zoom (the width the basemap itself
+draws a residential street), and the create glow is built
+from that line's width by the same recipe the route glow
+uses - line width plus the same tapered margins, blurs
+and breathing - so it hugs the line at every zoom and
+cannot balloon. drive252 measures the look per zoom: the
+line matches the street (9 against 9 px at zoom 17, 17
+against 17 at zoom 18), and the glow's margin beyond the
+line matches the route's within 1.5 px at every zoom,
+where max zoom read 52 against 16 before. Plus 0
+maintenance PRs since Beta 1.322.
+
 ## Beta 1.322 — 2026-12-01
 
 The glow phase (Andrew's two reports of 2026-12-01). In his

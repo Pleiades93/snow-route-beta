@@ -71,35 +71,45 @@ const M_PER_PX = z => (40075016.686 * Math.cos(43.81 * Math.PI / 180)) / (512 * 
 
 const pick = readFileSync('parts/create-pick.js', 'utf8');
 
-// ---------- S1: the crZoomW curve ----------
-const crZoomWSrc = extractFn(pick, 'crZoomW');
-check('S1: crZoomW exists in create-pick.js', !!crZoomWSrc);
-let crZoomW = null;
-if (crZoomWSrc) { const ctx = {}; vm.createContext(ctx); vm.runInContext(crZoomWSrc + '\nthis.crZoomW = crZoomW;', ctx); crZoomW = ctx.crZoomW; }
-if (crZoomW) {
-  for (const [label, w] of [['casing', 9.75], ['chosen line', 6.75], ['unchosen line', 4.5]]) { // Beta 1.211 re-derivation: the 'glow outer' entry retired with the glow stack itself - the trim glow is a metric shader mesh now and wears no px width for this curve to hold (its metre construction is pinned by proof-shader-glow-round.mjs). Beta 1.216 re-derivation: the casing anchor 12.75 -> 9.75 (variant B, Andrew's pick) - the chosen/unchosen line anchors are unchanged from 1.209, the casing now rides its 1.216 anchor
-    const e = crZoomW(w);
-    check(`S1: ${label} px at z15/17/19 equals its anchor (${w})`,
-      evalW(e, 15) === w && evalW(e, 17) === w && evalW(e, 19) === w,
-      `z15=${evalW(e, 15)} z17=${evalW(e, 17)} z19=${evalW(e, 19)}`);
-    check(`S1: ${label} halves per level below z15 (z14=${w / 2}, z12=${w / 8}, z10=${w / 32})`,
-      Math.abs(evalW(e, 14) - w / 2) < 1e-9 && Math.abs(evalW(e, 12) - w / 8) < 1e-9 && Math.abs(evalW(e, 10) - w / 32) < 1e-9,
-      `z14=${evalW(e, 14)} z12=${evalW(e, 12)} z10=${evalW(e, 10)}`);
-    const m15 = evalW(e, 15) * M_PER_PX(15);
-    const worst = Math.max(...[14, 13, 12, 11, 10].map(z => Math.abs(evalW(e, z) * M_PER_PX(z) - m15) / m15));
-    check(`S1: ${label} drawn width holds its z15 metres (${m15.toFixed(1)} m) down to z10 within 2%`,
-      worst <= 0.02, 'worst deviation ' + (worst * 100).toFixed(2) + '%');
-    // The defect this fixes, stated as a check on the OLD shape: a
-    // constant w px would draw 32x the metres at z10 - the fixed curve
-    // must NOT (its z10 metres stay ~1x).
-    check(`S1: ${label} at z10 does not blob (drawn metres < 1.5x its z15 metres, vs 32x for the old constant)`,
-      evalW(e, 10) * M_PER_PX(10) < 1.5 * m15, (evalW(e, 10) * M_PER_PX(10)).toFixed(1) + ' m');
+// ---------- S1: the road-curve family ----------
+// the family rides the basemap minor-road curve (crRoadW) via
+// crRoadScale, at kept z15 ratios
+const engine = readFileSync('parts/engine.js', 'utf8');
+const crRoadWMatch = engine.match(/const crRoadW = .*?(\['interpolate'[\s\S]*?\])\);/);
+let crRoadW = null;
+if (crRoadWMatch) crRoadW = vm.runInNewContext(crRoadWMatch[1]);
+check('S1: the engine carries the road curve (crRoadW)', !!crRoadW);
+if (crRoadW) {
+  for (const [z, w] of [[14, 1.78], [15, 3], [16, 5.62], [17, 9.8], [18, 16.5], [19, 16.5]]) {
+    check(`S1: the road curve at z${z} is the basemap minor-road width (${w} px)`,
+      Math.abs(evalW(crRoadW, z) - w) < 0.01, `z${z}=${evalW(crRoadW, z)}`);
   }
 }
+const crRoadScaleSrc = extractFn(pick, 'crRoadScale');
+check('S1: crRoadScale exists in create-pick.js and crZoomW is retired', !!crRoadScaleSrc && !pick.includes('crZoomW'));
+let crRoadScale = null;
+if (crRoadScaleSrc && crRoadW) { const ctx = { window: { GLP: { crRoadW } } }; vm.createContext(ctx); vm.runInContext(crRoadScaleSrc + '\nthis.crRoadScale = crRoadScale;', ctx); crRoadScale = ctx.crRoadScale; }
+if (crRoadScale) {
+  for (const [label, f] of [['casing', 9.75 / 6.75], ['chosen/active line', 1], ['unchosen line', 4.5 / 6.75]]) {
+    const e = crRoadScale(f);
+    check(`S1: ${label} tracks the road curve at every zoom (x ${f.toFixed(3)})`,
+      [14, 15, 16, 17, 18, 19].every(z => Math.abs(evalW(e, z) - evalW(crRoadW, z) * f) < 0.02),
+      `z19=${evalW(e, 19)} vs ${(evalW(crRoadW, 19) * f).toFixed(2)}`);
+  }
+  // the anti-blob invariant survives: drawn metres at low zoom
+  // stay near the z15 figure
+  const m15 = evalW(crRoadW, 15) * M_PER_PX(15);
+  check('S1: the line at z12 does not blob (drawn metres < 1.5x its z15 metres, vs 32x for a constant)',
+    evalW(crRoadW, 12) * M_PER_PX(12) < 1.5 * m15, (evalW(crRoadW, 12) * M_PER_PX(12)).toFixed(1) + ' m');
+}
 // ---------- S1: layer wiring ----------
-check('S1: crDraftCase width rides crZoomW(9.75)', pick.includes("'line-width': crZoomW(9.75)"));
-check('S1: crDraftLine (chosen, not active) width rides crZoomW(6.75)', pick.includes("id: 'crDraftLine', type: 'line', source: DRAFT_SRC, filter: ['all', ['==', ['get', 'chosen'], 1], ['!=', ['get', 'active'], 1]]") && pick.includes("'line-width': crZoomW(6.75)"));
-check('S1: crDraftLineDim (unchosen layer) width rides crZoomW(4.5)', pick.includes("id: 'crDraftLineDim', type: 'line', source: DRAFT_SRC, filter: ['!=', ['get', 'chosen'], 1]") && pick.includes("'line-width': crZoomW(4.5)"));
+check('S1: crDraftCase width rides crRoadScale(9.75 / 6.75)', pick.includes("'line-width': crRoadScale(9.75 / 6.75)"));
+check('S1: crDraftLine (chosen, not active) width is the road curve itself',
+  pick.includes("id: 'crDraftLine', type: 'line', source: DRAFT_SRC, filter: ['all', ['==', ['get', 'chosen'], 1], ['!=', ['get', 'active'], 1]]")
+  && pick.includes("'line-width': window.GLP.crRoadW"));
+check('S1: crDraftLineDim (unchosen layer) width rides crRoadScale(4.5 / 6.75)',
+  pick.includes("id: 'crDraftLineDim', type: 'line', source: DRAFT_SRC, filter: ['!=', ['get', 'chosen'], 1]")
+  && pick.includes("'line-width': crRoadScale(4.5 / 6.75)"));
 check('S1: the unchosen layer wears the flat grey #b9c1cb again (Beta 1.223 - the corrected model reverts the Beta 1.221 muted-colour paint for removed sectors; the engine mute no longer paints any draft layer)', pick.includes("'line-color': '#b9c1cb'") && !pick.includes("GLP.mute('#ffc233')"));
 check('S1: the chosen-not-active layer wears the GENTLE mute (saturation x0.65: gold #dbb457, red #d2647e) and the active layer the full colours (Beta 1.223)', pick.includes("'line-color': ['case', ['==', ['get', 'primary'], 1], '#dbb457', '#d2647e']") && pick.includes("id: 'crDraftLineActive', type: 'line', source: DRAFT_SRC, filter: ['all', ['==', ['get', 'chosen'], 1], ['==', ['get', 'active'], 1]]") && pick.includes("'line-color': ['case', ['==', ['get', 'primary'], 1], '#ffc233', '#ef476f']"));
 // Regression guard for the defect the 1.210 rendered QA caught: a zoom
@@ -108,19 +118,11 @@ check('S1: the chosen-not-active layer wears the GENTLE mute (saturation x0.65: 
 // enters the style and the paint simply never renders). No line-width
 // in the create flow may wear that shape again.
 check('S1: no line-width nests a curve inside a case (MapLibre silently drops such a layer)', !/'line-width': \['case'/.test(pick));
-// Beta 1.211 re-derivation (TEST, deliberate scope replacement): through
-// 1.210 the trim glow was a five-layer line stack whose widths rode this
-// curve and whose anchor table was pinned here. The glow is now the
-// crGlowShader custom layer (a metric mesh - it scales with the map by
-// construction, the property this file's curve gave the stack by hand).
-// The invariant that survives: no crZoomW-fed glow wiring remains, and
-// the shader layer + its ring table are present (mesh pins live in
-// proof-shader-glow-round.mjs).
-check('S1: the glow no longer rides crZoomW (shader mesh since 1.211)', !pick.includes('crZoomW(s[1])') && !pick.includes('crGlow4'));
+check('S1: the create glow follows the in-route recipe off the road curve in the engine', engine.includes('glowW(crRoadW,') && engine.includes('glowPaint(0, crRoadW)'));
 // No metre-built glow wiring remains in create-pick; the writer
 // sinks through GLP.setCrGlow.
 check('S1: the shader glow layer and its metre ring table are gone; the writer sinks through GLP.setCrGlow', !pick.includes("id: 'crGlowShader'") && !pick.includes('CR_GLOW_RINGS') && pick.includes('window.GLP.setCrGlow'));
-check('S1: crDraftHit stays the constant 24 px tap target (no crZoomW)', /crDraftHit'[^;]*'line-width': 24/.test(pick));
+check('S1: crDraftHit stays the constant 24 px tap target (no road curve)', /crDraftHit'[^;]*'line-width': 24/.test(pick));
 
 // ---------- S2: crSectorTap's return contract, behaviourally ----------
 const sectorTapSrc = extractFn(pick, 'crSectorTap');

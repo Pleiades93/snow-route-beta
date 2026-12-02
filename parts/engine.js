@@ -1610,6 +1610,8 @@ function scaleW(curve) {
     ? +(/** @type {number} */ (v) * WIDTH_K).toFixed(3) : v)); }   // scale an interpolate width curve by WIDTH_K (widths sit at even indices >= 4, the wPlus/wScale index rule)
 const surfW = scaleW(['interpolate', ['linear'], ['zoom'], 14, 2.5, 16, 7.63, 17, 15.25, 18, 30.5, 19, 61]);   // the z16-19 stops hold drawn width at the geographic surface width (2 x SURF_HALF)
 const surfCASE = scaleW(['interpolate', ['linear'], ['zoom'], 14, 4.5, 16, 10.13, 17, 18.25, 18, 33.99, 19, 65]);   // the surface's casing curve: completed bands draw at the surface's width, so their casing is this curve too
+// the basemap minor-road curve, sampled at its stops: create paint sits at the street's own width
+const crRoadW = /** @type {WidthCurve} */ (['interpolate', ['linear'], ['zoom'], 11, 0, 12.5, 0.75, 14, 1.78, 15, 3, 16, 5.62, 16.5, 7.46, 17, 9.8, 18, 16.5, 19, 16.5]);
 const wPlus = /** @param {WidthCurve} curve @param {number} d */ (curve, d) =>
   curve.map((v, i) => (i >= 4 && i % 2 === 0) ? /** @type {number} */ (v) + d * WIDTH_K : v);   // widen a width curve by d px per stop; the added px scale by WIDTH_K too
 const wScale = /** @param {WidthCurve} curve @param {number} f */ (curve, f) => curve.map((v, i) => (i >= 4 && i % 2 === 0) ? /** @type {number} */ (v) * f : v);   // scale an interpolate width curve (same index rule as wPlus)
@@ -1762,12 +1764,12 @@ function addRoutePaintLayers(add, line) {
 }
 
 /** @type {[number, number, number][]} */
-const GLOW_SPEC = [[30, 0.05, 14], [23, 0.06, 10], [17, 0.10, 0], [9, 0.16, 0], [4, 0.24, 0]]; // per glow row (4, 5, 1, 2, 3): width plus over the surface curve, creation opacity, creation blur
-/** @param {number} row @returns {Record<string, unknown>} */
-function glowPaint(row) {   // one spec builds every glow seat's paint
+const GLOW_SPEC = [[30, 0.05, 14], [23, 0.06, 10], [17, 0.10, 0], [9, 0.16, 0], [4, 0.24, 0]]; // per glow row (4, 5, 1, 2, 3): width plus over the seat's paint curve, creation opacity, creation blur
+/** @param {number} row @param {WidthCurve} curve @returns {Record<string, unknown>} */
+function glowPaint(row, curve) {   // one spec builds every glow seat's paint, off the seat's own paint curve
   const [plus, op, blur] = GLOW_SPEC[row];
   /** @type {Record<string, unknown>} */
-  const paint = { 'line-color': ['get', 'col'], 'line-width': wPlus(surfW, plus), 'line-opacity': op };
+  const paint = { 'line-color': ['get', 'col'], 'line-width': wPlus(curve, plus), 'line-opacity': op };
   if (blur) paint['line-blur'] = blur;
   return paint;
 }
@@ -1775,16 +1777,16 @@ const GLOW_LAYOUT = { 'line-cap': 'butt', 'line-join': 'round' };
 /** @param {StackAdd} add @param {StackLine} line */
 function addSelectionLayers(add, line) {
   // --- selection glow: nested widths in the street's own colour, in two band variants
-  add(line('sel-glow4-s', 'selGlow', glowPaint(0), GLOW_LAYOUT, ['==', ['get', 'band'], 0]));
-  add(line('sel-glow4-b', 'selGlow', glowPaint(0), GLOW_LAYOUT, ['==', ['get', 'band'], 1]));
-  add(line('sel-glow5-s', 'selGlow', glowPaint(1), GLOW_LAYOUT, ['==', ['get', 'band'], 0]));
-  add(line('sel-glow5-b', 'selGlow', glowPaint(1), GLOW_LAYOUT, ['==', ['get', 'band'], 1]));
-  add(line('sel-glow1-s', 'selGlow', glowPaint(2), GLOW_LAYOUT, ['==', ['get', 'band'], 0]));
-  add(line('sel-glow1-b', 'selGlow', glowPaint(2), GLOW_LAYOUT, ['==', ['get', 'band'], 1]));
-  add(line('sel-glow2-s', 'selGlow', glowPaint(3), GLOW_LAYOUT, ['==', ['get', 'band'], 0]));
-  add(line('sel-glow2-b', 'selGlow', glowPaint(3), GLOW_LAYOUT, ['==', ['get', 'band'], 1]));
-  add(line('sel-glow3-s', 'selGlow', glowPaint(4), GLOW_LAYOUT, ['==', ['get', 'band'], 0]));
-  add(line('sel-glow3-b', 'selGlow', glowPaint(4), GLOW_LAYOUT, ['==', ['get', 'band'], 1]));
+  add(line('sel-glow4-s', 'selGlow', glowPaint(0, surfW), GLOW_LAYOUT, ['==', ['get', 'band'], 0]));
+  add(line('sel-glow4-b', 'selGlow', glowPaint(0, surfW), GLOW_LAYOUT, ['==', ['get', 'band'], 1]));
+  add(line('sel-glow5-s', 'selGlow', glowPaint(1, surfW), GLOW_LAYOUT, ['==', ['get', 'band'], 0]));
+  add(line('sel-glow5-b', 'selGlow', glowPaint(1, surfW), GLOW_LAYOUT, ['==', ['get', 'band'], 1]));
+  add(line('sel-glow1-s', 'selGlow', glowPaint(2, surfW), GLOW_LAYOUT, ['==', ['get', 'band'], 0]));
+  add(line('sel-glow1-b', 'selGlow', glowPaint(2, surfW), GLOW_LAYOUT, ['==', ['get', 'band'], 1]));
+  add(line('sel-glow2-s', 'selGlow', glowPaint(3, surfW), GLOW_LAYOUT, ['==', ['get', 'band'], 0]));
+  add(line('sel-glow2-b', 'selGlow', glowPaint(3, surfW), GLOW_LAYOUT, ['==', ['get', 'band'], 1]));
+  add(line('sel-glow3-s', 'selGlow', glowPaint(4, surfW), GLOW_LAYOUT, ['==', ['get', 'band'], 0]));
+  add(line('sel-glow3-b', 'selGlow', glowPaint(4, surfW), GLOW_LAYOUT, ['==', ['get', 'band'], 1]));
   // --- selection overlay: the base spec redrawn vibrant - identical widths and glow, only the colour pops
   add(line('t1-sel', 'sel', { 'line-color': ['get', 'col'], 'line-width': surfW, 'line-opacity': 1 }, { 'line-cap': 'butt', 'line-join': 'round' }));
   add(line('t1-selband', 'selBand', { 'line-color': ['get', 'col'], 'line-width': surfW, 'line-opacity': 1 }, { 'line-cap': 'butt', 'line-join': 'round' }));
@@ -1802,11 +1804,11 @@ function addSelectionLayers(add, line) {
 /** @param {StackAdd} add @param {StackLine} line */
 function addCrGlowLayers(add, line) {
   // the create trim glow: the same stack in a second seat, fed by the session's own source
-  add(line('cr-glow4', 'crGlow', glowPaint(0), GLOW_LAYOUT));
-  add(line('cr-glow5', 'crGlow', glowPaint(1), GLOW_LAYOUT));
-  add(line('cr-glow1', 'crGlow', glowPaint(2), GLOW_LAYOUT));
-  add(line('cr-glow2', 'crGlow', glowPaint(3), GLOW_LAYOUT));
-  add(line('cr-glow3', 'crGlow', glowPaint(4), GLOW_LAYOUT));
+  add(line('cr-glow4', 'crGlow', glowPaint(0, crRoadW), GLOW_LAYOUT));
+  add(line('cr-glow5', 'crGlow', glowPaint(1, crRoadW), GLOW_LAYOUT));
+  add(line('cr-glow1', 'crGlow', glowPaint(2, crRoadW), GLOW_LAYOUT));
+  add(line('cr-glow2', 'crGlow', glowPaint(3, crRoadW), GLOW_LAYOUT));
+  add(line('cr-glow3', 'crGlow', glowPaint(4, crRoadW), GLOW_LAYOUT));
 }
 
 /** @param {StackAdd} add */
@@ -1919,7 +1921,7 @@ function applyGlow() {
     if (!M.getLayer(id)) return;
     M.setLayoutProperty(id, 'visibility', L ? 'visible' : 'none');
     if (!L) return;
-    M.setPaintProperty(id, 'line-width', glowW(surfW, /** @type {number} */ (L.p)));
+    M.setPaintProperty(id, 'line-width', glowW(crRoadW, /** @type {number} */ (L.p)));
     M.setPaintProperty(id, 'line-blur', L.b ? glowB(L.b) : 0);
     M.setPaintProperty(id, 'line-opacity', L.o);
     crGlowAnimOp[id] = [L.o, L.a];
@@ -2058,6 +2060,6 @@ if (typeof window !== 'undefined' && window.matchMedia) {
   /** @param {number} z */
   function tapTolPx(z) { return Math.max(24, evalCurvePx(surfCASE, z) / 2 + 2); } // tolerance follows the widest paint at the zoom, floored at 24 px: a tap on paint selects
   return { init, drop, sync, syncSel, setCrGlow, seatCrGlow, syncTheme, active, setFont,
-    rebuildRoute, tapTolPx, layers: LAYERS, mute }; // layers exported for cross-part readers; mute for create-pick's draft renderer
+    rebuildRoute, tapTolPx, layers: LAYERS, mute, crRoadW }; // layers exported for cross-part readers; mute and crRoadW for create-pick's draft renderer
 })();
 window.GLP = GLP;
