@@ -5008,6 +5008,58 @@
    "red": "11 pass, 6 fail on the 1.322 parts (the S1 road-curve family checks)",
    "green": "27 passed, 0 failed on the final tree (re-run at the shipped bytes after the PR-limits comment trims)",
    "issued": "2026-12-02 glow-fix2 r3"
+  },
+  {
+   "id": "glow-fix2-drive252-r3",
+   "check": "tests/browser/drive252.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/drive252.mjs": "3ec4a2b95603b3ed584d1a9b9d58679ad1a4b2a5bc349c8d835cfb4befe8a7c1",
+    "tests/browser/glow-profile.mjs": "916ad0f2161cf8efb2050f4fd226f0513482cbbaf390e66782cc31bac7e32ec7"
+   },
+   "mutation": "the unmodified Beta 1.322 tree: flat crZoomW draft widths (chosen anchor 6.75 px at every zoom) and the cr-glow seat built off surfW",
+   "red": "9 of 29 checks fail on the 1.322 tree, all for the contract reasons: P-z18 paint 2 vs road 17, P-z19 paint 5 vs road 19, M-z19 margin 52 vs 16, S-z18 shape 0.93 vs 0.31, W1 flat, W3 cr-glow4 118.3 px. Log: beta1/work/glow-fix2-2026-12-02/drive252-failfirst.json",
+   "green": "28/28 on the final tree, re-run after the Codex clone fix (profile/ray extracted to tests/browser/glow-profile.mjs, shared with drive251; readings unchanged)",
+   "issued": "2026-12-02 glow-fix2 r3 (Codex fix)"
+  },
+  {
+   "id": "glow-fix2-drive251-r3",
+   "check": "tests/browser/drive251.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive251.mjs": "4e0a76f06d5b781299df5e4d968c8b9135ac64eb99b2592e3f083699fcbfa4a1",
+    "tests/browser/glow-profile.mjs": "916ad0f2161cf8efb2050f4fd226f0513482cbbaf390e66782cc31bac7e32ec7"
+   },
+   "mutation": "applyGlow's create-seat repaint pointed back at surfW (glowW(surfW, L.p)) on the final tree - the Beta 1.322 construction restored at the repaint seat",
+   "red": "1 of 19 checks fails under the mutation, exactly C3: cr-glow4 reads 9.1 px at z14 and 118.3 px at z19 against the recipe's 7.63 / 55.5; blurEq stays true, every other check green",
+   "green": "19/19 on the final tree, re-run after the Codex clone fix (shared glow-profile.mjs) and the C4 comment replacement",
+   "issued": "2026-12-02 glow-fix2 r3 (Codex fix)"
+  },
+  {
+   "id": "glow-fix2-drive252-r4",
+   "check": "tests/browser/drive252.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/drive252.mjs": "754a64c9bf90e47cfdb58a24408c154baa6913f6b5e0d0197f1c31e5061274a7",
+    "tests/browser/glow-profile.mjs": "5c56189efe40f3168eca9cc624cdf74bebe9f6aa62cc3fb4c828fa0853b2c660"
+   },
+   "mutation": "the unmodified Beta 1.322 tree: flat crZoomW draft widths (chosen anchor 6.75 px at every zoom) and the cr-glow seat built off surfW",
+   "red": "9 of 29 checks fail on the 1.322 tree, all for the contract reasons: P-z18 paint 2 vs road 17, P-z19 paint 5 vs road 19, M-z19 margin 52 vs 16, S-z18 shape 0.93 vs 0.31, W1 flat, W3 cr-glow4 118.3 px. Log: beta1/work/glow-fix2-2026-12-02/drive252-failfirst.json",
+   "green": "28/28 at the shipped bytes (shared glow-profile.mjs after the Codex clone fix; comment trims only since r3)",
+   "issued": "2026-12-02 glow-fix2 r4 (ship bytes)"
+  },
+  {
+   "id": "glow-fix2-drive251-r4",
+   "check": "tests/browser/drive251.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive251.mjs": "ecd3a8918ead375926de86b827cea79268e9cb0797bfb0522d2d9b162fc945e3",
+    "tests/browser/glow-profile.mjs": "5c56189efe40f3168eca9cc624cdf74bebe9f6aa62cc3fb4c828fa0853b2c660"
+   },
+   "mutation": "applyGlow's create-seat repaint pointed back at surfW (glowW(surfW, L.p)) on the final tree - the Beta 1.322 construction restored at the repaint seat",
+   "red": "1 of 19 checks fails under the mutation, exactly C3: cr-glow4 reads 9.1 px at z14 and 118.3 px at z19 against the recipe's 7.63 / 55.5; blurEq stays true, every other check green",
+   "green": "19/19 at the shipped bytes (shared glow-profile.mjs; C4 comment is an ownership note)",
+   "issued": "2026-12-02 glow-fix2 r4 (ship bytes)"
   }
  ]
 }
