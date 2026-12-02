@@ -33,6 +33,8 @@ import vm from 'node:vm';
 //
 // Run from the repo root:  node tests/proof/proof-shader-glow-round.mjs
 
+// The writer sinks through GLP.setCrGlow into the engine's own glow stack.
+
 let pass = 0, fail = 0;
 function check(name, cond, detail) {
   if (cond) { pass++; console.log('  PASS ' + name); }
@@ -47,83 +49,28 @@ function extractFn(src, name) {
 }
 
 const pick = readFileSync('parts/create-pick.js', 'utf8');
+const engine = readFileSync('parts/engine.js', 'utf8');
 const app3 = readFileSync('parts/app3.js', 'utf8');
 // Phase 5 re-pin: app4 reads resolve @@GLYPH tokens from assets/glyphs; payload claims and sha pins unchanged.
 const resolveGlyphs = (s) => s.replace(/@@GLYPH:([a-z0-9-]+)@@/g, (m, stem) => readFileSync('assets/glyphs/' + stem + '.webp').toString('base64'));
 const app4 = resolveGlyphs(readFileSync('parts/app4.js', 'utf8'));
 
-// ================= G - the shader glow =================
-console.log('G - create trim glow is the approved shader glow');
+// ================= G - the create glow seat =================
+console.log('G - create trim glow is the engine glow stack in its second seat');
 check('G: the blur stack is gone (no crGlow1-5 layers, no line-blur, no crGlow source)',
   !/crGlow[1-5]\b/.test(pick) && !pick.includes('line-blur') && !pick.includes('CR_GLOW_SRC'));
-check('G: one custom layer, inserted under the draft casing like the stack was',
-  pick.includes("id: 'crGlowShader', type: 'custom'") && pick.includes("map.addLayer(crGlowLayerObj(), 'crDraftCase')"));
-check('G: the writer sink is the mesh builder', pick.includes('crGlowSetFeatures(feats);'));
-check('G: fragment falloff is the sample form (kerb plateau, (1-t)^2 decay)',
-  pick.includes('float t = clamp((d - u_half) / u_reach, 0.0, 1.0); a = u_peak * (1.0 - t) * (1.0 - t);'));
-check('G: shader constants - kerb 4.95 m, breath reach 5+4s, peak 0.50+0.30s, 4.0 s cycle',
-  pick.includes('gl.uniform1f(this._u.half, 4.95);') && pick.includes('Math.max(5 + 4 * s, (crGlowCasingHalfM() - 4.95) * 2.21)') &&
-  pick.includes('gl.uniform1f(this._u.peak, 0.50 + 0.30 * s);') && pick.includes('((t % 4) / 4)'));
-check('G: the reach floor reads the casing metre half-width at max(z, 15) (the 1.210 anchor rule)',
-  pick.includes('function crGlowCasingHalfM()') && pick.includes('Math.max(map.getZoom(), 15)'));
-check('G: premultiplied over blending (crossings saturate, never blow out)',
-  pick.includes('gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);'));
-check('G: the breathing repaint is gated on a live mesh (render returns before any repaint when empty)',
-  pick.includes('if (!this._prog || !this._data || !this._data.length) return;'));
-
-const ringsM = pick.match(/const CR_GLOW_RINGS = \[([^\]]+)\];/);
-check('G: the ring table (kerb + falloff rings + the floor tail rings at 13/20 m)', !!ringsM && ringsM[1] === '-20, -13, -9.9, -4.95, 0, 4.95, 9.9, 13, 20', ringsM && ringsM[1]);
-const buildSrc = extractFn(pick, 'crGlowBuildMesh');
-const stitchSrc = extractFn(pick, 'crGlowStitchFeats'); // Beta 1.216: the builder stitches its feed first - the harness must lift the helper too
-const rgbSrc = extractFn(pick, 'crGlowRgb');
-check('G: mesh builder extractable', !!(buildSrc && stitchSrc && rgbSrc && ringsM));
-if (buildSrc && stitchSrc && rgbSrc && ringsM) {
-  const ctx = { console };
-  vm.createContext(ctx);
-  vm.runInContext(`
-    var maplibregl = { MercatorCoordinate: { fromLngLat: (c) => {
-      const phi = c.lat * Math.PI / 180;
-      return { x: (c.lng + 180) / 360, y: (1 - Math.asinh(Math.tan(phi)) / Math.PI) / 2,
-               meterInMercatorCoordinateUnits: () => 1 / (40075016.686 * Math.cos(phi)) };
-    } } };
-  `, ctx);
-  vm.runInContext(ringsM[0], ctx);
-  vm.runInContext(rgbSrc, ctx);
-  vm.runInContext(stitchSrc, ctx);
-  vm.runInContext(buildSrc, ctx);
-  const run = expr => vm.runInContext(expr, ctx);
-  const feat = (coords, col) => ({ type: 'Feature', properties: { col }, geometry: { type: 'LineString', coordinates: coords } });
-  // a straight two-point line, gold
-  ctx.f1 = feat([[-79.55, 43.80], [-79.54, 43.80]], '#ffc233');
-  const m1 = run('crGlowBuildMesh([f1])');
-  check('G: straight line mesh - 78 vertices (48 ribbon + 30 cap), 6 floats each', m1.length === 78 * 6, 'floats=' + m1.length);
-  const dists = new Set(), cols = new Set(); let finite = true, maxLat = 0;
-  const mm = 1 / (40075016.686 * Math.cos(43.80 * Math.PI / 180));
-  const cx = (180 - 79.55) / 360, cy = (1 - Math.asinh(Math.tan(43.80 * Math.PI / 180)) / Math.PI) / 2;
-  for (let i = 0; i < m1.length; i += 6) {
-    dists.add(Math.round(m1[i + 2] * 100) / 100); cols.add([m1[i + 3], m1[i + 4], m1[i + 5]].join(','));
-    if (![m1[i], m1[i + 1], m1[i + 2]].every(Number.isFinite)) finite = false;
-    maxLat = Math.max(maxLat, Math.abs(m1[i + 1] - cy) / mm);
-  }
-  check('G: every vertex finite', finite);
-  check('G: distance attribute values are exactly the ring set {0, 4.95, 9.9, 13, 20}',
-    JSON.stringify([...dists].sort((a, b) => a - b)) === JSON.stringify([0, 4.95, 9.9, 13, 20]), [...dists].join(','));
-  check('G: vertex colour is the feature colour (gold #ffc233)', cols.size === 1 && Math.abs(m1[3] - 1) < 1e-6 && Math.abs(m1[4] - 0xC2 / 255) < 1e-4 && Math.abs(m1[5] - 0x33 / 255) < 1e-4, [...cols].join(' '));
-  // Tolerance is the float32 grid, not slack: absolute mercator
-  // coordinates ride in a Float32Array, whose ULP at this latitude is
-  // ~0.43 m - the sample round measured the same property. A px-built
-  // mesh would miss 20 m by orders of magnitude, not by a fraction of a metre.
-  check('G: the mesh reaches 20 m from the centreline (metric, not px; float32 ULP tolerance)', Math.abs(maxLat - 20) < 0.6, 'maxLat=' + maxLat.toFixed(3) + ' m');
-  // an L-shaped three-point line: the corner miter extends past the ring
-  ctx.f2 = feat([[-79.55, 43.80], [-79.54, 43.80], [-79.54, 43.81]], '#ef476f');
-  const m2 = run('crGlowBuildMesh([f2])');
-  let maxLat2 = 0;
-  for (let i = 0; i < m2.length; i += 6) { const dx = (m2[i] - cx) / mm, dy = (m2[i + 1] - cy) / mm; maxLat2 = Math.max(maxLat2, Math.min(Math.abs(dx), Math.abs(dy)) > 20 ? 0 : Math.hypot(dx, dy)); }
-  check('G: L line mesh - 126 vertices (2 segments of ribbon + caps)', m2.length === 126 * 6, 'floats=' + m2.length);
-  check('G: raspberry feature colours its own vertices', Math.abs(m2[3] - 0xEF / 255) < 1e-4 && Math.abs(m2[4] - 0x47 / 255) < 1e-4);
-  const m0 = run('crGlowBuildMesh([])');
-  check('G: no features - empty mesh (nothing draws, nothing repaints)', m0.length === 0);
-}
+check('G: the shader construction is deleted (no custom layer, no mesh builder, no rings, no casing-half helper)',
+  !pick.includes("id: 'crGlowShader'") && !pick.includes('function crGlowBuildMesh') && !pick.includes('CR_GLOW_RINGS') &&
+  !pick.includes('function crGlowRgb') && !pick.includes('function crGlowCasingHalfM') && !pick.includes('crGlowSetFeatures'));
+check('G: the writer sink is the engine seat: syncCrGlow hands the stitched features to GLP.setCrGlow',
+  pick.slice(pick.indexOf('function syncCrGlow()'), pick.indexOf('function renderDraft()')).includes('window.GLP.setCrGlow') &&
+  pick.slice(pick.indexOf('function syncCrGlow()'), pick.indexOf('function renderDraft()')).includes('crGlowStitchFeats(feats)'));
+check('G: the stitch survives (chained lines keep interior joints cap-free under the line stack)',
+  pick.includes('function crGlowStitchFeats(feats)'));
+check('G: the seat is built in the engine: crGlow source plus the five cr-glow layers inside addStack',
+  engine.includes("GLM.addSource('crGlow'") && engine.includes('function addCrGlowLayers(add, line)') &&
+  engine.includes('addCrGlowLayers(add, line);') && engine.includes("add(line('cr-glow4', 'crGlow'") &&
+  engine.includes("add(line('cr-glow3', 'crGlow'"));
 
 // ================= W - the wording sweep =================
 console.log('W - no user-facing string calls the in-progress clean a run');

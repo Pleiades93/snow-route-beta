@@ -7289,6 +7289,2057 @@
     "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
    },
    "issued": "2026-12-01 selname-per-street-fit (Beta 1.321, re-issue after the Codex ordering fix)"
+  },
+  {
+   "id": "glow-phase",
+   "kind": "app",
+   "anchors": {
+    "elements": [],
+    "functions": [
+     "selectedGeom",
+     "buildSelGlow",
+     "addCrGlowLayers",
+     "applyGlow",
+     "managePulse",
+     "manageCrPulse",
+     "setCrGlow",
+     "setGlowOp",
+     "syncCrGlow",
+     "crGlowStitchFeats"
+    ],
+    "guards": []
+   },
+   "changed": [
+    "parts/create-pick.js",
+    "parts/engine.js",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "id": "caller:addCrGlowLayers:parts/engine.js:addStack",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - addCrGlowLayers() is called from addStack in parts/engine.js",
+     "status": "covered",
+     "note": "covered: proof-1300 pins the addStack order including the cr seat; drive251 C2/C3 read the five cr-glow layers live with paint byte-equal to the sel seat."
+    },
+    {
+     "id": "caller:applyGlow:parts/engine.js:addStack",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - applyGlow() is called from addStack in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251 S1/S2 read the sel seat's applied curves and C3 proves the cr seat's expressions identical; applyGlow paints both seats from the one preset."
+    },
+    {
+     "id": "caller:buildSelGlow:parts/engine.js:addRouteStackSources",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - buildSelGlow() is called from addRouteStackSources in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251 P2a/P2b read the feature this call seats (full line, tips included); drive190's selection counts stay 25/25."
+    },
+    {
+     "id": "caller:buildSelGlow:parts/engine.js:pushSelSources",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - buildSelGlow() is called from pushSelSources in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251 selects and deselects repeatedly through this path (P2a/P2b/P2d, S3) with the glow following the selection each time."
+    },
+    {
+     "id": "caller:buildSelGlow:parts/engine.js:pushSources",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - buildSelGlow() is called from pushSources in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive190 25/25 and drive251 S0-S3 run over full syncs; the feature builder is the same function on every path."
+    },
+    {
+     "id": "caller:crGlowStitchFeats:parts/create-pick.js:syncCrGlow",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - crGlowStitchFeats() is called from syncCrGlow in parts/create-pick.js",
+     "status": "covered",
+     "note": "covered: proof-create-glow-casing-fix G runs the stitch on the defect feed (chained parts, repeated points) and proof-trim-glow-path-pills S1 reads the stitched feature set at the sink."
+    },
+    {
+     "id": "caller:manageCrPulse:parts/engine.js:addStack",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - manageCrPulse() is called from addStack in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251 C7 reads the cr seat's lit hold (0.09) after a restack-shaped boot under reduced motion."
+    },
+    {
+     "id": "caller:manageCrPulse:parts/engine.js:mqR:change",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - manageCrPulse() is called from mqR:change in parts/engine.js",
+     "status": "covered",
+     "note": "covered: the listener registration is pinned verbatim beside managePulse's (registry audit-p4-282-live-flip still passes); the handler's behaviour is drive251 C7's lit hold."
+    },
+    {
+     "id": "caller:manageCrPulse:parts/engine.js:setCrGlow",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - manageCrPulse() is called from setCrGlow in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251 C5/C6 - feeding an empty set stops the seat (source empty on unchoose and on session close); C2/C7 show it running while fed."
+    },
+    {
+     "id": "caller:managePulse:parts/engine.js:addStack",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - managePulse() is called from addStack in parts/engine.js",
+     "status": "covered",
+     "note": "covered: unchanged behaviour, re-verified at final bytes: drive251 S3 reads the sel seat's lit hold 0.09 after boot."
+    },
+    {
+     "id": "caller:managePulse:parts/engine.js:mqR:change",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - managePulse() is called from mqR:change in parts/engine.js",
+     "status": "covered",
+     "note": "covered: the pinned listener line is byte-unchanged (registry audit-p4-282-live-flip passes at final bytes)."
+    },
+    {
+     "id": "caller:managePulse:parts/engine.js:pushSelSources",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - managePulse() is called from pushSelSources in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251's select/deselect cycles run this path; S3's lit hold is its reduced-motion outcome."
+    },
+    {
+     "id": "caller:managePulse:parts/engine.js:pushSources",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - managePulse() is called from pushSources in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive190 25/25 over full syncs at final bytes."
+    },
+    {
+     "id": "caller:selectedGeom:parts/engine.js:buildSelC",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - selectedGeom() is called from buildSelC in parts/engine.js",
+     "status": "covered",
+     "note": "covered: buildSelC consumes pts/fades exactly as before (the full field is additive); drive128/drive190 selection rendering stays green and proof-leftside-removal-b05's source hashes are byte-identical."
+    },
+    {
+     "id": "caller:selectedGeom:parts/engine.js:buildSelGlow",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - selectedGeom() is called from buildSelGlow in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251 P2a - the glow feature's endpoint lands on the stretch's own terminus (gap 0.0 m, was 15.9 m)."
+    },
+    {
+     "id": "caller:setGlowOp:parts/engine.js:manageCrPulse",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - setGlowOp() is called from manageCrPulse in parts/engine.js",
+     "status": "covered",
+     "note": "covered: the shared setter is the verbatim body both managers used; drive251 C7 reads the opacity it sets on the cr seat."
+    },
+    {
+     "id": "caller:setGlowOp:parts/engine.js:managePulse",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - setGlowOp() is called from managePulse in parts/engine.js",
+     "status": "covered",
+     "note": "covered: the shared setter is the verbatim body both managers used; drive251 S3 reads the opacity it sets on the sel seat."
+    },
+    {
+     "id": "caller:syncCrGlow:parts/create-pick.js:crCloseSectors",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - syncCrGlow() is called from crCloseSectors in parts/create-pick.js",
+     "status": "covered",
+     "note": "covered: drive251 C6 - closing the session through this caller empties the glow source."
+    },
+    {
+     "id": "caller:syncCrGlow:parts/create-pick.js:crSetBackdrop",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - syncCrGlow() is called from crSetBackdrop in parts/create-pick.js",
+     "status": "covered",
+     "note": "covered: proof-trim-glow-path-pills S1 pins the writer's feature set (chosen sectors only) independent of caller; drive251 C0-C6 exercise the session paths end to end."
+    },
+    {
+     "id": "caller:syncCrGlow:parts/create-pick.js:renderDraft",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - syncCrGlow() is called from renderDraft in parts/create-pick.js",
+     "status": "covered",
+     "note": "covered: drive251 C5 - a draft render with every sector unchosen empties the glow (a removed sector never glows)."
+    }
+   ],
+   "files": {
+    "parts/app1.js": "4433f60e301e2a437f1042bf27e78a58b44445fc65abffffc904a73a93c74a05",
+    "parts/app2.js": "b79b361170b2faaeb19d6996209e7a4fd659736aba43bfd6a8c05b3c360bc8ff",
+    "parts/app3.js": "0ac6bfcd2036c524a54c4b3c42a67578dda6003431b4a4cf96b1fe91e4c37484",
+    "parts/app4.js": "efd82bf61fbfb7462bbb707e6754bce0bd0ebf8b38800bdb5a16c18e97d9e033",
+    "parts/app5.js": "8c9e93960fb38a7cbafc1faefaaffcff2a27e7459e37e7611de53bd61eabbb10",
+    "parts/brand-snow.js": "2a421c3d4ac2c47455dae4988a4d7aea0204638a51e8a52b19c088e7f26e6db9",
+    "parts/create-cache.js": "5ac2fa634dfde56fdc545ef5963c30247146bf38ec0b64e477560b6db87c6feb",
+    "parts/create-citydata.js": "492abf8d258aa32ca6627c6da40f45fe0b62316b6e6355c3b7896f1bb303c765",
+    "parts/create-fetch.js": "7c3688ffd0e8a83f88377548654d4c65c5e43c49fdf81c1945a208a161e65f7a",
+    "parts/create-packs.js": "eb45b2fd96582e9c0e8d6c5016e01acacbf4428ff378970705f00460d79dcfc7",
+    "parts/create-pick.js": "24687e2c0706924c92660c82b01f100f0c1fc25d3e1d66e15abe3255c852b9a7",
+    "parts/create-save.js": "f84ccb213df2c923a16a500603dc9b6b6e462058820f53c0a796bfbb2c731c99",
+    "parts/data.js": "b0ba66e297ee43e1caa4339ee607775ebf38cfeafd5c15bd8c0efcc0fae75545",
+    "parts/engine.js": "db04b5ad970fdb38c4ecd75ec6fd2b1dbbbd400d06887bb25f5abdbba8058bb3",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "ce1c7602a3fad0408d069dff36565e41e5572bc2fd75eeded967aab70e431949",
+    "parts/head.html": "b3063e8f600c73c2a5671e2359fe061dea14786fb836db93f20fe640af2617fe",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-12-01 glow-phase"
+  },
+  {
+   "id": "glow-phase-r2",
+   "kind": "app",
+   "anchors": {
+    "elements": [],
+    "functions": [
+     "selectedGeom",
+     "buildSelGlow",
+     "addCrGlowLayers",
+     "applyGlow",
+     "managePulse",
+     "manageCrPulse",
+     "setCrGlow",
+     "setGlowOp",
+     "syncCrGlow",
+     "crGlowStitchFeats"
+    ],
+    "guards": []
+   },
+   "changed": [
+    "parts/create-pick.js",
+    "parts/engine.js",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "id": "caller:addCrGlowLayers:parts/engine.js:addStack",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - addCrGlowLayers() is called from addStack in parts/engine.js",
+     "status": "covered",
+     "note": "covered: proof-1300 pins the addStack order including the cr seat; drive251 C2/C3 read the five cr-glow layers live with paint byte-equal to the sel seat."
+    },
+    {
+     "id": "caller:applyGlow:parts/engine.js:addStack",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - applyGlow() is called from addStack in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251 S1/S2 read the sel seat's applied curves and C3 proves the cr seat's expressions identical; applyGlow paints both seats from the one preset."
+    },
+    {
+     "id": "caller:buildSelGlow:parts/engine.js:addRouteStackSources",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - buildSelGlow() is called from addRouteStackSources in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251 P2a/P2b read the feature this call seats (full line, tips included); drive190's selection counts stay 25/25."
+    },
+    {
+     "id": "caller:buildSelGlow:parts/engine.js:pushSelSources",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - buildSelGlow() is called from pushSelSources in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251 selects and deselects repeatedly through this path (P2a/P2b/P2d, S3) with the glow following the selection each time."
+    },
+    {
+     "id": "caller:buildSelGlow:parts/engine.js:pushSources",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - buildSelGlow() is called from pushSources in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive190 25/25 and drive251 S0-S3 run over full syncs; the feature builder is the same function on every path."
+    },
+    {
+     "id": "caller:crGlowStitchFeats:parts/create-pick.js:syncCrGlow",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - crGlowStitchFeats() is called from syncCrGlow in parts/create-pick.js",
+     "status": "covered",
+     "note": "covered: proof-create-glow-casing-fix G runs the stitch on the defect feed (chained parts, repeated points) and proof-trim-glow-path-pills S1 reads the stitched feature set at the sink."
+    },
+    {
+     "id": "caller:manageCrPulse:parts/engine.js:addStack",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - manageCrPulse() is called from addStack in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251 C7 reads the cr seat's lit hold (0.09) after a restack-shaped boot under reduced motion."
+    },
+    {
+     "id": "caller:manageCrPulse:parts/engine.js:mqR:change",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - manageCrPulse() is called from mqR:change in parts/engine.js",
+     "status": "covered",
+     "note": "covered: the listener registration is pinned verbatim beside managePulse's (registry audit-p4-282-live-flip still passes); the handler's behaviour is drive251 C7's lit hold."
+    },
+    {
+     "id": "caller:manageCrPulse:parts/engine.js:setCrGlow",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - manageCrPulse() is called from setCrGlow in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251 C5/C6 - feeding an empty set stops the seat (source empty on unchoose and on session close); C2/C7 show it running while fed."
+    },
+    {
+     "id": "caller:managePulse:parts/engine.js:addStack",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - managePulse() is called from addStack in parts/engine.js",
+     "status": "covered",
+     "note": "covered: unchanged behaviour, re-verified at final bytes: drive251 S3 reads the sel seat's lit hold 0.09 after boot."
+    },
+    {
+     "id": "caller:managePulse:parts/engine.js:mqR:change",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - managePulse() is called from mqR:change in parts/engine.js",
+     "status": "covered",
+     "note": "covered: the pinned listener line is byte-unchanged (registry audit-p4-282-live-flip passes at final bytes)."
+    },
+    {
+     "id": "caller:managePulse:parts/engine.js:pushSelSources",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - managePulse() is called from pushSelSources in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251's select/deselect cycles run this path; S3's lit hold is its reduced-motion outcome."
+    },
+    {
+     "id": "caller:managePulse:parts/engine.js:pushSources",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - managePulse() is called from pushSources in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive190 25/25 over full syncs at final bytes."
+    },
+    {
+     "id": "caller:selectedGeom:parts/engine.js:buildSelC",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - selectedGeom() is called from buildSelC in parts/engine.js",
+     "status": "covered",
+     "note": "covered: buildSelC consumes pts/fades exactly as before (the full field is additive); drive128/drive190 selection rendering stays green and proof-leftside-removal-b05's source hashes are byte-identical."
+    },
+    {
+     "id": "caller:selectedGeom:parts/engine.js:buildSelGlow",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - selectedGeom() is called from buildSelGlow in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251 P2a - the glow feature's endpoint lands on the stretch's own terminus (gap 0.0 m, was 15.9 m)."
+    },
+    {
+     "id": "caller:setGlowOp:parts/engine.js:manageCrPulse",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - setGlowOp() is called from manageCrPulse in parts/engine.js",
+     "status": "covered",
+     "note": "covered: the shared setter is the verbatim body both managers used; drive251 C7 reads the opacity it sets on the cr seat."
+    },
+    {
+     "id": "caller:setGlowOp:parts/engine.js:managePulse",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - setGlowOp() is called from managePulse in parts/engine.js",
+     "status": "covered",
+     "note": "covered: the shared setter is the verbatim body both managers used; drive251 S3 reads the opacity it sets on the sel seat."
+    },
+    {
+     "id": "caller:syncCrGlow:parts/create-pick.js:crCloseSectors",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - syncCrGlow() is called from crCloseSectors in parts/create-pick.js",
+     "status": "covered",
+     "note": "covered: drive251 C6 - closing the session through this caller empties the glow source."
+    },
+    {
+     "id": "caller:syncCrGlow:parts/create-pick.js:crSetBackdrop",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - syncCrGlow() is called from crSetBackdrop in parts/create-pick.js",
+     "status": "covered",
+     "note": "covered: proof-trim-glow-path-pills S1 pins the writer's feature set (chosen sectors only) independent of caller; drive251 C0-C6 exercise the session paths end to end."
+    },
+    {
+     "id": "caller:syncCrGlow:parts/create-pick.js:renderDraft",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - syncCrGlow() is called from renderDraft in parts/create-pick.js",
+     "status": "covered",
+     "note": "covered: drive251 C5 - a draft render with every sector unchosen empties the glow (a removed sector never glows)."
+    }
+   ],
+   "files": {
+    "parts/app1.js": "4433f60e301e2a437f1042bf27e78a58b44445fc65abffffc904a73a93c74a05",
+    "parts/app2.js": "b79b361170b2faaeb19d6996209e7a4fd659736aba43bfd6a8c05b3c360bc8ff",
+    "parts/app3.js": "0ac6bfcd2036c524a54c4b3c42a67578dda6003431b4a4cf96b1fe91e4c37484",
+    "parts/app4.js": "efd82bf61fbfb7462bbb707e6754bce0bd0ebf8b38800bdb5a16c18e97d9e033",
+    "parts/app5.js": "8c9e93960fb38a7cbafc1faefaaffcff2a27e7459e37e7611de53bd61eabbb10",
+    "parts/brand-snow.js": "2a421c3d4ac2c47455dae4988a4d7aea0204638a51e8a52b19c088e7f26e6db9",
+    "parts/create-cache.js": "5ac2fa634dfde56fdc545ef5963c30247146bf38ec0b64e477560b6db87c6feb",
+    "parts/create-citydata.js": "492abf8d258aa32ca6627c6da40f45fe0b62316b6e6355c3b7896f1bb303c765",
+    "parts/create-fetch.js": "7c3688ffd0e8a83f88377548654d4c65c5e43c49fdf81c1945a208a161e65f7a",
+    "parts/create-packs.js": "eb45b2fd96582e9c0e8d6c5016e01acacbf4428ff378970705f00460d79dcfc7",
+    "parts/create-pick.js": "c06d066fa7afdff934612745dd18b8526f90eae084285259472c2388e04ce831",
+    "parts/create-save.js": "f84ccb213df2c923a16a500603dc9b6b6e462058820f53c0a796bfbb2c731c99",
+    "parts/data.js": "b0ba66e297ee43e1caa4339ee607775ebf38cfeafd5c15bd8c0efcc0fae75545",
+    "parts/engine.js": "7afe63e573a15d99370ab45f7a075e71295c305ed08e9f43c6c4ffebf0ce2ec6",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "ce1c7602a3fad0408d069dff36565e41e5572bc2fd75eeded967aab70e431949",
+    "parts/head.html": "b3063e8f600c73c2a5671e2359fe061dea14786fb836db93f20fe640af2617fe",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-12-01 glow-phase r2 (final bytes after limits wraps)"
+  },
+  {
+   "id": "glow-phase-r3",
+   "kind": "app",
+   "anchors": {
+    "elements": [],
+    "functions": [
+     "selectedGeom",
+     "buildSelGlow",
+     "addCrGlowLayers",
+     "applyGlow",
+     "managePulse",
+     "manageCrPulse",
+     "pulseSeat",
+     "seatCrGlow",
+     "lineLayer",
+     "setCrGlow",
+     "setGlowOp",
+     "syncCrGlow",
+     "crGlowStitchFeats"
+    ],
+    "guards": []
+   },
+   "changed": [
+    "parts/create-pick.js",
+    "parts/engine.js",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "id": "caller:addCrGlowLayers:parts/engine.js:addStack",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - addCrGlowLayers() is called from addStack in parts/engine.js",
+     "status": "covered",
+     "note": "covered: proof-1300 pins the addStack order including the cr seat; drive251 C2/C3 read the five cr-glow layers live with paint byte-equal to the sel seat."
+    },
+    {
+     "id": "caller:addCrGlowLayers:parts/engine.js:seatCrGlow",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - addCrGlowLayers() is called from seatCrGlow in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251 C8 - the cold-start seat builds the five cr-glow layers through this call ({layers:5} with no route loaded); removing the seat call fails C8 exactly."
+    },
+    {
+     "id": "caller:applyGlow:parts/engine.js:addStack",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - applyGlow() is called from addStack in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251 S1/S2 read the sel seat's applied curves and C3 proves the cr seat's expressions identical; applyGlow paints both seats from the one preset."
+    },
+    {
+     "id": "caller:applyGlow:parts/engine.js:seatCrGlow",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - applyGlow() is called from seatCrGlow in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251 C8 - the seat installs with the preset applied (layers live at the stack's paint from install); applyGlow's per-layer guards make the pre-route call safe."
+    },
+    {
+     "id": "caller:buildSelGlow:parts/engine.js:addRouteStackSources",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - buildSelGlow() is called from addRouteStackSources in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251 P2a/P2b read the feature this call seats (full line, tips included); drive190's selection counts stay 25/25."
+    },
+    {
+     "id": "caller:buildSelGlow:parts/engine.js:pushSelSources",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - buildSelGlow() is called from pushSelSources in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251 selects and deselects repeatedly through this path (P2a/P2b/P2d, S3) with the glow following the selection each time."
+    },
+    {
+     "id": "caller:buildSelGlow:parts/engine.js:pushSources",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - buildSelGlow() is called from pushSources in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive190 25/25 and drive251 S0-S3 run over full syncs; the feature builder is the same function on every path."
+    },
+    {
+     "id": "caller:crGlowStitchFeats:parts/create-pick.js:syncCrGlow",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - crGlowStitchFeats() is called from syncCrGlow in parts/create-pick.js",
+     "status": "covered",
+     "note": "covered: proof-create-glow-casing-fix G runs the stitch on the defect feed (chained parts, repeated points) and proof-trim-glow-path-pills S1 reads the stitched feature set at the sink."
+    },
+    {
+     "id": "caller:manageCrPulse:parts/engine.js:addStack",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - manageCrPulse() is called from addStack in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251 C7 reads the cr seat's lit hold (0.09) after a restack-shaped boot under reduced motion."
+    },
+    {
+     "id": "caller:manageCrPulse:parts/engine.js:mqR:change",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - manageCrPulse() is called from mqR:change in parts/engine.js",
+     "status": "covered",
+     "note": "covered: the listener registration is pinned verbatim beside managePulse's (registry audit-p4-282-live-flip still passes); the handler's behaviour is drive251 C7's lit hold."
+    },
+    {
+     "id": "caller:manageCrPulse:parts/engine.js:seatCrGlow",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - manageCrPulse() is called from seatCrGlow in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251 C8 + C7 - the cold seat's pulse manager starts at install and holds the lit value under reduced motion."
+    },
+    {
+     "id": "caller:manageCrPulse:parts/engine.js:setCrGlow",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - manageCrPulse() is called from setCrGlow in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251 C5/C6 - feeding an empty set stops the seat (source empty on unchoose and on session close); C2/C7 show it running while fed."
+    },
+    {
+     "id": "caller:managePulse:parts/engine.js:addStack",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - managePulse() is called from addStack in parts/engine.js",
+     "status": "covered",
+     "note": "covered: unchanged behaviour, re-verified at final bytes: drive251 S3 reads the sel seat's lit hold 0.09 after boot."
+    },
+    {
+     "id": "caller:managePulse:parts/engine.js:mqR:change",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - managePulse() is called from mqR:change in parts/engine.js",
+     "status": "covered",
+     "note": "covered: the pinned listener line is byte-unchanged (registry audit-p4-282-live-flip passes at final bytes)."
+    },
+    {
+     "id": "caller:managePulse:parts/engine.js:pushSelSources",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - managePulse() is called from pushSelSources in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251's select/deselect cycles run this path; S3's lit hold is its reduced-motion outcome."
+    },
+    {
+     "id": "caller:managePulse:parts/engine.js:pushSources",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - managePulse() is called from pushSources in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive190 25/25 over full syncs at final bytes."
+    },
+    {
+     "id": "caller:pulseSeat:parts/engine.js:manageCrPulse",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - pulseSeat() is called from manageCrPulse in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251 C7 - the create seat's lit hold (0.09) runs through the same pulseSeat lifecycle as the selection's."
+    },
+    {
+     "id": "caller:pulseSeat:parts/engine.js:managePulse",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - pulseSeat() is called from managePulse in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251 S3 - the selection seat's lit hold (0.09) is pulseSeat's reduced-motion path; the shared lifecycle replaced the two mirrored managers."
+    },
+    {
+     "id": "caller:selectedGeom:parts/engine.js:buildSelC",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - selectedGeom() is called from buildSelC in parts/engine.js",
+     "status": "covered",
+     "note": "covered: buildSelC consumes pts/fades exactly as before (the full field is additive); drive128/drive190 selection rendering stays green and proof-leftside-removal-b05's source hashes are byte-identical."
+    },
+    {
+     "id": "caller:selectedGeom:parts/engine.js:buildSelGlow",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - selectedGeom() is called from buildSelGlow in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251 P2a - the glow feature's endpoint lands on the stretch's own terminus (gap 0.0 m, was 15.9 m)."
+    },
+    {
+     "id": "caller:setGlowOp:parts/engine.js:manageCrPulse",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - setGlowOp() is called from manageCrPulse in parts/engine.js",
+     "status": "covered",
+     "note": "covered: the shared setter is the verbatim body both managers used; drive251 C7 reads the opacity it sets on the cr seat."
+    },
+    {
+     "id": "caller:setGlowOp:parts/engine.js:managePulse",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - setGlowOp() is called from managePulse in parts/engine.js",
+     "status": "covered",
+     "note": "covered: the shared setter is the verbatim body both managers used; drive251 S3 reads the opacity it sets on the sel seat."
+    },
+    {
+     "id": "caller:syncCrGlow:parts/create-pick.js:crCloseSectors",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - syncCrGlow() is called from crCloseSectors in parts/create-pick.js",
+     "status": "covered",
+     "note": "covered: drive251 C6 - closing the session through this caller empties the glow source."
+    },
+    {
+     "id": "caller:syncCrGlow:parts/create-pick.js:crSetBackdrop",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - syncCrGlow() is called from crSetBackdrop in parts/create-pick.js",
+     "status": "covered",
+     "note": "covered: proof-trim-glow-path-pills S1 pins the writer's feature set (chosen sectors only) independent of caller; drive251 C0-C6 exercise the session paths end to end."
+    },
+    {
+     "id": "caller:syncCrGlow:parts/create-pick.js:renderDraft",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - syncCrGlow() is called from renderDraft in parts/create-pick.js",
+     "status": "covered",
+     "note": "covered: drive251 C5 - a draft render with every sector unchosen empties the glow (a removed sector never glows)."
+    }
+   ],
+   "files": {
+    "parts/app1.js": "4433f60e301e2a437f1042bf27e78a58b44445fc65abffffc904a73a93c74a05",
+    "parts/app2.js": "b79b361170b2faaeb19d6996209e7a4fd659736aba43bfd6a8c05b3c360bc8ff",
+    "parts/app3.js": "0ac6bfcd2036c524a54c4b3c42a67578dda6003431b4a4cf96b1fe91e4c37484",
+    "parts/app4.js": "efd82bf61fbfb7462bbb707e6754bce0bd0ebf8b38800bdb5a16c18e97d9e033",
+    "parts/app5.js": "8c9e93960fb38a7cbafc1faefaaffcff2a27e7459e37e7611de53bd61eabbb10",
+    "parts/brand-snow.js": "2a421c3d4ac2c47455dae4988a4d7aea0204638a51e8a52b19c088e7f26e6db9",
+    "parts/create-cache.js": "5ac2fa634dfde56fdc545ef5963c30247146bf38ec0b64e477560b6db87c6feb",
+    "parts/create-citydata.js": "492abf8d258aa32ca6627c6da40f45fe0b62316b6e6355c3b7896f1bb303c765",
+    "parts/create-fetch.js": "7c3688ffd0e8a83f88377548654d4c65c5e43c49fdf81c1945a208a161e65f7a",
+    "parts/create-packs.js": "eb45b2fd96582e9c0e8d6c5016e01acacbf4428ff378970705f00460d79dcfc7",
+    "parts/create-pick.js": "816458748793009b19d4afddd27b3fba39fc69ecaf01c4509bf8519c466f4c40",
+    "parts/create-save.js": "f84ccb213df2c923a16a500603dc9b6b6e462058820f53c0a796bfbb2c731c99",
+    "parts/data.js": "b0ba66e297ee43e1caa4339ee607775ebf38cfeafd5c15bd8c0efcc0fae75545",
+    "parts/engine.js": "38a39aff8625461e8a974b7080302ad0e0e7ef016e8e76e68bf41e7291d7b33e",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "ce1c7602a3fad0408d069dff36565e41e5572bc2fd75eeded967aab70e431949",
+    "parts/head.html": "b3063e8f600c73c2a5671e2359fe061dea14786fb836db93f20fe640af2617fe",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-12-01 glow-phase r3 (codex fix round: pulseSeat, seatCrGlow, lineLayer)"
+  },
+  {
+   "id": "glow-phase-r4",
+   "kind": "app",
+   "anchors": {
+    "elements": [],
+    "functions": [
+     "selectedGeom",
+     "buildSelGlow",
+     "addCrGlowLayers",
+     "applyGlow",
+     "managePulse",
+     "manageCrPulse",
+     "pulseSeat",
+     "seatCrGlow",
+     "lineLayer",
+     "setCrGlow",
+     "setGlowOp",
+     "syncCrGlow",
+     "crGlowStitchFeats"
+    ],
+    "guards": []
+   },
+   "changed": [
+    "parts/create-pick.js",
+    "parts/engine.js",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "id": "caller:addCrGlowLayers:parts/engine.js:addStack",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - addCrGlowLayers() is called from addStack in parts/engine.js",
+     "status": "covered",
+     "note": "covered: proof-1300 pins the addStack order including the cr seat; drive251 C2/C3 read the five cr-glow layers live with paint byte-equal to the sel seat."
+    },
+    {
+     "id": "caller:addCrGlowLayers:parts/engine.js:seatCrGlow",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - addCrGlowLayers() is called from seatCrGlow in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251 C8 - the cold-start seat builds the five cr-glow layers through this call ({layers:5} with no route loaded); removing the seat call fails C8 exactly."
+    },
+    {
+     "id": "caller:applyGlow:parts/engine.js:addStack",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - applyGlow() is called from addStack in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251 S1/S2 read the sel seat's applied curves and C3 proves the cr seat's expressions identical; applyGlow paints both seats from the one preset."
+    },
+    {
+     "id": "caller:applyGlow:parts/engine.js:seatCrGlow",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - applyGlow() is called from seatCrGlow in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251 C8 - the seat installs with the preset applied (layers live at the stack's paint from install); applyGlow's per-layer guards make the pre-route call safe."
+    },
+    {
+     "id": "caller:buildSelGlow:parts/engine.js:addRouteStackSources",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - buildSelGlow() is called from addRouteStackSources in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251 P2a/P2b read the feature this call seats (full line, tips included); drive190's selection counts stay 25/25."
+    },
+    {
+     "id": "caller:buildSelGlow:parts/engine.js:pushSelSources",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - buildSelGlow() is called from pushSelSources in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251 selects and deselects repeatedly through this path (P2a/P2b/P2d, S3) with the glow following the selection each time."
+    },
+    {
+     "id": "caller:buildSelGlow:parts/engine.js:pushSources",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - buildSelGlow() is called from pushSources in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive190 25/25 and drive251 S0-S3 run over full syncs; the feature builder is the same function on every path."
+    },
+    {
+     "id": "caller:crGlowStitchFeats:parts/create-pick.js:syncCrGlow",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - crGlowStitchFeats() is called from syncCrGlow in parts/create-pick.js",
+     "status": "covered",
+     "note": "covered: proof-create-glow-casing-fix G runs the stitch on the defect feed (chained parts, repeated points) and proof-trim-glow-path-pills S1 reads the stitched feature set at the sink."
+    },
+    {
+     "id": "caller:manageCrPulse:parts/engine.js:addStack",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - manageCrPulse() is called from addStack in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251 C7 reads the cr seat's lit hold (0.09) after a restack-shaped boot under reduced motion."
+    },
+    {
+     "id": "caller:manageCrPulse:parts/engine.js:mqR:change",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - manageCrPulse() is called from mqR:change in parts/engine.js",
+     "status": "covered",
+     "note": "covered: the listener registration is pinned verbatim beside managePulse's (registry audit-p4-282-live-flip still passes); the handler's behaviour is drive251 C7's lit hold."
+    },
+    {
+     "id": "caller:manageCrPulse:parts/engine.js:seatCrGlow",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - manageCrPulse() is called from seatCrGlow in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251 C8 + C7 - the cold seat's pulse manager starts at install and holds the lit value under reduced motion."
+    },
+    {
+     "id": "caller:manageCrPulse:parts/engine.js:setCrGlow",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - manageCrPulse() is called from setCrGlow in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251 C5/C6 - feeding an empty set stops the seat (source empty on unchoose and on session close); C2/C7 show it running while fed."
+    },
+    {
+     "id": "caller:managePulse:parts/engine.js:addStack",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - managePulse() is called from addStack in parts/engine.js",
+     "status": "covered",
+     "note": "covered: unchanged behaviour, re-verified at final bytes: drive251 S3 reads the sel seat's lit hold 0.09 after boot."
+    },
+    {
+     "id": "caller:managePulse:parts/engine.js:mqR:change",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - managePulse() is called from mqR:change in parts/engine.js",
+     "status": "covered",
+     "note": "covered: the pinned listener line is byte-unchanged (registry audit-p4-282-live-flip passes at final bytes)."
+    },
+    {
+     "id": "caller:managePulse:parts/engine.js:pushSelSources",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - managePulse() is called from pushSelSources in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251's select/deselect cycles run this path; S3's lit hold is its reduced-motion outcome."
+    },
+    {
+     "id": "caller:managePulse:parts/engine.js:pushSources",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - managePulse() is called from pushSources in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive190 25/25 over full syncs at final bytes."
+    },
+    {
+     "id": "caller:pulseSeat:parts/engine.js:manageCrPulse",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - pulseSeat() is called from manageCrPulse in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251 C7 - the create seat's lit hold (0.09) runs through the same pulseSeat lifecycle as the selection's."
+    },
+    {
+     "id": "caller:pulseSeat:parts/engine.js:managePulse",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - pulseSeat() is called from managePulse in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251 S3 - the selection seat's lit hold (0.09) is pulseSeat's reduced-motion path; the shared lifecycle replaced the two mirrored managers."
+    },
+    {
+     "id": "caller:selectedGeom:parts/engine.js:buildSelC",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - selectedGeom() is called from buildSelC in parts/engine.js",
+     "status": "covered",
+     "note": "covered: buildSelC consumes pts/fades exactly as before (the full field is additive); drive128/drive190 selection rendering stays green and proof-leftside-removal-b05's source hashes are byte-identical."
+    },
+    {
+     "id": "caller:selectedGeom:parts/engine.js:buildSelGlow",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - selectedGeom() is called from buildSelGlow in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251 P2a - the glow feature's endpoint lands on the stretch's own terminus (gap 0.0 m, was 15.9 m)."
+    },
+    {
+     "id": "caller:setGlowOp:parts/engine.js:manageCrPulse",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - setGlowOp() is called from manageCrPulse in parts/engine.js",
+     "status": "covered",
+     "note": "covered: the shared setter is the verbatim body both managers used; drive251 C7 reads the opacity it sets on the cr seat."
+    },
+    {
+     "id": "caller:setGlowOp:parts/engine.js:managePulse",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - setGlowOp() is called from managePulse in parts/engine.js",
+     "status": "covered",
+     "note": "covered: the shared setter is the verbatim body both managers used; drive251 S3 reads the opacity it sets on the sel seat."
+    },
+    {
+     "id": "caller:syncCrGlow:parts/create-pick.js:crCloseSectors",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - syncCrGlow() is called from crCloseSectors in parts/create-pick.js",
+     "status": "covered",
+     "note": "covered: drive251 C6 - closing the session through this caller empties the glow source."
+    },
+    {
+     "id": "caller:syncCrGlow:parts/create-pick.js:crSetBackdrop",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - syncCrGlow() is called from crSetBackdrop in parts/create-pick.js",
+     "status": "covered",
+     "note": "covered: proof-trim-glow-path-pills S1 pins the writer's feature set (chosen sectors only) independent of caller; drive251 C0-C6 exercise the session paths end to end."
+    },
+    {
+     "id": "caller:syncCrGlow:parts/create-pick.js:renderDraft",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - syncCrGlow() is called from renderDraft in parts/create-pick.js",
+     "status": "covered",
+     "note": "covered: drive251 C5 - a draft render with every sector unchosen empties the glow (a removed sector never glows)."
+    }
+   ],
+   "files": {
+    "parts/app1.js": "4433f60e301e2a437f1042bf27e78a58b44445fc65abffffc904a73a93c74a05",
+    "parts/app2.js": "b79b361170b2faaeb19d6996209e7a4fd659736aba43bfd6a8c05b3c360bc8ff",
+    "parts/app3.js": "0ac6bfcd2036c524a54c4b3c42a67578dda6003431b4a4cf96b1fe91e4c37484",
+    "parts/app4.js": "efd82bf61fbfb7462bbb707e6754bce0bd0ebf8b38800bdb5a16c18e97d9e033",
+    "parts/app5.js": "8c9e93960fb38a7cbafc1faefaaffcff2a27e7459e37e7611de53bd61eabbb10",
+    "parts/brand-snow.js": "2a421c3d4ac2c47455dae4988a4d7aea0204638a51e8a52b19c088e7f26e6db9",
+    "parts/create-cache.js": "5ac2fa634dfde56fdc545ef5963c30247146bf38ec0b64e477560b6db87c6feb",
+    "parts/create-citydata.js": "492abf8d258aa32ca6627c6da40f45fe0b62316b6e6355c3b7896f1bb303c765",
+    "parts/create-fetch.js": "7c3688ffd0e8a83f88377548654d4c65c5e43c49fdf81c1945a208a161e65f7a",
+    "parts/create-packs.js": "eb45b2fd96582e9c0e8d6c5016e01acacbf4428ff378970705f00460d79dcfc7",
+    "parts/create-pick.js": "816458748793009b19d4afddd27b3fba39fc69ecaf01c4509bf8519c466f4c40",
+    "parts/create-save.js": "f84ccb213df2c923a16a500603dc9b6b6e462058820f53c0a796bfbb2c731c99",
+    "parts/data.js": "b0ba66e297ee43e1caa4339ee607775ebf38cfeafd5c15bd8c0efcc0fae75545",
+    "parts/engine.js": "159b2a71034a353f02da1a8b9d55f88af7eb1e210488e5209095d7944ba64290",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "ce1c7602a3fad0408d069dff36565e41e5572bc2fd75eeded967aab70e431949",
+    "parts/head.html": "b3063e8f600c73c2a5671e2359fe061dea14786fb836db93f20fe640af2617fe",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-12-01 glow-phase r4 (final bytes)"
+  },
+  {
+   "id": "glow-phase-r5",
+   "kind": "app",
+   "anchors": {
+    "elements": [],
+    "functions": [
+     "selectedGeom",
+     "buildSelGlow",
+     "addCrGlowLayers",
+     "applyGlow",
+     "managePulse",
+     "manageCrPulse",
+     "pulseSeat",
+     "seatCrGlow",
+     "lineLayer",
+     "setCrGlow",
+     "setGlowOp",
+     "syncCrGlow",
+     "crGlowStitchFeats"
+    ],
+    "guards": []
+   },
+   "changed": [
+    "parts/create-pick.js",
+    "parts/engine.js",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "id": "caller:addCrGlowLayers:parts/engine.js:addStack",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - addCrGlowLayers() is called from addStack in parts/engine.js",
+     "status": "covered",
+     "note": "covered: proof-1300 pins the addStack order including the cr seat; drive251 C2/C3 read the five cr-glow layers live with paint byte-equal to the sel seat."
+    },
+    {
+     "id": "caller:addCrGlowLayers:parts/engine.js:seatCrGlow",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - addCrGlowLayers() is called from seatCrGlow in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251 C8 - the cold-start seat builds the five cr-glow layers through this call ({layers:5} with no route loaded); removing the seat call fails C8 exactly."
+    },
+    {
+     "id": "caller:applyGlow:parts/engine.js:addStack",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - applyGlow() is called from addStack in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251 S1/S2 read the sel seat's applied curves and C3 proves the cr seat's expressions identical; applyGlow paints both seats from the one preset."
+    },
+    {
+     "id": "caller:applyGlow:parts/engine.js:seatCrGlow",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - applyGlow() is called from seatCrGlow in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251 C8 - the seat installs with the preset applied (layers live at the stack's paint from install); applyGlow's per-layer guards make the pre-route call safe."
+    },
+    {
+     "id": "caller:buildSelGlow:parts/engine.js:addRouteStackSources",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - buildSelGlow() is called from addRouteStackSources in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251 P2a/P2b read the feature this call seats (full line, tips included); drive190's selection counts stay 25/25."
+    },
+    {
+     "id": "caller:buildSelGlow:parts/engine.js:pushSelSources",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - buildSelGlow() is called from pushSelSources in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251 selects and deselects repeatedly through this path (P2a/P2b/P2d, S3) with the glow following the selection each time."
+    },
+    {
+     "id": "caller:buildSelGlow:parts/engine.js:pushSources",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - buildSelGlow() is called from pushSources in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive190 25/25 and drive251 S0-S3 run over full syncs; the feature builder is the same function on every path."
+    },
+    {
+     "id": "caller:crGlowStitchFeats:parts/create-pick.js:syncCrGlow",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - crGlowStitchFeats() is called from syncCrGlow in parts/create-pick.js",
+     "status": "covered",
+     "note": "covered: proof-create-glow-casing-fix G runs the stitch on the defect feed (chained parts, repeated points) and proof-trim-glow-path-pills S1 reads the stitched feature set at the sink."
+    },
+    {
+     "id": "caller:manageCrPulse:parts/engine.js:addStack",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - manageCrPulse() is called from addStack in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251 C7 reads the cr seat's lit hold (0.09) after a restack-shaped boot under reduced motion."
+    },
+    {
+     "id": "caller:manageCrPulse:parts/engine.js:mqR:change",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - manageCrPulse() is called from mqR:change in parts/engine.js",
+     "status": "covered",
+     "note": "covered: the listener registration is pinned verbatim beside managePulse's (registry audit-p4-282-live-flip still passes); the handler's behaviour is drive251 C7's lit hold."
+    },
+    {
+     "id": "caller:manageCrPulse:parts/engine.js:seatCrGlow",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - manageCrPulse() is called from seatCrGlow in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251 C8 + C7 - the cold seat's pulse manager starts at install and holds the lit value under reduced motion."
+    },
+    {
+     "id": "caller:manageCrPulse:parts/engine.js:setCrGlow",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - manageCrPulse() is called from setCrGlow in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251 C5/C6 - feeding an empty set stops the seat (source empty on unchoose and on session close); C2/C7 show it running while fed."
+    },
+    {
+     "id": "caller:managePulse:parts/engine.js:addStack",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - managePulse() is called from addStack in parts/engine.js",
+     "status": "covered",
+     "note": "covered: unchanged behaviour, re-verified at final bytes: drive251 S3 reads the sel seat's lit hold 0.09 after boot."
+    },
+    {
+     "id": "caller:managePulse:parts/engine.js:mqR:change",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - managePulse() is called from mqR:change in parts/engine.js",
+     "status": "covered",
+     "note": "covered: the pinned listener line is byte-unchanged (registry audit-p4-282-live-flip passes at final bytes)."
+    },
+    {
+     "id": "caller:managePulse:parts/engine.js:pushSelSources",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - managePulse() is called from pushSelSources in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251's select/deselect cycles run this path; S3's lit hold is its reduced-motion outcome."
+    },
+    {
+     "id": "caller:managePulse:parts/engine.js:pushSources",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - managePulse() is called from pushSources in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive190 25/25 over full syncs at final bytes."
+    },
+    {
+     "id": "caller:pulseSeat:parts/engine.js:manageCrPulse",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - pulseSeat() is called from manageCrPulse in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251 C7 - the create seat's lit hold (0.09) runs through the same pulseSeat lifecycle as the selection's."
+    },
+    {
+     "id": "caller:pulseSeat:parts/engine.js:managePulse",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - pulseSeat() is called from managePulse in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251 S3 - the selection seat's lit hold (0.09) is pulseSeat's reduced-motion path; the shared lifecycle replaced the two mirrored managers."
+    },
+    {
+     "id": "caller:selectedGeom:parts/engine.js:buildSelC",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - selectedGeom() is called from buildSelC in parts/engine.js",
+     "status": "covered",
+     "note": "covered: buildSelC consumes pts/fades exactly as before (the full field is additive); drive128/drive190 selection rendering stays green and proof-leftside-removal-b05's source hashes are byte-identical."
+    },
+    {
+     "id": "caller:selectedGeom:parts/engine.js:buildSelGlow",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - selectedGeom() is called from buildSelGlow in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251 P2a - the glow feature's endpoint lands on the stretch's own terminus (gap 0.0 m, was 15.9 m)."
+    },
+    {
+     "id": "caller:setGlowOp:parts/engine.js:manageCrPulse",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - setGlowOp() is called from manageCrPulse in parts/engine.js",
+     "status": "covered",
+     "note": "covered: the shared setter is the verbatim body both managers used; drive251 C7 reads the opacity it sets on the cr seat."
+    },
+    {
+     "id": "caller:setGlowOp:parts/engine.js:managePulse",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - setGlowOp() is called from managePulse in parts/engine.js",
+     "status": "covered",
+     "note": "covered: the shared setter is the verbatim body both managers used; drive251 S3 reads the opacity it sets on the sel seat."
+    },
+    {
+     "id": "caller:syncCrGlow:parts/create-pick.js:crCloseSectors",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - syncCrGlow() is called from crCloseSectors in parts/create-pick.js",
+     "status": "covered",
+     "note": "covered: drive251 C6 - closing the session through this caller empties the glow source."
+    },
+    {
+     "id": "caller:syncCrGlow:parts/create-pick.js:crSetBackdrop",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - syncCrGlow() is called from crSetBackdrop in parts/create-pick.js",
+     "status": "covered",
+     "note": "covered: proof-trim-glow-path-pills S1 pins the writer's feature set (chosen sectors only) independent of caller; drive251 C0-C6 exercise the session paths end to end."
+    },
+    {
+     "id": "caller:syncCrGlow:parts/create-pick.js:renderDraft",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - syncCrGlow() is called from renderDraft in parts/create-pick.js",
+     "status": "covered",
+     "note": "covered: drive251 C5 - a draft render with every sector unchosen empties the glow (a removed sector never glows)."
+    }
+   ],
+   "files": {
+    "parts/app1.js": "4433f60e301e2a437f1042bf27e78a58b44445fc65abffffc904a73a93c74a05",
+    "parts/app2.js": "b79b361170b2faaeb19d6996209e7a4fd659736aba43bfd6a8c05b3c360bc8ff",
+    "parts/app3.js": "0ac6bfcd2036c524a54c4b3c42a67578dda6003431b4a4cf96b1fe91e4c37484",
+    "parts/app4.js": "efd82bf61fbfb7462bbb707e6754bce0bd0ebf8b38800bdb5a16c18e97d9e033",
+    "parts/app5.js": "8c9e93960fb38a7cbafc1faefaaffcff2a27e7459e37e7611de53bd61eabbb10",
+    "parts/brand-snow.js": "2a421c3d4ac2c47455dae4988a4d7aea0204638a51e8a52b19c088e7f26e6db9",
+    "parts/create-cache.js": "5ac2fa634dfde56fdc545ef5963c30247146bf38ec0b64e477560b6db87c6feb",
+    "parts/create-citydata.js": "492abf8d258aa32ca6627c6da40f45fe0b62316b6e6355c3b7896f1bb303c765",
+    "parts/create-fetch.js": "7c3688ffd0e8a83f88377548654d4c65c5e43c49fdf81c1945a208a161e65f7a",
+    "parts/create-packs.js": "eb45b2fd96582e9c0e8d6c5016e01acacbf4428ff378970705f00460d79dcfc7",
+    "parts/create-pick.js": "816458748793009b19d4afddd27b3fba39fc69ecaf01c4509bf8519c466f4c40",
+    "parts/create-save.js": "f84ccb213df2c923a16a500603dc9b6b6e462058820f53c0a796bfbb2c731c99",
+    "parts/data.js": "b0ba66e297ee43e1caa4339ee607775ebf38cfeafd5c15bd8c0efcc0fae75545",
+    "parts/engine.js": "159b2a71034a353f02da1a8b9d55f88af7eb1e210488e5209095d7944ba64290",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "ce1c7602a3fad0408d069dff36565e41e5572bc2fd75eeded967aab70e431949",
+    "parts/head.html": "b3063e8f600c73c2a5671e2359fe061dea14786fb836db93f20fe640af2617fe",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-12-01 glow-phase r5 (final bytes, post-restore repair)"
+  },
+  {
+   "id": "glow-phase-r6",
+   "kind": "app",
+   "anchors": {
+    "elements": [],
+    "functions": [
+     "selectedGeom",
+     "buildSelGlow",
+     "addCrGlowLayers",
+     "applyGlow",
+     "managePulse",
+     "manageCrPulse",
+     "pulseSeat",
+     "seatCrGlow",
+     "lineLayer",
+     "setCrGlow",
+     "setGlowOp",
+     "syncCrGlow",
+     "crGlowStitchFeats"
+    ],
+    "guards": []
+   },
+   "changed": [
+    "parts/create-pick.js",
+    "parts/engine.js",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "id": "caller:addCrGlowLayers:parts/engine.js:addStack",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - addCrGlowLayers() is called from addStack in parts/engine.js",
+     "status": "covered",
+     "note": "covered: proof-1300 pins the addStack order including the cr seat; drive251 C2/C3 read the five cr-glow layers live with paint byte-equal to the sel seat."
+    },
+    {
+     "id": "caller:addCrGlowLayers:parts/engine.js:seatCrGlow",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - addCrGlowLayers() is called from seatCrGlow in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251 C8 - the cold-start seat builds the five cr-glow layers through this call ({layers:5} with no route loaded); removing the seat call fails C8 exactly."
+    },
+    {
+     "id": "caller:applyGlow:parts/engine.js:addStack",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - applyGlow() is called from addStack in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251 S1/S2 read the sel seat's applied curves and C3 proves the cr seat's expressions identical; applyGlow paints both seats from the one preset."
+    },
+    {
+     "id": "caller:applyGlow:parts/engine.js:seatCrGlow",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - applyGlow() is called from seatCrGlow in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251 C8 - the seat installs with the preset applied (layers live at the stack's paint from install); applyGlow's per-layer guards make the pre-route call safe."
+    },
+    {
+     "id": "caller:buildSelGlow:parts/engine.js:addRouteStackSources",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - buildSelGlow() is called from addRouteStackSources in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251 P2a/P2b read the feature this call seats (full line, tips included); drive190's selection counts stay 25/25."
+    },
+    {
+     "id": "caller:buildSelGlow:parts/engine.js:pushSelSources",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - buildSelGlow() is called from pushSelSources in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251 selects and deselects repeatedly through this path (P2a/P2b/P2d, S3) with the glow following the selection each time."
+    },
+    {
+     "id": "caller:buildSelGlow:parts/engine.js:pushSources",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - buildSelGlow() is called from pushSources in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive190 25/25 and drive251 S0-S3 run over full syncs; the feature builder is the same function on every path."
+    },
+    {
+     "id": "caller:crGlowStitchFeats:parts/create-pick.js:syncCrGlow",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - crGlowStitchFeats() is called from syncCrGlow in parts/create-pick.js",
+     "status": "covered",
+     "note": "covered: proof-create-glow-casing-fix G runs the stitch on the defect feed (chained parts, repeated points) and proof-trim-glow-path-pills S1 reads the stitched feature set at the sink."
+    },
+    {
+     "id": "caller:manageCrPulse:parts/engine.js:addStack",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - manageCrPulse() is called from addStack in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251 C7 reads the cr seat's lit hold (0.09) after a restack-shaped boot under reduced motion."
+    },
+    {
+     "id": "caller:manageCrPulse:parts/engine.js:mqR:change",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - manageCrPulse() is called from mqR:change in parts/engine.js",
+     "status": "covered",
+     "note": "covered: the listener registration is pinned verbatim beside managePulse's (registry audit-p4-282-live-flip still passes); the handler's behaviour is drive251 C7's lit hold."
+    },
+    {
+     "id": "caller:manageCrPulse:parts/engine.js:seatCrGlow",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - manageCrPulse() is called from seatCrGlow in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251 C8 + C7 - the cold seat's pulse manager starts at install and holds the lit value under reduced motion."
+    },
+    {
+     "id": "caller:manageCrPulse:parts/engine.js:setCrGlow",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - manageCrPulse() is called from setCrGlow in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251 C5/C6 - feeding an empty set stops the seat (source empty on unchoose and on session close); C2/C7 show it running while fed."
+    },
+    {
+     "id": "caller:managePulse:parts/engine.js:addStack",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - managePulse() is called from addStack in parts/engine.js",
+     "status": "covered",
+     "note": "covered: unchanged behaviour, re-verified at final bytes: drive251 S3 reads the sel seat's lit hold 0.09 after boot."
+    },
+    {
+     "id": "caller:managePulse:parts/engine.js:mqR:change",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - managePulse() is called from mqR:change in parts/engine.js",
+     "status": "covered",
+     "note": "covered: the pinned listener line is byte-unchanged (registry audit-p4-282-live-flip passes at final bytes)."
+    },
+    {
+     "id": "caller:managePulse:parts/engine.js:pushSelSources",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - managePulse() is called from pushSelSources in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251's select/deselect cycles run this path; S3's lit hold is its reduced-motion outcome."
+    },
+    {
+     "id": "caller:managePulse:parts/engine.js:pushSources",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - managePulse() is called from pushSources in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive190 25/25 over full syncs at final bytes."
+    },
+    {
+     "id": "caller:pulseSeat:parts/engine.js:manageCrPulse",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - pulseSeat() is called from manageCrPulse in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251 C7 - the create seat's lit hold (0.09) runs through the same pulseSeat lifecycle as the selection's."
+    },
+    {
+     "id": "caller:pulseSeat:parts/engine.js:managePulse",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - pulseSeat() is called from managePulse in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251 S3 - the selection seat's lit hold (0.09) is pulseSeat's reduced-motion path; the shared lifecycle replaced the two mirrored managers."
+    },
+    {
+     "id": "caller:selectedGeom:parts/engine.js:buildSelC",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - selectedGeom() is called from buildSelC in parts/engine.js",
+     "status": "covered",
+     "note": "covered: buildSelC consumes pts/fades exactly as before (the full field is additive); drive128/drive190 selection rendering stays green and proof-leftside-removal-b05's source hashes are byte-identical."
+    },
+    {
+     "id": "caller:selectedGeom:parts/engine.js:buildSelGlow",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - selectedGeom() is called from buildSelGlow in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251 P2a - the glow feature's endpoint lands on the stretch's own terminus (gap 0.0 m, was 15.9 m)."
+    },
+    {
+     "id": "caller:setGlowOp:parts/engine.js:manageCrPulse",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - setGlowOp() is called from manageCrPulse in parts/engine.js",
+     "status": "covered",
+     "note": "covered: the shared setter is the verbatim body both managers used; drive251 C7 reads the opacity it sets on the cr seat."
+    },
+    {
+     "id": "caller:setGlowOp:parts/engine.js:managePulse",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - setGlowOp() is called from managePulse in parts/engine.js",
+     "status": "covered",
+     "note": "covered: the shared setter is the verbatim body both managers used; drive251 S3 reads the opacity it sets on the sel seat."
+    },
+    {
+     "id": "caller:syncCrGlow:parts/create-pick.js:crCloseSectors",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - syncCrGlow() is called from crCloseSectors in parts/create-pick.js",
+     "status": "covered",
+     "note": "covered: drive251 C6 - closing the session through this caller empties the glow source."
+    },
+    {
+     "id": "caller:syncCrGlow:parts/create-pick.js:crSetBackdrop",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - syncCrGlow() is called from crSetBackdrop in parts/create-pick.js",
+     "status": "covered",
+     "note": "covered: proof-trim-glow-path-pills S1 pins the writer's feature set (chosen sectors only) independent of caller; drive251 C0-C6 exercise the session paths end to end."
+    },
+    {
+     "id": "caller:syncCrGlow:parts/create-pick.js:renderDraft",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - syncCrGlow() is called from renderDraft in parts/create-pick.js",
+     "status": "covered",
+     "note": "covered: drive251 C5 - a draft render with every sector unchosen empties the glow (a removed sector never glows)."
+    }
+   ],
+   "files": {
+    "parts/app1.js": "4433f60e301e2a437f1042bf27e78a58b44445fc65abffffc904a73a93c74a05",
+    "parts/app2.js": "b79b361170b2faaeb19d6996209e7a4fd659736aba43bfd6a8c05b3c360bc8ff",
+    "parts/app3.js": "0ac6bfcd2036c524a54c4b3c42a67578dda6003431b4a4cf96b1fe91e4c37484",
+    "parts/app4.js": "efd82bf61fbfb7462bbb707e6754bce0bd0ebf8b38800bdb5a16c18e97d9e033",
+    "parts/app5.js": "8c9e93960fb38a7cbafc1faefaaffcff2a27e7459e37e7611de53bd61eabbb10",
+    "parts/brand-snow.js": "2a421c3d4ac2c47455dae4988a4d7aea0204638a51e8a52b19c088e7f26e6db9",
+    "parts/create-cache.js": "5ac2fa634dfde56fdc545ef5963c30247146bf38ec0b64e477560b6db87c6feb",
+    "parts/create-citydata.js": "492abf8d258aa32ca6627c6da40f45fe0b62316b6e6355c3b7896f1bb303c765",
+    "parts/create-fetch.js": "7c3688ffd0e8a83f88377548654d4c65c5e43c49fdf81c1945a208a161e65f7a",
+    "parts/create-packs.js": "eb45b2fd96582e9c0e8d6c5016e01acacbf4428ff378970705f00460d79dcfc7",
+    "parts/create-pick.js": "816458748793009b19d4afddd27b3fba39fc69ecaf01c4509bf8519c466f4c40",
+    "parts/create-save.js": "f84ccb213df2c923a16a500603dc9b6b6e462058820f53c0a796bfbb2c731c99",
+    "parts/data.js": "b0ba66e297ee43e1caa4339ee607775ebf38cfeafd5c15bd8c0efcc0fae75545",
+    "parts/engine.js": "9cf7b654adb4b90130c8de5f0f47bb1c357d3c66fb55bc43477ed6e37d5e4a3f",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "ce1c7602a3fad0408d069dff36565e41e5572bc2fd75eeded967aab70e431949",
+    "parts/head.html": "b3063e8f600c73c2a5671e2359fe061dea14786fb836db93f20fe640af2617fe",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-12-01 glow-phase r6 (codex fix round 2 bytes)"
+  },
+  {
+   "id": "glow-phase-r7",
+   "kind": "app",
+   "anchors": {
+    "elements": [],
+    "functions": [
+     "selectedGeom",
+     "glowExtent",
+     "buildSelGlow",
+     "addCrGlowLayers",
+     "addSelectionLayers",
+     "glowPaint",
+     "applyGlow",
+     "managePulse",
+     "manageCrPulse",
+     "pulseSeat",
+     "seatCrGlow",
+     "lineLayer",
+     "setCrGlow",
+     "setGlowOp",
+     "syncCrGlow",
+     "crGlowStitchFeats"
+    ],
+    "guards": []
+   },
+   "changed": [
+    "parts/create-pick.js",
+    "parts/engine.js",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "id": "caller:addCrGlowLayers:parts/engine.js:addStack",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - addCrGlowLayers() is called from addStack in parts/engine.js",
+     "status": "covered",
+     "note": "covered: proof-1300 pins the addStack order including the cr seat; drive251 C2/C3 read the five cr-glow layers live with paint byte-equal to the sel seat."
+    },
+    {
+     "id": "caller:addCrGlowLayers:parts/engine.js:seatCrGlow",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - addCrGlowLayers() is called from seatCrGlow in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251 C8 - the cold-start seat builds the five cr-glow layers through this call ({layers:5} with no route loaded); removing the seat call fails C8 exactly."
+    },
+    {
+     "id": "caller:addSelectionLayers:parts/engine.js:addStack",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - addSelectionLayers() is called from addStack in parts/engine.js",
+     "status": "covered",
+     "note": "covered: proof-1300 runs addStack in its vm and pins the section order and the sel-glow layer roster; drive251 S1/S2 read the built layers live."
+    },
+    {
+     "id": "caller:applyGlow:parts/engine.js:addStack",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - applyGlow() is called from addStack in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251 S1/S2 read the sel seat's applied curves and C3 proves the cr seat's expressions identical; applyGlow paints both seats from the one preset."
+    },
+    {
+     "id": "caller:applyGlow:parts/engine.js:seatCrGlow",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - applyGlow() is called from seatCrGlow in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251 C8 - the seat installs with the preset applied (layers live at the stack's paint from install); applyGlow's per-layer guards make the pre-route call safe."
+    },
+    {
+     "id": "caller:buildSelGlow:parts/engine.js:addRouteStackSources",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - buildSelGlow() is called from addRouteStackSources in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251 P2a/P2b read the feature this call seats (full line, tips included); drive190's selection counts stay 25/25."
+    },
+    {
+     "id": "caller:buildSelGlow:parts/engine.js:pushSelSources",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - buildSelGlow() is called from pushSelSources in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251 selects and deselects repeatedly through this path (P2a/P2b/P2d, S3) with the glow following the selection each time."
+    },
+    {
+     "id": "caller:buildSelGlow:parts/engine.js:pushSources",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - buildSelGlow() is called from pushSources in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive190 25/25 and drive251 S0-S3 run over full syncs; the feature builder is the same function on every path."
+    },
+    {
+     "id": "caller:crGlowStitchFeats:parts/create-pick.js:syncCrGlow",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - crGlowStitchFeats() is called from syncCrGlow in parts/create-pick.js",
+     "status": "covered",
+     "note": "covered: proof-create-glow-casing-fix G runs the stitch on the defect feed (chained parts, repeated points) and proof-trim-glow-path-pills S1 reads the stitched feature set at the sink."
+    },
+    {
+     "id": "caller:glowExtent:parts/engine.js:selectedGeom",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - glowExtent() is called from selectedGeom in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251 P2e - the glow ends land on the paint's ends at a boundary join (0.0/0.0 m; the pre-split line read 12.9 m past), and P2a keeps the dead-end feather extent at 0.0 m."
+    },
+    {
+     "id": "caller:glowPaint:parts/engine.js:addCrGlowLayers",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - glowPaint() is called from addCrGlowLayers in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251 C3 - the cr seat's width/blur expressions equal the sel seat's byte for byte, both built from the one GLOW_SPEC through glowPaint."
+    },
+    {
+     "id": "caller:glowPaint:parts/engine.js:addSelectionLayers",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - glowPaint() is called from addSelectionLayers in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251 S1/S2 - the sel seat's applied curves read back exactly (glow4 width 58.83 at z17, 9.1 at z14; blurs 14/4.9/2)."
+    },
+    {
+     "id": "caller:manageCrPulse:parts/engine.js:addStack",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - manageCrPulse() is called from addStack in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251 C7 reads the cr seat's lit hold (0.09) after a restack-shaped boot under reduced motion."
+    },
+    {
+     "id": "caller:manageCrPulse:parts/engine.js:mqR:change",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - manageCrPulse() is called from mqR:change in parts/engine.js",
+     "status": "covered",
+     "note": "covered: the listener registration is pinned verbatim beside managePulse's (registry audit-p4-282-live-flip still passes); the handler's behaviour is drive251 C7's lit hold."
+    },
+    {
+     "id": "caller:manageCrPulse:parts/engine.js:seatCrGlow",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - manageCrPulse() is called from seatCrGlow in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251 C8 + C7 - the cold seat's pulse manager starts at install and holds the lit value under reduced motion."
+    },
+    {
+     "id": "caller:manageCrPulse:parts/engine.js:setCrGlow",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - manageCrPulse() is called from setCrGlow in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251 C5/C6 - feeding an empty set stops the seat (source empty on unchoose and on session close); C2/C7 show it running while fed."
+    },
+    {
+     "id": "caller:managePulse:parts/engine.js:addStack",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - managePulse() is called from addStack in parts/engine.js",
+     "status": "covered",
+     "note": "covered: unchanged behaviour, re-verified at final bytes: drive251 S3 reads the sel seat's lit hold 0.09 after boot."
+    },
+    {
+     "id": "caller:managePulse:parts/engine.js:mqR:change",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - managePulse() is called from mqR:change in parts/engine.js",
+     "status": "covered",
+     "note": "covered: the pinned listener line is byte-unchanged (registry audit-p4-282-live-flip passes at final bytes)."
+    },
+    {
+     "id": "caller:managePulse:parts/engine.js:pushSelSources",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - managePulse() is called from pushSelSources in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251's select/deselect cycles run this path; S3's lit hold is its reduced-motion outcome."
+    },
+    {
+     "id": "caller:managePulse:parts/engine.js:pushSources",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - managePulse() is called from pushSources in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive190 25/25 over full syncs at final bytes."
+    },
+    {
+     "id": "caller:pulseSeat:parts/engine.js:manageCrPulse",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - pulseSeat() is called from manageCrPulse in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251 C7 - the create seat's lit hold (0.09) runs through the same pulseSeat lifecycle as the selection's."
+    },
+    {
+     "id": "caller:pulseSeat:parts/engine.js:managePulse",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - pulseSeat() is called from managePulse in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251 S3 - the selection seat's lit hold (0.09) is pulseSeat's reduced-motion path; the shared lifecycle replaced the two mirrored managers."
+    },
+    {
+     "id": "caller:selectedGeom:parts/engine.js:buildSelC",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - selectedGeom() is called from buildSelC in parts/engine.js",
+     "status": "covered",
+     "note": "covered: buildSelC consumes pts/fades exactly as before (the full field is additive); drive128/drive190 selection rendering stays green and proof-leftside-removal-b05's source hashes are byte-identical."
+    },
+    {
+     "id": "caller:selectedGeom:parts/engine.js:buildSelGlow",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - selectedGeom() is called from buildSelGlow in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251 P2a - the glow feature's endpoint lands on the stretch's own terminus (gap 0.0 m, was 15.9 m)."
+    },
+    {
+     "id": "caller:setGlowOp:parts/engine.js:manageCrPulse",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - setGlowOp() is called from manageCrPulse in parts/engine.js",
+     "status": "covered",
+     "note": "covered: the shared setter is the verbatim body both managers used; drive251 C7 reads the opacity it sets on the cr seat."
+    },
+    {
+     "id": "caller:setGlowOp:parts/engine.js:managePulse",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - setGlowOp() is called from managePulse in parts/engine.js",
+     "status": "covered",
+     "note": "covered: the shared setter is the verbatim body both managers used; drive251 S3 reads the opacity it sets on the sel seat."
+    },
+    {
+     "id": "caller:syncCrGlow:parts/create-pick.js:crCloseSectors",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - syncCrGlow() is called from crCloseSectors in parts/create-pick.js",
+     "status": "covered",
+     "note": "covered: drive251 C6 - closing the session through this caller empties the glow source."
+    },
+    {
+     "id": "caller:syncCrGlow:parts/create-pick.js:crSetBackdrop",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - syncCrGlow() is called from crSetBackdrop in parts/create-pick.js",
+     "status": "covered",
+     "note": "covered: proof-trim-glow-path-pills S1 pins the writer's feature set (chosen sectors only) independent of caller; drive251 C0-C6 exercise the session paths end to end."
+    },
+    {
+     "id": "caller:syncCrGlow:parts/create-pick.js:renderDraft",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - syncCrGlow() is called from renderDraft in parts/create-pick.js",
+     "status": "covered",
+     "note": "covered: drive251 C5 - a draft render with every sector unchosen empties the glow (a removed sector never glows)."
+    }
+   ],
+   "files": {
+    "parts/app1.js": "4433f60e301e2a437f1042bf27e78a58b44445fc65abffffc904a73a93c74a05",
+    "parts/app2.js": "b79b361170b2faaeb19d6996209e7a4fd659736aba43bfd6a8c05b3c360bc8ff",
+    "parts/app3.js": "0ac6bfcd2036c524a54c4b3c42a67578dda6003431b4a4cf96b1fe91e4c37484",
+    "parts/app4.js": "efd82bf61fbfb7462bbb707e6754bce0bd0ebf8b38800bdb5a16c18e97d9e033",
+    "parts/app5.js": "8c9e93960fb38a7cbafc1faefaaffcff2a27e7459e37e7611de53bd61eabbb10",
+    "parts/brand-snow.js": "2a421c3d4ac2c47455dae4988a4d7aea0204638a51e8a52b19c088e7f26e6db9",
+    "parts/create-cache.js": "5ac2fa634dfde56fdc545ef5963c30247146bf38ec0b64e477560b6db87c6feb",
+    "parts/create-citydata.js": "492abf8d258aa32ca6627c6da40f45fe0b62316b6e6355c3b7896f1bb303c765",
+    "parts/create-fetch.js": "7c3688ffd0e8a83f88377548654d4c65c5e43c49fdf81c1945a208a161e65f7a",
+    "parts/create-packs.js": "eb45b2fd96582e9c0e8d6c5016e01acacbf4428ff378970705f00460d79dcfc7",
+    "parts/create-pick.js": "816458748793009b19d4afddd27b3fba39fc69ecaf01c4509bf8519c466f4c40",
+    "parts/create-save.js": "f84ccb213df2c923a16a500603dc9b6b6e462058820f53c0a796bfbb2c731c99",
+    "parts/data.js": "b0ba66e297ee43e1caa4339ee607775ebf38cfeafd5c15bd8c0efcc0fae75545",
+    "parts/engine.js": "9cf7b654adb4b90130c8de5f0f47bb1c357d3c66fb55bc43477ed6e37d5e4a3f",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "ce1c7602a3fad0408d069dff36565e41e5572bc2fd75eeded967aab70e431949",
+    "parts/head.html": "b3063e8f600c73c2a5671e2359fe061dea14786fb836db93f20fe640af2617fe",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-12-01 glow-phase r7 (final bytes)"
+  },
+  {
+   "id": "glow-phase-r8",
+   "kind": "app",
+   "anchors": {
+    "elements": [],
+    "functions": [
+     "selectedGeom",
+     "glowExtent",
+     "buildSelGlow",
+     "addCrGlowLayers",
+     "addSelectionLayers",
+     "glowPaint",
+     "applyGlow",
+     "managePulse",
+     "manageCrPulse",
+     "pulseSeat",
+     "seatCrGlow",
+     "lineLayer",
+     "setCrGlow",
+     "setGlowOp",
+     "syncCrGlow",
+     "crGlowStitchFeats"
+    ],
+    "guards": []
+   },
+   "changed": [
+    "parts/create-pick.js",
+    "parts/engine.js",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "id": "caller:addCrGlowLayers:parts/engine.js:addStack",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - addCrGlowLayers() is called from addStack in parts/engine.js",
+     "status": "covered",
+     "note": "covered: proof-1300 pins the addStack order including the cr seat; drive251 C2/C3 read the five cr-glow layers live with paint byte-equal to the sel seat."
+    },
+    {
+     "id": "caller:addCrGlowLayers:parts/engine.js:seatCrGlow",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - addCrGlowLayers() is called from seatCrGlow in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251 C8 - the cold-start seat builds the five cr-glow layers through this call ({layers:5} with no route loaded); removing the seat call fails C8 exactly."
+    },
+    {
+     "id": "caller:addSelectionLayers:parts/engine.js:addStack",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - addSelectionLayers() is called from addStack in parts/engine.js",
+     "status": "covered",
+     "note": "covered: proof-1300 runs addStack in its vm and pins the section order and the sel-glow layer roster; drive251 S1/S2 read the built layers live."
+    },
+    {
+     "id": "caller:applyGlow:parts/engine.js:addStack",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - applyGlow() is called from addStack in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251 S1/S2 read the sel seat's applied curves and C3 proves the cr seat's expressions identical; applyGlow paints both seats from the one preset."
+    },
+    {
+     "id": "caller:applyGlow:parts/engine.js:seatCrGlow",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - applyGlow() is called from seatCrGlow in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251 C8 - the seat installs with the preset applied (layers live at the stack's paint from install); applyGlow's per-layer guards make the pre-route call safe."
+    },
+    {
+     "id": "caller:buildSelGlow:parts/engine.js:addRouteStackSources",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - buildSelGlow() is called from addRouteStackSources in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251 P2a/P2b read the feature this call seats (full line, tips included); drive190's selection counts stay 25/25."
+    },
+    {
+     "id": "caller:buildSelGlow:parts/engine.js:pushSelSources",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - buildSelGlow() is called from pushSelSources in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251 selects and deselects repeatedly through this path (P2a/P2b/P2d, S3) with the glow following the selection each time."
+    },
+    {
+     "id": "caller:buildSelGlow:parts/engine.js:pushSources",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - buildSelGlow() is called from pushSources in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive190 25/25 and drive251 S0-S3 run over full syncs; the feature builder is the same function on every path."
+    },
+    {
+     "id": "caller:crGlowStitchFeats:parts/create-pick.js:syncCrGlow",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - crGlowStitchFeats() is called from syncCrGlow in parts/create-pick.js",
+     "status": "covered",
+     "note": "covered: proof-create-glow-casing-fix G runs the stitch on the defect feed (chained parts, repeated points) and proof-trim-glow-path-pills S1 reads the stitched feature set at the sink."
+    },
+    {
+     "id": "caller:glowExtent:parts/engine.js:selectedGeom",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - glowExtent() is called from selectedGeom in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251 P2e - the glow ends land on the paint's ends at a boundary join (0.0/0.0 m; the pre-split line read 12.9 m past), and P2a keeps the dead-end feather extent at 0.0 m."
+    },
+    {
+     "id": "caller:glowPaint:parts/engine.js:addCrGlowLayers",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - glowPaint() is called from addCrGlowLayers in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251 C3 - the cr seat's width/blur expressions equal the sel seat's byte for byte, both built from the one GLOW_SPEC through glowPaint."
+    },
+    {
+     "id": "caller:glowPaint:parts/engine.js:addSelectionLayers",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - glowPaint() is called from addSelectionLayers in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251 S1/S2 - the sel seat's applied curves read back exactly (glow4 width 58.83 at z17, 9.1 at z14; blurs 14/4.9/2)."
+    },
+    {
+     "id": "caller:manageCrPulse:parts/engine.js:addStack",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - manageCrPulse() is called from addStack in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251 C7 reads the cr seat's lit hold (0.09) after a restack-shaped boot under reduced motion."
+    },
+    {
+     "id": "caller:manageCrPulse:parts/engine.js:mqR:change",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - manageCrPulse() is called from mqR:change in parts/engine.js",
+     "status": "covered",
+     "note": "covered: the listener registration is pinned verbatim beside managePulse's (registry audit-p4-282-live-flip still passes); the handler's behaviour is drive251 C7's lit hold."
+    },
+    {
+     "id": "caller:manageCrPulse:parts/engine.js:seatCrGlow",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - manageCrPulse() is called from seatCrGlow in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251 C8 + C7 - the cold seat's pulse manager starts at install and holds the lit value under reduced motion."
+    },
+    {
+     "id": "caller:manageCrPulse:parts/engine.js:setCrGlow",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - manageCrPulse() is called from setCrGlow in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251 C5/C6 - feeding an empty set stops the seat (source empty on unchoose and on session close); C2/C7 show it running while fed."
+    },
+    {
+     "id": "caller:managePulse:parts/engine.js:addStack",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - managePulse() is called from addStack in parts/engine.js",
+     "status": "covered",
+     "note": "covered: unchanged behaviour, re-verified at final bytes: drive251 S3 reads the sel seat's lit hold 0.09 after boot."
+    },
+    {
+     "id": "caller:managePulse:parts/engine.js:mqR:change",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - managePulse() is called from mqR:change in parts/engine.js",
+     "status": "covered",
+     "note": "covered: the pinned listener line is byte-unchanged (registry audit-p4-282-live-flip passes at final bytes)."
+    },
+    {
+     "id": "caller:managePulse:parts/engine.js:pushSelSources",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - managePulse() is called from pushSelSources in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251's select/deselect cycles run this path; S3's lit hold is its reduced-motion outcome."
+    },
+    {
+     "id": "caller:managePulse:parts/engine.js:pushSources",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - managePulse() is called from pushSources in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive190 25/25 over full syncs at final bytes."
+    },
+    {
+     "id": "caller:pulseSeat:parts/engine.js:manageCrPulse",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - pulseSeat() is called from manageCrPulse in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251 C7 - the create seat's lit hold (0.09) runs through the same pulseSeat lifecycle as the selection's."
+    },
+    {
+     "id": "caller:pulseSeat:parts/engine.js:managePulse",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - pulseSeat() is called from managePulse in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251 S3 - the selection seat's lit hold (0.09) is pulseSeat's reduced-motion path; the shared lifecycle replaced the two mirrored managers."
+    },
+    {
+     "id": "caller:selectedGeom:parts/engine.js:buildSelC",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - selectedGeom() is called from buildSelC in parts/engine.js",
+     "status": "covered",
+     "note": "covered: buildSelC consumes pts/fades exactly as before (the full field is additive); drive128/drive190 selection rendering stays green and proof-leftside-removal-b05's source hashes are byte-identical."
+    },
+    {
+     "id": "caller:selectedGeom:parts/engine.js:buildSelGlow",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - selectedGeom() is called from buildSelGlow in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251 P2a - the glow feature's endpoint lands on the stretch's own terminus (gap 0.0 m, was 15.9 m)."
+    },
+    {
+     "id": "caller:setGlowOp:parts/engine.js:manageCrPulse",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - setGlowOp() is called from manageCrPulse in parts/engine.js",
+     "status": "covered",
+     "note": "covered: the shared setter is the verbatim body both managers used; drive251 C7 reads the opacity it sets on the cr seat."
+    },
+    {
+     "id": "caller:setGlowOp:parts/engine.js:managePulse",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - setGlowOp() is called from managePulse in parts/engine.js",
+     "status": "covered",
+     "note": "covered: the shared setter is the verbatim body both managers used; drive251 S3 reads the opacity it sets on the sel seat."
+    },
+    {
+     "id": "caller:syncCrGlow:parts/create-pick.js:crCloseSectors",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - syncCrGlow() is called from crCloseSectors in parts/create-pick.js",
+     "status": "covered",
+     "note": "covered: drive251 C6 - closing the session through this caller empties the glow source."
+    },
+    {
+     "id": "caller:syncCrGlow:parts/create-pick.js:crSetBackdrop",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - syncCrGlow() is called from crSetBackdrop in parts/create-pick.js",
+     "status": "covered",
+     "note": "covered: proof-trim-glow-path-pills S1 pins the writer's feature set (chosen sectors only) independent of caller; drive251 C0-C6 exercise the session paths end to end."
+    },
+    {
+     "id": "caller:syncCrGlow:parts/create-pick.js:renderDraft",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - syncCrGlow() is called from renderDraft in parts/create-pick.js",
+     "status": "covered",
+     "note": "covered: drive251 C5 - a draft render with every sector unchosen empties the glow (a removed sector never glows)."
+    }
+   ],
+   "files": {
+    "parts/app1.js": "4433f60e301e2a437f1042bf27e78a58b44445fc65abffffc904a73a93c74a05",
+    "parts/app2.js": "b79b361170b2faaeb19d6996209e7a4fd659736aba43bfd6a8c05b3c360bc8ff",
+    "parts/app3.js": "0ac6bfcd2036c524a54c4b3c42a67578dda6003431b4a4cf96b1fe91e4c37484",
+    "parts/app4.js": "efd82bf61fbfb7462bbb707e6754bce0bd0ebf8b38800bdb5a16c18e97d9e033",
+    "parts/app5.js": "8c9e93960fb38a7cbafc1faefaaffcff2a27e7459e37e7611de53bd61eabbb10",
+    "parts/brand-snow.js": "2a421c3d4ac2c47455dae4988a4d7aea0204638a51e8a52b19c088e7f26e6db9",
+    "parts/create-cache.js": "5ac2fa634dfde56fdc545ef5963c30247146bf38ec0b64e477560b6db87c6feb",
+    "parts/create-citydata.js": "492abf8d258aa32ca6627c6da40f45fe0b62316b6e6355c3b7896f1bb303c765",
+    "parts/create-fetch.js": "7c3688ffd0e8a83f88377548654d4c65c5e43c49fdf81c1945a208a161e65f7a",
+    "parts/create-packs.js": "eb45b2fd96582e9c0e8d6c5016e01acacbf4428ff378970705f00460d79dcfc7",
+    "parts/create-pick.js": "816458748793009b19d4afddd27b3fba39fc69ecaf01c4509bf8519c466f4c40",
+    "parts/create-save.js": "f84ccb213df2c923a16a500603dc9b6b6e462058820f53c0a796bfbb2c731c99",
+    "parts/data.js": "b0ba66e297ee43e1caa4339ee607775ebf38cfeafd5c15bd8c0efcc0fae75545",
+    "parts/engine.js": "b4a97c0fa49e315b55be7d4aaa168a312779b8c4e07de6060fae41d379d9405d",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "ce1c7602a3fad0408d069dff36565e41e5572bc2fd75eeded967aab70e431949",
+    "parts/head.html": "b3063e8f600c73c2a5671e2359fe061dea14786fb836db93f20fe640af2617fe",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-12-01 glow-phase r8 (final bytes)"
+  },
+  {
+   "id": "glow-phase-r9",
+   "kind": "app",
+   "anchors": {
+    "elements": [],
+    "functions": [
+     "selectedGeom",
+     "glowExtent",
+     "buildSelGlow",
+     "addCrGlowLayers",
+     "addSelectionLayers",
+     "glowPaint",
+     "applyGlow",
+     "managePulse",
+     "manageCrPulse",
+     "pulseSeat",
+     "seatCrGlow",
+     "lineLayer",
+     "setCrGlow",
+     "setGlowOp",
+     "syncCrGlow",
+     "crGlowStitchFeats"
+    ],
+    "guards": []
+   },
+   "changed": [
+    "parts/create-pick.js",
+    "parts/engine.js",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "id": "caller:addCrGlowLayers:parts/engine.js:addStack",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - addCrGlowLayers() is called from addStack in parts/engine.js",
+     "status": "covered",
+     "note": "covered: proof-1300 pins the addStack order including the cr seat; drive251 C2/C3 read the five cr-glow layers live with paint byte-equal to the sel seat."
+    },
+    {
+     "id": "caller:addCrGlowLayers:parts/engine.js:seatCrGlow",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - addCrGlowLayers() is called from seatCrGlow in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251 C8 - the cold-start seat builds the five cr-glow layers through this call ({layers:5} with no route loaded); removing the seat call fails C8 exactly."
+    },
+    {
+     "id": "caller:addSelectionLayers:parts/engine.js:addStack",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - addSelectionLayers() is called from addStack in parts/engine.js",
+     "status": "covered",
+     "note": "covered: proof-1300 runs addStack in its vm and pins the section order and the sel-glow layer roster; drive251 S1/S2 read the built layers live."
+    },
+    {
+     "id": "caller:applyGlow:parts/engine.js:addStack",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - applyGlow() is called from addStack in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251 S1/S2 read the sel seat's applied curves and C3 proves the cr seat's expressions identical; applyGlow paints both seats from the one preset."
+    },
+    {
+     "id": "caller:applyGlow:parts/engine.js:seatCrGlow",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - applyGlow() is called from seatCrGlow in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251 C8 - the seat installs with the preset applied (layers live at the stack's paint from install); applyGlow's per-layer guards make the pre-route call safe."
+    },
+    {
+     "id": "caller:buildSelGlow:parts/engine.js:addRouteStackSources",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - buildSelGlow() is called from addRouteStackSources in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251 P2a/P2b read the feature this call seats (full line, tips included); drive190's selection counts stay 25/25."
+    },
+    {
+     "id": "caller:buildSelGlow:parts/engine.js:pushSelSources",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - buildSelGlow() is called from pushSelSources in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251 selects and deselects repeatedly through this path (P2a/P2b/P2d, S3) with the glow following the selection each time."
+    },
+    {
+     "id": "caller:buildSelGlow:parts/engine.js:pushSources",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - buildSelGlow() is called from pushSources in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive190 25/25 and drive251 S0-S3 run over full syncs; the feature builder is the same function on every path."
+    },
+    {
+     "id": "caller:crGlowStitchFeats:parts/create-pick.js:syncCrGlow",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - crGlowStitchFeats() is called from syncCrGlow in parts/create-pick.js",
+     "status": "covered",
+     "note": "covered: proof-create-glow-casing-fix G runs the stitch on the defect feed (chained parts, repeated points) and proof-trim-glow-path-pills S1 reads the stitched feature set at the sink."
+    },
+    {
+     "id": "caller:glowExtent:parts/engine.js:selectedGeom",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - glowExtent() is called from selectedGeom in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251 P2e - the glow ends land on the paint's ends at a boundary join (0.0/0.0 m; the pre-split line read 12.9 m past), and P2a keeps the dead-end feather extent at 0.0 m."
+    },
+    {
+     "id": "caller:glowPaint:parts/engine.js:addCrGlowLayers",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - glowPaint() is called from addCrGlowLayers in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251 C3 - the cr seat's width/blur expressions equal the sel seat's byte for byte, both built from the one GLOW_SPEC through glowPaint."
+    },
+    {
+     "id": "caller:glowPaint:parts/engine.js:addSelectionLayers",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - glowPaint() is called from addSelectionLayers in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251 S1/S2 - the sel seat's applied curves read back exactly (glow4 width 58.83 at z17, 9.1 at z14; blurs 14/4.9/2)."
+    },
+    {
+     "id": "caller:manageCrPulse:parts/engine.js:addStack",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - manageCrPulse() is called from addStack in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251 C7 reads the cr seat's lit hold (0.09) after a restack-shaped boot under reduced motion."
+    },
+    {
+     "id": "caller:manageCrPulse:parts/engine.js:mqR:change",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - manageCrPulse() is called from mqR:change in parts/engine.js",
+     "status": "covered",
+     "note": "covered: the listener registration is pinned verbatim beside managePulse's (registry audit-p4-282-live-flip still passes); the handler's behaviour is drive251 C7's lit hold."
+    },
+    {
+     "id": "caller:manageCrPulse:parts/engine.js:seatCrGlow",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - manageCrPulse() is called from seatCrGlow in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251 C8 + C7 - the cold seat's pulse manager starts at install and holds the lit value under reduced motion."
+    },
+    {
+     "id": "caller:manageCrPulse:parts/engine.js:setCrGlow",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - manageCrPulse() is called from setCrGlow in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251 C5/C6 - feeding an empty set stops the seat (source empty on unchoose and on session close); C2/C7 show it running while fed."
+    },
+    {
+     "id": "caller:managePulse:parts/engine.js:addStack",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - managePulse() is called from addStack in parts/engine.js",
+     "status": "covered",
+     "note": "covered: unchanged behaviour, re-verified at final bytes: drive251 S3 reads the sel seat's lit hold 0.09 after boot."
+    },
+    {
+     "id": "caller:managePulse:parts/engine.js:mqR:change",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - managePulse() is called from mqR:change in parts/engine.js",
+     "status": "covered",
+     "note": "covered: the pinned listener line is byte-unchanged (registry audit-p4-282-live-flip passes at final bytes)."
+    },
+    {
+     "id": "caller:managePulse:parts/engine.js:pushSelSources",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - managePulse() is called from pushSelSources in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251's select/deselect cycles run this path; S3's lit hold is its reduced-motion outcome."
+    },
+    {
+     "id": "caller:managePulse:parts/engine.js:pushSources",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - managePulse() is called from pushSources in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive190 25/25 over full syncs at final bytes."
+    },
+    {
+     "id": "caller:pulseSeat:parts/engine.js:manageCrPulse",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - pulseSeat() is called from manageCrPulse in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251 C7 - the create seat's lit hold (0.09) runs through the same pulseSeat lifecycle as the selection's."
+    },
+    {
+     "id": "caller:pulseSeat:parts/engine.js:managePulse",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - pulseSeat() is called from managePulse in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251 S3 - the selection seat's lit hold (0.09) is pulseSeat's reduced-motion path; the shared lifecycle replaced the two mirrored managers."
+    },
+    {
+     "id": "caller:selectedGeom:parts/engine.js:buildSelC",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - selectedGeom() is called from buildSelC in parts/engine.js",
+     "status": "covered",
+     "note": "covered: buildSelC consumes pts/fades exactly as before (the full field is additive); drive128/drive190 selection rendering stays green and proof-leftside-removal-b05's source hashes are byte-identical."
+    },
+    {
+     "id": "caller:selectedGeom:parts/engine.js:buildSelGlow",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - selectedGeom() is called from buildSelGlow in parts/engine.js",
+     "status": "covered",
+     "note": "covered: drive251 P2a - the glow feature's endpoint lands on the stretch's own terminus (gap 0.0 m, was 15.9 m)."
+    },
+    {
+     "id": "caller:setGlowOp:parts/engine.js:manageCrPulse",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - setGlowOp() is called from manageCrPulse in parts/engine.js",
+     "status": "covered",
+     "note": "covered: the shared setter is the verbatim body both managers used; drive251 C7 reads the opacity it sets on the cr seat."
+    },
+    {
+     "id": "caller:setGlowOp:parts/engine.js:managePulse",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - setGlowOp() is called from managePulse in parts/engine.js",
+     "status": "covered",
+     "note": "covered: the shared setter is the verbatim body both managers used; drive251 S3 reads the opacity it sets on the sel seat."
+    },
+    {
+     "id": "caller:syncCrGlow:parts/create-pick.js:crCloseSectors",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - syncCrGlow() is called from crCloseSectors in parts/create-pick.js",
+     "status": "covered",
+     "note": "covered: drive251 C6 - closing the session through this caller empties the glow source."
+    },
+    {
+     "id": "caller:syncCrGlow:parts/create-pick.js:crSetBackdrop",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - syncCrGlow() is called from crSetBackdrop in parts/create-pick.js",
+     "status": "covered",
+     "note": "covered: proof-trim-glow-path-pills S1 pins the writer's feature set (chosen sectors only) independent of caller; drive251 C0-C6 exercise the session paths end to end."
+    },
+    {
+     "id": "caller:syncCrGlow:parts/create-pick.js:renderDraft",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - syncCrGlow() is called from renderDraft in parts/create-pick.js",
+     "status": "covered",
+     "note": "covered: drive251 C5 - a draft render with every sector unchosen empties the glow (a removed sector never glows)."
+    }
+   ],
+   "files": {
+    "parts/app1.js": "4433f60e301e2a437f1042bf27e78a58b44445fc65abffffc904a73a93c74a05",
+    "parts/app2.js": "b79b361170b2faaeb19d6996209e7a4fd659736aba43bfd6a8c05b3c360bc8ff",
+    "parts/app3.js": "0ac6bfcd2036c524a54c4b3c42a67578dda6003431b4a4cf96b1fe91e4c37484",
+    "parts/app4.js": "efd82bf61fbfb7462bbb707e6754bce0bd0ebf8b38800bdb5a16c18e97d9e033",
+    "parts/app5.js": "8c9e93960fb38a7cbafc1faefaaffcff2a27e7459e37e7611de53bd61eabbb10",
+    "parts/brand-snow.js": "2a421c3d4ac2c47455dae4988a4d7aea0204638a51e8a52b19c088e7f26e6db9",
+    "parts/create-cache.js": "5ac2fa634dfde56fdc545ef5963c30247146bf38ec0b64e477560b6db87c6feb",
+    "parts/create-citydata.js": "492abf8d258aa32ca6627c6da40f45fe0b62316b6e6355c3b7896f1bb303c765",
+    "parts/create-fetch.js": "7c3688ffd0e8a83f88377548654d4c65c5e43c49fdf81c1945a208a161e65f7a",
+    "parts/create-packs.js": "eb45b2fd96582e9c0e8d6c5016e01acacbf4428ff378970705f00460d79dcfc7",
+    "parts/create-pick.js": "816458748793009b19d4afddd27b3fba39fc69ecaf01c4509bf8519c466f4c40",
+    "parts/create-save.js": "f84ccb213df2c923a16a500603dc9b6b6e462058820f53c0a796bfbb2c731c99",
+    "parts/data.js": "b0ba66e297ee43e1caa4339ee607775ebf38cfeafd5c15bd8c0efcc0fae75545",
+    "parts/engine.js": "d0683c206ee0d1eee599de27910d5d770eb885d7f5171f167ab445295fac0e76",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "ce1c7602a3fad0408d069dff36565e41e5572bc2fd75eeded967aab70e431949",
+    "parts/head.html": "b3063e8f600c73c2a5671e2359fe061dea14786fb836db93f20fe640af2617fe",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-12-01 glow-phase r9 (final bytes)"
   }
  ]
 }

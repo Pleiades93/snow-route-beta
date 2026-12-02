@@ -4,13 +4,13 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "canonical_registry_sha256": "95e836d3c27b59cc186aed1ae37cef9df4fdab533285712dff8a02ba760b510a",
+  "canonical_registry_sha256": "cfac11166b8b215829b5ec1226f9528c493637dc216f6c81e98bffbd8a84f570",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "69a52fd738bdbea4adf8b132f5e7980c1acfaba562d768a383a84e0732d667e2",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "canonical": 1967,
-   "included": 1935,
+   "canonical": 1973,
+   "included": 1941,
    "excluded_total": 32,
    "excluded_by_reason": {
     "target outside the repo tree": 19,
@@ -6938,15 +6938,6 @@
   {
    "added": "2026-11-15",
    "file": "parts/create-pick.js",
-   "fix": "Beta 1.210 (PR #85, merge 09cfe7f5; rollback: revert the merge -> Beta 1.209 at 75d1f49f). Two Andrew-directed create-flow fixes from his Beta 1.209 phone session: (1) the create selection paint (draft casing, draft line, trim glow) rides crZoomW - anchor px at z15+, halving per level below, holding its z15 metre width down the range instead of blobbing at far zoom; crDraftHit stays a constant 24 px tap target; the draft line is two layers (crDraftLine chosen / crDraftLineDim unchosen) because MapLibre silently drops a layer whose line-width nests a zoom curve inside a case. (2) A during-trim map tap that resolves to no sector runs the existing crCancelSectors path (tap-away = Cancel): crSectorTap answers whether it toggled and crMapTap routes a miss to crCancelSectors. Proof: tests/proof/proof-create-zoom-tapaway.mjs (30 checks, wired into CI); rendered QA day+night (extent 22.4 m at z15 -> 24.1 m z13 -> 27.6 m z12 with gaps surviving; on 1.209: 165 m / 248 m merged; real-mouse tap-away closes + restores + glow out). Gate: round 1 shard 3 failed drive182 S4, classified TEST (the drive premised the trim session surviving far taps - the gesture Scope 2 redefines), re-derived at the same strength + 2 pinning checks (13/13); round 2 all four contexts SUCCESS, create family name-checked in shard logs; merged tree == tested tree; live page byte-identical (sha256 8cb921be).\n\nBeta 1.211 update (PR #86): the glow no longer rides crZoomW (the stack is replaced by the metric shader mesh); the pin now names the glow's surviving tie to the 1.210 anchor rule - the reach floor's casing ruler reads the zoom as max(z, 15), the anchor's own form. The curve's other pins (casing/line/hit) are untouched and still pass.",
-   "fix_id": "create-zoom-tapaway",
-   "id": "czt-glow-curve",
-   "pattern": "Math.max(map.getZoom(), 15)",
-   "type": "grep_present"
-  },
-  {
-   "added": "2026-11-15",
-   "file": "parts/create-pick.js",
    "fix": "Beta 1.210 (PR #85, merge 09cfe7f5; rollback: revert the merge -> Beta 1.209 at 75d1f49f). Two Andrew-directed create-flow fixes from his Beta 1.209 phone session: (1) the create selection paint (draft casing, draft line, trim glow) rides crZoomW - anchor px at z15+, halving per level below, holding its z15 metre width down the range instead of blobbing at far zoom; crDraftHit stays a constant 24 px tap target; the draft line is two layers (crDraftLine chosen / crDraftLineDim unchosen) because MapLibre silently drops a layer whose line-width nests a zoom curve inside a case. (2) A during-trim map tap that resolves to no sector runs the existing crCancelSectors path (tap-away = Cancel): crSectorTap answers whether it toggled and crMapTap routes a miss to crCancelSectors. Proof: tests/proof/proof-create-zoom-tapaway.mjs (30 checks, wired into CI); rendered QA day+night (extent 22.4 m at z15 -> 24.1 m z13 -> 27.6 m z12 with gaps surviving; on 1.209: 165 m / 248 m merged; real-mouse tap-away closes + restores + glow out). Gate: round 1 shard 3 failed drive182 S4, classified TEST (the drive premised the trim session surviving far taps - the gesture Scope 2 redefines), re-derived at the same strength + 2 pinning checks (13/13); round 2 all four contexts SUCCESS, create family name-checked in shard logs; merged tree == tested tree; live page byte-identical (sha256 8cb921be).",
    "fix_id": "create-zoom-tapaway",
    "id": "czt-hit-unscaled",
@@ -13657,7 +13648,7 @@
    "fix": "S2 ROUND 2 (2026-11-27): proof-1300 is addStack's characterization contract - it extracts the host plus all four sections and pins source seating, drawing order and the refresh. If this fails, the proof no longer extracts the split shape - update the extraction list with the sections, never weaken the claims.",
    "fix_id": "s2-addstack",
    "id": "s2-addstack-proof-extracts-sections",
-   "pattern": "'addRouteStackSources', 'addRoutePaintLayers', 'addSelectionLayers', 'addRoutePoiLayers', 'addStack'",
+   "pattern": "'addRouteStackSources', 'addRoutePaintLayers', 'addSelectionLayers', 'addCrGlowLayers', 'addRoutePoiLayers', 'lineLayer', 'glowPaint'",
    "type": "grep_present"
   },
   {
@@ -14592,47 +14583,11 @@
   },
   {
    "added": "2026-11-16",
-   "file": "parts/create-pick.js",
-   "fix": "Beta 1.211 (PR #86, merge 13d003d0; rollback: revert the merge -> Beta 1.210 at 09cfe7f5). Three Andrew-approved changes. (1) The create map's blur-stack glow (crGlow1-5) is ONE custom WebGL layer now (crGlowShader): a ribbon mesh built in metres (rings -20/-13/-9.9/-4.95/0/+4.95/+9.9/+13/+20) with a per-vertex distance attribute, the fragment shader at full strength inside the 4.95 m kerb and decaying (1-t)^2 across a breathing reach (4.0 s, 5<->9 m, peak 0.50<->0.80), premultiplied 'over' blending (crossings saturate, never blow out); a measured reach floor - (casingHalfM - 4.95) x 2.21, casingHalfM at max(z, 15) - keeps the halo visible past the create casing's z15 metre ballooning; at z16+ the approved sample form runs untouched. syncCrGlow's chosen-sectors computation is byte-identical; only its sink changed (setData -> crGlowSetFeatures). (2) Wording: every user-facing string calling the in-progress clean a 'run' now says 'clean' (Pace header 'Current clean', cancel/finish/resume toasts); two finished-clean strings listed and left ('Archived run (finished ...)', 'or the run start'). (3) Icons: Streets = the straight-on road (one evenodd path); Settings = the spoked cog (one nonzero path, 18 subpaths, spokes connected by construction, filled-pixel ratio 1.0002 vs the approved sample). Scope 2 (POI pins to shader) closed on its census with no code change: the pins are MapLibre circle (SDF vector) layers, resolution-independent, no raster asset - no quality gap to close. Proof: tests/proof/proof-shader-glow-round.mjs (32 checks, 22 fail on 1.210, wired into CI). Rendered QA: transect smooth, breathing phase-locked (rank correlation 1.00), removed sector's halo exactly 0, corner B/R 0.29, night plateau on phase prediction, icons crisp day+night. Gate: all four contexts SUCCESS first head, Codex zero findings; key drives name-checked (drive125 28/28, drive128 18/18, drive143 21/21, drive156 36/36, drive182 13/13, drive194 39/39, drive198 11/11); merged tree == tested tree; live page byte-identical (sha256 487c9885).",
-   "fix_id": "shader-glow-round",
-   "id": "sgr-casing-ruler",
-   "pattern": "Math.max(map.getZoom(), 15)",
-   "type": "grep_present"
-  },
-  {
-   "added": "2026-11-16",
    "file": "parts/app4.js",
    "fix": "Beta 1.211 (PR #86, merge 13d003d0; rollback: revert the merge -> Beta 1.210 at 09cfe7f5). Three Andrew-approved changes. (1) The create map's blur-stack glow (crGlow1-5) is ONE custom WebGL layer now (crGlowShader): a ribbon mesh built in metres (rings -20/-13/-9.9/-4.95/0/+4.95/+9.9/+13/+20) with a per-vertex distance attribute, the fragment shader at full strength inside the 4.95 m kerb and decaying (1-t)^2 across a breathing reach (4.0 s, 5<->9 m, peak 0.50<->0.80), premultiplied 'over' blending (crossings saturate, never blow out); a measured reach floor - (casingHalfM - 4.95) x 2.21, casingHalfM at max(z, 15) - keeps the halo visible past the create casing's z15 metre ballooning; at z16+ the approved sample form runs untouched. syncCrGlow's chosen-sectors computation is byte-identical; only its sink changed (setData -> crGlowSetFeatures). (2) Wording: every user-facing string calling the in-progress clean a 'run' now says 'clean' (Pace header 'Current clean', cancel/finish/resume toasts); two finished-clean strings listed and left ('Archived run (finished ...)', 'or the run start'). (3) Icons: Streets = the straight-on road (one evenodd path); Settings = the spoked cog (one nonzero path, 18 subpaths, spokes connected by construction, filled-pixel ratio 1.0002 vs the approved sample). Scope 2 (POI pins to shader) closed on its census with no code change: the pins are MapLibre circle (SDF vector) layers, resolution-independent, no raster asset - no quality gap to close. Proof: tests/proof/proof-shader-glow-round.mjs (32 checks, 22 fail on 1.210, wired into CI). Rendered QA: transect smooth, breathing phase-locked (rank correlation 1.00), removed sector's halo exactly 0, corner B/R 0.29, night plateau on phase prediction, icons crisp day+night. Gate: all four contexts SUCCESS first head, Codex zero findings; key drives name-checked (drive125 28/28, drive128 18/18, drive143 21/21, drive156 36/36, drive182 13/13, drive194 39/39, drive198 11/11); merged tree == tested tree; live page byte-identical (sha256 487c9885). [Pruning 2026-11-19: re-pointed - the 1.211 spoked-cog SVG retired with the set in Beta 1.221; Settings is now the GLYPH_ICONS gear entry. Seat pin, not artwork bytes. Bite-proven both ways.]",
    "fix_id": "shader-glow-round",
    "id": "sgr-cog-icon",
    "pattern": "gear: { d: 'data:image/webp;base64,",
-   "type": "grep_present"
-  },
-  {
-   "added": "2026-11-16",
-   "file": "parts/create-pick.js",
-   "fix": "Beta 1.211 (PR #86, merge 13d003d0; rollback: revert the merge -> Beta 1.210 at 09cfe7f5). Three Andrew-approved changes. (1) The create map's blur-stack glow (crGlow1-5) is ONE custom WebGL layer now (crGlowShader): a ribbon mesh built in metres (rings -20/-13/-9.9/-4.95/0/+4.95/+9.9/+13/+20) with a per-vertex distance attribute, the fragment shader at full strength inside the 4.95 m kerb and decaying (1-t)^2 across a breathing reach (4.0 s, 5<->9 m, peak 0.50<->0.80), premultiplied 'over' blending (crossings saturate, never blow out); a measured reach floor - (casingHalfM - 4.95) x 2.21, casingHalfM at max(z, 15) - keeps the halo visible past the create casing's z15 metre ballooning; at z16+ the approved sample form runs untouched. syncCrGlow's chosen-sectors computation is byte-identical; only its sink changed (setData -> crGlowSetFeatures). (2) Wording: every user-facing string calling the in-progress clean a 'run' now says 'clean' (Pace header 'Current clean', cancel/finish/resume toasts); two finished-clean strings listed and left ('Archived run (finished ...)', 'or the run start'). (3) Icons: Streets = the straight-on road (one evenodd path); Settings = the spoked cog (one nonzero path, 18 subpaths, spokes connected by construction, filled-pixel ratio 1.0002 vs the approved sample). Scope 2 (POI pins to shader) closed on its census with no code change: the pins are MapLibre circle (SDF vector) layers, resolution-independent, no raster asset - no quality gap to close. Proof: tests/proof/proof-shader-glow-round.mjs (32 checks, 22 fail on 1.210, wired into CI). Rendered QA: transect smooth, breathing phase-locked (rank correlation 1.00), removed sector's halo exactly 0, corner B/R 0.29, night plateau on phase prediction, icons crisp day+night. Gate: all four contexts SUCCESS first head, Codex zero findings; key drives name-checked (drive125 28/28, drive128 18/18, drive143 21/21, drive156 36/36, drive182 13/13, drive194 39/39, drive198 11/11); merged tree == tested tree; live page byte-identical (sha256 487c9885).",
-   "fix_id": "shader-glow-round",
-   "id": "sgr-falloff",
-   "pattern": "a = u_peak * (1.0 - t) * (1.0 - t);",
-   "type": "grep_present"
-  },
-  {
-   "added": "2026-11-16",
-   "file": "parts/create-pick.js",
-   "fix": "Beta 1.211 (PR #86, merge 13d003d0; rollback: revert the merge -> Beta 1.210 at 09cfe7f5). Three Andrew-approved changes. (1) The create map's blur-stack glow (crGlow1-5) is ONE custom WebGL layer now (crGlowShader): a ribbon mesh built in metres (rings -20/-13/-9.9/-4.95/0/+4.95/+9.9/+13/+20) with a per-vertex distance attribute, the fragment shader at full strength inside the 4.95 m kerb and decaying (1-t)^2 across a breathing reach (4.0 s, 5<->9 m, peak 0.50<->0.80), premultiplied 'over' blending (crossings saturate, never blow out); a measured reach floor - (casingHalfM - 4.95) x 2.21, casingHalfM at max(z, 15) - keeps the halo visible past the create casing's z15 metre ballooning; at z16+ the approved sample form runs untouched. syncCrGlow's chosen-sectors computation is byte-identical; only its sink changed (setData -> crGlowSetFeatures). (2) Wording: every user-facing string calling the in-progress clean a 'run' now says 'clean' (Pace header 'Current clean', cancel/finish/resume toasts); two finished-clean strings listed and left ('Archived run (finished ...)', 'or the run start'). (3) Icons: Streets = the straight-on road (one evenodd path); Settings = the spoked cog (one nonzero path, 18 subpaths, spokes connected by construction, filled-pixel ratio 1.0002 vs the approved sample). Scope 2 (POI pins to shader) closed on its census with no code change: the pins are MapLibre circle (SDF vector) layers, resolution-independent, no raster asset - no quality gap to close. Proof: tests/proof/proof-shader-glow-round.mjs (32 checks, 22 fail on 1.210, wired into CI). Rendered QA: transect smooth, breathing phase-locked (rank correlation 1.00), removed sector's halo exactly 0, corner B/R 0.29, night plateau on phase prediction, icons crisp day+night. Gate: all four contexts SUCCESS first head, Codex zero findings; key drives name-checked (drive125 28/28, drive128 18/18, drive143 21/21, drive156 36/36, drive182 13/13, drive194 39/39, drive198 11/11); merged tree == tested tree; live page byte-identical (sha256 487c9885).",
-   "fix_id": "shader-glow-round",
-   "id": "sgr-layer",
-   "pattern": "id: 'crGlowShader', type: 'custom'",
-   "type": "grep_present"
-  },
-  {
-   "added": "2026-11-16",
-   "file": "parts/create-pick.js",
-   "fix": "Beta 1.211 (PR #86, merge 13d003d0; rollback: revert the merge -> Beta 1.210 at 09cfe7f5). Three Andrew-approved changes. (1) The create map's blur-stack glow (crGlow1-5) is ONE custom WebGL layer now (crGlowShader): a ribbon mesh built in metres (rings -20/-13/-9.9/-4.95/0/+4.95/+9.9/+13/+20) with a per-vertex distance attribute, the fragment shader at full strength inside the 4.95 m kerb and decaying (1-t)^2 across a breathing reach (4.0 s, 5<->9 m, peak 0.50<->0.80), premultiplied 'over' blending (crossings saturate, never blow out); a measured reach floor - (casingHalfM - 4.95) x 2.21, casingHalfM at max(z, 15) - keeps the halo visible past the create casing's z15 metre ballooning; at z16+ the approved sample form runs untouched. syncCrGlow's chosen-sectors computation is byte-identical; only its sink changed (setData -> crGlowSetFeatures). (2) Wording: every user-facing string calling the in-progress clean a 'run' now says 'clean' (Pace header 'Current clean', cancel/finish/resume toasts); two finished-clean strings listed and left ('Archived run (finished ...)', 'or the run start'). (3) Icons: Streets = the straight-on road (one evenodd path); Settings = the spoked cog (one nonzero path, 18 subpaths, spokes connected by construction, filled-pixel ratio 1.0002 vs the approved sample). Scope 2 (POI pins to shader) closed on its census with no code change: the pins are MapLibre circle (SDF vector) layers, resolution-independent, no raster asset - no quality gap to close. Proof: tests/proof/proof-shader-glow-round.mjs (32 checks, 22 fail on 1.210, wired into CI). Rendered QA: transect smooth, breathing phase-locked (rank correlation 1.00), removed sector's halo exactly 0, corner B/R 0.29, night plateau on phase prediction, icons crisp day+night. Gate: all four contexts SUCCESS first head, Codex zero findings; key drives name-checked (drive125 28/28, drive128 18/18, drive143 21/21, drive156 36/36, drive182 13/13, drive194 39/39, drive198 11/11); merged tree == tested tree; live page byte-identical (sha256 487c9885).",
-   "fix_id": "shader-glow-round",
-   "id": "sgr-mesh-builder",
-   "pattern": "function crGlowBuildMesh(feats)",
    "type": "grep_present"
   },
   {
@@ -14654,39 +14609,12 @@
   },
   {
    "added": "2026-11-16",
-   "file": "parts/create-pick.js",
-   "fix": "Beta 1.211 (PR #86, merge 13d003d0; rollback: revert the merge -> Beta 1.210 at 09cfe7f5). Three Andrew-approved changes. (1) The create map's blur-stack glow (crGlow1-5) is ONE custom WebGL layer now (crGlowShader): a ribbon mesh built in metres (rings -20/-13/-9.9/-4.95/0/+4.95/+9.9/+13/+20) with a per-vertex distance attribute, the fragment shader at full strength inside the 4.95 m kerb and decaying (1-t)^2 across a breathing reach (4.0 s, 5<->9 m, peak 0.50<->0.80), premultiplied 'over' blending (crossings saturate, never blow out); a measured reach floor - (casingHalfM - 4.95) x 2.21, casingHalfM at max(z, 15) - keeps the halo visible past the create casing's z15 metre ballooning; at z16+ the approved sample form runs untouched. syncCrGlow's chosen-sectors computation is byte-identical; only its sink changed (setData -> crGlowSetFeatures). (2) Wording: every user-facing string calling the in-progress clean a 'run' now says 'clean' (Pace header 'Current clean', cancel/finish/resume toasts); two finished-clean strings listed and left ('Archived run (finished ...)', 'or the run start'). (3) Icons: Streets = the straight-on road (one evenodd path); Settings = the spoked cog (one nonzero path, 18 subpaths, spokes connected by construction, filled-pixel ratio 1.0002 vs the approved sample). Scope 2 (POI pins to shader) closed on its census with no code change: the pins are MapLibre circle (SDF vector) layers, resolution-independent, no raster asset - no quality gap to close. Proof: tests/proof/proof-shader-glow-round.mjs (32 checks, 22 fail on 1.210, wired into CI). Rendered QA: transect smooth, breathing phase-locked (rank correlation 1.00), removed sector's halo exactly 0, corner B/R 0.29, night plateau on phase prediction, icons crisp day+night. Gate: all four contexts SUCCESS first head, Codex zero findings; key drives name-checked (drive125 28/28, drive128 18/18, drive143 21/21, drive156 36/36, drive182 13/13, drive194 39/39, drive198 11/11); merged tree == tested tree; live page byte-identical (sha256 487c9885).",
-   "fix_id": "shader-glow-round",
-   "id": "sgr-reach-floor",
-   "pattern": "Math.max(5 + 4 * s, (crGlowCasingHalfM() - 4.95) * 2.21)",
-   "type": "grep_present"
-  },
-  {
-   "added": "2026-11-16",
    "file": "parts/app4.js",
    "fix": "Beta 1.211 (PR #86, merge 13d003d0; rollback: revert the merge -> Beta 1.210 at 09cfe7f5). Three Andrew-approved changes. (1) The create map's blur-stack glow (crGlow1-5) is ONE custom WebGL layer now (crGlowShader): a ribbon mesh built in metres (rings -20/-13/-9.9/-4.95/0/+4.95/+9.9/+13/+20) with a per-vertex distance attribute, the fragment shader at full strength inside the 4.95 m kerb and decaying (1-t)^2 across a breathing reach (4.0 s, 5<->9 m, peak 0.50<->0.80), premultiplied 'over' blending (crossings saturate, never blow out); a measured reach floor - (casingHalfM - 4.95) x 2.21, casingHalfM at max(z, 15) - keeps the halo visible past the create casing's z15 metre ballooning; at z16+ the approved sample form runs untouched. syncCrGlow's chosen-sectors computation is byte-identical; only its sink changed (setData -> crGlowSetFeatures). (2) Wording: every user-facing string calling the in-progress clean a 'run' now says 'clean' (Pace header 'Current clean', cancel/finish/resume toasts); two finished-clean strings listed and left ('Archived run (finished ...)', 'or the run start'). (3) Icons: Streets = the straight-on road (one evenodd path); Settings = the spoked cog (one nonzero path, 18 subpaths, spokes connected by construction, filled-pixel ratio 1.0002 vs the approved sample). Scope 2 (POI pins to shader) closed on its census with no code change: the pins are MapLibre circle (SDF vector) layers, resolution-independent, no raster asset - no quality gap to close. Proof: tests/proof/proof-shader-glow-round.mjs (32 checks, 22 fail on 1.210, wired into CI). Rendered QA: transect smooth, breathing phase-locked (rank correlation 1.00), removed sector's halo exactly 0, corner B/R 0.29, night plateau on phase prediction, icons crisp day+night. Gate: all four contexts SUCCESS first head, Codex zero findings; key drives name-checked (drive125 28/28, drive128 18/18, drive143 21/21, drive156 36/36, drive182 13/13, drive194 39/39, drive198 11/11); merged tree == tested tree; live page byte-identical (sha256 487c9885). (Beta 1.221, PR #98, 2026-11-17: flipped to grep_absent - the resume pill was CUT under Andrew's keep-list rule (drive133 S13a asserts the silence as state); the probe now guards the cut state.)",
    "fix_id": "shader-glow-round",
    "id": "sgr-resume-toast",
    "pattern": "Resumed clean \u2014 ",
    "type": "grep_absent"
-  },
-  {
-   "added": "2026-11-16",
-   "file": "parts/create-pick.js",
-   "fix": "Beta 1.211 (PR #86, merge 13d003d0; rollback: revert the merge -> Beta 1.210 at 09cfe7f5). Three Andrew-approved changes. (1) The create map's blur-stack glow (crGlow1-5) is ONE custom WebGL layer now (crGlowShader): a ribbon mesh built in metres (rings -20/-13/-9.9/-4.95/0/+4.95/+9.9/+13/+20) with a per-vertex distance attribute, the fragment shader at full strength inside the 4.95 m kerb and decaying (1-t)^2 across a breathing reach (4.0 s, 5<->9 m, peak 0.50<->0.80), premultiplied 'over' blending (crossings saturate, never blow out); a measured reach floor - (casingHalfM - 4.95) x 2.21, casingHalfM at max(z, 15) - keeps the halo visible past the create casing's z15 metre ballooning; at z16+ the approved sample form runs untouched. syncCrGlow's chosen-sectors computation is byte-identical; only its sink changed (setData -> crGlowSetFeatures). (2) Wording: every user-facing string calling the in-progress clean a 'run' now says 'clean' (Pace header 'Current clean', cancel/finish/resume toasts); two finished-clean strings listed and left ('Archived run (finished ...)', 'or the run start'). (3) Icons: Streets = the straight-on road (one evenodd path); Settings = the spoked cog (one nonzero path, 18 subpaths, spokes connected by construction, filled-pixel ratio 1.0002 vs the approved sample). Scope 2 (POI pins to shader) closed on its census with no code change: the pins are MapLibre circle (SDF vector) layers, resolution-independent, no raster asset - no quality gap to close. Proof: tests/proof/proof-shader-glow-round.mjs (32 checks, 22 fail on 1.210, wired into CI). Rendered QA: transect smooth, breathing phase-locked (rank correlation 1.00), removed sector's halo exactly 0, corner B/R 0.29, night plateau on phase prediction, icons crisp day+night. Gate: all four contexts SUCCESS first head, Codex zero findings; key drives name-checked (drive125 28/28, drive128 18/18, drive143 21/21, drive156 36/36, drive182 13/13, drive194 39/39, drive198 11/11); merged tree == tested tree; live page byte-identical (sha256 487c9885).",
-   "fix_id": "shader-glow-round",
-   "id": "sgr-rings",
-   "pattern": "const CR_GLOW_RINGS = [-20, -13, -9.9, -4.95, 0, 4.95, 9.9, 13, 20];",
-   "type": "grep_present"
-  },
-  {
-   "added": "2026-11-16",
-   "file": "parts/create-pick.js",
-   "fix": "Beta 1.211 (PR #86, merge 13d003d0; rollback: revert the merge -> Beta 1.210 at 09cfe7f5). Three Andrew-approved changes. (1) The create map's blur-stack glow (crGlow1-5) is ONE custom WebGL layer now (crGlowShader): a ribbon mesh built in metres (rings -20/-13/-9.9/-4.95/0/+4.95/+9.9/+13/+20) with a per-vertex distance attribute, the fragment shader at full strength inside the 4.95 m kerb and decaying (1-t)^2 across a breathing reach (4.0 s, 5<->9 m, peak 0.50<->0.80), premultiplied 'over' blending (crossings saturate, never blow out); a measured reach floor - (casingHalfM - 4.95) x 2.21, casingHalfM at max(z, 15) - keeps the halo visible past the create casing's z15 metre ballooning; at z16+ the approved sample form runs untouched. syncCrGlow's chosen-sectors computation is byte-identical; only its sink changed (setData -> crGlowSetFeatures). (2) Wording: every user-facing string calling the in-progress clean a 'run' now says 'clean' (Pace header 'Current clean', cancel/finish/resume toasts); two finished-clean strings listed and left ('Archived run (finished ...)', 'or the run start'). (3) Icons: Streets = the straight-on road (one evenodd path); Settings = the spoked cog (one nonzero path, 18 subpaths, spokes connected by construction, filled-pixel ratio 1.0002 vs the approved sample). Scope 2 (POI pins to shader) closed on its census with no code change: the pins are MapLibre circle (SDF vector) layers, resolution-independent, no raster asset - no quality gap to close. Proof: tests/proof/proof-shader-glow-round.mjs (32 checks, 22 fail on 1.210, wired into CI). Rendered QA: transect smooth, breathing phase-locked (rank correlation 1.00), removed sector's halo exactly 0, corner B/R 0.29, night plateau on phase prediction, icons crisp day+night. Gate: all four contexts SUCCESS first head, Codex zero findings; key drives name-checked (drive125 28/28, drive128 18/18, drive143 21/21, drive156 36/36, drive182 13/13, drive194 39/39, drive198 11/11); merged tree == tested tree; live page byte-identical (sha256 487c9885).",
-   "fix_id": "shader-glow-round",
-   "id": "sgr-sink",
-   "pattern": "crGlowSetFeatures(feats);",
-   "type": "grep_present"
   },
   {
    "added": "2026-11-16",
@@ -16958,15 +16886,6 @@
   {
    "added": "2026-11-15",
    "file": "parts/create-pick.js",
-   "fix": "Sector-trim glow (Beta 1.208, PR #83): the street being sector-adjusted glows on the create map while its trim view is open (mirrored from the main map's selection glow, create-pick's own crGlow layers), removed when the trim closes (Andrew).\n\nBeta 1.211 update (PR #86): the crGlow blur stack this probe pinned was retired whole by the shader glow; the pin now names its replacement layer at the same strength (one layer, present in the same file). The glow's behaviour is pinned by the sgr-* set.",
-   "fix_id": "trim-glow",
-   "id": "trim-glow-layers",
-   "pattern": "id: 'crGlowShader', type: 'custom'",
-   "type": "grep_present"
-  },
-  {
-   "added": "2026-11-15",
-   "file": "parts/create-pick.js",
    "fix": "Sector-trim glow (Beta 1.208, PR #83): the street being sector-adjusted glows on the create map while its trim view is open (mirrored from the main map's selection glow, create-pick's own crGlow layers), removed when the trim closes (Andrew).",
    "fix_id": "trim-glow",
    "id": "trim-glow-sync",
@@ -17267,6 +17186,140 @@
    "id": "selname-note-seated-first",
    "pattern": "$('selNote').style.display = multi ? 'none' : ''; // seated before the title measures: its width is the title's seat",
    "type": "grep_present"
+  },
+  {
+   "added": "2026-12-01",
+   "file": "parts/engine.js",
+   "fix": "Glow Phase (Beta 1.322, Andrew's two reports of 2026-12-01): (1) the in-route selection glow covers the selected stretch's full painted extent, feathered tips included - selectedGeom also returns the clipped line before boundarySplit (full) and buildSelGlow draws on it; a stretch wholly inside a fade zone now glows too. (2) The create trim glow is IDENTICAL to the in-route glow: the metre-built WebGL shader (crGlowShader and its mesh) is deleted and the engine's glow stack paints the session features from a second seat (crGlow source, cr-glow layers, applyGlow paints both seats from the one GLOW preset, manageCrPulse mirrors managePulse); syncCrGlow sinks the stitched features through GLP.setCrGlow. Rollback: revert the merge -> Beta 1.321.",
+   "fix_id": "glow-phase",
+   "id": "glow-phase-full-line",
+   "pattern": "fades: sp.fades, full: glowExtent(sp)",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-01",
+   "file": "parts/engine.js",
+   "fix": "Glow Phase (Beta 1.322, Andrew's two reports of 2026-12-01): (1) the in-route selection glow covers the selected stretch's full painted extent, feathered tips included - selectedGeom also returns the clipped line before boundarySplit (full) and buildSelGlow draws on it; a stretch wholly inside a fade zone now glows too. (2) The create trim glow is IDENTICAL to the in-route glow: the metre-built WebGL shader (crGlowShader and its mesh) is deleted and the engine's glow stack paints the session features from a second seat (crGlow source, cr-glow layers, applyGlow paints both seats from the one GLOW preset, manageCrPulse mirrors managePulse); syncCrGlow sinks the stitched features through GLP.setCrGlow. Rollback: revert the merge -> Beta 1.321.",
+   "fix_id": "glow-phase",
+   "id": "glow-phase-glow-on-full",
+   "pattern": "GJ(sg.full)",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-01",
+   "file": "parts/engine.js",
+   "fix": "Glow Phase (Beta 1.322, Andrew's two reports of 2026-12-01): (1) the in-route selection glow covers the selected stretch's full painted extent, feathered tips included - selectedGeom also returns the clipped line before boundarySplit (full) and buildSelGlow draws on it; a stretch wholly inside a fade zone now glows too. (2) The create trim glow is IDENTICAL to the in-route glow: the metre-built WebGL shader (crGlowShader and its mesh) is deleted and the engine's glow stack paints the session features from a second seat (crGlow source, cr-glow layers, applyGlow paints both seats from the one GLOW preset, manageCrPulse mirrors managePulse); syncCrGlow sinks the stitched features through GLP.setCrGlow. Rollback: revert the merge -> Beta 1.321.",
+   "fix_id": "glow-phase",
+   "id": "glow-phase-crg-source",
+   "pattern": "GLM.addSource('crGlow', { type: 'geojson', data: crGlowData });",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-01",
+   "file": "parts/engine.js",
+   "fix": "Glow Phase (Beta 1.322, Andrew's two reports of 2026-12-01): (1) the in-route selection glow covers the selected stretch's full painted extent, feathered tips included - selectedGeom also returns the clipped line before boundarySplit (full) and buildSelGlow draws on it; a stretch wholly inside a fade zone now glows too. (2) The create trim glow is IDENTICAL to the in-route glow: the metre-built WebGL shader (crGlowShader and its mesh) is deleted and the engine's glow stack paints the session features from a second seat (crGlow source, cr-glow layers, applyGlow paints both seats from the one GLOW preset, manageCrPulse mirrors managePulse); syncCrGlow sinks the stitched features through GLP.setCrGlow. Rollback: revert the merge -> Beta 1.321.",
+   "fix_id": "glow-phase",
+   "id": "glow-phase-crg-layers",
+   "pattern": "function addCrGlowLayers(add, line) {",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-01",
+   "file": "parts/engine.js",
+   "fix": "Glow Phase (Beta 1.322, Andrew's two reports of 2026-12-01): (1) the in-route selection glow covers the selected stretch's full painted extent, feathered tips included - selectedGeom also returns the clipped line before boundarySplit (full) and buildSelGlow draws on it; a stretch wholly inside a fade zone now glows too. (2) The create trim glow is IDENTICAL to the in-route glow: the metre-built WebGL shader (crGlowShader and its mesh) is deleted and the engine's glow stack paints the session features from a second seat (crGlow source, cr-glow layers, applyGlow paints both seats from the one GLOW preset, manageCrPulse mirrors managePulse); syncCrGlow sinks the stitched features through GLP.setCrGlow. Rollback: revert the merge -> Beta 1.321.",
+   "fix_id": "glow-phase",
+   "id": "glow-phase-crg-seated",
+   "pattern": "addCrGlowLayers(add, line);",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-01",
+   "file": "parts/engine.js",
+   "fix": "Glow Phase (Beta 1.322, Andrew's two reports of 2026-12-01): (1) the in-route selection glow covers the selected stretch's full painted extent, feathered tips included - selectedGeom also returns the clipped line before boundarySplit (full) and buildSelGlow draws on it; a stretch wholly inside a fade zone now glows too. (2) The create trim glow is IDENTICAL to the in-route glow: the metre-built WebGL shader (crGlowShader and its mesh) is deleted and the engine's glow stack paints the session features from a second seat (crGlow source, cr-glow layers, applyGlow paints both seats from the one GLOW preset, manageCrPulse mirrors managePulse); syncCrGlow sinks the stitched features through GLP.setCrGlow. Rollback: revert the merge -> Beta 1.321.",
+   "fix_id": "glow-phase",
+   "id": "glow-phase-apply-seat",
+   "pattern": "crGlowAnimOp[id] = [L.o, L.a];",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-01",
+   "file": "parts/engine.js",
+   "fix": "Glow Phase (Beta 1.322, Andrew's two reports of 2026-12-01): (1) the in-route selection glow covers the selected stretch's full painted extent, feathered tips included - selectedGeom also returns the clipped line before boundarySplit (full) and buildSelGlow draws on it; a stretch wholly inside a fade zone now glows too. (2) The create trim glow is IDENTICAL to the in-route glow: the metre-built WebGL shader (crGlowShader and its mesh) is deleted and the engine's glow stack paints the session features from a second seat (crGlow source, cr-glow layers, applyGlow paints both seats from the one GLOW preset, manageCrPulse mirrors managePulse); syncCrGlow sinks the stitched features through GLP.setCrGlow. Rollback: revert the merge -> Beta 1.321.",
+   "fix_id": "glow-phase",
+   "id": "glow-phase-crpulse",
+   "pattern": "function manageCrPulse() {",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-01",
+   "file": "parts/engine.js",
+   "fix": "Glow Phase (Beta 1.322, Andrew's two reports of 2026-12-01): (1) the in-route selection glow covers the selected stretch's full painted extent, feathered tips included - selectedGeom also returns the clipped line before boundarySplit (full) and buildSelGlow draws on it; a stretch wholly inside a fade zone now glows too. (2) The create trim glow is IDENTICAL to the in-route glow: the metre-built WebGL shader (crGlowShader and its mesh) is deleted and the engine's glow stack paints the session features from a second seat (crGlow source, cr-glow layers, applyGlow paints both seats from the one GLOW preset, manageCrPulse mirrors managePulse); syncCrGlow sinks the stitched features through GLP.setCrGlow. Rollback: revert the merge -> Beta 1.321.",
+   "fix_id": "glow-phase",
+   "id": "glow-phase-setcrglow",
+   "pattern": "function setCrGlow(fc) {",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-01",
+   "file": "parts/create-pick.js",
+   "fix": "Glow Phase (Beta 1.322, Andrew's two reports of 2026-12-01): (1) the in-route selection glow covers the selected stretch's full painted extent, feathered tips included - selectedGeom also returns the clipped line before boundarySplit (full) and buildSelGlow draws on it; a stretch wholly inside a fade zone now glows too. (2) The create trim glow is IDENTICAL to the in-route glow: the metre-built WebGL shader (crGlowShader and its mesh) is deleted and the engine's glow stack paints the session features from a second seat (crGlow source, cr-glow layers, applyGlow paints both seats from the one GLOW preset, manageCrPulse mirrors managePulse); syncCrGlow sinks the stitched features through GLP.setCrGlow. Rollback: revert the merge -> Beta 1.321.",
+   "fix_id": "glow-phase",
+   "id": "glow-phase-sink",
+   "pattern": "window.GLP.setCrGlow({ type: 'FeatureCollection', features: crGlowStitchFeats(feats) });",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-01",
+   "file": "parts/create-pick.js",
+   "fix": "Glow Phase (Beta 1.322, Andrew's two reports of 2026-12-01): (1) the in-route selection glow covers the selected stretch's full painted extent, feathered tips included - selectedGeom also returns the clipped line before boundarySplit (full) and buildSelGlow draws on it; a stretch wholly inside a fade zone now glows too. (2) The create trim glow is IDENTICAL to the in-route glow: the metre-built WebGL shader (crGlowShader and its mesh) is deleted and the engine's glow stack paints the session features from a second seat (crGlow source, cr-glow layers, applyGlow paints both seats from the one GLOW preset, manageCrPulse mirrors managePulse); syncCrGlow sinks the stitched features through GLP.setCrGlow. Rollback: revert the merge -> Beta 1.321.",
+   "fix_id": "glow-phase",
+   "id": "glow-phase-shader-gone",
+   "pattern": "function crGlowBuildMesh",
+   "type": "grep_absent"
+  },
+  {
+   "added": "2026-12-01",
+   "file": "parts/create-pick.js",
+   "fix": "Glow Phase (Beta 1.322, Andrew's two reports of 2026-12-01): (1) the in-route selection glow covers the selected stretch's full painted extent, feathered tips included - selectedGeom also returns the clipped line before boundarySplit (full) and buildSelGlow draws on it; a stretch wholly inside a fade zone now glows too. (2) The create trim glow is IDENTICAL to the in-route glow: the metre-built WebGL shader (crGlowShader and its mesh) is deleted and the engine's glow stack paints the session features from a second seat (crGlow source, cr-glow layers, applyGlow paints both seats from the one GLOW preset, manageCrPulse mirrors managePulse); syncCrGlow sinks the stitched features through GLP.setCrGlow. Rollback: revert the merge -> Beta 1.321.",
+   "fix_id": "glow-phase",
+   "id": "glow-phase-shader-layer-gone",
+   "pattern": "id: 'crGlowShader', type: 'custom'",
+   "type": "grep_absent"
+  },
+  {
+   "id": "glow-phase-seat-install",
+   "type": "grep_present",
+   "pattern": "function seatCrGlow(gl)",
+   "fix_id": "glow-phase",
+   "fix": "Glow Phase (Beta 1.322, Andrew's two reports of 2026-12-01): (1) the in-route selection glow covers the selected stretch's full painted extent, feathered tips included - selectedGeom also returns the clipped line before boundarySplit (full) and buildSelGlow draws on it; a stretch wholly inside a fade zone now glows too. (2) The create trim glow is IDENTICAL to the in-route glow: the metre-built WebGL shader (crGlowShader and its mesh) is deleted and the engine's glow stack paints the session features from a second seat (crGlow source, cr-glow layers, applyGlow paints both seats from the one GLOW preset, manageCrPulse mirrors managePulse); syncCrGlow sinks the stitched features through GLP.setCrGlow. Rollback: revert the merge -> Beta 1.321.",
+   "added": "2026-12-01",
+   "file": "parts/engine.js"
+  },
+  {
+   "id": "glow-phase-seat-call",
+   "type": "grep_present",
+   "pattern": "window.GLP.seatCrGlow(map)",
+   "fix_id": "glow-phase",
+   "fix": "Glow Phase (Beta 1.322, Andrew's two reports of 2026-12-01): (1) the in-route selection glow covers the selected stretch's full painted extent, feathered tips included - selectedGeom also returns the clipped line before boundarySplit (full) and buildSelGlow draws on it; a stretch wholly inside a fade zone now glows too. (2) The create trim glow is IDENTICAL to the in-route glow: the metre-built WebGL shader (crGlowShader and its mesh) is deleted and the engine's glow stack paints the session features from a second seat (crGlow source, cr-glow layers, applyGlow paints both seats from the one GLOW preset, manageCrPulse mirrors managePulse); syncCrGlow sinks the stitched features through GLP.setCrGlow. Rollback: revert the merge -> Beta 1.321.",
+   "added": "2026-12-01",
+   "file": "parts/create-pick.js"
+  },
+  {
+   "id": "glow-phase-pulse-seat",
+   "type": "grep_present",
+   "pattern": "function pulseSeat(seat, want, apply)",
+   "fix_id": "glow-phase",
+   "fix": "Glow Phase (Beta 1.322, Andrew's two reports of 2026-12-01): (1) the in-route selection glow covers the selected stretch's full painted extent, feathered tips included - selectedGeom also returns the clipped line before boundarySplit (full) and buildSelGlow draws on it; a stretch wholly inside a fade zone now glows too. (2) The create trim glow is IDENTICAL to the in-route glow: the metre-built WebGL shader (crGlowShader and its mesh) is deleted and the engine's glow stack paints the session features from a second seat (crGlow source, cr-glow layers, applyGlow paints both seats from the one GLOW preset, manageCrPulse mirrors managePulse); syncCrGlow sinks the stitched features through GLP.setCrGlow. Rollback: revert the merge -> Beta 1.321.",
+   "added": "2026-12-01",
+   "file": "parts/engine.js"
+  },
+  {
+   "id": "glow-phase-seat-style-defer",
+   "type": "grep_present",
+   "file": "parts/engine.js",
+   "pattern": "gl.once('style.load', () => seatCrGlow(gl))",
+   "fix_id": "glow-phase",
+   "note": "Glow Phase (PR #311, Codex round 3): the cold create seat defers to style.load instead of throwing into the boot ready queue."
   }
  ]
 }

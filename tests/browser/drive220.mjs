@@ -104,10 +104,13 @@ const B = await J(`(() => {
   const layers = (map.getStyle().layers || []).map(l => l.id);
   const firstLabel = layers.findIndex(id => { const l = map.getStyle().layers.find(x => x.id === id); return l && l.type === 'symbol' && l.layout && l.layout['text-field']; });
   const idx = id => layers.indexOf(id);
-  return { firstLabel, draft: ['crDraftCase', 'crDraftLineDim', 'crDraftLine', 'crDraftLineActive', 'crDraftHit'].map(idx), glow: idx('crGlowShader') };
+  return { firstLabel, caseIdx: idx('crDraftCase'), shader: idx('crGlowShader'),
+    draft: ['crDraftCase', 'crDraftLineDim', 'crDraftLine', 'crDraftLineActive', 'crDraftHit'].map(idx),
+    glow: ['cr-glow1', 'cr-glow2', 'cr-glow3', 'cr-glow4', 'cr-glow5'].map(idx) };
 })()`);
-ok('B1 every draft layer (and the trim glow) seats BELOW the first label layer | first label at ' + B.firstLabel + ', draft at ' + JSON.stringify(B.draft) + ', glow at ' + B.glow,
-  B.firstLabel > -1 && B.draft.every(i => i > -1 && i < B.firstLabel) && (B.glow === -1 || B.glow < B.firstLabel));
+ok('B1 every draft layer seats BELOW the first label layer, the trim glow (the engine cr-glow stack) seats below the labels AND below crDraftCase, and the WebGL shader layer is gone'
+  + ' | first label at ' + B.firstLabel + ', draft at ' + JSON.stringify(B.draft) + ', glow at ' + JSON.stringify(B.glow) + ', shader at ' + B.shader,
+  B.firstLabel > -1 && B.draft.every(i => i > -1 && i < B.firstLabel) && B.glow.every(i => i > -1 && i < B.firstLabel && i < B.caseIdx) && B.shader === -1);
 await ev(`(() => { map.jumpTo({ center: [-79.564038, 43.812494], zoom: 17, pitch: 0 }); return true; })()`);
 const bLive = await poll(`(() => { try { const seen = new Set(); for (const f of map.queryRenderedFeatures({ layers: ['roads_labels_major', 'roads_labels_minor'] })) { if (f.properties && f.properties.name) seen.add(f.properties.name); } return seen.has('Tina Place'); } catch (e) { return false; } })()`, 30000);
 const B2 = await J(`(() => { let draftFeats = 0; try { draftFeats = map.queryRenderedFeatures({ layers: ['crDraftLine', 'crDraftLineActive'] }).length; } catch (e) {} return { draftFeats }; })()`);

@@ -319,6 +319,7 @@ type EngineMap = {
   setLayerZoomRange(id: string, min: number, max: number): void;
   setLayoutProperty(id: string, name: string, value: unknown): void;
   setPaintProperty(id: string, name: string, value: unknown): void;
+  once(event: string, listener: () => void): void;
 };
 type WidthCurve = [string, string[], string[], ...number[]];
 type EngineGlowLayer = { p?: number, s?: number, b: number, o: number, a: number, c?: string };
