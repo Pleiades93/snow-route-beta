@@ -4,16 +4,16 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "canonical_registry_sha256": "fab6e22586c5f56ff48b5f4bfe88b1ac3915b472c4748aded8eb40ee9bb73ad7",
+  "canonical_registry_sha256": "860cad60fc95b2a524ef85d3a2345cddddce21122c495371a45850de64e422ee",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
-  "canonical_runner_sha256": "791a97b5f9df19e378f00efb46f733cccf5954569031f65c089bfef3815eecf6",
+  "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "canonical": 1987,
+   "canonical": 1988,
    "included": 1954,
-   "excluded_total": 33,
+   "excluded_total": 34,
    "excluded_by_reason": {
-    "target outside the repo tree": 19,
+    "target outside the repo tree": 20,
     "command references paths outside the repo tree": 10,
     "cron_job: no scheduler in CI": 4
    }

@@ -161,7 +161,8 @@ def main():
             manuals.append(p['id'])
             print(f"MANUAL  {p['id']}: {detail}")
         elif ok:
-            print(f"PASS    {p['id']}")
+            note = f": {detail}" if detail.startswith("exit 0 on retry") else ""
+            print(f"PASS    {p['id']}{note}")
         else:
             fails.append(p['id'])
             print(f"FAIL    {p['id']}: {detail} — fix: {p.get('fix', '')[:90]}")
