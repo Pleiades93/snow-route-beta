@@ -119,9 +119,14 @@ export function syncVerdict(seriesA, seriesB) {
   };
   const a = one(seriesA), b = one(seriesB);
   if (a.completeAt === null || b.completeAt === null) {
-    return { completeAtA: a.completeAt, completeAtB: b.completeAt, gap: null, span: 0, pass: false };
+    // Unobserved is a distinct outcome, named here so the caller
+    // never renders it as a measured sync.
+    const unobserved = [];
+    if (a.completeAt === null) unobserved.push('A');
+    if (b.completeAt === null) unobserved.push('B');
+    return { completeAtA: a.completeAt, completeAtB: b.completeAt, gap: null, span: 0, pass: false, unobserved };
   }
   const gap = Math.abs(a.completeAt - b.completeAt);
   const span = Math.max(a.span, b.span);
-  return { completeAtA: a.completeAt, completeAtB: b.completeAt, gap, span, pass: gap <= Math.max(SYNC_FLOOR_MS, span) };
+  return { completeAtA: a.completeAt, completeAtB: b.completeAt, gap, span, pass: gap <= Math.max(SYNC_FLOOR_MS, span), unobserved: [] };
 }

@@ -5060,6 +5060,56 @@
    "red": "1 of 19 checks fails under the mutation, exactly C3: cr-glow4 reads 9.1 px at z14 and 118.3 px at z19 against the recipe's 7.63 / 55.5; blurEq stays true, every other check green",
    "green": "19/19 at the shipped bytes (shared glow-profile.mjs; C4 comment is an ownership note)",
    "issued": "2026-12-02 glow-fix2 r4 (ship bytes)"
+  },
+  {
+   "id": "check-fixes-drive219",
+   "check": "tests/browser/drive219.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive219.mjs": "288b54949237b57f2dd959977e10708cab15cd52503b3898179453dedd050df7",
+    "tests/browser/lane-judge.mjs": "d27ec2b74b126e56eb3d1209823ea9966a020ee1c220c64ccc9a45afed5fc7f5"
+   },
+   "mutation": "syncVerdict's unobserved outcome removed (the pre-fix judge), and at drive level A6's road count series zeroed in a staged copy so the sampler never observes the road group",
+   "red": "pre-fix judge: selftest-lane219 S9-S13 fail (20 passed, 5 failed - work/check-fixes-2026-12-03/selftest-failfirst.log); the same shape in production: Dec 3 nightly run 47046412631, A6 failed rendering the fallbacks '+0 ms / gap -1 ms / span 0 ms'",
+   "green": "post-fix: selftest 25/25; staged drive219 fails A6 alone of 38 as INSUFFICIENT OBSERVATION naming basemap road names with raw completeAt road=null (drive219-staged-unobserved.log); full drive219 38/38 at final bytes (drive219-final.log)",
+   "issued": "2026-12-03 check-fixes"
+  },
+  {
+   "id": "check-fixes-e2e-e20",
+   "check": "tests/browser/e2e-offline.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/e2e-offline.mjs": "7ae294de785c45cebdc358e05ee9854605f3eb3049bd67b5f46b875d6b86d5b2"
+   },
+   "mutation": "delayed-put staging: pack put promises resolve at once while the real commits land 2500 ms later (the Dec 3 mid-put shape); never-lands variant: puts 2, 42 and 43 throw on every pass, proxy kept through r2",
+   "red": "old census under the staging: E20 FAILS with r1.n 40 against the settled 42 (e2e-staged-delay-oldcensus.log); the round's first settle design (1 s stability window) also failed the staging, reading a stable n=0 (e2e-staged-delay-newcensus.log)",
+   "green": "settled census under the same staging: E20 PASSES, r1.n 42 settled reads 19, r2.n 43, suite 47/47 (e2e-staged-delay-newcensus2.log); never-lands variant FAILS E20 with r1/r2 n 40 settled, failed 3, flag null (e2e-staged-neverlands-newcensus.log); clean final bytes 47/47 (e2e-final.log)",
+   "issued": "2026-12-03 check-fixes"
+  },
+  {
+   "id": "check-fixes-selftest-lane219",
+   "check": "tests/browser/selftest-lane219.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/selftest-lane219.mjs": "67b55ea6a396275af521bafca320afc9f3411f19407eb0d1c7df4f5116417a63",
+    "tests/browser/lane-judge.mjs": "d27ec2b74b126e56eb3d1209823ea9966a020ee1c220c64ccc9a45afed5fc7f5"
+   },
+   "mutation": "syncVerdict without the unobserved field (the pre-fix judge)",
+   "red": "S9-S13 fail against the pre-fix judge: 20 passed, 5 failed (selftest-failfirst.log)",
+   "green": "25/25 with the unobserved field; S12 still fails an observed desync on its measured 3900 ms gap, S10 pins the Dec 3 shape (unobserved names B)",
+   "issued": "2026-12-03 check-fixes"
+  },
+  {
+   "id": "check-fixes-e2e-e20-r2",
+   "check": "tests/browser/e2e-offline.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/e2e-offline.mjs": "ef48973875885a87c154a1a61ab71876660a286a10295a5bc593389bb98e5e93"
+   },
+   "mutation": "delayed-put staging: pack put promises resolve at once while the real commits land 2500 ms later (the Dec 3 mid-put shape); never-lands variant: puts 2, 42 and 43 throw on every pass, proxy kept through r2",
+   "red": "old census under the staging: E20 FAILS with r1.n 40 against the settled 42 (e2e-staged-delay-oldcensus.log); the round's first settle design (1 s stability window) also failed the staging, reading a stable n=0 (e2e-staged-delay-newcensus.log)",
+   "green": "settled census under the same staging: E20 PASSES, r1.n 42 settled reads 19, r2.n 43, suite 47/47 (e2e-staged-delay-newcensus2.log); never-lands variant FAILS E20 with r1/r2 n 40 settled, failed 3, flag null (e2e-staged-neverlands-newcensus.log); clean final bytes (post line-wrap for the PR limits) 47/47, E20 r1.n 41 settled, r2.n 42 (e2e-final2.log)",
+   "issued": "2026-12-03 check-fixes"
   }
  ]
 }

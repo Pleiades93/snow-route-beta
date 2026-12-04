@@ -456,9 +456,18 @@ try {
   const q20 = await poll(`localStorage.getItem('snowroute.v5.packmig') === ${JSON.stringify(FIX_FP)}`, 300000);
   await ev2(`(async () => { const sample = ${JSON.stringify(baseKeys.filter(u => u.includes('tiles.basemaps.cartocdn.com')).slice(0, 3))}; await caches.delete('snowroute-offline-v1'); const tc = await caches.open('snowroute-tiles-v1'); for (const u of sample) { if (!(await tc.match(u))) await tc.put(u, new Response('x')); } localStorage.removeItem('snowroute.v5.packmig'); return true; })()`);
   await ev2(`(() => { const realOpen = CacheStorage.prototype.open.bind(caches); let n = 0; caches.open = async (name) => { const c = await realOpen(name); if (name !== 'snowroute-offline-v1') return c; return new Proxy(c, { get(t, p) { if (p === 'put') return async (rq, rs) => { n++; if (n === 2) throw new Error('injected pack write failure'); return t.put(rq, rs); }; const v = t[p]; return typeof v === 'function' ? v.bind(t) : v; } }); }; window.__restoreOpen = () => { caches.open = realOpen; }; return true; })()`);
-  const r1 = JSON.parse(await ev2(`(async () => { const r = await migratePack(); const oc = await caches.open('snowroute-offline-v1'); return JSON.stringify({ ok: !!(r && r.ok), why: (r && r.why) || null, failed: (r && r.failed) || 0, n: (await oc.keys()).length, flag: localStorage.getItem('snowroute.v5.packmig') }); })()`));
+  // Settled census: poll the pack count until it holds still - a mid-put copy is invisible to keys().
+  const SETTLED_COUNT = `const settledCount = async (oc) => { let last = -1, stableSince = 0, reads = 0; const t0 = Date.now();
+    while (Date.now() - t0 < 30000) { const n = (await oc.keys()).length; reads++; const now = Date.now();
+    if (n !== last) { last = n; stableSince = now; } else if (now - t0 >= 3000 && now - stableSince >= 1000) return { n, settled: true, reads };
+    await new Promise((res) => setTimeout(res, 200)); } return { n: last, settled: false, reads }; };`;
+  const r1 = JSON.parse(await ev2(`(async () => { ${SETTLED_COUNT} const r = await migratePack(); const oc = await caches.open('snowroute-offline-v1');
+    const c = await settledCount(oc); return JSON.stringify({ ok: !!(r && r.ok), why: (r && r.why) || null, failed: (r && r.failed) || 0,
+    n: c.n, settled: c.settled, reads: c.reads, flag: localStorage.getItem('snowroute.v5.packmig') }); })()`));
   await ev2(`(() => { window.__restoreOpen(); return true; })()`);
-  const r2 = JSON.parse(await ev2(`(async () => { const r = await migratePack(); const oc = await caches.open('snowroute-offline-v1'); return JSON.stringify({ ok: !!(r && r.ok), why: (r && r.why) || null, failed: (r && r.failed) || 0, n: (await oc.keys()).length, flag: localStorage.getItem('snowroute.v5.packmig'), fp: ${JSON.stringify(FIX_FP)} }); })()`));
+  const r2 = JSON.parse(await ev2(`(async () => { ${SETTLED_COUNT} const r = await migratePack(); const oc = await caches.open('snowroute-offline-v1');
+    const c = await settledCount(oc); return JSON.stringify({ ok: !!(r && r.ok), why: (r && r.why) || null, failed: (r && r.failed) || 0,
+    n: c.n, settled: c.settled, reads: c.reads, flag: localStorage.getItem('snowroute.v5.packmig'), fp: ${JSON.stringify(FIX_FP)} }); })()`));
   ok('E20 a failed pack copy leaves the flag UNSET and a retry completes the migration, landing exactly the failed copies (Beta 1.95, SR-194-05) | q20 ' + q20 + ' r1 ' + JSON.stringify(r1) + ' r2 ' + JSON.stringify(r2), q20 === true && hasFn === true && r1.ok === false && r1.flag === null && r2.ok === true && r2.flag === r2.fp && r2.n === r1.n + 1);
 } catch (e) { ok('E20 pack migration failure leaves flag unset, retry completes (Beta 1.95, SR-194-05) | threw ' + String(e).slice(0, 150), false); }
 

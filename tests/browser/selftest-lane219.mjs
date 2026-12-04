@@ -126,5 +126,17 @@ check('S7 a group placing zero names in every sample never completes: fails (the
 check('S8 both groups all-zero: fails',
   syncVerdict(N([[0, 0], [500, 0]]), N([[0, 0], [500, 0]])).pass === false);
 
+// ---------- unobserved groups are NAMED, never rendered as a measured sync ----------
+check('S9 an empty titles series: unobserved names A, gap stays null, fails',
+  (() => { const v = syncVerdict([], N([[0, 40]])); return v.pass === false && v.gap === null && v.completeAtA === null && JSON.stringify(v.unobserved) === '["A"]'; })());
+check('S10 the Dec 3 shape - titles complete, road series all-zero: unobserved names B',
+  (() => { const v = syncVerdict(N([[0, 0], [500, 30], [900, 30]]), N([[0, 0], [500, 0], [900, 0]])); return v.pass === false && v.gap === null && v.completeAtB === null && JSON.stringify(v.unobserved) === '["B"]'; })());
+check('S11 both groups all-zero: unobserved names A and B',
+  (() => { const v = syncVerdict(N([[0, 0], [500, 0]]), N([[0, 0], [500, 0]])); return v.pass === false && JSON.stringify(v.unobserved) === '["A","B"]'; })());
+check('S12 an observed desync still fails on its measured gap, unobserved empty',
+  (() => { const v = syncVerdict(N([[0, 0], [4000, 0], [4100, 12], [4300, 30]]), N([[0, 5], [100, 20], [400, 40]])); return v.pass === false && v.gap === 3900 && JSON.stringify(v.unobserved) === '[]'; })());
+check('S13 an observed pass carries unobserved empty',
+  (() => { const v = syncVerdict(N([[0, 0], [300, 30]]), N([[0, 0], [900, 40]])); return v.pass === true && JSON.stringify(v.unobserved) === '[]'; })());
+
 console.log(`selftest-lane219: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
