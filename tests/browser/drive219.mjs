@@ -210,7 +210,15 @@ ok('A7 ONE NAME SET at the end of the window: the observed route street\'s basem
 const aSettledSlice = A.samples.filter((x) => x.t >= A.moveEndAt); // A6 judges the SETTLED frame only: over the whole window the road group reaches its max during the wide flight view whenever the warm pick left its tiles cached (measured: road completion at +359 ms against titles at +5400 ms on a warm local run - a completion-bracket artifact, not a desync), while the defect this check exists for is names missing AFTER landing
 const countSeries = (samples, group) => samples.map((x) => ({ t: x.t, n: Object.keys((x.groups && x.groups[group] && x.groups[group].names) || {}).length }));
 const aSync = syncVerdict(countSeries(aSettledSlice, 'titles'), countSeries(aSettledSlice, 'road'));
-ok('A6 THE SYNC AT THE SETTLED FRAME: titles and basemap road names complete in the same WAVE once the flight lands - '
+if (aSync.unobserved.length) {
+  const aUnobsNames = aSync.unobserved.map((g) => (g === 'A' ? 'titles' : 'basemap road names')).join(' and ');
+  ok('A6 INSUFFICIENT OBSERVATION at the settled frame: the sampler never observed ' + aUnobsNames
+    + ' placing a single name in the settled window (raw completeAt: titles=' + aSync.completeAtA + ', road names=' + aSync.completeAtB
+    + '; null = never completed) - no gap was measured, so this failure is the insufficient-observation shape, '
+    + 'NOT a measured desync, and it is citable only as that shape. A group truly placing no names would be a nameless map; '
+    + 'a sampler that never caught it placing any is a blind window; this drive cannot tell them apart, so it fails naming the shape',
+    false);
+} else ok('A6 THE SYNC AT THE SETTLED FRAME: titles and basemap road names complete in the same WAVE once the flight lands - '
   + 'the gap between their completion times no larger than the longer group\'s own streaming span, floored at 3000 ms (titles complete at +'
   + Math.round((aSync.completeAtA ?? A.moveEndAt) - A.moveEndAt) + ' ms, road names at +' + Math.round((aSync.completeAtB ?? A.moveEndAt) - A.moveEndAt)
   + ' ms from moveend; gap ' + Math.round(aSync.gap ?? -1) + ' ms, span ' + Math.round(aSync.span) + ' ms. '

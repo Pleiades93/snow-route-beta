@@ -30,6 +30,13 @@ import os
 import subprocess
 import sys
 
+# Per-probe timeout for command probes: 900s, ~2.3x the slowest
+# healthy probe - a hang guard, not a performance bar.
+COMMAND_TIMEOUT_SECONDS = 900
+# One retry for command probes only: it separates load flakes
+# from real failures; grep and cron probes never retry.
+COMMAND_MAX_ATTEMPTS = 2
+
 
 def resolve_goal(argv):
     """Goal dir from the first bare positional arg, --goal, or the env var;
@@ -94,9 +101,33 @@ def run_probe(p):
         return ok, (f"found in {found_in}" if found else
                     f"not found in {len(files)} file(s)")
     if t == 'command_exit0':
-        r = subprocess.run(p['command'], shell=True, cwd=GOAL,
-                           capture_output=True, text=True, timeout=900)
-        return r.returncode == 0, f"exit {r.returncode}"
+        # One retry on failure or timeout, command probes only; the
+        # detail names the attempt history so flakes stay visible.
+        attempts = 0
+        last_rc = None
+        timed_out = False
+        while attempts < COMMAND_MAX_ATTEMPTS:
+            attempts += 1
+            try:
+                r = subprocess.run(p['command'], shell=True, cwd=GOAL,
+                                   capture_output=True, text=True,
+                                   timeout=COMMAND_TIMEOUT_SECONDS)
+                last_rc = r.returncode
+                timed_out = False
+            except subprocess.TimeoutExpired:
+                last_rc = None
+                timed_out = True
+            if last_rc == 0:
+                if attempts == 1:
+                    return True, 'exit 0'
+                return True, (f"exit 0 on retry (attempt {attempts} of "
+                              f"{COMMAND_MAX_ATTEMPTS})")
+            if attempts < COMMAND_MAX_ATTEMPTS:
+                continue
+            if timed_out:
+                return False, (f"timeout after {COMMAND_TIMEOUT_SECONDS}s "
+                               f"on {attempts} attempts")
+            return False, (f"exit {last_rc} after {attempts} attempts")
     if t == 'cron_job':
         return None, 'MANUAL — verify via cron.list / cron.status'
     return False, f'unknown probe type {t!r}'

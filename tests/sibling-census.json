@@ -9570,6 +9570,12 @@
     "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
    },
    "issued": "2026-12-02 glow-fix2 r2 (final bytes)"
+  },
+  {
+   "id": "check-fixes",
+   "kind": "machinery-exempt",
+   "reason": "Machinery only: check-fixes round (Dec 3 nightly diagnosis) changes test observation plumbing - lane-judge syncVerdict gains an unobserved outcome, drive219 A6 renders it as INSUFFICIENT OBSERVATION, selftest-lane219 fixtures S9-S13, e2e-offline E20 censuses take a settled read - and changes no parts/ surface, so there are no anchors to enumerate.",
+   "issued": "2026-12-03 check-fixes"
   }
  ]
 }
