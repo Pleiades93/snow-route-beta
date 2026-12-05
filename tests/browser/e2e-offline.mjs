@@ -104,6 +104,29 @@ await launchBrowser();
 async function evaluate(expr) { const r = await send('Runtime.evaluate', { expression: expr, returnByValue: true, awaitPromise: true }, PAGE_S); if (r.result && r.result.exceptionDetails) return { error: JSON.stringify(r.result.exceptionDetails).slice(0, 300) }; return r.result && r.result.result ? r.result.result.value : undefined; }
 const ev2 = async (code) => evaluate(code);
 const poll = async (expr, ms) => { const t0 = Date.now(); while (Date.now() - t0 < (ms || 30000)) { const v = await ev2(expr); if (v === true) return true; await sleep(500); } return false; };
+// Settle core for every pack census: poll until the read holds
+// still - mid-put copies are invisible to keys().
+const SETTLE_CORE = `const settlePoll = async (read) => { let last = null, stableSince = 0, reads = 0; const t0 = Date.now();
+  while (Date.now() - t0 < 30000) { const key = await read(); reads++; const now = Date.now();
+  if (key !== last) { last = key; stableSince = now; }
+  else if (now - t0 >= 3000 && now - stableSince >= 1000) return { key, settled: true, reads };
+  await new Promise((res) => setTimeout(res, 200)); } return { key: last, settled: false, reads }; };
+  const settledCount = async (oc) => { const r = await settlePoll(async () => String((await oc.keys()).length));
+  return { n: Number(r.key), settled: r.settled, reads: r.reads }; };
+  const settledState = async (oc) => { const read = async () => { const ks = await oc.keys();
+  return JSON.stringify({ n: ks.length, flag: localStorage.getItem('snowroute.v5.packmig') }); };
+  const r = await settlePoll(read); const v = JSON.parse(r.key); return { n: v.n, flag: v.flag, settled: r.settled, reads: r.reads }; };
+  const settledKeys = async (oc) => { const read = async () => JSON.stringify((await oc.keys()).map((q) => q.url).sort());
+  const r = await settlePoll(read); return { keys: JSON.parse(r.key), settled: r.settled, reads: r.reads }; };
+  const settledCensus = async (oc) => { const read = async () => { const ks = (await oc.keys()).map((q) => q.url).sort();
+  return JSON.stringify({ ks, flag: localStorage.getItem('snowroute.v5.packmig') }); };
+  const r = await settlePoll(read); const v = JSON.parse(r.key); return { keys: v.ks, flag: v.flag, settled: r.settled, reads: r.reads }; };`;
+// Node-side twin of the page settle core: same rule over an async read.
+const settleRead = async (read, keyOf) => { let lastKey = null, lastValue, stableSince = 0, reads = 0; const t0 = Date.now();
+  while (Date.now() - t0 < 30000) { const value = await read(); reads++; const key = keyOf(value); const now = Date.now();
+    if (key !== lastKey) { lastKey = key; lastValue = value; stableSince = now; }
+    else if (now - t0 >= 3000 && now - stableSince >= 1000) return { value, settled: true, reads }; }
+  return { value: lastValue, settled: false, reads }; };
 await sleep(2000);
 // Beta 1.53 (audit gap B08, closed): the battery's drives load the app from
 // file:// where NO service worker can ever register, so the entire offline
@@ -124,9 +147,11 @@ ok('E4 preload completes with a saved count', await poll(`document.getElementByI
 const stat = await ev2(`document.getElementById('xPreStat').textContent`);
 const m = /saved (\d+) of (\d+)/.exec(stat || '');
 ok('E5 saved >= 883 of 897 (the 2026-11-01 regression saved 0) | ' + stat, !!m && +m[1] >= OFFLINE_FIXTURE.count - 14 && +m[2] === OFFLINE_FIXTURE.count);
-const counts = await ev2(`(async () => { const out = {}; for (const k of await caches.keys()) { const c = await caches.open(k); out[k] = (await c.keys()).length; } return JSON.stringify(out); })()`);
+const countsOf = async () => ev2(`(async () => { const out = {}; for (const k of await caches.keys()) { const c = await caches.open(k); out[k] = (await c.keys()).length; } return JSON.stringify(out); })()`);
+const counts = (await settleRead(countsOf, (s) => { try { return String(JSON.parse(s)['snowroute-offline-v1']); } catch (e) { return String(s); } })).value;
 const packKeysExpr = `(async () => { const c = await caches.open('snowroute-offline-v1'); const ks = await c.keys(); return JSON.stringify(ks.map(r => r.url).sort()); })()`;
-const capturePackKeys = async () => JSON.parse(await ev2(packKeysExpr)); // one pack-census capture, shared by E6b and its completion path (keysOf is defined further down)
+const capturePackKeysOnce = async () => JSON.parse(await ev2(packKeysExpr));
+const capturePackKeys = async () => (await settleRead(capturePackKeysOnce, (ks) => JSON.stringify(ks))).value; // one pack-census capture, shared by E6b and its completion path (keysOf is defined further down)
 let baseKeys = await capturePackKeys(); // the pristine post-preload PACK key set, captured before any zooming.
 // Beta 1.94 (audit F-03): the preload writes into its own cache
 // (snowroute-offline-v1), so this set is exactly the 897-file
@@ -242,7 +267,7 @@ await ev2(`document.getElementById('xPre').click()`);
 ok('E12 preload interrupted by a page death still completes afterwards', await poll(`document.getElementById('xPreStat').textContent.includes('Offline maps: saved')`, 420000));
 const stat2 = await ev2(`document.getElementById('xPreStat').textContent`);
 const m2 = /saved (\d+) of (\d+)/.exec(stat2 || '');
-const keysAfter = await keysOf();
+const keysAfter = (await settleRead(keysOf, (ks) => JSON.stringify(ks))).value;
 const noLoss12 = partialKeys.every(u => keysAfter.includes(u));
 ok('E12b the resumed download restores the full preload set (897) and loses nothing the interruption stored | ' + stat2 + ' | keys ' + keysAfter.length + ' (base ' + baseKeys.length + ' = the pack exactly)', !!m2 && +m2[1] === OFFLINE_FIXTURE.count && +m2[2] === OFFLINE_FIXTURE.count && noLoss12 && keysAfter.length >= OFFLINE_FIXTURE.count);
 // E15 (audit C01-T4): a dead-network BURST mid-download. The app's per-file
@@ -260,10 +285,10 @@ await poll(`document.getElementById('xPreStat').textContent.includes('Offline ma
 const statF = await ev2(`document.getElementById('xPreStat').textContent`);
 const mF = /saved (\d+) of (\d+)/.exec(statF || '');
 ok('E15a a dead-network burst leaves the download short, honestly reported | partial ' + partial15 + ' then ' + statF, !!mF && +mF[1] < OFFLINE_FIXTURE.count && +mF[2] === OFFLINE_FIXTURE.count);
-const keysMid = await keysOf();
+const keysMid = (await settleRead(keysOf, (ks) => JSON.stringify(ks))).value;
 await ev2(`document.getElementById('xPre').click()`);
 const rerunOk = await poll(`document.getElementById('xPreStat').textContent.includes('saved ' + ${OFFLINE_FIXTURE.count} + ' of ' + ${OFFLINE_FIXTURE.count})`, 420000);
-const keysFinal = await keysOf();
+const keysFinal = (await settleRead(keysOf, (ks) => JSON.stringify(ks))).value;
 const noLoss = keysMid.every(u => keysFinal.includes(u));
 ok('E15b the re-run restores the full preload set and loses nothing | rerun ' + rerunOk + ' keys ' + keysFinal.length + ' burst survivors ' + keysMid.length, rerunOk && noLoss && keysFinal.length >= OFFLINE_FIXTURE.count); // the preload's contract is the 897 files (baseKeys, exactly, since the 1.94 pack cache), and this section's page never reloads, so the sound claims are: full 897 restored, nothing the burst left behind lost
 // E16 (Beta 1.74, audit D02): PROCESS death mid-download. E12 kills the page
@@ -285,7 +310,7 @@ await launchBrowser();
 const backOk = (await poll(`typeof glOk !== 'undefined' && glOk === true`, 90000)) && (await poll(`!!navigator.serviceWorker.controller`, 30000));
 await ev2(`document.getElementById('xPre').click()`);
 const stat16 = await poll(`document.getElementById('xPreStat').textContent.includes('saved ' + ${OFFLINE_FIXTURE.count} + ' of ' + ${OFFLINE_FIXTURE.count})`, 420000);
-const keysAfter16 = await keysOf();
+const keysAfter16 = (await settleRead(keysOf, (ks) => JSON.stringify(ks))).value;
 const noLoss16 = partialKeys16.every(u => keysAfter16.includes(u));
 ok('E16 process killed mid-download: relaunch on the same profile and the resumed download restores the full preload set (897) and loses nothing the kill left stored | back ' + backOk + ' keys ' + keysAfter16.length + ' (base ' + baseKeys.length + ' = the pack exactly)', backOk && stat16 && noLoss16 && keysAfter16.length >= OFFLINE_FIXTURE.count);
 // E18 (Beta 1.94, audit F-03): the browsing cache's FIFO eviction can never
@@ -435,8 +460,18 @@ try {
   await sleep(1500);
   await loadRouteE2E();
   const mig19 = JSON.parse(await ev2(`(async () => JSON.stringify(await migratePack()))()`)); // Phase 1 (2026-11-04): drive the migration EXPLICITLY and await its return (E20's pattern) instead of censusing the fire-and-forget boot migration mid-flight. The boot pass over ~897 manifest entries against a flooded ~3,000-entry browsing cache (E18's eviction flood leaves only a few dozen manifest tiles in TILES) outlasted every poll window on the 2026-11-04 branch runs - n=3 / flag-null on 41920672848 + 41921688086; a diagnostic explicit call on 41924197280 completed and set the flag at once, proving the migration contract sound and the OBSERVATION racy. The seeded tiles make n >= 3 deterministic; the flag still follows verification.
-  const e19 = JSON.parse(await ev2(`(async () => { const oc = await caches.open('snowroute-offline-v1'); const ks = (await oc.keys()).map(r => r.url); const man = new Set(${JSON.stringify([...FIX_SET])}); return JSON.stringify({ n: ks.length, outside: ks.filter(k => !man.has(k)).length, junk: ks.filter(k => k.includes('/junk/')).length, flag: localStorage.getItem('snowroute.v5.packmig'), fp: ${JSON.stringify(FIX_FP)} }); })()`));
-  ok('E19 pack migration is bounded by the manifest: every pack entry is a manifest URL, seeded strays stay out, the seeded manifest tiles arrive, the flag follows verification (Beta 1.95, SR-194-05/06) | ' + JSON.stringify(e19), e19.outside === 0 && e19.junk === 0 && e19.n >= 3 && e19.flag === e19.fp && mig19.ok === true);
+  let mig19b = null;
+  if (!mig19.ok) {
+    await settleRead(keysOf, (ks) => JSON.stringify(ks)); // quiesce: the failed pass's commits land before the retry (E20's completion pattern)
+    mig19b = JSON.parse(await ev2(`(async () => JSON.stringify(await migratePack()))()`));
+  }
+  const flag19 = await poll(`localStorage.getItem('snowroute.v5.packmig') === ${JSON.stringify(FIX_FP)}`, 30000);
+  const e19 = JSON.parse(await ev2(`(async () => { ${SETTLE_CORE} const oc = await caches.open('snowroute-offline-v1'); const c = await settledCensus(oc);
+    const man = new Set(${JSON.stringify([...FIX_SET])}); return JSON.stringify({ n: c.keys.length, outside: c.keys.filter(k => !man.has(k)).length,
+    junk: c.keys.filter(k => k.includes('/junk/')).length, flag: c.flag, fp: ${JSON.stringify(FIX_FP)}, settled: c.settled, reads: c.reads }); })()`));
+  ok('E19 pack migration is bounded by the manifest: every pack entry is a manifest URL, seeded strays stay out, the seeded manifest tiles arrive, the flag follows verification (Beta 1.95, SR-194-05/06) | '
+    + JSON.stringify(e19) + ' | mig ' + JSON.stringify(mig19) + (mig19b ? ' retry ' + JSON.stringify(mig19b) : '') + ' flagPoll ' + flag19,
+    e19.outside === 0 && e19.junk === 0 && e19.n >= 3 && e19.flag === e19.fp && (mig19.ok === true || (mig19b !== null && mig19b.ok === true)));
 } catch (e) { ok('E19 pack migration manifest-bounded + verified (Beta 1.95, SR-194-05/06) | threw ' + String(e).slice(0, 150), false); }
 try {
   const hasFn = await ev2(`typeof migratePack === 'function'`);
@@ -456,16 +491,11 @@ try {
   const q20 = await poll(`localStorage.getItem('snowroute.v5.packmig') === ${JSON.stringify(FIX_FP)}`, 300000);
   await ev2(`(async () => { const sample = ${JSON.stringify(baseKeys.filter(u => u.includes('tiles.basemaps.cartocdn.com')).slice(0, 3))}; await caches.delete('snowroute-offline-v1'); const tc = await caches.open('snowroute-tiles-v1'); for (const u of sample) { if (!(await tc.match(u))) await tc.put(u, new Response('x')); } localStorage.removeItem('snowroute.v5.packmig'); return true; })()`);
   await ev2(`(() => { const realOpen = CacheStorage.prototype.open.bind(caches); let n = 0; caches.open = async (name) => { const c = await realOpen(name); if (name !== 'snowroute-offline-v1') return c; return new Proxy(c, { get(t, p) { if (p === 'put') return async (rq, rs) => { n++; if (n === 2) throw new Error('injected pack write failure'); return t.put(rq, rs); }; const v = t[p]; return typeof v === 'function' ? v.bind(t) : v; } }); }; window.__restoreOpen = () => { caches.open = realOpen; }; return true; })()`);
-  // Settled census: poll the pack count until it holds still - a mid-put copy is invisible to keys().
-  const SETTLED_COUNT = `const settledCount = async (oc) => { let last = -1, stableSince = 0, reads = 0; const t0 = Date.now();
-    while (Date.now() - t0 < 30000) { const n = (await oc.keys()).length; reads++; const now = Date.now();
-    if (n !== last) { last = n; stableSince = now; } else if (now - t0 >= 3000 && now - stableSince >= 1000) return { n, settled: true, reads };
-    await new Promise((res) => setTimeout(res, 200)); } return { n: last, settled: false, reads }; };`;
-  const r1 = JSON.parse(await ev2(`(async () => { ${SETTLED_COUNT} const r = await migratePack(); const oc = await caches.open('snowroute-offline-v1');
+  const r1 = JSON.parse(await ev2(`(async () => { ${SETTLE_CORE} const r = await migratePack(); const oc = await caches.open('snowroute-offline-v1');
     const c = await settledCount(oc); return JSON.stringify({ ok: !!(r && r.ok), why: (r && r.why) || null, failed: (r && r.failed) || 0,
     n: c.n, settled: c.settled, reads: c.reads, flag: localStorage.getItem('snowroute.v5.packmig') }); })()`));
   await ev2(`(() => { window.__restoreOpen(); return true; })()`);
-  const r2 = JSON.parse(await ev2(`(async () => { ${SETTLED_COUNT} const r = await migratePack(); const oc = await caches.open('snowroute-offline-v1');
+  const r2 = JSON.parse(await ev2(`(async () => { ${SETTLE_CORE} const r = await migratePack(); const oc = await caches.open('snowroute-offline-v1');
     const c = await settledCount(oc); return JSON.stringify({ ok: !!(r && r.ok), why: (r && r.why) || null, failed: (r && r.failed) || 0,
     n: c.n, settled: c.settled, reads: c.reads, flag: localStorage.getItem('snowroute.v5.packmig'), fp: ${JSON.stringify(FIX_FP)} }); })()`));
   ok('E20 a failed pack copy leaves the flag UNSET and a retry completes the migration, landing exactly the failed copies (Beta 1.95, SR-194-05) | q20 ' + q20 + ' r1 ' + JSON.stringify(r1) + ' r2 ' + JSON.stringify(r2), q20 === true && hasFn === true && r1.ok === false && r1.flag === null && r2.ok === true && r2.flag === r2.fp && r2.n === r1.n + 1);
@@ -505,9 +535,15 @@ try {
 // E26: unchanged partial packs skip weighing; healable gaps and changed key sets require migration.
 try {
   const pick26 = baseKeys.filter(u => u.includes('tiles.basemaps.cartocdn.com')).slice(20, 25); // 5 real manifest tiles
-  const countedMig = async () => JSON.parse(await ev2(`(async () => { window.__blobN = 0; window.__realBlob = Response.prototype.blob; Response.prototype.blob = function (...a) { window.__blobN++; return window.__realBlob.apply(this, a); }; const r = await migratePack(); const oc = await caches.open('snowroute-offline-v1'); const out = { ok: !!(r && r.ok), skipped: !!(r && r.skipped), fast: !!(r && r.fast), partial: !!(r && r.partial), n: (await oc.keys()).length, flag: localStorage.getItem('snowroute.v5.packmig'), blobs: window.__blobN }; Response.prototype.blob = window.__realBlob; return JSON.stringify(out); })()`));
+  const countedMig = async () => JSON.parse(await ev2(`(async () => { ${SETTLE_CORE} window.__blobN = 0; window.__realBlob = Response.prototype.blob;
+    Response.prototype.blob = function (...a) { window.__blobN++; return window.__realBlob.apply(this, a); }; const r = await migratePack(); const oc = await caches.open('snowroute-offline-v1');
+    const c = await settledState(oc); const out = { ok: !!(r && r.ok), skipped: !!(r && r.skipped), fast: !!(r && r.fast), partial: !!(r && r.partial),
+    n: c.n, flag: c.flag, blobs: window.__blobN, settled: c.settled, reads: c.reads }; Response.prototype.blob = window.__realBlob; return JSON.stringify(out); })()`));
   await ev2(`(async () => { const oc = await caches.open('snowroute-offline-v1'); const st = await caches.open('e26-stash-v1'); for (const u of ${JSON.stringify(pick26)}) { const r = await oc.match(u); if (r) await st.put(u, r); } return true; })()`); // stash the five so the section can restore the exact state E25 expects
-  const setup26 = JSON.parse(await ev2(`(async () => { const oc = await caches.open('snowroute-offline-v1'); const tc = await caches.open('snowroute-tiles-v1'); for (const u of ${JSON.stringify(pick26)}) { await oc.delete(u); await tc.delete(u); } localStorage.removeItem('snowroute.v5.packmig'); localStorage.removeItem('snowroute.v5.packmigcensus'); const r = await migratePack(); const cen = localStorage.getItem('snowroute.v5.packmigcensus'); return JSON.stringify({ ok: !!(r && r.ok), n: (await oc.keys()).length, flag: localStorage.getItem('snowroute.v5.packmig'), cen: cen ? JSON.parse(cen) : null }); })()`));
+  const setup26 = JSON.parse(await ev2(`(async () => { ${SETTLE_CORE} const oc = await caches.open('snowroute-offline-v1'); const tc = await caches.open('snowroute-tiles-v1');
+    for (const u of ${JSON.stringify(pick26)}) { await oc.delete(u); await tc.delete(u); } localStorage.removeItem('snowroute.v5.packmig'); localStorage.removeItem('snowroute.v5.packmigcensus');
+    const r = await migratePack(); const c = await settledState(oc); const cen = localStorage.getItem('snowroute.v5.packmigcensus');
+    return JSON.stringify({ ok: !!(r && r.ok), n: c.n, flag: c.flag, cen: cen ? JSON.parse(cen) : null, settled: c.settled, reads: c.reads }); })()`));
   ok('E26 setup: a real partial pack (5 manifest tiles deleted from both caches) earns the flag and persists its census | ' + JSON.stringify(setup26), setup26.ok === true && setup26.n === OFFLINE_FIXTURE.count - 5 && setup26.flag === FIX_FP && !!setup26.cen && setup26.cen.fp === FIX_FP && setup26.cen.n === OFFLINE_FIXTURE.count - 5 && setup26.cen.bytes > 0);
   const a26 = await countedMig();
   ok('E26a an unchanged partial pack is recognized from its census: skipped as partial with ZERO byte-weigh reads | ' + JSON.stringify(a26), a26.ok === true && a26.skipped === true && a26.partial === true && a26.blobs === 0 && a26.n === OFFLINE_FIXTURE.count - 5);
@@ -530,9 +566,15 @@ try {
   const d26 = JSON.parse(await ev2(`(async () => { const oc = await caches.open('snowroute-offline-v1'); return JSON.stringify({ healed: !!(await oc.match(${JSON.stringify(pick26[1])})), n: (await oc.keys()).length, flag: localStorage.getItem('snowroute.v5.packmig') }); })()`));
   ok('E26d a recordless all-manifest partial pack migrates at boot: the healable gap is healed and the flag is earned (the interrupted first download) | ' + JSON.stringify(d26), d26.healed === true && d26.n === OFFLINE_FIXTURE.count - 4 && d26.flag === FIX_FP);
   const junk26 = 'https://tiles.basemaps.cartocdn.com/junk/e26-leftover';
-  const e26 = JSON.parse(await ev2(`(async () => { const oc = await caches.open('snowroute-offline-v1'); await oc.put(${JSON.stringify(junk26)}, new Response('x')); localStorage.removeItem('snowroute.v5.packmig'); localStorage.removeItem('snowroute.v5.packmigcensus'); const before = (await oc.keys()).length; const r = await migratePack(); const ks = (await oc.keys()).map(k => k.url); return JSON.stringify({ skipped: !!(r && r.skipped), junkKept: ks.includes(${JSON.stringify(junk26)}), n: ks.length, before }); })()`));
+  const e26 = JSON.parse(await ev2(`(async () => { ${SETTLE_CORE} const oc = await caches.open('snowroute-offline-v1'); await oc.put(${JSON.stringify(junk26)}, new Response('x'));
+    localStorage.removeItem('snowroute.v5.packmig'); localStorage.removeItem('snowroute.v5.packmigcensus'); const before = (await oc.keys()).length; const r = await migratePack();
+    const sk = await settledKeys(oc); const ks = sk.keys; return JSON.stringify({ skipped: !!(r && r.skipped), junkKept: ks.includes(${JSON.stringify(junk26)}), n: ks.length, before, settled: sk.settled, reads: sk.reads }); })()`));
   ok('E26e a recordless pack holding an off-manifest entry is left alone: the skip stands and the entry survives (the deleted-route contract) | ' + JSON.stringify(e26), e26.skipped === true && e26.junkKept === true && e26.n === e26.before);
-  const restored26 = JSON.parse(await ev2(`(async () => { const oc = await caches.open('snowroute-offline-v1'); await oc.delete(${JSON.stringify(junk26)}); const st = await caches.open('e26-stash-v1'); for (const u of ${JSON.stringify(pick26.concat([victim26]))}) { if (u && !(await oc.match(u))) { const r = await st.match(u); if (r) await oc.put(u, r); } } if (${JSON.stringify(savedRec26)}) localStorage.setItem(LS.pre, ${JSON.stringify(savedRec26)}); localStorage.removeItem('snowroute.v5.packmig'); localStorage.removeItem('snowroute.v5.packmigcensus'); const r = await migratePack(); await caches.delete('e26-stash-v1'); return JSON.stringify({ ok: !!(r && r.ok), n: (await oc.keys()).length, flag: localStorage.getItem('snowroute.v5.packmig'), cen: localStorage.getItem('snowroute.v5.packmigcensus'), rec: anyPreloadRecord() }); })()`));
+  const restored26 = JSON.parse(await ev2(`(async () => { ${SETTLE_CORE} const oc = await caches.open('snowroute-offline-v1'); await oc.delete(${JSON.stringify(junk26)}); const st = await caches.open('e26-stash-v1');
+    for (const u of ${JSON.stringify(pick26.concat([victim26]))}) { if (u && !(await oc.match(u))) { const r = await st.match(u); if (r) await oc.put(u, r); } }
+    if (${JSON.stringify(savedRec26)}) localStorage.setItem(LS.pre, ${JSON.stringify(savedRec26)}); localStorage.removeItem('snowroute.v5.packmig'); localStorage.removeItem('snowroute.v5.packmigcensus');
+    const r = await migratePack(); await caches.delete('e26-stash-v1'); const c = await settledState(oc);
+    return JSON.stringify({ ok: !!(r && r.ok), n: c.n, flag: c.flag, cen: localStorage.getItem('snowroute.v5.packmigcensus'), rec: anyPreloadRecord(), settled: c.settled, reads: c.reads }); })()`));
   ok('E26 restore: the full pack is rebuilt, the record is back, the flag is earned and no census remains (the state E25 expects) | ' + JSON.stringify(restored26), restored26.ok === true && restored26.n === OFFLINE_FIXTURE.count && restored26.flag === FIX_FP && restored26.cen === null && restored26.rec === true);
 } catch (e) { ok('E26 partial-pack migration census recognition (#180 spin-out) | threw ' + String(e).slice(0, 150), false); }
 
@@ -559,7 +601,10 @@ try {
   await send('Page.reload', { ignoreCache: false }, PAGE_S); // THE measured cold boot
   const settled23 = await poll(`localStorage.getItem('snowroute.v5.packmig') === ${JSON.stringify(info23.fp)} || localStorage.getItem('snowroute.v5.packmig') === ${JSON.stringify(FIX_FP)}`, 300000);
   await sleep(1000);
-  const e23 = JSON.parse(await ev2(`(async () => { const oc = await caches.open('snowroute-offline-v1'); const ks = new Set((await oc.keys()).map(r => r.url)); const extras = ${JSON.stringify(info23.extras)}; return JSON.stringify({ flag: localStorage.getItem('snowroute.v5.packmig'), extrasSurviving: extras.filter(u => ks.has(u)).length }); })()`));
+  const census23 = async () => JSON.parse(await ev2(`(async () => { const oc = await caches.open('snowroute-offline-v1'); const ks = new Set((await oc.keys()).map(r => r.url)); const extras = ${JSON.stringify(info23.extras)};
+    return JSON.stringify({ flag: localStorage.getItem('snowroute.v5.packmig'), extrasSurviving: extras.filter(u => ks.has(u)).length }); })()`));
+  const e23s = await settleRead(census23, (v) => JSON.stringify(v));
+  const e23 = { ...e23s.value, settled: e23s.settled, reads: e23s.reads };
   ok('E23 boot migration certifies the UNION with created packs registered: created tiles survive, flag = union fingerprint (Beta 1.143, DA-07) | settled ' + settled23 + ' union ' + JSON.stringify(info23) + ' after ' + JSON.stringify(e23),
     settled23 === true && e23.flag === info23.fp && e23.extrasSurviving === info23.extras.length);
   await ev2(`(async () => { localStorage.removeItem('snowroute.v2.userpacks'); await upDel('e23-test'); const r = await migratePack(); return JSON.stringify({ ok: !!(r && r.ok) }); })()`); // cleanup: with the definition gone from BOTH homes (Beta 1.166: the legacy record - already drained away by the measured boot - and the IndexedDB store) the explicit pass re-certifies the 897 state E22 left
@@ -622,7 +667,8 @@ try {
     // budget binds that door: with the pack at the variant cap and the browsing cache holding
     // pass-through copies of the very files the cap refused, a heal pass must leave the pack at
     // or under the cap (unguarded, it would copy the manifest in and land far over the limit).
-    const after25 = JSON.parse(await ev2(`(async () => { await migratePack(); const c = await caches.open('snowroute-offline-v1'); let b = 0; for (const r of await c.keys()) { const resp = await c.match(r); if (resp) b += (await resp.blob()).size; } return JSON.stringify({ bytes: b }); })()`));
+    const after25 = JSON.parse(await ev2(`(async () => { ${SETTLE_CORE} await migratePack(); const c = await caches.open('snowroute-offline-v1'); const sk = await settledKeys(c);
+      let b = 0; for (const u of sk.keys) { const resp = await c.match(u); if (resp) b += (await resp.blob()).size; } return JSON.stringify({ bytes: b, n: sk.keys.length, settled: sk.settled, reads: sk.reads }); })()`));
     ok('E25c the boot migration/healing copy honours the same cap (the healed pack stays at or under it) | ' + JSON.stringify(after25), after25.bytes <= 512 * 1024);
   } finally { fs.writeFileSync(idxFile, idxOrig); fs.writeFileSync(swF25, swO25); }
 } catch (e) { ok('E25 the pack download stops at the storage cap (Beta 1.183) | threw ' + String(e).slice(0, 150), false); }

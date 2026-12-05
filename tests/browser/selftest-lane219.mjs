@@ -16,13 +16,32 @@ const G = (names, effMax, effMin) => ({ names, effMax, effMin: effMin === undefi
 // (The sampler provably misses a rendered name for a sample or
 // two - title-drop's DROP_RUN evidence - so conviction needs
 // the full run bound.)
-check('F1 a name placed visibly, absent for three consecutive samples, then back: convicted',
-  JSON.stringify(laneViolations([
+check('F1 a name placed visibly, absent for three samples spanning 150 ms, then back: acquitted - cadence varies ~20x across rigs, so samples alone mismeasure a blind spot that is a duration (was: convicted on the run bound alone)',
+  laneViolations([
     S(0, false, { titles: G({ Velmar: 1 }, 1) }),
     S(50, false, { titles: G({}, 1) }),
     S(100, false, { titles: G({}, 1) }),
     S(150, false, { titles: G({}, 1) }),
     S(200, false, { titles: G({ Velmar: 1 }, 1) })
+  ], 'titles').length === 0);
+check('F1d a name absent across a 600 ms span, then back: convicted - a sustained absence is the blink class, not the blind spot',
+  JSON.stringify(laneViolations([
+    S(0, false, { titles: G({ Velmar: 1 }, 1) }),
+    S(100, false, { titles: G({}, 1) }),
+    S(200, false, { titles: G({}, 1) }),
+    S(300, false, { titles: G({}, 1) }),
+    S(400, false, { titles: G({}, 1) }),
+    S(500, false, { titles: G({}, 1) }),
+    S(600, false, { titles: G({}, 1) }),
+    S(700, false, { titles: G({ Velmar: 1 }, 1) })
+  ], 'titles')) === '["Velmar"]');
+check('F1e three samples absent, the name next seen 350 ms after the absence began: convicted - the darkness span runs to the reappearance sample',
+  JSON.stringify(laneViolations([
+    S(0, false, { titles: G({ Velmar: 1 }, 1) }),
+    S(50, false, { titles: G({}, 1) }),
+    S(100, false, { titles: G({}, 1) }),
+    S(150, false, { titles: G({}, 1) }),
+    S(400, false, { titles: G({ Velmar: 1 }, 1) })
   ], 'titles')) === '["Velmar"]');
 check('F1b a name absent for one sample, then back: acquitted - the proven sampler blind spot',
   laneViolations([
@@ -39,13 +58,41 @@ check('F1c a name absent for two consecutive samples, then back: acquitted - sti
   ], 'titles').length === 0);
 
 // ---------- the lane: a sustained opacity drop convicts (Codex's case, at the run bound) ----------
-check('F2 a name at opacity 1, at opacity 0 for three consecutive samples, back at 1: convicted - no sample suspends judgment, each counts toward the run',
-  JSON.stringify(laneViolations([
+check('F2 a name at opacity 1, at opacity 0 for three consecutive samples spanning 150 ms, back at 1: acquitted - the same blind-spot duration as F1; the run bound alone no longer convicts (was: convicted)',
+  laneViolations([
     S(0, false, { titles: G({ Velmar: 1 }, 1) }),
     S(50, false, { titles: G({ Velmar: 0 }, 0) }),
     S(100, false, { titles: G({ Velmar: 0 }, 0) }),
     S(150, false, { titles: G({ Velmar: 0 }, 0) }),
     S(200, false, { titles: G({ Velmar: 1 }, 1) })
+  ], 'titles').length === 0);
+check('F2c three bunched samples spanning 500 ms: convicted on the duration component alone',
+  JSON.stringify(laneViolations([
+    S(0, false, { titles: G({ Velmar: 1 }, 1) }),
+    S(100, false, { titles: G({}, 1) }),
+    S(350, false, { titles: G({}, 1) }),
+    S(600, false, { titles: G({}, 1) }),
+    S(700, false, { titles: G({ Velmar: 1 }, 1) })
+  ], 'titles')) === '["Velmar"]');
+check('F2d four samples absent spanning 200 ms to the reappearance: acquitted on the duration component - the run bound alone no longer convicts',
+  laneViolations([
+    S(0, false, { titles: G({ Velmar: 1 }, 1) }),
+    S(50, false, { titles: G({}, 1) }),
+    S(100, false, { titles: G({}, 1) }),
+    S(150, false, { titles: G({}, 1) }),
+    S(200, false, { titles: G({}, 1) }),
+    S(250, false, { titles: G({ Velmar: 1 }, 1) })
+  ], 'titles').length === 0);
+check('F2e a name at opacity 0 held across a 600 ms span: convicted - a sustained opacity-0 hold is the blink class',
+  JSON.stringify(laneViolations([
+    S(0, false, { titles: G({ Velmar: 1 }, 1) }),
+    S(100, false, { titles: G({ Velmar: 0 }, 0) }),
+    S(200, false, { titles: G({ Velmar: 0 }, 0) }),
+    S(300, false, { titles: G({ Velmar: 0 }, 0) }),
+    S(400, false, { titles: G({ Velmar: 0 }, 0) }),
+    S(500, false, { titles: G({ Velmar: 0 }, 0) }),
+    S(600, false, { titles: G({ Velmar: 0 }, 0) }),
+    S(700, false, { titles: G({ Velmar: 1 }, 1) })
   ], 'titles')) === '["Velmar"]');
 check('F2b a name at opacity 0 for a single sample between full-opacity samples: acquitted - inside the blind spot',
   laneViolations([
@@ -66,13 +113,14 @@ check('F3 the designed shape - names held at 0, one monotonic ramp crossing, sta
   ], 'titles').length === 0);
 
 // ---------- a drop below the visible line after the reveal convicts ----------
-check('F4 a name visible after the reveal, then faded to 0.2 and held there for three samples: convicted',
+check('F4 a name visible after the reveal, then faded to 0.2 and held there past 300 ms: convicted - the hold is extended past the duration bound so the sustained-fade claim survives the 2026-12-05 rule',
   JSON.stringify(laneViolations([
     S(0, false, { titles: G({ Velmar: 1 }, 1) }),
     S(50, false, { titles: G({ Velmar: 1 }, 1) }),
     S(100, false, { titles: G({ Velmar: 0.2 }, 0.2) }),
-    S(150, false, { titles: G({ Velmar: 0.2 }, 0.2) }),
-    S(200, false, { titles: G({ Velmar: 0.2 }, 0.2) })
+    S(200, false, { titles: G({ Velmar: 0.2 }, 0.2) }),
+    S(300, false, { titles: G({ Velmar: 0.2 }, 0.2) }),
+    S(400, false, { titles: G({ Velmar: 0.2 }, 0.2) })
   ], 'titles')) === '["Velmar"]');
 
 // ---------- the held assertion reads the MAXIMUM, never the minimum ----------

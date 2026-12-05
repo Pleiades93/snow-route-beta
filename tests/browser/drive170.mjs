@@ -45,7 +45,6 @@ const doImport = async () => {
 };
 const dismissModal = async () => { // the one-button discard ask dismisses via its corner X (crConfirmDismiss) - driveH2's walk idiom
   await ev(`(() => { const no = $('crModalNo'); if (no && no.style.display !== 'none') { no.click(); return 'no'; } $('crModalX').click(); return 'x'; })()`);
-  await sleep(300);
 };
 const pokeListPick = async (name) => {
   await ev(`openDoors(); true`); await sleep(300); // forced: no visible control calls this mid-creation
@@ -97,6 +96,7 @@ try {
   const a2Setup = await poll(`crCity && crCity.name === 'Vaughan' && draft && draft.__d170tag && draftStreets().length === 2`, 12000);
   ok('A2 setup: first pick landed with the draft intact, city in force (setup=' + a2Setup + ')', a2Setup === true);
   await pokeListPick('Barrie');
+  await poll(`!$('crModal').classList.contains('hidden')`, 8000); // the prompt's rise is polled, not slept on (A3 POKE's budget)
   s = await snap();
   ok('A2 REPLACEMENT: exactly one discard prompt rises ("' + s.modalTitle + '")',
     s.modal && /Throw away/.test(s.modalTitle));
@@ -125,9 +125,10 @@ try {
   ok('A3 POKE: the manual-door handler now raises the discard confirm over a live draft ("' + s.modalTitle + '")',
     modalUp3 === true && s.modal && /Throw away/.test(s.modalTitle) && s.tag && s.streets !== null && s.streets.length === 2);
   await dismissModal();
+  const a3Gone = await poll(`$('crModal').classList.contains('hidden') && creating === true && (typeof draft !== 'undefined' && !!draft && !!draft.__d170tag && draftStreets().length === 2)`, 12000);
   s = await snap();
-  ok('A3 DISMISSAL: the draft survives intact and creation continues',
-    !s.modal && s.creating && s.tag && s.streets !== null && s.streets.length === 2);
+  ok('A3 DISMISSAL: the draft survives intact and creation continues | modal=' + s.modal + ', creating=' + s.creating + ', tag=' + s.tag + ', streets=' + JSON.stringify(s.streets),
+    a3Gone === true && !s.modal && s.creating && s.tag && s.streets !== null && s.streets.length === 2);
   await ev(`exitCreate(); true`); await sleep(300);
 } catch (e) {
   R.fatal = String(e && e.message || e);
