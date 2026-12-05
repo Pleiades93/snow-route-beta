@@ -4,13 +4,13 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "canonical_registry_sha256": "860cad60fc95b2a524ef85d3a2345cddddce21122c495371a45850de64e422ee",
+  "canonical_registry_sha256": "e6fe73d1ab49102392a784247d6095b84aa7efc622a0a311a216cc48d5a65e06",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "canonical": 1988,
-   "included": 1954,
+   "canonical": 1995,
+   "included": 1961,
    "excluded_total": 34,
    "excluded_by_reason": {
     "target outside the repo tree": 20,
@@ -17436,6 +17436,69 @@
    "fix_id": "check-fixes",
    "id": "check-fixes-e20-census-fields",
    "pattern": "n: c.n, settled: c.settled, reads: c.reads",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-05",
+   "file": "tests/browser/e2e-offline.mjs",
+   "fix": "Flake-families round (2026-12-05; Dec 5 nightly diagnosis, work/nightly-failure-2026-12-05/DIAGNOSIS.md): pack censuses in e2e-offline.mjs graded landed-count and flag state from single immediate reads, so a migration whose commits had not yet become visible across handles graded flag null / short counts on a healthy pack (E19: n 39, flag null). Every census grading a landed-count or flag state now settles through the file's shared settle mechanism (SETTLE_CORE page-side, settleRead Node-side: settled only when >=3 s observed AND the key unchanged >=1 s, 30 s cap; settle state printed, never asserted). E19's seat additionally takes E20's completion pattern: on a not-ok first pass it quiesces on the pack census, retries migratePack once, polls the flag (30 s), then censuses settled - both pass results print in the verdict line. Predicates' WHAT is unchanged everywhere. Staged proof (delayed-commit staging, PR #313 recipe widened to 20 s and installed before the route load): old seat FAILS with flag null; new seat PASSES via the retry (first pass {ok:false, why:verify}, retry {ok:true}); never-lands staging still FAILS with both pass results printed.",
+   "fix_id": "flake-families",
+   "id": "flake-families-settled-census-core",
+   "pattern": "const settledCensus = async (oc) => {",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-05",
+   "file": "tests/browser/e2e-offline.mjs",
+   "fix": "Flake-families round (2026-12-05; Dec 5 nightly diagnosis, work/nightly-failure-2026-12-05/DIAGNOSIS.md): pack censuses in e2e-offline.mjs graded landed-count and flag state from single immediate reads, so a migration whose commits had not yet become visible across handles graded flag null / short counts on a healthy pack (E19: n 39, flag null). Every census grading a landed-count or flag state now settles through the file's shared settle mechanism (SETTLE_CORE page-side, settleRead Node-side: settled only when >=3 s observed AND the key unchanged >=1 s, 30 s cap; settle state printed, never asserted). E19's seat additionally takes E20's completion pattern: on a not-ok first pass it quiesces on the pack census, retries migratePack once, polls the flag (30 s), then censuses settled - both pass results print in the verdict line. Predicates' WHAT is unchanged everywhere. Staged proof (delayed-commit staging, PR #313 recipe widened to 20 s and installed before the route load): old seat FAILS with flag null; new seat PASSES via the retry (first pass {ok:false, why:verify}, retry {ok:true}); never-lands staging still FAILS with both pass results printed.",
+   "fix_id": "flake-families",
+   "id": "flake-families-settle-read",
+   "pattern": "const settleRead = async (read, keyOf) => {",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-05",
+   "file": "tests/browser/e2e-offline.mjs",
+   "fix": "Flake-families round (2026-12-05; Dec 5 nightly diagnosis, work/nightly-failure-2026-12-05/DIAGNOSIS.md): pack censuses in e2e-offline.mjs graded landed-count and flag state from single immediate reads, so a migration whose commits had not yet become visible across handles graded flag null / short counts on a healthy pack (E19: n 39, flag null). Every census grading a landed-count or flag state now settles through the file's shared settle mechanism (SETTLE_CORE page-side, settleRead Node-side: settled only when >=3 s observed AND the key unchanged >=1 s, 30 s cap; settle state printed, never asserted). E19's seat additionally takes E20's completion pattern: on a not-ok first pass it quiesces on the pack census, retries migratePack once, polls the flag (30 s), then censuses settled - both pass results print in the verdict line. Predicates' WHAT is unchanged everywhere. Staged proof (delayed-commit staging, PR #313 recipe widened to 20 s and installed before the route load): old seat FAILS with flag null; new seat PASSES via the retry (first pass {ok:false, why:verify}, retry {ok:true}); never-lands staging still FAILS with both pass results printed.",
+   "fix_id": "flake-families",
+   "id": "flake-families-e19-retry-printed",
+   "pattern": "(mig19b ? ' retry ' + JSON.stringify(mig19b) : '')",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-05",
+   "file": "tests/browser/lane-judge.mjs",
+   "fix": "Flake-families round (2026-12-05; Dec 5 nightly diagnosis, work/nightly-failure-2026-12-05/DIAGNOSIS.md): drive219's lane judge convicted a title on >=3 consecutive missing samples alone, but sampler cadence varies ~20x across rigs (local median gap ~1.1 s, CI ~50 ms), so the count bound mismeasured the sampler's blind spot, which is a duration (~100-150 ms): F1 failed on a settled-frame dip ([\"Boddy\"]). Conviction now also requires the absence's darkness span (first missing sample to the closing or reappearance sample) to reach LANE_DROP_MIN_MS = 300 - twice the blind-spot bound, 3x+ below the ~1-2 s blink class. The rule only acquits runs the old rule convicted with a sub-300 ms span; it convicts nothing the old rule acquitted. PR #313's A6 insufficient-observation outcome is untouched (DROP_RUN and syncVerdict unchanged). Fixtures fail-first: F1/F2/F2d red on the old judge, 30/30 green on the new; a staged genuine drop (title opacity forced to 0 and held) still FAILS F1 naming the dropped titles.",
+   "fix_id": "flake-families",
+   "id": "flake-families-lane-drop-min-ms",
+   "pattern": "export const LANE_DROP_MIN_MS = 300;",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-05",
+   "file": "tests/browser/lane-judge.mjs",
+   "fix": "Flake-families round (2026-12-05; Dec 5 nightly diagnosis, work/nightly-failure-2026-12-05/DIAGNOSIS.md): drive219's lane judge convicted a title on >=3 consecutive missing samples alone, but sampler cadence varies ~20x across rigs (local median gap ~1.1 s, CI ~50 ms), so the count bound mismeasured the sampler's blind spot, which is a duration (~100-150 ms): F1 failed on a settled-frame dip ([\"Boddy\"]). Conviction now also requires the absence's darkness span (first missing sample to the closing or reappearance sample) to reach LANE_DROP_MIN_MS = 300 - twice the blind-spot bound, 3x+ below the ~1-2 s blink class. The rule only acquits runs the old rule convicted with a sub-300 ms span; it convicts nothing the old rule acquitted. PR #313's A6 insufficient-observation outcome is untouched (DROP_RUN and syncVerdict unchanged). Fixtures fail-first: F1/F2/F2d red on the old judge, 30/30 green on the new; a staged genuine drop (title opacity forced to 0 and held) still FAILS F1 naming the dropped titles.",
+   "fix_id": "flake-families",
+   "id": "flake-families-lane-span-conviction",
+   "pattern": "next.count >= LANE_DROP_RUN && s.t - next.since >= LANE_DROP_MIN_MS",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-05",
+   "file": "tests/browser/drive170.mjs",
+   "fix": "Flake-families round (2026-12-05; Dec 5 nightly diagnosis, work/nightly-failure-2026-12-05/DIAGNOSIS.md): drive170's A3 DISMISSAL read its state once after a fixed 300 ms sleep where every sibling assertion polls 8-12 s, so a slow dismissal graded unclassifiably with no readings printed. dismissModal no longer sleeps; A3 DISMISSAL is a polled assertion (12 s) over the same clauses (modal hidden, creating, draft tagged, 2 streets) and prints its dismissal snapshot (modal/creating/tag/streets) on pass and fail. A2's prompt snapshot gained the same poll-before-snap treatment. Staged proof: a dismissal click landing 2000 ms late FAILS the old shape and PASSES the new (15/15, snapshot printed); a dismissal that destroys the draft FAILS with the snapshot naming the dead clauses (tag=false, streets=[]).",
+   "fix_id": "flake-families",
+   "id": "flake-families-a3-polled",
+   "pattern": "const a3Gone = await poll(",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-05",
+   "file": "tests/browser/drive170.mjs",
+   "fix": "Flake-families round (2026-12-05; Dec 5 nightly diagnosis, work/nightly-failure-2026-12-05/DIAGNOSIS.md): drive170's A3 DISMISSAL read its state once after a fixed 300 ms sleep where every sibling assertion polls 8-12 s, so a slow dismissal graded unclassifiably with no readings printed. dismissModal no longer sleeps; A3 DISMISSAL is a polled assertion (12 s) over the same clauses (modal hidden, creating, draft tagged, 2 streets) and prints its dismissal snapshot (modal/creating/tag/streets) on pass and fail. A2's prompt snapshot gained the same poll-before-snap treatment. Staged proof: a dismissal click landing 2000 ms late FAILS the old shape and PASSES the new (15/15, snapshot printed); a dismissal that destroys the draft FAILS with the snapshot naming the dead clauses (tag=false, streets=[]).",
+   "fix_id": "flake-families",
+   "id": "flake-families-a3-snapshot-printed",
+   "pattern": "'A3 DISMISSAL: the draft survives intact and creation continues | modal=' + s.modal",
    "type": "grep_present"
   }
  ]

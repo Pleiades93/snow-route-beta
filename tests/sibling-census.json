@@ -9576,6 +9576,12 @@
    "kind": "machinery-exempt",
    "reason": "Machinery only: check-fixes round (Dec 3 nightly diagnosis) changes test observation plumbing - lane-judge syncVerdict gains an unobserved outcome, drive219 A6 renders it as INSUFFICIENT OBSERVATION, selftest-lane219 fixtures S9-S13, e2e-offline E20 censuses take a settled read - and changes no parts/ surface, so there are no anchors to enumerate.",
    "issued": "2026-12-03 check-fixes"
+  },
+  {
+   "id": "flake-families",
+   "kind": "machinery-exempt",
+   "reason": "Machinery only: flake-families round (Dec 5 nightly diagnosis) changes test observation plumbing - e2e-offline pack censuses settle through the shared settle mechanism and E19 takes the quiesce+retry completion pattern, lane-judge conviction gains a 300 ms span bound, drive170 A3 DISMISSAL becomes a polled assertion with a printed snapshot - and changes no parts/ surface, so there are no anchors to enumerate.",
+   "issued": "2026-12-05 flake-families"
   }
  ]
 }

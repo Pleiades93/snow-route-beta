@@ -30,6 +30,10 @@
 
 export const LANE_DROP_RUN = 3;
 
+// Conviction also needs the absence to span LANE_DROP_MIN_MS:
+// cadence varies ~20x across rigs; samples alone mismeasure duration.
+export const LANE_DROP_MIN_MS = 300;
+
 export function laneViolations(samples, group) {
   const seen = new Set();
   const run = new Map();
@@ -38,11 +42,15 @@ export function laneViolations(samples, group) {
     const names = (s.groups && s.groups[group] && s.groups[group].names) || {};
     for (const n of Object.keys(names)) if (names[n] > 0.5 && !seen.has(n)) seen.add(n);
     for (const n of seen) {
+      const r = run.get(n) || { count: 0, since: s.t };
       if (!(n in names) || names[n] <= 0.5) {
-        const r = (run.get(n) || 0) + 1;
-        run.set(n, r);
-        if (r >= LANE_DROP_RUN) bad.add(n);
-      } else run.set(n, 0);
+        const next = r.count > 0 ? { count: r.count + 1, since: r.since } : { count: 1, since: s.t };
+        run.set(n, next);
+        if (next.count >= LANE_DROP_RUN && s.t - next.since >= LANE_DROP_MIN_MS) bad.add(n);
+      } else {
+        if (r.count >= LANE_DROP_RUN && s.t - r.since >= LANE_DROP_MIN_MS) bad.add(n);
+        run.set(n, { count: 0, since: s.t });
+      }
     }
   }
   return [...bad];

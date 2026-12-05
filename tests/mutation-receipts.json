@@ -5110,6 +5110,68 @@
    "red": "old census under the staging: E20 FAILS with r1.n 40 against the settled 42 (e2e-staged-delay-oldcensus.log); the round's first settle design (1 s stability window) also failed the staging, reading a stable n=0 (e2e-staged-delay-newcensus.log)",
    "green": "settled census under the same staging: E20 PASSES, r1.n 42 settled reads 19, r2.n 43, suite 47/47 (e2e-staged-delay-newcensus2.log); never-lands variant FAILS E20 with r1/r2 n 40 settled, failed 3, flag null (e2e-staged-neverlands-newcensus.log); clean final bytes (post line-wrap for the PR limits) 47/47, E20 r1.n 41 settled, r2.n 42 (e2e-final2.log)",
    "issued": "2026-12-03 check-fixes"
+  },
+  {
+   "id": "flake-families-e2e-e19",
+   "check": "tests/browser/e2e-offline.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/e2e-offline.mjs": "aabad07ad9ac9442032b02943b5e3c09b0845756aca5ca9ac71df3ceec05d9f3"
+   },
+   "mutation": "delayed-commit staging (PR #313 recipe, widened): pack put promises resolve at once while the real commits land 20000 ms later, proxy installed before the route load so the boot pass is staged too; never-lands variant: every pack put throws on every pass",
+   "red": "old seat under the staging FAILS E19 with the Dec 5 signature {n:38-39, flag:null} (work/flake-families-2026-12-05/stage-old-delay.log, stage3-old-delay.log); the same shape in production: Dec 5 nightly run 47486436806, E19 flag null n 39",
+   "green": "new seat under the same staging PASSES E19 via the completion pattern: first pass {ok:false, why:verify}, retry {ok:true, flag earned}, settled census {settled:true}, flag poll true, both pass results printed; never-lands variant FAILS E19 with both passes printed {failed:1}/{failed:3}, flag null; clean final bytes 47/47 twice",
+   "issued": "2026-12-05 flake-families"
+  },
+  {
+   "id": "flake-families-selftest-lane219",
+   "check": "tests/browser/selftest-lane219.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/selftest-lane219.mjs": "6045fd684a7ec9cd141fed7d7a75ddacd5a8d023c04176f725120821375a7ee3",
+    "tests/browser/lane-judge.mjs": "2603d2d2520e0705618d138f7b713490d6e159b09ed9d57d5604fbd7ec93f6b4"
+   },
+   "mutation": "the pre-fix judge: lane conviction on >=3 consecutive missing samples alone, with no absence-span bound (LANE_DROP_MIN_MS absent)",
+   "red": "the round's new fixtures fail against the pre-fix judge: exactly F1, F2, F2d red (27 passed, 3 failed - work/flake-families-2026-12-05/selftest-failfirst.log): 3-sample absences spanning 150-200 ms convicted on the count bound alone",
+   "green": "30/30 with the span bound (selftest-after-judge.log); duration fixtures convict at 350-600 ms spans (F1d, F1e, F2c, F2e) and acquit at 150-200 ms (F1, F2, F2d); title-drop fixtures unchanged and green; A6 fixtures S9-S13 hold",
+   "issued": "2026-12-05 flake-families"
+  },
+  {
+   "id": "flake-families-drive219",
+   "check": "tests/browser/drive219.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive219.mjs": "288b54949237b57f2dd959977e10708cab15cd52503b3898179453dedd050df7",
+    "tests/browser/lane-judge.mjs": "2603d2d2520e0705618d138f7b713490d6e159b09ed9d57d5604fbd7ec93f6b4"
+   },
+   "mutation": "staged genuine lane drop in a scratch copy: the title layers' text-opacity forced to 0 about a second into phase F's settled window and held, the post-pan window extended to 6000 ms",
+   "red": "F1 FAILS under the new judge naming the dropped titles with their runs and spans (violations list: Blackburn run 96, Boddy run 61, and the full appeared set - /tmp staging run, scratch-d219-drop)",
+   "green": "unstaged drive219 at final bytes: F1, A4, B1, D1, U1 lanes all pass on the local rig (32/34; the two local fails are A3's load-in census and G1's Chancellor Drive, a basemap road name convicted under both judge rules at a 451 ms span - neither is a lane-judge titles outcome; CI is the timing authority)",
+   "issued": "2026-12-05 flake-families"
+  },
+  {
+   "id": "flake-families-drive170",
+   "check": "tests/browser/drive170.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive170.mjs": "e9cedfac9f5fd0e2fc32c015dd0b0968117512067d1dac8174b7cfd13f388eab"
+   },
+   "mutation": "staged slow dismissal in scratch copies: the modal's dismissal click lands 2000 ms after the press; destruction variant: the dismissal also clears the draft's tag and roads",
+   "red": "the pre-fix A3 shape (fixed 300 ms sleep, single snapshot, no readings) FAILS A3 DISMISSAL under the slow dismissal: every other check true, A3 false",
+   "green": "the polled A3 (12 s) PASSES under the same slow dismissal, 15/15, printing its settled snapshot (modal=false, creating=true, tag=true, streets=[H2 Alpha Street, H2 Beta Street]); under the destruction staging it FAILS A3 with the snapshot naming the dead clauses (tag=false, streets=[]); clean final bytes 15/15",
+   "issued": "2026-12-05 flake-families"
+  },
+  {
+   "id": "flake-families-e2e-e19-r2",
+   "check": "tests/browser/e2e-offline.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/e2e-offline.mjs": "09acd76097d3e2055572e516f2c45ec47d2124d611047ab459ead1ccc1513c15"
+   },
+   "mutation": "same delayed-commit / never-lands staging as flake-families-e2e-e19; r2 re-issued because the file moved one line under Codex review on PR #314 (the Node settle twin gained the page core's 200 ms pacing - Codex's measured divergence, confirmed by reading both loops)",
+   "red": "old seat under the staging FAILS E19 with the Dec 5 signature {n:38-39, flag:null}; never-lands FAILS the new seat with both pass results printed",
+   "green": "new seat under the staging PASSES via the retry (first pass {ok:false, why:verify}, retry {ok:true}); clean bytes with the pacing line: full suite 47/47",
+   "issued": "2026-12-05 flake-families"
   }
  ]
 }
