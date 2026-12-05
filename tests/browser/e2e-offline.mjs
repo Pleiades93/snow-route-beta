@@ -125,7 +125,7 @@ const SETTLE_CORE = `const settlePoll = async (read) => { let last = null, stabl
 const settleRead = async (read, keyOf) => { let lastKey = null, lastValue, stableSince = 0, reads = 0; const t0 = Date.now();
   while (Date.now() - t0 < 30000) { const value = await read(); reads++; const key = keyOf(value); const now = Date.now();
     if (key !== lastKey) { lastKey = key; lastValue = value; stableSince = now; }
-    else if (now - t0 >= 3000 && now - stableSince >= 1000) return { value, settled: true, reads }; }
+    else if (now - t0 >= 3000 && now - stableSince >= 1000) return { value, settled: true, reads }; await sleep(200); }
   return { value: lastValue, settled: false, reads }; };
 await sleep(2000);
 // Beta 1.53 (audit gap B08, closed): the battery's drives load the app from

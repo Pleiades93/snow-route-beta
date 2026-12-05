@@ -5160,6 +5160,18 @@
    "red": "the pre-fix A3 shape (fixed 300 ms sleep, single snapshot, no readings) FAILS A3 DISMISSAL under the slow dismissal: every other check true, A3 false",
    "green": "the polled A3 (12 s) PASSES under the same slow dismissal, 15/15, printing its settled snapshot (modal=false, creating=true, tag=true, streets=[H2 Alpha Street, H2 Beta Street]); under the destruction staging it FAILS A3 with the snapshot naming the dead clauses (tag=false, streets=[]); clean final bytes 15/15",
    "issued": "2026-12-05 flake-families"
+  },
+  {
+   "id": "flake-families-e2e-e19-r2",
+   "check": "tests/browser/e2e-offline.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/e2e-offline.mjs": "09acd76097d3e2055572e516f2c45ec47d2124d611047ab459ead1ccc1513c15"
+   },
+   "mutation": "same delayed-commit / never-lands staging as flake-families-e2e-e19; r2 re-issued because the file moved one line under Codex review on PR #314 (the Node settle twin gained the page core's 200 ms pacing - Codex's measured divergence, confirmed by reading both loops)",
+   "red": "old seat under the staging FAILS E19 with the Dec 5 signature {n:38-39, flag:null}; never-lands FAILS the new seat with both pass results printed",
+   "green": "new seat under the staging PASSES via the retry (first pass {ok:false, why:verify}, retry {ok:true}); clean bytes with the pacing line: full suite 47/47",
+   "issued": "2026-12-05 flake-families"
   }
  ]
 }
