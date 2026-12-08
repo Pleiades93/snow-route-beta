@@ -33,13 +33,13 @@ const page = readFileSync('index.html', 'utf8');
 console.log('F - no user-facing string calls a finished clean a run');
 check('F: the export archive line says Archived clean', app4.includes("'Archived clean (finished '"));
 check('F: the old export line is gone', !app4.includes("'Archived run (finished '"));
-check('F: the saved-clean gap line says the clean start',
-  app3.includes('measured from the previous completion, or the clean start)'));
+check('F: the saved-clean gap line is cut entirely with the evidence form',
+  !app3.includes('measured from the previous completion, or the clean start)'));
 check('F: the old gap line is gone', !app3.includes('or the run start)'));
 check('F: the assembled page carries the new export line, not the old',
   page.includes('Archived clean (finished ') && !page.includes('Archived run (finished '));
-check('F: the assembled page carries the new gap line, not the old',
-  page.includes('or the clean start)') && !page.includes('or the run start)'));
+check('F: the assembled page carries no gap line in either wording',
+  !page.includes('or the clean start)') && !page.includes('or the run start)'));
 
 // ================= V - the bump agrees, the 1.211 set is intact =================
 // (The two version pins below follow the SHIPPED version - the

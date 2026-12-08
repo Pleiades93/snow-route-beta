@@ -48,7 +48,7 @@ check('2l: the pack note text is cut', !allParts.includes('street library didn')
 check('2m: the location message is the banner pair now', app3.includes("showBanner('Location is off', 'Allow location for this site in your browser settings')"));
 // The fence: the placeholder dashes were NOT normalized by this round (Andrew's
 // clarification: they stay). app3 keeps its en-dash placeholders exactly as 1.224 had them.
-check('2n: the placeholder en dashes stand untouched (the cancelled piece stays cancelled)', app3.includes("return '–'") && (app3.match(/'–'/g) || []).length >= 8 && app2.includes("'–'"));
+check('2n: the placeholder en dashes stand untouched (the cancelled piece stays cancelled; two seats cut with the 1.325 evidence form)', app3.includes("return '–'") && (app3.match(/'–'/g) || []).length >= 6 && app2.includes("'–'"));
 
 console.log(`proof-1225: ${pass}/${pass + fail} checks passed`);
 process.exit(fail ? 1 : 0);

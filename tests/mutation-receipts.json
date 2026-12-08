@@ -5412,6 +5412,42 @@
    "red": "sw.test: FAIL '#171 activation prunes only stray entries before claiming clients' - locally and in CI build-and-test (run 47989975615) on the Beta 1.325 head",
    "green": "sw.test: all checks pass on the fixed tree; the #171 count now derives from the install's own key list",
    "issued": "2026-12-07 summary-phase2"
+  },
+  {
+   "id": "summary-phase2-proof1225",
+   "check": "tests/proof/proof-1225.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-1225.mjs": "fad37519a1264f68c03d5352dd1d289bfed5b421af2ea510ddab9e512330e1f0"
+   },
+   "mutation": "the Beta 1.325 detail rework cut two en-dash placeholder seats with the evidence form while check 2n's floor still expects eight placeholders in app3",
+   "red": "proof-1225: FAIL '2n: the placeholder en dashes stand untouched' at 6 placeholders - locally and in CI build-and-test (run 47990544245) on the Beta 1.325 head",
+   "green": "proof-1225: 17/17 checks passed on the fixed tree; the surviving placeholders stand untouched",
+   "issued": "2026-12-07 summary-phase2"
+  },
+  {
+   "id": "summary-phase2-proof1254",
+   "check": "tests/proof/proof-1254.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-1254.mjs": "22b01d9f26d1a04a2c723b082a7de267cda07f8b1edf3cabf5efee4fdddf48d7"
+   },
+   "mutation": "the CSP template names a second vendored library file (jsPDF) in script-src while check 7 (O-08) still expects the MapLibre-only string",
+   "red": "proof-1254: FAIL '7 (O-08): the CSP template narrows script-src to the MapLibre file' - locally and in CI build-and-test (run 47990544245)",
+   "green": "proof-1254: 13 passed, 0 failed on the fixed tree; the bare CDN origin stays refused",
+   "issued": "2026-12-07 summary-phase2"
+  },
+  {
+   "id": "summary-phase2-proofwording",
+   "check": "tests/proof/proof-wording-finished-cleans.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-wording-finished-cleans.mjs": "834be2984fae3c2578e1da56eec6d53e1a44d785108e98b4f8d214930c7dcfca"
+   },
+   "mutation": "the saved-clean gap line is removed entirely by the Beta 1.325 ruling (the evidence form is cut) while the F checks still expect the line's presence in app3 and the assembled page",
+   "red": "proof-wording-finished-cleans: FAIL 'F: the saved-clean gap line says the clean start' and FAIL 'F: the assembled page carries the new gap line, not the old' - locally and in CI (run 47990544245)",
+   "green": "proof-wording-finished-cleans: all checks pass on the fixed tree; neither gap-line wording exists anywhere",
+   "issued": "2026-12-07 summary-phase2"
   }
  ]
 }
