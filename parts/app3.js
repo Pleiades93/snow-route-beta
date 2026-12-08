@@ -104,13 +104,13 @@ function fmtDate3(iso) { const d = new Date(iso); if (isNaN(d)) return ''; retur
 function fmtHM(ms) { if (ms == null || isNaN(ms) || ms < 0) return '–'; const m = Math.round(ms / 60000); return Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0'); }
 // one duration core, two suffix sets: hours only when present, minutes always shown
 /** @param {number} ms @param {string} hu @param {string} mu @returns {string} */
-function fmtDur(ms, hu, mu) { if (ms == null || isNaN(ms) || ms < 0) return '–'; const m = Math.round(ms / 60000); const h = Math.floor(m / 60); return (h ? h + hu : '') + (m % 60) + mu; }
+function fmtDurSfx(ms, hu, mu) { if (ms == null || isNaN(ms) || ms < 0) return '–'; const m = Math.round(ms / 60000); const h = Math.floor(m / 60); return (h ? h + hu : '') + (m % 60) + mu; }
 // the Last clean cell's units form (3h16m)
 /** @param {number} ms @returns {string} */
-function fmtDurUnits(ms) { return fmtDur(ms, 'h', 'm'); }
+function fmtDurUnits(ms) { return fmtDurSfx(ms, 'h', 'm'); }
 // the saved-clean row's long form (3hr 16min): the universal row template
 /** @param {number} ms @returns {string} */
-function fmtDurLong(ms) { return fmtDur(ms, 'hr ', 'min'); }
+function fmtDurLong(ms) { return fmtDurSfx(ms, 'hr ', 'min'); }
 // '8:56' - minutes:seconds per ROAD km
 /** @param {number|null} msPerKm @returns {string|null} */
 function fmtPaceKm(msPerKm) { if (msPerKm == null || isNaN(msPerKm) || !isFinite(msPerKm) || msPerKm <= 0) return null; const s = Math.round(msPerKm / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }

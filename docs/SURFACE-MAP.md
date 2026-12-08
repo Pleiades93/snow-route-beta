@@ -21,7 +21,10 @@ a behaviour fix, no surface change. Review fixes on
 the same PR: the two duration formatters composed
 into one core, and the two keyboard drives re-staged
 so the reader's tap raises the keyboard - no surface
-changed by either.
+changed by either. Second review fix: the composed
+core first took the name of an existing one-argument
+formatter and shadowed it; it is renamed, and the
+ETA text's drive check now rejects a corrupted read.
 
 SUMMARY PHASE (Beta 1.325, 2026-12-07; review fixes
 same round: stretches count across the whole sides

@@ -53,7 +53,8 @@ await ev(`(() => { runStart = Date.now() - 1800000; saveStart(); updateCount(); 
 const L = await J(`(() => { const s = $('stats'); const rng = document.createRange(); rng.selectNodeContents(s); const r = rng.getBoundingClientRect(); const b = $('nightBtn').getBoundingClientRect();
   return { txt: s.textContent, right: r.right, btnLeft: b.left }; })()`);
 ok('L2 while cleaning the line carries ETA + started and NO pace rate | ' + JSON.stringify(L),
-  L.txt.includes('ETA ') && L.txt.includes('started ') && !L.txt.includes('km of sides'));
+  L.txt.includes('ETA ') && L.txt.includes('started ') && !L.txt.includes('km of sides') &&
+  !L.txt.includes('undefined') && !L.txt.includes('NaN'));
 ok('L3 the running line no longer reaches the day/night button seat | ' + JSON.stringify(L), L.right <= L.btnLeft);
 const A3 = await J(`(() => { const v = document.querySelector('#pacePad .verd'); return v ? { t: v.textContent, ref: v.classList.contains('ref') } : null; })()`);
 ok('A3 the LIVE verdict banner still shows while a clean runs | ' + JSON.stringify(A3),

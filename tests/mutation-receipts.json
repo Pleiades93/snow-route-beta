@@ -5712,6 +5712,18 @@
    "red": "drive135 42/43 - 122-K2 FAILED under the mutation (focused: TEXTAREA on open)",
    "green": "drive135 43/43 PASS at final bytes",
    "issued": "pace-fix-round"
+  },
+  {
+   "id": "pace-fix-round-drive255-r3",
+   "check": "tests/browser/drive255.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive255.mjs": "355451ba157f2e84e2ad058470f7cb53a40fad8440edf441b10e2f1b5ac8460c"
+   },
+   "mutation": "parts/app3.js: the composed duration core named fmtDur again, colliding with app1's one-argument fmtDur (the Codex-caught collision)",
+   "red": "drive255 17/18 - L2 FAILED under the collision (the line read 'ETA NaN'): the tightened L2 guard observes a corrupted ETA text, not just its presence",
+   "green": "drive255 18/18 PASS at final bytes with the core named fmtDurSfx",
+   "issued": "pace-fix-round"
   }
  ]
 }
