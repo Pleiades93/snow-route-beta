@@ -1,5 +1,31 @@
 # Changelog
 
+## Beta 1.326 — 2026-12-08
+
+The Pace panel decluttered, and place-keeping
+completed (Andrew's rulings of 2026-12-08, from using
+the seeded clean): the reference-clean line under the
+Pace stats is gone - the stats and the saved clean
+carry those facts - and the "dashed line = halfway"
+caption under Progress by group is gone with it; the
+live verdict banner while a clean runs is unchanged.
+Durations read as units now: the Last clean cell shows
+3h16m, and every saved clean's row shows its own time
+in the long form (3hr 16min) in the group counts'
+blue. The line under the Snow Route title no longer
+carries the pace rate: while a clean runs it shows
+the ETA and the start time only, and when no clean is
+running it is empty - the rate had stretched it under
+the day/night button. Going back from a saved clean
+now returns the Pace panel exactly as it was left -
+same open position, same scroll - and closing a photo
+opened from a saved clean returns to that clean, not
+out to the map. Street rows in a saved clean no
+longer flash their press while you scroll past them,
+and opening a street in the Streets menu no longer
+raises the keyboard: it opens only when you tap the
+note box. Plus 0 maintenance PRs since Beta 1.325.
+
 ## Beta 1.325 — 2026-12-07
 
 The night's summary, and sharing it (Andrew's go of

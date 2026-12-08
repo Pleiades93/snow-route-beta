@@ -5657,6 +5657,89 @@
     "parts/whatsnew.js": "c759356cf78ccfc5e6780874a6bd6c52cc2caa93c312d771480656eef563ba63"
    },
    "issued": "2026-12-07 summary-phase2"
+  },
+  {
+   "id": "pace-fix-round",
+   "kind": "cut",
+   "surface": "the Pace panel, its saved-cleans list, the saved-clean detail, the photo preview and the Streets editor",
+   "cut": "the Pace banner's two idle states (reference line and no-reference hint), the halfway caption under Progress by group, the title line's pace rate and its idle reference-rate fallback, and the street editor's auto-focus on open",
+   "changed": [
+    "parts/app2.js",
+    "parts/app3.js",
+    "parts/app5.js",
+    "parts/head.html",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "behaviour": "The live verdict banner still renders while a clean runs (faster/slower with its ETA)",
+     "case": "A3 the LIVE verdict banner still shows while a clean runs",
+     "check": "tests/browser/drive255.mjs",
+     "observes": "A3 reads the verdict while running; A1 proves the idle banner states are the ones that left"
+    },
+    {
+     "behaviour": "The dashed halfway marker still renders inside the Progress by group bars",
+     "case": "A2 the halfway caption is gone from Progress by group (the bars keep their marker)",
+     "check": "tests/browser/drive255.mjs",
+     "observes": "A2: the .gb-half marker is present while the .gb-cap caption is gone"
+    },
+    {
+     "behaviour": "The Pace stat cells still render off the summary projection (Last clean and the rest)",
+     "case": "D1 the Last clean cell renders the V4 units form for the 3h16m clean",
+     "check": "tests/browser/drive255.mjs",
+     "observes": "D1/D2: the Last clean cell renders the V4 units form; drive192 P2 pins the cell to the seed's own formatter"
+    },
+    {
+     "behaviour": "Back from a saved clean returns to the Pace panel exactly as left (detent and scroll)",
+     "case": "K1 Back returns the Pace panel EXACTLY as left: same detent, same height, same scroll",
+     "check": "tests/browser/drive255.mjs",
+     "observes": "K0 stages the non-default state; K1 asserts detent, panel height and scroll all restored"
+    },
+    {
+     "behaviour": "The photo preview X returns to the invoking seat - now including the saved-clean detail",
+     "case": "X1 a REAL pointerdown + click on the X returns to the same clean detail (sheets not closed under the preview)",
+     "check": "tests/browser/drive255.mjs",
+     "observes": "X1: the same clean's detail is back on screen, its street still open, the panel still up; drive253 pins the other seats' exits"
+    },
+    {
+     "behaviour": "A genuine tap on a detail street row still shows its press and opens the street",
+     "case": "P2 a genuine tap still shows its press and still opens the street",
+     "check": "tests/browser/drive255.mjs",
+     "observes": "P2: the press shows, release opens the street; P1 proves the scroll case clears it"
+    },
+    {
+     "behaviour": "Tapping the note box in the Streets editor still focuses it for editing",
+     "case": "F2 tapping the note box himself focuses it and editing proceeds",
+     "check": "tests/browser/drive255.mjs",
+     "observes": "F2: a real tap makes the textarea the active element; F1 proves opening the street no longer focuses it first"
+    },
+    {
+     "behaviour": "The title line still shows the ETA bit and the started time while a clean runs",
+     "case": "L2 while cleaning the line carries ETA + started and NO pace rate",
+     "check": "tests/browser/drive255.mjs",
+     "observes": "L2: ETA and started present, no pace rate; L3: the line no longer reaches the day/night button's seat; L1: idle is empty"
+    },
+    {
+     "behaviour": "Every saved clean's row still opens its detail and now renders its own duration in the long form, link blue",
+     "case": "D3 saved rows render the long form off each clean own duration (newest 3hr 16min; a 42min row present; every row in form)",
+     "check": "tests/browser/drive255.mjs",
+     "observes": "D3: both durations in the long form; D4 reads the computed colour against the group count blue, day and night"
+    },
+    {
+     "behaviour": "Deleting a photo from a saved clean still refreshes the street in place",
+     "case": "A1 the archived delete returns to the SAME spot: same clean, Velmar still open with 1 tile, count updated to 2, list not re-entered",
+     "check": "tests/browser/drive254.mjs",
+     "observes": "the Phase 2 place-keeping path is untouched by this round and its drive still passes (23/23)"
+    }
+   ],
+   "files": {
+    "parts/app2.js": "128b03260590887ffdf4c05fa034dad9a6daff42a66c41675afbeac25bb48cee",
+    "parts/app3.js": "2c7211509c3b354cab9f38e1b301957e689e5c51a5c5e5093575ecfbfeca6aa2",
+    "parts/app5.js": "2e9b19ca712eb98330424b46c2cff69eb0c39ce43fe400d770debab8a680c65e",
+    "parts/head.html": "2a771db15269733c3dba907179e7e9c8a26ebdea666d69bd7f1291711fdcb19a",
+    "parts/whatsnew.js": "9c33ca13fdfb7eaaa017f901d515d3f3942f0e55513884f3ee0a669b703b4e98"
+   },
+   "issued": "pace-fix-round"
   }
  ]
 }

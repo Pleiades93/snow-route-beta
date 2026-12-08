@@ -75,11 +75,12 @@ try {
     openClean(0);
     const meta = document.querySelector('#cleanView .cvMeta').textContent;
     const sub = document.querySelector('#cleanView .cvSub').textContent;
-    return { n: names.length, dcount: d && d.count, refIs: ref === h, pad, meta, sub, bannerWant: d ? fmtHM(d.durMs) : '' };
+    return { n: names.length, dcount: d && d.count, refIs: ref === h, pad, meta, sub, rowWant: d ? fmtDurLong(d.durMs) : '' };
   })()`);
   ok('A1 histDur counts the null-timestamped street (count === route size) | ' + JSON.stringify({ n: a.n, dcount: a.dcount }), a.dcount === a.n && a.n > 5);
   ok('A2 refRun takes the clean as the FULL reference (a null time is still a cleaned street) | refIs=' + a.refIs, a.refIs === true);
-  ok('A3 the pace surfaces read the same count in the Beta 1.184 slots (the saved-clean row count; the reference banner names the histDur span "streets done in", issue #180) | ' + (a.pad || '').slice(0, 200), a.pad.includes('· ' + a.n + ' streets') && a.pad.includes('Reference clean (') && a.pad.includes('streets done in ' + a.bannerWant));
+  ok('A3 the pace surfaces read the same count in the Beta 1.184 slots (the saved-clean row count; the row duration in the long form since 1.326, the reference banner retired) | ' + (a.pad || '').slice(0, 200),
+    a.pad.includes('· ' + a.n + ' streets') && a.pad.includes(a.rowWant) && !a.pad.includes('Reference clean' + ' ('));
   ok('A4 the clean detail header agrees (Beta 1.325: the count rides the sub-line; the meta is the summary two lines) | sub: ' + (a.sub || '') + ' meta: ' + (a.meta || '').slice(0, 80),
     (a.sub || '').includes(a.n + ' streets') && (a.meta || '').includes('Total elapsed'));
 

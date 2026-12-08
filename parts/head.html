@@ -497,13 +497,13 @@
   body.night .srow .tm.st-todo { color: rgba(214,226,242,.45); }
   .srow .nmNote { display: inline-flex; color: var(--link); flex-shrink: 0; }
   .srow .nmNote svg, .srow .nmNote img { width: 14px; height: 14px; display: block; } /* the img form fills the same box */
-  body.night .srow .sbtn, body.night .srow .nmNote { color: #8fa8ff; }
+  body.night .srow .sbtn, body.night .srow .nmNote, body.night .noteEd .nedSave, body.night .statgrid .ic,
+  body.night .gb-c, body.night .prow.histRow .sc-t, body.night .cvHead .cvBack, body.night .cvRow .cvNoteIco, body.night .cvRow .cvCamIco { color: #8fa8ff; }
   .noteEd .nedLbl, .phLbl { font-size: 12px; font-weight: 700; letter-spacing: .04em; color: var(--ink); padding-bottom: 6px; }
   .noteEd .nedActs { display: flex; gap: 18px; align-items: center; margin-top: 7px; }
   .noteEd .nedActs .nhint { margin-top: 0; margin-left: auto; }
   .noteEd .nedSave { border: none; background: transparent; color: var(--link); font-size: 14px; font-weight: 700; padding: 4px 0; cursor: pointer; }
   .noteEd .nedDone { border: none; background: transparent; color: var(--ink-dim); font-size: 14px; font-weight: 600; padding: 4px 0; cursor: pointer; }
-  body.night .noteEd .nedSave { color: #8fa8ff; }
   #paceHead { display: flex; align-items: baseline; gap: 8px; padding: 2px 14px 8px; border-bottom: 1px solid var(--hair); }
   #paceHead .ph-t { font-size: 25px; font-weight: 800; color: var(--ink); }
   #paceHead .ph-s { font-size: 13.5px; color: #9a9aa2; }
@@ -512,7 +512,6 @@
   .statgrid.d2 { grid-template-columns: 1fr 1fr; max-width: 340px; margin: 0 auto; width: 100%; }
   .statgrid .cell { text-align: center; }
   .statgrid .ic { color: var(--link); display: inline-flex; }
-  body.night .statgrid .ic { color: #8fa8ff; }
   .statgrid .ic img, .statgrid .ic svg { width: 26px; height: 26px; display: block; } /* a pack stat glyph (an img) fills the vector's exact 26px box: the cell cannot move */
   .statgrid .v { font-size: 23px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.15; color: var(--ink); }
   .statgrid .l { font-size: 10px; font-weight: 700; letter-spacing: .12em; color: #9a9aa2; }
@@ -528,21 +527,17 @@
   .gb-top { display: flex; justify-content: space-between; align-items: baseline; }
   .gb-n { font-size: 15px; font-weight: 600; color: var(--ink); }
   .gb-c { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--link); }
-  body.night .gb-c { color: #8fa8ff; }
   .gb-track { position: relative; height: 16px; background: #eef0f6; border-radius: 4px; margin-top: 5px; }
   body.night .gb-track { background: #26282d; }
   .gb-fill { height: 100%; background: linear-gradient(90deg, #3d65ef, #1b2fb6); border-radius: 4px; }
   .gb-half { position: absolute; top: -4px; bottom: -4px; left: 50%; border-left: 2px dashed #a6a6ae; }
-  .gb-cap { text-align: right; font-size: 11px; color: #9a9aa2; padding: 0 2px 2px; }
-  body.night .gb-cap { color: rgba(214,226,242,.55); }
   .prow .sc-d { font-size: 14.5px; font-weight: 600; color: var(--ink); }
   .prow .sc-n { font-size: 12.5px; font-weight: 600; color: #9a9aa2; }
   body.night .prow .sc-n { color: rgba(214,226,242,.55); }
-  .prow.histRow .sc-t { font-size: 17px; font-weight: 800; color: var(--ink); }
+  .prow.histRow .sc-t { font-size: 17px; font-weight: 800; color: var(--link); }
   .prow.histRow .sc-t2 { font-size: 12.5px; color: var(--ink-dim); }
   .cvHead { display: block; padding: 8px 2px 0; }
   .cvHead .cvBack { border: none; background: transparent; color: var(--link); font-size: 14px; font-weight: 600; min-height: 36px; padding: 6px 0; cursor: pointer; }
-  body.night .cvHead .cvBack { color: #8fa8ff; }
   .cvHead .cvTtlRow { display: flex; align-items: baseline; }
   .cvHead .cvTtl { font-size: 25px; font-weight: 800; color: var(--ink); flex: none; }
   .cvHead .cvSub { font-size: 13.5px; color: #9a9aa2; margin-left: 8px; }
@@ -555,7 +550,6 @@
   .cvRow .dot-rose { background: #ef476f; }
   .cvRow .cvNoteIco, .cvRow .cvCamIco { display: inline-flex; color: var(--link); flex-shrink: 0; }
   .cvRow .cvNoteIco svg, .cvRow .cvNoteIco img, .cvRow .cvCamIco svg, .cvRow .cvCamIco img { width: 14px; height: 14px; display: block; } /* the img form fills the same box */
-  body.night .cvRow .cvNoteIco, body.night .cvRow .cvCamIco { color: #8fa8ff; }
   .modal { position: fixed; top: var(--vvt, 0px); left: 0; right: 0; height: var(--vvh, 100dvh); z-index: 1200; background: rgba(10,12,16,.55); display: flex; align-items: center; justify-content: center; padding: 22px; }
   .modal.hidden { display: none; }
   .modal:not(.hidden) { animation: menuFade var(--anim-dur) var(--ease-open); }
