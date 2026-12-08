@@ -5484,6 +5484,30 @@
    "red": "drive188 local: 14/15 checks pass, failing check: 'A4 detail sub names the route and street count' (sub read 'Route 5W \u00b7 34 roads \u00b7 finished 6:49 AM')",
    "green": "drive188 local: 15/15 checks pass on the fixed tree; the header reflow keeps every original word in order",
    "issued": "2026-12-07 summary-phase2"
+  },
+  {
+   "id": "summary-phase2-drive254-r2",
+   "check": "tests/browser/drive254.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive254.mjs": "7e49ebafbb3f6565cb7a6ad1c493b3909871b9d767c0308afda712c809317d1b"
+   },
+   "mutation": "four named defects in the shipped Phase 2 form: facts counts stretches only on finished streets; the noted-only photo delete leaves the PHOTOS total stale; a note longer than one page prints off the page instead of flowing; the two-seat check compares the generator to itself instead of tapping both Share controls",
+   "red": "drive254 local on the pre-fix tree: 16/21 - FAIL D6 (stretches 1 vs want 2), FAIL A4 (PHOTOS stayed 1 after the noted-only delete), FAIL P6 (long note produced 2 pages, its lines past the page bottom), and the old P2 self-comparison shape flagged P1 by Codex review on PR #316",
+   "green": "drive254 local on the fixed tree: 21/21 checks pass (D6, A3/A4, P2 via both real Share controls with the download blob captured, P6 at 3+ pages)",
+   "issued": "2026-12-07 summary-phase2"
+  },
+  {
+   "id": "summary-phase2-drive254-r3",
+   "check": "tests/browser/drive254.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive254.mjs": "e9564ffe4a66a78ab3a29d5b644c8847d5400de745e5948b50b258ef5b0edb10"
+   },
+   "mutation": "four named defects in the shipped Phase 2 form: facts counts stretches only on finished streets; the noted-only photo delete leaves the PHOTOS total stale; a note longer than one page prints off the page instead of flowing; the two-seat check compares the generator to itself instead of tapping both Share controls",
+   "red": "drive254 local on the pre-fix tree: FAIL D6 (stretches 1 vs want 2), FAIL A4 (PHOTOS stayed 1 after the noted-only delete), FAIL P6 (long note produced 2 pages, its lines past the page bottom), and the old P2 self-comparison shape flagged P1 by Codex review on PR #316",
+   "green": "drive254 local on the fixed tree: 21/21 checks pass (D6, A3/A4, P2 via both real Share controls with the download blob captured, P6 at 3+ pages); a comment-only rewrap followed with no check change",
+   "issued": "2026-12-07 summary-phase2"
   }
  ]
 }

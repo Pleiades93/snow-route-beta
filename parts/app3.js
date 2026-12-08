@@ -70,11 +70,12 @@ const CLEAN = {
   facts(h) {
     const pd = this.detail(h);
     let stretches = 0;
-    for (const s of pd.streets) {
-      const p = (h.sides && h.sides.p && Array.isArray(h.sides.p[s.name])) ? h.sides.p[s.name] : null;
-      if (p) { for (const v of p) if ((v | 0) === 3) stretches++; } // both side bits set: that stretch is done
-      else if (STRETCH[s.name]) stretches += STRETCH[s.name].parts.length; // no journal for the street: every stretch of a cleaned street
+    const journaled = new Set();
+    if (h.sides && h.sides.p) for (const n of Object.keys(h.sides.p)) { // the journal counts every street it touches, finished or not
+      const p = h.sides.p[n];
+      if (STREETSET.has(n) && Array.isArray(p)) { journaled.add(n); for (const v of p) if ((v | 0) === 3) stretches++; } // both side bits set: that stretch is done
     }
+    for (const s of pd.streets) if (!journaled.has(s.name) && STRETCH[s.name]) stretches += STRETCH[s.name].parts.length; // no journal for the street: every stretch of a cleaned street
     let notes = 0, photos = 0;
     for (const s of pd.streets) { if (s.noteLines.length) notes++; photos += s.photos.length; }
     for (const s of pd.notedOnly) { if (s.noteLines.length) notes++; photos += s.photos.length; }
@@ -352,7 +353,8 @@ function renderCleanNotedOnlyRows(cv, h, pd) {
       s.noteLines.forEach(L => { const p = document.createElement('div'); p.className = 'cvNt'; p.textContent = bareNoteLine(L); rowEl.appendChild(p); });
       if (s.photos.length) { // a noted-only street's photos sit under its lines; a delete rebuilds this grid in place
         const holder = document.createElement('div');
-        const fillGrid = () => { revokeTileUrls(holder); holder.innerHTML = ''; const now = photoRefs((h.notes || {})[s.name]); if (now.length) holder.appendChild(buildArchivedPhotoGrid(h, s.name, now, fillGrid)); };
+        const fillGrid = () => { revokeTileUrls(holder); holder.innerHTML = ''; const now = photoRefs((h.notes || {})[s.name]); if (now.length) holder.appendChild(buildArchivedPhotoGrid(h, s.name, now, fillGrid));
+          const pv = cv.querySelector('.cvPhotosV'); if (pv) pv.textContent = String(CLEAN.facts(h).photos); }; // a delete here moves the same total the cleaned rows refresh
         fillGrid();
         rowEl.appendChild(holder);
       }
@@ -978,12 +980,12 @@ async function buildCleanPdf(h) {
     /** @type {string[]} */
     const wrapped = [];
     s.noteLines.map(bareNoteLine).forEach(L => { doc.splitTextToSize(L, W).forEach((/** @type {string} */ x) => wrapped.push(x)); });
-    ensure(7 + (wrapped.length ? wrapped.length * 4.8 + 1 : 0));
+    ensure(7 + (wrapped.length ? 5.8 : 0)); // the heading keeps its first note line; a longer note flows line by line below
     doc.setFont('helvetica', 'bold'); doc.setFontSize(11.5); ink();
     doc.text(dispName(s.name), MX, y);
     if (withTime) { doc.setFont('helvetica', 'normal'); doc.setFontSize(10.5); grey(); const tm = (/** @type {CleanStreet} */ (s)).tMs; if (!isNaN(tm)) doc.text(fmtClock(new Date(tm)), RIGHT, y, { align: 'right' }); }
     y += 2;
-    if (wrapped.length) { doc.setFontSize(10); doc.setTextColor(58, 63, 71); wrapped.forEach(ln => { y += 4.8; doc.text(ln, MX, y); }); y += 1; }
+    if (wrapped.length) { doc.setFontSize(10); doc.setTextColor(58, 63, 71); wrapped.forEach(ln => { if (y + 4.8 > BOT) { doc.addPage(); y = 18; } y += 4.8; doc.text(ln, MX, y); }); y += 1; }
     let x = MX;
     /** @type {{ref: NoteEntry, im: {url: string, w: number, h: number}|null, iw: number, x: number}[]} */
     let row = [];
@@ -1030,7 +1032,7 @@ async function shareCleanPdf(h) { // the backup's own ladder: the system share s
     const blob = doc.output('blob');
     const fname = (activeRoute ? activeRoute.name : 'Snow Route') + ' - ' + fmtDate3(h.at) + ' clean summary.pdf';
     const file = new File([blob], fname, { type: 'application/pdf' });
-    if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: fname }); } catch (e) {} return; }
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: fname }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fname;
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);

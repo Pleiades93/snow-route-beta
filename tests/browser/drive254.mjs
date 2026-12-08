@@ -87,6 +87,13 @@ const D5 = await J(`(() => { const r = [...document.querySelectorAll('#cleanView
 ok('D5 tapping the street opens ONLY its note text and photo tiles (bare note, no icon beside it) | ' + JSON.stringify(D5),
   D5.open === true && D5.txt.includes('drive254 velmar note') && !D5.txt.includes('📝') && D5.tiles === 2 &&
   D5.kids.every(k => k === true));
+const D6 = await J(`(() => { const t = new Date().toISOString();
+  const h = { at: t, startedAt: t, km: 0, via: {}, items: { Astona: t }, notes: {},
+    sides: { p: { Astona: STRETCH.Astona.parts.map(() => 3), Velmar: [3, 0, 0] }, t: {} } };
+  const f = CLEAN.facts(h);
+  return { stretches: f.stretches, want: STRETCH.Astona.parts.length + 1, streets: f.streets }; })()`);
+ok('D6 stretches done counts a completed stretch on a street the night never finished (the sides journal is the record) | ' + JSON.stringify(D6),
+  D6.stretches === D6.want && D6.streets === 1);
 
 // ---------- A: the archived delete keeps your place (scope addition 2) ----------
 await ev(`(() => { const r = [...document.querySelectorAll('#cleanView .cvRow')].find(x => x.querySelector('.cvNm').textContent === 'Astona Boulevard'); r.click(); return true; })()`);
@@ -112,6 +119,30 @@ ok('A1 the archived delete returns to the SAME spot: same clean, Velmar still op
   A1.cvShown === true && A1.padHidden === true && A1.idx === A0.idx && A1.vOpen === true && A1.vTiles === 1 && A1.photos === '2' && A1.refs === 1);
 ok('A2 the other opened street (Astona, note open) and the scroll position survive the delete | ' + JSON.stringify({ aOpen: A1.aOpen, scroll: A1.scroll, want: A0.scroll }),
   A1.aOpen === true && A1.aTxt.includes('drive254 astona note') && A1.scroll === A0.scroll);
+await ev(`(async () => { const t = new Date().toISOString();
+  const cv2 = document.createElement('canvas'); cv2.width = 480; cv2.height = 320;
+  const cx = cv2.getContext('2d'); cx.fillStyle = '#40464e'; cx.fillRect(0, 0, 480, 320); cx.fillStyle = '#20242a'; cx.font = '28px sans-serif'; cx.fillText('d254-n1', 40, 80);
+  const blob = await new Promise(r => cv2.toBlob(r, 'image/jpeg', 0.9));
+  await phPut('d254-n1', blob);
+  history.unshift({ at: t, startedAt: t, km: 0, via: {}, sides: { p: {}, t: {} }, items: { Velmar: t },
+    notes: { Boddy: [{ k: 'note', text: 'drive254 boddy note', at: t }, { k: 'photo', id: 'd254-n1', at: t, gps: null }] } });
+  HIST.save(); openClean(0); return true; })()`);
+await poll(`!![...document.querySelectorAll('#cleanView .cvRow')].find(x => x.textContent.includes('Boddy'))`, 10000);
+const A3 = await J(`(() => { const r = [...document.querySelectorAll('#cleanView .cvRow')].find(x => x.textContent.includes('Boddy'));
+  return { tiles: r.querySelectorAll('.phPic').length, photos: document.querySelector('#cleanView .cvPhotosV').textContent }; })()`);
+ok('A3 a noted-only street renders its photo in the detail with the total at 1 | ' + JSON.stringify(A3),
+  A3.tiles === 1 && A3.photos === '1');
+await ev(`(() => { const r = [...document.querySelectorAll('#cleanView .cvRow')].find(x => x.textContent.includes('Boddy')); r.querySelector('.phPic').click(); return true; })()`);
+await poll(`!$('photoView').classList.contains('pvOff')`, 10000);
+await ev(`$('pvDel').click(); true`);
+await sleep(900);
+await ev(`$('pvDel').click(); true`);
+await poll(`$('photoView').classList.contains('pvOff')`, 10000);
+await poll(`photoRefs(history[0].notes.Boddy).length === 0`, 10000);
+const A4 = await J(`(() => { const r = [...document.querySelectorAll('#cleanView .cvRow')].find(x => x.textContent.includes('Boddy'));
+  return { tiles: r.querySelectorAll('.phPic').length, photos: document.querySelector('#cleanView .cvPhotosV').textContent }; })()`);
+ok('A4 deleting a noted-only photo refreshes the visible PHOTOS total in place (1 to 0), tile gone | ' + JSON.stringify(A4),
+  A4.tiles === 0 && A4.photos === '0');
 
 // ---------- P: the PDF, end to end ----------
 const pdfTextOf = `(async (bytes) => {
@@ -124,7 +155,7 @@ const pdfTextOf = `(async (bytes) => {
   const lits = []; const lr = /\\((?:[^()\\\\]|\\\\.)*\\)/g; let lm;
   while ((lm = lr.exec(out))) lits.push(lm[0].slice(1, -1).replace(/\\\\([()\\\\])/g, '$1'));
   return out + '\\n' + lits.join(''); })`; // the joined string literals read wrapped lines as one continuous text
-const P1 = await JA(`(async () => { const h = history[0]; const doc = await buildCleanPdf(h);
+const P1 = await JA(`(async () => { const h = history.find(x => photoRefs((x.notes || {}).Velmar || []).length === 1 && photoRefs((x.notes || {}).Astona || []).length === 1); const doc = await buildCleanPdf(h);
   const bytes = new Uint8Array(doc.output('arraybuffer'));
   const text = await (${pdfTextOf})(bytes);
   const raw = new TextDecoder('latin1').decode(bytes);
@@ -133,17 +164,36 @@ const P1 = await JA(`(async () => { const h = history[0]; const doc = await buil
     hasVelmar: text.includes('Velmar'), hasNote: text.includes('drive254 velmar note') }; })()`);
 ok('P1 the PDF builds from the stored record: real PDF bytes, images embedded == photos still stored (2 after the delete) | ' + JSON.stringify(P1),
   P1.head === '%PDF-' && P1.pages >= 1 && P1.recorded === 2 && P1.images === 2 && P1.hasVelmar === true && P1.hasNote === true);
-const P2 = await JA(`(async () => { const h = history[0];
-  const a = await buildCleanPdf(h), b = await buildCleanPdf(h);
-  const ta = await (${pdfTextOf})(new Uint8Array(a.output('arraybuffer')));
-  const tb = await (${pdfTextOf})(new Uint8Array(b.output('arraybuffer')));
-  const norm = s => s.replace(/D:\\d{14}[^)]*/g, 'DATE').replace(/\\/ID \\[\\s*<[^>]*>\\s*<[^>]*>\\s*\\]/g, '/ID[]');
-  const na = norm(ta), nb = norm(tb); let di = -1;
-  if (na !== nb) { for (let i = 0; i < Math.min(na.length, nb.length); i++) { if (na[i] !== nb[i]) { di = i; break; } } }
-  return { la: a.output('arraybuffer').byteLength, lb: b.output('arraybuffer').byteLength, sameText: na === nb, samePages: a.getNumberOfPages() === b.getNumberOfPages(),
-    diffAt: di, diffCtx: di >= 0 ? na.slice(di - 40, di + 40) + ' ||| ' + nb.slice(di - 40, di + 40) : '' }; })()`);
-ok('P2 both Share seats run the one generator on the one record: same document (same length, pages and text) | ' + JSON.stringify(P2),
-  P2.la === P2.lb && P2.sameText === true && P2.samePages === true);
+await ev(`(() => { runStart = Date.now() - 3600000; saveStart(); markDone('Velmar', 'tap'); markDone('Mellings', 'tap'); markDone('Astona', 'tap'); return true; })()`);
+// three streets: under three, a finish is an unsaved clear and no summary exists to share
+await ev(`$('resetBtn').click(); true`);
+await poll(`!$('finModal').classList.contains('hidden')`, 10000);
+await ev(`$('finYes').click(); true`);
+await poll(`!$('sumModal').classList.contains('hidden')`, 10000);
+const capInstall = `(async () => { window.__capBlob = null; window.__capOrig = URL.createObjectURL;
+  URL.createObjectURL = b => { window.__capBlob = b; return 'blob:cap'; };
+  navigator.canShare = () => false; return true; })()`; // canShare off: the seats take the download rung, whose blob is the handed-over file
+const capRead = `(async () => { const b = window.__capBlob; if (!b) return null;
+  const bytes = new Uint8Array(await b.arrayBuffer());
+  const text = await (${pdfTextOf})(bytes);
+  return { len: bytes.length, head: new TextDecoder('latin1').decode(bytes.slice(0, 5)), text }; })()`;
+await ev(capInstall);
+await ev(`$('sumShare').click(); true`);
+await poll(`!!window.__capBlob`, 15000);
+const capA = await JA(capRead);
+await ev(`(() => { window.__capBlob = null; $('sumClose').click(); return true; })()`);
+await poll(`$('sumModal').classList.contains('hidden')`, 10000);
+await ev(`openClean(history.findIndex(h => h.items && h.items.Mellings && h.items.Astona && !Object.keys(h.notes || {}).length)); true`); // the mini-clean itself: the list orders by start, so index 0 is the Boddy entry here
+await poll(`document.querySelectorAll('#cleanView .cvRow').length === 3 && !!document.querySelector('#cleanView .cvShare')`, 10000); // the mini-clean's own detail, not the previous clean's leftover view
+await ev(`document.querySelector('#cleanView .cvShare').click(); true`);
+await poll(`!!window.__capBlob`, 15000);
+const capB = await JA(capRead);
+await ev(`(() => { URL.createObjectURL = window.__capOrig; delete navigator.canShare; return true; })()`);
+const P2 = await JA(`(() => { const norm = s => s.replace(/D:\\d{14}[^)]*/g, 'DATE').replace(/\\/ID \\[\\s*<[^>]*>\\s*<[^>]*>\\s*\\]/g, '/ID[]');
+  const na = norm(${JSON.stringify(capA.text)}), nb = norm(${JSON.stringify(capB.text)});
+  return { la: ${capA.len}, lb: ${capB.len}, sameText: na === nb, headA: ${JSON.stringify(capA.head)}, headB: ${JSON.stringify(capB.head)} }; })()`);
+ok('P2 the two Share CONTROLS (summary pop-up and past-clean detail) hand over the same document for the same clean | ' + JSON.stringify(P2),
+  P2.la === P2.lb && P2.sameText === true && P2.headA === '%PDF-' && P2.headB === '%PDF-');
 const P3 = await JA(`(async () => { const t = new Date().toISOString();
   const e = { at: t, startedAt: t, km: 0, via: {}, sides: { p: {}, t: {} }, items: { Velmar: t },
     notes: { Velmar: [{ k: 'note', text: 'drive254 plain note', at: t }] } };
@@ -163,5 +213,14 @@ const P4 = await JA(`(async () => { const t = new Date().toISOString();
     honest: text.includes('2 recorded - 1 in this document') }; })()`);
 ok('P4 a missing file becomes the stamped placeholder and the facts count honestly (2 recorded - 1 in this document) | ' + JSON.stringify(P4),
   P4.images === 1 && P4.recorded === 2 && P4.ph === true && P4.honest === true);
+const P6 = await JA(`(async () => { const t = new Date().toISOString();
+  const long = Array.from({ length: 300 }, (_, i) => 'marker line ' + i + ' lorem ipsum dolor sit amet').join(' ') + ' FINALMARKER';
+  const e = { at: t, startedAt: t, km: 0, via: {}, sides: { p: {}, t: {} }, items: { Velmar: t },
+    notes: { Velmar: [{ k: 'note', text: long, at: t }] } };
+  const doc = await buildCleanPdf(e); const bytes = new Uint8Array(doc.output('arraybuffer'));
+  const text = await (${pdfTextOf})(bytes);
+  return { pages: doc.getNumberOfPages(), tail: text.includes('FINALMARKER') }; })()`);
+ok('P6 a note longer than one page flows across pages: the document grows and the last line is in it | ' + JSON.stringify(P6),
+  P6.pages >= 3 && P6.tail === true);
 
 finish(R, proc);
