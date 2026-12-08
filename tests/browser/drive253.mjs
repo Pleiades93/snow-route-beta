@@ -1,6 +1,5 @@
 import { launchDrive, finish, bootThrough } from './harness.mjs';
 import fs from 'node:fs';
-import path from 'node:path';
 const { proc, send, S, ev, poll, sleep } = await launchDrive();
 await bootThrough(ev, poll);
 
@@ -84,7 +83,7 @@ await sleep(300);
 // ---------- C: the demo seed ----------
 const seedB64 = {};
 for (const f of ['astona-0915.jpg', 'astona-0922.jpg', 'velmar-1142.jpg', 'velmar-1147.jpg', 'velmar-1153.jpg']) {
-  seedB64[f] = fs.readFileSync(path.join(process.cwd(), 'assets/seed-photos', f)).toString('base64');
+  seedB64[f] = fs.readFileSync(new URL('../../assets/seed-photos/' + f, import.meta.url)).toString('base64'); // resolved from the drive's own seat: run.mjs runs drives from tests/browser, never the repo root
 }
 await ev(`(() => { const real = window.fetch.bind(window);
   const B = ${JSON.stringify(seedB64)};

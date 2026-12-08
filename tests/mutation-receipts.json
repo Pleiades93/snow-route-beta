@@ -5304,6 +5304,18 @@
    "red": "drive253 C7d FAILS alone (32/33): after a reload the deleted ref is back (refs 3) while its file is gone - the exact unavailable-tile return the sync prevents",
    "green": "33/33 on the final tree (local rig, Chromium 1254)",
    "issued": "2026-12-07 photo proof phase 1 (final bytes)"
+  },
+  {
+   "id": "photo-proof-drive253-r7",
+   "check": "tests/browser/drive253.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive253.mjs": "9b91ce95985e35909dcef2a1e5cbd6b0eccd686c4dd953c014449ae2ab5e8193"
+   },
+   "mutation": "deleteArchivedPhoto's HIST.syncNotes(h) call withheld (parts/app3.js), assembled and built - the archived deletion then persists only in the view, not in the repository's raw list",
+   "red": "drive253 C7d FAILS alone (32/33): after a reload the deleted ref is back (refs 3) while its file is gone - the exact unavailable-tile return the sync prevents",
+   "green": "33/33 on the final tree, including a run from the tests/browser working directory (the CI shard's seat, where the drive's first CI run crashed on a cwd-relative asset path)",
+   "issued": "2026-12-07 photo proof phase 1 (final bytes)"
   }
  ]
 }
