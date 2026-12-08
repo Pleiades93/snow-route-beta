@@ -5448,6 +5448,42 @@
    "red": "proof-wording-finished-cleans: FAIL 'F: the saved-clean gap line says the clean start' and FAIL 'F: the assembled page carries the new gap line, not the old' - locally and in CI (run 47990544245)",
    "green": "proof-wording-finished-cleans: all checks pass on the fixed tree; neither gap-line wording exists anywhere",
    "issued": "2026-12-07 summary-phase2"
+  },
+  {
+   "id": "summary-phase2-drive188-r2",
+   "check": "tests/browser/drive188.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive188.mjs": "5da2500dc6af196f5ad6d0d714dbc33f27257ca6487ccf17306787297b3eba35"
+   },
+   "mutation": "the past-clean detail sub-line's count word changes from streets to roads (CLEAN.subText in app3.js); a later header reword drops an expired evidence literal from the drive's provenance comment",
+   "red": "drive188 local: 14/15 checks pass, failing check: 'A4 detail sub names the route and street count' (sub read 'Route 5W \u00b7 34 roads \u00b7 finished 6:49 AM')",
+   "green": "drive188 local: 15/15 checks pass on the fixed tree, including after the header reword (premise expiry, flake log 2026-12-08)",
+   "issued": "2026-12-07 summary-phase2"
+  },
+  {
+   "id": "summary-phase2-drive188-r3",
+   "check": "tests/browser/drive188.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive188.mjs": "7b137fb3ea75f78f31ec88e4414ff07e41d61a5224d3f4eaa5c433210d7141d7"
+   },
+   "mutation": "the past-clean detail sub-line's count word changes from streets to roads (CLEAN.subText in app3.js); later touches reword one expired header literal and reflow the header into short blocks, words preserved",
+   "red": "drive188 local: 14/15 checks pass, failing check: 'A4 detail sub names the route and street count' (sub read 'Route 5W \u00b7 34 roads \u00b7 finished 6:49 AM')",
+   "green": "drive188 local: 15/15 checks pass on the fixed tree; header reflow verified word-preserving against the original block",
+   "issued": "2026-12-07 summary-phase2"
+  },
+  {
+   "id": "summary-phase2-drive188-r4",
+   "check": "tests/browser/drive188.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive188.mjs": "7a3dac42f97947f61b669921de38ab8de1419198645d32f17f0855eaf49134c8"
+   },
+   "mutation": "the past-clean detail sub-line's count word changes from streets to roads (CLEAN.subText in app3.js); later touches reword one expired header literal and reflow the header into short blocks split by blank lines, words preserved",
+   "red": "drive188 local: 14/15 checks pass, failing check: 'A4 detail sub names the route and street count' (sub read 'Route 5W \u00b7 34 roads \u00b7 finished 6:49 AM')",
+   "green": "drive188 local: 15/15 checks pass on the fixed tree; the header reflow keeps every original word in order",
+   "issued": "2026-12-07 summary-phase2"
   }
  ]
 }

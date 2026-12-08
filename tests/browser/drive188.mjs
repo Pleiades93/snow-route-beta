@@ -4,32 +4,51 @@ await bootThrough(ev, poll);
 
 // drive188: Beta 1.169 (Carbon fix round) - the app-side graded fixes,
 // proven end-to-end in a real page:
-//   A: B-07 - one definition of a clean's street count (cleanCount):
-//      a full clean with one null-timestamped street counts 34 in
-//      histDur, qualifies as refRun's full reference, and reads the
-//      same in the pace list, the reference line and the clean detail.
-//   B: B-06 - cleanWorkM's legacy merge is PER STREET: a completed
-//      street missing from the sides map falls back to the items
-//      derivation for that street (no more RP-09 short-circuit), and
-//      a street present in the map is priced by its bits - including
-//      partial-side work on a street items never completed.
-//   C: Beta 1.271 - the GPS suggestion offer is REMOVED (the B-11 queue
-//      and the B-02 sugYes it graded went with the banner): coverage
-//      still computes at full strength through coverFix and nothing is
-//      offered; the stale question and the tab-bar Clear ask live on
-//      as confirmation functions.
-//   D: A-01 - the note editor's blur save and street-switch flush
-//      surface a failed write: blur answers in the hint with the
-//      debounced path's own words; a switch flush whose episode
-//      warning already fired is owed the plain 'not saved' toast
-//      (the Beta 1.97 finishChangeMarked contract).
-//   E: A-03 - loadSides' done-time inheritance fills MISSING piece
-//      stamps on a partially-recorded street, never overwriting a
-//      recorded one.
-//   F: A-02 - the legacy migration cannot commit on an unreadable
-//      field: a throwing legacy read blocks migrateLegacyRoute (the
-//      marker stays unwritten) and the unpatched pass then migrates
-//      cleanly with parity.
+
+// A: B-07 - one definition of a clean's street count (cleanCount):
+
+// a full clean with one null-timestamped street counts 34 in
+// histDur, qualifies as refRun's full reference,
+
+// and reads the same in the pace list, the reference line
+// and the clean detail.
+
+// B: B-06 - cleanWorkM's legacy merge is PER STREET: a completed
+// street missing from the sides map
+
+// falls back to the items derivation for that street (no more
+// RP-09 short-circuit), and
+
+// a street present in the map is priced by its bits -
+
+// including partial-side work on a street items never completed.
+
+// C: Beta 1.271 - the GPS offer is REMOVED (the B-11 queue
+
+// and the B-02 sugYes it graded went with the banner): coverage
+// still computes at full strength
+
+// through coverFix and nothing is offered; the stale question
+// and the tab-bar Clear ask live on as confirmation functions.
+
+// D: A-01 - the note editor's blur save and street-switch flush
+// surface a failed write:
+
+// blur answers in the hint with the debounced path's own words;
+// a switch flush whose episode
+
+// warning already fired is owed the plain 'not saved' toast
+// (the Beta 1.97 finishChangeMarked contract).
+
+// E: A-03 - loadSides' done-time inheritance fills MISSING piece
+// stamps on a partially-recorded street, never overwriting a
+// recorded one.
+
+// F: A-02 - the legacy migration cannot commit on an unreadable
+// field: a throwing legacy read blocks migrateLegacyRoute
+
+// (the marker stays unwritten) and the unpatched pass then
+// migrates cleanly with parity.
 const R = { checks: [] };
 const ok = (name, cond) => R.checks.push([name, cond === true]);
 const J = async (expr) => { const raw = await ev(`(() => { try { return JSON.stringify((${expr})); } catch (e) { return JSON.stringify({ __err: String(e && e.message || e) }); } })()`); return typeof raw === 'string' ? JSON.parse(raw) : {}; };
