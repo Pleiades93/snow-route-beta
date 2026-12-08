@@ -13284,6 +13284,255 @@
     "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
    },
    "issued": "2026-12-07 summary-phase2"
+  },
+  {
+   "id": "summary-phase2-r5",
+   "kind": "app",
+   "anchors": {
+    "functions": [
+     "cleanMetaText",
+     "cleanFactsCells",
+     "bareNoteLine",
+     "renderCleanSummary",
+     "renderCleanStreetRows",
+     "renderCleanNotedOnlyRows",
+     "createCleanShareControl",
+     "buildArchivedPhotoGrid",
+     "openSummary",
+     "buildCleanPdf",
+     "shareCleanPdf",
+     "photoPdfImage",
+     "jsPdfReady",
+     "photoTile"
+    ],
+    "elements": [
+     "sumModal",
+     "sumShare",
+     "sumClose",
+     "sumStats",
+     "sumMeta",
+     "pvClose"
+    ],
+    "guards": []
+   },
+   "changed": [
+    "parts/app3.js",
+    "parts/app4.js",
+    "parts/head.html",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "id": "caller:bareNoteLine:parts/app3.js:fillDet",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - bareNoteLine() is called from fillDet in parts/app3.js",
+     "status": "covered",
+     "note": "drive254 D5: the opened street shows the bare note text, no marker glyph beside it."
+    },
+    {
+     "id": "caller:bareNoteLine:parts/app3.js:renderCleanNotedOnlyRows",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - bareNoteLine() is called from renderCleanNotedOnlyRows in parts/app3.js",
+     "status": "covered",
+     "note": "proof-1299 noted-only rows render the bare lines; drive88 P3 pins the group in the live page."
+    },
+    {
+     "id": "caller:buildArchivedPhotoGrid:parts/app3.js:fillDet",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - buildArchivedPhotoGrid() is called from fillDet in parts/app3.js",
+     "status": "covered",
+     "note": "drive254 D5 (tiles in the opened street) and A1 (the in-place refresh after the archived delete)."
+    },
+    {
+     "id": "caller:buildArchivedPhotoGrid:parts/app3.js:fillGrid",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - buildArchivedPhotoGrid() is called from fillGrid in parts/app3.js",
+     "status": "na",
+     "note": "No drive this round stages a not-cleaned street carrying photos, so this seat's refresh closure is unexercised; it is the same in-place pattern drive254 A1 proves in the street-row seat."
+    },
+    {
+     "id": "caller:buildCleanPdf:parts/app3.js:shareCleanPdf",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - buildCleanPdf() is called from shareCleanPdf in parts/app3.js",
+     "status": "covered",
+     "note": "drive254 P1-P4 build the document through this generator; shareCleanPdf is its only caller, so both seats produce it."
+    },
+    {
+     "id": "caller:cleanFactsCells:parts/app3.js:openSummary",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - cleanFactsCells() is called from openSummary in parts/app3.js",
+     "status": "covered",
+     "note": "drive254 S3: the pop-up's four figures counted from the archived record."
+    },
+    {
+     "id": "caller:cleanFactsCells:parts/app3.js:renderCleanSummary",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - cleanFactsCells() is called from renderCleanSummary in parts/app3.js",
+     "status": "covered",
+     "note": "drive254 D1 (same four figures in the detail) and proof-1299's exact cell string."
+    },
+    {
+     "id": "caller:cleanMetaText:parts/app3.js:buildCleanPdf",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - cleanMetaText() is called from buildCleanPdf in parts/app3.js",
+     "status": "covered",
+     "note": "drive254 P1: the PDF header carries the same Started/Finished/Total elapsed text."
+    },
+    {
+     "id": "caller:cleanMetaText:parts/app3.js:openSummary",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - cleanMetaText() is called from openSummary in parts/app3.js",
+     "status": "covered",
+     "note": "drive254 S4: the pop-up meta equals cleanMetaText of the archived entry, two lines."
+    },
+    {
+     "id": "caller:cleanMetaText:parts/app3.js:renderCleanSummary",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - cleanMetaText() is called from renderCleanSummary in parts/app3.js",
+     "status": "covered",
+     "note": "proof-1299 asserts the detail meta string exactly; drive254 D1 asserts its two-line form live."
+    },
+    {
+     "id": "caller:createCleanShareControl:parts/app3.js:openClean",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - createCleanShareControl() is called from openClean in parts/app3.js",
+     "status": "covered",
+     "note": "drive254 D4 and proof-1299: Share summary sits directly above Delete this clean."
+    },
+    {
+     "id": "caller:jsPdfReady:parts/app3.js:buildCleanPdf",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - jsPdfReady() is called from buildCleanPdf in parts/app3.js",
+     "status": "covered",
+     "note": "drive254 P1: the vendored library loads async and the build succeeds from it."
+    },
+    {
+     "id": "caller:openSummary:parts/app3.js:finYes:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - openSummary() is called from finYes:click in parts/app3.js",
+     "status": "covered",
+     "note": "drive254 S1/S2: the real finish flow - finYes replaces the finish pop-up with the summary."
+    },
+    {
+     "id": "caller:photoPdfImage:parts/app3.js:resolveList",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - photoPdfImage() is called from resolveList in parts/app3.js",
+     "status": "covered",
+     "note": "drive254 P1 (stored files embed) and P4 (a missing file resolves null and becomes the placeholder)."
+    },
+    {
+     "id": "caller:photoTile:parts/app3.js:buildArchivedPhotoGrid",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - photoTile() is called from buildArchivedPhotoGrid in parts/app3.js",
+     "status": "covered",
+     "note": "drive254 D5/A1 and drive253 C6/C7: archived tiles open the preview; the tap no longer toggles the row."
+    },
+    {
+     "id": "caller:photoTile:parts/app3.js:renderPhotoSection",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - photoTile() is called from renderPhotoSection in parts/app3.js",
+     "status": "covered",
+     "note": "drive253 A6/A7 and the X section: live-seat tiles open the same preview."
+    },
+    {
+     "id": "caller:renderCleanNotedOnlyRows:parts/app3.js:openClean",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderCleanNotedOnlyRows() is called from openClean in parts/app3.js",
+     "status": "covered",
+     "note": "drive88 P3 (group present) and proof-1299 (row shapes, group colours)."
+    },
+    {
+     "id": "caller:renderCleanStreetRows:parts/app3.js:openClean",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderCleanStreetRows() is called from openClean in parts/app3.js",
+     "status": "covered",
+     "note": "drive254 D1-D5 (closed rows, time only, both icons, tap-open contents) and proof-1299."
+    },
+    {
+     "id": "caller:renderCleanSummary:parts/app3.js:openClean",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderCleanSummary() is called from openClean in parts/app3.js",
+     "status": "covered",
+     "note": "drive254 D1 and proof-1299's header/stats/meta assertions."
+    },
+    {
+     "id": "caller:shareCleanPdf:parts/app3.js:createCleanShareControl",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - shareCleanPdf() is called from createCleanShareControl in parts/app3.js",
+     "status": "covered",
+     "note": "The button is asserted seated above Delete (drive254 D4); its click runs the one generator both seats share (drive254 P2's argument)."
+    },
+    {
+     "id": "caller:shareCleanPdf:parts/app3.js:sumShare:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - shareCleanPdf() is called from sumShare:click in parts/app3.js",
+     "status": "covered",
+     "note": "drive254 S3/S4 assert the pop-up's Share seat; the click runs the same shareCleanPdf as the detail seat."
+    },
+    {
+     "id": "theme:pvClose",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #pvClose has a day rule and NO body.night rule",
+     "status": "na",
+     "note": "No night variant by design: the face is the shared white-X image stamped by renderIcons, identical in both themes, over the photo itself."
+    },
+    {
+     "id": "theme:sumClose",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #sumClose has a day rule and a body.night rule",
+     "status": "covered",
+     "note": "Composed into the existing ghost button rules, day and night, beside its finModal sibling; drive254 S4 asserts the seat."
+    },
+    {
+     "id": "theme:sumMeta",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #sumMeta has NO day rule and NO body.night rule",
+     "status": "na",
+     "note": "No own rule needed: the element wears the .cvMeta class, whose styling is already themed in both modes."
+    },
+    {
+     "id": "theme:sumModal",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #sumModal has a day rule and NO body.night rule",
+     "status": "na",
+     "note": "The card wears the finish family's shared .card surface (finModal has no night-specific rule either); its only own rule is the grouped blur backdrop, which is theme-independent."
+    },
+    {
+     "id": "theme:sumShare",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #sumShare has a day rule and NO body.night rule",
+     "status": "na",
+     "note": "No night variant by design: the blue gradient is grouped with #noteYes, whose gradient is identical in both themes."
+    },
+    {
+     "id": "theme:sumStats",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #sumStats has NO day rule and NO body.night rule",
+     "status": "na",
+     "note": "No own rule needed: the grid wears the Pace panel's .statgrid.d2 classes, themed where they are defined."
+    }
+   ],
+   "files": {
+    "parts/app1.js": "20e707cb87edd292b783f809be03e85d9352a018eb2ad9bc7f3d6d8331a3e1a1",
+    "parts/app2.js": "2efa18368b2190bb925b4c66aa676f395f677b86d084502277ca690b0c89ffbc",
+    "parts/app3.js": "c11f19871e25f04c438f036c1596f579a07c03dfa7fdaa8bd1c9b943e501d0d6",
+    "parts/app4.js": "fad273a7256153ce3b60577c4acc13e86cdf506cb70d9f48bf319fa3cabf7021",
+    "parts/app5.js": "8c9e93960fb38a7cbafc1faefaaffcff2a27e7459e37e7611de53bd61eabbb10",
+    "parts/brand-snow.js": "2a421c3d4ac2c47455dae4988a4d7aea0204638a51e8a52b19c088e7f26e6db9",
+    "parts/create-cache.js": "5ac2fa634dfde56fdc545ef5963c30247146bf38ec0b64e477560b6db87c6feb",
+    "parts/create-citydata.js": "492abf8d258aa32ca6627c6da40f45fe0b62316b6e6355c3b7896f1bb303c765",
+    "parts/create-fetch.js": "7c3688ffd0e8a83f88377548654d4c65c5e43c49fdf81c1945a208a161e65f7a",
+    "parts/create-packs.js": "1958a45d8917dc4fdd766a1f9474489eb63dc68f791f734217ac0c4285c3ffb2",
+    "parts/create-pick.js": "88c12bc9745ce48c292ee4b2ee246566391a1abeea3e4a5385522621f340f896",
+    "parts/create-save.js": "f84ccb213df2c923a16a500603dc9b6b6e462058820f53c0a796bfbb2c731c99",
+    "parts/data.js": "b0ba66e297ee43e1caa4339ee607775ebf38cfeafd5c15bd8c0efcc0fae75545",
+    "parts/engine.js": "5d262311145fef159159cd677bc65966fea5b77e04c9c6ff9a4d27ecb128fd75",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "c759356cf78ccfc5e6780874a6bd6c52cc2caa93c312d771480656eef563ba63",
+    "parts/head.html": "f1a3617d2795939d6e59a53607676e326187f4fb3e98e36d8625fb7d4e9f0b78",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-12-07 summary-phase2"
   }
  ]
 }
