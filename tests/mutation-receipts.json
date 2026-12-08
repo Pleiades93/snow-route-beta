@@ -5400,6 +5400,18 @@
    "red": "proof-1299: 11 passed, 1 failed - 'header, stats, and meta use the selected clean in the summary form (Beta 1.325)'",
    "green": "proof-1299: 12 passed, 0 failed on the final tree",
    "issued": "2026-12-07 summary-phase2"
+  },
+  {
+   "id": "summary-phase2-swtest",
+   "check": "tests/sw.test.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/sw.test.mjs": "d87a792a834515a46b9fee793de8c9c7ef4cca5f701df312d90b1b1910ca9165"
+   },
+   "mutation": "the service worker CORE grows from two vendored library files to three (jsPDF joins MapLibre, src/sw.js) while the #171 check still expects the hardcoded four installed keys",
+   "red": "sw.test: FAIL '#171 activation prunes only stray entries before claiming clients' - locally and in CI build-and-test (run 47989975615) on the Beta 1.325 head",
+   "green": "sw.test: all checks pass on the fixed tree; the #171 count now derives from the install's own key list",
+   "issued": "2026-12-07 summary-phase2"
   }
  ]
 }

@@ -436,7 +436,7 @@ check('N-2 a reload-mode request bypasses the pack and returns the network respo
   handlers.activate({ waitUntil(p) { activation = p; } });
   await activation;
   check('#171 activation prunes only stray entries before claiming clients',
-    claimedKeys?.length === 4 + residentKeys.length && installedKeys.every(url => claimedKeys.includes(url)));
+    claimedKeys?.length === installedKeys.length + residentKeys.length && installedKeys.every(url => claimedKeys.includes(url)));
   check('#171 activation keeps legitimate non-shell residents (narrow prune)',
     residentKeys.every(url => claimedKeys.includes(url)));
 
