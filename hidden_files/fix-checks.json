@@ -4,13 +4,13 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "canonical_registry_sha256": "54366bb5401a23298f418bdda3f3e87c5cb6e5f49f8af9d5f85bc59371526e13",
+  "canonical_registry_sha256": "f42c186d6db95eba24eea9cde48ee0f03548ca4e86624d085c2ad4f5691f643d",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "canonical": 2008,
-   "included": 1974,
+   "canonical": 2010,
+   "included": 1976,
    "excluded_total": 34,
    "excluded_by_reason": {
     "target outside the repo tree": 20,
@@ -17616,6 +17616,24 @@
    "fix_id": "photo-proof-phase1",
    "id": "photo-proof-drive",
    "pattern": "drive253: photo proof end to end",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-07",
+   "file": "parts/app1.js",
+   "fix": "Photo proof Phase 1 (Beta 1.324, Andrew's go 2026-12-07): an archived photo deletion syncs the view entry's edited notes into its raw twin before HIST.save - forWrite persists the raw list, so without the sync the save would write the deleted ref back (Codex P1 on PR #315, fixed same round; drive253 C7d reloads and reads the deletion standing).",
+   "fix_id": "photo-proof-phase1",
+   "id": "photo-proof-archived-delete-persists",
+   "pattern": "syncNotes(h) {",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-07",
+   "file": "parts/app3.js",
+   "fix": "Photo proof Phase 1 (Beta 1.324, Andrew's go 2026-12-07): the GPS fix is captured with the capture moment, before any await - a fix that arrives while the photo is prepared belongs to a later place and is never recorded against this photo (Codex P2 on PR #315, fixed same round).",
+   "fix_id": "photo-proof-phase1",
+   "id": "photo-proof-fix-at-capture",
+   "pattern": "const when = new Date(), fix = photoFix();",
    "type": "grep_present"
   }
  ]

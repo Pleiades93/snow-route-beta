@@ -773,7 +773,7 @@ async function stampPhoto(file, n, when) { // downscale, then burn the stamp int
 /** @param {string} n @param {Blob} file @returns {Promise<boolean>} */
 async function landPhoto(n, file) { // store first, ref second: a ref never points at a photo that did not land
   const homeNotes = notes, homeRun = runStart; // the capture's home: a route switch or a finish replaces both while the photo is prepared
-  const when = new Date();
+  const when = new Date(), fix = photoFix(); // the fix is captured with the moment, before any await: a later fix belongs to a later place
   const blob = await stampPhoto(file, n, when);
   if (!blob) { showBanner('Photo not saved', 'The picture could not be prepared'); return false; }
   const id = newPhotoId();
@@ -781,7 +781,7 @@ async function landPhoto(n, file) { // store first, ref second: a ref never poin
   if (notes !== homeNotes || runStart !== homeRun) { showBanner('Photo not saved', 'The route or clean changed while the photo was saving');
     return false; } // the file stays as unreferenced bytes; the ref never lands in another route or clean
   const arr = Array.isArray(notes[n]) ? notes[n].slice() : [];
-  arr.push({ k: 'photo', id, at: when.toISOString(), gps: photoFix() });
+  arr.push({ k: 'photo', id, at: when.toISOString(), gps: fix });
   notes[n] = arr;
   if (!saveAllWarned().ok) { showBanner('Photo not saved'); return false; }
   return true;
@@ -799,6 +799,7 @@ async function deleteArchivedPhoto(h, n, id) { // the same order against the arc
   const cur = (h.notes && Array.isArray(h.notes[n])) ? h.notes[n] : [];
   const arr = withoutPhoto(cur, id);
   if (arr.length) h.notes[n] = arr; else if (h.notes) delete h.notes[n];
+  HIST.syncNotes(h); // the edit joins the entry's raw twin before the save, or the save writes the ref back
   if (!HIST.save()) showBanner('Delete not saved', 'The photo may come back on reload');
 }
 const PHOTO_CAM_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" '

@@ -5268,6 +5268,18 @@
    "red": "drive253 A4 FAILS: stampZone 0 amber pixels in the stored image (was 2491); B5 also dips under its size floor (4575) as a side-effect of the greyer stamp compressing smaller - A4 is the observed claim",
    "green": "30/30 on the final tree (local rig, Chromium 1254)",
    "issued": "2026-12-07 photo proof phase 1 (final bytes)"
+  },
+  {
+   "id": "photo-proof-drive253-r4",
+   "check": "tests/browser/drive253.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive253.mjs": "e828c25fad2f1d88ab22d968c92de068604f8ac420590cf59746871d50c673e2"
+   },
+   "mutation": "stampPhoto draws the stamp in the scene grey #3a3f46 instead of the film-print amber #ffa245 (parts/app3.js fillStyle), assembled and built; observed at the drive's final bytes (33 checks incl. the archived-delete persistence section)",
+   "red": "drive253 A4 FAILS: stampZone 0 amber pixels in the stored image (was 2491); B5 also dips under its size floor (4566) as a side-effect of the greyer stamp compressing smaller - A4 is the observed claim",
+   "green": "33/33 on the final tree (local rig, Chromium 1254)",
+   "issued": "2026-12-07 photo proof phase 1 (final bytes)"
   }
  ]
 }

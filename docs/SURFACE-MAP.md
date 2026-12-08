@@ -22,6 +22,10 @@ Codex fix round on the same PR: capture and seed commits
 now revalidate their home route/clean at the write, a
 cancelled picker releases the capture guard, and the two
 backup doors share one ZIP hand-off - no surface changed.
+Codex round 2 on the same PR: an archived photo's deletion
+now persists through the history repository (its raw twin
+is synced before the save), and the GPS fix is captured
+at the capture moment - no surface changed.
 
 GLOW FIX ROUND 2 (Beta 1.323, 2026-12-02): the create
 flow's paints change size, not shape. The draft line family
