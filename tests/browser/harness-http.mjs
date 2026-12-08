@@ -40,7 +40,7 @@ if (!V1CACHE || !TILECACHE) throw new Error('drive119 fixture: could not parse c
 fs.writeFileSync(path.join(FIX, 'v1', 'index.html'), srcIdx);
 fs.writeFileSync(path.join(FIX, 'v1', 'sw.js'), srcSw);
 const CORE = [...srcSw.matchAll(/\['(https:[^']+)',\s*'(sha384-[^']+)'\]/g)].map(m => ({ url: m[1], integrity: m[2], file: m[1].split('/').pop() }));
-if (CORE.length !== 2) throw new Error('drive119 fixture: expected 2 CORE entries in sw.js, found ' + CORE.length);
+if (CORE.length !== 3) throw new Error('drive119 fixture: expected 3 CORE entries in sw.js, found ' + CORE.length);
 for (const c of CORE) {
   const r = await fetch(c.url);
   if (!r.ok) throw new Error('drive119 fixture: download failed for ' + c.url);

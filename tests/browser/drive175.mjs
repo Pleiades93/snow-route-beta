@@ -48,7 +48,7 @@ writeRoot('v1', v1Label, V1CACHE);
 writeRoot('vOld', vOldLabel, V1CACHE + 'o');
 writeRoot('vNew', vNewLabel, V1CACHE + 'n');
 const CORE = [...srcSw.matchAll(/\['(https:[^']+)',\s*'(sha384-[^']+)'\]/g)].map(m => ({ url: m[1], integrity: m[2], file: m[1].split('/').pop() }));
-if (CORE.length !== 2) throw new Error('drive175 fixture: expected 2 CORE entries in sw.js, found ' + CORE.length);
+if (CORE.length !== 3) throw new Error('drive175 fixture: expected 3 CORE entries in sw.js, found ' + CORE.length);
 for (const c of CORE) {
   const r = await fetch(c.url);
   if (!r.ok) throw new Error('drive175 fixture: download failed for ' + c.url);

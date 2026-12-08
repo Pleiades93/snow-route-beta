@@ -5568,6 +5568,42 @@
    "red": "drive254 local: FAIL P7 (drawn ratio 1.647 against the photo's 1.778, read from the placement matrix) and FAIL P8 (the 57-character route name sits whole in one literal) on the pre-fix tree",
    "green": "drive254 local: 23/23 checks pass on the fixed tree; the app line carrying the aspect computation was later wrapped for the line limit with no behaviour change",
    "issued": "2026-12-07 summary-phase2"
+  },
+  {
+   "id": "summary-phase2-drive117",
+   "check": "tests/browser/drive117.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive117.mjs": "e3c6013d13eeba84eff94265123a64d5f95e95ef60057406ab0935c2eff1ed48"
+   },
+   "mutation": "the service worker CORE grows from two vendored library files to three (jsPDF joins MapLibre, src/sw.js) while the drive117 fixture still expects exactly two",
+   "red": "CI shard 1 on PR #316 (runs 47996316586 and 47998736571): drive117 FAIL - no result block; stderr 'drive117 fixture: expected 2 CORE entries in sw.js (the MapLibre pair), found 3'",
+   "green": "the fixture accepts the three vendored entries and proceeds to its SRI downloads; CI shard re-run on the fixed head is the green evidence",
+   "issued": "2026-12-07 summary-phase2"
+  },
+  {
+   "id": "summary-phase2-drive175",
+   "check": "tests/browser/drive175.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive175.mjs": "e0ffd675f8ab6398f38e81bf0d233012d33876f5ed653bdc1efdf7a70143924a"
+   },
+   "mutation": "the service worker CORE grows from two vendored library files to three (jsPDF joins MapLibre, src/sw.js) while the drive175 fixture still expects exactly two",
+   "red": "CI shard 1 on PR #316 (runs 47996316586 and 47998736571): drive175 FAIL - no result block; stderr 'drive175 fixture: expected 2 CORE entries in sw.js, found 3'",
+   "green": "the fixture accepts the three vendored entries and proceeds to its SRI downloads; CI shard re-run on the fixed head is the green evidence",
+   "issued": "2026-12-07 summary-phase2"
+  },
+  {
+   "id": "summary-phase2-harness-http",
+   "check": "tests/browser/harness-http.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/harness-http.mjs": "4594bf742efcb7a8c5952ae003a9ae9dc77676ce028cf0753d176445b9170a4a"
+   },
+   "mutation": "the service worker CORE grows from two vendored library files to three (jsPDF joins MapLibre, src/sw.js) while the shared drive119 fixture in harness-http still expects exactly two",
+   "red": "CI shard 7 on PR #316 (run 47996316586): drive121 FAIL - no result block at 0.1s (it imports harness-http, whose fixture throws 'expected 2 CORE entries in sw.js, found 3')",
+   "green": "the fixture accepts the three vendored entries; CI shard re-run on the fixed head is the green evidence",
+   "issued": "2026-12-07 summary-phase2"
   }
  ]
 }

@@ -55,7 +55,7 @@ if (!srcIdx.includes('id="ver">' + v1Label) || srcSw.split(V1CACHE).length !== 2
 fs.writeFileSync(path.join(FIX, 'v2', 'index.html'), srcIdx.replace('id="ver">' + v1Label, 'id="ver">' + V2LABEL));
 fs.writeFileSync(path.join(FIX, 'v2', 'sw.js'), srcSw.replace("'" + V1CACHE + "'", "'" + V2CACHE + "'"));
 const CORE = [...srcSw.matchAll(/\['(https:[^']+)',\s*'(sha384-[^']+)'\]/g)].map(m => ({ url: m[1], integrity: m[2], file: m[1].split('/').pop() }));
-if (CORE.length !== 2) throw new Error('drive117 fixture: expected 2 CORE entries in sw.js (the MapLibre pair), found ' + CORE.length);
+if (CORE.length !== 3) throw new Error('drive117 fixture: expected 3 CORE entries in sw.js (the vendored libraries), found ' + CORE.length);
 const COREURLS = CORE.map(c => c.url);
 for (const c of CORE) {
   const r = await fetch(c.url);
