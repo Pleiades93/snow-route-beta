@@ -42,18 +42,18 @@ try {
       items, notes: { Velmar: [{ k: 'note', text: 'drive192 detail note', at: iso(T0 + 180000) }] } }];
     HIST.save();
     markDone('Velmar', 'tap'); pieces['Mellings'][0] = (pieces['Mellings'][0] | 1); refreshAll();
-    return { ttl: fmtDate3(history[0].at), last: fmtHM(histDur(history[0]).durMs), pace: cleanPaceKm(history[0]), tw: (cleanWorkM(history[0]) / 2000).toFixed(1),
+    return { ttl: fmtDate3(history[0].at), last: fmtHM(histDur(history[0]).durMs), lastV4: fmtDurUnits(histDur(history[0]).durMs), pace: cleanPaceKm(history[0]), tw: (cleanWorkM(history[0]) / 2000).toFixed(1),
       wantRoad: (workDoneM() / 2000).toFixed(1) + ' km', wantStreets: STREETNAMES.filter(streetComplete).length + '/' + STREETNAMES.length }; })()`);
   await ev(`openPace(); true`); await sleep(500);
   const pm = await J(cellMap('#pacePad'));
-  const ph = await J(`(() => ({ head: $('paceHead').textContent, banner: document.querySelector('#pacePad .verd').textContent, bannerRef: document.querySelector('#pacePad .verd').classList.contains('ref'),
-    gm: [...document.querySelectorAll('#pacePad .gb-top')].map(e => e.textContent), rows: document.querySelectorAll('#pacePad .histRow').length }))()`);
+  const ph = await J(`(() => { const v = document.querySelector('#pacePad .verd'); return { head: $('paceHead').textContent, banner: v ? v.textContent : null, bannerRef: v ? v.classList.contains('ref') : false,
+    gm: [...document.querySelectorAll('#pacePad .gb-top')].map(e => e.textContent), rows: document.querySelectorAll('#pacePad .histRow').length }; })()`);
   ok('P1 Pace not-started is honest: Elapsed and ETA are dashes while road cleared and streets read the live board | ' + JSON.stringify(pm),
     pm['ELAPSED'] === '–' && pm['ETA'] === '–' && pm['ROAD CLEARED'] === seed.wantRoad && pm['STREETS'] === seed.wantStreets);
-  ok('P2 Last clean and Last pace /km still populate from the most recent clean | ' + JSON.stringify({ seed: { last: seed.last, pace: seed.pace }, pm }),
-    pm['LAST CLEAN'] === seed.last && pm['LAST PACE /KM'] === seed.pace);
-  ok('P3 the banner slot carries the REFERENCE line, never a verdict, when no run is live | ' + ph.banner,
-    ph.bannerRef === true && ph.banner.includes('Reference clean (' + seed.ttl + ')') && ph.banner.includes('streets done in ' + seed.last) && ph.head.includes('not started'));
+  ok('P2 Last clean (the V4 units form since 1.326) and Last pace /km still populate from the most recent clean | ' + JSON.stringify({ seed: { lastV4: seed.lastV4, pace: seed.pace }, pm }),
+    pm['LAST CLEAN'] === seed.lastV4 && pm['LAST PACE /KM'] === seed.pace);
+  ok('P3 no banner at all when no run is live (the reference line is retired, 1.326); the head still reads not started | ' + ph.banner,
+    ph.banner === null && ph.head.includes('not started'));
   ok('P4 Progress by group credits the half street (Velmar done + Mellings half on Primaries) | ' + JSON.stringify(ph.gm),
     ph.gm[0].includes('1.5 of 6 streets') && ph.gm[1].includes('0 of 28 streets'));
   ok('P5 the seeded clean is listed under Saved cleans | rows ' + ph.rows, ph.rows === 1);

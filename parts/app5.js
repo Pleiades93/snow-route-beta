@@ -31,19 +31,24 @@ document.addEventListener('gesturechange', preventPagePinch);
 document.addEventListener('pointerdown', e => {
   const anySheet = !!document.querySelector('.sheet.open'); // any open sheet, read from the DOM: a hand-listed pair once missed one and the tap fell through
   // the tap is spent here, never reaching the map; the confirmation's backdrop is exempt - dismissal stays buttons-only
-  if (anySheet && !e.target.closest('.sheet') && !e.target.closest('#hud') && !e.target.closest('.modal') && !e.target.closest('#confirmPill') && !e.target.closest('#confirmBackdrop')) { closeSheets(); spendTap(400); }
+  if (anySheet && !e.target.closest('.sheet') && !e.target.closest('#hud') && !e.target.closest('.modal') &&
+    !e.target.closest('#photoView') && !e.target.closest('#confirmPill') && !e.target.closest('#confirmBackdrop')) { closeSheets(); spendTap(400); }
 });
 ['finModal', 'noteModal'].forEach(id => { const mEl = $(id); mEl.addEventListener('pointerdown', e => { if (e.target === mEl) hideSurface(mEl); }); });
 // div rows never enter :active in some browsers: they take the press shrink through this class instead
 /** @type {AppElement|null} */
 let pressRowEl = null;
+let pressRowX = 0, pressRowY = 0;
 const pressRowOff = () => { if (pressRowEl) { pressRowEl.classList.remove('pressOn'); pressRowEl = null; } };
 document.addEventListener('pointerdown', e => {
   pressRowOff();
   if (e.target.closest('button')) return;
   const row = e.target.closest('.srow, .crPRow, .cvRow, .prow.histRow');
-  if (row) { pressRowEl = row; row.classList.add('pressOn'); }
+  if (row) { pressRowEl = row; pressRowX = e.clientX; pressRowY = e.clientY; row.classList.add('pressOn'); }
 });
+document.addEventListener('pointermove', e => {
+  if (pressRowEl && (Math.abs(e.clientX - pressRowX) > 10 || Math.abs(e.clientY - pressRowY) > 10)) pressRowOff();
+}); // past the opener gate's own threshold the gesture is a scroll, not a press
 document.addEventListener('pointerup', pressRowOff);
 document.addEventListener('pointercancel', pressRowOff); // a scroll takeover cancels the pointer - the row must not stay shrunk
 window.addEventListener('blur', pressRowOff);
@@ -51,7 +56,7 @@ window.addEventListener('blur', pressRowOff);
 const OPEN_MIN_MS = 150;
 const OPEN_ID_SEL = '#streetsBtn, #paceBtn, #routesBtn, #setBtn, #selNote, #rmChoose, #rmCreate, #rmBack, #rmBack2, #setBack, #jobBtn, #jobBack, #chimeRow, #chimeBack, #stBtn, #statusBack, #aboutBtn, #aboutBack, #exportBtn, #xRes, #xImpText, #crDoorList, #crDoorManual, #rmCityListBack, #crCityBack, #crCityChange, #pvStartOverBtn, #pvSaveBtn, #crNameBack, #crDoneBtn, #crReviewBtn, #pvAddBtn';
 const OPEN_ROW_SEL = '.srow, .crPRow, .prow.histRow';
-// exempt: the row's handler focuses the editor synchronously, and iOS raises the keyboard only inside the real gesture
+// exempt: street rows open their editor on the plain click - no gate delay rides them
 const OPEN_FOCUS_EXEMPT_SEL = '.srow';
 let openPressRec = /** @type {{el: AppElement, t: number, x: number, y: number, moved: boolean}|null} */ (null), openPendingEl = /** @type {AppElement|null} */ (null), openPendingTimer = 0;
 /** @param {any} t @returns {Element | null} */

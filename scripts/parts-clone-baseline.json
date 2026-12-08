@@ -2280,10 +2280,6 @@
     ],
     [
       "parts/head.html/body.night #paceHead .ph-s",
-      "parts/head.html/body.night .gb-cap"
-    ],
-    [
-      "parts/head.html/body.night #paceHead .ph-s",
       "parts/head.html/body.night .prow .sc-n"
     ],
     [
@@ -2304,10 +2300,6 @@
     ],
     [
       "parts/head.html/body.night #stGroupC",
-      "parts/head.html/body.night .gb-cap"
-    ],
-    [
-      "parts/head.html/body.night #stGroupC",
       "parts/head.html/body.night .prow .sc-n"
     ],
     [
@@ -2323,30 +2315,6 @@
       "parts/head.html/body.night .crResult:first-child:active"
     ],
     [
-      "parts/head.html/body.night .cvHead .cvBack",
-      "parts/head.html/body.night .cvRow .cvNoteIco, body.night .cvRow .cvCamIco"
-    ],
-    [
-      "parts/head.html/body.night .cvHead .cvBack",
-      "parts/head.html/body.night .gb-c"
-    ],
-    [
-      "parts/head.html/body.night .cvHead .cvBack",
-      "parts/head.html/body.night .noteEd .nedSave"
-    ],
-    [
-      "parts/head.html/body.night .cvHead .cvBack",
-      "parts/head.html/body.night .srow .sbtn, body.night .srow .nmNote"
-    ],
-    [
-      "parts/head.html/body.night .cvHead .cvBack",
-      "parts/head.html/body.night .statgrid .ic"
-    ],
-    [
-      "parts/head.html/body.night .cvHead .cvSub",
-      "parts/head.html/body.night .gb-cap"
-    ],
-    [
       "parts/head.html/body.night .cvHead .cvSub",
       "parts/head.html/body.night .prow .sc-n"
     ],
@@ -2357,74 +2325,22 @@
     [
       "parts/head.html/body.night .cvHead .cvSub",
       "parts/head.html/body.night .statgrid .l"
-    ],
-    [
-      "parts/head.html/body.night .cvRow .cvNoteIco, body.night .cvRow .cvCamIco",
-      "parts/head.html/body.night .gb-c"
-    ],
-    [
-      "parts/head.html/body.night .cvRow .cvNoteIco, body.night .cvRow .cvCamIco",
-      "parts/head.html/body.night .noteEd .nedSave"
-    ],
-    [
-      "parts/head.html/body.night .cvRow .cvNoteIco, body.night .cvRow .cvCamIco",
-      "parts/head.html/body.night .srow .sbtn, body.night .srow .nmNote"
-    ],
-    [
-      "parts/head.html/body.night .cvRow .cvNoteIco, body.night .cvRow .cvCamIco",
-      "parts/head.html/body.night .statgrid .ic"
     ],
     [
       "parts/head.html/body.night .cvRow .dot-done",
       "parts/head.html/body.night .srow.done .dot"
     ],
     [
-      "parts/head.html/body.night .gb-c",
-      "parts/head.html/body.night .noteEd .nedSave"
-    ],
-    [
-      "parts/head.html/body.night .gb-c",
-      "parts/head.html/body.night .srow .sbtn, body.night .srow .nmNote"
-    ],
-    [
-      "parts/head.html/body.night .gb-c",
-      "parts/head.html/body.night .statgrid .ic"
-    ],
-    [
-      "parts/head.html/body.night .gb-cap",
-      "parts/head.html/body.night .prow .sc-n"
-    ],
-    [
-      "parts/head.html/body.night .gb-cap",
-      "parts/head.html/body.night .stHeroU, body.night .stHeroL, body.night .stCaps"
-    ],
-    [
-      "parts/head.html/body.night .gb-cap",
-      "parts/head.html/body.night .statgrid .l"
-    ],
-    [
       "parts/head.html/body.night .gb-track",
       "parts/head.html/body.night .stBar"
     ],
     [
-      "parts/head.html/body.night .noteEd .nedSave",
-      "parts/head.html/body.night .srow .sbtn, body.night .srow .nmNote"
-    ],
-    [
-      "parts/head.html/body.night .noteEd .nedSave",
-      "parts/head.html/body.night .statgrid .ic"
-    ],
-    [
       "parts/head.html/body.night .prow .sc-n",
       "parts/head.html/body.night .stHeroU, body.night .stHeroL, body.night .stCaps"
     ],
     [
       "parts/head.html/body.night .prow .sc-n",
       "parts/head.html/body.night .statgrid .l"
-    ],
-    [
-      "parts/head.html/body.night .srow .sbtn, body.night .srow .nmNote",
-      "parts/head.html/body.night .statgrid .ic"
     ],
     [
       "parts/head.html/body.night .srow .tm.st-done",

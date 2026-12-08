@@ -4,13 +4,13 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "canonical_registry_sha256": "c7f2bf43b668ba6ec0d898b2fdddda4408b1fd22b319f8ee3ab4b50753ef8f63",
+  "canonical_registry_sha256": "b691f3d59abd5d0008ca0cff123e2813a6d58c1d2b1938fbf1fe9fd3a184c1c7",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "canonical": 2024,
-   "included": 1990,
+   "canonical": 2038,
+   "included": 2004,
    "excluded_total": 34,
    "excluded_by_reason": {
     "target outside the repo tree": 20,
@@ -461,10 +461,10 @@
   {
    "added": "2026-11-23",
    "file": "parts/app3.js",
-   "fix": "Beta 1.278 (architecture #6): CLEAN owns the archived-clean measures in app3 (count/hasStamps/workM/dur/paceKm/refRateMh and the ref selection) plus the summary and detail projections the renderers consume; the doorway functions keep their names and delegate. renderPace reads the reference through the summary projection; a return to renderer-side archive interpretation is the drift this probe catches.",
+   "fix": "Beta 1.278 (architecture #6): CLEAN owns the archived-clean measures in app3 (count/hasStamps/workM/dur/paceKm/refRateMh and the ref selection) plus the summary and detail projections the renderers consume; the doorway functions keep their names and delegate. renderPace reads the reference through the summary projection; a return to renderer-side archive interpretation is the drift this probe catches. (Re-pinned 2026-12-08, pace-fix-round Beta 1.326: the reference banner that read CLEAN.summary(ref) is retired at Andrew's ruling; renderPace still consumes the summary projection for its archive figures - now the Last clean cells through this line - and renderer-side archive interpretation remains the drift caught.)",
    "fix_id": "arch6-cleanmodel-1278",
    "id": "arch6-clean-renderpace-summary",
-   "pattern": "const rs = CLEAN.summary(ref);",
+   "pattern": "const ls = last ? CLEAN.summary(last) : null;",
    "type": "grep_present"
   },
   {
@@ -17785,6 +17785,132 @@
    "id": "tile-tap-no-row-toggle",
    "pattern": "ev.stopPropagation(); tapFn(ref);",
    "type": "grep_present"
+  },
+  {
+   "id": "pace-banner-verdict-only",
+   "file": "parts/app3.js",
+   "type": "grep_present",
+   "pattern": "let banner = '';",
+   "fix": "Pace Fix Round (Beta 1.326, Andrew's rulings 2026-12-08): the Pace banner carries the live verdict only; the idle reference line under the stats is removed (the stats and the saved clean carry those facts).",
+   "added": "2026-12-08",
+   "fix_id": "pace-fix-round"
+  },
+  {
+   "id": "pace-reference-line-absent",
+   "file": "parts/app3.js",
+   "type": "grep_absent",
+   "pattern": "Reference clean (' + fmtDate3(ref.at)",
+   "fix": "Pace Fix Round (Beta 1.326, Andrew's rulings 2026-12-08): the reference-clean line (date, streets done in, pace) never renders in the Pace panel again.",
+   "added": "2026-12-08",
+   "fix_id": "pace-fix-round"
+  },
+  {
+   "id": "pace-no-reference-line-absent",
+   "file": "parts/app3.js",
+   "type": "grep_absent",
+   "pattern": "No reference clean yet",
+   "fix": "Pace Fix Round (Beta 1.326, Andrew's rulings 2026-12-08): the no-reference hint line goes with the reference line: idle shows no banner at all.",
+   "added": "2026-12-08",
+   "fix_id": "pace-fix-round"
+  },
+  {
+   "id": "halfway-caption-absent",
+   "file": "parts/app3.js",
+   "type": "grep_absent",
+   "pattern": "gb-cap",
+   "fix": "Pace Fix Round (Beta 1.326, Andrew's rulings 2026-12-08): the 'dashed line = halfway' caption under Progress by group is removed; the dashed marker inside the bars stays.",
+   "added": "2026-12-08",
+   "fix_id": "pace-fix-round"
+  },
+  {
+   "id": "halfway-caption-css-absent",
+   "file": "parts/head.html",
+   "type": "grep_absent",
+   "pattern": ".gb-cap {",
+   "fix": "Pace Fix Round (Beta 1.326, Andrew's rulings 2026-12-08): the retired caption's CSS leaves with its markup - no dead rule for the removed element.",
+   "added": "2026-12-08",
+   "fix_id": "pace-fix-round"
+  },
+  {
+   "id": "title-line-no-rate",
+   "file": "parts/app3.js",
+   "type": "grep_present",
+   "pattern": "if (!runStart) return '';",
+   "fix": "Pace Fix Round (Beta 1.326, Andrew's rulings 2026-12-08): statsLine speaks only while a clean runs (ETA + started); the pace rate is off the title line in every state - it stretched the line under the day/night button.",
+   "added": "2026-12-08",
+   "fix_id": "pace-fix-round"
+  },
+  {
+   "id": "last-clean-cell-units",
+   "file": "parts/app3.js",
+   "type": "grep_present",
+   "pattern": "statCell('cal', ls && ls.dur ? fmtDurUnits(ls.dur.durMs) : '\u2013', 'LAST CLEAN')",
+   "fix": "Pace Fix Round (Beta 1.326, Andrew's rulings 2026-12-08): the Last clean cell renders the V4 units form (3h16m) - both units, no spaces - from the same start-to-last-street measure.",
+   "added": "2026-12-08",
+   "fix_id": "pace-fix-round"
+  },
+  {
+   "id": "saved-row-long-form",
+   "file": "parts/app3.js",
+   "type": "grep_present",
+   "pattern": "fmtDurLong(s.dur.durMs)",
+   "fix": "Pace Fix Round (Beta 1.326, Andrew's rulings 2026-12-08): every saved clean's row renders its own duration in the long form (3hr 16min) - the universal row template in the renderer, not a per-clean exception.",
+   "added": "2026-12-08",
+   "fix_id": "pace-fix-round"
+  },
+  {
+   "id": "saved-row-link-blue",
+   "file": "parts/head.html",
+   "type": "grep_present",
+   "pattern": ".prow.histRow .sc-t { font-size: 17px; font-weight: 800; color: var(--link); }",
+   "fix": "Pace Fix Round (Beta 1.326, Andrew's rulings 2026-12-08): the saved row's duration wears the Progress-by-group count blue (var(--link), the .gb-c rule) with the grouped night override.",
+   "added": "2026-12-08",
+   "fix_id": "pace-fix-round"
+  },
+  {
+   "id": "back-returns-panel-state",
+   "file": "parts/app3.js",
+   "type": "grep_present",
+   "pattern": "if (pad) pad.scrollTop = pacePadScroll;",
+   "fix": "Pace Fix Round (Beta 1.326, Andrew's rulings 2026-12-08): Back from a saved clean restores the Pace panel exactly as left: the return never re-opens the panel (its detent survives) and the captured list scroll is restored.",
+   "added": "2026-12-08",
+   "fix_id": "pace-fix-round"
+  },
+  {
+   "id": "pace-scroll-captured-at-entry",
+   "file": "parts/app3.js",
+   "type": "grep_present",
+   "pattern": "pacePadScroll = pp.scrollTop",
+   "fix": "Pace Fix Round (Beta 1.326, Andrew's rulings 2026-12-08): the Pace list's scroll is captured at the moment a saved clean opens, before the list hides - the value the return restores.",
+   "added": "2026-12-08",
+   "fix_id": "pace-fix-round"
+  },
+  {
+   "id": "preview-tap-not-clickaway",
+   "file": "parts/app5.js",
+   "type": "grep_present",
+   "pattern": "!e.target.closest('#photoView')",
+   "fix": "Pace Fix Round (Beta 1.326, Andrew's rulings 2026-12-08): the click-away sheet closer exempts the photo preview: a tap on the preview (the X included) is spent on the preview, so the X returns to the invoking seat instead of closing every sheet under it.",
+   "added": "2026-12-08",
+   "fix_id": "pace-fix-round"
+  },
+  {
+   "id": "press-clears-on-scroll",
+   "file": "parts/app5.js",
+   "type": "grep_present",
+   "pattern": "Math.abs(e.clientX - pressRowX) > 10",
+   "fix": "Pace Fix Round (Beta 1.326, Andrew's rulings 2026-12-08): a row's press shrink clears once the gesture moves past the opener gate's own 10 px threshold: scrolling a saved clean shows no press animation; a genuine tap keeps its press.",
+   "added": "2026-12-08",
+   "fix_id": "pace-fix-round"
+  },
+  {
+   "id": "streets-editor-no-autofocus",
+   "file": "parts/app2.js",
+   "type": "grep_absent",
+   "pattern": "ta.focus()",
+   "fix": "Pace Fix Round (Beta 1.326, Andrew's rulings 2026-12-08): opening a street in the Streets menu never focuses the note box: the keyboard rises only when the reader taps the box himself.",
+   "added": "2026-12-08",
+   "fix_id": "pace-fix-round"
   }
  ]
 }

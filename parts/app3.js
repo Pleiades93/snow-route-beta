@@ -102,6 +102,15 @@ function fmtDate3(iso) { const d = new Date(iso); if (isNaN(d)) return ''; retur
 // colon duration for the redesign stat cells and rows (1:24, 2:41) - presentation only; fmtDur keeps every surface
 /** @param {number} ms @returns {string} */
 function fmtHM(ms) { if (ms == null || isNaN(ms) || ms < 0) return '–'; const m = Math.round(ms / 60000); return Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0'); }
+// one duration core, two suffix sets: hours only when present, minutes always shown
+/** @param {number} ms @param {string} hu @param {string} mu @returns {string} */
+function fmtDurSfx(ms, hu, mu) { if (ms == null || isNaN(ms) || ms < 0) return '–'; const m = Math.round(ms / 60000); const h = Math.floor(m / 60); return (h ? h + hu : '') + (m % 60) + mu; }
+// the Last clean cell's units form (3h16m)
+/** @param {number} ms @returns {string} */
+function fmtDurUnits(ms) { return fmtDurSfx(ms, 'h', 'm'); }
+// the saved-clean row's long form (3hr 16min): the universal row template
+/** @param {number} ms @returns {string} */
+function fmtDurLong(ms) { return fmtDurSfx(ms, 'hr ', 'min'); }
 // '8:56' - minutes:seconds per ROAD km
 /** @param {number|null} msPerKm @returns {string|null} */
 function fmtPaceKm(msPerKm) { if (msPerKm == null || isNaN(msPerKm) || !isFinite(msPerKm) || msPerKm <= 0) return null; const s = Math.round(msPerKm / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
@@ -162,11 +171,11 @@ function paceInfo() {
 }
 /** @returns {string} */
 function statsLine() {
+  if (!runStart) return ''; // the title line speaks only while a clean runs: ETA and the start, never the pace rate
   const p = paceInfo();
   const bits = [];
-  if (p.rateMh) bits.push(fmtRate(p.rateMh));
   if (p.etaTxt) bits.push(p.etaTxt);
-  if (runStart) bits.push('started ' + fmtClock(new Date(runStart)));
+  bits.push('started ' + fmtClock(new Date(runStart)));
   return bits.join(' · ');
 }
 const MON3 = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -186,24 +195,16 @@ let histOpen = false;
 /** @returns {void} */
 function renderPace() {
   const p = paceInfo();
-  const ref = p.ref;
   const ph = $('paceHead');
   if (ph) { ph.innerHTML = ''; const phT = document.createElement('span'); phT.className = 'ph-t'; phT.textContent = 'Current clean'; const phS = document.createElement('span'); phS.className = 'ph-s'; phS.textContent = (activeRoute ? activeRoute.name : '') + (runStart ? ' · started ' + fmtClock(new Date(runStart)) : ' · not started'); ph.appendChild(phT); ph.appendChild(phS); } // Beta 1.184 (Codex review, PR #22): the route name is user-controlled (a created or restored route) - it reaches this header as TEXT, never markup, the same discipline as the Streets route line; a name carrying markup must not be able to mint elements (e.g. a second #paceCancel) inside the sheet
-  // a verdict needs live and reference rates both; otherwise the banner carries the reference line instead
-
-  let banner;
+  // the banner is the live verdict only: idle shows none
+  let banner = '';
   if (runStart && p.live && p.rateMh && p.refRateMh) {
     const diffMin = Math.round((totalWorkM() / p.refRateMh - totalWorkM() / p.rateMh) * 60);
     const etaBit = p.etaClock ? ', ETA ' + p.etaClock : '';
     if (diffMin > 0) banner = '<div class="verd"><span class="vd-g">▲ Faster by ' + diffMin + ' min</span>. Verdict at today\'s pace' + etaBit + '</div>';
     else if (diffMin < 0) banner = '<div class="verd"><span class="vd-r">▼ Slower by ' + (-diffMin) + ' min</span>. Verdict at today\'s pace' + etaBit + '</div>';
     else banner = '<div class="verd"><span class="vd-g">On pace with the reference clean</span>. Verdict at today\'s pace' + etaBit + '</div>';
-  } else if (ref) {
-    const rs = CLEAN.summary(ref);
-    // named for what it measures (start to last done): 'total' names the other interval in the detail
-    banner = '<div class="verd ref">Reference clean (' + fmtDate3(ref.at) + ')' + (rs.dur && rs.paceKm ? ', streets done in ' + fmtHM(rs.dur.durMs) + ' · ' + rs.paceKm + ' /km pace' : '') + '</div>';
-  } else {
-    banner = '<div class="verd ref">No reference clean yet. Finish a clean to set your pace</div>';
   }
   const last = history.length ? history[history.length - 1] : null; // most recent = the last element (history is chronological, append-only) - NOT the reference clean; the two can differ
   const ls = last ? CLEAN.summary(last) : null;
@@ -213,7 +214,7 @@ function renderPace() {
     statCell('road', (workDoneM() / 2000).toFixed(1) + ' km', 'ROAD CLEARED') +
     statCell('flag', p.etaClock || '–', 'ETA') +
     statCell('list', STREETNAMES.filter(streetComplete).length + '/' + STREETNAMES.length, 'STREETS') +
-    statCell('cal', ls && ls.dur ? fmtHM(ls.dur.durMs) : '–', 'LAST CLEAN') +
+    statCell('cal', ls && ls.dur ? fmtDurUnits(ls.dur.durMs) : '–', 'LAST CLEAN') +
     statCell('gauge', (ls && ls.paceKm) || '–', 'LAST PACE /KM') +
     '</div>' +
     banner +
@@ -221,13 +222,13 @@ function renderPace() {
     '<div class="psec2">Progress by group</div>' +
     groupBar('Primaries', groupProgress(true)) +
     groupBar('Secondaries', groupProgress(false)) +
-    '<div class="gb-cap">dashed line = halfway</div>' +
     '<div class="psec2">Saved cleans</div>';
   let any = 0;
   for (let i = history.length - 1; i >= 0; i--) {
     const s = CLEAN.summary(history[i]);
     if (!s.dur) { html += '<div class="prow histRow" data-i="' + i + '"><span><span class="sc-d">' + fmtDate3(history[i].at) + '</span> <span class="sc-n">· ' + s.count + ' streets</span></span><span class="sc-t2">time not recorded</span></div>'; any++; continue; } // Beta 1.167 (B4, RP-04) carries: a legacy clean whose item times are all null is still LISTED - and opens, and deletes through the same two-tap flow
-    html += '<div class="prow histRow" data-i="' + i + '"><span><span class="sc-d">' + fmtDate3(history[i].at) + '</span> <span class="sc-n">· ' + s.dur.count + ' streets</span></span><span class="sc-t">' + fmtHM(s.dur.durMs) + '</span></div>';
+    html += '<div class="prow histRow" data-i="' + i + '"><span><span class="sc-d">' + fmtDate3(history[i].at) + '</span> <span class="sc-n">· ' + s.dur.count + ' streets</span></span>' +
+      '<span class="sc-t">' + fmtDurLong(s.dur.durMs) + '</span></div>';
     any++;
   }
   if (!any) html += '<div style="font-size:13px;color:var(--ink-dim);padding:4px 2px">No cleans saved yet. When you finish a clean and tap Finish, it lands here with its total time.</div>';
@@ -253,6 +254,7 @@ function closePace() { SHEETS.close($('pacePanel')); } // same animated close as
 // ===== CLEAN DETAIL ===== one archived clean in the list sheet: totals, streets in mark order, notes, two-tap delete
 const CLEAN_DEL_MIN_ARM_MS = 700;
 let cleanIdx = /** @type {number|null} */ (null), cleanDelArmed = false, cleanDelTimer = 0, cleanDelArmedAt = NaN;
+let pacePadScroll = 0; // the Pace list's scroll, captured on entering a clean: the return restores it (place-keeping)
 /** @param {any[]} entries @returns {string[]} */
 function cleanNoteLines(entries) { return CLEAN.noteLines(entries); }
 /** @param {number} i @returns {void} */
@@ -264,7 +266,7 @@ function openClean(i) {
   const pd = CLEAN.detail(h);
   // the detail lives inside the Pace sheet: the pace content yields, the detail takes its seat
   const ph = $('paceHead'); if (ph) ph.style.display = 'none';
-  const pp = $('pacePad'); if (pp) pp.style.display = 'none';
+  const pp = $('pacePad'); if (pp) { pacePadScroll = pp.scrollTop; pp.style.display = 'none'; }
   const cv = $('cleanView');
   cv.classList.remove('hidden');
   cv.style.display = '';
@@ -397,7 +399,10 @@ function createCleanDeleteControl() {
 function backToCleans() {
   closeClean();
   histOpen = true;
-  openPace();
+  // the panel never closed, so the return never re-opens it: its detent and scroll are the reader's
+  const panel = $('pacePanel');
+  if (panel && !panel.classList.contains('open')) SHEETS.open(panel, null, true);
+  const pad = $('pacePad'); if (pad) pad.scrollTop = pacePadScroll;
 }
 /** @returns {void} */
 function closeClean() {

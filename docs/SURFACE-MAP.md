@@ -6,6 +6,30 @@ and the rule that governs it. Seeded from the snow surface census of
 surface change - briefs reference this map when a change touches a
 surface.
 
+PACE FIX ROUND (Beta 1.326, 2026-12-08): no new
+surfaces. The Pace sheet loses two idle-only texts -
+the reference line under its stats and the halfway
+caption under Progress by group (the bars keep their
+dashed marker) - and its saved-clean rows restyle the
+duration (long form, the group-count blue). The title
+line (#stats) drops its pace rate in every state. The
+photo preview's X now returns to the invoking seat
+from every seat, the saved-clean detail included - an
+exit-stack fix, no surface change. The Streets sheet's
+note editor no longer focuses its text box on open -
+a behaviour fix, no surface change. Review fixes on
+the same PR: the two duration formatters composed
+into one core, and the two keyboard drives re-staged
+so the reader's tap raises the keyboard - no surface
+changed by either. Second review fix: the composed
+core first took the name of an existing one-argument
+formatter and shadowed it; it is renamed, and the
+ETA text's drive check now rejects a corrupted read.
+Third review fix: the round's last two attribution
+comments trimmed to the why alone. Fourth: the two
+keyboard-staging comments in the re-staged drives
+trimmed the same way.
+
 SUMMARY PHASE (Beta 1.325, 2026-12-07; review fixes
 same round: stretches count across the whole sides
 journal, a noted-only photo delete refreshes the

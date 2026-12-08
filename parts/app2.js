@@ -815,9 +815,7 @@ function renderStreets() { // tap a street's name area to open its note editor (
     });
     d.addEventListener('click', () => {
       NOTEEDIT.toggle(n);
-      renderStreets();
-      const ta = el.querySelector('.noteEd textarea');
-      if (ta) { ta.focus(); setTimeout(() => { const t2 = el.querySelector('.noteEd textarea'); const sc = $('sheetBody'); if (t2 && sc) { const tr = t2.getBoundingClientRect(), sr = sc.getBoundingClientRect(); if (tr.bottom > sr.bottom) sc.scrollTop += tr.bottom - sr.bottom + 8; else if (tr.top < sr.top) sc.scrollTop -= sr.top - tr.top + 8; } }, 400); } // Beta 1.56: container-local ensure-visible - 1.31's smooth scrollIntoView panned the whole page and fought iOS's own focus pan (external audit B4, 2026-11-01); adjusting the sheet's own scroll position moves nothing else
+      renderStreets(); // no focus call: tapping the note box himself is what opens the keyboard
     });
     el.appendChild(d);
     srowCache.rows.set(n, { row: d, paintNt });

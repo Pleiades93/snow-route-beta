@@ -14031,6 +14031,200 @@
     "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
    },
    "issued": "2026-12-07 summary-phase2"
+  },
+  {
+   "id": "pace-fix-round",
+   "kind": "app",
+   "anchors": {
+    "elements": [
+     "pacePad",
+     "pacePanel",
+     "cleanView",
+     "photoView",
+     "stats"
+    ],
+    "functions": [
+     "renderPace",
+     "statsLine",
+     "backToCleans",
+     "openClean",
+     "fmtDurUnits",
+     "fmtDurLong",
+     "closeClean",
+     "pressRowOff"
+    ],
+    "guards": []
+   },
+   "changed": [
+    "parts/app2.js",
+    "parts/app3.js",
+    "parts/app5.js",
+    "parts/head.html",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "id": "caller:backToCleans:parts/app3.js:createCleanDeleteControl",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - backToCleans() is called from createCleanDeleteControl in parts/app3.js",
+     "status": "covered",
+     "note": "the delete seat shares the reworked return: drive255 K1 proves the return's state restoration through the cvBack seat, and the delete itself stays pinned by drive254's detail coverage; the restored scroll clamps naturally on the shortened list."
+    },
+    {
+     "id": "caller:closeClean:parts/app3.js:backToCleans",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - closeClean() is called from backToCleans in parts/app3.js",
+     "status": "covered",
+     "note": "drive255 K1: Back runs closeClean then restores detent + scroll without re-opening the panel."
+    },
+    {
+     "id": "caller:fmtDurLong:parts/app3.js:renderPace",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - fmtDurLong() is called from renderPace in parts/app3.js",
+     "status": "covered",
+     "note": "drive255 D3: every saved row renders the long form off its own duration."
+    },
+    {
+     "id": "caller:fmtDurUnits:parts/app3.js:renderPace",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - fmtDurUnits() is called from renderPace in parts/app3.js",
+     "status": "covered",
+     "note": "drive255 D1/D2: the Last clean cell in the V4 form for a 3h16m clean and a 42m clean."
+    },
+    {
+     "id": "caller:openClean:parts/app3.js:r:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - openClean() is called from r:click in parts/app3.js",
+     "status": "covered",
+     "note": "drive255 K/X enter the detail through openClean (which now also captures the list scroll); the row-click wiring is the seat drive192/drive254 already pin."
+    },
+    {
+     "id": "caller:pressRowOff:parts/app5.js:document:pointercancel",
+     "kind": "caller",
+     "source": "derived: handler scan of parts/ - pressRowOff is registered by reference as the document pointercancel handler in parts/app5.js; the event invokes it directly",
+     "status": "covered",
+     "note": "unchanged registration; the gesture family is exercised by drive255 P1/P2."
+    },
+    {
+     "id": "caller:pressRowOff:parts/app5.js:document:pointerdown",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - pressRowOff() is called from document:pointerdown in parts/app5.js",
+     "status": "covered",
+     "note": "drive255 P1/P2: a fresh press clears the previous row's shrink before seating its own."
+    },
+    {
+     "id": "caller:pressRowOff:parts/app5.js:document:pointermove",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - pressRowOff() is called from document:pointermove in parts/app5.js",
+     "status": "covered",
+     "note": "drive255 P1: the new seat - movement past 10 px clears the shrink mid-gesture."
+    },
+    {
+     "id": "caller:pressRowOff:parts/app5.js:document:pointerup",
+     "kind": "caller",
+     "source": "derived: handler scan of parts/ - pressRowOff is registered by reference as the document pointerup handler in parts/app5.js; the event invokes it directly",
+     "status": "covered",
+     "note": "drive255 P2: release clears the shrink, then the tap still opens the street."
+    },
+    {
+     "id": "caller:pressRowOff:parts/app5.js:window:blur",
+     "kind": "caller",
+     "source": "derived: handler scan of parts/ - pressRowOff is registered by reference as the window blur handler in parts/app5.js; the event invokes it directly",
+     "status": "na",
+     "note": "no drive stages a window blur mid-press; the registration is unchanged and it calls the same pressRowOff the pointer seats prove."
+    },
+    {
+     "id": "caller:renderPace:parts/app3.js:closeClean",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderPace() is called from closeClean in parts/app3.js",
+     "status": "covered",
+     "note": "drive255 K1 returns through closeClean's render; drive255 D sections read its output."
+    },
+    {
+     "id": "caller:renderPace:parts/app3.js:openPace",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderPace() is called from openPace in parts/app3.js",
+     "status": "covered",
+     "note": "drive255 A/D sections and drive192 P read the panel through openPace."
+    },
+    {
+     "id": "caller:statsLine:parts/app2.js:updateCount",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - statsLine() is called from updateCount in parts/app2.js",
+     "status": "covered",
+     "note": "drive255 L2/L3 read the rendered #stats line after updateCount, in both states (L1 idle)."
+    },
+    {
+     "id": "gesture:parts/app5.js:document:pointerdown",
+     "kind": "gesture",
+     "source": "derived: handler scan - the document pointerdown handler in parts/app5.js touches pressRowOff without dismissing it",
+     "status": "covered",
+     "note": "drive255 X1 dispatches a real pointerdown on the preview X (the click-away exemption) and P1 presses a row (the press seat)."
+    },
+    {
+     "id": "gesture:parts/app5.js:document:pointermove",
+     "kind": "gesture",
+     "source": "derived: handler scan - the document pointermove handler in parts/app5.js touches pressRowOff without dismissing it",
+     "status": "covered",
+     "note": "drive255 P1: the scroll-threshold clear."
+    },
+    {
+     "id": "theme:cleanView",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #cleanView has a day rule and NO body.night rule",
+     "status": "na",
+     "note": "no #cleanView rule changed; the consolidated night rule keeps the detail's colours byte-identical in effect (proof-1228 re-pin + drive254's detail pass)."
+    },
+    {
+     "id": "theme:pacePad",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #pacePad has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "drive255 D4 reads the row duration's computed colour day and night after the .sc-t change and the night-rule consolidation."
+    },
+    {
+     "id": "theme:pacePanel",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #pacePanel has NO day rule and NO body.night rule",
+     "status": "na",
+     "note": "the panel has no day or night rule of its own and none was added; its detent behaviour is drive255 K0/K1."
+    },
+    {
+     "id": "theme:photoView",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #photoView has a day rule and NO body.night rule",
+     "status": "na",
+     "note": "no #photoView rule changed; the preview's behaviour change is the pointerdown exemption, proven by drive255 X1."
+    },
+    {
+     "id": "theme:stats",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #stats has a day rule and a body.night rule",
+     "status": "na",
+     "note": "no #stats rule changed - the line's content changed (drive255 L1-L3), not its styling; both its rules stand as they were."
+    }
+   ],
+   "files": {
+    "parts/app1.js": "20e707cb87edd292b783f809be03e85d9352a018eb2ad9bc7f3d6d8331a3e1a1",
+    "parts/app2.js": "88843a08aa3650b03af89ed7ee0c2b1c1b204680e92e2a53c732f47a7ef78dff",
+    "parts/app3.js": "c3f160e4952a8420421081b8852c6cbfc78dd1791f86ead6bced2ac81eec91bb",
+    "parts/app4.js": "fad273a7256153ce3b60577c4acc13e86cdf506cb70d9f48bf319fa3cabf7021",
+    "parts/app5.js": "2e9b19ca712eb98330424b46c2cff69eb0c39ce43fe400d770debab8a680c65e",
+    "parts/brand-snow.js": "2a421c3d4ac2c47455dae4988a4d7aea0204638a51e8a52b19c088e7f26e6db9",
+    "parts/create-cache.js": "5ac2fa634dfde56fdc545ef5963c30247146bf38ec0b64e477560b6db87c6feb",
+    "parts/create-citydata.js": "492abf8d258aa32ca6627c6da40f45fe0b62316b6e6355c3b7896f1bb303c765",
+    "parts/create-fetch.js": "7c3688ffd0e8a83f88377548654d4c65c5e43c49fdf81c1945a208a161e65f7a",
+    "parts/create-packs.js": "1958a45d8917dc4fdd766a1f9474489eb63dc68f791f734217ac0c4285c3ffb2",
+    "parts/create-pick.js": "88c12bc9745ce48c292ee4b2ee246566391a1abeea3e4a5385522621f340f896",
+    "parts/create-save.js": "f84ccb213df2c923a16a500603dc9b6b6e462058820f53c0a796bfbb2c731c99",
+    "parts/data.js": "b0ba66e297ee43e1caa4339ee607775ebf38cfeafd5c15bd8c0efcc0fae75545",
+    "parts/engine.js": "5d262311145fef159159cd677bc65966fea5b77e04c9c6ff9a4d27ecb128fd75",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "9c33ca13fdfb7eaaa017f901d515d3f3942f0e55513884f3ee0a669b703b4e98",
+    "parts/head.html": "2a771db15269733c3dba907179e7e9c8a26ebdea666d69bd7f1291711fdcb19a",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "pace-fix-round"
   }
  ]
 }
