@@ -26,7 +26,9 @@ core first took the name of an existing one-argument
 formatter and shadowed it; it is renamed, and the
 ETA text's drive check now rejects a corrupted read.
 Third review fix: the round's last two attribution
-comments trimmed to the why alone.
+comments trimmed to the why alone. Fourth: the two
+keyboard-staging comments in the re-staged drives
+trimmed the same way.
 
 SUMMARY PHASE (Beta 1.325, 2026-12-07; review fixes
 same round: stretches count across the whole sides

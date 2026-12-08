@@ -60,7 +60,7 @@ const fonts = JSON.parse(await ev(`JSON.stringify({
   focused: document.activeElement && document.activeElement.tagName })`));
 ok('122-K2 note editors use >=16px text (no iOS focus auto-zoom); opening the editor does NOT focus it (1.326) | ' + JSON.stringify(fonts),
   fonts.ed >= 16 && fonts.modal >= 16 && fonts.focused !== 'TEXTAREA');
-await ev(`(() => { document.querySelector('.noteEd textarea').focus(); return true; })()`); // 1.326: his tap raises the keyboard now - staged for the keyboard-state read
+await ev(`(() => { document.querySelector('.noteEd textarea').focus(); return true; })()`); // stage the reader's tap: it is what raises the keyboard
 
 // ---- K3: keyboard state (Beta 1.61 contract): the layout does NOT chase the
 // shrunk visible screen - the published height stays frozen at the full size,
