@@ -735,7 +735,8 @@ function streetHalf(n) { const p = pieces[n]; return Array.isArray(p) && !street
 function srowClass(n) { return 'srow' + (streetComplete(n) ? ' done' : '') + (PRIMARIES.has(n) ? ' primary' : '') + (streetHalf(n) ? ' half' : ''); }
 /** @param {string} n @returns {{ t: string, c: string }} */
 function srowStatus(n) { // the status slot: completed keeps the full string; else 'completed', 'one side done', or an em dash
-  const flag = (Array.isArray(notes[n]) && notes[n].some(f => f.k !== 'note')) ? '⚑ ' : ''; // Array.isArray, not truthiness: a 'constructor' street would read the inherited member and .some would throw
+  const flag = (Array.isArray(notes[n]) && notes[n].some(f => f.k !== 'note' && f.k !== 'photo'))
+    ? '⚑ ' : ''; // Array.isArray, not truthiness: a 'constructor' street would read the inherited member; a photo is not a flag
   const doneAt = streetComplete(n) && doneTimes[n] ? fmtWhen(doneTimes[n]) : '';
   if (doneAt) return { t: flag + 'done ' + doneAt + ' (' + fmtAgo(doneTimes[n]) + ')', c: 'st-done' };
   if (streetComplete(n)) return { t: flag + 'completed', c: 'st-done' };
@@ -824,7 +825,8 @@ function renderStreets() { // tap a street's name area to open its note editor (
       const ed = document.createElement('div');
       ed.className = 'noteEd';
       ed.innerHTML = '<div class="nedLbl"></div><textarea placeholder="Note for this street. E.g. driveway at #12 could not be cleaned, car blocking"></textarea><div class="nedActs"><button class="nedSave">Save note</button><button class="nedDone">Done</button><div class="nhint">Saves automatically</div></div>'; // Beta 1.184: the redesign editor furniture - a Note label and explicit Save/Done actions over the SAME autosave mechanism (Save flushes the same setNoteText call now; Done closes the editor, like tapping the row again)
-      ed.querySelector('.nedLbl').textContent = dispName(n);
+      ed.querySelector('.nedLbl').textContent = 'Note'; // the street's name already heads its row: inside its own editor the label just says Note (Andrew's ruling)
+      ed.insertBefore(buildPhotoSection(n), ed.querySelector('.nedActs')); // the photo section (app3's one builder) sits between the note text and the actions, as in the pop-up seat
       const ta = ed.querySelector('textarea');
       ta.value = NOTEEDIT.takeDraft(n, draft, draftFor);
       // a failed flush says so, never 'Saved': the editor tells the truth about the finalized save

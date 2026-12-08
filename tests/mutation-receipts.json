@@ -5172,6 +5172,150 @@
    "red": "old seat under the staging FAILS E19 with the Dec 5 signature {n:38-39, flag:null}; never-lands FAILS the new seat with both pass results printed",
    "green": "new seat under the staging PASSES via the retry (first pass {ok:false, why:verify}, retry {ok:true}); clean bytes with the pacing line: full suite 47/47",
    "issued": "2026-12-05 flake-families"
+  },
+  {
+   "id": "photo-proof-drive253",
+   "check": "tests/browser/drive253.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive253.mjs": "52e25753562a664597b910295f9abe83c6acc03da79e4a93019ff35f421f19a5"
+   },
+   "mutation": "stampPhoto draws the stamp in the scene grey #3a3f46 instead of the film-print amber #ffa245 (parts/app3.js fillStyle), assembled and built",
+   "red": "drive253 A4 FAILS: stampZone 0 amber pixels in the stored image (was 2491); B5 also dips under its size floor (4577) as a side-effect of the greyer stamp compressing smaller - A4 is the observed claim",
+   "green": "30/30 on the final tree (local rig, Chromium 1254)",
+   "issued": "2026-12-07 photo proof phase 1"
+  },
+  {
+   "id": "photo-proof-drive125",
+   "check": "tests/browser/drive125.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive125.mjs": "80498dcfce9993f847cc9c6fe304b826bc44ee7f1b61941561fbd33176e1a84b"
+   },
+   "mutation": "the Backup pane button label reverted to the pre-1.324 text 'Backup (JSON)' (parts/head.html xBak), assembled and built",
+   "red": "drive125 T3c FAILS alone (28/29): the pane's option list reads ['Backup (JSON)', 'Restore backup'] against the pinned ['Backup', 'Restore backup']",
+   "green": "29/29 on the final tree (local rig, Chromium 1254)",
+   "issued": "2026-12-07 photo proof phase 1"
+  },
+  {
+   "id": "photo-proof-drive192",
+   "check": "tests/browser/drive192.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive192.mjs": "b308b6cac9a385c1ed8b4cb37a8466a033ba7f6ae940dc20d7978c158027f461"
+   },
+   "mutation": "the Streets editor label reverted to the pre-1.324 dispName(n) (parts/app2.js nedLbl), assembled and built",
+   "red": "drive192 S10 FAILS alone (53/54): the editor label reads 'Velmar Drive' against the pinned 'Note'",
+   "green": "54/54 on the final tree (local rig, Chromium 1254)",
+   "issued": "2026-12-07 photo proof phase 1"
+  },
+  {
+   "id": "photo-proof-drive250",
+   "check": "tests/browser/drive250.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive250.mjs": "f91ba3e299051093e9b32e4b15f8e043a545328a49e4a9a9489443d363e41e01"
+   },
+   "mutation": "the Streets editor label reverted to the pre-1.324 dispName(n) (parts/app2.js nedLbl), assembled and built",
+   "red": "drive250 A3 FAILS alone (35/36): the editor label reads 'Velmar Drive' against the pinned 'Note'",
+   "green": "36/36 on the final tree (local rig, Chromium 1254)",
+   "issued": "2026-12-07 photo proof phase 1"
+  },
+  {
+   "id": "photo-proof-proof1299",
+   "check": "tests/proof/proof-1299.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-1299.mjs": "24d2e2a4615aac63826b6af8856e81e446a6921a192612eeebd67fbe9deed065"
+   },
+   "mutation": "openClean leaves the detail scrolled (cv.scrollTop = 42 in place of 0, parts/app3.js)",
+   "red": "proof-1299: 10 passed, 1 failed - 'valid index disarms old confirmation and seats detail in Pace after deselection' fails on the scroll seat",
+   "green": "proof-1299: 11 passed, 0 failed on the final tree",
+   "issued": "2026-12-07 photo proof phase 1"
+  },
+  {
+   "id": "photo-proof-proof1303",
+   "check": "tests/proof/proof-1303.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-1303.mjs": "9980a129dabd67266b7502fae54b929ab7b1fbacedbaba1f2531411a837c482b"
+   },
+   "mutation": "RESTORE.plan's app check mutated to refuse every real backup (parsed.app compared against a wrong literal, parts/app4.js)",
+   "red": "proof-1303 fails: plan returns null for a valid backup and the characterization crashes on the null plan (exit 1)",
+   "green": "proof-1303: 29 passed, 0 failed on the final tree",
+   "issued": "2026-12-07 photo proof phase 1"
+  },
+  {
+   "id": "photo-proof-drive253-r2",
+   "check": "tests/browser/drive253.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive253.mjs": "bd4959ac74b91a6141fb916909ddffc50e813a51cdd1ee31d0f702686bd74eed"
+   },
+   "mutation": "stampPhoto draws the stamp in the scene grey #3a3f46 instead of the film-print amber #ffa245 (parts/app3.js fillStyle), assembled and built; re-observed at the drive's post-Codex-fix bytes (B3 now probes the deleted photo's own key)",
+   "red": "drive253 A4 FAILS: stampZone 0 amber pixels in the stored image (was 2491); B5 also dips under its size floor (4578) as a side-effect of the greyer stamp compressing smaller - A4 is the observed claim",
+   "green": "30/30 on the final tree (local rig, Chromium 1254)",
+   "issued": "2026-12-07 photo proof phase 1 (Codex fix round)"
+  },
+  {
+   "id": "photo-proof-drive253-r3",
+   "check": "tests/browser/drive253.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive253.mjs": "24f16e7f81ae42213be0e638ff9900bf731d6b9f0ae091f8b74fcefeb5f1af9f"
+   },
+   "mutation": "stampPhoto draws the stamp in the scene grey #3a3f46 instead of the film-print amber #ffa245 (parts/app3.js fillStyle), assembled and built; observed at the drive's final bytes",
+   "red": "drive253 A4 FAILS: stampZone 0 amber pixels in the stored image (was 2491); B5 also dips under its size floor (4575) as a side-effect of the greyer stamp compressing smaller - A4 is the observed claim",
+   "green": "30/30 on the final tree (local rig, Chromium 1254)",
+   "issued": "2026-12-07 photo proof phase 1 (final bytes)"
+  },
+  {
+   "id": "photo-proof-drive253-r4",
+   "check": "tests/browser/drive253.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive253.mjs": "e828c25fad2f1d88ab22d968c92de068604f8ac420590cf59746871d50c673e2"
+   },
+   "mutation": "stampPhoto draws the stamp in the scene grey #3a3f46 instead of the film-print amber #ffa245 (parts/app3.js fillStyle), assembled and built; observed at the drive's final bytes (33 checks incl. the archived-delete persistence section)",
+   "red": "drive253 A4 FAILS: stampZone 0 amber pixels in the stored image (was 2491); B5 also dips under its size floor (4566) as a side-effect of the greyer stamp compressing smaller - A4 is the observed claim",
+   "green": "33/33 on the final tree (local rig, Chromium 1254)",
+   "issued": "2026-12-07 photo proof phase 1 (final bytes)"
+  },
+  {
+   "id": "photo-proof-drive253-r5",
+   "check": "tests/browser/drive253.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive253.mjs": "3bede20d0dee870f73841cf65ed27ce65e288996fe7781d943640a6667ae9b91"
+   },
+   "mutation": "deleteArchivedPhoto's HIST.syncNotes(h) call withheld (parts/app3.js), assembled and built - the archived deletion then persists only in the view, not in the repository's raw list",
+   "red": "drive253 C7d FAILS alone (32/33): after a reload the deleted ref is back (refs 3) while its file is gone - the exact unavailable-tile return the sync prevents",
+   "green": "33/33 on the final tree (local rig, Chromium 1254)",
+   "issued": "2026-12-07 photo proof phase 1 (final bytes)"
+  },
+  {
+   "id": "photo-proof-drive253-r6",
+   "check": "tests/browser/drive253.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive253.mjs": "fd4fc310874a3b0a997e156f2bcd71f9c93bd2e6e7c7cb2d58274abcd3e33cfd"
+   },
+   "mutation": "deleteArchivedPhoto's HIST.syncNotes(h) call withheld (parts/app3.js), assembled and built - the archived deletion then persists only in the view, not in the repository's raw list",
+   "red": "drive253 C7d FAILS alone (32/33): after a reload the deleted ref is back (refs 3) while its file is gone - the exact unavailable-tile return the sync prevents",
+   "green": "33/33 on the final tree (local rig, Chromium 1254)",
+   "issued": "2026-12-07 photo proof phase 1 (final bytes)"
+  },
+  {
+   "id": "photo-proof-drive253-r7",
+   "check": "tests/browser/drive253.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive253.mjs": "9b91ce95985e35909dcef2a1e5cbd6b0eccd686c4dd953c014449ae2ab5e8193"
+   },
+   "mutation": "deleteArchivedPhoto's HIST.syncNotes(h) call withheld (parts/app3.js), assembled and built - the archived deletion then persists only in the view, not in the repository's raw list",
+   "red": "drive253 C7d FAILS alone (32/33): after a reload the deleted ref is back (refs 3) while its file is gone - the exact unavailable-tile return the sync prevents",
+   "green": "33/33 on the final tree, including a run from the tests/browser working directory (the CI shard's seat, where the drive's first CI run crashed on a cwd-relative asset path)",
+   "issued": "2026-12-07 photo proof phase 1 (final bytes)"
   }
  ]
 }

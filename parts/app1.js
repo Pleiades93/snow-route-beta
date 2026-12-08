@@ -485,6 +485,8 @@ const HIST = { // the history repository: the one owner of the record's load, pr
   /** @param {HistoryEntry} entry @returns {HistoryEntry[]} */ appended(entry) { return [...history, entry]; },
   /** @param {number} i @returns {void} */ deleteAt(i) { history.splice(i, 1); }, // the delete-clean mutation (app3) - the save that persists it is the caller's (the handler branches on save()'s result)
   /** @param {HistoryEntry[]} list @returns {void} */ replaceView(list) { history = list; }, // the finish commit (app3): the transaction has already persisted this list through serialise; the view adopts it whole
+  /** @param {HistoryEntry} h @returns {void} */ syncNotes(h) { if (!this._rawList || !this._rawView) return;
+    const i = this._rawView.indexOf(h); if (i >= 0 && this._rawList[i]) this._rawList[i].notes = h.notes; }, // a view entry's edited notes join its raw twin: forWrite persists the raw list, never the view
   /** @param {*} sig @param {*} rawLast @param {*} last @param {number} lastMs @returns {boolean} */ dropPhantom(sig, rawLast, last, lastMs) { // reconcileInterruptedFinish's verified rollback, under the repository's roof: storage loses the signature entry only (when the signature came from the raw array, everything else storage holds stays byte-for-byte - a load-time strip is a view, never a write); memory drops the phantom too when the sanitized tail IS that entry (same run identity), and needs no drop when the sanitizer already removed it
     const rawList = this.rawList();
     const src = (sig === rawLast && rawLast !== null) ? rawList : history;
@@ -719,6 +721,7 @@ BOARD.loadCoverage();
 BOARD.loadSides();
   reconcileInterruptedFinish(rawHistory); // resolve a finish that died between gates, before rendering; judged on raw, not the sanitized array
   completeFinishCleanup(); // complete a committed finish's metadata cleanup if its writes failed and a reload outlived the in-memory retry
+  maybeSeedDemoClean() /* write-safe: the seed verifies every write itself and stays silent on failure */; // the one-time demo clean (app3), planted only into an empty cleans store
 }
 // signature: the entry's runId === stored start - marked board, entry removed; cleared board, finish stands
 /** @param {HistoryEntry[]} rawHistory @returns {void} */ function reconcileInterruptedFinish(rawHistory) {

@@ -6,6 +6,27 @@ and the rule that governs it. Seeded from the snow surface census of
 surface change - briefs reference this map when a change touches a
 surface.
 
+PHOTO PROOF PHASE (Beta 1.324, 2026-12-07): one new
+surface - the photo preview (#photoView), a full-screen
+photo surface on a fixed near-black ground (a photo is
+judged against black, not the app theme; no snow, not a
+blue menu). The photo section itself (.phSec) lives
+inside two existing surfaces - the Streets sheet's note
+editor and the note modal - and adds no surface of its
+own. The hidden file field (#phFile) is never painted.
+Map reviewed; the not-blue table gains the preview row.
+Gate fix on the same PR: the photo save failure banner
+was reworded off the retired storage-problem family
+(proof-1225's fence) - no surface changed by the fix.
+Codex fix round on the same PR: capture and seed commits
+now revalidate their home route/clean at the write, a
+cancelled picker releases the capture guard, and the two
+backup doors share one ZIP hand-off - no surface changed.
+Codex round 2 on the same PR: an archived photo's deletion
+now persists through the history repository (its raw twin
+is synced before the save), and the GPS fix is captured
+at the capture moment - no surface changed.
+
 GLOW FIX ROUND 2 (Beta 1.323, 2026-12-02): the create
 flow's paints change size, not shape. The draft line family
 (casing, chosen, active, dim) now rides the basemap
@@ -390,4 +411,5 @@ canvas carries no .away since Beta 1.301.
 | Create picking stage (#createBar, #createSheet, #previewSheet, #createResults) | card faces (white/charcoal) over the MAP; the map rule parks the engine there, and the cards sit below the canvas in z-order, so snow would paint over them |
 | Streets sheet (#sheet), Pace sheet (#pacePanel) | solid card faces over the map |
 | Selection pop (#selPop), notification banner (#banner), confirmation pill (#confirmPill), modals (#crModal, #finModal, #noteModal) | card faces, not menu blue; the banner is the one notification surface (Beta 1.295) |
+| Photo preview (#photoView) | a photo surface on a fixed near-black ground in both themes (Beta 1.324); the photo is the content, judged against black |
 | Map chrome (#tabBar, #dock, #hud, #spdPill) | not surfaces over a blue ground; the map rule governs |

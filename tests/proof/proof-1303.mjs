@@ -17,7 +17,7 @@ const source = [
     app4.indexOf('function mergeRestoreEntries(') + extractFn(app4, 'function mergeRestoreEntries(').length),
   'const BOARD = {' + ['snapshotObject', 'serialiseSnap'].map(name =>
     extractFn(app1, name + '(snap, at) {')).join(',') + '};',
-  'const RESTORE = {' + extractFn(app4, 'plan(parsed) {') + '};',
+  'const RESTORE = {' + extractFn(app4, 'plan(parsed, photos) {') + '};',
 ].join('\n');
 const RAW_READ_FAILED = Symbol('failed read');
 const pack = { id: '5w', name: 'Route 5W' };

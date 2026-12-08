@@ -5213,6 +5213,198 @@
     "parts/whatsnew.js": "3495d484e3a15f6c9ecde8661ba73ae04e5f3252957a213183481fe29cff285e"
    },
    "issued": "2026-12-02 glow-fix2 r2 (final bytes)"
+  },
+  {
+   "id": "photo-proof-phase1",
+   "kind": "no-cut",
+   "reason": "Photo proof Phase 1 (Beta 1.324) is purely additive - photo records, store, capture, stamp, preview, backup package, demo seed; nothing cut. The editor and pane label changes are Andrew's rulings.",
+   "changed": [
+    "parts/app1.js",
+    "parts/app2.js",
+    "parts/app3.js",
+    "parts/app4.js",
+    "parts/create-packs.js",
+    "parts/head.html",
+    "parts/whatsnew.js"
+   ],
+   "files": {
+    "parts/app1.js": "4cb48a70ff402eff73003b3f36b1bca27dcb9923545db4a714ae91101e00282d",
+    "parts/app2.js": "9bf9827244dcf14722aef17b3b054cb3f8257567e5e4bc2611943ab887af32d8",
+    "parts/app3.js": "d606cdc6ccbe19a368919ee7f13f9d3144f54d9c7026903ebaecadf0b7b5b308",
+    "parts/app4.js": "7a1f23b4a686182fcd6b60e61735324bc9af3f63d93eb2b63ab205a059d5b84c",
+    "parts/create-packs.js": "1958a45d8917dc4fdd766a1f9474489eb63dc68f791f734217ac0c4285c3ffb2",
+    "parts/head.html": "4518a759ad93ca4261f93899dbf5f380f9562fbba017815a7a62ff3dc73f0e21",
+    "parts/whatsnew.js": "7d5dc15342ffec4c22cd0c7a6a6cc866fb28c55d422e0c304548caf1d04c425b"
+   },
+   "issued": "2026-12-07 photo proof phase 1 (Beta 1.324)"
+  },
+  {
+   "id": "photo-proof-phase1-r2",
+   "kind": "no-cut",
+   "reason": "Photo proof Phase 1 (Beta 1.324) is purely additive - photo records, store, capture, stamp, preview, backup package, demo seed; nothing cut. The editor and pane label changes are Andrew's rulings.",
+   "changed": [
+    "parts/app1.js",
+    "parts/app2.js",
+    "parts/app3.js",
+    "parts/app4.js",
+    "parts/create-packs.js",
+    "parts/head.html",
+    "parts/whatsnew.js"
+   ],
+   "files": {
+    "parts/app1.js": "4cb48a70ff402eff73003b3f36b1bca27dcb9923545db4a714ae91101e00282d",
+    "parts/app2.js": "2efa18368b2190bb925b4c66aa676f395f677b86d084502277ca690b0c89ffbc",
+    "parts/app3.js": "1569818389f9f66fdbade2f1e10bc56df600369df24f21d66f1ccb8101df4d1c",
+    "parts/app4.js": "5549acdc80f98cba51867da0ef55c244782d120a8c6f6575fceb80668b3067f2",
+    "parts/create-packs.js": "1958a45d8917dc4fdd766a1f9474489eb63dc68f791f734217ac0c4285c3ffb2",
+    "parts/head.html": "70c8189d466a774aae9159ab73768c6a39e757389f95e9ad58c1bb341a8a7143",
+    "parts/whatsnew.js": "7d5dc15342ffec4c22cd0c7a6a6cc866fb28c55d422e0c304548caf1d04c425b"
+   },
+   "issued": "2026-12-07 photo proof phase 1 (Beta 1.324, final bytes)"
+  },
+  {
+   "id": "photo-proof-phase1-r3",
+   "kind": "no-cut",
+   "reason": "Photo proof Phase 1 (Beta 1.324) is purely additive - photo records, store, capture, stamp, preview, backup package, demo seed; nothing cut. The editor and pane label changes are Andrew's rulings.",
+   "changed": [
+    "parts/app1.js",
+    "parts/app2.js",
+    "parts/app3.js",
+    "parts/app4.js",
+    "parts/create-packs.js",
+    "parts/head.html",
+    "parts/whatsnew.js"
+   ],
+   "files": {
+    "parts/app1.js": "4cb48a70ff402eff73003b3f36b1bca27dcb9923545db4a714ae91101e00282d",
+    "parts/app2.js": "2efa18368b2190bb925b4c66aa676f395f677b86d084502277ca690b0c89ffbc",
+    "parts/app3.js": "1b1c1503dafa376027844676db28d4dbc1c668b13d94fbc083be7dd8ce09962c",
+    "parts/app4.js": "5549acdc80f98cba51867da0ef55c244782d120a8c6f6575fceb80668b3067f2",
+    "parts/create-packs.js": "1958a45d8917dc4fdd766a1f9474489eb63dc68f791f734217ac0c4285c3ffb2",
+    "parts/head.html": "70c8189d466a774aae9159ab73768c6a39e757389f95e9ad58c1bb341a8a7143",
+    "parts/whatsnew.js": "7d5dc15342ffec4c22cd0c7a6a6cc866fb28c55d422e0c304548caf1d04c425b"
+   },
+   "issued": "2026-12-07 photo proof phase 1 (Beta 1.324, final bytes)"
+  },
+  {
+   "id": "photo-proof-phase1-r4",
+   "kind": "no-cut",
+   "reason": "Photo proof Phase 1 (Beta 1.324) is purely additive - photo records, store, capture, stamp, preview, backup package, demo seed; nothing cut. The editor and pane label changes are Andrew's rulings.",
+   "changed": [
+    "parts/app1.js",
+    "parts/app2.js",
+    "parts/app3.js",
+    "parts/app4.js",
+    "parts/create-packs.js",
+    "parts/head.html",
+    "parts/whatsnew.js"
+   ],
+   "files": {
+    "parts/app1.js": "4cb48a70ff402eff73003b3f36b1bca27dcb9923545db4a714ae91101e00282d",
+    "parts/app2.js": "2efa18368b2190bb925b4c66aa676f395f677b86d084502277ca690b0c89ffbc",
+    "parts/app3.js": "2bf8287b49ab4fe8acc7148e0d3b5aa7d861f584c9c07266ddcd5a1cc6362b80",
+    "parts/app4.js": "5549acdc80f98cba51867da0ef55c244782d120a8c6f6575fceb80668b3067f2",
+    "parts/create-packs.js": "1958a45d8917dc4fdd766a1f9474489eb63dc68f791f734217ac0c4285c3ffb2",
+    "parts/head.html": "70c8189d466a774aae9159ab73768c6a39e757389f95e9ad58c1bb341a8a7143",
+    "parts/whatsnew.js": "7d5dc15342ffec4c22cd0c7a6a6cc866fb28c55d422e0c304548caf1d04c425b"
+   },
+   "issued": "2026-12-07 photo proof phase 1 (Beta 1.324, final bytes)"
+  },
+  {
+   "id": "photo-proof-phase1-r5",
+   "kind": "no-cut",
+   "reason": "Photo proof Phase 1 (Beta 1.324) is purely additive - photo records, store, capture, stamp, preview, backup package, demo seed; nothing cut. The editor and pane label changes are Andrew's rulings.",
+   "changed": [
+    "parts/app1.js",
+    "parts/app2.js",
+    "parts/app3.js",
+    "parts/app4.js",
+    "parts/create-packs.js",
+    "parts/head.html",
+    "parts/whatsnew.js"
+   ],
+   "files": {
+    "parts/app1.js": "4cb48a70ff402eff73003b3f36b1bca27dcb9923545db4a714ae91101e00282d",
+    "parts/app2.js": "2efa18368b2190bb925b4c66aa676f395f677b86d084502277ca690b0c89ffbc",
+    "parts/app3.js": "daa61ef2225e0fdfb9488a1f362f308af7cba6d30a8f82609c004191513af4ce",
+    "parts/app4.js": "7ecb1a26dfa3b703f34c8583920e1264627d63c1760094b80e382c916198d06e",
+    "parts/create-packs.js": "1958a45d8917dc4fdd766a1f9474489eb63dc68f791f734217ac0c4285c3ffb2",
+    "parts/head.html": "70c8189d466a774aae9159ab73768c6a39e757389f95e9ad58c1bb341a8a7143",
+    "parts/whatsnew.js": "7d5dc15342ffec4c22cd0c7a6a6cc866fb28c55d422e0c304548caf1d04c425b"
+   },
+   "issued": "2026-12-07 photo proof phase 1 (Beta 1.324, final bytes)"
+  },
+  {
+   "id": "photo-proof-phase1-r6",
+   "kind": "no-cut",
+   "reason": "Photo proof Phase 1 (Beta 1.324) is purely additive - photo records, store, capture, stamp, preview, backup package, demo seed; nothing cut. The editor and pane label changes are Andrew's rulings.",
+   "changed": [
+    "parts/app1.js",
+    "parts/app2.js",
+    "parts/app3.js",
+    "parts/app4.js",
+    "parts/create-packs.js",
+    "parts/head.html",
+    "parts/whatsnew.js"
+   ],
+   "files": {
+    "parts/app1.js": "4cb48a70ff402eff73003b3f36b1bca27dcb9923545db4a714ae91101e00282d",
+    "parts/app2.js": "2efa18368b2190bb925b4c66aa676f395f677b86d084502277ca690b0c89ffbc",
+    "parts/app3.js": "a60536ca273a3a4bd936e6cd96fd7c282081ddfdece454719f354e6a71642742",
+    "parts/app4.js": "bde0bbef5a4383dde4ee225aff8f4f6c5e53141c14dbb9f2935e92e62562666f",
+    "parts/create-packs.js": "1958a45d8917dc4fdd766a1f9474489eb63dc68f791f734217ac0c4285c3ffb2",
+    "parts/head.html": "70c8189d466a774aae9159ab73768c6a39e757389f95e9ad58c1bb341a8a7143",
+    "parts/whatsnew.js": "7d5dc15342ffec4c22cd0c7a6a6cc866fb28c55d422e0c304548caf1d04c425b"
+   },
+   "issued": "2026-12-07 photo proof phase 1 (Beta 1.324, final bytes)"
+  },
+  {
+   "id": "photo-proof-phase1-r7",
+   "kind": "no-cut",
+   "reason": "Photo proof Phase 1 (Beta 1.324) is purely additive - photo records, store, capture, stamp, preview, backup package, demo seed; nothing cut. The editor and pane label changes are Andrew's rulings.",
+   "changed": [
+    "parts/app1.js",
+    "parts/app2.js",
+    "parts/app3.js",
+    "parts/app4.js",
+    "parts/create-packs.js",
+    "parts/head.html",
+    "parts/whatsnew.js"
+   ],
+   "files": {
+    "parts/app1.js": "68bbc15ac8d65d14d6837937d93713d308ed20f455fc2703a3b676573937b1b0",
+    "parts/app2.js": "2efa18368b2190bb925b4c66aa676f395f677b86d084502277ca690b0c89ffbc",
+    "parts/app3.js": "14ba04d3e109eded12ea636039e94ecf755859ec9a7bb4971f2713caabb9c658",
+    "parts/app4.js": "bde0bbef5a4383dde4ee225aff8f4f6c5e53141c14dbb9f2935e92e62562666f",
+    "parts/create-packs.js": "1958a45d8917dc4fdd766a1f9474489eb63dc68f791f734217ac0c4285c3ffb2",
+    "parts/head.html": "70c8189d466a774aae9159ab73768c6a39e757389f95e9ad58c1bb341a8a7143",
+    "parts/whatsnew.js": "7d5dc15342ffec4c22cd0c7a6a6cc866fb28c55d422e0c304548caf1d04c425b"
+   },
+   "issued": "2026-12-07 photo proof phase 1 (Beta 1.324, final bytes)"
+  },
+  {
+   "id": "photo-proof-phase1-r8",
+   "kind": "no-cut",
+   "reason": "Photo proof Phase 1 (Beta 1.324) is purely additive - photo records, store, capture, stamp, preview, backup package, demo seed; nothing cut. The editor and pane label changes are Andrew's rulings.",
+   "changed": [
+    "parts/app1.js",
+    "parts/app2.js",
+    "parts/app3.js",
+    "parts/app4.js",
+    "parts/create-packs.js",
+    "parts/head.html",
+    "parts/whatsnew.js"
+   ],
+   "files": {
+    "parts/app1.js": "20e707cb87edd292b783f809be03e85d9352a018eb2ad9bc7f3d6d8331a3e1a1",
+    "parts/app2.js": "2efa18368b2190bb925b4c66aa676f395f677b86d084502277ca690b0c89ffbc",
+    "parts/app3.js": "5d71ba4dd4296e12ad68f2d7107332f61e96ca258a29151eda69712e545699ef",
+    "parts/app4.js": "bde0bbef5a4383dde4ee225aff8f4f6c5e53141c14dbb9f2935e92e62562666f",
+    "parts/create-packs.js": "1958a45d8917dc4fdd766a1f9474489eb63dc68f791f734217ac0c4285c3ffb2",
+    "parts/head.html": "70c8189d466a774aae9159ab73768c6a39e757389f95e9ad58c1bb341a8a7143",
+    "parts/whatsnew.js": "7d5dc15342ffec4c22cd0c7a6a6cc866fb28c55d422e0c304548caf1d04c425b"
+   },
+   "issued": "2026-12-07 photo proof phase 1 (Beta 1.324, final bytes)"
   }
  ]
 }
