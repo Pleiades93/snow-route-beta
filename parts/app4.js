@@ -1150,15 +1150,17 @@ function noteExported() { // the 'Last backup' stamp rides the export record as 
     /* write-safe: the backup already succeeded; only its timestamp can go stale */;
   } catch (e) { /* the line is a courtesy - a failed stamp never breaks an export */ }
 }
+/** @param {{blob: Blob, missing: number}} pkg @param {(how: string) => void} handedOff @returns {Promise<void>} */
+async function handOffPackage(pkg, handedOff) { // the one ZIP hand-off for both backup doors: share when the engine can, else download
+  let f = null; try { f = new File([pkg.blob], 'snowroute-backup.zip', { type: 'application/zip' }); } catch (e) { /* older engine: the download below still works */ }
+  if (f && navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }); handedOff('shared'); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+  dl(pkg.blob, 'snowroute-backup.zip'); handedOff('downloaded');
+}
 async function shareBackup() { // one tap backs up and asks where to save (file share, text share, download); cancelling is a shrug
   const b = buildBackup();
   if (!b) { shareRecovery(true); return; } // one Backup button: a build failure falls back automatically to the recovery export; a cancelled share never reaches here
   const pkg = await buildBackupPackage(b);
-  if (pkg) { // photos are referenced: the package is the hand-off, never the bare records (they would strand the pictures)
-    let f = null; try { f = new File([pkg.blob], 'snowroute-backup.zip', { type: 'application/zip' }); } catch (e) { /* older engine: the download below still works */ }
-    if (f && navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }); noteExported(); noteMissingPhotos(pkg.missing); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
-    dl(pkg.blob, 'snowroute-backup.zip'); noteExported(); noteMissingPhotos(pkg.missing); return;
-  }
+  if (pkg) { await handOffPackage(pkg, () => { noteExported(); noteMissingPhotos(pkg.missing); }); return; } // photos referenced: the package is the hand-off, never the bare records (they would strand the pictures)
   let f = null; try { f = new File([b], 'snowroute-backup.json', { type: 'application/json' }); } catch (e) { /* older engine: the text share below still works */ }
   if (f && navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }); noteExported(); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
   if (navigator.share) { try { await navigator.share({ text: b }); noteExported(); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
@@ -1168,18 +1170,13 @@ async function shareBackup() { // one tap backs up and asks where to save (file 
 async function shareRecovery(viaFallback) {
   const b = buildRecovery();
   if (!b) { return; }
-  const pkg = await buildBackupPackage(b);
-  if (pkg) { // the recovery file carries photos the same way: one package, reported missing files and all
-    let f = null; try { f = new File([pkg.blob], 'snowroute-backup.zip', { type: 'application/zip' }); } catch (e) { /* older engine: the download below still works */ }
-    if (f && navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }); noteExported();
-      if (viaFallback) showBanner('Backup not saved', 'A recovery backup was shared instead'); noteMissingPhotos(pkg.missing); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
-    dl(pkg.blob, 'snowroute-backup.zip'); noteExported(); if (viaFallback) showBanner('Backup not saved', 'A recovery backup was downloaded instead'); noteMissingPhotos(pkg.missing); return;
-  }
   /** @param {string} how */
   const backupHandedOff = how => { // the fallback banner names what actually happened: shared, or downloaded
     noteExported();
     if (viaFallback) showBanner('Backup not saved', 'A recovery backup was ' + how + ' instead');
   };
+  const pkg = await buildBackupPackage(b);
+  if (pkg) { await handOffPackage(pkg, how => { backupHandedOff(how); noteMissingPhotos(pkg.missing); }); return; } // the recovery file carries photos the same way: one package, reported missing files and all
   let f = null; try { f = new File([b], 'snowroute-recovery.json', { type: 'application/json' }); } catch (e) { /* older engine: the text share below still works */ }
   if (f && navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }); backupHandedOff('shared'); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
   if (navigator.share) { try { await navigator.share({ text: b }); backupHandedOff('shared'); return; } catch (e) { if (e && e.name === 'AbortError') return; } }

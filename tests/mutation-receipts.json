@@ -5244,6 +5244,30 @@
    "red": "proof-1303 fails: plan returns null for a valid backup and the characterization crashes on the null plan (exit 1)",
    "green": "proof-1303: 29 passed, 0 failed on the final tree",
    "issued": "2026-12-07 photo proof phase 1"
+  },
+  {
+   "id": "photo-proof-drive253-r2",
+   "check": "tests/browser/drive253.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive253.mjs": "bd4959ac74b91a6141fb916909ddffc50e813a51cdd1ee31d0f702686bd74eed"
+   },
+   "mutation": "stampPhoto draws the stamp in the scene grey #3a3f46 instead of the film-print amber #ffa245 (parts/app3.js fillStyle), assembled and built; re-observed at the drive's post-Codex-fix bytes (B3 now probes the deleted photo's own key)",
+   "red": "drive253 A4 FAILS: stampZone 0 amber pixels in the stored image (was 2491); B5 also dips under its size floor (4578) as a side-effect of the greyer stamp compressing smaller - A4 is the observed claim",
+   "green": "30/30 on the final tree (local rig, Chromium 1254)",
+   "issued": "2026-12-07 photo proof phase 1 (Codex fix round)"
+  },
+  {
+   "id": "photo-proof-drive253-r3",
+   "check": "tests/browser/drive253.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive253.mjs": "24f16e7f81ae42213be0e638ff9900bf731d6b9f0ae091f8b74fcefeb5f1af9f"
+   },
+   "mutation": "stampPhoto draws the stamp in the scene grey #3a3f46 instead of the film-print amber #ffa245 (parts/app3.js fillStyle), assembled and built; observed at the drive's final bytes",
+   "red": "drive253 A4 FAILS: stampZone 0 amber pixels in the stored image (was 2491); B5 also dips under its size floor (4575) as a side-effect of the greyer stamp compressing smaller - A4 is the observed claim",
+   "green": "30/30 on the final tree (local rig, Chromium 1254)",
+   "issued": "2026-12-07 photo proof phase 1 (final bytes)"
   }
  ]
 }

@@ -158,7 +158,8 @@ ok('B2 the backup package carries the records JSON and the photo file, nothing r
   B2.pkg === true && B2.missing === 0 && B2.hasJson === true && B2.hasPhoto === true && B2.photoSize === B2.storedSize);
 await ev(`(async () => { window.__pkgBlob = (await buildBackupPackage(buildBackup())).blob;
   const id = streetPhotos('Astona')[0].id; await deleteLivePhoto('Astona', id); return true; })()`);
-const B3 = await JA(`(async () => { const id = ${JSON.stringify('')}; const rec = await phGet(streetPhotos('Astona').length ? streetPhotos('Astona')[0].id : 'gone'); return { refs: streetPhotos('Astona').length, rec: rec ? 1 : 0 }; })()`);
+const B3 = await JA(`(async () => { const rec = await phGet(${JSON.stringify(B2.id)}); return { refs: streetPhotos('Astona').length, rec: rec ? 1 : 0 }; })()`);
+// B3 probes the DELETED photo's own key (B2.id): a file left behind would read back and fail honestly
 ok('B3 the photo is wiped (ref gone, file gone) before the restore | ' + JSON.stringify(B3), B3.refs === 0 && B3.rec === 0);
 const bootMark = await ev(`window.__bootAt`);
 await ev(`(async () => { const f = new File([window.__pkgBlob], 'snowroute-backup.zip', { type: 'application/zip' });

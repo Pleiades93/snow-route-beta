@@ -772,11 +772,14 @@ async function stampPhoto(file, n, when) { // downscale, then burn the stamp int
 }
 /** @param {string} n @param {Blob} file @returns {Promise<boolean>} */
 async function landPhoto(n, file) { // store first, ref second: a ref never points at a photo that did not land
+  const homeNotes = notes, homeRun = runStart; // the capture's home: a route switch or a finish replaces both while the photo is prepared
   const when = new Date();
   const blob = await stampPhoto(file, n, when);
   if (!blob) { showBanner('Photo not saved', 'The picture could not be prepared'); return false; }
   const id = newPhotoId();
   if (!(await phPut(id, blob))) { showBanner('Photo not saved', 'The picture is not on this phone'); return false; }
+  if (notes !== homeNotes || runStart !== homeRun) { showBanner('Photo not saved', 'The route or clean changed while the photo was saving');
+    return false; } // the file stays as unreferenced bytes; the ref never lands in another route or clean
   const arr = Array.isArray(notes[n]) ? notes[n].slice() : [];
   arr.push({ k: 'photo', id, at: when.toISOString(), gps: photoFix() });
   notes[n] = arr;
@@ -845,6 +848,7 @@ $('phFile').addEventListener('change', async () => { const n = phCaptureStreet; 
   await landPhoto(n, f);
   document.querySelectorAll('.phSec').forEach(sec => { if ((/** @type {AppElement} */ (sec)).dataset.street === n) renderPhotoSection(/** @type {AppElement} */ (sec)); });
 });
+$('phFile').addEventListener('cancel', () => { phCaptureStreet = null; }); // a cancelled picker emits cancel, not change: the capture guard must still release, or every later Add is inert
 // ===== PHOTO PREVIEW ===== the whole photo, fitted never cropped; delete is the armed second tap
 let pvCtx = /** @type {{ listFn: () => NoteEntry[], del: (ref: NoteEntry) => Promise<void> }|null} */ (null), pvRef = /** @type {NoteEntry|null} */ (null),
   pvArmed = false, pvArmedAt = NaN, pvTimer = 0, pvUrl = /** @type {string|null} */ (null);
@@ -909,10 +913,13 @@ async function maybeSeedDemoClean() { // fires once, only into a completely empt
   try {
     if (localStorage.getItem(SEED_MARK_KEY)) return;
     const rawHist = lsGet(LS.hist);
+    const homeHist = history; // the seed's home generation: a route switch replaces this array while the fetches below are awaited
     if (history.length || (rawHist !== null && rawHist !== '[]')) { lsSet(SEED_MARK_KEY, '1') /* write-safe: the non-empty store itself re-blocks seeding every boot */; return; } // a store that has had cleans is never seeded over
     if (!STREETSET.has('Astona') || !STREETSET.has('Boddy') || !STREETSET.has('Velmar')) {
       lsSet(SEED_MARK_KEY, '1') /* write-safe: the pack shape itself re-blocks seeding every boot */; return; } // not the 5W-shaped pack: the demo is not this route's
     for (const sp of SEED_PHOTO_FILES) { const r = await fetch('assets/seed-photos/' + sp.file); if (!r.ok) return; if (!(await phPut(sp.id, await r.blob()))) return; }
+    if (history !== homeHist || history.length || lsGet(LS.hist) !== rawHist || localStorage.getItem(SEED_MARK_KEY)) return;
+    // the destination is revalidated at the commit: another route, a recorded clean or a twin seed call stands it down
     const before = history;
     HIST.replaceView(HIST.appended(buildSeedEntry()));
     if (!HIST.save()) { HIST.replaceView(before); return; } // the history write goes through its owner (HIST.save), never a direct key write from here
