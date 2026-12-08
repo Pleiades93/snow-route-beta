@@ -80,6 +80,61 @@ ok('A11 delete removed the FILE with the ref (the photo store is empty again) | 
 await ev(`(() => { const b = document.querySelector('.noteEd .nedDone'); if (b) b.click(); return true; })()`);
 await sleep(300);
 
+// ---------- X: the preview's top-middle X (Andrew's ruling) ----------
+await ev(`(async () => {
+  const cv = document.createElement('canvas'); cv.width = 640; cv.height = 420;
+  const cx = cv.getContext('2d'); cx.fillStyle = '#3a3f46'; cx.fillRect(0, 0, 640, 420); cx.fillStyle = '#cfd6dd'; cx.fillRect(40, 260, 560, 130);
+  const blob = await new Promise(r => cv.toBlob(r, 'image/png'));
+  const f = new File([blob], 'drive253-shot-x.png', { type: 'image/png' });
+  const dt = new DataTransfer(); dt.items.add(f);
+  phCaptureStreet = 'Velmar';
+  const inp = $('phFile'); inp.files = dt.files;
+  inp.dispatchEvent(new Event('change', { bubbles: true }));
+  return true;
+})()`);
+ok('X0 a fresh capture lands on Velmar for the X tour', await poll(`streetPhotos('Velmar').length === 1`, 15000));
+await ev(`(() => { const r = [...document.querySelectorAll('.srow')].find(x => x.querySelector('.nm').textContent === 'Velmar Drive'); r.querySelector('.nwrap').click(); return true; })()`);
+await poll(`typeof NOTEEDIT !== 'undefined' && NOTEEDIT.openFor === 'Velmar' && !!document.querySelector('.noteEd .phPic')`, 10000);
+await ev(`(() => { document.querySelector('.noteEd .phPic').click(); return true; })()`);
+await poll(`!$('photoView').classList.contains('pvOff')`, 10000);
+const X1 = await J(`(() => { const b = $('pvClose'), img = b.querySelector('img'), vw = $('photoView').getBoundingClientRect(), r = b.getBoundingClientRect();
+  return { has: !!b, img: !!img, cx: Math.abs((r.left + r.width / 2) - (vw.left + vw.width / 2)), top: r.top - vw.top, del: $('pvDel').textContent }; })()`);
+ok('X1 the preview carries the white X at the TOP MIDDLE of the preview (menu-X face stamped in, one fixed exit seat over the photo), Delete untouched | ' + JSON.stringify(X1),
+  X1.has === true && X1.img === true && X1.cx < 24 && X1.top >= 0 && X1.top < 70 && X1.del === 'Delete photo');
+await ev(`$('pvClose').click(); true`);
+ok('X2 the X exits to the Streets editor, state untouched (editor open, photo still there, nothing deleted)',
+  await poll(`$('photoView').classList.contains('pvOff') && NOTEEDIT.openFor === 'Velmar' && streetPhotos('Velmar').length === 1`, 10000));
+await ev(`(() => { const b = document.querySelector('.noteEd .nedDone'); if (b) b.click(); return true; })()`);
+await sleep(300);
+await ev(`openNote('Velmar'); true`);
+ok('X3 the pop-up note view opens with its photo section', await poll(`!$('noteModal').classList.contains('hidden') && !!document.querySelector('#noteModal .phPic')`, 10000));
+await ev(`(() => { document.querySelector('#noteModal .phPic').click(); return true; })()`);
+await poll(`!$('photoView').classList.contains('pvOff')`, 10000);
+await ev(`$('pvClose').click(); true`);
+ok('X4 the X exits back to the pop-up note view, photo intact',
+  await poll(`$('photoView').classList.contains('pvOff') && !$('noteModal').classList.contains('hidden') && streetPhotos('Velmar').length === 1`, 10000));
+await ev(`$('noteNo').click(); true`);
+await sleep(300);
+await ev(`(() => { const ref = streetPhotos('Velmar')[0]; const t = new Date().toISOString();
+  const e = { at: t, startedAt: t, km: 0, via: {}, sides: { p: {}, t: {} }, items: { Velmar: t }, notes: { Velmar: [ref] } };
+  HIST.replaceView(HIST.appended(e)); HIST.save(); return true; })()`);
+await ev(`openClean(0); true`);
+await poll(`!$('cleanView').classList.contains('hidden') && !!document.querySelector('#cleanView .cvRow')`, 10000);
+await ev(`(() => { const row = [...document.querySelectorAll('#cleanView .cvRow')].find(r => r.querySelector('.cvNm').textContent === 'Velmar Drive'); row.click(); return true; })()`);
+await sleep(300);
+await ev(`(() => { const row = [...document.querySelectorAll('#cleanView .cvRow')].find(r => r.querySelector('.cvNm').textContent === 'Velmar Drive'); row.querySelector('.phPic').click(); return true; })()`);
+await poll(`!$('photoView').classList.contains('pvOff')`, 10000);
+await ev(`$('pvClose').click(); true`);
+const X5 = await J(`(() => { const row = [...document.querySelectorAll('#cleanView .cvRow')].find(r => r.querySelector('.cvNm').textContent === 'Velmar Drive');
+  return { off: $('photoView').classList.contains('pvOff'), cv: !$('cleanView').classList.contains('hidden'), detOpen: row.querySelector('.cvDet').style.display !== 'none', refs: photoRefs(history[0].notes.Velmar).length }; })()`);
+ok('X5 the X exits back to the SAME clean detail, street still open, photo intact | ' + JSON.stringify(X5),
+  X5.off === true && X5.cv === true && X5.detOpen === true && X5.refs === 1);
+await ev(`(() => { HIST.deleteAt(0); HIST.save(); return true; })()`);
+await sleep(300);
+ok('X6 the staged archived entry is removed again (the seed gates below need an empty store)', await ev(`history.length === 0`));
+await ev(`(async () => { const id = streetPhotos('Velmar')[0].id; await deleteLivePhoto('Velmar', id); return true; })()`);
+ok('X7 the tour photo is deleted from the live street too (later sections count an empty photo store)', await poll(`streetPhotos('Velmar').length === 0`, 10000));
+
 // ---------- C: the demo seed ----------
 const seedB64 = {};
 for (const f of ['astona-0915.jpg', 'astona-0922.jpg', 'velmar-1142.jpg', 'velmar-1147.jpg', 'velmar-1153.jpg']) {

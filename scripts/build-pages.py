@@ -91,11 +91,11 @@ def verify(bundle: str, src_text: str, sw_text: str) -> None:
     print('parity check: PASS (index.html == minified source + the CSP stamp, nothing else)')
     tag_hashes = set(re.findall(r'integrity="(sha384-[^"]+)"', bundle))
     core_pairs = re.findall(r"\['(https://[^']+)', '(sha384-[^']+)'\]", sw_text)
-    assert len(core_pairs) == 2, f'SEC-10a: expected 2 CORE pairs in sw.js, found {len(core_pairs)}'
+    assert len(core_pairs) == 3, f'SEC-10a: expected 3 CORE pairs in sw.js, found {len(core_pairs)}'
     assert set(h for _, h in core_pairs) == tag_hashes, 'SEC-10a FAIL: sw.js CORE hashes differ from the page tags - SRI drift'
     tag_urls = set(re.findall(r'(?:src|href)="(https://[^"]+)"[^>]*integrity=', bundle))
     assert set(u for u, _ in core_pairs) == tag_urls, 'SEC-10a FAIL: sw.js CORE urls differ from the page tags'
-    print('SEC-10a check: PASS (sw.js CORE == page tags, 2 urls + hashes)')
+    print('SEC-10a check: PASS (sw.js CORE == page tags, 3 urls + hashes)')
 
 
 def main() -> int:

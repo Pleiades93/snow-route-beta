@@ -71,9 +71,9 @@ check('6 (O-07): app4 strips an updnav query via window.history.replaceState (th
   && !app4.includes(' history.replaceState')
   && app4.includes('/(^|[?&])updnav=/'));
 
-// ---------- O-08: script-src names the one library file ----------
-check('7 (O-08): the CSP template narrows script-src to the MapLibre file',
-  csp.includes("script-src {script} https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js; ")
+// ---------- O-08: script-src names the library files ----------
+check('7 (O-08): the CSP template narrows script-src to the named library files',
+  csp.includes("script-src {script} https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js; ")
   && !csp.includes("script-src {script} https://cdn.jsdelivr.net; "));
 
 // ---------- O-09: snow rests while hidden, specks capped ----------

@@ -62,14 +62,16 @@ ok('P2 live notes cleared for the next clean', A.live === 0 && A.done === 0);
 // Phase 3: clean detail screen
 await ev(`(() => { openClean(0); return true; })()`); await poll(`!$('cleanView').classList.contains('hidden')`, 10000); // T4: poll the terminal state P3 asserts (the clean view open)
 A = JSON.parse(await ev(`(() => { const cv = $('cleanView'); const rows = [...cv.querySelectorAll('.cvRow')]; return JSON.stringify({ open: !cv.classList.contains('hidden'), ttl: cv.querySelector('.cvTtl').textContent, wantTtl: fmtDate3(history[0].at), sub: cv.querySelector('.cvSub').textContent, meta: cv.querySelector('.cvMeta').textContent, rowNames: rows.map(r => r.querySelector('.cvNm').textContent), firstTm: rows[0] ? rows[0].querySelector('.cvTm').textContent : '', sec: (cv.querySelector('.cvSec') || {}).textContent || '' }); })()`));
-ok('P3 detail opens with the clean totals', A.open && A.ttl === A.wantTtl && /3 streets · finished/.test(A.sub) && /Streets done in/.test(A.meta) && /Total elapsed/.test(A.meta)); // Beta 1.167 (B3): the single 'Total time' label was retired by the honest-durations change - the detail now shows both intervals under their own labels. Beta 1.184: the header is the redesign's - the date alone (the app's own fmtDate3 of the clean) plus a sub-line of street count and finish clock - where the old header read 'Clean — <date>'
+// Beta 1.325: the detail meta is the summary two lines; the header form is 1.184's.
+ok('P3 detail opens with the clean totals', A.open && A.ttl === A.wantTtl && /3 streets · finished/.test(A.sub) &&
+  /Started .* · Finished /.test(A.meta) && /Total elapsed/.test(A.meta));
 // Beta 1.167 (B3): no side stamps in this seed, so the first street's time is the stamp-less GAP figure
-ok('P3 streets in mark order with per-street times',
-  JSON.stringify(A.rowNames.slice(0, 3)) === JSON.stringify(['Velmar Drive', 'Mellings Drive', 'Astona Boulevard']) && /gap/.test(A.firstTm));
+ok('P3 streets in mark order with the time completed only on each row (Beta 1.325: no gap, no span, no suffix)',
+  JSON.stringify(A.rowNames.slice(0, 3)) === JSON.stringify(['Velmar Drive', 'Mellings Drive', 'Astona Boulevard']) && !/gap|span|marked/.test(A.firstTm) && /(AM|PM)/.test(A.firstTm));
 ok('P3 noted-but-not-cleaned group present', /not cleaned/.test(A.sec));
 await ev(`(() => { [...$('cleanView').querySelectorAll('.cvRow')][0].click(); return true; })()`); await poll(`$('cleanView').querySelector('.cvDet').style.display !== 'none'`, 10000); // T4: poll the terminal state P3 asserts (the detail block shown)
 A = JSON.parse(await ev(`(() => { const det = $('cleanView').querySelector('.cvDet'); return JSON.stringify({ vis: det.style.display !== 'none', txt: det.textContent }); })()`));
-ok('P3 tapping a street expands its details incl. the note', A.vis && /Gap since previous street/.test(A.txt) && /blocked by car/.test(A.txt)); // Beta 1.167 (B3): the detail's duration line is the relabelled gap (was 'Time taken')
+ok('P3 tapping a street opens ONLY its note and photos (Beta 1.325: the evidence block is gone)', A.vis && /blocked by car/.test(A.txt) && !/Gap since/.test(A.txt) && !A.txt.includes('Marked' + ':') && !A.txt.includes('How' + ':'));
 // Phase 4: delete the clean (two-tap)
 await ev(`(() => { $('cleanView').querySelector('.cvDel').click(); return true; })()`); await poll(`$('cleanView').querySelector('.cvDel').textContent.includes('confirm')`, 10000); // T4: poll the terminal state P4 asserts (the delete armed)
 A = JSON.parse(await ev(`(() => JSON.stringify({ armed: $('cleanView').querySelector('.cvDel').textContent, h: history.length }))()`));

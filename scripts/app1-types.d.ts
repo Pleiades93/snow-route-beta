@@ -201,6 +201,9 @@ type CleanNoted = { name: string, primary: boolean, noteLines: string[], photos:
 /** CLEAN.detail's projection (app3): everything the clean-detail view renders. */
 type CleanDetail = { count: number, dur: { count: number, durMs: number, start: number } | null, workM: number, paceKm: string | null, elapsedMs: number, paceRate: number | null, streets: CleanStreet[], notedOnly: CleanNoted[] };
 
+/** CLEAN.facts' projection (app3): the summary figures the pop-up, the detail header and the PDF print. */
+type CleanFacts = { streets: number, stretches: number, notes: number, photos: number, startMs: number, endMs: number, elapsedMs: number };
+
 /** One entry of the shipped-city catalogue the road-snap index reads (create-citydata). */
 type SnapCatEntry = { slug: string, name: string, bbox: number[] };
 

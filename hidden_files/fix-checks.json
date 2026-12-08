@@ -4,13 +4,13 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "canonical_registry_sha256": "f42c186d6db95eba24eea9cde48ee0f03548ca4e86624d085c2ad4f5691f643d",
+  "canonical_registry_sha256": "c7f2bf43b668ba6ec0d898b2fdddda4408b1fd22b319f8ee3ab4b50753ef8f63",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "canonical": 2010,
-   "included": 1976,
+   "canonical": 2024,
+   "included": 1990,
    "excluded_total": 34,
    "excluded_by_reason": {
     "target outside the repo tree": 20,
@@ -1288,11 +1288,14 @@
   },
   {
    "added": "2026-11-20",
+   "also_fix_ids": [
+    "summary-phase2"
+   ],
    "file": "scripts/csp_stamp.py",
-   "fix": "O-08: CSP script-src names the one MapLibre file (Beta 1.254)",
+   "fix": "O-08: CSP script-src names the one MapLibre file (Beta 1.254) (Re-pinned in Beta 1.325, summary-phase2: the guarded rule's group grew by the summary pop-up's own seats - #sumModal joined the modal blur group, #sumClose joined the ghost group, and script-src named the second vendored library (jsPDF) beside MapLibre; the guarded behaviour itself is unchanged.)",
    "fix_id": "audit-r5-batch",
    "id": "auditr5-csp-narrow",
-   "pattern": "https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js; ",
+   "pattern": "maplibre-gl@4.7.1/dist/maplibre-gl.js https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js; ",
    "type": "grep_present"
   },
   {
@@ -7026,20 +7029,26 @@
   },
   {
    "added": "2026-11-30",
+   "also_fix_ids": [
+    "summary-phase2"
+   ],
    "file": "parts/head.html",
-   "fix": "Delete Pop-up Phase (Beta 1.317, Andrew's rule: red is reserved for the destructive action, one red per pop-up): the create confirm's Cancel form joins the confirmation pill's Keep ghost rule instead of wearing red text - the day face of the app's existing white-button style, censused computed. drive248 C1 reads it computed.",
+   "fix": "Delete Pop-up Phase (Beta 1.317, Andrew's rule: red is reserved for the destructive action, one red per pop-up): the create confirm's Cancel form joins the confirmation pill's Keep ghost rule instead of wearing red text - the day face of the app's existing white-button style, censused computed. drive248 C1 reads it computed. (Re-pinned in Beta 1.325, summary-phase2: the guarded rule's group grew by the summary pop-up's own seats - #sumModal joined the modal blur group, #sumClose joined the ghost group, and script-src named the second vendored library (jsPDF) beside MapLibre; the guarded behaviour itself is unchanged.)",
    "fix_id": "delete-popup-phase",
    "id": "delete-popup-cancel-ghost-day",
-   "pattern": "#crModalNo.cancelGhost { background: rgba(20,22,26,.05); color: #14161a; }",
+   "pattern": "#crModalNo.cancelGhost, #sumClose { background: rgba(20,22,26,.05); color: #14161a; }",
    "type": "grep_present"
   },
   {
    "added": "2026-11-30",
+   "also_fix_ids": [
+    "summary-phase2"
+   ],
    "file": "parts/head.html",
-   "fix": "Delete Pop-up Phase (Beta 1.317): the night face of the same ghost, grouped with the Keep button's night rule. drive248 C3 reads it computed.",
+   "fix": "Delete Pop-up Phase (Beta 1.317): the night face of the same ghost, grouped with the Keep button's night rule. drive248 C3 reads it computed. (Re-pinned in Beta 1.325, summary-phase2: the guarded rule's group grew by the summary pop-up's own seats - #sumModal joined the modal blur group, #sumClose joined the ghost group, and script-src named the second vendored library (jsPDF) beside MapLibre; the guarded behaviour itself is unchanged.)",
    "fix_id": "delete-popup-phase",
    "id": "delete-popup-cancel-ghost-night",
-   "pattern": "#crModalNo.cancelGhost { background: rgba(255,255,255,.06); color: #f2f3f5; }",
+   "pattern": "body.night #crModalNo.cancelGhost, body.night #sumClose { background: rgba(255,255,255,.06); color: #f2f3f5; }",
    "type": "grep_present"
   },
   {
@@ -7062,11 +7071,14 @@
   },
   {
    "added": "2026-11-30",
+   "also_fix_ids": [
+    "summary-phase2"
+   ],
    "file": "parts/head.html",
-   "fix": "Delete Pop-up Phase (Beta 1.317, Andrew's decisions of 2026-11-30): every modal pop-up blurs behind its dim - the route-delete confirm stood on the dim alone, and its Finish sibling shared the gap; one grouped rule now carries all three modals at the confirmation backdrop's 3px. drive248 B1/B2/B3 read it computed, day and night.",
+   "fix": "Delete Pop-up Phase (Beta 1.317, Andrew's decisions of 2026-11-30): every modal pop-up blurs behind its dim - the route-delete confirm stood on the dim alone, and its Finish sibling shared the gap; one grouped rule now carries all three modals at the confirmation backdrop's 3px. drive248 B1/B2/B3 read it computed, day and night. (Re-pinned in Beta 1.325, summary-phase2: the guarded rule's group grew by the summary pop-up's own seats - #sumModal joined the modal blur group, #sumClose joined the ghost group, and script-src named the second vendored library (jsPDF) beside MapLibre; the guarded behaviour itself is unchanged.)",
    "fix_id": "delete-popup-phase",
    "id": "delete-popup-modal-blur",
-   "pattern": "#finModal, #crModal, #noteModal { -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }",
+   "pattern": "#finModal, #crModal, #noteModal, #sumModal { -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }",
    "type": "grep_present"
   },
   {
@@ -7452,20 +7464,26 @@
   },
   {
    "added": "2026-12-01",
+   "also_fix_ids": [
+    "summary-phase2"
+   ],
    "file": "parts/head.html",
-   "fix": "Finish Pop-up Phase (Beta 1.318, Andrew's decision 2026-12-01 after two sample rounds): in the Finish pop-up the buttons trade faces - Cancel takes the shared danger solid and Finish clean takes the Keep ghost. Red on Cancel here is Andrew's scoped exception to his red-is-destructive rule. drive249 reads both faces computed in both themes.",
+   "fix": "Finish Pop-up Phase (Beta 1.318, Andrew's decision 2026-12-01 after two sample rounds): in the Finish pop-up the buttons trade faces - Cancel takes the shared danger solid and Finish clean takes the Keep ghost. Red on Cancel here is Andrew's scoped exception to his red-is-destructive rule. drive249 reads both faces computed in both themes. (Re-pinned in Beta 1.325, summary-phase2: the guarded rule's group grew by the summary pop-up's own seats - #sumModal joined the modal blur group, #sumClose joined the ghost group, and script-src named the second vendored library (jsPDF) beside MapLibre; the guarded behaviour itself is unchanged.)",
    "fix_id": "finish-popup-phase",
    "id": "finish-popup-yes-ghost-day",
-   "pattern": "#finYes, #crModalNo.cancelGhost { background: rgba(20,22,26,.05); color: #14161a; }",
+   "pattern": "#finYes, #crModalNo.cancelGhost, #sumClose { background: rgba(20,22,26,.05); color: #14161a; }",
    "type": "grep_present"
   },
   {
    "added": "2026-12-01",
+   "also_fix_ids": [
+    "summary-phase2"
+   ],
    "file": "parts/head.html",
-   "fix": "Finish Pop-up Phase (Beta 1.318, Andrew's decision 2026-12-01 after two sample rounds): in the Finish pop-up the buttons trade faces - Cancel takes the shared danger solid and Finish clean takes the Keep ghost. Red on Cancel here is Andrew's scoped exception to his red-is-destructive rule. drive249 reads both faces computed in both themes.",
+   "fix": "Finish Pop-up Phase (Beta 1.318, Andrew's decision 2026-12-01 after two sample rounds): in the Finish pop-up the buttons trade faces - Cancel takes the shared danger solid and Finish clean takes the Keep ghost. Red on Cancel here is Andrew's scoped exception to his red-is-destructive rule. drive249 reads both faces computed in both themes. (Re-pinned in Beta 1.325, summary-phase2: the guarded rule's group grew by the summary pop-up's own seats - #sumModal joined the modal blur group, #sumClose joined the ghost group, and script-src named the second vendored library (jsPDF) beside MapLibre; the guarded behaviour itself is unchanged.)",
    "fix_id": "finish-popup-phase",
    "id": "finish-popup-yes-ghost-night",
-   "pattern": "body.night #finYes, body.night #crModalNo.cancelGhost { background: rgba(255,255,255,.06); color: #f2f3f5; }",
+   "pattern": "body.night #finYes, body.night #crModalNo.cancelGhost, body.night #sumClose { background: rgba(255,255,255,.06); color: #f2f3f5; }",
    "type": "grep_present"
   },
   {
@@ -11198,11 +11216,14 @@
   },
   {
    "added": "2026-11-30",
+   "also_fix_ids": [
+    "summary-phase2"
+   ],
    "file": "parts/head.html",
-   "fix": "Note Pop-up Phase (Beta 1.315, Andrew's decisions of 2026-11-30): the note pop-up's backdrop blurs 3px behind its dim - the confirmation backdrop's own value - so it reads as the same style of pop-up. drive245 C5 reads it computed. [Re-pinned 2026-11-30, Delete Pop-up Phase (Beta 1.317): the rule now groups all three modal pop-ups; the note claim is unchanged.]",
+   "fix": "Note Pop-up Phase (Beta 1.315, Andrew's decisions of 2026-11-30): the note pop-up's backdrop blurs 3px behind its dim - the confirmation backdrop's own value - so it reads as the same style of pop-up. drive245 C5 reads it computed. [Re-pinned 2026-11-30, Delete Pop-up Phase (Beta 1.317): the rule now groups all three modal pop-ups; the note claim is unchanged.] (Re-pinned in Beta 1.325, summary-phase2: the guarded rule's group grew by the summary pop-up's own seats - #sumModal joined the modal blur group, #sumClose joined the ghost group, and script-src named the second vendored library (jsPDF) beside MapLibre; the guarded behaviour itself is unchanged.)",
    "fix_id": "note-popup-phase",
    "id": "note-popup-backdrop-blur",
-   "pattern": "#finModal, #crModal, #noteModal { -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }",
+   "pattern": "#finModal, #crModal, #noteModal, #sumModal { -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }",
    "type": "grep_present"
   },
   {
@@ -16984,12 +17005,15 @@
   },
   {
    "added": "2026-11-16",
+   "also_fix_ids": [
+    "summary-phase2"
+   ],
    "file": "parts/app3.js",
-   "fix": "Beta 1.212 (PR #87, merge 9f9fb6e2; rollback: revert the merge -> Beta 1.211 at 13d003d0). Andrew ruled (2026-11-16) that the wording rule - user-facing text never calls a clean a 'run' - covers finished cleans too, so the two strings Beta 1.211's sweep listed and left now say 'clean': the plain-text export's 'Archived run (finished ...)' -> 'Archived clean (finished ...)' (parts/app4.js) and the saved-clean detail's '...or the run start' -> '...or the clean start' (parts/app3.js). Census re-run over every quoted string literal in the parts (the 1.211 method): no other finished-clean 'run' exists; the remaining hits name something else (a download 'already running', the app component that 'is not running', a street that 'runs past the prepared area' - the geometry sense) and stay. Internal identifiers, storage keys, comments and release history untouched; no behaviour changes. Bump: #ver label + WHATSNEW + CHANGELOG agree at Beta 1.212 (build-asserted); drive194's session version pin rolled with the label (TEST class). Proof: tests/proof/proof-wording-finished-cleans.mjs (9 checks, 8 fail on Beta 1.211, wired into build-and-test). Gate: Tier C, checks run 43855522364 SUCCESS by run-object conclusion (plan, build-and-test, offline-e2e, all 8 browser shards, tier drives aggregator), Codex zero findings on head 7d6b8c0 (state blob clean), bridge SUCCESS; drive143 21/21 (shard 7) and drive194 39/39 (shard 3) name-checked in the shard logs; merged tree == tested tree (c8177e6c); live page byte-identical (sha256 962b89bf), reads Beta 1.212, carries both new strings and zero old ones.",
+   "fix": "Beta 1.212 (PR #87, merge 9f9fb6e2; rollback: revert the merge -> Beta 1.211 at 13d003d0). Andrew ruled (2026-11-16) that the wording rule - user-facing text never calls a clean a 'run' - covers finished cleans too, so the two strings Beta 1.211's sweep listed and left now say 'clean': the plain-text export's 'Archived run (finished ...)' -> 'Archived clean (finished ...)' (parts/app4.js) and the saved-clean detail's '...or the run start' -> '...or the clean start' (parts/app3.js). Census re-run over every quoted string literal in the parts (the 1.211 method): no other finished-clean 'run' exists; the remaining hits name something else (a download 'already running', the app component that 'is not running', a street that 'runs past the prepared area' - the geometry sense) and stay. Internal identifiers, storage keys, comments and release history untouched; no behaviour changes. Bump: #ver label + WHATSNEW + CHANGELOG agree at Beta 1.212 (build-asserted); drive194's session version pin rolled with the label (TEST class). Proof: tests/proof/proof-wording-finished-cleans.mjs (9 checks, 8 fail on Beta 1.211, wired into build-and-test). Gate: Tier C, checks run 43855522364 SUCCESS by run-object conclusion (plan, build-and-test, offline-e2e, all 8 browser shards, tier drives aggregator), Codex zero findings on head 7d6b8c0 (state blob clean), bridge SUCCESS; drive143 21/21 (shard 7) and drive194 39/39 (shard 3) name-checked in the shard logs; merged tree == tested tree (c8177e6c); live page byte-identical (sha256 962b89bf), reads Beta 1.212, carries both new strings and zero old ones. (Superseded in Beta 1.325, summary-phase2: Andrew's Phase 2 ruling cut the saved-clean detail's explanatory paragraph entirely - the probe flips to grep_absent and now guards the cut: the paragraph's wording must never return to the detail.)",
    "fix_id": "wording-finished-cleans",
    "id": "wfc-gap-clean",
    "pattern": "measured from the previous completion, or the clean start)",
-   "type": "grep_present"
+   "type": "grep_absent"
   },
   {
    "added": "2026-11-16",
@@ -17634,6 +17658,132 @@
    "fix_id": "photo-proof-phase1",
    "id": "photo-proof-fix-at-capture",
    "pattern": "const when = new Date(), fix = photoFix();",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-07",
+   "file": "parts/app3.js",
+   "fix": "Summary + PDF Phase 2 (Beta 1.325, Andrew's go 2026-12-07): the summary pop-up, the past-clean detail and the PDF all read ONE facts projection (CLEAN.facts) and ONE two-line meta text off the stored record - no seat counts from live board state.",
+   "fix_id": "summary-phase2",
+   "id": "summary-facts-one-projection",
+   "pattern": "function cleanMetaText(f)",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-07",
+   "file": "parts/head.html",
+   "fix": "Summary + PDF Phase 2 (Beta 1.325, Andrew's go 2026-12-07): the end-of-night summary is a decision-style pop-up in the finish family, shown after Finish clean is confirmed.",
+   "fix_id": "summary-phase2",
+   "id": "summary-popup-seat",
+   "pattern": "id=\"sumModal\"",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-07",
+   "file": "parts/head.html",
+   "fix": "Summary + PDF Phase 2 (Beta 1.325, Andrew's go 2026-12-07): the pop-up's Share summary carries the note pop-up Save treatment (the blue gradient), composed with it, never cloned.",
+   "fix_id": "summary-phase2",
+   "id": "summary-share-gradient-seat",
+   "pattern": "#noteYes, #sumShare",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-07",
+   "file": "parts/app3.js",
+   "fix": "Summary + PDF Phase 2 (Beta 1.325, Andrew's go 2026-12-07): the past-clean detail's evidence form is removed entirely by Andrew's ruling: no one-go text, no span, no how-marked - a row carries the time completed only.",
+   "fix_id": "summary-phase2",
+   "id": "detail-evidence-removed",
+   "pattern": "marked in one go",
+   "type": "grep_absent"
+  },
+  {
+   "added": "2026-12-07",
+   "file": "parts/app3.js",
+   "fix": "Summary + PDF Phase 2 (Beta 1.325, Andrew's go 2026-12-07): the detail's old stat grid and explanatory paragraph are gone: the header figures are the summary's four cells and the meta is the summary's two lines.",
+   "fix_id": "summary-phase2",
+   "id": "detail-evidence-removed-meta",
+   "pattern": "Streets done in",
+   "type": "grep_absent"
+  },
+  {
+   "added": "2026-12-07",
+   "file": "parts/app3.js",
+   "fix": "Summary + PDF Phase 2 (Beta 1.325, Andrew's go 2026-12-07): the past-clean detail carries Share summary as a full-width gradient button directly above Delete this clean.",
+   "fix_id": "summary-phase2",
+   "id": "detail-share-above-delete",
+   "pattern": "function createCleanShareControl(h)",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-07",
+   "file": "parts/app3.js",
+   "fix": "Summary + PDF Phase 2 (Beta 1.325, Andrew's go 2026-12-07): ONE PDF generator builds the document from the clean's stored record; both Share seats call it, so the document cannot differ by seat.",
+   "fix_id": "summary-phase2",
+   "id": "pdf-one-generator",
+   "pattern": "async function buildCleanPdf(h)",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-07",
+   "file": "parts/head.html",
+   "fix": "Summary + PDF Phase 2 (Beta 1.325, Andrew's go 2026-12-07): the PDF library is jsPDF 2.5.2, vendored by the MapLibre pattern: pinned CDN tag, SRI hash, CSP-named, service-worker integrity-checked.",
+   "fix_id": "summary-phase2",
+   "id": "pdf-vendored-library",
+   "pattern": "jspdf@2.5.2/dist/jspdf.umd.min.js",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-07",
+   "file": "parts/app3.js",
+   "fix": "Summary + PDF Phase 2 (Beta 1.325, Andrew's go 2026-12-07): a photo whose file is gone from the store gets the stamped placeholder line in the PDF - never silently dropped.",
+   "fix_id": "summary-phase2",
+   "id": "pdf-missing-placeholder",
+   "pattern": "Photo unavailable - no longer stored on this phone",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-07",
+   "file": "parts/app3.js",
+   "fix": "Summary + PDF Phase 2 (Beta 1.325, Andrew's go 2026-12-07): the PDF facts line counts honestly: photos recorded vs photos actually in this document.",
+   "fix_id": "summary-phase2",
+   "id": "pdf-honest-count",
+   "pattern": "in this document",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-07",
+   "file": "parts/head.html",
+   "fix": "Summary + PDF Phase 2 (Beta 1.325, Andrew's go 2026-12-07): the photo preview carries an X at the top middle of the photo (Andrew's ruling, 2026-12-07 22:49): the preview is a viewer, not a decision pop-up, so the no-X rule is not engaged.",
+   "fix_id": "summary-phase2",
+   "id": "preview-x-seat",
+   "pattern": "id=\"pvClose\"",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-07",
+   "file": "parts/app3.js",
+   "fix": "Summary + PDF Phase 2 (Beta 1.325, Andrew's go 2026-12-07): the preview X is the same exit as Back, seated once in the shared preview, so it works from every seat and never deletes.",
+   "fix_id": "summary-phase2",
+   "id": "preview-x-exit",
+   "pattern": "$('pvClose').addEventListener('click', () => closePhotoPreview());",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-07",
+   "file": "parts/app3.js",
+   "fix": "Summary + PDF Phase 2 (Beta 1.325, Andrew's go 2026-12-07): deleting a photo from a saved clean refreshes the street's own row in place (Andrew's ruling, 2026-12-07 22:50): same clean, same street open, counts updated - the detail is never re-entered from the top.",
+   "fix_id": "summary-phase2",
+   "id": "archived-delete-keeps-place",
+   "pattern": "if (refresh) refresh();",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-07",
+   "file": "parts/app3.js",
+   "fix": "Summary + PDF Phase 2 (Beta 1.325, Andrew's go 2026-12-07): a photo tile tap opens the preview only: it never toggles the street row shut underneath (found by drive254's place-keeping checks).",
+   "fix_id": "summary-phase2",
+   "id": "tile-tap-no-row-toggle",
+   "pattern": "ev.stopPropagation(); tapFn(ref);",
    "type": "grep_present"
   }
  ]

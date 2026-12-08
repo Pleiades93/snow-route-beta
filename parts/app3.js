@@ -65,6 +65,25 @@ const CLEAN = {
   },
   /** @param {any[]} entries @returns {string[]} */
   noteLines(entries) { return textOf(entries).map(entryLine); }, // photo refs are not text lines: they render as tiles, never as note text
+  // the facts projection: the summary pop-up, the detail header and the PDF all print these, from the entry alone
+  /** @param {HistoryEntry} h @returns {CleanFacts} */
+  facts(h) {
+    const pd = this.detail(h);
+    let stretches = 0;
+    const journaled = new Set();
+    if (h.sides && h.sides.p) for (const n of Object.keys(h.sides.p)) { // the journal counts every street it touches, finished or not
+      const p = h.sides.p[n];
+      if (STREETSET.has(n) && Array.isArray(p)) { journaled.add(n); for (const v of p) if ((v | 0) === 3) stretches++; } // both side bits set: that stretch is done
+    }
+    for (const s of pd.streets) if (!journaled.has(s.name) && STRETCH[s.name]) stretches += STRETCH[s.name].parts.length; // no journal for the street: every stretch of a cleaned street
+    let notes = 0, photos = 0;
+    for (const s of pd.streets) { if (s.noteLines.length) notes++; photos += s.photos.length; }
+    for (const s of pd.notedOnly) { if (s.noteLines.length) notes++; photos += s.photos.length; }
+    const startMs = pd.dur ? pd.dur.start : Date.parse(h.startedAt || '');
+    const endMs = Date.parse(h.at || '');
+    return { streets: pd.count, stretches, notes, photos, startMs, endMs,
+      elapsedMs: (!isNaN(startMs) && !isNaN(endMs)) ? Math.max(0, endMs - startMs) : NaN };
+  },
 };
 /** @returns {HistoryEntry|null} */
 function refRun() { return CLEAN.ref(); }
@@ -106,7 +125,9 @@ const PACE_ICONS = {
   list: '',
   cal: '',
   gauge: '',
-  trail: ''
+  trail: '',
+  note: '',
+  camera: ''
 };
 // data-ic lets renderIcons re-stamp a rendered cell in place on a pack switch
 /** @param {string} ic @param {string} v @param {string} l @returns {string} */
@@ -252,70 +273,68 @@ function openClean(i) {
   renderCleanSummary(cv, h, pd);
   renderCleanStreetRows(cv, h, pd);
   renderCleanNotedOnlyRows(cv, h, pd);
+  cv.appendChild(createCleanShareControl(h));
   cv.appendChild(createCleanDeleteControl());
   SHEETS.open($('pacePanel'), null, true);
   cv.scrollTop = 0;
 }
+const NOTE_MARK = '📝 ';
+/** @param {string} L @returns {string} */
+function bareNoteLine(L) { return L.startsWith(NOTE_MARK) ? L.slice(NOTE_MARK.length) : L; } // the detail and the PDF show the note's words, never its marker glyph
+/** @param {CleanFacts} f @returns {string} */
+function cleanMetaText(f) { // the summary's two lines, identical in the pop-up, the detail and (as one line) the PDF
+  const fin = 'Finished ' + fmtClock(new Date(f.endMs));
+  if (isNaN(f.startMs)) return fin;
+  return 'Started ' + fmtClock(new Date(f.startMs)) + ' · ' + fin + '\nTotal elapsed ' + fmtDur(f.elapsedMs);
+}
+/** @param {CleanFacts} f @returns {string} */
+function cleanFactsCells(f) { // the 2x2 grid's cells, one construction for the pop-up and the detail
+  return statCell('list', String(f.streets), 'STREETS DONE') + statCell('road', String(f.stretches), 'STRETCHES DONE') +
+    statCell('note', String(f.notes), 'NOTES') + statCell('camera', String(f.photos), 'PHOTOS');
+}
 /** @param {AppElement} cv @param {HistoryEntry} h @param {CleanDetail} pd @returns {void} */
 function renderCleanSummary(cv, h, pd) {
-  const d = pd.dur;
   const head = document.createElement('div'); head.className = 'cvHead';
   head.innerHTML = '<button class="cvBack">‹ Saved cleans</button><div class="cvTtlRow"><span class="cvTtl"></span><span class="cvSub"></span></div>';
   head.querySelector('.cvTtl').textContent = fmtDate3(h.at);
-  head.querySelector('.cvSub').textContent = pd.count + ' streets · finished ' + fmtClock(new Date(h.at));
+  head.querySelector('.cvSub').textContent = (activeRoute ? activeRoute.name : '') + ' · ' + pd.count + ' streets · finished ' + fmtClock(new Date(h.at));
   head.querySelector('.cvBack').onclick = backToCleans;
   cv.appendChild(head);
-  // the 2x2 cells: first is the histDur span ('Streets done in'); cleared is work, trail is travel
+  const f = CLEAN.facts(h);
   const stats = document.createElement('div'); stats.className = 'statgrid d2';
-  const cpk = pd.paceKm;
-  stats.innerHTML =
-    statCell('clock', d ? fmtHM(d.durMs) : '–', 'STREETS DONE IN') + statCell('road', (pd.workM / 2000).toFixed(1) + ' km', 'ROAD CLEARED') +
-    statCell('gauge', cpk ? cpk + ' /km' : '–', 'PACE') + statCell('trail', h.km ? (+h.km).toFixed(1) + ' km' : '–', 'GPS TRAIL');
+  stats.innerHTML = cleanFactsCells(f);
+  const pv = stats.querySelector('.cell:nth-child(4) .v'); if (pv) pv.classList.add('cvPhotosV'); // the archived-delete refresh rewrites this one value in place
   cv.appendChild(stats);
   const meta = document.createElement('div'); meta.className = 'cvMeta';
-  const elapsedMs = pd.elapsedMs; // the total-elapsed interval is the detail projection's measure now (CLEAN.detail carries the RP-08 two-interval history)
-  // pace divides work by the total elapsed window (workRateMh's reference window too), and the meta line says so
-  const paceRate = pd.paceRate;
-  meta.textContent = (d ? ('Streets done in ' + fmtDur(d.durMs) + ' · Total elapsed ' + fmtDur(Math.max(0, elapsedMs)) + ' · ') : '') +
-    pd.count +
-    ' streets' +
-    (h.km ? (' · ' + h.km + ' km of GPS trail') : '') + (h.pathShortened ? ' · saved GPS path shortened by the trail cap' : '') +
-    (paceRate ? (' · Pace ' + fmtRate(paceRate) + ' (work / total elapsed)') : '') + (h.startedAt ? (' · started ' + fmtClock(new Date(h.startedAt))) : '') +
-    '\nPace divides the clean\'s recorded work by its total elapsed time (start to the Finish tap). Per-street span = first side marked to last side marked (includes any work in between). Tap a street for its details.';
+  meta.textContent = cleanMetaText(f);
   cv.appendChild(meta);
 }
 /** @param {AppElement} cv @param {HistoryEntry} h @param {CleanDetail} pd @returns {void} */
 function renderCleanStreetRows(cv, h, pd) {
   const secH = document.createElement('div'); secH.className = 'psec2'; secH.textContent = 'Streets'; cv.appendChild(secH);
   pd.streets.forEach(s => {
-    const t = s.tMs, dur = s.gapMs, stArr = s.stamps, span = s.spanMs;
     const rowEl = document.createElement('div'); rowEl.className = 'cvRow';
     const top = document.createElement('div'); top.className = 'cvTop';
     // cleaned rows wear the done dot; NO pin in the detail (pins are the live list's locate control)
     top.innerHTML = '<span class="dot dot-done"></span><div class="cvNm"></div><div class="cvTm"></div>';
     top.querySelector('.cvNm').textContent = dispName(s.name);
-    // one-moment sides (span 0) read as marked in one go; stamp-less falls back to a labelled gap
-    top.querySelector('.cvTm').textContent = (!isNaN(t) ? fmtClock(new Date(t)) : '–') + ((span > 0) ? (' · span ' + fmtDur(span)) : (stArr.length ? ' · marked in one go' : (!isNaN(dur) ? (' · gap ' + fmtDur(dur)) : '')));
+    top.querySelector('.cvTm').textContent = !isNaN(s.tMs) ? fmtClock(new Date(s.tMs)) : '–'; // the time completed, nothing else (Andrew's simplification)
+    if (s.noteLines.length) { const ni = document.createElement('span'); ni.className = 'cvNoteIco'; ni.innerHTML = ICONS.note; top.insertBefore(ni, top.querySelector('.cvTm')); }
+    let camIco = /** @type {AppElement|null} */ (null);
+    if (s.photos.length) { camIco = document.createElement('span'); camIco.className = 'cvCamIco'; camIco.innerHTML = PHOTO_CAM_SVG; top.insertBefore(camIco, top.querySelector('.cvTm')); }
     rowEl.appendChild(top);
-    const lines = s.noteLines;
-    // an icon only on a street noted on THIS clean; tapping the row opens the note read-only
-    if (lines.length) { const ni = document.createElement('span'); ni.className = 'cvNoteIco'; ni.innerHTML = ICONS.note; top.insertBefore(ni, top.querySelector('.cvTm')); }
-    if (lines.length) { const p = document.createElement('div'); p.className = 'cvNt'; p.textContent = lines[0] + (lines.length > 1 ? ' (+' + (lines.length - 1) + ' more)' : ''); rowEl.appendChild(p); }
     const det = document.createElement('div'); det.className = 'cvDet'; det.style.display = 'none';
-    if (s.photos.length) { // a street with photos opens to its note and photo tiles; the evidence text stays for streets without
-      lines.forEach(L => { const p = document.createElement('div'); p.className = 'cvNt'; p.textContent = L; det.appendChild(p); });
-      det.appendChild(buildArchivedPhotoGrid(h, s.name, s.photos));
-    } else {
-      const parts = [];
-      parts.push('Marked: ' + (s.at ? fmtWhen(s.at) : 'no time recorded'));
-      if (span > 0) parts.push('Span: ' + fmtDur(span) + ' - first side marked ' + fmtClock(new Date(Math.min.apply(null, stArr))) + ', last side '
-        + fmtClock(new Date(Math.max.apply(null, stArr))) + ' (includes any other work in between)');
-      else if (stArr.length) parts.push('Marked in one go - every recorded side of this street carries the same moment');
-      else if (!isNaN(dur)) parts.push('Gap since previous street: ' + fmtDur(dur) + ' (no side times recorded for this street; measured from the previous completion, or the clean start)');
-      if (s.via) parts.push('How: ' + (s.via === 'gps' ? 'GPS suggestion' : 'marked by tap'));
-      lines.forEach(L => parts.push(L));
-      det.textContent = parts.join('\n');
-    }
+    // the opened street shows its note and photos only; a delete refreshes THIS row in place
+    const fillDet = () => {
+      revokeTileUrls(det);
+      det.innerHTML = '';
+      s.noteLines.forEach(L => { const p = document.createElement('div'); p.className = 'cvNt'; p.textContent = bareNoteLine(L); det.appendChild(p); });
+      const now = photoRefs((h.notes || {})[s.name]);
+      if (now.length) det.appendChild(buildArchivedPhotoGrid(h, s.name, now, fillDet));
+      if (camIco) camIco.style.display = now.length ? '' : 'none';
+      const pv = cv.querySelector('.cvPhotosV'); if (pv) pv.textContent = String(CLEAN.facts(h).photos);
+    };
+    fillDet();
     rowEl.appendChild(det);
     rowEl.onclick = () => { det.style.display = det.style.display === 'none' ? '' : 'none'; };
     cv.appendChild(rowEl);
@@ -331,11 +350,23 @@ function renderCleanNotedOnlyRows(cv, h, pd) {
       top.innerHTML = '<span class="dot ' + (s.primary ? 'dot-gold' : 'dot-rose') + '"></span><div class="cvNm"></div>'; // not-cleaned rows wear their group pending dot
       top.querySelector('.cvNm').textContent = dispName(s.name);
       rowEl.appendChild(top);
-      s.noteLines.forEach(L => { const p = document.createElement('div'); p.className = 'cvNt'; p.textContent = L; rowEl.appendChild(p); });
-      if (s.photos.length) rowEl.appendChild(buildArchivedPhotoGrid(h, s.name, s.photos)); // a noted-only street's photos sit under its lines, like a cleaned street's
+      s.noteLines.forEach(L => { const p = document.createElement('div'); p.className = 'cvNt'; p.textContent = bareNoteLine(L); rowEl.appendChild(p); });
+      if (s.photos.length) { // a noted-only street's photos sit under its lines; a delete rebuilds this grid in place
+        const holder = document.createElement('div');
+        const fillGrid = () => { revokeTileUrls(holder); holder.innerHTML = ''; const now = photoRefs((h.notes || {})[s.name]); if (now.length) holder.appendChild(buildArchivedPhotoGrid(h, s.name, now, fillGrid));
+          const pv = cv.querySelector('.cvPhotosV'); if (pv) pv.textContent = String(CLEAN.facts(h).photos); }; // a delete here moves the same total the cleaned rows refresh
+        fillGrid();
+        rowEl.appendChild(holder);
+      }
       cv.appendChild(rowEl);
     });
   }
+}
+/** @param {HistoryEntry} h @returns {AppElement} */
+function createCleanShareControl(h) {
+  const b = document.createElement('button'); b.className = 'cvShare'; b.textContent = 'Share summary';
+  b.onclick = () => { shareCleanPdf(h); };
+  return b;
 }
 /** @returns {AppElement} */
 function createCleanDeleteControl() {
@@ -520,7 +551,21 @@ $('finYes').addEventListener('click', ev => {
   hideSurface($('finModal'));
   const finished = finishRun();
   if (finished && finished.gpsGap) showBanner('GPS gap in this clean', 'Part of this clean was not tracked', 'gps'); // after the finish fully completes: the save is never obstructed
+  if (finished) openSummary(finished); // the summary speaks for the archived entry, never the cleared board
 });
+// ===== SUMMARY POP-UP ===== the finished clean's facts, counted from its stored entry
+let sumEntry = /** @type {HistoryEntry|null} */ (null); // the entry the pop-up speaks for; Close clears the seat
+/** @param {HistoryEntry} h @returns {void} */
+function openSummary(h) {
+  sumEntry = h;
+  const f = CLEAN.facts(h);
+  $('sumModal').querySelector('.sumRoute').textContent = activeRoute ? activeRoute.name : '';
+  $('sumStats').innerHTML = cleanFactsCells(f);
+  $('sumMeta').textContent = cleanMetaText(f);
+  showSurface($('sumModal'));
+}
+$('sumClose').addEventListener('click', () => { sumEntry = null; hideSurface($('sumModal')); });
+$('sumShare').addEventListener('click', () => { if (sumEntry) shareCleanPdf(sumEntry); });
 // THE shared confirmation surface (#confirmPill): one reusable surface, buttons only; the backdrop is focus, never a tap target
 let confirmDangerCb = /** @type {(() => void)|null} */ (null);
 /** @param {{title: string, sub: string, keep: string, danger: string, onDanger: function(): void}} o @returns {void} */
@@ -813,7 +858,7 @@ function photoTile(ref, tapFn) { // one square tile: the photo fills it (grids c
   const img = document.createElement('img'); img.alt = ''; d.appendChild(img);
   const chip = document.createElement('span'); chip.className = 'phTime'; chip.textContent = fmtClock(new Date(ref.at)); d.appendChild(chip);
   phGet(/** @type {string} */ (ref.id)).then(rec => { if (rec && rec !== UP_READ_FAILED && rec.blob) { const u = URL.createObjectURL(rec.blob); /** @type {any} */ (d)._phUrl = u; img.src = u; } });
-  d.addEventListener('click', () => tapFn(ref));
+  d.addEventListener('click', ev => { ev.stopPropagation(); tapFn(ref); }); // a tile tap opens the preview only: it must not toggle the street row shut underneath
   return d;
 }
 /** @param {string} n @returns {AppElement} */
@@ -835,11 +880,11 @@ function renderPhotoSection(sec) { // the ONE section construction, re-rendered 
   refs.forEach(ref => grid.appendChild(photoTile(ref, r => openPhotoPreview(() => streetPhotos(n), r, async rr => { await deleteLivePhoto(n, /** @type {string} */ (rr.id)); renderPhotoSection(sec); }))));
   sec.appendChild(grid);
 }
-/** @param {HistoryEntry} h @param {string} n @param {NoteEntry[]} refs @returns {AppElement} */
-function buildArchivedPhotoGrid(h, n, refs) { // a finished night's grid: the same tiles, no Add tile
+/** @param {HistoryEntry} h @param {string} n @param {NoteEntry[]} refs @param {(() => void)|undefined} refresh @returns {AppElement} */
+function buildArchivedPhotoGrid(h, n, refs, refresh) { // a finished night's grid: the same tiles, no Add tile
   const grid = document.createElement('div'); grid.className = 'phGrid cvPhGrid';
   refs.forEach(ref => grid.appendChild(photoTile(ref, r => openPhotoPreview(() => photoRefs((h.notes || {})[n]), r,
-    async rr => { await deleteArchivedPhoto(h, n, /** @type {string} */ (rr.id)); if (cleanIdx !== null) openClean(cleanIdx); }))));
+    async rr => { await deleteArchivedPhoto(h, n, /** @type {string} */ (rr.id)); if (refresh) refresh(); })))); // refresh, never a re-entry: the reader keeps his place (Andrew's ruling)
   return grid;
 }
 let phCaptureStreet = /** @type {string|null} */ (null); // the in-flight capture's street; a second Add is inert until it lands
@@ -870,6 +915,7 @@ function pvDisarm() { pvArmed = false; pvArmedAt = NaN; clearTimeout(pvTimer); c
 /** @returns {void} */
 function closePhotoPreview() { pvCtx = null; pvRef = null; pvDisarm(); if (pvUrl) { URL.revokeObjectURL(pvUrl); pvUrl = null; } $('photoView').classList.add('pvOff'); }
 $('pvBack').addEventListener('click', () => closePhotoPreview());
+$('pvClose').addEventListener('click', () => closePhotoPreview()); // the white X: the same exit as Back, at the photo's top middle (Andrew's ruling)
 $('pvDel').addEventListener('click', async ev => {
   if (!pvCtx || !pvRef) return;
   const ts = ev && ev.timeStamp;
@@ -880,6 +926,122 @@ $('pvDel').addEventListener('click', async ev => {
   closePhotoPreview();
   await ctx.del(ref);
 });
+
+// ===== SUMMARY PDF ===== one generator, one record: both Share seats call it
+let pdfBusy = false; // one build in flight: a second Share tap is a no-op, never a second share sheet
+/** @returns {Promise<boolean>} */
+async function jsPdfReady() { // the library rides async like MapLibre: a Share tap waits briefly for it
+  const w = /** @type {any} */ (window);
+  for (let i = 0; i < 50 && !(w.jspdf && w.jspdf.jsPDF); i++) await new Promise(r => setTimeout(r, 100));
+  return !!(w.jspdf && w.jspdf.jsPDF);
+}
+/** @param {NoteEntry} ref @returns {Promise<{url: string, w: number, h: number}|null>} */
+async function photoPdfImage(ref) { // the stored file as a data URL at its natural size, or null when the file is gone
+  const rec = await phGet(/** @type {string} */ (ref.id));
+  if (!rec || rec === UP_READ_FAILED || !rec.blob) return null;
+  const dec = await decodePhoto(rec.blob);
+  if (!dec) return null;
+  const cv = /** @type {any} */ (document.createElement('canvas')); cv.width = dec.w; cv.height = dec.h;
+  const cx = cv.getContext('2d'); if (!cx) return null;
+  cx.drawImage(dec.src, 0, 0); if (dec.src.close) dec.src.close();
+  return { url: cv.toDataURL('image/jpeg', 0.92), w: dec.w, h: dec.h };
+}
+/** @param {HistoryEntry} h @returns {Promise<any>} */
+async function buildCleanPdf(h) {
+  if (!(await jsPdfReady())) return null;
+  const pd = CLEAN.detail(h), f = CLEAN.facts(h);
+  const routeName = activeRoute ? activeRoute.name : 'Snow Route';
+  // every photo resolves first: the facts line counts what the document actually embeds, never what it hopes to
+  /** @type {Map<string, {url: string, w: number, h: number}|null>} */
+  const imgs = new Map();
+  let embedded = 0;
+  const resolveList = async (/** @type {{photos: NoteEntry[]}[]} */ list) => { for (const s of list) for (const ref of s.photos) { const im = await photoPdfImage(ref); imgs.set(/** @type {string} */ (ref.id), im); if (im) embedded++; } };
+  await resolveList(pd.streets);
+  await resolveList(pd.notedOnly);
+  const doc = new (/** @type {any} */ (window).jspdf.jsPDF)({ unit: 'mm', format: 'a4' });
+  const MX = 16, W = 178, RIGHT = MX + W, BOT = 278;
+  let y = 18;
+  const ink = () => doc.setTextColor(20, 22, 26);
+  const grey = () => doc.setTextColor(106, 111, 120);
+  const ensure = (/** @type {number} */ need) => { if (y + need > BOT) { doc.addPage(); y = 18; } };
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(20); ink();
+  const headLines = doc.splitTextToSize(routeName, W); // a long route name wraps; every line below shifts by the extra height
+  headLines.forEach((/** @type {string} */ ln, /** @type {number} */ i) => doc.text(ln, MX, 18 + i * 8.5));
+  const dy = (headLines.length - 1) * 8.5;
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(11); grey();
+  doc.text('Clean summary · ' + fmtDate3(h.at), MX, 24.5 + dy);
+  doc.setDrawColor(61, 101, 239); doc.setLineWidth(0.7);
+  doc.line(MX, 28 + dy, RIGHT, 28 + dy);
+  doc.setFontSize(11); ink();
+  doc.text(cleanMetaText(f).replace('\n', ' · '), MX, 36 + dy);
+  const photoSeg = f.photos === 0 ? '0 photos' : (embedded === f.photos ? f.photos + ' photos' : f.photos + ' recorded - ' + embedded + ' in this document');
+  doc.text(f.streets + ' streets done · ' + f.stretches + ' stretches done · ' + f.notes + ' notes · ' + photoSeg, MX, 42 + dy);
+  /** @param {CleanStreet|CleanNoted} s @param {boolean} withTime @returns {void} */
+  const drawStreet = (s, withTime) => {
+    doc.setFontSize(10);
+    /** @type {string[]} */
+    const wrapped = [];
+    s.noteLines.map(bareNoteLine).forEach(L => { doc.splitTextToSize(L, W).forEach((/** @type {string} */ x) => wrapped.push(x)); });
+    ensure(7 + (wrapped.length ? 5.8 : 0)); // the heading keeps its first note line; a longer note flows line by line below
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(11.5); ink();
+    doc.text(dispName(s.name), MX, y);
+    if (withTime) { doc.setFont('helvetica', 'normal'); doc.setFontSize(10.5); grey(); const tm = (/** @type {CleanStreet} */ (s)).tMs; if (!isNaN(tm)) doc.text(fmtClock(new Date(tm)), RIGHT, y, { align: 'right' }); }
+    y += 2;
+    if (wrapped.length) { doc.setFontSize(10); doc.setTextColor(58, 63, 71); wrapped.forEach(ln => { if (y + 4.8 > BOT) { doc.addPage(); y = 18; } y += 4.8; doc.text(ln, MX, y); }); y += 1; }
+    let x = MX;
+    /** @type {{ref: NoteEntry, im: {url: string, w: number, h: number}|null, iw: number, ih: number, x: number}[]} */
+    let row = [];
+    const flush = () => {
+      if (!row.length) return;
+      const rowH = Math.max(...row.map(it => it.ih)); // a photo draws at its own aspect: width and height scale together
+      ensure(rowH + 4);
+      for (const it of row) {
+        if (it.im) doc.addImage(it.im.url, 'JPEG', it.x, y + 2, it.iw, it.ih);
+        else { // the file is gone: a bordered placeholder carries the words and the photo's own moment
+          doc.setDrawColor(150, 150, 150); doc.setLineWidth(0.3); doc.rect(it.x, y + 2, 54, 34);
+          doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.setTextColor(58, 63, 71);
+          doc.splitTextToSize('Photo unavailable - no longer stored on this phone', 48).forEach((/** @type {string} */ ln, /** @type {number} */ i) => doc.text(ln, it.x + 3, y + 11 + i * 4));
+          grey(); doc.text(fmtDate3(it.ref.at) + ' · ' + fmtClock(new Date(it.ref.at)), it.x + 3, y + 30);
+        }
+      }
+      y += rowH + 4; x = MX; row = [];
+    };
+    s.photos.forEach(ref => { const im = imgs.get(/** @type {string} */ (ref.id)) || null; const iw = im ? Math.min(56, 34 * im.w / im.h) : 54;
+      const ih = im ? iw * im.h / im.w : 34; if (x + iw > RIGHT) flush(); row.push({ ref, im, iw, ih, x }); x += iw + 4; });
+    flush();
+    y += 3;
+  };
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(13); ink();
+  doc.text('Streets', MX, 52 + dy);
+  y = 59 + dy;
+  pd.streets.forEach(s => drawStreet(s, true));
+  if (pd.notedOnly.length) {
+    ensure(14);
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(13); ink();
+    doc.text('Notes on streets not cleaned', MX, y + 6);
+    y += 13;
+    pd.notedOnly.forEach(s => drawStreet(s, false));
+  }
+  const n = doc.getNumberOfPages();
+  for (let i = 1; i <= n; i++) { doc.setPage(i); doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); grey(); doc.text('Page ' + i + ' of ' + n, 105, 290, { align: 'center' }); }
+  return doc;
+}
+/** @param {HistoryEntry} h @returns {Promise<void>} */
+async function shareCleanPdf(h) { // the backup's own ladder: the system share sheet with the file, else a download
+  if (pdfBusy) return;
+  pdfBusy = true;
+  try {
+    const doc = await buildCleanPdf(h);
+    if (!doc) { showBanner('Share summary failed', 'The PDF maker could not load'); return; }
+    const blob = doc.output('blob');
+    const fname = (activeRoute ? activeRoute.name : 'Snow Route') + ' - ' + fmtDate3(h.at) + ' clean summary.pdf';
+    const file = new File([blob], fname, { type: 'application/pdf' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: fname }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fname;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  } finally { pdfBusy = false; }
+}
 
 // ===== DEMO SEED ===== one fake Dec 6 clean, planted once on an empty cleans store (Andrew's ask)
 const SEED_MARK_KEY = 'snowroute.v1.photoseed';

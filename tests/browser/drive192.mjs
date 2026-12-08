@@ -85,8 +85,8 @@ try {
       velmarIcon: !!velmar.querySelector('.cvNoteIco'), rows: cv.querySelectorAll('.cvRow').length }; })()`);
   ok('P7 tapping a saved clean opens its detail INSIDE the Pace sheet (sheet stays open, pace content yields) | ' + JSON.stringify({ open: dt.open, cvShown: dt.cvShown, padHidden: dt.padHidden }),
     dt.open === true && dt.cvShown === true && dt.padHidden === true);
-  ok('P8 the detail header and stats bind to the clean - GPS trail is its OWN figure, distinct from road cleared | ' + JSON.stringify({ dt, dm }),
-    dt.ttl === seed.ttl && dt.sub.includes(PACK5W.names + ' streets · finished') && dm['STREETS DONE IN'] === seed.last && dm['GPS TRAIL'] === '21.4 km' && dm['ROAD CLEARED'] === seed.tw + ' km' && dm['ROAD CLEARED'] !== dm['GPS TRAIL'] && dm['PACE'] === seed.pace + ' /km' && dt.rows === PACK5W.names);
+  ok('P8 the detail header and stats bind to the clean in the summary form (Beta 1.325): streets, stretches, notes, photos counted from the entry | ' + JSON.stringify({ dt, dm }),
+    dt.ttl === seed.ttl && dt.sub.includes(PACK5W.names + ' streets · finished') && dm['STREETS DONE'] === String(PACK5W.names) && dm['STRETCHES DONE'] === '87' && dm['NOTES'] === '1' && dm['PHOTOS'] === '0' && dt.rows === PACK5W.names);
   ok('P9 no Locate pill anywhere in the detail; a note icon ONLY on the street that had a note saved on this clean | pills ' + dt.locs + ' icons ' + dt.icons,
     dt.locs === 0 && dt.icons === 1 && dt.velmarIcon === true);
   await ev(`(() => { const r = [...$('cleanView').querySelectorAll('.cvRow')].find(x => x.querySelector('.cvNm').textContent === 'Velmar Drive'); r.click(); return true; })()`); await sleep(200);

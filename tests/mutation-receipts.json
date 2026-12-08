@@ -5316,6 +5316,294 @@
    "red": "drive253 C7d FAILS alone (32/33): after a reload the deleted ref is back (refs 3) while its file is gone - the exact unavailable-tile return the sync prevents",
    "green": "33/33 on the final tree, including a run from the tests/browser working directory (the CI shard's seat, where the drive's first CI run crashed on a cwd-relative asset path)",
    "issued": "2026-12-07 photo proof phase 1 (final bytes)"
+  },
+  {
+   "id": "summary-phase2-drive254",
+   "check": "tests/browser/drive254.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive254.mjs": "58979e25e131ef2ad5fd2fd93ca9d33a0d98363dbc7189dccf8547e0cb2c7f7f"
+   },
+   "mutation": "cleanMetaText drops the Started/Finished line and returns only 'Total elapsed ...' (parts/app3.js)",
+   "red": "drive254: 15/17 checks - S4 and D1 fail: the pop-up and detail meta read 'Total elapsed 3h 00m' with no Started/Finished line",
+   "green": "drive254: 17/17 checks, 0 exceptions on the final tree",
+   "issued": "2026-12-07 summary-phase2"
+  },
+  {
+   "id": "summary-phase2-drive253",
+   "check": "tests/browser/drive253.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive253.mjs": "c116b18714c680c25e2bb0bb46ecfec0cb7832b3810e0bba8cd297faa6d1ab54"
+   },
+   "mutation": "the pvClose click handler is emptied, so the preview X does nothing (parts/app3.js)",
+   "red": "drive253: 38/41 checks - X2, X4 and X5 fail: the preview never closes (off:false) from any seat",
+   "green": "drive253: 41/41 checks, 0 exceptions on the final tree",
+   "issued": "2026-12-07 summary-phase2"
+  },
+  {
+   "id": "summary-phase2-drive187",
+   "check": "tests/browser/drive187.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive187.mjs": "ea8be138e345e6a5cf36b541ebbde7b56ae7bb70c2edff6fae0ebc83c859c2bb"
+   },
+   "mutation": "cleanMetaText drops the Started/Finished line and returns only 'Total elapsed ...' (parts/app3.js)",
+   "red": "drive187: 18/19 checks - B3a fails: the detail meta reads 'Total elapsed 1h 00m' only",
+   "green": "drive187: 19/19 checks, 0 exceptions on the final tree",
+   "issued": "2026-12-07 summary-phase2"
+  },
+  {
+   "id": "summary-phase2-drive188",
+   "check": "tests/browser/drive188.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive188.mjs": "789777cec2b55790683748567db6af5d82779ac82d794d8868088f4bb94ec2c3"
+   },
+   "mutation": "renderCleanSummary's sub-line reads 'roads' in place of 'streets' (parts/app3.js)",
+   "red": "drive188: 14/15 checks - A4 fails: the sub reads 'Route 5W - 34 roads - finished 11:00 AM'",
+   "green": "drive188: 15/15 checks, 0 exceptions on the final tree",
+   "issued": "2026-12-07 summary-phase2"
+  },
+  {
+   "id": "summary-phase2-drive192",
+   "check": "tests/browser/drive192.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive192.mjs": "924ac49d8435563c211d2bc0c0c782af4edcdec2980ff431a013e52bef01ac97"
+   },
+   "mutation": "renderCleanSummary's sub-line reads 'roads' in place of 'streets' (parts/app3.js)",
+   "red": "drive192: P8 fails: the sub reads 'Route 5W - 34 roads - finished 6:49 AM' (the same run also carried the citable D-detent flake family)",
+   "green": "drive192: P8 passes on the final tree (local runs 52/54 and 51/54; the only failures were the citable D-detent and drive219-F1 flake families, which CI judges)",
+   "issued": "2026-12-07 summary-phase2"
+  },
+  {
+   "id": "summary-phase2-drive88",
+   "check": "tests/browser/drive88.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive88.mjs": "e4a791b0afe3d1988d3d643a8e9437fa255afb553e4b476d5566fd08457b31e0"
+   },
+   "mutation": "cleanMetaText drops the Started/Finished line and returns only 'Total elapsed ...' (parts/app3.js)",
+   "red": "drive88: 16/17 checks - P3 'detail opens with the clean totals' fails on the meta",
+   "green": "drive88: 17/17 checks, 0 exceptions on the final tree",
+   "issued": "2026-12-07 summary-phase2"
+  },
+  {
+   "id": "summary-phase2-proof1299",
+   "check": "tests/proof/proof-1299.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-1299.mjs": "0dd2c1d1f901b577913d67e35355814770e3115d1fee9426a2568915d8324815"
+   },
+   "mutation": "cleanMetaText drops the Started/Finished line and returns only 'Total elapsed ...' (parts/app3.js)",
+   "red": "proof-1299: 11 passed, 1 failed - 'header, stats, and meta use the selected clean in the summary form (Beta 1.325)'",
+   "green": "proof-1299: 12 passed, 0 failed on the final tree",
+   "issued": "2026-12-07 summary-phase2"
+  },
+  {
+   "id": "summary-phase2-swtest",
+   "check": "tests/sw.test.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/sw.test.mjs": "d87a792a834515a46b9fee793de8c9c7ef4cca5f701df312d90b1b1910ca9165"
+   },
+   "mutation": "the service worker CORE grows from two vendored library files to three (jsPDF joins MapLibre, src/sw.js) while the #171 check still expects the hardcoded four installed keys",
+   "red": "sw.test: FAIL '#171 activation prunes only stray entries before claiming clients' - locally and in CI build-and-test (run 47989975615) on the Beta 1.325 head",
+   "green": "sw.test: all checks pass on the fixed tree; the #171 count now derives from the install's own key list",
+   "issued": "2026-12-07 summary-phase2"
+  },
+  {
+   "id": "summary-phase2-proof1225",
+   "check": "tests/proof/proof-1225.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-1225.mjs": "fad37519a1264f68c03d5352dd1d289bfed5b421af2ea510ddab9e512330e1f0"
+   },
+   "mutation": "the Beta 1.325 detail rework cut two en-dash placeholder seats with the evidence form while check 2n's floor still expects eight placeholders in app3",
+   "red": "proof-1225: FAIL '2n: the placeholder en dashes stand untouched' at 6 placeholders - locally and in CI build-and-test (run 47990544245) on the Beta 1.325 head",
+   "green": "proof-1225: 17/17 checks passed on the fixed tree; the surviving placeholders stand untouched",
+   "issued": "2026-12-07 summary-phase2"
+  },
+  {
+   "id": "summary-phase2-proof1254",
+   "check": "tests/proof/proof-1254.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-1254.mjs": "22b01d9f26d1a04a2c723b082a7de267cda07f8b1edf3cabf5efee4fdddf48d7"
+   },
+   "mutation": "the CSP template names a second vendored library file (jsPDF) in script-src while check 7 (O-08) still expects the MapLibre-only string",
+   "red": "proof-1254: FAIL '7 (O-08): the CSP template narrows script-src to the MapLibre file' - locally and in CI build-and-test (run 47990544245)",
+   "green": "proof-1254: 13 passed, 0 failed on the fixed tree; the bare CDN origin stays refused",
+   "issued": "2026-12-07 summary-phase2"
+  },
+  {
+   "id": "summary-phase2-proofwording",
+   "check": "tests/proof/proof-wording-finished-cleans.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-wording-finished-cleans.mjs": "834be2984fae3c2578e1da56eec6d53e1a44d785108e98b4f8d214930c7dcfca"
+   },
+   "mutation": "the saved-clean gap line is removed entirely by the Beta 1.325 ruling (the evidence form is cut) while the F checks still expect the line's presence in app3 and the assembled page",
+   "red": "proof-wording-finished-cleans: FAIL 'F: the saved-clean gap line says the clean start' and FAIL 'F: the assembled page carries the new gap line, not the old' - locally and in CI (run 47990544245)",
+   "green": "proof-wording-finished-cleans: all checks pass on the fixed tree; neither gap-line wording exists anywhere",
+   "issued": "2026-12-07 summary-phase2"
+  },
+  {
+   "id": "summary-phase2-drive188-r2",
+   "check": "tests/browser/drive188.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive188.mjs": "5da2500dc6af196f5ad6d0d714dbc33f27257ca6487ccf17306787297b3eba35"
+   },
+   "mutation": "the past-clean detail sub-line's count word changes from streets to roads (CLEAN.subText in app3.js); a later header reword drops an expired evidence literal from the drive's provenance comment",
+   "red": "drive188 local: 14/15 checks pass, failing check: 'A4 detail sub names the route and street count' (sub read 'Route 5W \u00b7 34 roads \u00b7 finished 6:49 AM')",
+   "green": "drive188 local: 15/15 checks pass on the fixed tree, including after the header reword (premise expiry, flake log 2026-12-08)",
+   "issued": "2026-12-07 summary-phase2"
+  },
+  {
+   "id": "summary-phase2-drive188-r3",
+   "check": "tests/browser/drive188.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive188.mjs": "7b137fb3ea75f78f31ec88e4414ff07e41d61a5224d3f4eaa5c433210d7141d7"
+   },
+   "mutation": "the past-clean detail sub-line's count word changes from streets to roads (CLEAN.subText in app3.js); later touches reword one expired header literal and reflow the header into short blocks, words preserved",
+   "red": "drive188 local: 14/15 checks pass, failing check: 'A4 detail sub names the route and street count' (sub read 'Route 5W \u00b7 34 roads \u00b7 finished 6:49 AM')",
+   "green": "drive188 local: 15/15 checks pass on the fixed tree; header reflow verified word-preserving against the original block",
+   "issued": "2026-12-07 summary-phase2"
+  },
+  {
+   "id": "summary-phase2-drive188-r4",
+   "check": "tests/browser/drive188.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive188.mjs": "7a3dac42f97947f61b669921de38ab8de1419198645d32f17f0855eaf49134c8"
+   },
+   "mutation": "the past-clean detail sub-line's count word changes from streets to roads (CLEAN.subText in app3.js); later touches reword one expired header literal and reflow the header into short blocks split by blank lines, words preserved",
+   "red": "drive188 local: 14/15 checks pass, failing check: 'A4 detail sub names the route and street count' (sub read 'Route 5W \u00b7 34 roads \u00b7 finished 6:49 AM')",
+   "green": "drive188 local: 15/15 checks pass on the fixed tree; the header reflow keeps every original word in order",
+   "issued": "2026-12-07 summary-phase2"
+  },
+  {
+   "id": "summary-phase2-drive254-r2",
+   "check": "tests/browser/drive254.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive254.mjs": "7e49ebafbb3f6565cb7a6ad1c493b3909871b9d767c0308afda712c809317d1b"
+   },
+   "mutation": "four named defects in the shipped Phase 2 form: facts counts stretches only on finished streets; the noted-only photo delete leaves the PHOTOS total stale; a note longer than one page prints off the page instead of flowing; the two-seat check compares the generator to itself instead of tapping both Share controls",
+   "red": "drive254 local on the pre-fix tree: 16/21 - FAIL D6 (stretches 1 vs want 2), FAIL A4 (PHOTOS stayed 1 after the noted-only delete), FAIL P6 (long note produced 2 pages, its lines past the page bottom), and the old P2 self-comparison shape flagged P1 by Codex review on PR #316",
+   "green": "drive254 local on the fixed tree: 21/21 checks pass (D6, A3/A4, P2 via both real Share controls with the download blob captured, P6 at 3+ pages)",
+   "issued": "2026-12-07 summary-phase2"
+  },
+  {
+   "id": "summary-phase2-drive254-r3",
+   "check": "tests/browser/drive254.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive254.mjs": "e9564ffe4a66a78ab3a29d5b644c8847d5400de745e5948b50b258ef5b0edb10"
+   },
+   "mutation": "four named defects in the shipped Phase 2 form: facts counts stretches only on finished streets; the noted-only photo delete leaves the PHOTOS total stale; a note longer than one page prints off the page instead of flowing; the two-seat check compares the generator to itself instead of tapping both Share controls",
+   "red": "drive254 local on the pre-fix tree: FAIL D6 (stretches 1 vs want 2), FAIL A4 (PHOTOS stayed 1 after the noted-only delete), FAIL P6 (long note produced 2 pages, its lines past the page bottom), and the old P2 self-comparison shape flagged P1 by Codex review on PR #316",
+   "green": "drive254 local on the fixed tree: 21/21 checks pass (D6, A3/A4, P2 via both real Share controls with the download blob captured, P6 at 3+ pages); a comment-only rewrap followed with no check change",
+   "issued": "2026-12-07 summary-phase2"
+  },
+  {
+   "id": "summary-phase2-drive254-r4",
+   "check": "tests/browser/drive254.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive254.mjs": "e14c15d48831ffe4320aeaee1d56ff2bfe84cf1068e65d38dbf6b397ed02e0f7"
+   },
+   "mutation": "the PDF photo box draws every image at a fixed 34mm height regardless of aspect, and the PDF route heading prints as one unbounded line",
+   "red": "drive254 local: FAIL P7 (no placement matrix matched at first; with the operator read correctly the drawn ratio is 1.647 against the photo's 1.778) and FAIL P8 (the 57-character route name sits whole in one literal) on the pre-fix tree",
+   "green": "drive254 local: 23/23 checks pass on the fixed tree (P7 drawn ratio within 0.06 of the photo's aspect; P8 wraps, no literal holds the whole name)",
+   "issued": "2026-12-07 summary-phase2"
+  },
+  {
+   "id": "summary-phase2-drive253-r2",
+   "check": "tests/browser/drive253.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive253.mjs": "3548ca6bcb50ab4d1e3d6bbb572bc98b65f72d774ab9bd104cdd99bc834e1472"
+   },
+   "mutation": "the preview X handler is emptied (pvClose loses its click wiring in app3.js); a later touch shortens one section header comment",
+   "red": "drive253 local: 38/41 checks pass, failing checks: X2, X4, X5 (the X present but inert in all three seats)",
+   "green": "drive253 local: 41/41 checks pass on the fixed tree, including after the header shortening",
+   "issued": "2026-12-07 summary-phase2"
+  },
+  {
+   "id": "summary-phase2-drive187-r2",
+   "check": "tests/browser/drive187.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive187.mjs": "16efbfa942ce6209bd97f99e5efce1c2e0bc58b3689c43f293620a569b472a6b"
+   },
+   "mutation": "the two-line meta collapses to the elapsed line only (cleanMetaText in app3.js); a later touch shortens one in-drive comment",
+   "red": "drive187 local: 18/19 checks pass, failing check: 'B3a the detail meta is the summary two lines'",
+   "green": "drive187 local: 19/19 checks pass on the fixed tree, including after the comment shortening",
+   "issued": "2026-12-07 summary-phase2"
+  },
+  {
+   "id": "summary-phase2-proof1299-r2",
+   "check": "tests/proof/proof-1299.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-1299.mjs": "956a9420f3613cc63e3f7c444a23129adfd77cebb6534d2e96676c73eb919b54"
+   },
+   "mutation": "the two-line meta collapses to the elapsed line only (cleanMetaText in app3.js); a later touch drops round tags from the proof's check names",
+   "red": "proof-1299 local: 11/12 checks pass, failing check: 'the detail meta is the summary two lines'",
+   "green": "proof-1299 local: 12/12 checks pass on the fixed tree, including after the name shortening",
+   "issued": "2026-12-07 summary-phase2"
+  },
+  {
+   "id": "summary-phase2-drive254-r5",
+   "check": "tests/browser/drive254.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive254.mjs": "e14c15d48831ffe4320aeaee1d56ff2bfe84cf1068e65d38dbf6b397ed02e0f7"
+   },
+   "mutation": "the PDF photo box draws every image at a fixed 34mm height regardless of aspect, and the PDF route heading prints as one unbounded line",
+   "red": "drive254 local: FAIL P7 (drawn ratio 1.647 against the photo's 1.778, read from the placement matrix) and FAIL P8 (the 57-character route name sits whole in one literal) on the pre-fix tree",
+   "green": "drive254 local: 23/23 checks pass on the fixed tree; the app line carrying the aspect computation was later wrapped for the line limit with no behaviour change",
+   "issued": "2026-12-07 summary-phase2"
+  },
+  {
+   "id": "summary-phase2-drive117",
+   "check": "tests/browser/drive117.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive117.mjs": "e3c6013d13eeba84eff94265123a64d5f95e95ef60057406ab0935c2eff1ed48"
+   },
+   "mutation": "the service worker CORE grows from two vendored library files to three (jsPDF joins MapLibre, src/sw.js) while the drive117 fixture still expects exactly two",
+   "red": "CI shard 1 on PR #316 (runs 47996316586 and 47998736571): drive117 FAIL - no result block; stderr 'drive117 fixture: expected 2 CORE entries in sw.js (the MapLibre pair), found 3'",
+   "green": "the fixture accepts the three vendored entries and proceeds to its SRI downloads; CI shard re-run on the fixed head is the green evidence",
+   "issued": "2026-12-07 summary-phase2"
+  },
+  {
+   "id": "summary-phase2-drive175",
+   "check": "tests/browser/drive175.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive175.mjs": "e0ffd675f8ab6398f38e81bf0d233012d33876f5ed653bdc1efdf7a70143924a"
+   },
+   "mutation": "the service worker CORE grows from two vendored library files to three (jsPDF joins MapLibre, src/sw.js) while the drive175 fixture still expects exactly two",
+   "red": "CI shard 1 on PR #316 (runs 47996316586 and 47998736571): drive175 FAIL - no result block; stderr 'drive175 fixture: expected 2 CORE entries in sw.js, found 3'",
+   "green": "the fixture accepts the three vendored entries and proceeds to its SRI downloads; CI shard re-run on the fixed head is the green evidence",
+   "issued": "2026-12-07 summary-phase2"
+  },
+  {
+   "id": "summary-phase2-harness-http",
+   "check": "tests/browser/harness-http.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/harness-http.mjs": "4594bf742efcb7a8c5952ae003a9ae9dc77676ce028cf0753d176445b9170a4a"
+   },
+   "mutation": "the service worker CORE grows from two vendored library files to three (jsPDF joins MapLibre, src/sw.js) while the shared drive119 fixture in harness-http still expects exactly two",
+   "red": "CI shard 7 on PR #316 (run 47996316586): drive121 FAIL - no result block at 0.1s (it imports harness-http, whose fixture throws 'expected 2 CORE entries in sw.js, found 3')",
+   "green": "the fixture accepts the three vendored entries; CI shard re-run on the fixed head is the green evidence",
+   "issued": "2026-12-07 summary-phase2"
   }
  ]
 }

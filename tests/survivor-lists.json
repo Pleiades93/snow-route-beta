@@ -5405,6 +5405,258 @@
     "parts/whatsnew.js": "7d5dc15342ffec4c22cd0c7a6a6cc866fb28c55d422e0c304548caf1d04c425b"
    },
    "issued": "2026-12-07 photo proof phase 1 (Beta 1.324, final bytes)"
+  },
+  {
+   "id": "summary-phase2",
+   "kind": "cut",
+   "surface": "the past-clean detail (#cleanView) inside the Pace sheet",
+   "cut": "the detail's evidence block, old stat grid and explanatory paragraph are deleted; rows carry the time completed only and the header wears the summary form",
+   "changed": [
+    "parts/app3.js",
+    "parts/app4.js",
+    "parts/head.html",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "behaviour": "A saved clean opens its detail inside the Pace sheet, header bound to the clean (date, route, street count, finish time)",
+     "case": "tapping a saved clean opens its detail INSIDE the Pace sheet",
+     "check": "tests/browser/drive192.mjs",
+     "observes": "P7/P8: sheet stays open, pace content yields, header and figures bind to the seeded clean"
+    },
+    {
+     "behaviour": "Streets are listed in the order cleaned, each row carrying its completion time",
+     "case": "rows sit CLOSED with the time completed only",
+     "check": "tests/browser/drive254.mjs",
+     "observes": "D2: rows closed, time completed only, in mark order; drive88 P3 pins the same order"
+    },
+    {
+     "behaviour": "A street that carries a note shows the note when its row is opened",
+     "case": "tapping the street opens ONLY its note text and photo tiles",
+     "check": "tests/browser/drive254.mjs",
+     "observes": "D5: the opened street shows the bare note text and its photo tiles, nothing else; drive192 P10 reads the note the same way"
+    },
+    {
+     "behaviour": "Notes on streets not cleaned are still listed under their own heading",
+     "case": "noted-but-not-cleaned group present",
+     "check": "tests/browser/drive88.mjs",
+     "observes": "P3: the not-cleaned group is present; proof-1299 pins its row shapes"
+    },
+    {
+     "behaviour": "Deleting a clean is still the two-tap armed delete (700 ms arm minimum) that returns to Saved cleans",
+     "case": "700ms confirms in delete, save, back, count order",
+     "check": "tests/proof/proof-1299.mjs",
+     "observes": "arm, invalid-timestamp and early-tap refusals, confirm order; drive88 P4 and drive192 P11 run it live"
+    },
+    {
+     "behaviour": "A skewed entry (start after a completion) renders no negative duration",
+     "case": "a skewed entry (startedAt after the completion) renders NO negative duration",
+     "check": "tests/browser/drive187.mjs",
+     "observes": "B3f, re-pinned to the new form: plain completion time, empty opened street, Total elapsed present"
+    },
+    {
+     "behaviour": "Archived photo tiles in the detail still open the preview and delete from it",
+     "case": "the photo street opens to its tiles",
+     "check": "tests/browser/drive253.mjs",
+     "observes": "C6/C7/C7c: tiles render, the preview opens, the archived delete removes the ref and persists (C7d)"
+    }
+   ],
+   "files": {
+    "parts/app3.js": "ec05b5af813746acecd94ea8e467da808f0994ac9e4ea0f6dc042df96df45ce7",
+    "parts/app4.js": "fad273a7256153ce3b60577c4acc13e86cdf506cb70d9f48bf319fa3cabf7021",
+    "parts/head.html": "02b58bc37d28de4127aedd0431ecb3e4c123b00257b147c08f0b5094766ee658",
+    "parts/whatsnew.js": "fa92650b10bbdcae49b9faa77b59819ce7f4622f0f01ac47ac98b59ac42e7411"
+   },
+   "issued": "2026-12-07 summary-phase2"
+  },
+  {
+   "id": "photo-proof-phase1-r9",
+   "kind": "no-cut",
+   "reason": "Re-issued on the Beta 1.325 tree: Phase 1's photo machinery stands as shipped in 1.324 and drive253 passes on this tree; Phase 2 touched the shared parts only for its own surfaces.",
+   "changed": [
+    "parts/app1.js",
+    "parts/app2.js",
+    "parts/app3.js",
+    "parts/app4.js",
+    "parts/create-packs.js",
+    "parts/head.html",
+    "parts/whatsnew.js"
+   ],
+   "files": {
+    "parts/app1.js": "20e707cb87edd292b783f809be03e85d9352a018eb2ad9bc7f3d6d8331a3e1a1",
+    "parts/app2.js": "2efa18368b2190bb925b4c66aa676f395f677b86d084502277ca690b0c89ffbc",
+    "parts/app3.js": "ec05b5af813746acecd94ea8e467da808f0994ac9e4ea0f6dc042df96df45ce7",
+    "parts/app4.js": "fad273a7256153ce3b60577c4acc13e86cdf506cb70d9f48bf319fa3cabf7021",
+    "parts/create-packs.js": "1958a45d8917dc4fdd766a1f9474489eb63dc68f791f734217ac0c4285c3ffb2",
+    "parts/head.html": "02b58bc37d28de4127aedd0431ecb3e4c123b00257b147c08f0b5094766ee658",
+    "parts/whatsnew.js": "fa92650b10bbdcae49b9faa77b59819ce7f4622f0f01ac47ac98b59ac42e7411"
+   },
+   "issued": "2026-12-07 summary-phase2"
+  },
+  {
+   "id": "summary-phase2-r2",
+   "kind": "cut",
+   "surface": "the past-clean detail (#cleanView) inside the Pace sheet",
+   "cut": "the detail's evidence block, old stat grid and explanatory paragraph are deleted; rows carry the time completed only and the header wears the summary form",
+   "changed": [
+    "parts/app3.js",
+    "parts/app4.js",
+    "parts/head.html",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "behaviour": "A saved clean opens its detail inside the Pace sheet, header bound to the clean (date, route, street count, finish time)",
+     "case": "tapping a saved clean opens its detail INSIDE the Pace sheet",
+     "check": "tests/browser/drive192.mjs",
+     "observes": "P7/P8: sheet stays open, pace content yields, header and figures bind to the seeded clean"
+    },
+    {
+     "behaviour": "Streets are listed in the order cleaned, each row carrying its completion time",
+     "case": "rows sit CLOSED with the time completed only",
+     "check": "tests/browser/drive254.mjs",
+     "observes": "D2: rows closed, time completed only, in mark order; drive88 P3 pins the same order"
+    },
+    {
+     "behaviour": "A street that carries a note shows the note when its row is opened",
+     "case": "tapping the street opens ONLY its note text and photo tiles",
+     "check": "tests/browser/drive254.mjs",
+     "observes": "D5: the opened street shows the bare note text and its photo tiles, nothing else; drive192 P10 reads the note the same way"
+    },
+    {
+     "behaviour": "Notes on streets not cleaned are still listed under their own heading",
+     "case": "noted-but-not-cleaned group present",
+     "check": "tests/browser/drive88.mjs",
+     "observes": "P3: the not-cleaned group is present; proof-1299 pins its row shapes"
+    },
+    {
+     "behaviour": "Deleting a clean is still the two-tap armed delete (700 ms arm minimum) that returns to Saved cleans",
+     "case": "700ms confirms in delete, save, back, count order",
+     "check": "tests/proof/proof-1299.mjs",
+     "observes": "arm, invalid-timestamp and early-tap refusals, confirm order; drive88 P4 and drive192 P11 run it live"
+    },
+    {
+     "behaviour": "A skewed entry (start after a completion) renders no negative duration",
+     "case": "a skewed entry (startedAt after the completion) renders NO negative duration",
+     "check": "tests/browser/drive187.mjs",
+     "observes": "B3f, re-pinned to the new form: plain completion time, empty opened street, Total elapsed present"
+    },
+    {
+     "behaviour": "Archived photo tiles in the detail still open the preview and delete from it",
+     "case": "the photo street opens to its tiles",
+     "check": "tests/browser/drive253.mjs",
+     "observes": "C6/C7/C7c: tiles render, the preview opens, the archived delete removes the ref and persists (C7d)"
+    }
+   ],
+   "files": {
+    "parts/app3.js": "60aab1c188d3aae365c21df41144494fe7b3e2851d96301df94a09f3af3bc79d",
+    "parts/app4.js": "fad273a7256153ce3b60577c4acc13e86cdf506cb70d9f48bf319fa3cabf7021",
+    "parts/head.html": "f1a3617d2795939d6e59a53607676e326187f4fb3e98e36d8625fb7d4e9f0b78",
+    "parts/whatsnew.js": "c759356cf78ccfc5e6780874a6bd6c52cc2caa93c312d771480656eef563ba63"
+   },
+   "issued": "2026-12-07 summary-phase2"
+  },
+  {
+   "id": "photo-proof-phase1-r10",
+   "kind": "no-cut",
+   "reason": "Re-issued on the Beta 1.325 tree: Phase 1's photo machinery stands as shipped in 1.324 and drive253 passes on this tree; Phase 2 touched the shared parts only for its own surfaces.",
+   "changed": [
+    "parts/app1.js",
+    "parts/app2.js",
+    "parts/app3.js",
+    "parts/app4.js",
+    "parts/create-packs.js",
+    "parts/head.html",
+    "parts/whatsnew.js"
+   ],
+   "files": {
+    "parts/app1.js": "20e707cb87edd292b783f809be03e85d9352a018eb2ad9bc7f3d6d8331a3e1a1",
+    "parts/app2.js": "2efa18368b2190bb925b4c66aa676f395f677b86d084502277ca690b0c89ffbc",
+    "parts/app3.js": "60aab1c188d3aae365c21df41144494fe7b3e2851d96301df94a09f3af3bc79d",
+    "parts/app4.js": "fad273a7256153ce3b60577c4acc13e86cdf506cb70d9f48bf319fa3cabf7021",
+    "parts/create-packs.js": "1958a45d8917dc4fdd766a1f9474489eb63dc68f791f734217ac0c4285c3ffb2",
+    "parts/head.html": "f1a3617d2795939d6e59a53607676e326187f4fb3e98e36d8625fb7d4e9f0b78",
+    "parts/whatsnew.js": "c759356cf78ccfc5e6780874a6bd6c52cc2caa93c312d771480656eef563ba63"
+   },
+   "issued": "2026-12-07 summary-phase2"
+  },
+  {
+   "id": "photo-proof-phase1-r11",
+   "kind": "no-cut",
+   "reason": "Phase 1 photo surface unchanged by the Codex-fix round; re-issued on the new tree so its pins certify this push",
+   "changed": [
+    "parts/app3.js"
+   ],
+   "files": {
+    "parts/app3.js": "c11f19871e25f04c438f036c1596f579a07c03dfa7fdaa8bd1c9b943e501d0d6"
+   },
+   "issued": "2026-12-07 summary-phase2"
+  },
+  {
+   "id": "photo-proof-phase1-r12",
+   "kind": "no-cut",
+   "reason": "same no-cut re-issue, covering every parts path the round changed",
+   "changed": [
+    "parts/app4.js"
+   ],
+   "files": {
+    "parts/app4.js": "fad273a7256153ce3b60577c4acc13e86cdf506cb70d9f48bf319fa3cabf7021"
+   },
+   "issued": "2026-12-07 summary-phase2"
+  },
+  {
+   "id": "photo-proof-phase1-r13",
+   "kind": "no-cut",
+   "reason": "Phase 1 photo surface unchanged by the Codex-fix round; one re-issue covering every parts path the PR changes",
+   "changed": [
+    "parts/app3.js",
+    "parts/app4.js",
+    "parts/head.html",
+    "parts/whatsnew.js"
+   ],
+   "files": {
+    "parts/app3.js": "c11f19871e25f04c438f036c1596f579a07c03dfa7fdaa8bd1c9b943e501d0d6",
+    "parts/app4.js": "fad273a7256153ce3b60577c4acc13e86cdf506cb70d9f48bf319fa3cabf7021",
+    "parts/head.html": "f1a3617d2795939d6e59a53607676e326187f4fb3e98e36d8625fb7d4e9f0b78",
+    "parts/whatsnew.js": "c759356cf78ccfc5e6780874a6bd6c52cc2caa93c312d771480656eef563ba63"
+   },
+   "issued": "2026-12-07 summary-phase2"
+  },
+  {
+   "id": "photo-proof-phase1-r14",
+   "kind": "no-cut",
+   "reason": "Phase 1 photo surface unchanged by the Codex review-fix rounds; re-issued on the new tree",
+   "changed": [
+    "parts/app3.js",
+    "parts/app4.js",
+    "parts/head.html",
+    "parts/whatsnew.js"
+   ],
+   "files": {
+    "parts/app3.js": "e4bc9948c0836d9bb2b5e3a34d444a376337a539dae58f173e51079f942a1f34",
+    "parts/app4.js": "fad273a7256153ce3b60577c4acc13e86cdf506cb70d9f48bf319fa3cabf7021",
+    "parts/head.html": "f1a3617d2795939d6e59a53607676e326187f4fb3e98e36d8625fb7d4e9f0b78",
+    "parts/whatsnew.js": "c759356cf78ccfc5e6780874a6bd6c52cc2caa93c312d771480656eef563ba63"
+   },
+   "issued": "2026-12-07 summary-phase2"
+  },
+  {
+   "id": "photo-proof-phase1-r15",
+   "kind": "no-cut",
+   "reason": "Phase 1 photo surface unchanged; re-issued after a line wrap in the PDF photo row",
+   "changed": [
+    "parts/app3.js",
+    "parts/app4.js",
+    "parts/head.html",
+    "parts/whatsnew.js"
+   ],
+   "files": {
+    "parts/app3.js": "1ed7d94b4e5c1c8f50c3224888e6f6d46d30a211dc3095a83b713c8dfb114926",
+    "parts/app4.js": "fad273a7256153ce3b60577c4acc13e86cdf506cb70d9f48bf319fa3cabf7021",
+    "parts/head.html": "f1a3617d2795939d6e59a53607676e326187f4fb3e98e36d8625fb7d4e9f0b78",
+    "parts/whatsnew.js": "c759356cf78ccfc5e6780874a6bd6c52cc2caa93c312d771480656eef563ba63"
+   },
+   "issued": "2026-12-07 summary-phase2"
   }
  ]
 }

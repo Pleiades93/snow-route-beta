@@ -48,7 +48,14 @@ const context = vm.createContext({
   CLEAN: { detail: clean => {
     events.push(clean === h ? 'detail:1' : 'detail:0');
     return clean === h ? detail : { count: 0, workM: 0, streets: [], notedOnly: [] };
-  } },
+  },
+  // the detail's figures come from the one facts projection
+  facts: clean => clean === h
+    ? { streets: 3, stretches: 87, notes: 2, photos: 0, startMs: stamp, endMs: stamp, elapsedMs: 50 }
+    : { streets: 0, stretches: 0, notes: 0, photos: 0, startMs: NaN, endMs: stamp, elapsedMs: NaN } },
+  activeRoute: () => ({ name: 'Route 5W' }),
+  PHOTO_CAM_SVG: 'camera icon', NOTE_MARK: '📝 ',
+  shareCleanPdf: () => events.push('share'),
   HIST: { deleteAt: i => events.push('delete:' + i), save: () => { events.push('save'); return saveResult; } },
   SHEETS: { open: (panel, anchor, inside) => { if (panel === nodes.pacePanel && anchor === null && inside === true) events.push('open'); } },
   backToCleans, deselect: () => events.push('deselect'),
@@ -63,8 +70,11 @@ const context = vm.createContext({
 });
 const open = vm.runInContext(app3.match(/^const CLEAN_DEL_MIN_ARM_MS = [^;]+;/m)[0] + '\n' +
   extractFn(app3, 'function photoRefs(') + '\n' + extractFn(app3, 'function revokeTileUrls(') + '\n' +
+  extractFn(app3, 'function bareNoteLine(') + '\n' + extractFn(app3, 'function cleanMetaText(') + '\n' +
+  extractFn(app3, 'function cleanFactsCells(') + '\n' +
   extractFn(app3, 'function renderCleanSummary(') + '\n' + extractFn(app3, 'function renderCleanStreetRows(') + '\n' +
-  extractFn(app3, 'function renderCleanNotedOnlyRows(') + '\n' + extractFn(app3, 'function createCleanDeleteControl(') + '\n' +
+  extractFn(app3, 'function renderCleanNotedOnlyRows(') + '\n' + extractFn(app3, 'function createCleanShareControl(') + '\n' +
+  extractFn(app3, 'function createCleanDeleteControl(') + '\n' +
   extractFn(app3, 'function openClean(') + '\nopenClean', context);
 let pass = 0, fail = 0;
 const check = (name, cond) => { if (cond === true) pass++; else { fail++; console.log('FAIL:', name); } };
@@ -74,30 +84,30 @@ const view = nodes.cleanView;
 open(9);
 check('missing index changes neither selection nor sheet', !events.length && context.cleanIdx === -1 && view.scrollTop === 42);
 open(1);
-const [head, stats, meta, section, rowA, rowB, rowC, notesHeading, rowD, rowE, del] = view.children;
+const [head, stats, meta, section, rowA, rowB, rowC, notesHeading, rowD, rowE, share, del] = view.children;
 check('valid index disarms old confirmation and seats detail in Pace after deselection',
   equal(events, ['deselect', 'detail:1', 'open']) && context.cleanIdx === 1 && context.cleanDelArmed === false &&
   Number.isNaN(context.cleanDelArmedAt) && nodes.paceHead.style.display === 'none' && nodes.pacePad.style.display === 'none' &&
   !view.classList.contains('hidden') && view.style.display === '' && view.scrollTop === 0);
-check('header, stats, and meta use the selected clean and its two intervals',
+check('header, stats, and meta use the selected clean in the summary form',
   head.querySelector('.cvTtl').textContent === at && head.querySelector('.cvBack').onclick === backToCleans &&
-  stats.html === '[clock/20ms/STREETS DONE IN][road/2.0 km/ROAD CLEARED][gauge/3m /km/PACE][trail/2.0 km/GPS TRAIL]' &&
-  meta.textContent.includes('Streets done in 20ms · Total elapsed 50ms') && meta.textContent.includes('saved GPS path shortened') &&
+  stats.html === '[list/3/STREETS DONE][road/87/STRETCHES DONE][note/2/NOTES][camera/0/PHOTOS]' &&
+  meta.textContent === 'Started ' + stamp + ' · Finished ' + stamp + '\nTotal elapsed 50ms' &&
   section.textContent === 'Streets');
-check('street rows distinguish side span, one moment, and GPS or tap versus an unstamped gap',
-  rowA.children[0].querySelector('.cvTm').textContent.includes('span 10ms') &&
-  rowA.children.at(-1).textContent.includes('How: GPS suggestion') &&
-  rowB.children[0].querySelector('.cvTm').textContent.includes('marked in one go') &&
-  rowB.children.at(-1).textContent.includes('How: marked by tap') &&
-  rowC.children[0].querySelector('.cvTm').textContent === '– · gap 20ms');
+check('street rows carry the time completed only - no span, no one-go, no evidence',
+  rowA.children[0].querySelector('.cvTm').textContent === String(stamp) &&
+  rowB.children[0].querySelector('.cvTm').textContent === String(stamp) &&
+  rowC.children[0].querySelector('.cvTm').textContent === '–' &&
+  rowB.children.at(-1).children.length === 0);
 const expanded = rowA.children.at(-1);
 const initiallyHidden = expanded.style.display === 'none';
 rowA.onclick();
 const shown = expanded.style.display === '';
 rowA.onclick();
-check('saved note icon, preview and read-only row toggle retain both lines',
-  rowA.children[0].inserted.html === 'note icon' && rowA.children[1].textContent === 'first (+1 more)' &&
-  expanded.textContent.endsWith('first\nsecond') && initiallyHidden && shown && expanded.style.display === 'none');
+check('saved note icon and read-only row toggle: the opened street holds the bare note lines only',
+  rowA.children[0].inserted.html === 'note icon' && rowA.children.length === 2 &&
+  expanded.children.map(c => c.textContent).join('\n') === 'first\nsecond' && initiallyHidden && shown && expanded.style.display === 'none');
+check('the Share control sits directly above Delete', share.textContent === 'Share summary' && view.children.at(-1) === del);
 check('noted-only section displays pending-group colors and lines',
   notesHeading.textContent === 'Notes on streets not cleaned' && rowD.children[0].html.includes('dot-gold') &&
   rowE.children[0].html.includes('dot-rose') && rowD.children[1].textContent === 'pending');
@@ -117,9 +127,9 @@ delete nodes.paceHead;
 delete nodes.pacePad;
 open(0);
 const emptyDelete = view.children.at(-1);
-check('empty detail replaces old rows and uses missing-stat placeholders',
-  view.children.length === 5 && view.children[1].html ===
-  '[clock/–/STREETS DONE IN][road/0.0 km/ROAD CLEARED][gauge/–/PACE][trail/–/GPS TRAIL]');
+check('empty detail replaces old rows and reads honest zeros in the summary cells',
+  view.children.length === 6 && view.children[1].html ===
+  '[list/0/STREETS DONE][road/0/STRETCHES DONE][note/0/NOTES][camera/0/PHOTOS]');
 events.length = 0;
 emptyDelete.onclick({});
 const invalidArm = timers.get(context.cleanDelTimer);
