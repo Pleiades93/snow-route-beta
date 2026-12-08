@@ -48,7 +48,7 @@ try {
     return { metaA, metaB, aA, aV, aM, bV, f60: fmtDur(3600000),
       sc0: fmtClock(new Date(T0)), scA: fmtClock(new Date(T0 + 1500000)), scV: fmtClock(new Date(T0 + 1800000)), scF: fmtClock(new Date(T0 + 3600000)) };
   })()`);
-  // Beta 1.325: the evidence form is retired; B3 pins the summary form here.
+  // the evidence form is retired; B3 pins the summary form here.
   ok('B3a the detail meta is the summary two lines: Started + Finished, then Total elapsed ' + b3.f60 + ' | ' + (b3.metaA || '').slice(0, 120),
     (b3.metaA || '').includes('Started ' + b3.sc0) && (b3.metaA || '').includes('Finished ' + b3.scF) && (b3.metaA || '').includes('Total elapsed ' + b3.f60));
   ok('B3b the meta carries none of the retired evidence (no pace basis, no streets-done-in line, no paragraph)',

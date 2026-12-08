@@ -10,8 +10,9 @@ SUMMARY PHASE (Beta 1.325, 2026-12-07; review fixes
 same round: stretches count across the whole sides
 journal, a noted-only photo delete refreshes the
 detail's photo total in place, long PDF notes flow
-across pages, and a failed share falls back to a
-download): one new
+across pages, a failed share falls back to a
+download, PDF photos draw at their own aspect, and
+a long route name wraps in the PDF heading): one new
 surface - the end-of-night summary pop-up (#sumModal),
 a decision-style modal in the finish family (card face
 over the dim + blur backdrop; no snow, not a blue menu),

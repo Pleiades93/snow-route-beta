@@ -2,8 +2,8 @@ import { launchDrive, finish, bootThrough } from './harness.mjs';
 const { proc, send, S, ev, poll, sleep } = await launchDrive();
 await bootThrough(ev, poll);
 
-// drive254: Phase 2 (Beta 1.325) - the summary pop-up, the reworked
-// past-clean detail, the one-PDF share, the place-keeping delete.
+// drive254: the summary pop-up, the reworked past-clean
+// detail, the one-PDF share, the place-keeping delete.
 
 const R = { checks: [] };
 const ok = (name, cond) => R.checks.push([name, cond === true]);
@@ -222,5 +222,34 @@ const P6 = await JA(`(async () => { const t = new Date().toISOString();
   return { pages: doc.getNumberOfPages(), tail: text.includes('FINALMARKER') }; })()`);
 ok('P6 a note longer than one page flows across pages: the document grows and the last line is in it | ' + JSON.stringify(P6),
   P6.pages >= 3 && P6.tail === true);
+await ev(`(async () => { const cv3 = document.createElement('canvas'); cv3.width = 960; cv3.height = 540;
+  const cx = cv3.getContext('2d'); cx.fillStyle = '#40464e'; cx.fillRect(0, 0, 960, 540); cx.fillStyle = '#20242a'; cx.font = '40px sans-serif'; cx.fillText('d254-wide', 60, 120);
+  const blob = await new Promise(r => cv3.toBlob(r, 'image/jpeg', 0.9));
+  await phPut('d254-wide', blob); return true; })()`);
+const P7 = await JA(`(async () => { const t = new Date().toISOString();
+  const e = { at: t, startedAt: t, km: 0, via: {}, sides: { p: {}, t: {} }, items: { Velmar: t },
+    notes: { Velmar: [{ k: 'photo', id: 'd254-wide', at: t, gps: null }] } };
+  const doc = await buildCleanPdf(e); const bytes = new Uint8Array(doc.output('arraybuffer'));
+  const text = await (${pdfTextOf})(bytes);
+  const m = /q\\s+([\\d.]+) 0 0 ([\\d.]+) [\\d.]+ [\\d.]+ cm\\s*\\/I\\d+ Do/.exec(text);
+  return { ratio: m ? (+m[1]) / (+m[2]) : -1, want: 960 / 540 }; })()`);
+ok('P7 a wide photo keeps its own aspect in the document (drawn width and height scale together) | ' + JSON.stringify(P7),
+  P7.ratio > 0 && Math.abs(P7.ratio - P7.want) < 0.06);
+const P8 = await JA(`(async () => { const t = new Date().toISOString();
+  const e = { at: t, startedAt: t, km: 0, via: {}, sides: { p: {}, t: {} }, items: { Velmar: t }, notes: {} };
+  const saved = activeRoute.name; activeRoute.name = 'Maplewood Heights And The Long Valley Route Number Twelve';
+  const doc = await buildCleanPdf(e); activeRoute.name = saved;
+  const bytes = new Uint8Array(doc.output('arraybuffer'));
+  const raw = new TextDecoder('latin1').decode(bytes);
+  let out = raw; const re = /stream\\r?\\n([\\s\\S]*?)\\r?\\nendstream/g; let m;
+  while ((m = re.exec(raw))) { try { const data = Uint8Array.from(m[1], c => c.charCodeAt(0));
+    const dec = new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate')));
+    out += await dec.text(); } catch (e2) {} }
+  const lits = []; const lr = /\\((?:[^()\\\\]|\\\\.)*\\)/g; let lm;
+  while ((lm = lr.exec(out))) lits.push(lm[0].slice(1, -1));
+  return { whole: lits.some(L => L.includes('Maplewood Heights And The Long Valley Route Number Twelve')),
+    joined: lits.join('').replace(/ /g, '').includes('MaplewoodHeightsAndTheLongValleyRouteNumberTwelve') }; })()`); // the wrap eats the break's space: compare space-free
+ok('P8 a 60-character route name wraps inside the heading instead of running off the page | ' + JSON.stringify(P8),
+  P8.whole === false && P8.joined === true);
 
 finish(R, proc);

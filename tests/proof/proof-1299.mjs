@@ -49,7 +49,7 @@ const context = vm.createContext({
     events.push(clean === h ? 'detail:1' : 'detail:0');
     return clean === h ? detail : { count: 0, workM: 0, streets: [], notedOnly: [] };
   },
-  // Beta 1.325 (Phase 2): the detail's figures come from the one facts projection
+  // the detail's figures come from the one facts projection
   facts: clean => clean === h
     ? { streets: 3, stretches: 87, notes: 2, photos: 0, startMs: stamp, endMs: stamp, elapsedMs: 50 }
     : { streets: 0, stretches: 0, notes: 0, photos: 0, startMs: NaN, endMs: stamp, elapsedMs: NaN } },
@@ -89,12 +89,12 @@ check('valid index disarms old confirmation and seats detail in Pace after desel
   equal(events, ['deselect', 'detail:1', 'open']) && context.cleanIdx === 1 && context.cleanDelArmed === false &&
   Number.isNaN(context.cleanDelArmedAt) && nodes.paceHead.style.display === 'none' && nodes.pacePad.style.display === 'none' &&
   !view.classList.contains('hidden') && view.style.display === '' && view.scrollTop === 0);
-check('header, stats, and meta use the selected clean in the summary form (Beta 1.325)',
+check('header, stats, and meta use the selected clean in the summary form',
   head.querySelector('.cvTtl').textContent === at && head.querySelector('.cvBack').onclick === backToCleans &&
   stats.html === '[list/3/STREETS DONE][road/87/STRETCHES DONE][note/2/NOTES][camera/0/PHOTOS]' &&
   meta.textContent === 'Started ' + stamp + ' · Finished ' + stamp + '\nTotal elapsed 50ms' &&
   section.textContent === 'Streets');
-check('street rows carry the time completed only - no span, no one-go, no evidence (Beta 1.325)',
+check('street rows carry the time completed only - no span, no one-go, no evidence',
   rowA.children[0].querySelector('.cvTm').textContent === String(stamp) &&
   rowB.children[0].querySelector('.cvTm').textContent === String(stamp) &&
   rowC.children[0].querySelector('.cvTm').textContent === '–' &&
@@ -107,7 +107,7 @@ rowA.onclick();
 check('saved note icon and read-only row toggle: the opened street holds the bare note lines only',
   rowA.children[0].inserted.html === 'note icon' && rowA.children.length === 2 &&
   expanded.children.map(c => c.textContent).join('\n') === 'first\nsecond' && initiallyHidden && shown && expanded.style.display === 'none');
-check('the Share control sits directly above Delete (Beta 1.325)', share.textContent === 'Share summary' && view.children.at(-1) === del);
+check('the Share control sits directly above Delete', share.textContent === 'Share summary' && view.children.at(-1) === del);
 check('noted-only section displays pending-group colors and lines',
   notesHeading.textContent === 'Notes on streets not cleaned' && rowD.children[0].html.includes('dot-gold') &&
   rowE.children[0].html.includes('dot-rose') && rowD.children[1].textContent === 'pending');

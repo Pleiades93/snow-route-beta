@@ -965,15 +965,17 @@ async function buildCleanPdf(h) {
   const grey = () => doc.setTextColor(106, 111, 120);
   const ensure = (/** @type {number} */ need) => { if (y + need > BOT) { doc.addPage(); y = 18; } };
   doc.setFont('helvetica', 'bold'); doc.setFontSize(20); ink();
-  doc.text(routeName, MX, y);
+  const headLines = doc.splitTextToSize(routeName, W); // a long route name wraps; every line below shifts by the extra height
+  headLines.forEach((/** @type {string} */ ln, /** @type {number} */ i) => doc.text(ln, MX, 18 + i * 8.5));
+  const dy = (headLines.length - 1) * 8.5;
   doc.setFont('helvetica', 'normal'); doc.setFontSize(11); grey();
-  doc.text('Clean summary · ' + fmtDate3(h.at), MX, 24.5);
+  doc.text('Clean summary · ' + fmtDate3(h.at), MX, 24.5 + dy);
   doc.setDrawColor(61, 101, 239); doc.setLineWidth(0.7);
-  doc.line(MX, 28, RIGHT, 28);
+  doc.line(MX, 28 + dy, RIGHT, 28 + dy);
   doc.setFontSize(11); ink();
-  doc.text(cleanMetaText(f).replace('\n', ' · '), MX, 36);
+  doc.text(cleanMetaText(f).replace('\n', ' · '), MX, 36 + dy);
   const photoSeg = f.photos === 0 ? '0 photos' : (embedded === f.photos ? f.photos + ' photos' : f.photos + ' recorded - ' + embedded + ' in this document');
-  doc.text(f.streets + ' streets done · ' + f.stretches + ' stretches done · ' + f.notes + ' notes · ' + photoSeg, MX, 42);
+  doc.text(f.streets + ' streets done · ' + f.stretches + ' stretches done · ' + f.notes + ' notes · ' + photoSeg, MX, 42 + dy);
   /** @param {CleanStreet|CleanNoted} s @param {boolean} withTime @returns {void} */
   const drawStreet = (s, withTime) => {
     doc.setFontSize(10);
@@ -987,13 +989,14 @@ async function buildCleanPdf(h) {
     y += 2;
     if (wrapped.length) { doc.setFontSize(10); doc.setTextColor(58, 63, 71); wrapped.forEach(ln => { if (y + 4.8 > BOT) { doc.addPage(); y = 18; } y += 4.8; doc.text(ln, MX, y); }); y += 1; }
     let x = MX;
-    /** @type {{ref: NoteEntry, im: {url: string, w: number, h: number}|null, iw: number, x: number}[]} */
+    /** @type {{ref: NoteEntry, im: {url: string, w: number, h: number}|null, iw: number, ih: number, x: number}[]} */
     let row = [];
     const flush = () => {
       if (!row.length) return;
-      ensure(38);
+      const rowH = Math.max(...row.map(it => it.ih)); // a photo draws at its own aspect: width and height scale together
+      ensure(rowH + 4);
       for (const it of row) {
-        if (it.im) doc.addImage(it.im.url, 'JPEG', it.x, y + 2, it.iw, 34);
+        if (it.im) doc.addImage(it.im.url, 'JPEG', it.x, y + 2, it.iw, it.ih);
         else { // the file is gone: a bordered placeholder carries the words and the photo's own moment
           doc.setDrawColor(150, 150, 150); doc.setLineWidth(0.3); doc.rect(it.x, y + 2, 54, 34);
           doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.setTextColor(58, 63, 71);
@@ -1001,15 +1004,16 @@ async function buildCleanPdf(h) {
           grey(); doc.text(fmtDate3(it.ref.at) + ' · ' + fmtClock(new Date(it.ref.at)), it.x + 3, y + 30);
         }
       }
-      y += 38; x = MX; row = [];
+      y += rowH + 4; x = MX; row = [];
     };
-    s.photos.forEach(ref => { const im = imgs.get(/** @type {string} */ (ref.id)) || null; const iw = im ? Math.min(56, 34 * im.w / im.h) : 54; if (x + iw > RIGHT) flush(); row.push({ ref, im, iw, x }); x += iw + 4; });
+    s.photos.forEach(ref => { const im = imgs.get(/** @type {string} */ (ref.id)) || null; const iw = im ? Math.min(56, 34 * im.w / im.h) : 54;
+      const ih = im ? iw * im.h / im.w : 34; if (x + iw > RIGHT) flush(); row.push({ ref, im, iw, ih, x }); x += iw + 4; });
     flush();
     y += 3;
   };
   doc.setFont('helvetica', 'bold'); doc.setFontSize(13); ink();
-  doc.text('Streets', MX, 52);
-  y = 59;
+  doc.text('Streets', MX, 52 + dy);
+  y = 59 + dy;
   pd.streets.forEach(s => drawStreet(s, true));
   if (pd.notedOnly.length) {
     ensure(14);

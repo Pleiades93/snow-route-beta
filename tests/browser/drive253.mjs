@@ -80,7 +80,7 @@ ok('A11 delete removed the FILE with the ref (the photo store is empty again) | 
 await ev(`(() => { const b = document.querySelector('.noteEd .nedDone'); if (b) b.click(); return true; })()`);
 await sleep(300);
 
-// ---------- X: the preview's top-middle X (Andrew's ruling, Beta 1.325) ----------
+// ---------- X: the preview's top-middle X (Andrew's ruling) ----------
 await ev(`(async () => {
   const cv = document.createElement('canvas'); cv.width = 640; cv.height = 420;
   const cx = cv.getContext('2d'); cx.fillStyle = '#3a3f46'; cx.fillRect(0, 0, 640, 420); cx.fillStyle = '#cfd6dd'; cx.fillRect(40, 260, 560, 130);

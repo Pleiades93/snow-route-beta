@@ -5508,6 +5508,66 @@
    "red": "drive254 local on the pre-fix tree: FAIL D6 (stretches 1 vs want 2), FAIL A4 (PHOTOS stayed 1 after the noted-only delete), FAIL P6 (long note produced 2 pages, its lines past the page bottom), and the old P2 self-comparison shape flagged P1 by Codex review on PR #316",
    "green": "drive254 local on the fixed tree: 21/21 checks pass (D6, A3/A4, P2 via both real Share controls with the download blob captured, P6 at 3+ pages); a comment-only rewrap followed with no check change",
    "issued": "2026-12-07 summary-phase2"
+  },
+  {
+   "id": "summary-phase2-drive254-r4",
+   "check": "tests/browser/drive254.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive254.mjs": "e14c15d48831ffe4320aeaee1d56ff2bfe84cf1068e65d38dbf6b397ed02e0f7"
+   },
+   "mutation": "the PDF photo box draws every image at a fixed 34mm height regardless of aspect, and the PDF route heading prints as one unbounded line",
+   "red": "drive254 local: FAIL P7 (no placement matrix matched at first; with the operator read correctly the drawn ratio is 1.647 against the photo's 1.778) and FAIL P8 (the 57-character route name sits whole in one literal) on the pre-fix tree",
+   "green": "drive254 local: 23/23 checks pass on the fixed tree (P7 drawn ratio within 0.06 of the photo's aspect; P8 wraps, no literal holds the whole name)",
+   "issued": "2026-12-07 summary-phase2"
+  },
+  {
+   "id": "summary-phase2-drive253-r2",
+   "check": "tests/browser/drive253.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive253.mjs": "3548ca6bcb50ab4d1e3d6bbb572bc98b65f72d774ab9bd104cdd99bc834e1472"
+   },
+   "mutation": "the preview X handler is emptied (pvClose loses its click wiring in app3.js); a later touch shortens one section header comment",
+   "red": "drive253 local: 38/41 checks pass, failing checks: X2, X4, X5 (the X present but inert in all three seats)",
+   "green": "drive253 local: 41/41 checks pass on the fixed tree, including after the header shortening",
+   "issued": "2026-12-07 summary-phase2"
+  },
+  {
+   "id": "summary-phase2-drive187-r2",
+   "check": "tests/browser/drive187.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive187.mjs": "16efbfa942ce6209bd97f99e5efce1c2e0bc58b3689c43f293620a569b472a6b"
+   },
+   "mutation": "the two-line meta collapses to the elapsed line only (cleanMetaText in app3.js); a later touch shortens one in-drive comment",
+   "red": "drive187 local: 18/19 checks pass, failing check: 'B3a the detail meta is the summary two lines'",
+   "green": "drive187 local: 19/19 checks pass on the fixed tree, including after the comment shortening",
+   "issued": "2026-12-07 summary-phase2"
+  },
+  {
+   "id": "summary-phase2-proof1299-r2",
+   "check": "tests/proof/proof-1299.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-1299.mjs": "956a9420f3613cc63e3f7c444a23129adfd77cebb6534d2e96676c73eb919b54"
+   },
+   "mutation": "the two-line meta collapses to the elapsed line only (cleanMetaText in app3.js); a later touch drops round tags from the proof's check names",
+   "red": "proof-1299 local: 11/12 checks pass, failing check: 'the detail meta is the summary two lines'",
+   "green": "proof-1299 local: 12/12 checks pass on the fixed tree, including after the name shortening",
+   "issued": "2026-12-07 summary-phase2"
+  },
+  {
+   "id": "summary-phase2-drive254-r5",
+   "check": "tests/browser/drive254.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive254.mjs": "e14c15d48831ffe4320aeaee1d56ff2bfe84cf1068e65d38dbf6b397ed02e0f7"
+   },
+   "mutation": "the PDF photo box draws every image at a fixed 34mm height regardless of aspect, and the PDF route heading prints as one unbounded line",
+   "red": "drive254 local: FAIL P7 (drawn ratio 1.647 against the photo's 1.778, read from the placement matrix) and FAIL P8 (the 57-character route name sits whole in one literal) on the pre-fix tree",
+   "green": "drive254 local: 23/23 checks pass on the fixed tree; the app line carrying the aspect computation was later wrapped for the line limit with no behaviour change",
+   "issued": "2026-12-07 summary-phase2"
   }
  ]
 }

@@ -5621,6 +5621,42 @@
     "parts/whatsnew.js": "c759356cf78ccfc5e6780874a6bd6c52cc2caa93c312d771480656eef563ba63"
    },
    "issued": "2026-12-07 summary-phase2"
+  },
+  {
+   "id": "photo-proof-phase1-r14",
+   "kind": "no-cut",
+   "reason": "Phase 1 photo surface unchanged by the Codex review-fix rounds; re-issued on the new tree",
+   "changed": [
+    "parts/app3.js",
+    "parts/app4.js",
+    "parts/head.html",
+    "parts/whatsnew.js"
+   ],
+   "files": {
+    "parts/app3.js": "e4bc9948c0836d9bb2b5e3a34d444a376337a539dae58f173e51079f942a1f34",
+    "parts/app4.js": "fad273a7256153ce3b60577c4acc13e86cdf506cb70d9f48bf319fa3cabf7021",
+    "parts/head.html": "f1a3617d2795939d6e59a53607676e326187f4fb3e98e36d8625fb7d4e9f0b78",
+    "parts/whatsnew.js": "c759356cf78ccfc5e6780874a6bd6c52cc2caa93c312d771480656eef563ba63"
+   },
+   "issued": "2026-12-07 summary-phase2"
+  },
+  {
+   "id": "photo-proof-phase1-r15",
+   "kind": "no-cut",
+   "reason": "Phase 1 photo surface unchanged; re-issued after a line wrap in the PDF photo row",
+   "changed": [
+    "parts/app3.js",
+    "parts/app4.js",
+    "parts/head.html",
+    "parts/whatsnew.js"
+   ],
+   "files": {
+    "parts/app3.js": "1ed7d94b4e5c1c8f50c3224888e6f6d46d30a211dc3095a83b713c8dfb114926",
+    "parts/app4.js": "fad273a7256153ce3b60577c4acc13e86cdf506cb70d9f48bf319fa3cabf7021",
+    "parts/head.html": "f1a3617d2795939d6e59a53607676e326187f4fb3e98e36d8625fb7d4e9f0b78",
+    "parts/whatsnew.js": "c759356cf78ccfc5e6780874a6bd6c52cc2caa93c312d771480656eef563ba63"
+   },
+   "issued": "2026-12-07 summary-phase2"
   }
  ]
 }
