@@ -2,7 +2,7 @@ import { launchDrive, finish, bootThrough } from './harness.mjs';
 const { proc, send, S, ev, poll, sleep } = await launchDrive();
 await bootThrough(ev, poll);
 
-// drive255: the Pace fix round (Andrew's rulings, 2026-12-08).
+// drive255: the Pace fix round.
 // The idle reference banner and the halfway caption are gone.
 
 // The verdict stays; durations take their new forms.

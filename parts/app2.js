@@ -815,7 +815,7 @@ function renderStreets() { // tap a street's name area to open its note editor (
     });
     d.addEventListener('click', () => {
       NOTEEDIT.toggle(n);
-      renderStreets(); // no focus call: the keyboard rises only when the reader taps the note box himself (Andrew's ruling)
+      renderStreets(); // no focus call: tapping the note box himself is what opens the keyboard
     });
     el.appendChild(d);
     srowCache.rows.set(n, { row: d, paintNt });

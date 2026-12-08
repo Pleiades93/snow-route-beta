@@ -5724,6 +5724,18 @@
    "red": "drive255 17/18 - L2 FAILED under the collision (the line read 'ETA NaN'): the tightened L2 guard observes a corrupted ETA text, not just its presence",
    "green": "drive255 18/18 PASS at final bytes with the core named fmtDurSfx",
    "issued": "pace-fix-round"
+  },
+  {
+   "id": "pace-fix-round-drive255-r4",
+   "check": "tests/browser/drive255.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive255.mjs": "cc7952ecb0fb2f0a03e3d80cb09f60376117aa04baa8cc7a3aef13a3097a8be5"
+   },
+   "mutation": "parts/app3.js statsLine: the idle early return changed to return a non-empty string",
+   "red": "drive255 17/18 - L1 FAILED under the mutation, re-observed after the header attribution trim",
+   "green": "drive255 18/18 PASS at final bytes",
+   "issued": "pace-fix-round"
   }
  ]
 }
