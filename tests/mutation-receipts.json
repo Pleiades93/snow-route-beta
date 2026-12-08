@@ -5280,6 +5280,30 @@
    "red": "drive253 A4 FAILS: stampZone 0 amber pixels in the stored image (was 2491); B5 also dips under its size floor (4566) as a side-effect of the greyer stamp compressing smaller - A4 is the observed claim",
    "green": "33/33 on the final tree (local rig, Chromium 1254)",
    "issued": "2026-12-07 photo proof phase 1 (final bytes)"
+  },
+  {
+   "id": "photo-proof-drive253-r5",
+   "check": "tests/browser/drive253.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive253.mjs": "3bede20d0dee870f73841cf65ed27ce65e288996fe7781d943640a6667ae9b91"
+   },
+   "mutation": "deleteArchivedPhoto's HIST.syncNotes(h) call withheld (parts/app3.js), assembled and built - the archived deletion then persists only in the view, not in the repository's raw list",
+   "red": "drive253 C7d FAILS alone (32/33): after a reload the deleted ref is back (refs 3) while its file is gone - the exact unavailable-tile return the sync prevents",
+   "green": "33/33 on the final tree (local rig, Chromium 1254)",
+   "issued": "2026-12-07 photo proof phase 1 (final bytes)"
+  },
+  {
+   "id": "photo-proof-drive253-r6",
+   "check": "tests/browser/drive253.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive253.mjs": "fd4fc310874a3b0a997e156f2bcd71f9c93bd2e6e7c7cb2d58274abcd3e33cfd"
+   },
+   "mutation": "deleteArchivedPhoto's HIST.syncNotes(h) call withheld (parts/app3.js), assembled and built - the archived deletion then persists only in the view, not in the repository's raw list",
+   "red": "drive253 C7d FAILS alone (32/33): after a reload the deleted ref is back (refs 3) while its file is gone - the exact unavailable-tile return the sync prevents",
+   "green": "33/33 on the final tree (local rig, Chromium 1254)",
+   "issued": "2026-12-07 photo proof phase 1 (final bytes)"
   }
  ]
 }

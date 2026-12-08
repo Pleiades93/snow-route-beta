@@ -121,6 +121,12 @@ await ev(`(() => { const row = [...document.querySelectorAll('#cleanView .cvRow'
 ok('C7 a tile in the past clean opens the same preview', await poll(`!$('photoView').classList.contains('pvOff') && ($('pvPhoto').getAttribute('src') || '').indexOf('blob:') === 0`, 10000));
 await ev(`$('pvBack').click(); true`);
 await sleep(300);
+await send('Page.reload', {}, S);
+await bootThrough(ev, poll); // the seeded clean is now a LOADED entry, with a raw twin in the history repository
+await ev(`openClean(0); true`);
+await poll(`!$('cleanView').classList.contains('hidden') && !!document.querySelector('#cleanView .cvRow')`, 10000);
+await ev(`(() => { const row = [...document.querySelectorAll('#cleanView .cvRow')].find(r => r.querySelector('.cvNm').textContent === 'Velmar Drive'); row.click(); return true; })()`);
+await sleep(300);
 await ev(`(() => { const row = [...document.querySelectorAll('#cleanView .cvRow')].find(r => r.querySelector('.cvNm').textContent === 'Velmar Drive'); row.querySelector('.phPic').click(); return true; })()`);
 ok('C7b the first tile reopens the preview for the archived delete', await poll(`!$('photoView').classList.contains('pvOff')`, 10000));
 await ev(`$('pvDel').click(); true`);
