@@ -21,6 +21,7 @@ await ev(`(() => { const r = [...document.querySelectorAll('.srow')].find(x => x
 await poll(`typeof NOTEEDIT !== 'undefined' && NOTEEDIT.openFor === 'Velmar'`, 10000); // T4: poll the terminal state (the editor's open-for flag) P1 asserts
 A = JSON.parse(await ev(`(() => JSON.stringify({ ed: !!document.querySelector('.noteEd textarea') }))()`));
 ok('P1 name tap opens the note editor', A.ed);
+await ev(`(() => { document.querySelector('.noteEd textarea').focus(); return true; })()`); // 1.326: opening no longer focuses the box; his tap does - staged here
 // Beta 1.31: while the editor has focus (the phone keyboard is up) the sheet must hold still.
 await poll(`document.body.classList.contains('kb')`, 10000); // T4: poll the terminal state K1 asserts (the keyboard-up body class)
 const KB = JSON.parse(await ev(`(() => { const cs = getComputedStyle($('sheet')); return JSON.stringify({ kb: document.body.classList.contains('kb'), dur: cs.transitionDuration, h: $('sheet').offsetHeight, full: $('sheet').classList.contains('full'), titleTop: document.querySelector('#hud .title').getBoundingClientRect().top }); })()`));

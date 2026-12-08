@@ -5688,6 +5688,30 @@
    "red": "proof-1228 19/20 - 1f FAILED under the mutation, re-observed at the wrapped rule's final bytes",
    "green": "proof-1228 20/20 PASS at final bytes",
    "issued": "pace-fix-round"
+  },
+  {
+   "id": "pace-fix-round-drive88",
+   "check": "tests/browser/drive88.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive88.mjs": "343a67d80cdb2b765675e4eab2d3fe3addd12922d8622c32c60e9a8add6b3f70"
+   },
+   "mutation": "tests/browser/drive88.mjs: the inserted focus staging line (his tap, staged) removed",
+   "red": "drive88 16/17 - K1 FAILED with kb:false, the exact CI failure shape: without the staged tap the keyboard never rises under the 1.326 no-auto-focus rule",
+   "green": "drive88 17/17 PASS at final bytes with the staging in place",
+   "issued": "pace-fix-round"
+  },
+  {
+   "id": "pace-fix-round-drive135",
+   "check": "tests/browser/drive135.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive135.mjs": "aa821f938c9d5fb0d0a2d442a8815dfa168f0e0d6bee383b4c46de733bb95ce8"
+   },
+   "mutation": "parts/app2.js srow handler: auto-focus of the note textarea restored after renderStreets (the pre-1.326 behaviour)",
+   "red": "drive135 42/43 - 122-K2 FAILED under the mutation (focused: TEXTAREA on open)",
+   "green": "drive135 43/43 PASS at final bytes",
+   "issued": "pace-fix-round"
   }
  ]
 }

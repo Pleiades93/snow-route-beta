@@ -17,7 +17,11 @@ photo preview's X now returns to the invoking seat
 from every seat, the saved-clean detail included - an
 exit-stack fix, no surface change. The Streets sheet's
 note editor no longer focuses its text box on open -
-a behaviour fix, no surface change.
+a behaviour fix, no surface change. Review fixes on
+the same PR: the two duration formatters composed
+into one core, and the two keyboard drives re-staged
+so the reader's tap raises the keyboard - no surface
+changed by either.
 
 SUMMARY PHASE (Beta 1.325, 2026-12-07; review fixes
 same round: stretches count across the whole sides

@@ -102,12 +102,15 @@ function fmtDate3(iso) { const d = new Date(iso); if (isNaN(d)) return ''; retur
 // colon duration for the redesign stat cells and rows (1:24, 2:41) - presentation only; fmtDur keeps every surface
 /** @param {number} ms @returns {string} */
 function fmtHM(ms) { if (ms == null || isNaN(ms) || ms < 0) return '–'; const m = Math.round(ms / 60000); return Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0'); }
-// the Last clean cell's units form (3h16m): hours only when present, minutes always with their m
+// one duration core, two suffix sets: hours only when present, minutes always shown
+/** @param {number} ms @param {string} hu @param {string} mu @returns {string} */
+function fmtDur(ms, hu, mu) { if (ms == null || isNaN(ms) || ms < 0) return '–'; const m = Math.round(ms / 60000); const h = Math.floor(m / 60); return (h ? h + hu : '') + (m % 60) + mu; }
+// the Last clean cell's units form (3h16m)
 /** @param {number} ms @returns {string} */
-function fmtDurUnits(ms) { if (ms == null || isNaN(ms) || ms < 0) return '–'; const m = Math.round(ms / 60000); const h = Math.floor(m / 60); return (h ? h + 'h' : '') + (m % 60) + 'm'; }
-// the saved-clean row's long form (3hr 16min): the universal row template, each clean's own duration
+function fmtDurUnits(ms) { return fmtDur(ms, 'h', 'm'); }
+// the saved-clean row's long form (3hr 16min): the universal row template
 /** @param {number} ms @returns {string} */
-function fmtDurLong(ms) { if (ms == null || isNaN(ms) || ms < 0) return '–'; const m = Math.round(ms / 60000); const h = Math.floor(m / 60); return (h ? h + 'hr ' : '') + (m % 60) + 'min'; }
+function fmtDurLong(ms) { return fmtDur(ms, 'hr ', 'min'); }
 // '8:56' - minutes:seconds per ROAD km
 /** @param {number|null} msPerKm @returns {string|null} */
 function fmtPaceKm(msPerKm) { if (msPerKm == null || isNaN(msPerKm) || !isFinite(msPerKm) || msPerKm <= 0) return null; const s = Math.round(msPerKm / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
@@ -168,7 +171,7 @@ function paceInfo() {
 }
 /** @returns {string} */
 function statsLine() {
-  if (!runStart) return ''; // the title line speaks only while a clean runs: ETA and the start, never the pace rate (Andrew's ruling)
+  if (!runStart) return ''; // the title line speaks only while a clean runs: ETA and the start, never the pace rate
   const p = paceInfo();
   const bits = [];
   if (p.etaTxt) bits.push(p.etaTxt);
@@ -194,7 +197,7 @@ function renderPace() {
   const p = paceInfo();
   const ph = $('paceHead');
   if (ph) { ph.innerHTML = ''; const phT = document.createElement('span'); phT.className = 'ph-t'; phT.textContent = 'Current clean'; const phS = document.createElement('span'); phS.className = 'ph-s'; phS.textContent = (activeRoute ? activeRoute.name : '') + (runStart ? ' · started ' + fmtClock(new Date(runStart)) : ' · not started'); ph.appendChild(phT); ph.appendChild(phS); } // Beta 1.184 (Codex review, PR #22): the route name is user-controlled (a created or restored route) - it reaches this header as TEXT, never markup, the same discipline as the Streets route line; a name carrying markup must not be able to mint elements (e.g. a second #paceCancel) inside the sheet
-  // the banner is the live verdict only: idle shows none (Andrew's ruling)
+  // the banner is the live verdict only: idle shows none
   let banner = '';
   if (runStart && p.live && p.rateMh && p.refRateMh) {
     const diffMin = Math.round((totalWorkM() / p.refRateMh - totalWorkM() / p.rateMh) * 60);
@@ -396,7 +399,7 @@ function createCleanDeleteControl() {
 function backToCleans() {
   closeClean();
   histOpen = true;
-  // the panel never closed, so the return never re-opens it: its detent and scroll are the reader's (Andrew's ruling)
+  // the panel never closed, so the return never re-opens it: its detent and scroll are the reader's
   const panel = $('pacePanel');
   if (panel && !panel.classList.contains('open')) SHEETS.open(panel, null, true);
   const pad = $('pacePad'); if (pad) pad.scrollTop = pacePadScroll;
