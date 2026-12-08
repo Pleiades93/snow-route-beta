@@ -5220,6 +5220,30 @@
    "red": "drive250 A3 FAILS alone (35/36): the editor label reads 'Velmar Drive' against the pinned 'Note'",
    "green": "36/36 on the final tree (local rig, Chromium 1254)",
    "issued": "2026-12-07 photo proof phase 1"
+  },
+  {
+   "id": "photo-proof-proof1299",
+   "check": "tests/proof/proof-1299.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-1299.mjs": "24d2e2a4615aac63826b6af8856e81e446a6921a192612eeebd67fbe9deed065"
+   },
+   "mutation": "openClean leaves the detail scrolled (cv.scrollTop = 42 in place of 0, parts/app3.js)",
+   "red": "proof-1299: 10 passed, 1 failed - 'valid index disarms old confirmation and seats detail in Pace after deselection' fails on the scroll seat",
+   "green": "proof-1299: 11 passed, 0 failed on the final tree",
+   "issued": "2026-12-07 photo proof phase 1"
+  },
+  {
+   "id": "photo-proof-proof1303",
+   "check": "tests/proof/proof-1303.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-1303.mjs": "9980a129dabd67266b7502fae54b929ab7b1fbacedbaba1f2531411a837c482b"
+   },
+   "mutation": "RESTORE.plan's app check mutated to refuse every real backup (parsed.app compared against a wrong literal, parts/app4.js)",
+   "red": "proof-1303 fails: plan returns null for a valid backup and the characterization crashes on the null plan (exit 1)",
+   "green": "proof-1303: 29 passed, 0 failed on the final tree",
+   "issued": "2026-12-07 photo proof phase 1"
   }
  ]
 }

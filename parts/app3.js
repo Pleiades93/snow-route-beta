@@ -776,7 +776,7 @@ async function landPhoto(n, file) { // store first, ref second: a ref never poin
   const blob = await stampPhoto(file, n, when);
   if (!blob) { showBanner('Photo not saved', 'The picture could not be prepared'); return false; }
   const id = newPhotoId();
-  if (!(await phPut(id, blob))) { showBanner('Photo not saved', 'Storage problem - the picture is not on this phone'); return false; }
+  if (!(await phPut(id, blob))) { showBanner('Photo not saved', 'The picture is not on this phone'); return false; }
   const arr = Array.isArray(notes[n]) ? notes[n].slice() : [];
   arr.push({ k: 'photo', id, at: when.toISOString(), gps: photoFix() });
   notes[n] = arr;

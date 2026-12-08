@@ -15,6 +15,9 @@ inside two existing surfaces - the Streets sheet's note
 editor and the note modal - and adds no surface of its
 own. The hidden file field (#phFile) is never painted.
 Map reviewed; the not-blue table gains the preview row.
+Gate fix on the same PR: the photo save failure banner
+was reworded off the retired storage-problem family
+(proof-1225's fence) - no surface changed by the fix.
 
 GLOW FIX ROUND 2 (Beta 1.323, 2026-12-02): the create
 flow's paints change size, not shape. The draft line family

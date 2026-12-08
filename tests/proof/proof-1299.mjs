@@ -17,6 +17,7 @@ function element() {
       if (!selectors.has(selector)) selectors.set(selector, element());
       return selectors.get(selector);
     },
+    querySelectorAll() { return []; }, // no photo tiles exist in this proof's fixtures (Beta 1.324: openClean revokes the outgoing detail's tile URLs)
     insertBefore(child, sibling) {
       if (sibling !== this.querySelector('.cvTm')) throw new Error('unexpected insertion point');
       this.inserted = child;
@@ -30,7 +31,7 @@ const at = '2025-12-01T00:00:00.000Z';
 const stamp = Date.parse(at);
 const h = { at, km: 2, startedAt: at, pathShortened: true };
 const noTrail = { at };
-const street = { at, tMs: stamp, gapMs: 20, spanMs: 0, stamps: [stamp], noteLines: [] };
+const street = { at, tMs: stamp, gapMs: 20, spanMs: 0, stamps: [stamp], noteLines: [], photos: [] }; // Beta 1.324: the detail projection carries each street's photo refs (empty here)
 const detail = {
   count: 3, dur: { durMs: 20 }, workM: 4000, paceKm: '3m', elapsedMs: 50, paceRate: 4,
   streets: [
@@ -38,7 +39,7 @@ const detail = {
     { ...street, name: 'B', via: 'tap' },
     { ...street, name: 'C', at: null, tMs: NaN, stamps: [] },
   ],
-  notedOnly: [{ name: 'D', primary: true, noteLines: ['pending'] }, { name: 'E', primary: false, noteLines: ['other'] }],
+  notedOnly: [{ name: 'D', primary: true, noteLines: ['pending'], photos: [] }, { name: 'E', primary: false, noteLines: ['other'], photos: [] }],
 };
 const backToCleans = () => events.push('back');
 const context = vm.createContext({
@@ -61,6 +62,7 @@ const context = vm.createContext({
   ICONS: { note: 'note icon' },
 });
 const open = vm.runInContext(app3.match(/^const CLEAN_DEL_MIN_ARM_MS = [^;]+;/m)[0] + '\n' +
+  extractFn(app3, 'function photoRefs(') + '\n' + extractFn(app3, 'function revokeTileUrls(') + '\n' +
   extractFn(app3, 'function renderCleanSummary(') + '\n' + extractFn(app3, 'function renderCleanStreetRows(') + '\n' +
   extractFn(app3, 'function renderCleanNotedOnlyRows(') + '\n' + extractFn(app3, 'function createCleanDeleteControl(') + '\n' +
   extractFn(app3, 'function openClean(') + '\nopenClean', context);
