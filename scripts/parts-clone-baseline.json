@@ -980,6 +980,10 @@
     ],
     [
       "parts/head.html/#bannerIco:empty",
+      "parts/head.html/#photoView.pvOff"
+    ],
+    [
+      "parts/head.html/#bannerIco:empty",
       "parts/head.html/#rmCityListPane #crCityArrow.gone"
     ],
     [
@@ -1025,6 +1029,10 @@
     [
       "parts/head.html/#bannerLine:empty",
       "parts/head.html/#mapNote.hidden"
+    ],
+    [
+      "parts/head.html/#bannerLine:empty",
+      "parts/head.html/#photoView.pvOff"
     ],
     [
       "parts/head.html/#bannerLine:empty",
@@ -1088,6 +1096,10 @@
     ],
     [
       "parts/head.html/#brandLayer.cut",
+      "parts/head.html/#photoView.pvOff"
+    ],
+    [
+      "parts/head.html/#brandLayer.cut",
       "parts/head.html/#rmCityListPane #crCityArrow.gone"
     ],
     [
@@ -1125,6 +1137,10 @@
     [
       "parts/head.html/#brandLayer.off, #brandLayer.parked",
       "parts/head.html/#mapNote.hidden"
+    ],
+    [
+      "parts/head.html/#brandLayer.off, #brandLayer.parked",
+      "parts/head.html/#photoView.pvOff"
     ],
     [
       "parts/head.html/#brandLayer.off, #brandLayer.parked",
@@ -1172,6 +1188,10 @@
     ],
     [
       "parts/head.html/#centreBtn.hidden",
+      "parts/head.html/#photoView.pvOff"
+    ],
+    [
+      "parts/head.html/#centreBtn.hidden",
       "parts/head.html/#rmCityListPane #crCityArrow.gone"
     ],
     [
@@ -1201,6 +1221,10 @@
     [
       "parts/head.html/#confirmPill.hidden",
       "parts/head.html/#mapNote.hidden"
+    ],
+    [
+      "parts/head.html/#confirmPill.hidden",
+      "parts/head.html/#photoView.pvOff"
     ],
     [
       "parts/head.html/#confirmPill.hidden",
@@ -1288,6 +1312,10 @@
     ],
     [
       "parts/head.html/#mapNote.hidden",
+      "parts/head.html/#photoView.pvOff"
+    ],
+    [
+      "parts/head.html/#mapNote.hidden",
       "parts/head.html/#rmCityListPane #crCityArrow.gone"
     ],
     [
@@ -1321,6 +1349,34 @@
     [
       "parts/head.html/#mapNote:not(.hidden)",
       "parts/head.html/.modal:not(.hidden) .card"
+    ],
+    [
+      "parts/head.html/#photoView.pvOff",
+      "parts/head.html/#rmCityListPane #crCityArrow.gone"
+    ],
+    [
+      "parts/head.html/#photoView.pvOff",
+      "parts/head.html/#routeMenu:not(.tab) #rmClose"
+    ],
+    [
+      "parts/head.html/#photoView.pvOff",
+      "parts/head.html/#selPop.hidden"
+    ],
+    [
+      "parts/head.html/#photoView.pvOff",
+      "parts/head.html/#spdPill.hidden"
+    ],
+    [
+      "parts/head.html/#photoView.pvOff",
+      "parts/head.html/#xPreStat:empty"
+    ],
+    [
+      "parts/head.html/#photoView.pvOff",
+      "parts/head.html/.modal.hidden"
+    ],
+    [
+      "parts/head.html/#photoView.pvOff",
+      "parts/head.html/@media (prefers-reduced-motion: reduce)/#spdNum .subtleOld"
     ],
     [
       "parts/head.html/#rmCityListPane #crCityArrow.gone",

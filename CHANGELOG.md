@@ -1,5 +1,34 @@
 # Changelog
 
+## Beta 1.324 — 2026-12-07
+
+Photo proof (Andrew's go of 2026-12-07, after the
+interactive try-outs): a street's note editor - in the
+Streets menu and in the street pop-up alike - gains a
+photo section under the note text: an Add tile that
+opens the phone's own camera sheet, then one grid of
+square tiles with each photo's time. A photo is shrunk,
+stamped in the picture itself (street, date and time,
+film-camera print in the corner) and stored on the
+phone; the note record keeps the same facts plus the
+GPS fix of the moment, or says there was none. Tapping
+a photo opens it full-screen, whole picture never
+cropped, with a Delete that arms and confirms on the
+second tap. The Streets editor's label now just says
+Note (the street's name already heads its row). Photos
+ride the backup: when a backup references photos it
+leaves as one package file (records plus a file per
+photo) and restoring the package puts both back; a
+photo that cannot be restored is named in the restore
+report, and pasted text stays records-only, as its
+wording now says. A past clean shows its streets'
+photos in the tap-open view, with the same preview and
+delete. One fake clean from Dec 6, with its five
+stamped photos, is planted once on a phone whose
+cleans store is empty, so the feature can be tried;
+it deletes like any clean, photos and all. Plus 0
+maintenance PRs since Beta 1.323.
+
 ## Beta 1.323 — 2026-12-02
 
 Create glow fix round 2 (Andrew's report of 2026-12-02,

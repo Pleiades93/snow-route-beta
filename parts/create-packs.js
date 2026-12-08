@@ -13,6 +13,7 @@ function readUserPacks() { // the stored record, or null when unreadable (strict
 function loadUserPacks() { const r = readUserPacks(); return r || {}; }
 // ===== created routes in IndexedDB, one record each ===== a save touches only its route; every write verified by read-back
 const UP_IDB_NAME = 'snowroute-userdata', UP_IDB_STORE = 'packs';
+const PH_IDB_STORE = 'photos'; // photo files share the packs database (version 2): one opener upgrades both stores in place
 const UP_MIG_KEY = 'snowroute.v2.userpacks.migrated'; // '1' once a legacy drain completed with parity verified; boot reads the legacy record whenever present, marker or not
 const UP_READ_FAILED = {}; // a failed store read stays distinguishable from an absent route: overwriting an unread route is refused before writing
 const UP_TX_FAILED = {}; // internal: a store transaction that errored, aborted, or never opened - distinct from a successful read of an absent key
@@ -26,7 +27,8 @@ return '{' + Object.keys(v).sort().map(k => JSON.stringify(k) + ':' + upCanon(v[
 } // key-order-insensitive canonical form: IndexedDB round-trips are not byte channels, so equality judges content, never key order
 /** @returns {Promise<any>} */
 function upIdbOpen() { return new Promise(res => { let rq; try { rq = indexedDB.open(UP_IDB_NAME,
-  1); } catch (e) { res(null); return; } rq.onupgradeneeded = () => { const db = rq.result; if (!db.objectStoreNames.contains(UP_IDB_STORE)) db.createObjectStore(UP_IDB_STORE,
+  2); } catch (e) { res(null); return; } rq.onupgradeneeded = () => { const db = rq.result; if (!db.objectStoreNames.contains(UP_IDB_STORE)) db.createObjectStore(UP_IDB_STORE,
+  { keyPath: 'id' }); if (!db.objectStoreNames.contains(PH_IDB_STORE)) db.createObjectStore(PH_IDB_STORE,
   { keyPath: 'id' }); }; rq.onsuccess = () => res(rq.result); rq.onerror = () => res(null); rq.onblocked = () => res(null); });
 }
 /** @param {string} mode @param {(store: AppIdbStore) => AppIdbRequest} fn @returns {Promise<any>} */
@@ -55,6 +57,34 @@ async function upDel(id) { const w = await upTx('readwrite', st => st.delete(id)
 if (w === UP_TX_FAILED) return false;
 return (await upGet(id)) === null;
 } // deletion likewise: verified absent before the caller may treat the route as gone
+// ===== photo files in the same database ===== one cached connection; every write verified by read-back, like the packs above
+let phDbPromise = /** @type {Promise<any>|null} */ (null);
+/** @returns {Promise<any>} */
+function phDb() { if (!phDbPromise) { phDbPromise = upIdbOpen().then(db => { if (!db) phDbPromise = null; return db; }); } return phDbPromise; }
+/** @param {string} mode @param {(store: AppIdbStore) => AppIdbRequest} fn @returns {Promise<any>} */
+async function phTx(mode, fn) { const db = await phDb(); if (!db) return UP_TX_FAILED;
+return new Promise(res => {
+/** @type {AppIdbRequest|undefined} */
+let req; try { const tx = db.transaction(PH_IDB_STORE, mode);
+const failTx = () => res(UP_TX_FAILED);
+tx.oncomplete = () => res(req ? req.result : true); tx.onerror = failTx; tx.onabort = failTx;
+req = fn(tx.objectStore(PH_IDB_STORE)); } catch (e) { res(UP_TX_FAILED); } });
+}
+/** @param {string} id @returns {Promise<any>} */
+async function phGet(id) { const rec = await phTx('readonly', st => { return st.get(id); }); return rec === UP_TX_FAILED ? UP_READ_FAILED : (rec === undefined ? null : rec); }
+/** @param {string} id @param {Blob} blob @returns {Promise<boolean>} */
+async function phPut(id, blob) { const w = await phTx('readwrite', st => st.put({ id, blob }));
+if (w === UP_TX_FAILED) return false;
+const back = await phGet(id);
+return !!back && back !== UP_READ_FAILED && !!back.blob && back.blob.size === blob.size && back.blob.type === blob.type;
+} // a photo counts as stored only when it reads back the same size and type
+/** @param {string} id @returns {Promise<boolean>} */
+async function phDel(id) { const w = await phTx('readwrite', st => { return st.delete(id); });
+return w !== UP_TX_FAILED && (await phGet(id)) === null;
+} // deletion likewise: verified absent before the caller may treat the photo as gone
+/** @returns {Promise<Map<string,Blob>|null>} */
+async function phGetAll() { const all = await phTx('readonly', st => { return st.getAll(); }); if (all === UP_TX_FAILED || !Array.isArray(all)) return null;
+const map = new Map(); for (const rec of all) if (rec && typeof rec.id === 'string' && rec.blob) map.set(rec.id, rec.blob); return map; }
 /** @returns {Promise<UserPacksStatus>} */
 async function initUserPacks() { // migration + boot registration; never blocks boot: on failure the app runs on legacy data and the drain retries
   const result = { state: 'done', fromStore: 0, fromLegacy: 0, drained: 0, migrated: false, legacyDeleted: false };

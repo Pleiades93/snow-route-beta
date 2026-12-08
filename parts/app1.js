@@ -719,6 +719,7 @@ BOARD.loadCoverage();
 BOARD.loadSides();
   reconcileInterruptedFinish(rawHistory); // resolve a finish that died between gates, before rendering; judged on raw, not the sanitized array
   completeFinishCleanup(); // complete a committed finish's metadata cleanup if its writes failed and a reload outlived the in-memory retry
+  maybeSeedDemoClean() /* write-safe: the seed verifies every write itself and stays silent on failure */; // the one-time demo clean (app3), planted only into an empty cleans store
 }
 // signature: the entry's runId === stored start - marked board, entry removed; cleared board, finish stands
 /** @param {HistoryEntry[]} rawHistory @returns {void} */ function reconcileInterruptedFinish(rawHistory) {

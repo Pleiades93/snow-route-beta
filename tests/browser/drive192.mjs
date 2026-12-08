@@ -141,8 +141,8 @@ try {
   await ev(`(() => { const r = [...document.querySelectorAll('.srow')].find(x => x.querySelector('.nm').textContent === 'Velmar Drive'); r.querySelector('.nwrap').click(); return true; })()`);
   await poll(`typeof NOTEEDIT !== 'undefined' && NOTEEDIT.openFor === 'Velmar' && !!document.querySelector('.noteEd textarea')`, 10000);
   const e0 = await J(`(() => ({ lbl: document.querySelector('.noteEd .nedLbl').textContent, save: !!document.querySelector('.noteEd .nedSave'), done: !!document.querySelector('.noteEd .nedDone') }))()`);
-  ok('S10 a row tap opens the note editor with the street-name label and Save/Done actions | ' + JSON.stringify(e0),
-    e0.lbl === 'Velmar Drive' && e0.save === true && e0.done === true);
+  ok('S10 a row tap opens the note editor with the Note label and Save/Done actions | ' + JSON.stringify(e0),
+    e0.lbl === 'Note' && e0.save === true && e0.done === true);
   await ev(`(() => { const ta = document.querySelector('.noteEd textarea'); ta.value = 'drive192 note'; ta.dispatchEvent(new Event('input', { bubbles: true })); document.querySelector('.noteEd .nedSave').click(); return true; })()`); await sleep(300);
   const e1 = await J(`(() => { const r = [...document.querySelectorAll('.srow')].find(x => x.querySelector('.nm').textContent === 'Velmar Drive');
     const r2 = [...document.querySelectorAll('.srow')].find(x => x.querySelector('.nm').textContent === 'Astona Boulevard');

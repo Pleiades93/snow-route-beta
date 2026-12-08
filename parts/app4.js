@@ -33,7 +33,7 @@ function buildGpx() { // segmentation (gap rule, session-start splits, the marke
 }
 let xMode = 'menu';
 /** @param {string} mode */
-function showX(mode) { // the backup pane is a menu tree, not a form; Backup (JSON)'s save prompt IS the share
+function showX(mode) { // the backup pane is a menu tree, not a form; Backup's save prompt IS the share
   xMode = mode;
   const menu = mode === 'menu', restore = mode === 'restore', text = mode === 'text';
   $('xOpts').style.display = menu ? '' : 'none';
@@ -44,7 +44,8 @@ function showX(mode) { // the backup pane is a menu tree, not a form; Backup (JS
   ta.readOnly = !text;
   $('xImp').style.display = text ? '' : 'none';
   $('xTitle').textContent = menu ? 'Backup' : restore ? 'Restore' : 'Import Text';
-  if (text) { ta.value = ''; ta.placeholder = 'Paste a backup here, then tap Import backup'; }
+  if (text) { ta.value = ''; ta.placeholder = 'Paste a backup here, then tap Import backup. '
+    + 'Text carries the records only - photos travel in the backup file.'; } // the two doors stay honestly apart: text is records-only, the file is the full package
 }
 function openExport() { showX('menu'); showSetPane('setBackupPane'); $('setVer').textContent = $('ver').textContent; $('setMenu').classList.add('open'); } // opening Backup lands on the backup menu (the maps download lives in Status)
 $('xBak').addEventListener('click', () => shareBackup());
@@ -53,8 +54,18 @@ $('xRes').addEventListener('click', () => showX('restore'));
 $('swFixLog').addEventListener('click', () => { fixLogSetEnabled(!fixLogIsEnabled()); renderSwitch($('swFixLog'), fixLogIsEnabled()); });
 $('xImpText').addEventListener('click', () => showX('text'));
 $('xImpFile').addEventListener('click', () => $('xFile').click());
-$('xFile').addEventListener('change', async () => { const f = $('xFile').files && $('xFile').files[0]; $('xFile').value = ''; if (!f) return; let t = ''; try { t = await f.text(); } catch (e) { return; } $('xText').value = t;
-doRestore(); }); // Import JSON: the picked file feeds the SAME restore path as pasted text - one validator, one verdict, no second door to keep honest
+$('xFile').addEventListener('change', async () => { const f = $('xFile').files && $('xFile').files[0]; $('xFile').value = ''; if (!f) return;
+  const head = new Uint8Array(await f.slice(0, 2).arrayBuffer());
+  if (head[0] === 0x50 && head[1] === 0x4B) { // the backup package: its records feed the SAME restore path; its photos ride the restore plan
+    const members = await zipRead(f); if (!members) return;
+    const jsonBlob = members.get('snowroute-backup.json'); if (!jsonBlob) return;
+    zipRestorePhotos = new Map();
+    for (const [name, blob] of members) { const m = /^photos\/(.+)\.jpg$/.exec(name); if (m) zipRestorePhotos.set(m[1], blob); }
+    $('xText').value = await jsonBlob.text();
+    doRestore(); return;
+  }
+  let t = ''; try { t = await f.text(); } catch (e) { return; } $('xText').value = t;
+  doRestore(); }); // Import file: the picked file feeds the SAME restore path as pasted text - one validator, one verdict
 /** @param {Blob} blob @param {string} name */
 function dl(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 400); }
 /** @param {RoutePack} pack @returns {SnapshotGeometry} */
@@ -182,6 +193,78 @@ const ENVELOPE = {
     return o;
   },
 };
+// ===== BACKUP PACKAGE ===== photos ride the file backup as one zip: records plus one member per photo
+/** @param {any} o @returns {string[]} */
+function backupPhotoIds(o) { // every photo id the built backup references, read from its own notes and history fields
+  const ids = new Set();
+  /** @param {any} v */
+  const scan = v => { const parsed = typeof v === 'string' ? parseJ(v, null) : v; if (!parsed || typeof parsed !== 'object') return;
+    for (const n of Object.keys(parsed)) { const arr = parsed[n]; if (Array.isArray(arr)) for (const e of arr) if (e && e.k === 'photo' && typeof e.id === 'string') ids.add(e.id); } };
+  if (o && o.routes) for (const rid of Object.keys(o.routes)) { const d = o.routes[rid]; if (!d) continue; scan(d.notes);
+    const hist = typeof d.hist === 'string' ? parseJ(d.hist, []) : []; if (Array.isArray(hist)) for (const h of hist) scan(h && h.notes); }
+  return [...ids];
+}
+/** @param {string} json @returns {Promise<{blob: Blob, missing: number}|null>} */
+async function buildBackupPackage(json) { // null when the backup references no photos: the plain JSON hand-off stands exactly as before
+  let o; try { o = JSON.parse(json); } catch (e) { return null; }
+  const ids = backupPhotoIds(o);
+  if (!ids.length) return null;
+  const members = [{ name: 'snowroute-backup.json', data: new Blob([json], { type: 'application/json' }) }];
+  let missing = 0;
+  for (const id of ids) { const rec = await phGet(id); if (rec && rec !== UP_READ_FAILED && rec.blob) members.push({ name: 'photos/' + id + '.jpg', data: rec.blob }); else missing++; }
+  return { blob: await zipWrite(members), missing }; // a referenced photo whose file is gone is counted and reported, never silently dropped
+}
+const ZIP_CRC_TABLE = (() => { const t = []; for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1); t[n] = c >>> 0; } return t; })();
+/** @param {Uint8Array} u8 @returns {number} */
+function zipCrc(u8) { let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = ZIP_CRC_TABLE[(c ^ u8[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+/** @param {{name: string, data: Blob}[]} members @returns {Promise<Blob>} */
+async function zipWrite(members) { // a minimal STORE-method zip: JPEGs do not compress further and the records JSON is small
+  const enc = new TextEncoder(); const chunks = [], central = []; let off = 0;
+  for (const m of members) {
+    const nameB = enc.encode(m.name); const buf = new Uint8Array(await m.data.arrayBuffer());
+    const crc = zipCrc(buf), size = buf.length;
+    const lh = new DataView(new ArrayBuffer(30));
+    lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); // signature, version, UTF-8 flag (method stays STORE)
+    lh.setUint32(14, crc, true); lh.setUint32(18, size, true); lh.setUint32(22, size, true); lh.setUint16(26, nameB.length, true);
+    chunks.push(new Uint8Array(lh.buffer), nameB, buf);
+    const ch = new DataView(new ArrayBuffer(46));
+    ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true);
+    ch.setUint32(16, crc, true); ch.setUint32(20, size, true); ch.setUint32(24, size, true); ch.setUint16(28, nameB.length, true); ch.setUint32(42, off, true);
+    central.push(new Uint8Array(ch.buffer), nameB);
+    off += 30 + nameB.length + size;
+  }
+  const cdSize = central.reduce((s, c) => s + c.length, 0);
+  const end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true); end.setUint16(8, members.length, true); end.setUint16(10, members.length, true);
+  end.setUint32(12, cdSize, true); end.setUint32(16, off, true);
+  return new Blob([...chunks, ...central, new Uint8Array(end.buffer)], { type: 'application/zip' });
+}
+/** @param {Blob} blob @returns {Promise<Map<string,Blob>|null>} */
+async function zipRead(blob) { // walks the central directory; every member's CRC verifies before the package is trusted at all
+  const buf = new Uint8Array(await blob.arrayBuffer());
+  if (buf.length < 22 || buf[0] !== 0x50 || buf[1] !== 0x4B) return null;
+  const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+  let eocd = -1;
+  for (let i = buf.length - 22; i >= Math.max(0, buf.length - 22 - 65536); i--) { if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; } }
+  if (eocd < 0) return null;
+  const count = dv.getUint16(eocd + 10, true); let p = dv.getUint32(eocd + 16, true);
+  const out = new Map();
+  for (let i = 0; i < count; i++) {
+    if (p + 46 > buf.length || dv.getUint32(p, true) !== 0x02014b50) return null;
+    const method = dv.getUint16(p + 10, true), crc = dv.getUint32(p + 16, true), size = dv.getUint32(p + 20, true);
+    const nLen = dv.getUint16(p + 28, true), xLen = dv.getUint16(p + 30, true), cLen = dv.getUint16(p + 32, true);
+    const name = new TextDecoder().decode(buf.subarray(p + 46, p + 46 + nLen));
+    const lOff = dv.getUint32(p + 42, true);
+    if (lOff + 30 > buf.length || dv.getUint32(lOff, true) !== 0x04034b50) return null;
+    const lnLen = dv.getUint16(lOff + 26, true), lxLen = dv.getUint16(lOff + 28, true);
+    const data = buf.subarray(lOff + 30 + lnLen + lxLen, lOff + 30 + lnLen + lxLen + size);
+    if (method !== 0 || data.length !== size || zipCrc(data) !== crc) return null; // an unverifiable member refuses the package, never a partial restore
+    out.set(name, new Blob([data], { type: name.endsWith('.jpg') ? 'image/jpeg' : 'application/octet-stream' }));
+    p += 46 + nLen + xLen + cLen;
+  }
+  return out;
+}
+let zipRestorePhotos = /** @type {Map<string,Blob>|null} */ (null); // a picked package's photo members, waiting for the restore they rode in with
 function backupObj() { return ENVELOPE.strict(); } // the doorway - the strict policy is ENVELOPE.strict (above)
 function buildBackup() { const o = backupObj(); return o ? JSON.stringify(o, null, 1) : null; }
 let recoveryDisclosure = /** @type {string[]|null} */ (null); // Routes excluded from the last recovery build.
@@ -189,7 +272,13 @@ let strictDisclosure = /** @type {string[]|null} */ (null); // Routes whose defi
 function recoveryObj() { return ENVELOPE.recovery(); } // the doorway - the recovery policy is ENVELOPE.recovery (above)
 function buildRecovery() { const o = recoveryObj(); return o ? JSON.stringify(o, null, 1) : null; }
 // downloadBackup follows the one-button rule: a build failure is the recovery fallback, never a dead-end refusal
-function downloadBackup() { const b = buildBackup(); if (!b) { shareRecovery(true); return; } dl(new Blob([b], { type: 'application/json' }), 'snowroute-backup.json'); noteExported(); }
+async function downloadBackup() { const b = buildBackup(); if (!b) { shareRecovery(true); return; }
+  const pkg = await buildBackupPackage(b);
+  if (pkg) { dl(pkg.blob, 'snowroute-backup.zip'); noteExported(); noteMissingPhotos(pkg.missing); return; }
+  dl(new Blob([b], { type: 'application/json' }), 'snowroute-backup.json'); noteExported(); }
+/** @param {number} missing @returns {void} */
+function noteMissingPhotos(missing) { if (missing) showBanner('Backup saved',
+  missing + (missing === 1 ? ' photo is' : ' photos are') + ' no longer stored on this phone - not in this backup'); } // a referenced photo with no file is reported, never silently dropped
 function clearTrailAll() { // the clearing stays as a callable piece (guard, storage honesty intact) so a re-homed button wires to it
   trail = []; trailSessions = []; const okSessClr = saveSess().ok; if (!okSessClr) markDirty('sess'); // the markers describe this trail - clearing the trail clears them; the marker write is CHECKED like the trail write
   const okTrailClr = saveTrail().ok;
@@ -518,7 +607,7 @@ function mergeRestoreEntries(entries, allPacks) {
 }
 // two halves: the planner validates and writes nothing; the coordinator transacts (fence, snapshot, writes, rollback, commit, report)
 const RESTORE = {
-  /** @param {*} parsed @returns {any} */ plan(parsed) {
+  /** @param {*} parsed @param {Map<string,Blob>|null} [photos] @returns {any} */ plan(parsed, photos) {
     if (!parsed || parsed.app !== 'snowroute-backup') { return null; }
     const FIELD_SHAPES = /** @type {Record<string,string>} */ ({ done: 'arr', times: 'obj', hist: 'arr', notes: 'obj', via: 'obj', trail: 'arr', cov: 'obj', sides: 'obj', sess: 'arr' });
     const entries = /** @type {[string,any][]} */ ([]); // validated backup candidates, before merge
@@ -607,7 +696,7 @@ const RESTORE = {
       const scope = allPacks.flatMap(p => [...slotKeys(/** @type {string} */ (p.id)), routeKeys(/** @type {string} */ (p.id)).finclean]);
       if (restoredPacks) scope.push(USERPACKS_KEY);
       scope.push(LS_GLOBAL.night, LS_GLOBAL.nightExp, SETTINGS_KEY, LS.fixlog);
-      return { entries: writes, restoredPacks, packPriors, scope, ...report };
+      return { entries: writes, restoredPacks, packPriors, scope, photos: photos || null, ...report }; // the package's photos ride the plan; execute lands them only after the records do
     };
     const packIds = Object.keys(restoredPacks || {});
     if (packIds.length) return (async () => {
@@ -698,8 +787,11 @@ const RESTORE = {
       }
     }
     if (restoredPacks) for (const rid of Object.keys(restoredPacks)) userPackCache[rid] = restoredPacks[rid]; // the cache joins the commit: it must never describe a state that was rolled back or never written
+    // the package's photos land now - after the records, never before a rollback could strand them
+    if (plan.photos && plan.photos.size) { let phFailed = 0; for (const [pid, pblob] of plan.photos) { if (!(await phPut(pid, pblob))) phFailed++; } if (phFailed) plan.photoDropped = phFailed; }
     // the drop report reaches the user: a restore that dropped something says so, once, in one line
     const dropped = [];
+    if (plan.photoDropped) dropped.push(plan.photoDropped + (plan.photoDropped === 1 ? ' photo' : ' photos') + ' could not be restored');
     if (plan.snapDropped) dropped.push('a run snapshot was dropped (it did not validate)');
     if (plan.droppedNames) dropped.push('the file names ' + plan.droppedNames + (plan.droppedNames === 1 ? ' street' : ' streets') + ' the routes do not know');
     if (plan.deadSkipped && plan.deadSkipped.length) dropped.push(plan.deadSkipped.length + (plan.deadSkipped.length === 1 ? ' route this phone no longer has was' : ' routes this phone no longer has were') + ' skipped');
@@ -709,8 +801,8 @@ const RESTORE = {
     setTimeout(() => location.reload(), dropped.length ? 3000 : 600); // a shown banner gets its full stay before the reload
   },
 };
-/** @param {any} parsed @returns {Promise<void>} */
-function restoreBackup(parsed) { const planned = /** @type {Promise<any>} */ (RESTORE.plan(parsed));
+/** @param {any} parsed @param {Map<string,Blob>|null} [photos] @returns {Promise<void>} */
+function restoreBackup(parsed, photos) { const planned = /** @type {Promise<any>} */ (RESTORE.plan(parsed, photos || null));
 if (!planned) return Promise.resolve();
 if (typeof planned.then === 'function') return planned.then(plan => (plan ? RESTORE.execute(plan) : undefined));
 return RESTORE.execute(planned); } // the doorway: plan validates, execute transacts; a synchronous plan executes in the same tick
@@ -718,9 +810,10 @@ let restoreInFlight = false; // single-flight: a second tap or file pick mid-res
 function doRestore() {
   if (restoreInFlight) return;
   let parsed;
-  try { parsed = JSON.parse($('xText').value); } catch (e) { return; }
+  try { parsed = JSON.parse($('xText').value); } catch (e) { zipRestorePhotos = null; return; }
+  const photos = zipRestorePhotos; zipRestorePhotos = null; // the package's photos belong to THIS restore only - a later paste can never inherit them
   restoreInFlight = true;
-  Promise.resolve(restoreBackup(parsed)).catch(() => {}).finally(() => { restoreInFlight = false; }); // restoreBackup reports its own refusals; this catch is belt-and-braces so the flag can never wedge the door
+  Promise.resolve(restoreBackup(parsed, photos)).catch(() => {}).finally(() => { restoreInFlight = false; }); // restoreBackup reports its own refusals; this catch is belt-and-braces so the flag can never wedge the door
 }
 $('xImp').addEventListener('click', () => doRestore());
 
@@ -1060,6 +1153,12 @@ function noteExported() { // the 'Last backup' stamp rides the export record as 
 async function shareBackup() { // one tap backs up and asks where to save (file share, text share, download); cancelling is a shrug
   const b = buildBackup();
   if (!b) { shareRecovery(true); return; } // one Backup button: a build failure falls back automatically to the recovery export; a cancelled share never reaches here
+  const pkg = await buildBackupPackage(b);
+  if (pkg) { // photos are referenced: the package is the hand-off, never the bare records (they would strand the pictures)
+    let f = null; try { f = new File([pkg.blob], 'snowroute-backup.zip', { type: 'application/zip' }); } catch (e) { /* older engine: the download below still works */ }
+    if (f && navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }); noteExported(); noteMissingPhotos(pkg.missing); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+    dl(pkg.blob, 'snowroute-backup.zip'); noteExported(); noteMissingPhotos(pkg.missing); return;
+  }
   let f = null; try { f = new File([b], 'snowroute-backup.json', { type: 'application/json' }); } catch (e) { /* older engine: the text share below still works */ }
   if (f && navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }); noteExported(); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
   if (navigator.share) { try { await navigator.share({ text: b }); noteExported(); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
@@ -1069,6 +1168,13 @@ async function shareBackup() { // one tap backs up and asks where to save (file 
 async function shareRecovery(viaFallback) {
   const b = buildRecovery();
   if (!b) { return; }
+  const pkg = await buildBackupPackage(b);
+  if (pkg) { // the recovery file carries photos the same way: one package, reported missing files and all
+    let f = null; try { f = new File([pkg.blob], 'snowroute-backup.zip', { type: 'application/zip' }); } catch (e) { /* older engine: the download below still works */ }
+    if (f && navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }); noteExported();
+      if (viaFallback) showBanner('Backup not saved', 'A recovery backup was shared instead'); noteMissingPhotos(pkg.missing); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+    dl(pkg.blob, 'snowroute-backup.zip'); noteExported(); if (viaFallback) showBanner('Backup not saved', 'A recovery backup was downloaded instead'); noteMissingPhotos(pkg.missing); return;
+  }
   /** @param {string} how */
   const backupHandedOff = how => { // the fallback banner names what actually happened: shared, or downloaded
     noteExported();

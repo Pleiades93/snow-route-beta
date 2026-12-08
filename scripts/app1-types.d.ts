@@ -81,7 +81,7 @@ type TxOutcome = { outcome: string, failedStep: string | null, failKind?: string
 type Snap = { at: number, pieces: PiecesMap, pieceTimes: PieceTimesMap, done: string[], times: { [street: string]: string }, via: { [street: string]: string }, cov: { [street: string]: number[] } };
 
 /** One per-street note/flag entry: {k, at, text?} (schema, v4.notes row). */
-type NoteEntry = { k: string, at: string, text?: string };
+type NoteEntry = { k: string, at: string, text?: string, id?: string, gps?: number[] | null };
 
 /** One archived clean: {at, items, via, notes, sides, km, startedAt, path?} (schema, History entry section). runId is CODE-ONLY (Beta 1.104, app3 finishRun) - the schema's History entry line does not list it. */
 type HistoryEntry = { at: string, items: { [street: string]: string | null }, via: { [street: string]: string }, notes: { [street: string]: NoteEntry[] }, sides: SidesRecord, km: number, startedAt: string | null, path?: TrailPoint[], runId?: number, workM?: number, totalWorkM?: number, geoFP?: string, pathShortened?: boolean }; // Beta 1.167 (B2/B5): workM/totalWorkM/geoFP are the finish-baked pace figures; pathShortened flags a trail-cap-truncated saved path. All four are absent on pre-1.167 entries, which derive exactly as before
@@ -193,10 +193,10 @@ type ArchiveSnap = HistoryEntry & { gpsGap?: boolean };
 type CleanSummary = { count: number, dur: { count: number, durMs: number, start: number } | null, workM: number, paceKm: string | null };
 
 /** One street row of CLEAN.detail's projection (app3). */
-type CleanStreet = { name: string, at: string | null, tMs: number, gapMs: number, stamps: number[], spanMs: number, via: string | undefined, noteLines: string[] };
+type CleanStreet = { name: string, at: string | null, tMs: number, gapMs: number, stamps: number[], spanMs: number, via: string | undefined, noteLines: string[], photos: NoteEntry[] };
 
 /** One noted-but-not-cleaned row of CLEAN.detail's projection (app3). */
-type CleanNoted = { name: string, primary: boolean, noteLines: string[] };
+type CleanNoted = { name: string, primary: boolean, noteLines: string[], photos: NoteEntry[] };
 
 /** CLEAN.detail's projection (app3): everything the clean-detail view renders. */
 type CleanDetail = { count: number, dur: { count: number, durMs: number, start: number } | null, workM: number, paceKm: string | null, elapsedMs: number, paceRate: number | null, streets: CleanStreet[], notedOnly: CleanNoted[] };
@@ -785,7 +785,22 @@ declare class AbortController {
 declare class Blob {
   constructor(parts?: any[], options?: { type?: string });
   size: number;
+  type: string;
   text(): Promise<string>;
+  arrayBuffer(): Promise<ArrayBuffer>;
+  slice(start?: number, end?: number): Blob;
+}
+
+declare function createImageBitmap(source: any, options?: any): Promise<any>;
+
+/** The image element surface the photo decode fallback uses. */
+declare class Image {
+  constructor();
+  naturalWidth: number;
+  naturalHeight: number;
+  src: string;
+  onload: any;
+  onerror: any;
 }
 
 /** The file surface the share and import paths use. */

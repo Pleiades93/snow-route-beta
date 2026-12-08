@@ -70,7 +70,7 @@ await sleep(300);
 await ev(`(() => { const r = [...document.querySelectorAll('.srow')].find(x => ['Velmar Drive', 'Velmar'].includes((x.querySelector('.nm') || {}).textContent)); if (r) r.click(); return true; })()`);
 const A3 = await poll(`!!document.querySelector('.noteEd .nedLbl')`, 10000);
 const A4 = A3 ? await ev(`document.querySelector('.noteEd .nedLbl').textContent`) : 'NO EDITOR';
-ok('A3 the note editor label shows the full name | ' + A4, A4 === 'Velmar Drive');
+ok('A3 the note editor label reads Note (the street name already heads the row) | ' + A4, A4 === 'Note');
 await ev(`(() => { const b = document.querySelector('.noteEd .nedDone'); if (b) b.click(); return true; })()`);
 await sleep(300);
 
@@ -130,9 +130,9 @@ ok('C2 the note saves under the SHORT key and reads back (display-only) | ' + JS
 
 // ---------- D: Previous cleans rows (both lists) ----------
 const D = await J(`(() => { const host = document.createElement('div'); document.body.appendChild(host);
-  renderCleanStreetRows(host, { streets: [{ name: 'Velmar', tMs: 1700000000000, gapMs: 0, stamps: [], spanMs: 0, noteLines: [], at: '', via: '' }] });
+  renderCleanStreetRows(host, {}, { streets: [{ name: 'Velmar', tMs: 1700000000000, gapMs: 0, stamps: [], spanMs: 0, noteLines: [], photos: [], at: '', via: '' }] });
   const host2 = document.createElement('div'); document.body.appendChild(host2);
-  renderCleanNotedOnlyRows(host2, { notedOnly: [{ name: 'Astona', primary: true, noteLines: ['noted'] }] });
+  renderCleanNotedOnlyRows(host2, {}, { notedOnly: [{ name: 'Astona', primary: true, noteLines: ['noted'], photos: [] }] });
   const out = { cleaned: (host.querySelector('.cvNm') || {}).textContent || '', noted: (host2.querySelector('.cvNm') || {}).textContent || '' };
   host.remove(); host2.remove(); return out; })()`);
 ok('D1 Previous cleans rows show full names (cleaned + noted-only) | ' + JSON.stringify(D),

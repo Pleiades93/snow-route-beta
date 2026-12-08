@@ -4,13 +4,13 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "canonical_registry_sha256": "e6fe73d1ab49102392a784247d6095b84aa7efc622a0a311a216cc48d5a65e06",
+  "canonical_registry_sha256": "54366bb5401a23298f418bdda3f3e87c5cb6e5f49f8af9d5f85bc59371526e13",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "canonical": 1995,
-   "included": 1961,
+   "canonical": 2008,
+   "included": 1974,
    "excluded_total": 34,
    "excluded_by_reason": {
     "target outside the repo tree": 20,
@@ -560,10 +560,10 @@
   {
    "added": "2026-11-23",
    "file": "parts/app4.js",
-   "fix": "Architecture #8 (Beta 1.280): restoreBackup dispatches plan -> execute with NO intervening await of its own - a synchronously produced plan executes in the same tick, preserving the one-flow restore's suspension contract (it suspended only at the created-route store reads; the restore drives read the outcome toast synchronously). If this probe fails, check whether an unconditional await crept back into the doorway.",
+   "fix": "Architecture #8 (Beta 1.280): restoreBackup dispatches plan -> execute with NO intervening await of its own - a synchronously produced plan executes in the same tick, preserving the one-flow restore's suspension contract (it suspended only at the created-route store reads; the restore drives read the outcome toast synchronously). If this probe fails, check whether an unconditional await crept back into the doorway. Beta 1.324: the doorway gains the backup package's photo map as a second argument, threaded plan -> execute the same way; the same-tick contract is unchanged.",
    "fix_id": "arch8-restore-1280",
    "id": "arch8-restore-doorway",
-   "pattern": "function restoreBackup(parsed) { const planned = /** @type {Promise<any>} */ (RESTORE.plan(parsed));",
+   "pattern": "function restoreBackup(parsed, photos) { const planned = /** @type {Promise<any>} */ (RESTORE.plan(parsed, photos || null));",
    "type": "grep_present"
   },
   {
@@ -11181,10 +11181,10 @@
   {
    "added": "2026-12-01",
    "file": "parts/app2.js",
-   "fix": "Note Editor Label Phase (Beta 1.319, Andrew's decision of 2026-12-01): the Streets sheet's inline note editor heads itself with the street name alone. drive192 S10 reads it live. Beta 1.320: the heading renders the street name in full through dispName - still the street name alone, no prefix.",
+   "fix": "Note Editor Label Phase (Beta 1.319, Andrew's decision of 2026-12-01): the Streets sheet's inline note editor heads itself with the street name alone. drive192 S10 reads it live. Beta 1.320: the heading renders the street name in full through dispName - still the street name alone, no prefix. SUPERSEDED IN THIS SEAT by Beta 1.324 (Andrew's try-out ruling, 2026-12-07): inside the street's own row the street name was redundant, so the Streets-seat label now reads Note; the pattern pins the new text. The pop-up seat keeps the street name (drive250 C1).",
    "fix_id": "note-editor-label",
    "id": "note-editor-label-name-alone",
-   "pattern": "ed.querySelector('.nedLbl').textContent = dispName(n);",
+   "pattern": "ed.querySelector('.nedLbl').textContent = 'Note';",
    "type": "grep_present"
   },
   {
@@ -13816,10 +13816,10 @@
   {
    "added": "2026-11-27",
    "file": "parts/app3.js",
-   "fix": "S2 ROUND 1 (2026-11-27): openClean's noted-only section is its own function - renderCleanNotedOnlyRows builds the 'Notes on streets not cleaned' rows. If this fails, the section was inlined or renamed - restore the seam; proof-1299 extracts it by this signature.",
+   "fix": "S2 ROUND 1 (2026-11-27): openClean's noted-only section is its own function - renderCleanNotedOnlyRows builds the 'Notes on streets not cleaned' rows. If this fails, the section was inlined or renamed - restore the seam; proof-1299 extracts it by this signature. Beta 1.324: the signature gains the entry h (the archived-photo delete path needs it); the seam itself is unchanged.",
    "fix_id": "s2-openclean",
    "id": "s2-openclean-noted-section",
-   "pattern": "function renderCleanNotedOnlyRows(cv, pd) {",
+   "pattern": "function renderCleanNotedOnlyRows(cv, h, pd) {",
    "type": "grep_present"
   },
   {
@@ -13834,10 +13834,10 @@
   {
    "added": "2026-11-27",
    "file": "parts/app3.js",
-   "fix": "S2 ROUND 1 (2026-11-27): openClean's cleaned-street rows are their own function - renderCleanStreetRows builds the Streets header and rows with their read-only note toggles. If this fails, the section was inlined or renamed - restore the seam; proof-1299 extracts it by this signature.",
+   "fix": "S2 ROUND 1 (2026-11-27): openClean's cleaned-street rows are their own function - renderCleanStreetRows builds the Streets header and rows with their read-only note toggles. If this fails, the section was inlined or renamed - restore the seam; proof-1299 extracts it by this signature. Beta 1.324: the signature gains the entry h (the archived-photo delete path needs it); the seam itself is unchanged.",
    "fix_id": "s2-openclean",
    "id": "s2-openclean-street-rows-section",
-   "pattern": "function renderCleanStreetRows(cv, pd) {",
+   "pattern": "function renderCleanStreetRows(cv, h, pd) {",
    "type": "grep_present"
   },
   {
@@ -17499,6 +17499,123 @@
    "fix_id": "flake-families",
    "id": "flake-families-a3-snapshot-printed",
    "pattern": "'A3 DISMISSAL: the draft survives intact and creation continues | modal=' + s.modal",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-07",
+   "file": "parts/create-packs.js",
+   "fix": "Photo proof Phase 1 (Beta 1.324, Andrew's go 2026-12-07): photo files live in the SAME IndexedDB database as the created-route packs (a second store, not a parallel database) - one opener, one upgrade path.",
+   "fix_id": "photo-proof-phase1",
+   "id": "photo-proof-store-shared-db",
+   "pattern": "const PH_IDB_STORE = 'photos';",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-07",
+   "file": "parts/create-packs.js",
+   "fix": "Photo proof Phase 1 (Beta 1.324, Andrew's go 2026-12-07): the version-2 upgrade creates the photos store only when missing, so existing pack data is never disturbed.",
+   "fix_id": "photo-proof-phase1",
+   "id": "photo-proof-db-v2-upgrade",
+   "pattern": "if (!db.objectStoreNames.contains(PH_IDB_STORE)) db.createObjectStore(PH_IDB_STORE,",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-07",
+   "file": "parts/app3.js",
+   "fix": "Photo proof Phase 1 (Beta 1.324, Andrew's go 2026-12-07): capture landing is store-first, ref-second with a verified write: a failed save fires the critical banner and writes no ref - nothing pretends a photo saved when it did not.",
+   "fix_id": "photo-proof-phase1",
+   "id": "photo-proof-land-store-first",
+   "pattern": "async function landPhoto(n, file) {",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-07",
+   "file": "parts/app3.js",
+   "fix": "Photo proof Phase 1 (Beta 1.324, Andrew's go 2026-12-07): the stamp is burned into the stored pixels in the film-print amber, street smaller above the date/time, bottom-right - it is part of the photo file, not an overlay.",
+   "fix_id": "photo-proof-phase1",
+   "id": "photo-proof-stamp-amber",
+   "pattern": "cx.fillStyle = '#ffa245';",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-07",
+   "file": "parts/app3.js",
+   "fix": "Photo proof Phase 1 (Beta 1.324, Andrew's go 2026-12-07): ONE photo-section construction seats in both the Streets editor and the pop-up note view (compose, don't clone).",
+   "fix_id": "photo-proof-phase1",
+   "id": "photo-proof-one-section",
+   "pattern": "function buildPhotoSection(n) {",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-07",
+   "file": "parts/head.html",
+   "fix": "Photo proof Phase 1 (Beta 1.324, Andrew's go 2026-12-07): capture goes through the system file field (Apple's own camera sheet); there is no in-app viewfinder.",
+   "fix_id": "photo-proof-phase1",
+   "id": "photo-proof-file-field",
+   "pattern": "<input type=\"file\" id=\"phFile\" accept=\"image/*\" style=\"display:none\">",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-07",
+   "file": "parts/head.html",
+   "fix": "Photo proof Phase 1 (Beta 1.324, Andrew's go 2026-12-07): the preview fits the WHOLE photo (contain, never cropped) - the stamp is the proof.",
+   "fix_id": "photo-proof-phase1",
+   "id": "photo-proof-preview-contain",
+   "pattern": ".pvImg img { width: 100%; height: 100%; object-fit: contain; display: block; }",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-07",
+   "file": "parts/app4.js",
+   "fix": "Photo proof Phase 1 (Beta 1.324, Andrew's go 2026-12-07): when a backup references photos it leaves as one ZIP package (records JSON + one file per photo); with no photos referenced the plain records hand-off stands byte-for-byte.",
+   "fix_id": "photo-proof-phase1",
+   "id": "photo-proof-backup-package",
+   "pattern": "async function buildBackupPackage(json) {",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-07",
+   "file": "parts/app4.js",
+   "fix": "Photo proof Phase 1 (Beta 1.324, Andrew's go 2026-12-07): the package reader verifies every member's CRC before the package is trusted; an unverifiable member refuses the whole package.",
+   "fix_id": "photo-proof-phase1",
+   "id": "photo-proof-zip-reader-crc",
+   "pattern": "async function zipRead(blob) {",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-07",
+   "file": "parts/app4.js",
+   "fix": "Photo proof Phase 1 (Beta 1.324, Andrew's go 2026-12-07): restore lands the package's photos only after the record writes succeed (never on a rollback path), and failures join the restore drop report - a photo is never silently dropped.",
+   "fix_id": "photo-proof-phase1",
+   "id": "photo-proof-restore-lands-photos",
+   "pattern": "if (plan.photos && plan.photos.size) {",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-07",
+   "file": "parts/app3.js",
+   "fix": "Photo proof Phase 1 (Beta 1.324, Andrew's go 2026-12-07): the demo seed fires once, only into a completely empty cleans store; a store that has had cleans marks the moment passed and is never seeded over.",
+   "fix_id": "photo-proof-phase1",
+   "id": "photo-proof-seed-gates",
+   "pattern": "async function maybeSeedDemoClean() {",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-07",
+   "file": "parts/app3.js",
+   "fix": "Photo proof Phase 1 (Beta 1.324, Andrew's go 2026-12-07): the seed's once-only marker: written last after a landed seed, so a delete-all never resurrects the demo.",
+   "fix_id": "photo-proof-phase1",
+   "id": "photo-proof-seed-marker",
+   "pattern": "const SEED_MARK_KEY = 'snowroute.v1.photoseed';",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-07",
+   "file": "tests/browser/drive253.mjs",
+   "fix": "Photo proof Phase 1 (Beta 1.324, Andrew's go 2026-12-07): drive253 observes the whole feature: capture with the stamp asserted in the stored pixels, store round-trip, preview contain, delete removing file and ref, the seed's gates, and the backup package round-trip.",
+   "fix_id": "photo-proof-phase1",
+   "id": "photo-proof-drive",
+   "pattern": "drive253: photo proof end to end",
    "type": "grep_present"
   }
  ]

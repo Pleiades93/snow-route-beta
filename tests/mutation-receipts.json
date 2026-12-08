@@ -5172,6 +5172,54 @@
    "red": "old seat under the staging FAILS E19 with the Dec 5 signature {n:38-39, flag:null}; never-lands FAILS the new seat with both pass results printed",
    "green": "new seat under the staging PASSES via the retry (first pass {ok:false, why:verify}, retry {ok:true}); clean bytes with the pacing line: full suite 47/47",
    "issued": "2026-12-05 flake-families"
+  },
+  {
+   "id": "photo-proof-drive253",
+   "check": "tests/browser/drive253.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive253.mjs": "52e25753562a664597b910295f9abe83c6acc03da79e4a93019ff35f421f19a5"
+   },
+   "mutation": "stampPhoto draws the stamp in the scene grey #3a3f46 instead of the film-print amber #ffa245 (parts/app3.js fillStyle), assembled and built",
+   "red": "drive253 A4 FAILS: stampZone 0 amber pixels in the stored image (was 2491); B5 also dips under its size floor (4577) as a side-effect of the greyer stamp compressing smaller - A4 is the observed claim",
+   "green": "30/30 on the final tree (local rig, Chromium 1254)",
+   "issued": "2026-12-07 photo proof phase 1"
+  },
+  {
+   "id": "photo-proof-drive125",
+   "check": "tests/browser/drive125.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive125.mjs": "80498dcfce9993f847cc9c6fe304b826bc44ee7f1b61941561fbd33176e1a84b"
+   },
+   "mutation": "the Backup pane button label reverted to the pre-1.324 text 'Backup (JSON)' (parts/head.html xBak), assembled and built",
+   "red": "drive125 T3c FAILS alone (28/29): the pane's option list reads ['Backup (JSON)', 'Restore backup'] against the pinned ['Backup', 'Restore backup']",
+   "green": "29/29 on the final tree (local rig, Chromium 1254)",
+   "issued": "2026-12-07 photo proof phase 1"
+  },
+  {
+   "id": "photo-proof-drive192",
+   "check": "tests/browser/drive192.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive192.mjs": "b308b6cac9a385c1ed8b4cb37a8466a033ba7f6ae940dc20d7978c158027f461"
+   },
+   "mutation": "the Streets editor label reverted to the pre-1.324 dispName(n) (parts/app2.js nedLbl), assembled and built",
+   "red": "drive192 S10 FAILS alone (53/54): the editor label reads 'Velmar Drive' against the pinned 'Note'",
+   "green": "54/54 on the final tree (local rig, Chromium 1254)",
+   "issued": "2026-12-07 photo proof phase 1"
+  },
+  {
+   "id": "photo-proof-drive250",
+   "check": "tests/browser/drive250.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive250.mjs": "f91ba3e299051093e9b32e4b15f8e043a545328a49e4a9a9489443d363e41e01"
+   },
+   "mutation": "the Streets editor label reverted to the pre-1.324 dispName(n) (parts/app2.js nedLbl), assembled and built",
+   "red": "drive250 A3 FAILS alone (35/36): the editor label reads 'Velmar Drive' against the pinned 'Note'",
+   "green": "36/36 on the final tree (local rig, Chromium 1254)",
+   "issued": "2026-12-07 photo proof phase 1"
   }
  ]
 }

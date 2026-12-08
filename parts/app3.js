@@ -55,16 +55,16 @@ const CLEAN = {
       const stamps = (h.sides && h.sides.t && Array.isArray(h.sides.t[n])) ? h.sides.t[n].flat().map(x => Date.parse(x)).filter(x => !isNaN(x)) : []; // the street's own side stamps - span = first side marked to last side marked
       const spanMs = stamps.length ? Math.max.apply(null, stamps) - Math.min.apply(null, stamps) : NaN;
       if (!isNaN(t)) prev = t;
-      streets.push({ name: n, at: items[n], tMs: t, gapMs, stamps, spanMs, via: (h.via || {})[n], noteLines: this.noteLines((h.notes || {})[n]) });
+      streets.push({ name: n, at: items[n], tMs: t, gapMs, stamps, spanMs, via: (h.via || {})[n], noteLines: this.noteLines((h.notes || {})[n]), photos: photoRefs((h.notes || {})[n]) });
     }
     const notedOnly = Object.keys(h.notes || {}).filter(n => STREETSET.has(n) && !(n in items) && (Array.isArray(h.notes[n]) ? h.notes[n] : []).length).map(n => ({ name: n,
       primary: PRIMARIES.has(n),
-      noteLines: this.noteLines(h.notes[n]) }));
+      noteLines: this.noteLines(h.notes[n]), photos: photoRefs(h.notes[n]) }));
     // issue #180: the Array.isArray guard - an inherited member ('constructor') is not a notes array
     return { count: this.count(h), dur, workM, paceKm: this.paceKm(h), elapsedMs, paceRate, streets, notedOnly };
   },
   /** @param {any[]} entries @returns {string[]} */
-  noteLines(entries) { return (Array.isArray(entries) ? entries : []).map(f => f.k === 'note' ? ('📝 ' + (f.text || '')) : ((FLAGS[f.k] || f.k) + (f.at ? ' ' + fmtClock(new Date(f.at)) : ''))); },
+  noteLines(entries) { return textOf(entries).map(entryLine); }, // photo refs are not text lines: they render as tiles, never as note text
 };
 /** @returns {HistoryEntry|null} */
 function refRun() { return CLEAN.ref(); }
@@ -247,10 +247,11 @@ function openClean(i) {
   const cv = $('cleanView');
   cv.classList.remove('hidden');
   cv.style.display = '';
+  revokeTileUrls(cv); // the outgoing detail's tile URLs die with its DOM
   cv.innerHTML = '';
   renderCleanSummary(cv, h, pd);
-  renderCleanStreetRows(cv, pd);
-  renderCleanNotedOnlyRows(cv, pd);
+  renderCleanStreetRows(cv, h, pd);
+  renderCleanNotedOnlyRows(cv, h, pd);
   cv.appendChild(createCleanDeleteControl());
   SHEETS.open($('pacePanel'), null, true);
   cv.scrollTop = 0;
@@ -283,8 +284,8 @@ function renderCleanSummary(cv, h, pd) {
     '\nPace divides the clean\'s recorded work by its total elapsed time (start to the Finish tap). Per-street span = first side marked to last side marked (includes any work in between). Tap a street for its details.';
   cv.appendChild(meta);
 }
-/** @param {AppElement} cv @param {CleanDetail} pd @returns {void} */
-function renderCleanStreetRows(cv, pd) {
+/** @param {AppElement} cv @param {HistoryEntry} h @param {CleanDetail} pd @returns {void} */
+function renderCleanStreetRows(cv, h, pd) {
   const secH = document.createElement('div'); secH.className = 'psec2'; secH.textContent = 'Streets'; cv.appendChild(secH);
   pd.streets.forEach(s => {
     const t = s.tMs, dur = s.gapMs, stArr = s.stamps, span = s.spanMs;
@@ -301,21 +302,27 @@ function renderCleanStreetRows(cv, pd) {
     if (lines.length) { const ni = document.createElement('span'); ni.className = 'cvNoteIco'; ni.innerHTML = ICONS.note; top.insertBefore(ni, top.querySelector('.cvTm')); }
     if (lines.length) { const p = document.createElement('div'); p.className = 'cvNt'; p.textContent = lines[0] + (lines.length > 1 ? ' (+' + (lines.length - 1) + ' more)' : ''); rowEl.appendChild(p); }
     const det = document.createElement('div'); det.className = 'cvDet'; det.style.display = 'none';
-    const parts = [];
-    parts.push('Marked: ' + (s.at ? fmtWhen(s.at) : 'no time recorded'));
-    if (span > 0) parts.push('Span: ' + fmtDur(span) + ' - first side marked ' + fmtClock(new Date(Math.min.apply(null, stArr))) + ', last side ' + fmtClock(new Date(Math.max.apply(null, stArr))) + ' (includes any other work in between)');
-    else if (stArr.length) parts.push('Marked in one go - every recorded side of this street carries the same moment');
-    else if (!isNaN(dur)) parts.push('Gap since previous street: ' + fmtDur(dur) + ' (no side times recorded for this street; measured from the previous completion, or the clean start)');
-    if (s.via) parts.push('How: ' + (s.via === 'gps' ? 'GPS suggestion' : 'marked by tap'));
-    lines.forEach(L => parts.push(L));
-    det.textContent = parts.join('\n');
+    if (s.photos.length) { // a street with photos opens to its note and photo tiles; the evidence text stays for streets without
+      lines.forEach(L => { const p = document.createElement('div'); p.className = 'cvNt'; p.textContent = L; det.appendChild(p); });
+      det.appendChild(buildArchivedPhotoGrid(h, s.name, s.photos));
+    } else {
+      const parts = [];
+      parts.push('Marked: ' + (s.at ? fmtWhen(s.at) : 'no time recorded'));
+      if (span > 0) parts.push('Span: ' + fmtDur(span) + ' - first side marked ' + fmtClock(new Date(Math.min.apply(null, stArr))) + ', last side '
+        + fmtClock(new Date(Math.max.apply(null, stArr))) + ' (includes any other work in between)');
+      else if (stArr.length) parts.push('Marked in one go - every recorded side of this street carries the same moment');
+      else if (!isNaN(dur)) parts.push('Gap since previous street: ' + fmtDur(dur) + ' (no side times recorded for this street; measured from the previous completion, or the clean start)');
+      if (s.via) parts.push('How: ' + (s.via === 'gps' ? 'GPS suggestion' : 'marked by tap'));
+      lines.forEach(L => parts.push(L));
+      det.textContent = parts.join('\n');
+    }
     rowEl.appendChild(det);
     rowEl.onclick = () => { det.style.display = det.style.display === 'none' ? '' : 'none'; };
     cv.appendChild(rowEl);
   });
 }
-/** @param {AppElement} cv @param {CleanDetail} pd @returns {void} */
-function renderCleanNotedOnlyRows(cv, pd) {
+/** @param {AppElement} cv @param {HistoryEntry} h @param {CleanDetail} pd @returns {void} */
+function renderCleanNotedOnlyRows(cv, h, pd) {
   if (pd.notedOnly.length) {
     const sec = document.createElement('div'); sec.className = 'cvSec'; sec.textContent = 'Notes on streets not cleaned'; cv.appendChild(sec);
     pd.notedOnly.forEach(s => {
@@ -325,6 +332,7 @@ function renderCleanNotedOnlyRows(cv, pd) {
       top.querySelector('.cvNm').textContent = dispName(s.name);
       rowEl.appendChild(top);
       s.noteLines.forEach(L => { const p = document.createElement('div'); p.className = 'cvNt'; p.textContent = L; rowEl.appendChild(p); });
+      if (s.photos.length) rowEl.appendChild(buildArchivedPhotoGrid(h, s.name, s.photos)); // a noted-only street's photos sit under its lines, like a cleaned street's
       cv.appendChild(rowEl);
     });
   }
@@ -343,10 +351,13 @@ function createCleanDeleteControl() {
     }
     if (!Number.isFinite(timestamp) || !(timestamp - cleanDelArmedAt >= CLEAN_DEL_MIN_ARM_MS)) return;
     clearTimeout(cleanDelTimer);
+    const gone = history[/** @type {number} */ (cleanIdx)]; // the entry's photo files leave with it, once the delete itself has landed
+    const goneRefs = gone ? Object.keys(gone.notes || {}).flatMap(n => photoRefs((gone.notes || {})[n])) : [];
     HIST.deleteAt(/** @type {number} */ (cleanIdx));
     const okDel = HIST.save();
     backToCleans();
     if (!okDel) showBanner('Delete not saved', 'The clean may come back on reload');
+    else goneRefs.forEach(r => { phDel(/** @type {string} */ (r.id)) /* write-safe: an undeleted file is unreferenced bytes, never a wrong record */; });
     updateCount();
   };
   return del;
@@ -702,17 +713,212 @@ function setNoteText(n, txt) {
   if (arr.length) notes[n] = arr; else delete notes[n];
   return saveAllWarned(); // callers announce from the result - the storage-outcome object
 }
+/** @param {any} f @returns {string} */
+function entryLine(f) { return f.k === 'note' ? ('📝 ' + (f.text || '')) : ((FLAGS[f.k] || f.k) + (f.at ? ' ' + fmtClock(new Date(f.at)) : '')); } // one text shape for an entry, shared by the detail lines and the exported log
+/** @param {any} entries @returns {any[]} */
+function textOf(entries) { return (Array.isArray(entries) ? entries : []).filter(f => f.k !== 'photo'); } // the entries a text view may show: photo refs are never among them
 /** @param {string} n @returns {string} */
-function flagText(n) { return (Array.isArray(notes[n]) ? notes[n] : []).map(f => f.k === 'note' ? ('📝 ' + (f.text || '')) : (FLAGS[f.k] || f.k) + (f.at ? ' ' + fmtClock(new Date(f.at)) : '')).join('; '); }
+function flagText(n) { return textOf(notes[n]).map(entryLine).join('; '); } // photo refs stay out of the text log: it carries words, not pictures
 let noteFor = /** @type {string|null} */ (null);
 /** @param {string} name @returns {void} */
-function openNote(name) { noteFor = name; $('noteTitle').textContent = dispName(name); $('noteText').value = noteTextOf(name); showSurface($('noteModal')); }
+function openNote(name) { noteFor = name; $('noteTitle').textContent = dispName(name); $('noteText').value = noteTextOf(name);
+  const old = $('noteModal').querySelector('.phSec'); if (old) old.remove(); // the section rebuilds per open, for this street
+  const card = $('noteModal').querySelector('.card'); if (card) card.insertBefore(buildPhotoSection(name), card.querySelector('.row'));
+  showSurface($('noteModal')); }
 $('noteNo').addEventListener('click', () => hideSurface($('noteModal')));
 $('noteYes').addEventListener('click', () => {
   if (!noteFor) return;
   const okNote = setNoteText(noteFor, $('noteText').value);
   hideSurface($('noteModal')); renderStreets(); if (!okNote.ok) showBanner('Note not saved');
 });
+
+// ===== PHOTOS ===== refs ride the notes list; files live in the photo store (create-packs)
+/** @param {any[]} entries @returns {NoteEntry[]} */
+function photoRefs(entries) { return (Array.isArray(entries) ? entries : []).filter(f => f && f.k === 'photo' && typeof f.id === 'string'); }
+/** @param {any[]} entries @param {string} id @returns {any[]} */
+function withoutPhoto(entries, id) { return entries.filter(f => !(f && f.k === 'photo' && f.id === id)); } // one removal shape for both seats' deletes
+/** @param {string} n @returns {NoteEntry[]} */
+function streetPhotos(n) { return photoRefs(notes[n]); }
+let phSeq = 0;
+/** @returns {string} */
+function newPhotoId() { phSeq++; return 'ph-' + Date.now().toString(36) + '-' + phSeq.toString(36); }
+/** @returns {number[]|null} */
+function photoFix() { return (lastGood && Array.isArray(lastGood.ll)) ? [lastGood.ll[0], lastGood.ll[1]] : null; } // the watch's last good fix at the capture moment, or the explicit no-fix marker
+const PHOTO_MAX_EDGE = 1600; // the stored photo's long edge: proof-sized, a few hundred KB, never the raw 5-10 MB
+/** @param {Blob} file @returns {Promise<{src: any, w: number, h: number}|null>} */
+async function decodePhoto(file) { // the picked image as a drawable at its natural size, platform-decoded (EXIF orientation applied)
+  if (typeof createImageBitmap === 'function') { try { const b = await createImageBitmap(file); return { src: b, w: b.width, h: b.height }; } catch (e) {} }
+  const url = URL.createObjectURL(file);
+  try { const img = new Image(); await new Promise((res, rej) => { img.onload = () => res(true); img.onerror = rej; img.src = url; }); return { src: img, w: img.naturalWidth, h: img.naturalHeight }; }
+  catch (e) { return null; } finally { setTimeout(() => URL.revokeObjectURL(url), 5000); }
+}
+/** @param {Blob} file @param {string} n @param {Date} when @returns {Promise<Blob|null>} */
+async function stampPhoto(file, n, when) { // downscale, then burn the stamp into the pixels: street smaller above, date and time prominent
+  const dec = await decodePhoto(file); if (!dec || !dec.w || !dec.h) return null;
+  const scale = Math.min(1, PHOTO_MAX_EDGE / Math.max(dec.w, dec.h));
+  const w = Math.max(1, Math.round(dec.w * scale)), h = Math.max(1, Math.round(dec.h * scale));
+  const cv = /** @type {any} */ (document.createElement('canvas')); cv.width = w; cv.height = h;
+  const cx = cv.getContext('2d'); if (!cx) return null;
+  cx.drawImage(dec.src, 0, 0, w, h); if (dec.src.close) dec.src.close();
+  const big = Math.max(15, Math.round(w * 0.042)), small = Math.round(big * 0.72);
+  cx.textAlign = 'right'; cx.shadowColor = 'rgba(60,25,0,.55)'; cx.shadowBlur = Math.max(2, Math.round(big * 0.12)); cx.shadowOffsetY = 1;
+  cx.fillStyle = '#ffa245'; // the film-print amber the samples settled
+  const x = w - Math.round(w * 0.035), yBase = h - Math.round(h * 0.035);
+  cx.font = '700 ' + big + 'px ui-monospace, Menlo, monospace';
+  cx.fillText(MON3[when.getMonth()] + ' ' + when.getDate() + ' ' + when.getFullYear() + ' · ' + fmtClock(when), x, yBase);
+  cx.font = '700 ' + small + 'px ui-monospace, Menlo, monospace';
+  cx.fillText(dispName(n), x, yBase - Math.round(big * 1.3));
+  return new Promise(res => { try { cv.toBlob((/** @type {any} */ b) => res(b), 'image/jpeg', 0.85); } catch (e) { res(null); } });
+}
+/** @param {string} n @param {Blob} file @returns {Promise<boolean>} */
+async function landPhoto(n, file) { // store first, ref second: a ref never points at a photo that did not land
+  const when = new Date();
+  const blob = await stampPhoto(file, n, when);
+  if (!blob) { showBanner('Photo not saved', 'The picture could not be prepared'); return false; }
+  const id = newPhotoId();
+  if (!(await phPut(id, blob))) { showBanner('Photo not saved', 'Storage problem - the picture is not on this phone'); return false; }
+  const arr = Array.isArray(notes[n]) ? notes[n].slice() : [];
+  arr.push({ k: 'photo', id, at: when.toISOString(), gps: photoFix() });
+  notes[n] = arr;
+  if (!saveAllWarned().ok) { showBanner('Photo not saved'); return false; }
+  return true;
+}
+/** @param {string} n @param {string} id @returns {Promise<void>} */
+async function deleteLivePhoto(n, id) { // file first, then the ref: a failure between leaves a ref to a missing file - the honest unavailable state
+  await phDel(id) /* write-safe: the ref removal below is the record; an undeleted file is only unreferenced bytes */;
+  const arr = withoutPhoto(Array.isArray(notes[n]) ? notes[n] : [], id);
+  if (arr.length) notes[n] = arr; else delete notes[n];
+  if (!saveAllWarned().ok) showBanner('Delete not saved');
+}
+/** @param {HistoryEntry} h @param {string} n @param {string} id @returns {Promise<void>} */
+async function deleteArchivedPhoto(h, n, id) { // the same order against the archived entry; the history save is verified before it counts
+  await phDel(id) /* write-safe: as deleteLivePhoto - the ref removal is the record */;
+  const cur = (h.notes && Array.isArray(h.notes[n])) ? h.notes[n] : [];
+  const arr = withoutPhoto(cur, id);
+  if (arr.length) h.notes[n] = arr; else if (h.notes) delete h.notes[n];
+  if (!HIST.save()) showBanner('Delete not saved', 'The photo may come back on reload');
+}
+const PHOTO_CAM_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" '
+  + 'd="M9.2 3.5 10.4 2a1 1 0 0 1 .8-.4h1.6c.3 0 .6.1.8.4l1.2 1.5H19A2.5 2.5 0 0 1 21.5 6v11A2.5 2.5 0 0 1 19 19.5H5A2.5 2.5 0 0 1 2.5 17V6'
+  + 'A2.5 2.5 0 0 1 5 3.5h4.2zM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm0 2a2 2 0 1 1 0 4 2 2 0 0 1 0-4z"/></svg>'; // the settled camera glyph (the samples' own path)
+/** @param {AppElement} root @returns {void} */
+function revokeTileUrls(root) { root.querySelectorAll('.phPic').forEach(t => { const u = /** @type {any} */ (t)._phUrl; if (u) { URL.revokeObjectURL(u); /** @type {any} */ (t)._phUrl = null; } }); }
+/** @param {NoteEntry} ref @param {(ref: NoteEntry) => void} tapFn @returns {AppElement} */
+function photoTile(ref, tapFn) { // one square tile: the photo fills it (grids crop; the preview never does), its time rides the chip strip
+  const d = document.createElement('div'); d.className = 'phTile phPic';
+  const img = document.createElement('img'); img.alt = ''; d.appendChild(img);
+  const chip = document.createElement('span'); chip.className = 'phTime'; chip.textContent = fmtClock(new Date(ref.at)); d.appendChild(chip);
+  phGet(/** @type {string} */ (ref.id)).then(rec => { if (rec && rec !== UP_READ_FAILED && rec.blob) { const u = URL.createObjectURL(rec.blob); /** @type {any} */ (d)._phUrl = u; img.src = u; } });
+  d.addEventListener('click', () => tapFn(ref));
+  return d;
+}
+/** @param {string} n @returns {AppElement} */
+function buildPhotoSection(n) { const sec = document.createElement('div'); sec.className = 'phSec'; sec.dataset.street = n; renderPhotoSection(sec); return sec; }
+/** @param {AppElement} sec @returns {void} */
+function renderPhotoSection(sec) { // the ONE section construction, re-rendered in place after every add or delete
+  const n = sec.dataset.street || '';
+  revokeTileUrls(sec);
+  const refs = streetPhotos(n);
+  sec.innerHTML = '';
+  const lbl = document.createElement('div'); lbl.className = 'phLbl';
+  lbl.innerHTML = 'Photos <span class="phCnt">· ' + refs.length + '</span>';
+  sec.appendChild(lbl);
+  const grid = document.createElement('div'); grid.className = 'phGrid';
+  const add = document.createElement('button'); add.className = 'phTile phAdd'; add.type = 'button';
+  add.innerHTML = PHOTO_CAM_SVG + '<span>Add</span>';
+  add.addEventListener('click', () => beginPhotoCapture(n));
+  grid.appendChild(add);
+  refs.forEach(ref => grid.appendChild(photoTile(ref, r => openPhotoPreview(() => streetPhotos(n), r, async rr => { await deleteLivePhoto(n, /** @type {string} */ (rr.id)); renderPhotoSection(sec); }))));
+  sec.appendChild(grid);
+}
+/** @param {HistoryEntry} h @param {string} n @param {NoteEntry[]} refs @returns {AppElement} */
+function buildArchivedPhotoGrid(h, n, refs) { // a finished night's grid: the same tiles, no Add tile
+  const grid = document.createElement('div'); grid.className = 'phGrid cvPhGrid';
+  refs.forEach(ref => grid.appendChild(photoTile(ref, r => openPhotoPreview(() => photoRefs((h.notes || {})[n]), r,
+    async rr => { await deleteArchivedPhoto(h, n, /** @type {string} */ (rr.id)); if (cleanIdx !== null) openClean(cleanIdx); }))));
+  return grid;
+}
+let phCaptureStreet = /** @type {string|null} */ (null); // the in-flight capture's street; a second Add is inert until it lands
+/** @param {string} n @returns {void} */
+function beginPhotoCapture(n) { if (phCaptureStreet) return; phCaptureStreet = n; $('phFile').click(); }
+$('phFile').addEventListener('change', async () => { const n = phCaptureStreet; phCaptureStreet = null; const f = $('phFile').files && $('phFile').files[0]; $('phFile').value = ''; if (!n || !f) return;
+  await landPhoto(n, f);
+  document.querySelectorAll('.phSec').forEach(sec => { if ((/** @type {AppElement} */ (sec)).dataset.street === n) renderPhotoSection(/** @type {AppElement} */ (sec)); });
+});
+// ===== PHOTO PREVIEW ===== the whole photo, fitted never cropped; delete is the armed second tap
+let pvCtx = /** @type {{ listFn: () => NoteEntry[], del: (ref: NoteEntry) => Promise<void> }|null} */ (null), pvRef = /** @type {NoteEntry|null} */ (null),
+  pvArmed = false, pvArmedAt = NaN, pvTimer = 0, pvUrl = /** @type {string|null} */ (null);
+/** @param {() => NoteEntry[]} listFn @param {NoteEntry} ref @param {(ref: NoteEntry) => Promise<void>} del @returns {void} */
+function openPhotoPreview(listFn, ref, del) {
+  pvCtx = { listFn, del }; pvRef = ref; pvDisarm();
+  const view = $('photoView'); view.classList.remove('pvOff');
+  const img = /** @type {any} */ ($('pvPhoto')); img.removeAttribute('src');
+  $('pvMiss').style.display = 'none';
+  if (pvUrl) { URL.revokeObjectURL(pvUrl); pvUrl = null; }
+  phGet(/** @type {string} */ (ref.id)).then(rec => { if (!pvCtx || !pvRef || pvRef.id !== ref.id) return; // a stale load never paints over a newer preview
+    if (rec && rec !== UP_READ_FAILED && rec.blob) { pvUrl = URL.createObjectURL(rec.blob); img.src = pvUrl; }
+    else $('pvMiss').style.display = ''; // the record says a photo was here; the file is gone - say so, never fake the picture
+  });
+}
+/** @returns {void} */
+function pvDisarm() { pvArmed = false; pvArmedAt = NaN; clearTimeout(pvTimer); const b = $('pvDel'); if (b) { b.classList.remove('armed'); b.textContent = 'Delete photo'; } }
+/** @returns {void} */
+function closePhotoPreview() { pvCtx = null; pvRef = null; pvDisarm(); if (pvUrl) { URL.revokeObjectURL(pvUrl); pvUrl = null; } $('photoView').classList.add('pvOff'); }
+$('pvBack').addEventListener('click', () => closePhotoPreview());
+$('pvDel').addEventListener('click', async ev => {
+  if (!pvCtx || !pvRef) return;
+  const ts = ev && ev.timeStamp;
+  if (!pvArmed) { pvArmed = true; pvArmedAt = (typeof ts === 'number' && isFinite(ts)) ? ts : NaN; const b = $('pvDel'); b.classList.add('armed'); b.textContent = 'Tap again to confirm delete';
+    clearTimeout(pvTimer); pvTimer = setTimeout(pvDisarm, 5000); return; }
+  if (!isFinite(pvArmedAt) || !(ts - pvArmedAt >= CLEAN_DEL_MIN_ARM_MS)) return; // the clean delete's own arm discipline: a flurry is not a confirmation
+  const ctx = pvCtx, ref = pvRef;
+  closePhotoPreview();
+  await ctx.del(ref);
+});
+
+// ===== DEMO SEED ===== one fake Dec 6 clean, planted once on an empty cleans store (Andrew's ask)
+const SEED_MARK_KEY = 'snowroute.v1.photoseed';
+const SEED_PHOTO_FILES = [ // the try-outs' stamped photos, shipped as assets and fetched once into the store
+  { street: 'Astona', id: 'seed-astona-0915', file: 'astona-0915.jpg', at: '2026-12-06T21:15:00-05:00' },
+  { street: 'Astona', id: 'seed-astona-0922', file: 'astona-0922.jpg', at: '2026-12-06T21:22:00-05:00' },
+  { street: 'Velmar', id: 'seed-velmar-1142', file: 'velmar-1142.jpg', at: '2026-12-06T23:42:00-05:00' },
+  { street: 'Velmar', id: 'seed-velmar-1147', file: 'velmar-1147.jpg', at: '2026-12-06T23:47:00-05:00' },
+  { street: 'Velmar', id: 'seed-velmar-1153', file: 'velmar-1153.jpg', at: '2026-12-06T23:53:00-05:00' },
+];
+/** @returns {HistoryEntry} */
+function buildSeedEntry() { // the samples' night, in buildSnap's own shape: the spread and fixed times are the frozen record's
+  const start = Date.parse('2026-12-06T20:39:00-05:00'), fin = Date.parse('2026-12-06T23:58:00-05:00');
+  const fixed = /** @type {Record<string,number>} */ ({ Astona: Date.parse('2026-12-06T21:24:00-05:00'), Velmar: Date.parse('2026-12-06T23:55:00-05:00') });
+  const rest = STREETNAMES.filter(n => !(n in fixed));
+  const t0 = start + 5 * 60000, t1 = fin - 8 * 60000;
+  const items = /** @type {Record<string,string>} */ ({}), via = /** @type {Record<string,string>} */ ({}), p = /** @type {Record<string,number[]>} */ ({}), t = /** @type {Record<string,PieceTimePair[]>} */ ({});
+  rest.forEach((n, i) => { items[n] = new Date(t0 + Math.round((t1 - t0) * i / (rest.length - 1))).toISOString(); });
+  for (const n of Object.keys(fixed)) items[n] = new Date(fixed[n]).toISOString();
+  for (const n of STREETNAMES) { via[n] = 'tap'; p[n] = new Array(STRETCH[n].parts.length).fill(3); t[n] = STRETCH[n].parts.map(() => [items[n], items[n]]); }
+  const notes = /** @type {Record<string,NoteEntry[]>} */ ({
+    Astona: [{ k: 'note', at: '2026-12-06T21:15:00-05:00', text: 'Steep driveway - watch the ice at the top.' }],
+    Boddy: [{ k: 'note', at: items.Boddy, text: 'Gate sticks - lift while you pull.' }],
+    Velmar: [{ k: 'note', at: '2026-12-06T23:42:00-05:00', text: 'Driveway at #12 could not be cleaned - car blocking the end.' }],
+  });
+  for (const sp of SEED_PHOTO_FILES) notes[sp.street].push({ k: 'photo', id: sp.id, at: sp.at, gps: null }); // no fix is claimed for staged photos
+  return /** @type {HistoryEntry} */ ({ at: new Date(fin).toISOString(), items, via, notes, sides: { p, t }, km: 16.3,
+    startedAt: new Date(start).toISOString(), runId: start, workM: Math.round(totalWorkM()), totalWorkM: Math.round(totalWorkM()), geoFP: geoFingerprint() });
+}
+/** @returns {Promise<void>} */
+async function maybeSeedDemoClean() { // fires once, only into a completely empty cleans store; any failure leaves the marker unset and retries next boot
+  try {
+    if (localStorage.getItem(SEED_MARK_KEY)) return;
+    const rawHist = lsGet(LS.hist);
+    if (history.length || (rawHist !== null && rawHist !== '[]')) { lsSet(SEED_MARK_KEY, '1') /* write-safe: the non-empty store itself re-blocks seeding every boot */; return; } // a store that has had cleans is never seeded over
+    if (!STREETSET.has('Astona') || !STREETSET.has('Boddy') || !STREETSET.has('Velmar')) {
+      lsSet(SEED_MARK_KEY, '1') /* write-safe: the pack shape itself re-blocks seeding every boot */; return; } // not the 5W-shaped pack: the demo is not this route's
+    for (const sp of SEED_PHOTO_FILES) { const r = await fetch('assets/seed-photos/' + sp.file); if (!r.ok) return; if (!(await phPut(sp.id, await r.blob()))) return; }
+    const before = history;
+    HIST.replaceView(HIST.appended(buildSeedEntry()));
+    if (!HIST.save()) { HIST.replaceView(before); return; } // the history write goes through its owner (HIST.save), never a direct key write from here
+    lsSet(SEED_MARK_KEY, '1') /* write-safe: the seeded clean itself re-blocks seeding every boot, marker or not */; // the marker writes last: a half-seed is never marked done
+  } catch (e) { /* a failed seed is silent and retries next boot - it is a demo, never a banner */ }
+}
 
 // ===== GPS (checklist SS7) =====
 // lastFixTs is the last accepted fix's OWN timestamp - a callback carrying an older one is stale

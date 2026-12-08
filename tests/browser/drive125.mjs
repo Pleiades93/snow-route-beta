@@ -84,9 +84,10 @@ const T3c5 = JSON.parse(await ev(`(() => JSON.stringify({ title: $('xTitle').tex
 // Beta 1.96 (Andrew): the Recovery option LEFT this menu in this round - ONE Backup button
 // remains, and the recovery export is its automatic fallback when saving fails (drive136 F12
 // pins the fallback).
-ok('T3c the backup pane is a menu tree exactly as specced (Beta 1.89; the recovery option added Beta 1.95, SR-194-02; Beta 1.111 slimmed the menu to its two export options - Download offline maps moved to Status): Restore opens Import JSON / Import Text, Import Text opens the box with Import backup under it, Back walks up one level at a time | ' + JSON.stringify({ T3c1, T3c2, T3c3, T3c4, T3c5 }),
-  JSON.stringify(T3c1.opts) === JSON.stringify(['Backup (JSON)', 'Restore backup'])&& T3c1.groupShown && T3c1.title === 'Backup' &&
-  JSON.stringify(T3c2.opts) === JSON.stringify(['Import JSON', 'Import Text']) && T3c2.title === 'Restore' &&
+ok('T3c the backup pane is a menu tree exactly as specced (Beta 1.89; the recovery option added Beta 1.95, SR-194-02; Beta 1.111 slimmed the menu to its two export options - Download offline maps moved to Status): '
+  + 'Restore opens Import file / Import Text, Import Text opens the box with Import backup under it, Back walks up one level at a time | ' + JSON.stringify({ T3c1, T3c2, T3c3, T3c4, T3c5 }),
+  JSON.stringify(T3c1.opts) === JSON.stringify(['Backup', 'Restore backup'])&& T3c1.groupShown && T3c1.title === 'Backup' &&
+  JSON.stringify(T3c2.opts) === JSON.stringify(['Import file', 'Import Text']) && T3c2.title === 'Restore' &&
   T3c3.title === 'Import Text' && T3c3.box && T3c3.imp && T3c4.title === 'Restore' && T3c5.title === 'Backup');
 await tapById(ev, 'setClose'); await sleep(400);
 
