@@ -1,5 +1,38 @@
 # Changelog
 
+## Beta 1.325 — 2026-12-07
+
+The night's summary, and sharing it (Andrew's go of
+2026-12-07, after the photo round): confirming Finish
+clean now raises a summary pop-up - Clean complete,
+the route, and the night counted from its own saved
+record: streets done, stretches done, notes, photos,
+with the started and finished times and the total
+elapsed on two lines. Its Share summary button, and
+the same button above Delete this clean in a past
+clean, make one PDF of the whole clean from that
+clean's record: the facts, every street in the order
+cleaned with its note, and its photos embedded. A
+clean with no photos gets no photo boxes; a photo
+whose file is no longer on the phone prints a
+placeholder saying so, and the facts count what the
+document actually holds. The PDF is written by a
+ready-made library (jsPDF 2.5.2), carried the way the
+map library is: a pinned file, an integrity hash, and
+the service worker's checked cache. A past clean's
+page is rebuilt to the same shape: the summary's
+facts and two time lines, the long explanation
+paragraph and the per-street evidence block gone,
+street rows closed with the time completed and a note
+or camera mark, and a tap opening only the street's
+note and photos, the note's words standing alone.
+Deleting a photo from a saved clean now keeps your
+place - same clean, same street open, counts updated,
+nothing else moved - and the full-screen photo view
+gains the menus' white X at the top middle as a second
+exit beside Back. Plus 0 maintenance PRs since Beta
+1.324.
+
 ## Beta 1.324 — 2026-12-07
 
 Photo proof (Andrew's go of 2026-12-07, after the

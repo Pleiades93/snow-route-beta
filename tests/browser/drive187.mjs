@@ -45,18 +45,22 @@ try {
     openClean(1);
     const bV = read('Velmar Drive');
     const metaB = document.querySelector('.cvMeta').textContent;
-    return { metaA, metaB, aA, aV, aM, bV, f30: fmtDur(1800000), f60: fmtDur(3600000), f10: fmtDur(600000), f25: fmtDur(1500000) };
+    return { metaA, metaB, aA, aV, aM, bV, f60: fmtDur(3600000),
+      sc0: fmtClock(new Date(T0)), scA: fmtClock(new Date(T0 + 1500000)), scV: fmtClock(new Date(T0 + 1800000)), scF: fmtClock(new Date(T0 + 3600000)) };
   })()`);
-  ok('B3a the detail shows BOTH intervals, labelled: streets done in ' + b3.f30 + ', total elapsed ' + b3.f60 + ' | ' + (b3.metaA || '').slice(0, 120),
-    (b3.metaA || '').includes('Streets done in ' + b3.f30) && (b3.metaA || '').includes('Total elapsed ' + b3.f60));
-  ok('B3b the pace is shown with its basis stated (work / total elapsed)', (b3.metaA || '').includes('Pace ') && (b3.metaA || '').includes('(work / total elapsed)'));
-  ok('B3c a street with real side stamps keeps its span | ' + b3.aV.tm, (b3.aV.tm || '').includes('span ' + b3.f10));
-  ok('B3d a whole-street mark (all sides at one moment) reads marked-in-one-go, in the row AND the detail | ' + b3.aM.tm,
-    (b3.aM.tm || '').includes('marked in one go') && (b3.aM.det || '').includes('Marked in one go'));
-  ok('B3e the stamp-less fallback is a truthfully-labelled gap | ' + b3.aA.det.slice(0, 80),
-    (b3.aA.det || '').includes('Gap since previous street: ' + b3.f25));
-  ok('B3f a skewed entry (startedAt after the completion) renders NO negative duration: no gap in the row, no gap line in the detail | ' + JSON.stringify(b3.bV),
-    !(b3.bV.tm || '').includes('gap') && !(b3.bV.det || '').includes('Gap since') && (b3.metaB || '').includes('Total elapsed'));
+  // Beta 1.325: the evidence form is retired; B3 pins the summary form here.
+  ok('B3a the detail meta is the summary two lines: Started + Finished, then Total elapsed ' + b3.f60 + ' | ' + (b3.metaA || '').slice(0, 120),
+    (b3.metaA || '').includes('Started ' + b3.sc0) && (b3.metaA || '').includes('Finished ' + b3.scF) && (b3.metaA || '').includes('Total elapsed ' + b3.f60));
+  ok('B3b the meta carries none of the retired evidence (no pace basis, no streets-done-in line, no paragraph)',
+    !(b3.metaA || '').includes('Pace ') && !(b3.metaA || '').includes('Streets done ' + 'in') && !(b3.metaA || '').includes('Pace divides'));
+  ok('B3c a street with real side stamps shows the time completed ONLY (no span) | ' + b3.aV.tm,
+    b3.aV.tm === b3.scV && !(b3.aV.tm || '').includes('span'));
+  ok('B3d a whole-street mark shows the time completed only, and its opened street is EMPTY (no note, no photos, no one-go text) | ' + b3.aM.tm,
+    b3.aM.tm === b3.scV && b3.aM.det === '');
+  ok('B3e the stamp-less street likewise: time completed only, empty opened street | ' + b3.aA.tm,
+    b3.aA.tm === b3.scA && b3.aA.det === '');
+  ok('B3f a skewed entry (startedAt after the completion) renders NO negative duration and no evidence text | ' + JSON.stringify(b3.bV),
+    !(b3.bV.tm || '').includes('gap') && b3.bV.det === '' && (b3.metaB || '').includes('Total elapsed'));
 
   // ---- B4: the legacy clean is listed, opens, and deletes ----
   const b4seed = await J(`(() => { const iso = new Date(Date.now() - 86400000).toISOString(); history = [{ at: iso, items: { Velmar: null, Mellings: null }, via: {}, notes: {}, sides: { p: {}, t: {} }, km: 0, startedAt: null }]; HIST.save(); histOpen = true; renderPace(); const rows = [...document.querySelectorAll('.histRow')]; return { n: rows.length, text: rows.length ? rows[0].textContent : '' }; })()`);

@@ -5316,6 +5316,90 @@
    "red": "drive253 C7d FAILS alone (32/33): after a reload the deleted ref is back (refs 3) while its file is gone - the exact unavailable-tile return the sync prevents",
    "green": "33/33 on the final tree, including a run from the tests/browser working directory (the CI shard's seat, where the drive's first CI run crashed on a cwd-relative asset path)",
    "issued": "2026-12-07 photo proof phase 1 (final bytes)"
+  },
+  {
+   "id": "summary-phase2-drive254",
+   "check": "tests/browser/drive254.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive254.mjs": "58979e25e131ef2ad5fd2fd93ca9d33a0d98363dbc7189dccf8547e0cb2c7f7f"
+   },
+   "mutation": "cleanMetaText drops the Started/Finished line and returns only 'Total elapsed ...' (parts/app3.js)",
+   "red": "drive254: 15/17 checks - S4 and D1 fail: the pop-up and detail meta read 'Total elapsed 3h 00m' with no Started/Finished line",
+   "green": "drive254: 17/17 checks, 0 exceptions on the final tree",
+   "issued": "2026-12-07 summary-phase2"
+  },
+  {
+   "id": "summary-phase2-drive253",
+   "check": "tests/browser/drive253.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive253.mjs": "c116b18714c680c25e2bb0bb46ecfec0cb7832b3810e0bba8cd297faa6d1ab54"
+   },
+   "mutation": "the pvClose click handler is emptied, so the preview X does nothing (parts/app3.js)",
+   "red": "drive253: 38/41 checks - X2, X4 and X5 fail: the preview never closes (off:false) from any seat",
+   "green": "drive253: 41/41 checks, 0 exceptions on the final tree",
+   "issued": "2026-12-07 summary-phase2"
+  },
+  {
+   "id": "summary-phase2-drive187",
+   "check": "tests/browser/drive187.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive187.mjs": "ea8be138e345e6a5cf36b541ebbde7b56ae7bb70c2edff6fae0ebc83c859c2bb"
+   },
+   "mutation": "cleanMetaText drops the Started/Finished line and returns only 'Total elapsed ...' (parts/app3.js)",
+   "red": "drive187: 18/19 checks - B3a fails: the detail meta reads 'Total elapsed 1h 00m' only",
+   "green": "drive187: 19/19 checks, 0 exceptions on the final tree",
+   "issued": "2026-12-07 summary-phase2"
+  },
+  {
+   "id": "summary-phase2-drive188",
+   "check": "tests/browser/drive188.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive188.mjs": "789777cec2b55790683748567db6af5d82779ac82d794d8868088f4bb94ec2c3"
+   },
+   "mutation": "renderCleanSummary's sub-line reads 'roads' in place of 'streets' (parts/app3.js)",
+   "red": "drive188: 14/15 checks - A4 fails: the sub reads 'Route 5W - 34 roads - finished 11:00 AM'",
+   "green": "drive188: 15/15 checks, 0 exceptions on the final tree",
+   "issued": "2026-12-07 summary-phase2"
+  },
+  {
+   "id": "summary-phase2-drive192",
+   "check": "tests/browser/drive192.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive192.mjs": "924ac49d8435563c211d2bc0c0c782af4edcdec2980ff431a013e52bef01ac97"
+   },
+   "mutation": "renderCleanSummary's sub-line reads 'roads' in place of 'streets' (parts/app3.js)",
+   "red": "drive192: P8 fails: the sub reads 'Route 5W - 34 roads - finished 6:49 AM' (the same run also carried the citable D-detent flake family)",
+   "green": "drive192: P8 passes on the final tree (local runs 52/54 and 51/54; the only failures were the citable D-detent and drive219-F1 flake families, which CI judges)",
+   "issued": "2026-12-07 summary-phase2"
+  },
+  {
+   "id": "summary-phase2-drive88",
+   "check": "tests/browser/drive88.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive88.mjs": "e4a791b0afe3d1988d3d643a8e9437fa255afb553e4b476d5566fd08457b31e0"
+   },
+   "mutation": "cleanMetaText drops the Started/Finished line and returns only 'Total elapsed ...' (parts/app3.js)",
+   "red": "drive88: 16/17 checks - P3 'detail opens with the clean totals' fails on the meta",
+   "green": "drive88: 17/17 checks, 0 exceptions on the final tree",
+   "issued": "2026-12-07 summary-phase2"
+  },
+  {
+   "id": "summary-phase2-proof1299",
+   "check": "tests/proof/proof-1299.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-1299.mjs": "0dd2c1d1f901b577913d67e35355814770e3115d1fee9426a2568915d8324815"
+   },
+   "mutation": "cleanMetaText drops the Started/Finished line and returns only 'Total elapsed ...' (parts/app3.js)",
+   "red": "proof-1299: 11 passed, 1 failed - 'header, stats, and meta use the selected clean in the summary form (Beta 1.325)'",
+   "green": "proof-1299: 12 passed, 0 failed on the final tree",
+   "issued": "2026-12-07 summary-phase2"
   }
  ]
 }

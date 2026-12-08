@@ -342,8 +342,8 @@
     touch-action: manipulation;
     white-space: nowrap;
     } /* the pill action buttons' geometry (42px / 11px / 14.5px-700) */
-  #confirmPill #cfKeep, #finYes, #crModalNo.cancelGhost { background: rgba(20,22,26,.05); color: #14161a; } /* the ghost: the note button's day tint (#selNote); the create confirm's Cancel and Finish clean wear it too */
-  body.night #confirmPill #cfKeep, body.night #finYes, body.night #crModalNo.cancelGhost { background: rgba(255,255,255,.06); color: #f2f3f5; }
+  #confirmPill #cfKeep, #finYes, #crModalNo.cancelGhost, #sumClose { background: rgba(20,22,26,.05); color: #14161a; } /* the ghost: the note button's day tint (#selNote); the create confirm's Cancel and Finish clean wear it too */
+  body.night #confirmPill #cfKeep, body.night #finYes, body.night #crModalNo.cancelGhost, body.night #sumClose { background: rgba(255,255,255,.06); color: #f2f3f5; }
   /* #cfDanger wears the one shared danger solid (defined at .routeDel below); no colour rule of its own */
   /* tightened so the four buttons' 358px min-content floor fits the card's 313px inner row, not pushing Clear past the edge */
   #selPop button { border: 0; border-radius: 999px; padding: 7px 8px; font-size: 12px; font-weight: 700; cursor: pointer; touch-action: manipulation; min-height: 36px; white-space: nowrap; }
@@ -382,7 +382,7 @@
   #sheetBody { flex: 1 1 auto; min-height: 0; }
   .sheetHead { display: flex; align-items: center; gap: 8px; padding: 8px 48px 6px 14px; }
   .sheetTitle { font-size: 16px; font-weight: 700; flex: 1; }
-  #rmClose img, #setClose img { width: 30px; height: 30px; display: block; } /* the artwork at the bottom pair's glyph size (30px) inside the same 44px box; those buttons centre by flex */
+  #rmClose img, #setClose img, #pvClose img { width: 30px; height: 30px; display: block; } /* the artwork at the bottom pair's glyph size (30px) inside the same 44px box; those buttons centre by flex */
   body.kb .sheet { transition: none; } /* the sheet keeps its pre-keyboard size and place (layout variables frozen); its own scroll surfaces the field */
   .modal .card { max-height: calc(var(--vvh, 100dvh) - 44px); overflow-y: auto; } /* a modal card can never outgrow the visible area, keyboard or not */
   #filters { display: flex; gap: 0; background: #f0f0f3; border-radius: 999px; padding: 3px; margin: 2px 14px 8px; position: relative; } /* the segmented track: two group tabs on one grey track */
@@ -453,6 +453,12 @@
   .pvImg img { width: 100%; height: 100%; object-fit: contain; display: block; } /* contain, never cover: the whole photo is the proof, stamp included */
   .pvMiss { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; color: #aebdd2; font-size: 14px; padding: 20px; }
   .pvDel { display: block; width: 100%; margin-top: 14px; min-height: 44px; border: none; background: transparent; color: #e63a2e; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+  #pvClose { position: absolute; top: calc(8px + var(--sat, 0px)); left: 50%; transform: translateX(-50%); z-index: 2; width: 44px; height: 44px;
+    border: none; background: none; color: #fff; font-size: 30px; font-weight: 800; text-shadow: 0 1px 8px rgba(8,12,40,.45); line-height: 1; padding: 0;
+    display: flex; align-items: center; justify-content: center; cursor: pointer; } /* the menus' bare white X, at the photo's top middle: the preview's obvious exit */
+  .sumRoute { font-size: 25px; font-weight: 800; color: var(--ink); margin-bottom: 2px; }
+  .cvShare { display: block; width: 100%; margin-top: 18px; min-height: 48px; border: none; border-radius: var(--rad-btn);
+    background: linear-gradient(135deg, #3d65ef, #1b2fb6); color: #fff; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
   .psec { font-weight: 800; font-size: 13px; color: var(--sec); padding: 12px 2px 4px; }
   .prow { display: flex; justify-content: space-between; gap: 8px; padding: 7px 2px; font-size: 13.5px; border-bottom: 1px solid var(--hair); }
   .prow.histRow { cursor: pointer; }
@@ -507,7 +513,7 @@
   .statgrid .cell { text-align: center; }
   .statgrid .ic { color: var(--link); display: inline-flex; }
   body.night .statgrid .ic { color: #8fa8ff; }
-  .statgrid .ic img { width: 26px; height: 26px; display: block; } /* a pack stat glyph (an img) fills the vector's exact 26px box: the cell cannot move */
+  .statgrid .ic img, .statgrid .ic svg { width: 26px; height: 26px; display: block; } /* a pack stat glyph (an img) fills the vector's exact 26px box: the cell cannot move */
   .statgrid .v { font-size: 23px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.15; color: var(--ink); }
   .statgrid .l { font-size: 10px; font-weight: 700; letter-spacing: .12em; color: #9a9aa2; }
   body.night .statgrid .l { color: rgba(214,226,242,.55); }
@@ -547,9 +553,9 @@
   body.night .cvRow .dot-done { background: #9fd3ae; }
   .cvRow .dot-gold { background: #ffc233; }
   .cvRow .dot-rose { background: #ef476f; }
-  .cvRow .cvNoteIco { display: inline-flex; color: var(--link); flex-shrink: 0; }
-  .cvRow .cvNoteIco svg, .cvRow .cvNoteIco img { width: 14px; height: 14px; display: block; } /* the img form fills the same box */
-  body.night .cvRow .cvNoteIco { color: #8fa8ff; }
+  .cvRow .cvNoteIco, .cvRow .cvCamIco { display: inline-flex; color: var(--link); flex-shrink: 0; }
+  .cvRow .cvNoteIco svg, .cvRow .cvNoteIco img, .cvRow .cvCamIco svg, .cvRow .cvCamIco img { width: 14px; height: 14px; display: block; } /* the img form fills the same box */
+  body.night .cvRow .cvNoteIco, body.night .cvRow .cvCamIco { color: #8fa8ff; }
   .modal { position: fixed; top: var(--vvt, 0px); left: 0; right: 0; height: var(--vvh, 100dvh); z-index: 1200; background: rgba(10,12,16,.55); display: flex; align-items: center; justify-content: center; padding: 22px; }
   .modal.hidden { display: none; }
   .modal:not(.hidden) { animation: menuFade var(--anim-dur) var(--ease-open); }
@@ -583,8 +589,8 @@
   .modal .row { display: flex; gap: 8px; }
   .modal .row button { flex: 1; border: none; border-radius: var(--rad-btn); padding: 11px; font-size: 14px; font-weight: 700; min-height: 44px; }
   /* #finYes wears the ghost beside #cfKeep; #finNo wears the shared danger solid */
-  #finModal, #crModal, #noteModal { -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); } /* the modal pop-ups blur behind themselves, like the confirmation's backdrop */
-  #noteYes { background: linear-gradient(135deg, #3d65ef, #1b2fb6); color: #fff; }
+  #finModal, #crModal, #noteModal, #sumModal { -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); } /* the modal pop-ups blur behind themselves, like the confirmation's backdrop */
+  #noteYes, #sumShare { background: linear-gradient(135deg, #3d65ef, #1b2fb6); color: #fff; }
   #noteText { width: 100%;
     min-height: 74px;
     border-radius: var(--rad-btn);
@@ -1201,11 +1207,15 @@ html.theme-swap *:not(.nbIco), html.theme-swap *::before, html.theme-swap *::aft
   <div id="cleanView" style="display:none"></div>
 </div>
 <div id="finModal" class="modal hidden"><div class="card"><h3>Finish this clean?</h3><p id="finMsg"></p><div class="row"><button id="finNo">Cancel</button><button id="finYes">Finish clean</button></div></div></div>
+<div id="sumModal" class="modal hidden"><div class="card"><h3>Clean complete</h3><div class="sumRoute"></div>
+<div class="statgrid d2" id="sumStats"></div><div class="cvMeta" id="sumMeta"></div>
+<div class="row"><button id="sumShare">Share summary</button><button id="sumClose">Close</button></div></div></div>
 <div id="confirmBackdrop"></div>
 <div id="confirmPill" class="hidden"><div class="cfTitle"></div><div class="cfSub"></div><div class="cfRow"><button id="cfKeep" type="button"></button><button id="cfDanger" type="button"></button></div></div>
 <div id="noteModal" class="modal hidden"><div class="card"><h3 id="noteTitle">Note</h3><textarea id="noteText"></textarea><div class="row"><button id="noteNo">Cancel</button><button id="noteYes">Save note</button></div></div></div>
-<div id="photoView" class="pvOff"><div class="pvTop"><button class="pvBack" id="pvBack" type="button">‹ Back</button></div>
+<div id="photoView" class="pvOff"><div class="pvTop"><button class="pvBack" id="pvBack" type="button">‹ Back</button><button id="pvClose" type="button" aria-label="Close photo">✕</button></div>
 <div class="pvImg"><img id="pvPhoto" alt=""><div class="pvMiss" id="pvMiss" style="display:none">Photo unavailable - no longer stored on this phone</div></div><button class="pvDel" id="pvDel" type="button">Delete photo</button></div>
 <input type="file" id="phFile" accept="image/*" style="display:none">
 <div id="banner" role="status"><span id="bannerIco"></span><div><b id="bannerHead"></b><i id="bannerLine"></i></div></div>
 <script async src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js" integrity="sha384-SYKAG6cglRMN0RVvhNeBY0r3FYKNOJtznwA0v7B5Vp9tr31xAHsZC0DqkQ/pZDmj" crossorigin="anonymous"></script>
+<script async src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js" integrity="sha384-en/ztfPSRkGfME4KIm05joYXynqzUgbsG5nMrj/xEFAHXkeZfO3yMK8QQ+mP7p1/" crossorigin="anonymous"></script>

@@ -227,6 +227,10 @@
       "parts/app3.js/<callback:onMapReady>#2/<callback>@88acd1ea#2"
     ],
     [
+      "parts/app3.js/<callback>@2cced803",
+      "parts/app3.js/<callback>@2cced803#2"
+    ],
+    [
       "parts/app3.js/buildSnap/<callback>@07176498",
       "parts/app3.js/dur/<callback>@07176498"
     ],
@@ -1551,12 +1555,12 @@
       "parts/head.html/.rmPane.on"
     ],
     [
-      "parts/head.html/.cvRow .cvNoteIco",
-      "parts/head.html/.srow .nmNote"
+      "parts/head.html/.cvRow .cvNoteIco svg, .cvRow .cvNoteIco img, .cvRow .cvCamIco s~3d844f8aac569ec6",
+      "parts/head.html/.srow .nmNote svg, .srow .nmNote img"
     ],
     [
-      "parts/head.html/.cvRow .cvNoteIco svg, .cvRow .cvNoteIco img",
-      "parts/head.html/.srow .nmNote svg, .srow .nmNote img"
+      "parts/head.html/.cvRow .cvNoteIco, .cvRow .cvCamIco",
+      "parts/head.html/.srow .nmNote"
     ],
     [
       "parts/head.html/.cvRow .dot-done",
@@ -2320,7 +2324,7 @@
     ],
     [
       "parts/head.html/body.night .cvHead .cvBack",
-      "parts/head.html/body.night .cvRow .cvNoteIco"
+      "parts/head.html/body.night .cvRow .cvNoteIco, body.night .cvRow .cvCamIco"
     ],
     [
       "parts/head.html/body.night .cvHead .cvBack",
@@ -2355,19 +2359,19 @@
       "parts/head.html/body.night .statgrid .l"
     ],
     [
-      "parts/head.html/body.night .cvRow .cvNoteIco",
+      "parts/head.html/body.night .cvRow .cvNoteIco, body.night .cvRow .cvCamIco",
       "parts/head.html/body.night .gb-c"
     ],
     [
-      "parts/head.html/body.night .cvRow .cvNoteIco",
+      "parts/head.html/body.night .cvRow .cvNoteIco, body.night .cvRow .cvCamIco",
       "parts/head.html/body.night .noteEd .nedSave"
     ],
     [
-      "parts/head.html/body.night .cvRow .cvNoteIco",
+      "parts/head.html/body.night .cvRow .cvNoteIco, body.night .cvRow .cvCamIco",
       "parts/head.html/body.night .srow .sbtn, body.night .srow .nmNote"
     ],
     [
-      "parts/head.html/body.night .cvRow .cvNoteIco",
+      "parts/head.html/body.night .cvRow .cvNoteIco, body.night .cvRow .cvCamIco",
       "parts/head.html/body.night .statgrid .ic"
     ],
     [

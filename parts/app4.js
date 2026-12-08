@@ -1113,6 +1113,8 @@ function renderIcons() { // re-mints ICONS from the active pack (theme + Locate 
     const EX = MP.extras, PM = MP.pace;
     for (const k of Object.keys(EX)) ICONS[k] = `<img class="xico" data-k="${k}" src="${night ? EX[k].n : EX[k].d}">`;
     for (const k of Object.keys(PM)) PACE_ICONS[k] = `<img class="xico" data-k="${k}" src="${night ? PM[k].n : PM[k].d}">`;
+    PACE_ICONS.note = ICONS.note; // the summary grid's two extra cells mint from the standing sets, not new artwork
+    PACE_ICONS.camera = PHOTO_CAM_SVG;
   }
   $('streetsBtn').innerHTML = ICONS.streets; $('paceBtn').innerHTML = ICONS.pace; $('centreBtn').innerHTML = ICONS.centre;
   ['homeBtn', 'gpsBtn', 'clearBtn', 'routesBtn'].forEach(id => { $(id).querySelector('.tabIco').innerHTML = ICONS[/** @type {string} */ ({ homeBtn: 'home', gpsBtn: 'gps', clearBtn: 'clear', routesBtn: 'routes' }[id])]; });
@@ -1124,9 +1126,9 @@ function renderIcons() { // re-mints ICONS from the active pack (theme + Locate 
   { const bx = $('crExit'); if (bx) bx.innerHTML = `<img class="crBackIco" alt="" src="${night ? GLYPH_CREATE.back.n : GLYPH_CREATE.back.d}">`; const si = $('crSearchIco'); if (si) si.innerHTML = `<img class="crMagIco" alt="" src="${night ? GLYPH_CREATE.search.n : GLYPH_CREATE.search.d}">`; const cl = $('crClear'); if (cl) cl.innerHTML = `<img class="crClrIco" alt="" src="${night ? GLYPH_CREATE.cancel.n : GLYPH_CREATE.cancel.d}">`; } // Beta 1.227: the create bar's hosts - the back pill wears the theme variant of the arrow. Beta 1.232: the bar is monochrome now, so the magnifier and the clear disc wear the theme variant too - dark on the white day bar, white on the night glass. Beta 1.243: the search wrap wears the white pill in BOTH themes now, so the magnifier and the clear disc wear the DARK variant in both themes - they follow the bar's surface, not the app theme (white glyphs would vanish on the white night bar); the back pill still flips with the theme, so its arrow keeps the theme variant. Beta 1.244: the bar is dark at night again (the shared token black), so the magnifier and the clear disc wear the theme variant once more - the 1.232 stamps restored; the 1.243 both-themes dark stamps retire with the scope error they served
   document.querySelectorAll('.crPin').forEach(el => { el.innerHTML = ICONS.pin; }); // the result rows' pins re-stamp with the extras, like the note hosts above
   document.querySelectorAll('.statgrid .ic[data-ic]').forEach(el => { el.innerHTML = PACE_ICONS[el.getAttribute('data-ic')]; });
-  for (const id of ['rmClose', 'setClose']) { const el = $(id);
+  for (const id of ['rmClose', 'setClose', 'pvClose']) { const el = $(id);
   if (el) el.innerHTML = `<img class="xico" alt="Close" src="${MP.x.bottom}">`;
-  } // the bottom-centre pair on blue menus: the white job (the knocked-out ✕ shows the blue through it)
+  } // the white X face: the blue menus' bottom pair and the photo preview's top X
   document.querySelectorAll('.rmBack').forEach(el => { el.innerHTML = `<img class="rmBackIco" alt="" src="${GLYPH_MENU.back}"> Back`; });
   // every blue-menu Back wears the Back To disc; the markup's static arrow is the no-JS fallback only
 }

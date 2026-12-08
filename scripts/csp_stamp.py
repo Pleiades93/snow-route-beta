@@ -65,7 +65,7 @@ import sys
 
 POLICY_TEMPLATE = (
     "default-src 'none'; "
-    "script-src {script} https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js; " # O-08: script-src names the one library file, not the whole jsdelivr origin
+    "script-src {script} https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js; " # O-08: script-src names the library files, not the origin; 1.325 adds jsPDF
     "style-src-elem 'sha384-{style}' https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css; " # issue #180: style-src-elem names the ONE library CSS file, not the whole jsdelivr origin (the script-src narrowing of Beta 1.254, O-08, applied to style).
     "style-src-attr 'unsafe-inline'; "
     "img-src 'self' data: blob: "

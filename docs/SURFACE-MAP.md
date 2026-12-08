@@ -6,6 +6,17 @@ and the rule that governs it. Seeded from the snow surface census of
 surface change - briefs reference this map when a change touches a
 surface.
 
+SUMMARY PHASE (Beta 1.325, 2026-12-07): one new
+surface - the end-of-night summary pop-up (#sumModal),
+a decision-style modal in the finish family (card face
+over the dim + blur backdrop; no snow, not a blue menu),
+shown after Finish clean is confirmed. The past-clean
+detail keeps its existing Pace-sheet seat and changes
+form only (the summary's layout, no evidence block).
+The photo preview gains the white X exit at the photo's
+top middle (Andrew's ruling) - no surface change. The
+PDF share is a generated document, not a surface.
+
 PHOTO PROOF PHASE (Beta 1.324, 2026-12-07): one new
 surface - the photo preview (#photoView), a full-screen
 photo surface on a fixed near-black ground (a photo is
@@ -410,6 +421,6 @@ canvas carries no .away since Beta 1.301.
 |---------|---------|
 | Create picking stage (#createBar, #createSheet, #previewSheet, #createResults) | card faces (white/charcoal) over the MAP; the map rule parks the engine there, and the cards sit below the canvas in z-order, so snow would paint over them |
 | Streets sheet (#sheet), Pace sheet (#pacePanel) | solid card faces over the map |
-| Selection pop (#selPop), notification banner (#banner), confirmation pill (#confirmPill), modals (#crModal, #finModal, #noteModal) | card faces, not menu blue; the banner is the one notification surface (Beta 1.295) |
+| Selection pop (#selPop), notification banner (#banner), confirmation pill (#confirmPill), modals (#crModal, #finModal, #noteModal, #sumModal) | card faces, not menu blue; the banner is the one notification surface (Beta 1.295) |
 | Photo preview (#photoView) | a photo surface on a fixed near-black ground in both themes (Beta 1.324); the photo is the content, judged against black |
 | Map chrome (#tabBar, #dock, #hud, #spdPill) | not surfaces over a blue ground; the map rule governs |
