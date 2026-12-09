@@ -163,9 +163,10 @@ for (let i = 1; i <= 5; i++) { await touch('touchMove', [{ x: p2pt.x, y: p2pt.y 
 await sleep(300); // the finger still down: any press paint would be showing now
 const p2 = await J(`(() => { const row = document.querySelectorAll('#cleanView .cvRow')[3];
   return { pressOn: row.classList.contains('pressOn'), tf: getComputedStyle(row).transform, det: row.querySelector('.cvDet').style.display !== 'none' }; })()`);
-await touch('touchEnd', []); await sleep(200);
-ok('P2 DURING a staged touch scroll the row shows NO press paint (class off, computed transform none) and the street does not open | ' + JSON.stringify(p2),
-  p2.pressOn === false && p2.tf === 'none' && p2.det === false);
+await touch('touchEnd', []); await sleep(400); // the row's click fires on release: the no-open read belongs after it
+const p2c = await J(`document.querySelectorAll('#cleanView .cvRow')[3].querySelector('.cvDet').style.display !== 'none'`);
+ok('P2 DURING a staged touch scroll the row shows NO press paint (class off, computed transform none) and the street does not open | ' + JSON.stringify({ p2, p2c }),
+  p2.pressOn === false && p2.tf === 'none' && p2.det === false && p2c === false);
 // P3: a genuine tap still paints and opens
 const p3pt = await rowPt(4);
 await touch('touchStart', [{ x: p3pt.x, y: p3pt.y, id: 22 }]);
