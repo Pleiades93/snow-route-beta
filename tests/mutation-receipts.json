@@ -5798,18 +5798,6 @@
    "issued": "2026-12-09 round-1327"
   },
   {
-   "id": "round-1327-drive199",
-   "check": "tests/browser/drive199.mjs",
-   "kind": "mutation",
-   "files": {
-    "tests/browser/drive199.mjs": "ad043891a765cc4783e22ceb2835233b1dcbe0ebbe0cbf2c9a44ed115de3dbe0"
-   },
-   "mutation": "parts/head.html: #spdPill back to 64px across",
-   "red": "drive199 26/28 - P3 and P10 (the 80px circle at the unchanged seat) FAILED under the mutation",
-   "green": "drive199 28/28 PASS at final bytes",
-   "issued": "2026-12-09 round-1327"
-  },
-  {
    "id": "round-1327-drive256",
    "check": "tests/browser/drive256.mjs",
    "kind": "mutation",
@@ -5843,6 +5831,18 @@
    "mutation": "parts/head.html: .cvRow.pressOn dropped from the merged press rule's selector group",
    "red": "proof-1231 22/23 - 1d (the press scale is unchanged at .97, shrink group and pressOn twin) FAILED under the mutation",
    "green": "proof-1231 23/23 PASS at final bytes",
+   "issued": "2026-12-09 round-1327"
+  },
+  {
+   "id": "round-1327-drive199",
+   "check": "tests/browser/drive199.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive199.mjs": "a0f47019d894987a120c4b7b79c4ca19389c10a12d8d36daf15168f2084e63db"
+   },
+   "mutation": "parts/head.html: #spdPill back to 64px across",
+   "red": "drive199 26/28 - P3 and P10 (the 80px circle at the unchanged seat) FAILED under the mutation",
+   "green": "drive199 28/28 PASS at final bytes",
    "issued": "2026-12-09 round-1327"
   }
  ]

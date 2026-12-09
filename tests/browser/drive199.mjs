@@ -145,7 +145,6 @@ P = await pillState();
 const wid = await ev(`watchId`);
 ok('P2 pressing Locate (the real gpsBtn path, stubbed watch) shows the circle at once, reading 0 with KM/H under it, before any fix | ' + JSON.stringify(P) + ' watchId ' + wid,
   wid === 4242 && P.shown === true && P.txt === '0' && P.unit === 'KM/H');
-// Beta 1.327: the circle grew to the S1 size (80px, number 33.75px, unit 11.9px) at the same 78px seat.
 ok('P3 the circle: 80px across at the top LEFT in its own 78px seat, 53px below the title top, the night button level with the title top, number and KM/H a centred stacked pair at the grown sizes | ' + JSON.stringify(P),
   Math.abs(P.w - 80) <= 0.5 && Math.abs(P.h - 80) <= 0.5 && P.x <= 20 && Math.abs(P.nightTop - P.titleTop) <= 0.5 && Math.abs(P.y - (P.titleTop + 53)) <= 0.5 &&
   (P.br === '50%' || P.br === '40px') && Math.abs(P.numCx - P.cx) <= 1 && Math.abs(P.unitCx - P.cx) <= 1 && P.unitBelow && P.numFs === '33.75px' && P.unitFs === '11.9px');
