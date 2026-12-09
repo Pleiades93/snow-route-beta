@@ -10,7 +10,7 @@ const J = async (expr) => JSON.parse(await ev(`JSON.stringify((() => { return ($
 const touch = (type, pts) => send('Input.dispatchTouchEvent', { type, touchPoints: pts }, S);
 const centre = async (expr) => J(`(() => { const el = (${expr}); if (!el) return null; el.scrollIntoView({ block: 'center' }); const r = el.getBoundingClientRect();
   return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })()`);
-const settlePoint = async (expr) => { // a point read mid-animation goes stale before the touch lands: poll until the rect holds still, on screen
+const settlePoint = async (expr) => { // wait for stable touch coordinates, on screen
   let prev = null;
   for (let i = 0; i < 40; i++) {
     const p = await centre(expr);
@@ -37,7 +37,7 @@ const sampleClose = async (menuId, closeExpr) => {
   return J(`window.__rec`);
 };
 const near = (rec, t) => rec.reduce((a, b) => Math.abs(b.t - t) < Math.abs(a.t - t) ? b : a, rec[0]);
-const anchor = (rec) => { // the first sample where the slide has begun: the fade claim is judged from it, not from the clock
+const anchor = (rec) => { // anchor fade timing to observed slide motion
   const i0 = rec.findIndex(s => s.ty > 2);
   if (i0 < 0) return null;
   const t0 = rec[i0].t;
@@ -63,7 +63,7 @@ const sGone = await poll(`!document.body.classList.contains('snow-scene')`, 4000
 ok('M-close Settings: the snow field outlives the exit and is gone once the exit settles | ' + JSON.stringify({ s200snow: s200.snow, endSnow: sEnd.snow, sGone }),
   s200.snow === true && sGone === true);
 
-for (const id of ['routeMenu', 'setMenu']) { // read after a real open/close cycle: the boot presentation is long gone, the closed state is the shipped one
+for (const id of ['routeMenu', 'setMenu']) { // inspect the settled post-boot state
   const sp = await specOf(id);
   ok('M-' + id + ' the closed (base) transition IS the open mirrored: 420ms flipped slide, opacity leg flipped and delayed to its mirrored window [120,420]ms, visibility at the end | ' + JSON.stringify(sp),
     sp.dur === '0.42s, 0.3s, 0s' && sp.del === '0s, 0.12s, 0.42s' && sp.tim === FLIP + ', ' + FLIP + ', linear');
@@ -79,8 +79,9 @@ for (let i = 1; i <= 5; i++) { await touch('touchMove', [{ x: stPt.x, y: stPt.y 
 const gH1 = await J(`$('sheet').offsetHeight`);
 ok('G1 a drag starting on the Streets display line MOVES the sheet (it follows the finger up) | ' + JSON.stringify({ gH0, gH1 }), gH1 > gH0 + 25);
 await touch('touchEnd', []); await sleep(800);
+const stPt2 = await settlePoint(`$('stRoute')`); // re-read after the settle: the tap must land on the line as it now sits
 const gTapH = await J(`$('sheet').offsetHeight`);
-await touch('touchStart', [{ x: stPt.x, y: stPt.y, id: 8 }]); await sleep(90);
+await touch('touchStart', [{ x: stPt2.x, y: stPt2.y, id: 8 }]); await sleep(90);
 await touch('touchEnd', []); await sleep(300);
 const gTap = await J(`({ h: $('sheet').offsetHeight, open: $('sheet').classList.contains('open'), drag: $('sheet').classList.contains('dragging') })`);
 ok('G2 a TAP on the display line changes nothing: sheet open, same height, no drag state | ' + JSON.stringify({ gTapH, gTap }),
@@ -99,8 +100,9 @@ for (let i = 1; i <= 5; i++) { await touch('touchMove', [{ x: pcPt.x, y: pcPt.y 
 const pH1 = await J(`$('pacePanel').offsetHeight`);
 ok('G4 a drag starting on the Pace display line MOVES the Pace sheet | ' + JSON.stringify({ pH0, pH1 }), pH1 > pH0 + 25);
 await touch('touchEnd', []); await sleep(800);
+const pcPt2 = await settlePoint(`$('paceHead')`); // re-read after the settle, as with the Streets tap
 const pTapH = await J(`$('pacePanel').offsetHeight`);
-await touch('touchStart', [{ x: pcPt.x, y: pcPt.y, id: 11 }]); await sleep(90);
+await touch('touchStart', [{ x: pcPt2.x, y: pcPt2.y, id: 11 }]); await sleep(90);
 await touch('touchEnd', []); await sleep(300);
 const pTap = await J(`({ h: $('pacePanel').offsetHeight, open: $('pacePanel').classList.contains('open'), drag: $('pacePanel').classList.contains('dragging') })`);
 ok('G5 a TAP on the Pace display line changes nothing | ' + JSON.stringify({ pTapH, pTap }),

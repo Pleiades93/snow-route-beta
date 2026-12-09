@@ -5798,18 +5798,6 @@
    "issued": "2026-12-09 round-1327"
   },
   {
-   "id": "round-1327-drive256",
-   "check": "tests/browser/drive256.mjs",
-   "kind": "mutation",
-   "files": {
-    "tests/browser/drive256.mjs": "ad82f94a115756b5e057dd2c5f9cceb9274bd5c1476661f1ed1669e4a3864450"
-   },
-   "mutation": "parts/head.html: .cvRow:active restored to the shared :active transform rule",
-   "red": "drive256 19/20 - P1 (no paint remains after the gate's clear mid-press) FAILED under the mutation",
-   "green": "drive256 20/20 PASS at final bytes",
-   "issued": "2026-12-09 round-1327"
-  },
-  {
    "id": "round-1327-drive199",
    "check": "tests/browser/drive199.mjs",
    "kind": "mutation",
@@ -5819,6 +5807,42 @@
    "mutation": "parts/head.html: #spdPill back to 64px across",
    "red": "drive199 26/28 - P3 and P10 (the 80px circle at the unchanged seat) FAILED under the mutation",
    "green": "drive199 28/28 PASS at final bytes",
+   "issued": "2026-12-09 round-1327"
+  },
+  {
+   "id": "round-1327-drive256",
+   "check": "tests/browser/drive256.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive256.mjs": "208488ef4f204e406c26efd109732aa7ad357e9666f93e33946806d08b0edc65"
+   },
+   "mutation": "parts/head.html: .cvRow:active restored to the shared :active transform rule",
+   "red": "drive256 19/20 - P1 (no paint remains after the gate's clear mid-press) FAILED under the mutation",
+   "green": "drive256 20/20 PASS at final bytes",
+   "issued": "2026-12-09 round-1327"
+  },
+  {
+   "id": "round-1327-proof1226",
+   "check": "tests/proof/proof-1226.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-1226.mjs": "3b224eeaf1d40ecde0170406ca9d29e780c3f5307162376f9ec93b24154c7571"
+   },
+   "mutation": "parts/head.html: .cvRow.pressOn dropped from the merged press rule's selector group",
+   "red": "proof-1226 15/16 - 1k (the pressOn twin carries exactly the four div row families) FAILED under the mutation",
+   "green": "proof-1226 16/16 PASS at final bytes",
+   "issued": "2026-12-09 round-1327"
+  },
+  {
+   "id": "round-1327-proof1231",
+   "check": "tests/proof/proof-1231.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-1231.mjs": "c3a2a407d554e1892d2811f2665ebbf326f6ce4a1cf9c1f959d748c7d9f2df70"
+   },
+   "mutation": "parts/head.html: .cvRow.pressOn dropped from the merged press rule's selector group",
+   "red": "proof-1231 22/23 - 1d (the press scale is unchanged at .97, shrink group and pressOn twin) FAILED under the mutation",
+   "green": "proof-1231 23/23 PASS at final bytes",
    "issued": "2026-12-09 round-1327"
   }
  ]

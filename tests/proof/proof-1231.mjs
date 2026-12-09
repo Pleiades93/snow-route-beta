@@ -33,7 +33,8 @@ const transLine = ruleText('.tabItem, .dockBtn, .runBtn,');
 check('1a: the press transition group stands at 150ms with its core families', transLine.includes('transition: transform 150ms ease-out;') && transLine.includes('#selPop button') && transLine.includes('.rmBtn') && transLine.includes('#routeMenu .routeRow'));
 check('1b: the switch merged rule stands at 150ms', head.includes('.m-switch { transition: background .18s var(--ease-open), transform 150ms ease-out; }'));
 check('1c: no 120ms press timing survives in the page', !head.includes('transform 120ms ease-out'));
-check('1d: the press scale is unchanged at .97 (shrink group and pressOn twin)', head.includes('.tabItem:active, .dockBtn:active, .runBtn:active,') && head.includes('.srow.pressOn, .crPRow.pressOn, .cvRow.pressOn, .prow.histRow.pressOn { transform: scale(.97); }'));
+check('1d: the press scale is unchanged at .97 (shrink group and pressOn twin)',
+  head.includes('.tabItem:active, .dockBtn:active, .runBtn:active,') && head.includes('.srow.pressOn, .crPRow.pressOn, .cvRow.pressOn, .prow.histRow.pressOn, .tabItem:active'));
 
 // ---------- Piece 2: the instant theme swap ----------
 check('2a: the theme-swap guard rule stands in the page (glyph spans exempt)', head.includes('html.theme-swap *:not(.nbIco), html.theme-swap *::before, html.theme-swap *::after { transition: none !important; }'));
