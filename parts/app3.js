@@ -171,11 +171,10 @@ function paceInfo() {
 }
 /** @returns {string} */
 function statsLine() {
-  if (!runStart) return ''; // the title line speaks only while a clean runs: ETA and the start, never the pace rate
+  if (!runStart) return ''; // the title line speaks only while a clean runs: the ETA alone, never the rate or the start
   const p = paceInfo();
   const bits = [];
   if (p.etaTxt) bits.push(p.etaTxt);
-  bits.push('started ' + fmtClock(new Date(runStart)));
   return bits.join(' · ');
 }
 const MON3 = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];

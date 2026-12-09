@@ -5740,6 +5740,71 @@
     "parts/whatsnew.js": "9c33ca13fdfb7eaaa017f901d515d3f3942f0e55513884f3ee0a669b703b4e98"
    },
    "issued": "pace-fix-round"
+  },
+  {
+   "id": "round-1327",
+   "kind": "cut",
+   "surface": "press paint, the title line, sheet and menu motion, the photo preview, the speed circle",
+   "cut": "the ungated :active press twins on the row family, the statsLine started bit, the 350ms sheet close spec, the blue menus' old close spec",
+   "changed": [
+    "parts/app2.js",
+    "parts/app3.js",
+    "parts/brand-snow.js",
+    "parts/head.html",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "behaviour": "A genuine tap on a saved-clean street row still paints its press and opens the street",
+     "case": "P3 a genuine tap PAINTS its press during the touch (class on, shrink applied) and opens the street on release",
+     "check": "tests/browser/drive256.mjs",
+     "observes": "P3 reads pressOn and the computed shrink during a real touch, then the street's detail open after release - the pressOn painter survives the :active twins' removal"
+    },
+    {
+     "behaviour": "A genuine tap on a Streets row still shows its press and opens the street",
+     "case": "P2 a genuine tap still shows its press and still opens the street",
+     "check": "tests/browser/drive255.mjs",
+     "observes": "drive255 P2 exercises the pressOn family beyond the saved-clean rows after the :active cut"
+    },
+    {
+     "behaviour": "While a clean runs, the title line still carries the ETA and done-by",
+     "case": "L2 while cleaning the line carries ETA + done-by and NO started, NO pace rate",
+     "check": "tests/browser/drive255.mjs",
+     "observes": "L2 reads the rendered line: ETA and done-by present, started absent - the ETA bit survives the started bit's removal"
+    },
+    {
+     "behaviour": "The sheets still drag between their detents and settle open after a drag from the strip",
+     "case": "G1 a drag starting on the Streets display line MOVES the sheet (it follows the finger up)",
+     "check": "tests/browser/drive256.mjs",
+     "observes": "G1/G4: the sheet follows the finger and settles open - the detent machinery survives the close-spec change, which governs only the class close"
+    },
+    {
+     "behaviour": "The blue menus still open with the snow field live over them",
+     "case": "M-open Routes open: the snow field is live over the menu",
+     "check": "tests/browser/drive256.mjs",
+     "observes": "M-open (both menus): body carries snow-scene with the menu open - the scene's live doors survive the exit hold"
+    },
+    {
+     "behaviour": "The photo preview still exits back to the invoking seat from a saved clean",
+     "case": "X5 the X exits back to the SAME clean detail, street still open, photo intact",
+     "check": "tests/browser/drive253.mjs",
+     "observes": "X5 (with X2/X4 for the other seats): the preview's exit behaviour survives the X's move to the photo's bottom middle"
+    },
+    {
+     "behaviour": "The speed circle still measures its size in the run state and rides its GPS gate",
+     "case": "P10 the circle measures exactly 80 x 80 in the run state too",
+     "check": "tests/browser/drive199.mjs",
+     "observes": "P10 with P3: the circle's gate and geometry survive the size change at the unchanged seat"
+    }
+   ],
+   "files": {
+    "parts/app2.js": "980d4f4f82dec201e43599dfc3882aaebdea5818255c4659c1598173e6ad181f",
+    "parts/app3.js": "f2c11742e809bccb66211814563c33e375d743543718c5057057b4d7edb0edd7",
+    "parts/brand-snow.js": "8f1cc7ebe22e60611496d37d5bc55597ab94755277c3e129f70560802c27df92",
+    "parts/head.html": "c8559e8d560e7291029f746d79207460e54e545fa0aedb52d7d823b5e0320988",
+    "parts/whatsnew.js": "e26cec752bcfe99092abb992d90b0213616d789905ebe761ec54e785f9ca1dbd"
+   },
+   "issued": "2026-12-09 round-1327"
   }
  ]
 }

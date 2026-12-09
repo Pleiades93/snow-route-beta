@@ -5760,6 +5760,66 @@
    "red": "drive135 42/43 - 122-K2 FAILED under the mutation (focused: TEXTAREA on open), re-observed after the staging comment trim",
    "green": "drive135 43/43 PASS at final bytes",
    "issued": "pace-fix-round"
+  },
+  {
+   "id": "round-1327-drive253",
+   "check": "tests/browser/drive253.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive253.mjs": "f00e91bde1d6f17c1844625a79c98241b11d87599e1bc1f90dc7c40280efc990"
+   },
+   "mutation": "parts/head.html: #pvClose anchored to the top of the photo frame again (top: calc(8px + var(--sat)) instead of bottom: 10px)",
+   "red": "drive253 40/41 - X1 (the X at the BOTTOM MIDDLE of the photo) FAILED under the mutation",
+   "green": "drive253 41/41 PASS at final bytes",
+   "issued": "2026-12-09 round-1327"
+  },
+  {
+   "id": "round-1327-drive255",
+   "check": "tests/browser/drive255.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive255.mjs": "ae522eee362f7ba87b8654d0004f5cf826a71222b12192f962f8eb099a57fbc4"
+   },
+   "mutation": "parts/app3.js statsLine: the started bit restored (bits.push('started ' + fmtClock(...)))",
+   "red": "drive255 17/18 - L2 (ETA + done-by, NO started) FAILED under the mutation; the line read 'ETA 4h 44m - done ~7:15 PM - started 2:00 PM'",
+   "green": "drive255 18/18 PASS at final bytes",
+   "issued": "2026-12-09 round-1327"
+  },
+  {
+   "id": "round-1327-drive123",
+   "check": "tests/browser/drive123.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive123.mjs": "6ef343926396cbd93c4a8d1769c3e1bab6c17d04b5137ff389f8b0fe920b1019"
+   },
+   "mutation": "parts/head.html: the .sheet base transition back to 350ms var(--ease-close) on all legs",
+   "red": "drive123 18/19 - A2 (closed sheet on the open's exact flip at 420ms) FAILED under the mutation",
+   "green": "drive123 19/19 PASS at final bytes",
+   "issued": "2026-12-09 round-1327"
+  },
+  {
+   "id": "round-1327-drive256",
+   "check": "tests/browser/drive256.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive256.mjs": "ad82f94a115756b5e057dd2c5f9cceb9274bd5c1476661f1ed1669e4a3864450"
+   },
+   "mutation": "parts/head.html: .cvRow:active restored to the shared :active transform rule",
+   "red": "drive256 19/20 - P1 (no paint remains after the gate's clear mid-press) FAILED under the mutation",
+   "green": "drive256 20/20 PASS at final bytes",
+   "issued": "2026-12-09 round-1327"
+  },
+  {
+   "id": "round-1327-drive199",
+   "check": "tests/browser/drive199.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive199.mjs": "ad043891a765cc4783e22ceb2835233b1dcbe0ebbe0cbf2c9a44ed115de3dbe0"
+   },
+   "mutation": "parts/head.html: #spdPill back to 64px across",
+   "red": "drive199 26/28 - P3 and P10 (the 80px circle at the unchanged seat) FAILED under the mutation",
+   "green": "drive199 28/28 PASS at final bytes",
+   "issued": "2026-12-09 round-1327"
   }
  ]
 }

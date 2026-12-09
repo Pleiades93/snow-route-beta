@@ -1,5 +1,29 @@
 # Changelog
 
+## Beta 1.327 — 2026-12-09
+
+The photo preview's white X moves from the top of
+the photo to its bottom middle - the exit sits where
+the thumb already rests; Back and Delete photo are
+unchanged. Street rows in a saved clean no longer
+paint their press while you scroll: the rows carried
+two press painters, and only one of them answered to
+the scroll gate shipped in Beta 1.326 - the ungated
+one is gone, so a scroll paints nothing and a tap
+still presses and opens. The blue menus (Routes,
+Settings) and the Streets and Pace sheets now close
+as the mirror of their opening: the same motion
+played in reverse on the flipped curve, the menus'
+snow field staying for the whole exit and then
+cutting at once, the way it arrived. The sheets'
+grab zone reaches a little lower - a swipe starting
+on the line under the title now drags the sheet,
+while taps there behave as before. The speed circle
+grows (80 px, bigger numbers) in its same top-left
+seat. The line under the Snow Route title drops the
+start time: while a clean runs it shows the ETA and
+done-by only. Plus 0 maintenance PRs since Beta 1.326.
+
 ## Beta 1.326 — 2026-12-08
 
 The Pace panel decluttered, and place-keeping

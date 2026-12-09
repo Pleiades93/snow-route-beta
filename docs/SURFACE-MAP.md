@@ -6,6 +6,22 @@ and the rule that governs it. Seeded from the snow surface census of
 surface change - briefs reference this map when a change touches a
 surface.
 
+ROUND 1.327 (Beta 1.327, 2026-12-09): no new
+surfaces. The photo preview's white X moves from the
+photo's top middle to its bottom middle - same
+surface, same exit seats. The blue menus (Routes,
+Settings) and the Streets and Pace sheets now close
+as the mirror of their opening (the flipped curve;
+the menus' snow field stays for the whole exit and
+then cuts) - motion only. The sheets' grab zone
+reaches the display line under the title - a
+hit-area change, visually unchanged. The speed
+circle grows to 80 px at its unchanged top-left
+seat. The title line (#stats) drops its started bit
+while a clean runs. The street rows' press loses
+its ungated :active painter; the gated pressOn
+class is the only painter.
+
 PACE FIX ROUND (Beta 1.326, 2026-12-08): no new
 surfaces. The Pace sheet loses two idle-only texts -
 the reference line under its stats and the halfway
