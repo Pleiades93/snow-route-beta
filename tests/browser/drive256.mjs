@@ -2,7 +2,7 @@ import { launchDrive, finish, bootThrough } from './harness.mjs';
 const { proc, send, S, ev, poll, sleep } = await launchDrive();
 await bootThrough(ev, poll);
 
-// drive256: the 1.327 round - one gated press painter, mirrored menu and sheet closes, the enlarged sheet grab zone.
+// drive256: one gated press painter, mirrored menu and sheet closes, the enlarged sheet grab zone.
 
 const R = { checks: [] };
 const ok = (name, cond) => R.checks.push([name, cond === true]);

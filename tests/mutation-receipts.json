@@ -5834,18 +5834,6 @@
    "issued": "2026-12-09 round-1327"
   },
   {
-   "id": "round-1327-drive256",
-   "check": "tests/browser/drive256.mjs",
-   "kind": "mutation",
-   "files": {
-    "tests/browser/drive256.mjs": "de6279f121a15e385a5717195fe681a1451e5b86a9fba4399404f85a7ea0aa7e"
-   },
-   "mutation": "parts/head.html: .cvRow:active restored to the shared :active transform rule",
-   "red": "drive256 19/20 - P1 (no paint remains after the gate's clear mid-press) FAILED under the mutation",
-   "green": "drive256 20/20 PASS at final bytes",
-   "issued": "2026-12-09 round-1327"
-  },
-  {
    "id": "round-1327-drive226",
    "check": "tests/browser/drive226.mjs",
    "kind": "mutation",
@@ -5855,6 +5843,18 @@
    "mutation": "parts/brand-snow.js: the menu-exit hold never ends (holdUntil = Infinity)",
    "red": "drive226 F7 FAILED under the mutation - PARKED read true after the final close (the new parked-after-close claim); local cadence-family failures are the known local-rig shape, CI judges those",
    "green": "drive226 F7 PASS locally at final bytes; full drive 14/15 in CI on the previous head with only the old F7 red",
+   "issued": "2026-12-09 round-1327"
+  },
+  {
+   "id": "round-1327-drive256",
+   "check": "tests/browser/drive256.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive256.mjs": "da9304e9a077cfe928a876d52ff0d560007f77d4f6419dcd0e62cf8b3a770712"
+   },
+   "mutation": "parts/head.html: .cvRow:active restored to the shared :active transform rule",
+   "red": "drive256 19/20 - P1 (no paint remains after the gate's clear mid-press) FAILED under the mutation",
+   "green": "drive256 20/20 PASS at final bytes",
    "issued": "2026-12-09 round-1327"
   }
  ]
