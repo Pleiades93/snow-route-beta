@@ -52,8 +52,8 @@ ok('L1 the title line is EMPTY while no clean runs, reference clean or not', awa
 await ev(`(() => { runStart = Date.now() - 1800000; saveStart(); updateCount(); renderPace(); return true; })()`); await sleep(300);
 const L = await J(`(() => { const s = $('stats'); const rng = document.createRange(); rng.selectNodeContents(s); const r = rng.getBoundingClientRect(); const b = $('nightBtn').getBoundingClientRect();
   return { txt: s.textContent, right: r.right, btnLeft: b.left }; })()`);
-ok('L2 while cleaning the line carries ETA + started and NO pace rate | ' + JSON.stringify(L),
-  L.txt.includes('ETA ') && L.txt.includes('started ') && !L.txt.includes('km of sides') &&
+ok('L2 while cleaning the line carries ETA + done-by and NO started, NO pace rate | ' + JSON.stringify(L),
+  L.txt.includes('ETA ') && L.txt.includes('done ~') && !L.txt.includes('started') && !L.txt.includes('km of sides') &&
   !L.txt.includes('undefined') && !L.txt.includes('NaN'));
 ok('L3 the running line no longer reaches the day/night button seat | ' + JSON.stringify(L), L.right <= L.btnLeft);
 const A3 = await J(`(() => { const v = document.querySelector('#pacePad .verd'); return v ? { t: v.textContent, ref: v.classList.contains('ref') } : null; })()`);

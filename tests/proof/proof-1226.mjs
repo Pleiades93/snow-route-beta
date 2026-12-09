@@ -48,7 +48,8 @@ check('1i: the display-only readouts are excluded from the press rules (no #spdP
 check('1j: the readout rules themselves gained no transform (the speed circle rule is byte-identical in shape to 1.225)', !rule('#spdPill {').includes('transform') && !rule('#count {').includes('transform') && !rule('#stats {').includes('transform'));
 // The div rows: :active never reaches a plain div on a press in some browsers, so the
 // four div row families carry a JS-toggled twin rule (app4) with the same scale.
-check('1k: the pressOn twin rule carries exactly the four div row families at the same scale', head.includes('.srow.pressOn, .crPRow.pressOn, .cvRow.pressOn, .prow.histRow.pressOn { transform: scale(.97); }'));
+check('1k: the pressOn twin rule carries exactly the four div row families at the same scale',
+  head.includes('.srow.pressOn, .crPRow.pressOn, .cvRow.pressOn, .prow.histRow.pressOn, .tabItem:active') && head.includes('.crSbBtns button:active, .m-switch:active { transform: scale(.97); }'));
 const pressRowPins = [
   "e.target.closest('.srow, .crPRow, .cvRow, .prow.histRow')",
   "row.classList.add('pressOn')",

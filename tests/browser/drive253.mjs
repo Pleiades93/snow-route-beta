@@ -97,10 +97,10 @@ await ev(`(() => { const r = [...document.querySelectorAll('.srow')].find(x => x
 await poll(`typeof NOTEEDIT !== 'undefined' && NOTEEDIT.openFor === 'Velmar' && !!document.querySelector('.noteEd .phPic')`, 10000);
 await ev(`(() => { document.querySelector('.noteEd .phPic').click(); return true; })()`);
 await poll(`!$('photoView').classList.contains('pvOff')`, 10000);
-const X1 = await J(`(() => { const b = $('pvClose'), img = b.querySelector('img'), vw = $('photoView').getBoundingClientRect(), r = b.getBoundingClientRect();
-  return { has: !!b, img: !!img, cx: Math.abs((r.left + r.width / 2) - (vw.left + vw.width / 2)), top: r.top - vw.top, del: $('pvDel').textContent }; })()`);
-ok('X1 the preview carries the white X at the TOP MIDDLE of the preview (menu-X face stamped in, one fixed exit seat over the photo), Delete untouched | ' + JSON.stringify(X1),
-  X1.has === true && X1.img === true && X1.cx < 24 && X1.top >= 0 && X1.top < 70 && X1.del === 'Delete photo');
+const X1 = await J(`(() => { const b = $('pvClose'), img = b.querySelector('img'), im = document.querySelector('.pvImg'), ir = im.getBoundingClientRect(), r = b.getBoundingClientRect();
+  return { has: !!b, img: !!img, inImg: b.offsetParent === im, cx: Math.abs((r.left + r.width / 2) - (ir.left + ir.width / 2)), gap: ir.bottom - r.bottom, del: $('pvDel').textContent }; })()`);
+ok('X1 the preview carries the white X at the BOTTOM MIDDLE of the photo (menu-X face stamped in, seated in the photo frame itself), Delete untouched | ' + JSON.stringify(X1),
+  X1.has === true && X1.img === true && X1.inImg === true && X1.cx < 24 && X1.gap >= 4 && X1.gap <= 18 && X1.del === 'Delete photo');
 await ev(`$('pvClose').click(); true`);
 ok('X2 the X exits to the Streets editor, state untouched (editor open, photo still there, nothing deleted)',
   await poll(`$('photoView').classList.contains('pvOff') && NOTEEDIT.openFor === 'Velmar' && streetPhotos('Velmar').length === 1`, 10000));

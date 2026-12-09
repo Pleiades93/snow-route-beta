@@ -924,7 +924,7 @@ const SHEETS = (() => { // the sheet lifecycle owner: opening, detents, gesture 
   }
   /** @returns {void} */
   function closeAll() { document.querySelectorAll('.sheet').forEach(sheet => close(sheet)); } // every sheet by class, present and future: no hand-kept list to fall behind a new menu
-  // the drag/flick zone is the empty top strip (handle + title row): content below is pure scrolling
+  // the drag/flick zone is the empty top strip (handle, title row, display line): content below is pure scrolling
   const SHEET_DEF_VH = 0.50, SHEET_FULL_VH = 0.94, SHEET_MIN_PX = 150; // the three stops: closed, half (SHEET_DEF_VH), full (sheetFullH's title cap; SHEET_FULL_VH is the fallback)
   const SHEET_FULL_MARGIN_PX = 8; // the full stop stands this far above the title's edge: covers the title, never the screen top
   /** @param {number} vh @returns {number} */
@@ -942,7 +942,7 @@ const SHEETS = (() => { // the sheet lifecycle owner: opening, detents, gesture 
     sheet.addEventListener('pointerdown', e => {
       if (dragging) return;
       if (e.target.closest('button')) return; // buttons keep their taps
-      if (!e.target.closest('.grab, .sheetHead')) return; // drags start only in the empty top strip
+      if (!e.target.closest('.grab, .sheetHead, #stRoute, #paceHead')) return; // drags start only in the empty top strip
       dragging = true; moved = false; panelMoved = false; pid = e.pointerId;
       startY = lastY = e.clientY; startH = sheet.offsetHeight;
       samples = [{ t: performance.now(), y: e.clientY }];

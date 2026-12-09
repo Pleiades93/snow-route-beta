@@ -43,8 +43,8 @@ const sheetT = async () => JSON.parse(await ev(`(() => { const cs = getComputedS
   dur: cs.transitionDuration.split(',')[0].trim(), raw: cs.transitionTimingFunction, props: cs.transitionProperty }); })()`));
 const firstFn = (raw) => { const seg = String(raw).split('),')[0]; return (seg.endsWith(')') ? seg : seg + ')').replace(/\s+/g, ''); };
 const closed = await sheetT(); closed.fn = firstFn(closed.raw);
-ok('A2 closed sheet animates on the close curve, quicker than the open (350ms against 420ms), height included | ' + JSON.stringify(closed),
-  closed.dur === '0.35s' && closed.fn === 'cubic-bezier(0.72,0,0.1,0.78)' && closed.props.includes('transform') && closed.props.includes('height') && closed.props.includes('max-height'));
+ok('A2 closed sheet animates on the open exact time-flip at the SAME 420ms (the close is the open mirrored), height included | ' + JSON.stringify(closed),
+  closed.dur === '0.42s' && closed.fn === 'cubic-bezier(0.72,0,0.78,0.1)' && closed.props.includes('transform') && closed.props.includes('height') && closed.props.includes('max-height'));
 await ev(`(() => { $('streetsBtn').click(); return true; })()`);
 await poll120(`$('sheet').classList.contains('open')`, 5000);
 const opened = await sheetT(); opened.fn = firstFn(opened.raw);

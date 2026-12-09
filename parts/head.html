@@ -93,7 +93,7 @@
   html.boot #map { background: linear-gradient(135deg, #3d65ef, #1b2fb6); } /* even the map's own frame is splash blue while booting, so its light day colour can never wash through */
   html.boot body > *:not(#splash):not(#snowCv):not(#routeMenu):not(#brandLayer):not(#map):not(#crModal):not(#banner) { display: none !important; } /* boot is a state: app chrome does not exist in the paint until the splash lifts */
   /* MENU ANIMATION BASELINE: every menu uses --anim-dur, openings --ease-open, closings its time-flip --ease-close; the pace is deliberately slow */
-  :root { --anim-dur: 420ms; --ease-open: cubic-bezier(.22,.9,.28,1); --ease-close: cubic-bezier(.72,0,.1,.78); }
+  :root { --anim-dur: 420ms; --ease-open: cubic-bezier(.22,.9,.28,1); --ease-close: cubic-bezier(.72,0,.1,.78); --ease-open-flip: cubic-bezier(.72,0,.78,.1); }
   :root { --sat: env(safe-area-inset-top, 0px); --sab: env(safe-area-inset-bottom, 0px); --sal: env(safe-area-inset-left, 0px); --sar: env(safe-area-inset-right, 0px);
     --card: rgba(255,255,255,.92); --card-solid: #ffffff; /* Beta 1.98: the card colour at full opacity - worn by a sheet while it is being dragged, when the frosted blur is off (see .sheet.dragging) */ --ink: #1c2534; --ink-dim: rgba(28,37,52,.64); --ink-faint: rgba(28,37,52,.32); --hair: rgba(20,28,44,.13); --chip: rgba(44,74,210,.06); --field: #ffffff; --sec: #47617f; --link: #2c4ad2; --done-nm: #177245; --tm-c: #4d7a5e; --nt-c: #96690f; /* Beta 1.29: menus follow the map - light glass by day (opaque enough that text never washes out on the bright map), a neutral charcoal by night */ --rad-card: 14px; --rad-btn: 11px; --shadow-card: 0 10px 34px rgba(10,14,20,.28); --shadow-float: 0 8px 24px rgba(10,14,20,.22); --glass-day: rgba(255,255,255,.78); --glass-night: rgba(32,33,37,.78); /* Beta 1.75: same neutral charcoal family as --card night */ --blur: blur(18px) saturate(1.6); } /* Beta 1.22 modern chrome: frosted glass surfaces, soft deep shadows */
   #map { position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 1; background: #eceff2; }
@@ -214,8 +214,10 @@
     pointer-events: none;
     } /* 68 -> 61, riding the tab bar's -7: the rendered gap above the bar is unchanged */
   body.night #attrChip { background: rgba(20,23,29,.7); color: #9aa4b2; }
-  #spdPill { position: fixed; top: calc(var(--vvt, 0px) + 78px + var(--sat)); left: calc(12px + var(--sal)); width: 64px; height: 64px; border-radius: 50%; z-index: 1000; background: var(--glass-day); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); color: #1d2530; border: 1px solid rgba(20,22,28,.09); box-shadow: var(--shadow-float); display: flex; flex-direction: column; align-items: center; justify-content: center; font-variant-numeric: tabular-nums; } /* Beta 1.220 (Andrew, approved sample): the speed readout is a CIRCLE at the top left, under the title - it replaces the Beta 1.203 top-centre pill whole. Its top was #nightBtn's own top expression (78px) through Beta 1.227 - the circle's top edge level with the moon button's, a level the drives measured in the rendered page. Beta 1.228 (Andrew) raised the moon button to the title's line; the circle keeps this 78px seat under the title, so it now stands 53px below the title's top edge - drive199 measures the new geometry (the moon level with the title, the circle at its seat). The glass tokens are the pill's own (glass, blur, border, shadow) - one family with the app's other pills */
-  #spdNum { font-size: 27px; font-weight: 800; line-height: 1; text-align: center; display: inline-flex; align-items: baseline; --subtle-dir: 1; }
+  #spdPill { position: fixed; top: calc(var(--vvt, 0px) + 78px + var(--sat)); left: calc(12px + var(--sal)); width: 80px; height: 80px; border-radius: 50%; z-index: 1000;
+    background: var(--glass-day); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); color: #1d2530; border: 1px solid rgba(20,22,28,.09); box-shadow: var(--shadow-float);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; font-variant-numeric: tabular-nums; } /* the speed readout is a circle at the top left under the title, on the pill family's glass tokens */
+  #spdNum { font-size: 33.75px; font-weight: 800; line-height: 1; text-align: center; display: inline-flex; align-items: baseline; --subtle-dir: 1; }
   .subtleSlot { position: relative; display: inline-block; }
   .subtleNew { display: inline-block; }
   .subtleOld { position: absolute; inset: 0; text-align: center; pointer-events: none; }
@@ -223,12 +225,12 @@
   #spdNum.animating .subtleOld { animation: subtleOut 455ms cubic-bezier(.22,1,.36,1) both; }
   @keyframes subtleIn { from { transform: translateY(calc(.14em * var(--subtle-dir, 1))); opacity: 0; filter: blur(.042em); } }
   @keyframes subtleOut { to { transform: translateY(calc(-.14em * var(--subtle-dir, 1))); opacity: 0; filter: blur(.042em); } }
-  #spdUnit { font-size: 9.5px;
+  #spdUnit { font-size: 11.9px;
     font-weight: 800;
-    letter-spacing: .4px;
+    letter-spacing: .5px;
     text-align: center;
     color: #5a5f6a;
-    margin-top: 3px;
+    margin-top: 3.75px;
     } /* Andrew's correction: KM/H sits directly below the number, perfectly centred - the number and unit are one centred stacked pair */
   body.night #spdPill { background: var(--glass-night); color: #eef4ee; border-color: rgba(255,255,255,.16); }
   body.night #spdUnit { color: #ACBBF5; }
@@ -370,8 +372,9 @@
     border-radius: 18px 18px 0 0; box-shadow: var(--shadow-card);
     /* sheets open at HALF height: the three stops are closed / half / full */
     max-height: calc(var(--vvh, 100dvh) * .5); display: flex; flex-direction: column; transform: translateY(105%); visibility: hidden; padding-bottom: var(--sab);
-    transition: transform 350ms var(--ease-close), height 350ms var(--ease-close), max-height 350ms var(--ease-close), visibility 0s linear 350ms; } /* the close is the open's quicker mirror, detent legs included (audit FIX 1) */
-  .grab, .sheetHead { touch-action: none; }
+    /* the close is the open mirrored: same 420 ms, the flipped curve, detent legs included */
+    transition: transform var(--anim-dur) var(--ease-open-flip), height var(--anim-dur) var(--ease-open-flip), max-height var(--anim-dur) var(--ease-open-flip), visibility 0s linear var(--anim-dur); }
+  .grab, .sheetHead, #stRoute, #paceHead { touch-action: none; }
   #sheetBody, #pacePad, #cleanView { touch-action: pan-y; }
   .sheet.open { transform: translateY(0); visibility: visible; transition: transform var(--anim-dur) var(--ease-open), height var(--anim-dur) var(--ease-open), max-height var(--anim-dur) var(--ease-open), visibility 0s; }
   .grab { padding: 12px 0 7px; cursor: grab; touch-action: none; flex: none; }
@@ -453,9 +456,9 @@
   .pvImg img { width: 100%; height: 100%; object-fit: contain; display: block; } /* contain, never cover: the whole photo is the proof, stamp included */
   .pvMiss { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; color: #aebdd2; font-size: 14px; padding: 20px; }
   .pvDel { display: block; width: 100%; margin-top: 14px; min-height: 44px; border: none; background: transparent; color: #e63a2e; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
-  #pvClose { position: absolute; top: calc(8px + var(--sat, 0px)); left: 50%; transform: translateX(-50%); z-index: 2; width: 44px; height: 44px;
+  #pvClose { position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); z-index: 2; width: 44px; height: 44px;
     border: none; background: none; color: #fff; font-size: 30px; font-weight: 800; text-shadow: 0 1px 8px rgba(8,12,40,.45); line-height: 1; padding: 0;
-    display: flex; align-items: center; justify-content: center; cursor: pointer; } /* the menus' bare white X, at the photo's top middle: the preview's obvious exit */
+    display: flex; align-items: center; justify-content: center; cursor: pointer; } /* the menus' bare white X, at the photo's bottom middle: the preview's obvious exit */
   .sumRoute { font-size: 25px; font-weight: 800; color: var(--ink); margin-bottom: 2px; }
   .cvShare { display: block; width: 100%; margin-top: 18px; min-height: 48px; border: none; border-radius: var(--rad-btn);
     background: linear-gradient(135deg, #3d65ef, #1b2fb6); color: #fff; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
@@ -611,7 +614,7 @@
     padding: calc(88px + max(env(safe-area-inset-top, 0px), env(safe-area-inset-bottom, 0px))) 24px calc(88px + max(env(safe-area-inset-top, 0px), env(safe-area-inset-bottom, 0px)));
     /* equal ends (88px + the larger inset) seat fitting panes on the centre line and clear the ✕ band */
     opacity: 0; visibility: hidden; transform: translateY(103%); pointer-events: none;
-    transition: transform var(--anim-dur) var(--ease-close), opacity .3s var(--ease-close), visibility 0s linear var(--anim-dur); } /* a blue takeover like Routes; the opacity leg rides the close curve */
+    transition: transform var(--anim-dur) var(--ease-open-flip), opacity .3s var(--ease-open-flip) .12s, visibility 0s linear var(--anim-dur); } /* a blue takeover like Routes; the close mirrors the open, leg for leg */
   #setMenu.open { opacity: 1; visibility: visible; transform: none; pointer-events: auto; transition: transform var(--anim-dur) var(--ease-open), opacity .3s var(--ease-open), visibility 0s; }
   /* fixed, not absolute: an absolute box inside the scrolling menu scrolls with the content; fixed anchors it to the screen */
   #setVer { position: fixed; right: 24px; bottom: calc(58px + env(safe-area-inset-bottom, 0px));
@@ -704,7 +707,7 @@
 @keyframes splashBgOut { 0%, 82% { opacity: 1; } 100% { opacity: 0; } }
 #routeMenu { position: fixed; inset: 0; z-index: 10000; background: linear-gradient(135deg, #3d65ef, #1b2fb6); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px;
   opacity: 0; visibility: hidden; transform: translateY(103%); pointer-events: none;
-  transition: transform var(--anim-dur) var(--ease-close), opacity .3s var(--ease-close), visibility 0s linear var(--anim-dur); } /* outlives the splash, parked below the screen; the opacity leg rides the close curve */
+  transition: transform var(--anim-dur) var(--ease-open-flip), opacity .3s var(--ease-open-flip) .12s, visibility 0s linear var(--anim-dur); } /* outlives the splash, parked below the screen; the close mirrors the open, leg for leg */
 #routeMenu { overflow-y: auto; } /* the Routes menu scrolls like Settings: the city list outgrew the screen and could not be moved at all */
 #routeMenu .rmPane { flex-shrink: 0; margin-top: auto; margin-bottom: auto; position: relative; } /* panes centre when they fit, scroll from the top when they do not; relative positioning lifts them above the snow */
 #rmCityListPane { height: 100%; justify-content: center; } /* full height, the block centred in the pane: the capped list no longer fills it; short screens scroll list inside */
@@ -1015,14 +1018,13 @@ input, textarea { caret-color: currentColor; } /* the typing caret is always vis
 .prow.histRow, .rmBtn, button.m-card, #routeMenu .routeRow, .rmBack, .modal .row button, .routeDrop .dropLoad, .routeDrop .dropDel, #crExit, #crClear, .crResult, .crPrimary, .crGhost, .crDanger,
 .crChip, .crDel, #crClearAll, #crCityChange, #crReviewBtn, .crSbBtns button, .crPRow, #cancelStartBtn, #rmClose, #setClose, #crHintBtn { transition: transform 150ms ease-out; }
 .m-switch { transition: background .18s var(--ease-open), transform 150ms ease-out; } /* this rule replaces the switch's transition, so the fade is restated beside the shrink */
-.tabItem:active, .dockBtn:active, .runBtn:active, .sideChip .chipBtn:active, #selPop button:active, #filters button:active, .srow .sloc:active, .noteEd .nedSave:active,
-.noteEd .nedDone:active, #pacePad button:active, .cvHead button:active, .cvDel:active, .cvRow:active, .prow.histRow:active, .rmBtn:active, button.m-card:active, #routeMenu .routeRow:active, .rmBack:active,
+.srow.pressOn, .crPRow.pressOn, .cvRow.pressOn, .prow.histRow.pressOn, .tabItem:active, .dockBtn:active, .runBtn:active, .sideChip .chipBtn:active, #selPop button:active, #filters button:active, .srow .sloc:active, .noteEd .nedSave:active,
+.noteEd .nedDone:active, #pacePad button:active, .cvHead button:active, .cvDel:active, .rmBtn:active, button.m-card:active, #routeMenu .routeRow:active, .rmBack:active,
 .modal .row button:active, .routeDrop .dropLoad:active, .routeDrop .dropDel:active, #crExit:active, #crClear:active, .crResult:active, .crPrimary:active, .crGhost:active, .crDanger:active, .crChip:active, .crDel:active,
-#crClearAll:active, #crCityChange:active, #crReviewBtn:active, .crSbBtns button:active, .crPRow:active, .m-switch:active { transform: scale(.97); }
+#crClearAll:active, #crCityChange:active, #crReviewBtn:active, .crSbBtns button:active, .m-switch:active { transform: scale(.97); } /* the pressOn selectors are the JS twin of :active: div rows never enter it in some browsers */
 #cancelStartBtn:active { transform: translateX(-50%) scale(.97); }
 #rmClose:active, #setClose:active { transform: translateX(-50%) scale(.97); }
 #crHintBtn:active { transform: translateX(-50%) scale(.97); }
-.srow.pressOn, .crPRow.pressOn, .cvRow.pressOn, .prow.histRow.pressOn { transform: scale(.97); } /* the JS twin of :active: a plain div row never enters :active in some browsers, so app4 toggles this class */
 /* a theme switch is instant: this guard on <html> while the class flips stops transitioned colours animating across the swap */
 html.theme-swap *:not(.nbIco), html.theme-swap *::before, html.theme-swap *::after { transition: none !important; }
 @media (prefers-reduced-motion: reduce) { #splashIcon { animation: none; opacity: 1; } #routeMenu, #routeMenu.boot, #routeMenu.open, #routeMenu.bye { transition: none; } /* Beta 1.163: under reduced motion the CHILDREN are static from the first frame (the entrances are theirs again, as through 1.161; 1.162's static-block form stood for one release) and arm() cuts the brand instantly (Beta 1.178: the cut is the transition in every motion mode - the block never lands in a menu pose any more). Sweep re-run E-02: the state selectors ride along because a media query adds NO specificity - a bare #routeMenu (1,0,0) lost to #routeMenu.boot / .open / .bye (1,1,0), so the menu still animated 0.5s/0.42s/0.3s for reduced-motion users; at equal specificity this block wins by source order */ #routeMenu.boot .rmPane, #routeMenu.boot.show .rmPane { transition: none; } #brandLayer, #brandLayer.bye { transition: none; } /* Beta 1.153: under reduced motion the boot panes simply appear (the FLIP in arm() is likewise skipped there). Beta 1.155: the title layer's pick fade is likewise instant */ #setMenu, #setMenu.open { transition: none; } /* sweep re-run E-02: the Settings menu has the same shape as #routeMenu - its .open rule (1,1,0) beat the bare-id form too */ #routeMenu .rmPane .routeRow, #routeMenu .routeRow.ddOpen, .routeDrop, .routeDrop.open, .routeDropIn, .routeDrop.open .routeDropIn { transition: none; } /* Beta 1.273: the dropdown's growth, slide and corner morph rest under reduced motion, like the rest of the menu system - the card simply appears (the state selectors ride along at matching specificity, the E-02 lesson) */ #crCityResults { transition: none; } .crSkel { animation: none; opacity: .6; } #crCityResults .crRowIn { animation: none; } /* Beta 1.229: the city-search motion rests under reduced motion, like the rest of the menu system */ #createResults .crRowIn { animation: none; } #createResults .crRowOut { transition: none; } /* Beta 1.234: the street search's populate motion rests the same way - rows simply rest, and a narrowed-away row is removed at once (crRenderRows reads the same media query for its removal timer) */ #createResults.crCardIn { animation: none; } /* Beta 1.236: the results card's own landing rests too - under reduced motion it simply appears, with its rows already in it */ }
@@ -1207,8 +1209,9 @@ html.theme-swap *:not(.nbIco), html.theme-swap *::before, html.theme-swap *::aft
 <div id="confirmBackdrop"></div>
 <div id="confirmPill" class="hidden"><div class="cfTitle"></div><div class="cfSub"></div><div class="cfRow"><button id="cfKeep" type="button"></button><button id="cfDanger" type="button"></button></div></div>
 <div id="noteModal" class="modal hidden"><div class="card"><h3 id="noteTitle">Note</h3><textarea id="noteText"></textarea><div class="row"><button id="noteNo">Cancel</button><button id="noteYes">Save note</button></div></div></div>
-<div id="photoView" class="pvOff"><div class="pvTop"><button class="pvBack" id="pvBack" type="button">‹ Back</button><button id="pvClose" type="button" aria-label="Close photo">✕</button></div>
-<div class="pvImg"><img id="pvPhoto" alt=""><div class="pvMiss" id="pvMiss" style="display:none">Photo unavailable - no longer stored on this phone</div></div><button class="pvDel" id="pvDel" type="button">Delete photo</button></div>
+<div id="photoView" class="pvOff"><div class="pvTop"><button class="pvBack" id="pvBack" type="button">‹ Back</button></div>
+<div class="pvImg"><button id="pvClose" type="button" aria-label="Close photo">✕</button>
+<img id="pvPhoto" alt=""><div class="pvMiss" id="pvMiss" style="display:none">Photo unavailable - no longer stored on this phone</div></div><button class="pvDel" id="pvDel" type="button">Delete photo</button></div>
 <input type="file" id="phFile" accept="image/*" style="display:none">
 <div id="banner" role="status"><span id="bannerIco"></span><div><b id="bannerHead"></b><i id="bannerLine"></i></div></div>
 <script async src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js" integrity="sha384-SYKAG6cglRMN0RVvhNeBY0r3FYKNOJtznwA0v7B5Vp9tr31xAHsZC0DqkQ/pZDmj" crossorigin="anonymous"></script>

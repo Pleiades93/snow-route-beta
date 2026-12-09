@@ -4,13 +4,13 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "canonical_registry_sha256": "b691f3d59abd5d0008ca0cff123e2813a6d58c1d2b1938fbf1fe9fd3a184c1c7",
+  "canonical_registry_sha256": "9a0aa78e4c6995da18bc862a45ca83adf02a4b0af401998ebcf75133b575cd86",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "canonical": 2038,
-   "included": 2004,
+   "canonical": 2052,
+   "included": 2018,
    "excluded_total": 34,
    "excluded_by_reason": {
     "target outside the repo tree": 20,
@@ -12666,10 +12666,10 @@
   {
    "added": "2026-11-17",
    "file": "parts/head.html",
-   "fix": "Beta 1.226 (PR #104, merge c6518b6a). The pressOn twin rule carries the four div row families at the same scale (divs never enter :active on a press in some browsers).",
+   "fix": "Beta 1.226 (PR #104, merge c6518b6a). The pressOn twin rule carries the four div row families at the same scale (divs never enter :active on a press in some browsers). Beta 1.327: the twin rule is grouped into the :active rule (one shared body, per the parts clone scan); the four families and their scale are unchanged.",
    "fix_id": "press-shrink-1226",
    "id": "press1226-presson-rule",
-   "pattern": ".srow.pressOn, .crPRow.pressOn, .cvRow.pressOn, .prow.histRow.pressOn { transform: scale(.97); }",
+   "pattern": ".srow.pressOn, .crPRow.pressOn, .cvRow.pressOn, .prow.histRow.pressOn, .tabItem:active",
    "type": "grep_present"
   },
   {
@@ -16871,10 +16871,10 @@
   {
    "added": "2026-11-26",
    "file": "parts/head.html",
-   "fix": "Beta 1.298 (transitions-1298): the sheet close is the open's quicker mirror at 350ms on the close curve WITH the detent height legs - the audit flags the layout legs for the record only, because the detents ride them; dropping them breaks drive123 A2 and the detent close.",
+   "fix": "Beta 1.298 (transitions-1298): the sheet close is the open's quicker mirror at 350ms on the close curve WITH the detent height legs - the audit flags the layout legs for the record only, because the detents ride them; dropping them breaks drive123 A2 and the detent close. Superseded in part by Beta 1.327 (Andrew's ruling, 2026-12-09): the close is now the open's exact mirror - the same 420 ms on the flipped curve; the detent-legs claim stands and this probe pins the new string.",
    "fix_id": "transitions-1298",
    "id": "transitions1298-sheet-close",
-   "pattern": "transition: transform 350ms var(--ease-close), height 350ms var(--ease-close), max-height 350ms var(--ease-close), visibility 0s linear 350ms;",
+   "pattern": "transition: transform var(--anim-dur) var(--ease-open-flip), height var(--anim-dur) var(--ease-open-flip), max-height var(--anim-dur) var(--ease-open-flip), visibility 0s linear var(--anim-dur);",
    "type": "grep_present"
   },
   {
@@ -17911,6 +17911,132 @@
    "fix": "Pace Fix Round (Beta 1.326, Andrew's rulings 2026-12-08): opening a street in the Streets menu never focuses the note box: the keyboard rises only when the reader taps the box himself.",
    "added": "2026-12-08",
    "fix_id": "pace-fix-round"
+  },
+  {
+   "id": "r1327-flip-token",
+   "file": "parts/head.html",
+   "type": "grep_present",
+   "pattern": "--ease-open-flip: cubic-bezier(.72,0,.78,.1)",
+   "fix": "Round 1.327 (Beta 1.327, Andrew's rulings 2026-12-09): the motion tokens gain the exact time-flip of --ease-open, the curve every mirrored close in this round runs on.",
+   "added": "2026-12-09",
+   "fix_id": "round-1327"
+  },
+  {
+   "id": "r1327-menu-close-mirror",
+   "file": "parts/head.html",
+   "type": "grep_present",
+   "pattern": "opacity .3s var(--ease-open-flip) .12s",
+   "fix": "Round 1.327 (Beta 1.327, Andrew's rulings 2026-12-09): both blue menus close as the mirror of their open: the opacity leg rides the flipped curve in its mirrored window (120-420 ms).",
+   "added": "2026-12-09",
+   "fix_id": "round-1327"
+  },
+  {
+   "id": "r1327-sheet-close-mirror",
+   "file": "parts/head.html",
+   "type": "grep_present",
+   "pattern": "max-height var(--anim-dur) var(--ease-open-flip), visibility 0s linear var(--anim-dur)",
+   "fix": "Round 1.327 (Beta 1.327, Andrew's rulings 2026-12-09): the sheets close as the mirror of their open: the same 420 ms on the flipped curve, visibility at the end (the 350 ms close is gone).",
+   "added": "2026-12-09",
+   "fix_id": "round-1327"
+  },
+  {
+   "id": "r1327-active-twin-cvrow",
+   "file": "parts/head.html",
+   "type": "grep_absent",
+   "pattern": ".cvRow:active",
+   "fix": "Round 1.327 (Beta 1.327, Andrew's rulings 2026-12-09): the saved-clean rows carry ONE press painter (the gated pressOn class); the ungated :active twin that painted through scrolls is removed.",
+   "added": "2026-12-09",
+   "fix_id": "round-1327"
+  },
+  {
+   "id": "r1327-active-twin-histrow",
+   "file": "parts/head.html",
+   "type": "grep_absent",
+   "pattern": ".prow.histRow:active",
+   "fix": "Round 1.327 (Beta 1.327, Andrew's rulings 2026-12-09): the history rows' ungated :active press twin is removed; pressOn is the only painter.",
+   "added": "2026-12-09",
+   "fix_id": "round-1327"
+  },
+  {
+   "id": "r1327-active-twin-crprow",
+   "file": "parts/head.html",
+   "type": "grep_absent",
+   "pattern": ".crPRow:active",
+   "fix": "Round 1.327 (Beta 1.327, Andrew's rulings 2026-12-09): the create rows' ungated :active press twin is removed; pressOn is the only painter.",
+   "added": "2026-12-09",
+   "fix_id": "round-1327"
+  },
+  {
+   "id": "r1327-pvclose-bottom",
+   "file": "parts/head.html",
+   "type": "grep_present",
+   "pattern": "#pvClose { position: absolute; bottom: 10px;",
+   "fix": "Round 1.327 (Beta 1.327, Andrew's rulings 2026-12-09): the photo preview's white X sits at the bottom middle of the photo, seated in the photo frame.",
+   "added": "2026-12-09",
+   "fix_id": "round-1327"
+  },
+  {
+   "id": "r1327-pvclose-top-absent",
+   "file": "parts/head.html",
+   "type": "grep_absent",
+   "pattern": "#pvClose { position: absolute; top:",
+   "fix": "Round 1.327 (Beta 1.327, Andrew's rulings 2026-12-09): the preview X's old top seat never returns.",
+   "added": "2026-12-09",
+   "fix_id": "round-1327"
+  },
+  {
+   "id": "r1327-grab-zone-touch",
+   "file": "parts/head.html",
+   "type": "grep_present",
+   "pattern": ".grab, .sheetHead, #stRoute, #paceHead { touch-action: none; }",
+   "fix": "Round 1.327 (Beta 1.327, Andrew's rulings 2026-12-09): the sheets' grab zone reaches the display line under the title: those lines take no native scroll gesture, so a swipe starting there drags the sheet.",
+   "added": "2026-12-09",
+   "fix_id": "round-1327"
+  },
+  {
+   "id": "r1327-grab-zone-gate",
+   "file": "parts/app2.js",
+   "type": "grep_present",
+   "pattern": "closest('.grab, .sheetHead, #stRoute, #paceHead')",
+   "fix": "Round 1.327 (Beta 1.327, Andrew's rulings 2026-12-09): the sheet drag gate starts drags from the display line under the title as well as the handle and title row.",
+   "added": "2026-12-09",
+   "fix_id": "round-1327"
+  },
+  {
+   "id": "r1327-snow-hold",
+   "file": "parts/brand-snow.js",
+   "type": "grep_present",
+   "pattern": "holdUntil = performance.now() + 460",
+   "fix": "Round 1.327 (Beta 1.327, Andrew's rulings 2026-12-09): when the last blue menu closes, the snow field is held for the exit slide (460 ms) and then cuts - the mirror of its instant arrival.",
+   "added": "2026-12-09",
+   "fix_id": "round-1327"
+  },
+  {
+   "id": "r1327-statsline-started-absent",
+   "file": "parts/app3.js",
+   "type": "grep_absent",
+   "pattern": "bits.push('started '",
+   "fix": "Round 1.327 (Beta 1.327, Andrew's rulings 2026-12-09): the title line carries the ETA alone while a clean runs; the started bit never returns.",
+   "added": "2026-12-09",
+   "fix_id": "round-1327"
+  },
+  {
+   "id": "r1327-spd-size",
+   "file": "parts/head.html",
+   "type": "grep_present",
+   "pattern": "width: 80px; height: 80px; border-radius: 50%;",
+   "fix": "Round 1.327 (Beta 1.327, Andrew's rulings 2026-12-09): the speed circle is 80 px across at its unchanged top-left seat (Andrew's S1 pick).",
+   "added": "2026-12-09",
+   "fix_id": "round-1327"
+  },
+  {
+   "id": "r1327-spd-num-size",
+   "file": "parts/head.html",
+   "type": "grep_present",
+   "pattern": "#spdNum { font-size: 33.75px;",
+   "fix": "Round 1.327 (Beta 1.327, Andrew's rulings 2026-12-09): the speed number scales with the S1 circle: 33.75 px.",
+   "added": "2026-12-09",
+   "fix_id": "round-1327"
   }
  ]
 }

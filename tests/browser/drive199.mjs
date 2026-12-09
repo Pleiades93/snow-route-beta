@@ -135,7 +135,8 @@ const pillState = () => J(`(() => { const e = document.getElementById('spdPill')
   const num = document.getElementById('spdNum'), unit = document.getElementById('spdUnit');
   const nr = num.getBoundingClientRect(), ur = unit.getBoundingClientRect();
   return { shown: b.height > 0, txt: num.textContent, unit: unit.textContent, x: b.x, y: b.y, w: b.width, h: b.height, r: b.right, b: b.bottom, cx: b.x + b.width / 2,
-    nightTop: nb.y, titleTop: tt.y, numCx: nr.x + nr.width / 2, unitCx: ur.x + ur.width / 2, unitBelow: ur.y >= nr.y, br: getComputedStyle(e).borderRadius }; })()`);
+    nightTop: nb.y, titleTop: tt.y, numCx: nr.x + nr.width / 2, unitCx: ur.x + ur.width / 2, unitBelow: ur.y >= nr.y, br: getComputedStyle(e).borderRadius,
+    numFs: getComputedStyle(num).fontSize, unitFs: getComputedStyle(unit).fontSize }; })()`);
 let P = await pillState();
 ok('P1 route loaded, location off: the pill is hidden | ' + JSON.stringify(P), P.shown === false);
 await ev(`(() => { window.__wp = null; Object.defineProperty(navigator, 'geolocation', { value: { watchPosition: (okCb, errCb) => { window.__wp = okCb; return 4242; }, clearWatch: () => {} }, configurable: true }); return true; })()`);
@@ -144,8 +145,9 @@ P = await pillState();
 const wid = await ev(`watchId`);
 ok('P2 pressing Locate (the real gpsBtn path, stubbed watch) shows the circle at once, reading 0 with KM/H under it, before any fix | ' + JSON.stringify(P) + ' watchId ' + wid,
   wid === 4242 && P.shown === true && P.txt === '0' && P.unit === 'KM/H');
-ok('P3 the circle: 64px across at the top LEFT, keeping its own 78px seat - 53px below the title top, both measured live - while the night button top edge stands LEVEL with the title top edge (0.5px; Beta 1.228 raised the button to the title line, the circle did not move), round, number and KM/H a centred stacked pair | ' + JSON.stringify(P),
-  Math.abs(P.w - 64) <= 0.5 && Math.abs(P.h - 64) <= 0.5 && P.x <= 20 && Math.abs(P.nightTop - P.titleTop) <= 0.5 && Math.abs(P.y - (P.titleTop + 53)) <= 0.5 && (P.br === '50%' || P.br === '32px') && Math.abs(P.numCx - P.cx) <= 1 && Math.abs(P.unitCx - P.cx) <= 1 && P.unitBelow);
+ok('P3 the circle: 80px across at the top LEFT in its own 78px seat, 53px below the title top, the night button level with the title top, number and KM/H a centred stacked pair at the grown sizes | ' + JSON.stringify(P),
+  Math.abs(P.w - 80) <= 0.5 && Math.abs(P.h - 80) <= 0.5 && P.x <= 20 && Math.abs(P.nightTop - P.titleTop) <= 0.5 && Math.abs(P.y - (P.titleTop + 53)) <= 0.5 &&
+  (P.br === '50%' || P.br === '40px') && Math.abs(P.numCx - P.cx) <= 1 && Math.abs(P.unitCx - P.cx) <= 1 && P.unitBelow && P.numFs === '33.75px' && P.unitFs === '11.9px');
 const base = await J(`(() => { const part = STRETCH.Velmar.parts[0]; const mid = part[Math.floor(part.length / 2)]; return { lat: mid[0], lng: mid[1] }; })()`);
 const feed = async (lat, lng, spd, ts) => ev(`window.__wp({ coords: { latitude: ${lat}, longitude: ${lng}, accuracy: 8, speed: ${spd}, heading: 90 }, timestamp: ${ts} })`);
 const T0 = Date.now();
@@ -181,7 +183,11 @@ ok('P7 the circle overlaps nothing at the top: not the day/night button, not the
 await ev(`(() => { markDone('Velmar', 'tap'); const line = STRETCH.Velmar.line; selectStretch('Velmar', 0, line[Math.floor(line.length / 2)]); return true; })()`);
 await poll(`(() => { const e = document.getElementById('selPop'); return !e.classList.contains('hidden') && e.getBoundingClientRect().height > 0; })()`, 8000);
 const ov2 = await J(`(() => { const r = (id) => { const e = document.getElementById(id); const b = e.getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width, h: b.height, r: b.right, b: b.bottom }; }; return { pill: r('spdPill'), pop: r('selPop') }; })()`);
-ok('P8 with a street selected, the circle clears the selection pop-up below it | ' + JSON.stringify(ov2), !overlaps(ov2.pill, ov2.pop) && ov2.pop.y - ov2.pill.b >= 10);
+const disc = (() => { const cx = ov2.pill.x + ov2.pill.w / 2, cy = ov2.pill.y + ov2.pill.h / 2, rad = ov2.pill.w / 2;
+  const nx = Math.max(ov2.pop.x, Math.min(cx, ov2.pop.r));
+  const ny = Math.max(ov2.pop.y, Math.min(cy, ov2.pop.b));
+  return { margin: Math.hypot(cx - nx, cy - ny) - rad }; })();
+ok('P8 with a street selected, the PAINTED circle clears the selection pop-up: the pop-up nearest point stays outside the disc | ' + JSON.stringify({ ov2, disc }), disc.margin >= 0);
 await ev(`deselect()`); await sleep(300);
 
 // ---------- glass parity with the #count pill (day, then night) ----------
@@ -213,7 +219,7 @@ const runGate = await J(`({ run: !!runStart, fromRun: gpsFromRun, wid: watchId }
 ok('P13 a clean\'s own GPS shows the circle too (startClean -> startGps(true)) | ' + JSON.stringify(P) + ' ' + JSON.stringify(runGate),
   P.shown === true && P.txt === '0' && runGate.run === true && runGate.fromRun === true && runGate.wid === 4242);
 const heights = await J(`(() => { const b = document.getElementById('spdPill').getBoundingClientRect(); return { w: b.width, h: b.height }; })()`);
-ok('P10 the circle measures exactly 64 x 64 in the run state too | ' + JSON.stringify(heights), Math.abs(heights.w - 64) <= 0.5 && Math.abs(heights.h - 64) <= 0.5);
+ok('P10 the circle measures exactly 80 x 80 in the run state too | ' + JSON.stringify(heights), Math.abs(heights.w - 80) <= 0.5 && Math.abs(heights.h - 80) <= 0.5);
 await ev(`stopGps()`); await sleep(400);
 P = await pillState();
 ok('P14 stopGps hides the circle on the run path too | ' + JSON.stringify(P), P.shown === false);

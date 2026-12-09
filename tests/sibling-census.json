@@ -14225,6 +14225,297 @@
     "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
    },
    "issued": "pace-fix-round"
+  },
+  {
+   "id": "round-1327",
+   "kind": "app",
+   "anchors": {
+    "elements": [
+     "photoView",
+     "pvClose",
+     "routeMenu",
+     "setMenu",
+     "sheet",
+     "pacePanel",
+     "stRoute",
+     "paceHead",
+     "spdPill",
+     "stats",
+     "snowCv"
+    ],
+    "functions": [
+     "statsLine",
+     "syncSnow",
+     "live",
+     "openRouteMenu",
+     "closeRouteMenu",
+     "openPhotoPreview",
+     "closePhotoPreview",
+     "renderPace"
+    ],
+    "guards": []
+   },
+   "changed": [
+    "parts/app2.js",
+    "parts/app3.js",
+    "parts/brand-snow.js",
+    "parts/head.html",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "id": "caller:closePhotoPreview:parts/app3.js:pvBack:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - closePhotoPreview() is called from pvBack:click in parts/app3.js",
+     "status": "covered",
+     "note": "the Back door is untouched by the X move; drive253's preview tour exercises the preview's exits (X2/X4/X5) and the Back seat rides the same closePhotoPreview"
+    },
+    {
+     "id": "caller:closePhotoPreview:parts/app3.js:pvClose:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - closePhotoPreview() is called from pvClose:click in parts/app3.js",
+     "status": "covered",
+     "note": "the moved X itself: drive253 X1 pins its new seat in the photo frame, X2/X4/X5 prove its exits from all three seats, drive255 X1 proves the real-pointer exit from a saved clean"
+    },
+    {
+     "id": "caller:closePhotoPreview:parts/app3.js:pvDel:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - closePhotoPreview() is called from pvDel:click in parts/app3.js",
+     "status": "covered",
+     "note": "Delete photo is unchanged (same armed two-tap, same close); drive253's delete checks pin it"
+    },
+    {
+     "id": "caller:closeRouteMenu:parts/app2.js:rmClose:click",
+     "kind": "caller",
+     "source": "derived: handler scan of parts/ - closeRouteMenu is registered by reference as the rmClose click handler in parts/app2.js; the event invokes it directly",
+     "status": "covered",
+     "note": "drive256 M-close Routes samples this exact door: fade delay, slide, snow hold"
+    },
+    {
+     "id": "caller:closeRouteMenu:parts/app2.js:routesBtn:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - closeRouteMenu() is called from routesBtn:click in parts/app2.js",
+     "status": "covered",
+     "note": "the toggle door removes the same classes; the mirror lives in the element's base transition, door-independent - drive256's spec checks pin it for every door"
+    },
+    {
+     "id": "caller:closeRouteMenu:parts/app2.js:top-level",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - closeRouteMenu() is called from top-level in parts/app2.js",
+     "status": "covered",
+     "note": "boot/teardown removals happen while the menu is hidden or parking; no visible close is staged there and the transition spec is a property of the element, not the caller"
+    },
+    {
+     "id": "caller:closeRouteMenu:parts/create-pick.js:crCityBack:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - closeRouteMenu() is called from crCityBack:click in parts/create-pick.js",
+     "status": "covered",
+     "note": "create's doors close the same Routes element; the mirrored close applies, which is the round's intent - create's own exits (crExit chevron) are not X doors and are untouched, recorded in the round RECORD"
+    },
+    {
+     "id": "caller:closeRouteMenu:parts/create-pick.js:crEnterPickFromCity",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - closeRouteMenu() is called from crEnterPickFromCity in parts/create-pick.js",
+     "status": "covered",
+     "note": "same element, same close; the pick stage itself is not a blue menu and carries no snow - unchanged"
+    },
+    {
+     "id": "caller:closeRouteMenu:parts/create-pick.js:enterCreate",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - closeRouteMenu() is called from enterCreate in parts/create-pick.js",
+     "status": "covered",
+     "note": "same element, same close; enterCreate's own staging is pinned by the create drives in the battery"
+    },
+    {
+     "id": "caller:closeRouteMenu:parts/create-save.js:crNameBack:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - closeRouteMenu() is called from crNameBack:click in parts/create-save.js",
+     "status": "covered",
+     "note": "same element, same close; the save pane's behaviour is untouched"
+    },
+    {
+     "id": "caller:live:parts/brand-snow.js:loop",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - live() is called from loop in parts/brand-snow.js",
+     "status": "covered",
+     "note": "drive256 M-close: the loop keeps painting through the 460ms hold and parks after it - snow present at ~200ms, gone once settled, both menus"
+    },
+    {
+     "id": "caller:live:parts/brand-snow.js:syncSnow",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - live() is called from syncSnow in parts/brand-snow.js",
+     "status": "covered",
+     "note": "the hold is armed in syncSnow on the open-to-closed flip and judged by live; drive256 M exercises open, close and reopen paths through the observer"
+    },
+    {
+     "id": "caller:openPhotoPreview:parts/app3.js:buildArchivedPhotoGrid",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - openPhotoPreview() is called from buildArchivedPhotoGrid in parts/app3.js",
+     "status": "covered",
+     "note": "drive253 X5 and drive254's archived sections open the preview from a saved clean's grid; the X inside is the same moved element"
+    },
+    {
+     "id": "caller:openPhotoPreview:parts/app3.js:renderPhotoSection",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - openPhotoPreview() is called from renderPhotoSection in parts/app3.js",
+     "status": "covered",
+     "note": "drive253 X0-X4 open the preview from both live seats; X1 pins the new X seat there"
+    },
+    {
+     "id": "caller:openRouteMenu:parts/app2.js:routesBtn:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - openRouteMenu() is called from routesBtn:click in parts/app2.js",
+     "status": "covered",
+     "note": "drive256 M-open Routes: the open spec is untouched by this round (only the base/close spec changed)"
+    },
+    {
+     "id": "caller:openRouteMenu:parts/create-pick.js:crOpenCityPane",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - openRouteMenu() is called from crOpenCityPane in parts/create-pick.js",
+     "status": "covered",
+     "note": "the open path is untouched; create's reopening of the menu rides the same .open transition the battery's create drives stage"
+    },
+    {
+     "id": "caller:openRouteMenu:parts/create-pick.js:openDoors",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - openRouteMenu() is called from openDoors in parts/create-pick.js",
+     "status": "covered",
+     "note": "the open path is untouched by this round"
+    },
+    {
+     "id": "caller:openRouteMenu:parts/create-save.js:crSaveBtn:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - openRouteMenu() is called from crSaveBtn:click in parts/create-save.js",
+     "status": "covered",
+     "note": "the open path is untouched by this round"
+    },
+    {
+     "id": "caller:openRouteMenu:parts/create-save.js:pvSaveBtn:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - openRouteMenu() is called from pvSaveBtn:click in parts/create-save.js",
+     "status": "covered",
+     "note": "the open path is untouched by this round"
+    },
+    {
+     "id": "caller:renderPace:parts/app3.js:closeClean",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderPace() is called from closeClean in parts/app3.js",
+     "status": "covered",
+     "note": "renderPace is untouched; drive255's K section exercises the closeClean return and drive256 stages through openPace/renderPace throughout"
+    },
+    {
+     "id": "caller:renderPace:parts/app3.js:openPace",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderPace() is called from openPace in parts/app3.js",
+     "status": "covered",
+     "note": "drive255 and drive256 stage the Pace panel through openPace in every section"
+    },
+    {
+     "id": "caller:statsLine:parts/app2.js:updateCount",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - statsLine() is called from updateCount in parts/app2.js",
+     "status": "covered",
+     "note": "drive255 L1-L3 read the rendered line updateCount produces: L2 pins the ETA-only content, L1 the idle empty line, L3 the width"
+    },
+    {
+     "id": "theme:paceHead",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #paceHead has a day rule and a body.night rule",
+     "status": "covered",
+     "note": "no colour or token change: the line only gained touch-action none; its day/night faces are untouched in the diff"
+    },
+    {
+     "id": "theme:pacePanel",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #pacePanel has NO day rule and NO body.night rule",
+     "status": "covered",
+     "note": "no colour change: only the base transition (close mirror) and the drag gate changed; the sheet faces stay pinned by drive231 and the pace drives"
+    },
+    {
+     "id": "theme:photoView",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #photoView has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "no colour change: the preview's faces are untouched; only the X's seat inside the frame moved"
+    },
+    {
+     "id": "theme:pvClose",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #pvClose has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "the X stays the menus' bare white glyph in both themes (one rule, no theme variant); only its anchor moved from top to bottom - drive253 X1 reads it over the photo"
+    },
+    {
+     "id": "theme:routeMenu",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #routeMenu has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "no colour change: the gradient and the snow transparency rule are untouched; only the close transition spec changed - drive256 M samples it live"
+    },
+    {
+     "id": "theme:setMenu",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #setMenu has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "no colour change: same as routeMenu - drive256 M samples its close live"
+    },
+    {
+     "id": "theme:sheet",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #sheet has NO day rule and NO body.night rule",
+     "status": "covered",
+     "note": "no colour change: sheets keep var(--card-solid) in both themes (drive231 pins it); only the close transition spec changed - drive256 C pins the spec and samples the close"
+    },
+    {
+     "id": "theme:snowCv",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #snowCv has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "the canvas paint itself is untouched; only its lifetime gained the 460ms exit hold - drive256 M asserts presence/absence around a close in the live scene"
+    },
+    {
+     "id": "theme:spdPill",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #spdPill has a day rule and a body.night rule",
+     "status": "covered",
+     "note": "size only: the glass tokens (day and night) are untouched - drive199 P2/P7 judge the pill's glass parity against the count pill in both themes, P3/P10 pin the new size"
+    },
+    {
+     "id": "theme:stRoute",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #stRoute has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "no colour change: the route line only gained touch-action none; its text faces are untouched in the diff"
+    },
+    {
+     "id": "theme:stats",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #stats has a day rule and a body.night rule",
+     "status": "covered",
+     "note": "no colour change: the line's content lost one bit (started); its styling is untouched - drive255 L reads the rendered line"
+    }
+   ],
+   "files": {
+    "parts/app1.js": "20e707cb87edd292b783f809be03e85d9352a018eb2ad9bc7f3d6d8331a3e1a1",
+    "parts/app2.js": "980d4f4f82dec201e43599dfc3882aaebdea5818255c4659c1598173e6ad181f",
+    "parts/app3.js": "f2c11742e809bccb66211814563c33e375d743543718c5057057b4d7edb0edd7",
+    "parts/app4.js": "fad273a7256153ce3b60577c4acc13e86cdf506cb70d9f48bf319fa3cabf7021",
+    "parts/app5.js": "2e9b19ca712eb98330424b46c2cff69eb0c39ce43fe400d770debab8a680c65e",
+    "parts/brand-snow.js": "8f1cc7ebe22e60611496d37d5bc55597ab94755277c3e129f70560802c27df92",
+    "parts/create-cache.js": "5ac2fa634dfde56fdc545ef5963c30247146bf38ec0b64e477560b6db87c6feb",
+    "parts/create-citydata.js": "492abf8d258aa32ca6627c6da40f45fe0b62316b6e6355c3b7896f1bb303c765",
+    "parts/create-fetch.js": "7c3688ffd0e8a83f88377548654d4c65c5e43c49fdf81c1945a208a161e65f7a",
+    "parts/create-packs.js": "1958a45d8917dc4fdd766a1f9474489eb63dc68f791f734217ac0c4285c3ffb2",
+    "parts/create-pick.js": "88c12bc9745ce48c292ee4b2ee246566391a1abeea3e4a5385522621f340f896",
+    "parts/create-save.js": "f84ccb213df2c923a16a500603dc9b6b6e462058820f53c0a796bfbb2c731c99",
+    "parts/data.js": "b0ba66e297ee43e1caa4339ee607775ebf38cfeafd5c15bd8c0efcc0fae75545",
+    "parts/engine.js": "5d262311145fef159159cd677bc65966fea5b77e04c9c6ff9a4d27ecb128fd75",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "e26cec752bcfe99092abb992d90b0213616d789905ebe761ec54e785f9ca1dbd",
+    "parts/head.html": "c8559e8d560e7291029f746d79207460e54e545fa0aedb52d7d823b5e0320988",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-12-09 round-1327"
   }
  ]
 }

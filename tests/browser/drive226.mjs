@@ -128,10 +128,11 @@ await tapById(ev, 'routesBtn'); await sleep(600);
 const T1 = await J(`({ running: window.__snow.running(), n: window.__snow.flakes().length, frames: window.__snow.frames(), open: document.getElementById('routeMenu').classList.contains('open') })`);
 await sleep(250);
 const T2 = await J(`window.__snow.frames()`);
-ok('F7 rapid open/close/open converges through a real close: the middle state is closed and parked, then menu open, exactly one field (same flake count), frames advancing | ' + JSON.stringify({ MID, T1, T2 }),
-  MID.open === false && MID.running === false && T1.open === true && T1.running === true && T1.n === N0 && T2 > T1.frames);
 await tapById(ev, 'rmClose');
-await sleep(700);
+await sleep(700); // past the exit's hold window: a real close parks the field by here
+const PARKED = await J(`window.__snow.running()`);
+ok('F7 rapid open/close/open converges through a real close: middle state closed (the field drains on the exit clock), then open, one field, frames advancing, parked after the final close | ' + JSON.stringify({ MID, T1, T2, PARKED }),
+  MID.open === false && T1.open === true && T1.running === true && T1.n === N0 && T2 > T1.frames && PARKED === false);
 
 // ---------- F10/F11: the sub-pane keeps its snow, and Settings keeps its own ----------
 await tapById(ev, 'routesBtn');
