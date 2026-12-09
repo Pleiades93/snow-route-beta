@@ -5844,6 +5844,18 @@
    "red": "drive256 19/20 - P1 (no paint remains after the gate's clear mid-press) FAILED under the mutation",
    "green": "drive256 20/20 PASS at final bytes",
    "issued": "2026-12-09 round-1327"
+  },
+  {
+   "id": "round-1327-drive226",
+   "check": "tests/browser/drive226.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive226.mjs": "06ee8b644d0d7aaf796df16857308f2a66c6d2cb07ff8627d133953de5665a52"
+   },
+   "mutation": "parts/brand-snow.js: the menu-exit hold never ends (holdUntil = Infinity)",
+   "red": "drive226 F7 FAILED under the mutation - PARKED read true after the final close (the new parked-after-close claim); local cadence-family failures are the known local-rig shape, CI judges those",
+   "green": "drive226 F7 PASS locally at final bytes; full drive 14/15 in CI on the previous head with only the old F7 red",
+   "issued": "2026-12-09 round-1327"
   }
  ]
 }
