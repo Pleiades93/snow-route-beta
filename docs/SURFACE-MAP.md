@@ -6,6 +6,17 @@ and the rule that governs it. Seeded from the snow surface census of
 surface change - briefs reference this map when a change touches a
 surface.
 
+ROUND 1.331 (Beta 1.331, 2026-12-10): no new
+surfaces. The Streets and Pace sheets now close
+on an even ease-in-out curve (--ease-sheet-close)
+at the same 420 ms - Andrew's pick from the
+close-curve samples, after the 1.329
+reversed-opening close still read slow on device.
+A tap-away and a gentle swipe release share the
+new curve; a thrown swipe still leaves on its
+spring, and opening, dragging and the detent
+settles are unchanged - motion only.
+
 ROUND 1.330 (Beta 1.330, 2026-12-10): no new
 surfaces. A sheet thrown shut by a fast swipe now
 leaves at the finger's own speed - the release

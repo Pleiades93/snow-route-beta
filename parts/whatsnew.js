@@ -1,4 +1,4 @@
 const WHATSNEW = { // the curated in-app notes: plain words, LATEST RELEASE ONLY (Beta 1.114, Andrew: the accumulated list cluttered the About pane). A release REPLACES this entry with its own in the same change - it never accumulates; the full history lives in CHANGELOG.md, not the app
   v: '@@VERSION@@', items: [
-    "Swipe a sheet away fast and it leaves at your finger's speed; a gentle swipe keeps the smooth close"
+    "The Streets and Pace sheets now close with a smooth, even glide when you tap away"
   ] }; // entries stay short: one plain line each (Beta 1.223 rule)

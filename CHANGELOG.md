@@ -1,5 +1,17 @@
 # Changelog
 
+## Beta 1.331 — 2026-12-10
+
+The Streets and Pace sheets now close on an even
+ease-in-out curve at the same 420 ms: the
+reversed-opening close from 1.329 still started too
+gently and read slow, so a tap-away (and a gentle
+swipe release, which shares its path) now covers
+half its travel by the halfway mark instead. A
+thrown swipe still leaves on its spring, and
+opening is unchanged. Plus 0 maintenance PRs since
+Beta 1.330.
+
 ## Beta 1.330 — 2026-12-10
 
 A sheet swiped away now leaves at the finger's own

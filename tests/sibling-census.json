@@ -15648,6 +15648,111 @@
     "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
    },
    "issued": "2026-12-10 round-1330-r6"
+  },
+  {
+   "id": "round-1331",
+   "kind": "app",
+   "anchors": {
+    "elements": [
+     "sheet",
+     "pacePanel"
+    ],
+    "functions": [],
+    "guards": []
+   },
+   "changed": [
+    "parts/head.html"
+   ],
+   "rows": [
+    {
+     "id": "theme:pacePanel",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #pacePanel has NO day rule and NO body.night rule",
+     "status": "covered",
+     "note": "same shared .sheet rule as the Streets sheet - no theme variant on the element; drive257 S-pacePanel reads the computed spec on the element itself and its T/W sections stage the close on it"
+    },
+    {
+     "id": "theme:sheet",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #sheet has NO day rule and NO body.night rule",
+     "status": "covered",
+     "note": "the close curve lives in the .sheet base rule in parts/head.html, which carries no day/night variant - the one transition spec serves both themes; drive257 S-sheet reads the computed spec on the element and drive123 A2 pins the closed sheet's curve and duration"
+    }
+   ],
+   "files": {
+    "parts/app1.js": "20e707cb87edd292b783f809be03e85d9352a018eb2ad9bc7f3d6d8331a3e1a1",
+    "parts/app2.js": "46ece0ac4f39ac62239f867cb38b6958f1bbc90f26079e9135560ef66aaf25b8",
+    "parts/app3.js": "f2c11742e809bccb66211814563c33e375d743543718c5057057b4d7edb0edd7",
+    "parts/app4.js": "fad273a7256153ce3b60577c4acc13e86cdf506cb70d9f48bf319fa3cabf7021",
+    "parts/app5.js": "2e9b19ca712eb98330424b46c2cff69eb0c39ce43fe400d770debab8a680c65e",
+    "parts/brand-snow.js": "2a421c3d4ac2c47455dae4988a4d7aea0204638a51e8a52b19c088e7f26e6db9",
+    "parts/create-cache.js": "5ac2fa634dfde56fdc545ef5963c30247146bf38ec0b64e477560b6db87c6feb",
+    "parts/create-citydata.js": "492abf8d258aa32ca6627c6da40f45fe0b62316b6e6355c3b7896f1bb303c765",
+    "parts/create-fetch.js": "7c3688ffd0e8a83f88377548654d4c65c5e43c49fdf81c1945a208a161e65f7a",
+    "parts/create-packs.js": "1958a45d8917dc4fdd766a1f9474489eb63dc68f791f734217ac0c4285c3ffb2",
+    "parts/create-pick.js": "8f0e6858c542aae47fc9e41aaee80dc8c05ee319d442f3b33851c25ea46e0b21",
+    "parts/create-save.js": "f84ccb213df2c923a16a500603dc9b6b6e462058820f53c0a796bfbb2c731c99",
+    "parts/data.js": "b0ba66e297ee43e1caa4339ee607775ebf38cfeafd5c15bd8c0efcc0fae75545",
+    "parts/engine.js": "5d262311145fef159159cd677bc65966fea5b77e04c9c6ff9a4d27ecb128fd75",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "757d51113990808f0f4e2e15b57bfb99f5f1d1b3806a55dcf301bd1c13c7a557",
+    "parts/head.html": "be56ae9b5e911a2167f0d7efbde7ea22d5ab7acf3ee82e02144bad4745ced314",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "Round 1.331 (Beta 1.331, 2026-12-10): sheets close on --ease-sheet-close (V2 ease-in-out, Andrew's pick) at the unchanged 420 ms"
+  },
+  {
+   "id": "round-1331-r2",
+   "kind": "app",
+   "anchors": {
+    "elements": [
+     "sheet",
+     "pacePanel"
+    ],
+    "functions": [],
+    "guards": []
+   },
+   "changed": [
+    "parts/head.html",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "id": "theme:pacePanel",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #pacePanel has NO day rule and NO body.night rule",
+     "status": "covered",
+     "note": "same shared .sheet rule as the Streets sheet - no theme variant on the element; drive257 S-pacePanel reads the computed spec on the element itself and its T/W sections stage the close on it"
+    },
+    {
+     "id": "theme:sheet",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #sheet has NO day rule and NO body.night rule",
+     "status": "covered",
+     "note": "the close curve lives in the .sheet base rule in parts/head.html, which carries no day/night variant - the one transition spec serves both themes; drive257 S-sheet reads the computed spec on the element and drive123 A2 pins the closed sheet's curve and duration"
+    }
+   ],
+   "files": {
+    "parts/app1.js": "20e707cb87edd292b783f809be03e85d9352a018eb2ad9bc7f3d6d8331a3e1a1",
+    "parts/app2.js": "46ece0ac4f39ac62239f867cb38b6958f1bbc90f26079e9135560ef66aaf25b8",
+    "parts/app3.js": "f2c11742e809bccb66211814563c33e375d743543718c5057057b4d7edb0edd7",
+    "parts/app4.js": "fad273a7256153ce3b60577c4acc13e86cdf506cb70d9f48bf319fa3cabf7021",
+    "parts/app5.js": "2e9b19ca712eb98330424b46c2cff69eb0c39ce43fe400d770debab8a680c65e",
+    "parts/brand-snow.js": "2a421c3d4ac2c47455dae4988a4d7aea0204638a51e8a52b19c088e7f26e6db9",
+    "parts/create-cache.js": "5ac2fa634dfde56fdc545ef5963c30247146bf38ec0b64e477560b6db87c6feb",
+    "parts/create-citydata.js": "492abf8d258aa32ca6627c6da40f45fe0b62316b6e6355c3b7896f1bb303c765",
+    "parts/create-fetch.js": "7c3688ffd0e8a83f88377548654d4c65c5e43c49fdf81c1945a208a161e65f7a",
+    "parts/create-packs.js": "1958a45d8917dc4fdd766a1f9474489eb63dc68f791f734217ac0c4285c3ffb2",
+    "parts/create-pick.js": "8f0e6858c542aae47fc9e41aaee80dc8c05ee319d442f3b33851c25ea46e0b21",
+    "parts/create-save.js": "f84ccb213df2c923a16a500603dc9b6b6e462058820f53c0a796bfbb2c731c99",
+    "parts/data.js": "b0ba66e297ee43e1caa4339ee607775ebf38cfeafd5c15bd8c0efcc0fae75545",
+    "parts/engine.js": "5d262311145fef159159cd677bc65966fea5b77e04c9c6ff9a4d27ecb128fd75",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "3d16bc1784bd384cb2d7a6f0a23daf0cd58952d27ece7d7b9138a6e0b25422c3",
+    "parts/head.html": "be56ae9b5e911a2167f0d7efbde7ea22d5ab7acf3ee82e02144bad4745ced314",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "Round 1.331 r2 (Beta 1.331, 2026-12-10): union record - the whatsnew line joins the round; same anchors, marks carried from round-1331"
   }
  ]
 }

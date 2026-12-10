@@ -6072,6 +6072,42 @@
    "red": "proof-1231 3c FAILED alone under the mutation (proofs 109/110): the routing literal is gone, so the thrown-close conjunct no longer reads the tree",
    "green": "proofs 110/110 PASS at final bytes",
    "issued": "2026-12-10 round-1330"
+  },
+  {
+   "id": "round-1331-drive257",
+   "check": "tests/browser/drive257.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/drive257.mjs": "8210779e0476ca82967cd41fa97460dd08057065ecd9ff78a901a31fc72a9164"
+   },
+   "mutation": "the Beta 1.330 tree (main 998ab24b): the .sheet base transition ran var(--ease-open-flip) cubic-bezier(.72,0,.78,.1); the re-pinned drive257 was run against that tree's assembled build",
+   "red": "drive257 11/17 on the 1.330 build at final check bytes: S-sheet and S-pacePanel FAILED (computed legs name the flipped bezier), T-sheet and T-pacePanel FAILED (scrubbed tap-away profile f100 0.0059 / f210 0.0485 / f300 0.1929 - the flip's dead start, outside every V2 band), W-sheet and W-pacePanel FAILED (the same profile through the drag door); R and X (the flick door) and all else stayed green - the red isolates the base close curve",
+   "green": "drive257 17/17 PASS at final bytes on the 1.331 build: T-sheet reads the solver's V2 profile exactly (f100 0.117 / f210 0.500 / f300 0.830), T-pacePanel 0.145 / 0.534 / 0.855, W both sheets in the same bands, R/X unmodified in substance and green. Two single-run local staging misses (an O2 menu sample, one stale T-pacePanel animation catch) each went green on the standing re-run",
+   "issued": "2026-12-10 round-1331"
+  },
+  {
+   "id": "round-1331-drive256",
+   "check": "tests/browser/drive256.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/drive256.mjs": "8e08b77e771dc56b6462755016e221e9a971970dcf9617966e6a69b8240b8b9e"
+   },
+   "mutation": "the Beta 1.330 tree (main 998ab24b): the .sheet base transition ran var(--ease-open-flip); the re-pinned drive256 was run against that tree's assembled build",
+   "red": "drive256 17/19 on the 1.330 build at final check bytes: C1 FAILED (the base legs name the flipped bezier), C2 FAILED (mid-close samples f 0.017-0.031 across 160-192 ms - the flip's dead start, under the re-pinned 0.2 floor); all else green",
+   "green": "drive256 19/19 PASS at final bytes on the 1.331 build: C1 legs name cubic-bezier(0.42, 0, 0.58, 1) on every leg, C2 mid-close sample reads f 0.26 at 160 ms inside the (0.2, 0.8) band",
+   "issued": "2026-12-10 round-1331"
+  },
+  {
+   "id": "round-1331-drive123",
+   "check": "tests/browser/drive123.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/drive123.mjs": "ee7720f1565375204b5c799d44e9172d497ffa3ddf18c642e08c6844f1e72d11"
+   },
+   "mutation": "the Beta 1.330 tree (main 998ab24b): the token standing in :root was --ease-open-flip cubic-bezier(.72,0,.78,.1) and the closed sheet animated on it; the re-pinned drive123 was run against that tree's assembled build",
+   "red": "drive123 17/19 on the 1.330 build at final check bytes: A1 FAILED (--ease-sheet-close reads empty on that tree), A2 FAILED (the closed sheet's fn reads cubic-bezier(0.72,0,0.78,0.1)); all else green",
+   "green": "drive123 19/19 PASS at final bytes on the 1.331 build: A1 reads --ease-sheet-close as cubic-bezier(.42,0,.58,1), A2's closed fn is cubic-bezier(0.42,0,0.58,1) at the same 0.42s with the height legs intact",
+   "issued": "2026-12-10 round-1331"
   }
  ]
 }

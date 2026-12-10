@@ -4,13 +4,13 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "canonical_registry_sha256": "08d9322ca3a5282e2a369c4c81377d5550805d9a0ccb41cc6feebcd3e9a73f67",
+  "canonical_registry_sha256": "81ede0d7d40e5a131552850099bdeeb94c9a971b1c1c6f9a364bd091f96c04f7",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "canonical": 2060,
-   "included": 2026,
+   "canonical": 2061,
+   "included": 2027,
    "excluded_total": 34,
    "excluded_by_reason": {
     "target outside the repo tree": 20,
@@ -16871,10 +16871,10 @@
   {
    "added": "2026-11-26",
    "file": "parts/head.html",
-   "fix": "Beta 1.298 (transitions-1298): the sheet close is the open's quicker mirror at 350ms on the close curve WITH the detent height legs - the audit flags the layout legs for the record only, because the detents ride them; dropping them breaks drive123 A2 and the detent close. Superseded in part by Beta 1.327 (Andrew's ruling, 2026-12-09): the close is now the open's exact mirror - the same 420 ms on the flipped curve; the detent-legs claim stands and this probe pins the new string. Superseded in part by Beta 1.328 (Andrew's ruling, 2026-12-09): the close now runs the open's own curve (the flip is gone); the detent-legs claim stands and this probe pins the new string. Superseded in part by Beta 1.329 (Andrew's ruling, 2026-12-09): the close is the opening played in reverse again - the same 420 ms on the flipped curve - after 1.328's open-curve close read almost instant on his phone; this probe pins the restored string.",
+   "fix": "Beta 1.298 (transitions-1298): the sheet close is the open's quicker mirror at 350ms on the close curve WITH the detent height legs - the audit flags the layout legs for the record only, because the detents ride them; dropping them breaks drive123 A2 and the detent close. Superseded in part by Beta 1.327 (Andrew's ruling, 2026-12-09): the close is now the open's exact mirror - the same 420 ms on the flipped curve; the detent-legs claim stands and this probe pins the new string. Superseded in part by Beta 1.328 (Andrew's ruling, 2026-12-09): the close now runs the open's own curve (the flip is gone); the detent-legs claim stands and this probe pins the new string. Superseded in part by Beta 1.329 (Andrew's ruling, 2026-12-09): the close is the opening played in reverse again - the same 420 ms on the flipped curve - after 1.328's open-curve close read almost instant on his phone; this probe pins the restored string. Superseded in part by Beta 1.331 (Andrew's ruling, 2026-12-10): the close now runs his picked sheet-close curve (V2 ease-in-out from the close-curve samples) at the same 420 ms; the detent-legs claim stands and this probe pins the new string.",
    "fix_id": "transitions-1298",
    "id": "transitions1298-sheet-close",
-   "pattern": "transition: transform var(--anim-dur) var(--ease-open-flip), height var(--anim-dur) var(--ease-open-flip), max-height var(--anim-dur) var(--ease-open-flip), visibility 0s linear var(--anim-dur)",
+   "pattern": "transition: transform var(--anim-dur) var(--ease-sheet-close), height var(--anim-dur) var(--ease-sheet-close), max-height var(--anim-dur) var(--ease-sheet-close), visibility 0s linear var(--anim-dur)",
    "type": "grep_present"
   },
   {
@@ -17915,9 +17915,9 @@
   {
    "id": "r1327-flip-token",
    "file": "parts/head.html",
-   "type": "grep_present",
+   "type": "grep_absent",
    "pattern": "--ease-open-flip: cubic-bezier(.72,0,.78,.1)",
-   "fix": "Round 1.327 (Beta 1.327): the motion tokens gained the exact time-flip of --ease-open. Beta 1.328 removed the token when the menus stopped consuming it. Superseded by Beta 1.329 (Andrew's ruling, 2026-12-09): the token is reinstated as the sheets' close curve (the opening played in reverse); this probe now pins its definition.",
+   "fix": "Round 1.327 (Beta 1.327): the motion tokens gained the exact time-flip of --ease-open. Beta 1.328 removed the token when the menus stopped consuming it. Superseded by Beta 1.329 (Andrew's ruling, 2026-12-09): the token is reinstated as the sheets' close curve (the opening played in reverse); this probe now pins its definition. Superseded by Beta 1.331 (Andrew's ruling, 2026-12-10): the sheets' close moved to --ease-sheet-close and nothing else consumed the flip, so the token is removed; this probe now guards its absence.",
    "added": "2026-12-09",
    "fix_id": "round-1327"
   },
@@ -17934,8 +17934,8 @@
    "id": "r1327-sheet-close-mirror",
    "file": "parts/head.html",
    "type": "grep_present",
-   "pattern": "max-height var(--anim-dur) var(--ease-open-flip), visibility 0s linear var(--anim-dur)",
-   "fix": "Round 1.327 (Beta 1.327): the sheets closed as the mirror of their open. Beta 1.328 superseded it (the close ran the open's own spec) and this probe guarded the mirrored string's absence. Superseded by Beta 1.329 (Andrew's ruling, 2026-12-09): the mirrored close is restored - the open curve front-loads a close (74% of travel in the first 100 ms) and read almost instant on device; this probe now pins the restored string's presence.",
+   "pattern": "max-height var(--anim-dur) var(--ease-sheet-close), visibility 0s linear var(--anim-dur)",
+   "fix": "Round 1.327 (Beta 1.327): the sheets closed as the mirror of their open. Beta 1.328 superseded it (the close ran the open's own spec) and this probe guarded the mirrored string's absence. Superseded by Beta 1.329 (Andrew's ruling, 2026-12-09): the mirrored close is restored - the open curve front-loads a close (74% of travel in the first 100 ms) and read almost instant on device; this probe now pins the restored string's presence. Superseded by Beta 1.331 (Andrew's ruling, 2026-12-10): the close now runs the sheet-close curve, not the mirror; this probe pins the new string's tail.",
    "added": "2026-12-09",
    "fix_id": "round-1327"
   },
@@ -18078,8 +18078,8 @@
    "id": "r1329-tapaway-reverse-profile",
    "file": "tests/browser/drive257.mjs",
    "type": "grep_present",
-   "pattern": "tap-away close runs the opening IN REVERSE",
-   "fix": "Round 1.329 (Beta 1.329, Andrew's ruling, 2026-12-09): drive257's T checks sample the tap-away close of both sheets and assert the reversed travel profile (under 25% covered at ~100 ms, where the 1.328 close read 74%); this probe guards the proof case's presence.",
+   "pattern": "tap-away close runs the SHEET-CLOSE curve",
+   "fix": "Round 1.329 (Beta 1.329, Andrew's ruling, 2026-12-09): drive257's T checks sample the tap-away close of both sheets and assert the reversed travel profile (under 25% covered at ~100 ms, where the 1.328 close read 74%); this probe guards the proof case's presence. Superseded by Beta 1.331 (Andrew's ruling, 2026-12-10): the tap-away profile is now the sheet-close curve's (V2 ease-in-out: ~12% at 100 ms, ~half at 210 ms, ~83% at 300 ms), re-pinned in drive257's T checks; this probe pins the new claim text.",
    "added": "2026-12-09",
    "fix_id": "round-1329"
   },
@@ -18109,6 +18109,15 @@
    "fix": "Round 1.330 (Beta 1.330): drive257's R checks stage real drag releases on both sheets and assert the velocity-seeded spring profile (no brake at the handoff, over half the exit by ~100 ms, off by ~320 ms; the 1.329 build read ~1% of the drag rate after release); this probe guards the proof case's presence.",
    "added": "2026-12-10",
    "fix_id": "round-1330"
+  },
+  {
+   "id": "r1331-sheet-close-token",
+   "file": "parts/head.html",
+   "type": "grep_present",
+   "pattern": "--ease-sheet-close: cubic-bezier(.42,0,.58,1)",
+   "fix": "Round 1.331 (Beta 1.331, Andrew's ruling, 2026-12-10): the sheets' close runs his picked curve from the close-curve samples - V2 symmetric ease-in-out - on the --ease-sheet-close token at the unchanged 420 ms; the flipped curve's dead start read slow on his phone. This probe pins the token's definition.",
+   "added": "2026-12-10",
+   "fix_id": "round-1331"
   }
  ]
 }

@@ -6279,6 +6279,98 @@
     "parts/whatsnew.js": "757d51113990808f0f4e2e15b57bfb99f5f1d1b3806a55dcf301bd1c13c7a557"
    },
    "issued": "2026-12-10 round-1330-r6"
+  },
+  {
+   "id": "round-1331",
+   "kind": "cut",
+   "surface": "the Streets and Pace sheets' close transition (the .sheet base rule in parts/head.html)",
+   "cut": "the --ease-open-flip token and the flipped close curve it carried: the sheets' close now runs --ease-sheet-close (V2 ease-in-out, Andrew's pick from the close-curve samples) at the same 420 ms",
+   "changed": [
+    "parts/head.html"
+   ],
+   "rows": [
+    {
+     "behaviour": "The sheets still open on the open curve at the same 420 ms",
+     "case": "the OPEN transition carries the same motion legs",
+     "check": "tests/browser/drive257.mjs",
+     "observes": "the .sheet.open rule is byte-untouched this round; drive257 S-sheet reads its computed spec after the token swap"
+    },
+    {
+     "behaviour": "A thrown drag release still rides the velocity-seeded spring - the flick door is separate from the base close transition",
+     "case": "a THROWN release rides the velocity-seeded spring",
+     "check": "tests/browser/drive257.mjs",
+     "observes": "closeDrag and springSheet in parts/app2.js are untouched; drive257 R stages thrown releases on both sheets and asserts the spring profile end to end"
+    },
+    {
+     "behaviour": "A gentle drag release still exits through SHEETS.close on the tap-away profile, now the picked curve's",
+     "case": "a GENTLE drag release",
+     "check": "tests/browser/drive257.mjs",
+     "observes": "the gentle branch beside the flick keeps SHEETS.close; drive257 W asserts its V2 profile through the drag door on both sheets - the inheritance is the intended consequence of the pick"
+    },
+    {
+     "behaviour": "The detent settles (release snaps to full, settles back at half) are unchanged",
+     "case": "release past the midpoint snaps to FULL",
+     "check": "tests/browser/drive145.mjs",
+     "observes": "the detent spring in parts/app2.js is untouched and the base transition's duration is unchanged at 420 ms; drive145 N27/N28/N32 stage the settles and CI judges them"
+    },
+    {
+     "behaviour": "The blue menus still close instantly, with no transition at all",
+     "case": "the close is INSTANT",
+     "check": "tests/browser/drive256.mjs",
+     "observes": "the menu bases are untouched; the removed token's only other historical consumer was the 1.327 mirrored menu close, already gone since 1.328 - drive256 M samples both menu closes"
+    }
+   ],
+   "files": {
+    "parts/head.html": "be56ae9b5e911a2167f0d7efbde7ea22d5ab7acf3ee82e02144bad4745ced314"
+   },
+   "issued": "Round 1.331 (Beta 1.331, 2026-12-10)"
+  },
+  {
+   "id": "round-1331-r2",
+   "kind": "cut",
+   "surface": "the Streets and Pace sheets' close transition (the .sheet base rule in parts/head.html)",
+   "cut": "the --ease-open-flip token and the flipped close curve it carried: the sheets' close now runs --ease-sheet-close (V2 ease-in-out, Andrew's pick from the close-curve samples) at the same 420 ms",
+   "changed": [
+    "parts/head.html",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "behaviour": "The sheets still open on the open curve at the same 420 ms",
+     "case": "the OPEN transition carries the same motion legs",
+     "check": "tests/browser/drive257.mjs",
+     "observes": "the .sheet.open rule is byte-untouched this round; drive257 S-sheet reads its computed spec after the token swap"
+    },
+    {
+     "behaviour": "A thrown drag release still rides the velocity-seeded spring - the flick door is separate from the base close transition",
+     "case": "a THROWN release rides the velocity-seeded spring",
+     "check": "tests/browser/drive257.mjs",
+     "observes": "closeDrag and springSheet in parts/app2.js are untouched; drive257 R stages thrown releases on both sheets and asserts the spring profile end to end"
+    },
+    {
+     "behaviour": "A gentle drag release still exits through SHEETS.close on the tap-away profile, now the picked curve's",
+     "case": "a GENTLE drag release",
+     "check": "tests/browser/drive257.mjs",
+     "observes": "the gentle branch beside the flick keeps SHEETS.close; drive257 W asserts its V2 profile through the drag door on both sheets - the inheritance is the intended consequence of the pick"
+    },
+    {
+     "behaviour": "The detent settles (release snaps to full, settles back at half) are unchanged",
+     "case": "release past the midpoint snaps to FULL",
+     "check": "tests/browser/drive145.mjs",
+     "observes": "the detent spring in parts/app2.js is untouched and the base transition's duration is unchanged at 420 ms; drive145 N27/N28/N32 stage the settles and CI judges them"
+    },
+    {
+     "behaviour": "The blue menus still close instantly, with no transition at all",
+     "case": "the close is INSTANT",
+     "check": "tests/browser/drive256.mjs",
+     "observes": "the menu bases are untouched; the removed token's only other historical consumer was the 1.327 mirrored menu close, already gone since 1.328 - drive256 M samples both menu closes"
+    }
+   ],
+   "files": {
+    "parts/head.html": "be56ae9b5e911a2167f0d7efbde7ea22d5ab7acf3ee82e02144bad4745ced314",
+    "parts/whatsnew.js": "3d16bc1784bd384cb2d7a6f0a23daf0cd58952d27ece7d7b9138a6e0b25422c3"
+   },
+   "issued": "Round 1.331 r2 (Beta 1.331, 2026-12-10): union record - the whatsnew line joins the round"
   }
  ]
 }
