@@ -116,4 +116,28 @@ ok('R-pace release-to-close settles on the CLASS spec: no script-written transfo
   pc.rec.length > 5 && pc.rec.every(s => s.inline === '') && !!pc300 && pc300.vis === 'visible' && pc300.f > 0.3 && pc300.f < 1.02 &&
   pc.endState.open === false && pc.endState.vis === 'hidden');
 
+// ---------- E: an editor-raised sheet keeps its release height ----------
+await ev(`SHEETS.open($('sheet'), renderStreets); true`); await sleep(650);
+await ev(`NOTEEDIT.openFor = 'Velmar'; renderStreets(); true`); await sleep(800);
+const raised = await J(`({ h: $('sheet').offsetHeight, ed: NOTEEDIT.openFor })`);
+const ePt = await grabPt('sheet');
+await touch('touchStart', [{ x: ePt.x, y: ePt.y, id: 41 }]);
+await sleep(60);
+const steps = Math.round((raised.h - 190) / 25);
+for (let i = 1; i <= steps; i++) { await touch('touchMove', [{ x: ePt.x, y: ePt.y + 25 * i, id: 41 }]); await sleep(40); }
+await sleep(280); // hold: the release velocity dies, so the threshold branch takes the close
+const eFrozen = await J(`$('sheet').offsetHeight`);
+await ev(`(() => { window.__erec = []; const el = $('sheet');
+  window.__erecT = setInterval(() => { window.__erec.push({ h: el.offsetHeight, open: el.classList.contains('open') }); }, 20);
+  return true; })()`);
+await touch('touchEnd', []);
+await sleep(950);
+await ev(`clearInterval(window.__erecT); true`);
+const erec = await J(`window.__erec`);
+const eEd = await J(`NOTEEDIT.openFor`);
+ok('E an editor-raised sheet dragged below the close threshold exits FROM THE RELEASED HEIGHT (no jump back toward the detent): the editor still collapses and the sheet closes | '
+  + JSON.stringify({ raised, eFrozen, first: erec[0], eEd }),
+  raised.h > 700 && raised.ed === 'Velmar' && eFrozen < 260 && erec.length > 3 && Math.abs(erec[0].h - eFrozen) <= 14 && eEd === null
+  && erec[erec.length - 1].open === false);
+
 finish(R, proc, 'drive257');

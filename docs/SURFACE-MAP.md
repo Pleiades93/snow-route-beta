@@ -15,7 +15,9 @@ share one spec. The Streets and Pace sheets now
 close on their opening's own motion spec (420 ms,
 the open curve) by tap and by swipe alike - the
 gesture spring exit is gone, so a swipe-away runs
-the same close as a tap.
+the same close as a tap. A drag close keeps the
+height the finger released at, even when the note
+editor's cleanup runs first.
 
 ROUND 1.327 (Beta 1.327, 2026-12-09): no new
 surfaces. The photo preview's white X moves from the

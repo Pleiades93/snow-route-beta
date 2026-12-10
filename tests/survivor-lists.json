@@ -5857,7 +5857,7 @@
    ],
    "issued": "2026-12-09 round-1328",
    "files": {
-    "parts/app2.js": "43fc4c68168e5ec2007f58b1634313ab2bb48f8c602a24d0f4da73359155eb1f",
+    "parts/app2.js": "caa085291d81ff633052f45c71d381131896123e65d1b9c01cefc38e9d5d81c4",
     "parts/brand-snow.js": "2a421c3d4ac2c47455dae4988a4d7aea0204638a51e8a52b19c088e7f26e6db9",
     "parts/head.html": "6a7d53679170f968c78657775590f30aafd4909d2265f5c01a272e44a4d63229",
     "parts/whatsnew.js": "19e1a334ce455f8bb39160c6609594a82f26e61d266276363a59396a43a436ef"

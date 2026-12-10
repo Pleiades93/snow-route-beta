@@ -14777,6 +14777,125 @@
     "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
    },
    "issued": "2026-12-09 round-1328"
+  },
+  {
+   "id": "round-1328-r2",
+   "kind": "app",
+   "anchors": {
+    "elements": [
+     "sheet",
+     "pacePanel"
+    ],
+    "functions": [
+     "collapseNoteEditor",
+     "syncNoteSheetRaise",
+     "renderStreets"
+    ],
+    "guards": []
+   },
+   "changed": [
+    "parts/app2.js"
+   ],
+   "rows": [
+    {
+     "id": "caller:collapseNoteEditor:parts/app2.js:close",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - collapseNoteEditor() is called from close in parts/app2.js",
+     "status": "covered",
+     "note": "the fix seat itself: SHEETS.close now keeps a dragging sheet's offsetHeight before this collapse runs; drive257 E pins the outcome (exit starts at the released height, editor still collapses)"
+    },
+    {
+     "id": "caller:collapseNoteEditor:parts/app5.js:pack",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - collapseNoteEditor() is called from pack in parts/app5.js",
+     "status": "covered",
+     "note": "the backup path collapses the editor outside any drag; the fix's kept height applies only under .dragging, so this caller's behaviour is unchanged"
+    },
+    {
+     "id": "caller:renderStreets:parts/app2.js:collapseNoteEditor",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderStreets() is called from collapseNoteEditor in parts/app2.js",
+     "status": "covered",
+     "note": "the collapse's re-render is the path whose syncNoteSheetRaise cleared the dragged height; renderStreets itself is unchanged - drive257 E observes the corrected outcome at this exact funnel"
+    },
+    {
+     "id": "caller:renderStreets:parts/app2.js:finishChange",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderStreets() is called from finishChange in parts/app2.js",
+     "status": "covered",
+     "note": "a street-edit save re-renders the list; untouched by the fix, and the editor raise still follows the editor's existence on every render"
+    },
+    {
+     "id": "caller:renderStreets:parts/app2.js:refreshAll",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderStreets() is called from refreshAll in parts/app2.js",
+     "status": "covered",
+     "note": "the refresh path re-renders the list; untouched by the fix"
+    },
+    {
+     "id": "caller:renderStreets:parts/app2.js:selBtn:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderStreets() is called from selBtn:click in parts/app2.js",
+     "status": "covered",
+     "note": "the selection button re-renders the list; untouched by the fix"
+    },
+    {
+     "id": "caller:renderStreets:parts/app3.js:cancelStart",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderStreets() is called from cancelStart in parts/app3.js",
+     "status": "covered",
+     "note": "cancel-start re-renders the list from app3; untouched by the fix (drive255 covers the Pace/cancel seats)"
+    },
+    {
+     "id": "caller:renderStreets:parts/app3.js:noteYes:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderStreets() is called from noteYes:click in parts/app3.js",
+     "status": "covered",
+     "note": "the note confirm re-renders the list; untouched by the fix"
+    },
+    {
+     "id": "caller:syncNoteSheetRaise:parts/app2.js:renderStreets",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - syncNoteSheetRaise() is called from renderStreets in parts/app2.js",
+     "status": "covered",
+     "note": "the raise sync itself is unchanged: it still lowers the sheet when no editor is open - a drag close now outranks its height clear with the kept release height (drive257 E)"
+    },
+    {
+     "id": "theme:pacePanel",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #pacePanel has NO day rule and NO body.night rule",
+     "status": "covered",
+     "note": "no colour change: the fix is one kept measurement in SHEETS.close; the Pace sheet has no note editor and its close is unchanged in outcome"
+    },
+    {
+     "id": "theme:sheet",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #sheet has NO day rule and NO body.night rule",
+     "status": "covered",
+     "note": "no colour change: sheets keep var(--card-solid) in both themes (drive231 pins it); only the close's height freeze changed"
+    }
+   ],
+   "files": {
+    "parts/app1.js": "20e707cb87edd292b783f809be03e85d9352a018eb2ad9bc7f3d6d8331a3e1a1",
+    "parts/app2.js": "caa085291d81ff633052f45c71d381131896123e65d1b9c01cefc38e9d5d81c4",
+    "parts/app3.js": "f2c11742e809bccb66211814563c33e375d743543718c5057057b4d7edb0edd7",
+    "parts/app4.js": "fad273a7256153ce3b60577c4acc13e86cdf506cb70d9f48bf319fa3cabf7021",
+    "parts/app5.js": "2e9b19ca712eb98330424b46c2cff69eb0c39ce43fe400d770debab8a680c65e",
+    "parts/brand-snow.js": "2a421c3d4ac2c47455dae4988a4d7aea0204638a51e8a52b19c088e7f26e6db9",
+    "parts/create-cache.js": "5ac2fa634dfde56fdc545ef5963c30247146bf38ec0b64e477560b6db87c6feb",
+    "parts/create-citydata.js": "492abf8d258aa32ca6627c6da40f45fe0b62316b6e6355c3b7896f1bb303c765",
+    "parts/create-fetch.js": "7c3688ffd0e8a83f88377548654d4c65c5e43c49fdf81c1945a208a161e65f7a",
+    "parts/create-packs.js": "1958a45d8917dc4fdd766a1f9474489eb63dc68f791f734217ac0c4285c3ffb2",
+    "parts/create-pick.js": "88c12bc9745ce48c292ee4b2ee246566391a1abeea3e4a5385522621f340f896",
+    "parts/create-save.js": "f84ccb213df2c923a16a500603dc9b6b6e462058820f53c0a796bfbb2c731c99",
+    "parts/data.js": "b0ba66e297ee43e1caa4339ee607775ebf38cfeafd5c15bd8c0efcc0fae75545",
+    "parts/engine.js": "5d262311145fef159159cd677bc65966fea5b77e04c9c6ff9a4d27ecb128fd75",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "19e1a334ce455f8bb39160c6609594a82f26e61d266276363a59396a43a436ef",
+    "parts/head.html": "6a7d53679170f968c78657775590f30aafd4909d2265f5c01a272e44a4d63229",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-12-09 round-1328-r2"
   }
  ]
 }

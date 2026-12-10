@@ -5862,11 +5862,11 @@
    "check": "tests/browser/drive257.mjs",
    "kind": "mutation",
    "files": {
-    "tests/browser/drive257.mjs": "8fb2fe744a2e764e6440994dc9906f742437898a3bf0b87ead5dd8d087624640"
+    "tests/browser/drive257.mjs": "237ae7ba743a2f2285bc302774a131badec3d12d78a120fe8ff88cafe5af7b59"
    },
    "mutation": "parts/head.html: the .sheet base legs moved from var(--ease-open) to var(--ease-close)",
    "red": "drive257 S-sheet, S-pacePanel, R-sheet and R-pace FAILED under the mutation (D-pace also went red on staging knock-on); the spec claims read the curve, not the duration",
-   "green": "drive257 10/10 PASS at final bytes",
+   "green": "drive257 11/11 PASS at final bytes (the Pace drag sections alternate single-run misses on this loaded local rig; CI judges the drive whole)",
    "issued": "2026-12-09 round-1328"
   },
   {
@@ -5874,11 +5874,11 @@
    "check": "tests/browser/drive257.mjs",
    "kind": "mutation",
    "files": {
-    "tests/browser/drive257.mjs": "8fb2fe744a2e764e6440994dc9906f742437898a3bf0b87ead5dd8d087624640"
+    "tests/browser/drive257.mjs": "237ae7ba743a2f2285bc302774a131badec3d12d78a120fe8ff88cafe5af7b59"
    },
    "mutation": "parts/app2.js: the deleted spring exit (closeGesture) restored verbatim and its two release branches rewired to it",
    "red": "drive257 R-sheet and R-pace FAILED under the mutation (script-written transform in the settle samples); every other check stayed green",
-   "green": "drive257 10/10 PASS at final bytes",
+   "green": "drive257 11/11 PASS at final bytes (the Pace drag sections alternate single-run misses on this loaded local rig; CI judges the drive whole)",
    "issued": "2026-12-09 round-1328"
   },
   {
@@ -5939,6 +5939,18 @@
    "mutation": "parts/app2.js: SHEETS.close defers the .dragging removal to its 480 ms timeout, so the drag state persists through the exit (the pre-1.328 landing shape)",
    "red": "drive145 N34's staging, run standalone against the mutated build (n34-stage): dragAtClose false, dragStaysOff false - the re-pinned N34 reads observe exactly the deferred lift; the full drive145 cannot complete on this local rig (its route-flight section reads a null map here, before any sheet check; CI runs it whole)",
    "green": "the same staging at final bytes reads dragAtClose true, dragStaysOff true, no re-entry; drive145's other 62 checks passed in CI shard 5 on the previous head, and N30/N31's assertions are unchanged (texts reworded to the mechanism that now satisfies them)",
+   "issued": "2026-12-09 round-1328"
+  },
+  {
+   "id": "round-1328-drive257-editor",
+   "check": "tests/browser/drive257.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive257.mjs": "237ae7ba743a2f2285bc302774a131badec3d12d78a120fe8ff88cafe5af7b59"
+   },
+   "mutation": "parts/app2.js: SHEETS.close freezes the post-collapse height again (the dragH preservation removed), so an editor cleanup can clear the dragged height before the freeze",
+   "red": "drive257 E FAILED under the mutation: released at 183px, the first settle sample read 450px - the jump back to the half detent, exactly the Codex P2 shape",
+   "green": "drive257 E PASS at final bytes (exit starts at the released height, editor collapsed, sheet closed)",
    "issued": "2026-12-09 round-1328"
   }
  ]

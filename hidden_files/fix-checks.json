@@ -4,13 +4,13 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "canonical_registry_sha256": "39cbe24cf5f6ee5e4f1e1488c7820a086eca5880bca83e8e72e1f765a9bc42c8",
+  "canonical_registry_sha256": "dbc7fcba554b3b42d09c6e3ed9081dbd79aa53d8d087dfc7a3ff07858cd5e6d7",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "canonical": 2055,
-   "included": 2021,
+   "canonical": 2056,
+   "included": 2022,
    "excluded_total": 34,
    "excluded_by_reason": {
     "target outside the repo tree": 20,
@@ -18062,6 +18062,15 @@
    "type": "grep_absent",
    "pattern": "closeGesture",
    "fix": "Round 1.328 (Beta 1.328, Andrew's ruling, 2026-12-09): a swipe-away release closes through SHEETS.close like a tap; the spring exit (closeGesture) is deleted and stays deleted.",
+   "added": "2026-12-09",
+   "fix_id": "round-1328"
+  },
+  {
+   "id": "r1328-close-drag-height",
+   "file": "parts/app2.js",
+   "type": "grep_present",
+   "pattern": "sheet.classList.contains('dragging') ? sheet.offsetHeight : null",
+   "fix": "Round 1.328 (Beta 1.328, Codex P2 on PR #319): SHEETS.close keeps a drag's release height before the note-editor cleanup can clear it, so an editor-raised sheet exits from where the finger released it.",
    "added": "2026-12-09",
    "fix_id": "round-1328"
   }
