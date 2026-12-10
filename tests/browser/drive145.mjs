@@ -326,11 +326,8 @@ ok('N28 drag down from full settles back at HALF | ' + JSON.stringify(half), Mat
 hp = await headPt();
 await mDown(hp.x, hp.y); await mMove(hp.x, hp.y + 140); await sleep(60); await mMove(hp.x, hp.y + 260); await sleep(200); await mUp(hp.x, hp.y + 260); await sleep(650);
 ok('N29 drag down from half CLOSES the sheet', await ev(`!$('sheet').classList.contains('open')`));
-// N30/N31 (Beta 1.81): a flick-down close must CONTINUE at the finger's speed - the old
-// CSS ease-close restarted from rest (rig-measured: +3/+12/+21px in the first 120ms),
-// which read as "just disappears" on Pace's short sheet. The spring settle keeps the
-// release velocity: sample the top edge right after release - it must already be well
-// on its way - and the sheet must land fully closed.
+// N30/N31: a flick-down close moves off at once (the open
+// curve's fast start) and lands fully closed, geometry cleared.
 await ev(`(function(){ renderStreets(); $('sheet').classList.add('open'); })()`); await sleep(650);
 hp = await headPt();
 const topNow = async () => Math.round(await ev(`$('sheet').getBoundingClientRect().top`));
@@ -340,19 +337,12 @@ await mUp(hp.x, fy);
 const topR = await topNow();
 await sleep(45); const top1 = await topNow();
 await sleep(45); const top2 = await topNow();
-ok('N30 a flick-down close keeps the finger speed (no restart from rest) | top ' + topR + ' -> ' + top1 + ' -> ' + top2, top1 >= topR && (top2 - topR) >= 45);
+ok('N30 a flick-down close moves off at once (no restart-from-rest pause) | top ' + topR + ' -> ' + top1 + ' -> ' + top2, top1 >= topR && (top2 - topR) >= 45);
 await sleep(900);
 const closedState = JSON.parse(await ev(`(() => JSON.stringify({ open: $('sheet').classList.contains('open'), vis: getComputedStyle($('sheet')).visibility, tf: $('sheet').style.transform, h: $('sheet').style.height }))()`));
-ok('N31 the spring close lands fully closed with inline geometry cleared | ' + JSON.stringify(closedState), closedState.open === false && closedState.vis === 'hidden' && closedState.tf === '' && closedState.h === '');
-// N34 (Beta 1.83): the close landing must be CLEAN - Andrew on 1.82: a flick close
-// landed, then the sheet popped back up and down a split second later (Streets and
-// Pace). The stop landings never did it: they finish with computed values unchanged.
-// The close finish was the one landing that removed .dragging (transitions back on)
-// in the same breath as flipping .open and clearing the inline geometry. The fix
-// lands the close entirely under .dragging and removes it two frames later, when it
-// changes nothing. Pinned two ways: (a) in the landing frame itself (spring done,
-// .open off) .dragging is STILL on, and it is off shortly after; (b) once the sheet's
-// top edge first passes the bottom of the screen it never re-enters (no pop).
+ok('N31 the flick close lands fully closed with inline geometry cleared | ' + JSON.stringify(closedState), closedState.open === false && closedState.vis === 'hidden' && closedState.tf === '' && closedState.h === '');
+// N34: a flick close lands clean: no re-entry past the screen
+// bottom, and no drag state after the close flip.
 await ev(`(function(){ renderStreets(); $('sheet').classList.add('open'); })()`); await sleep(650);
 await ev(`(function(){ const s = $('sheet'); window.__popTrace = []; const t0 = performance.now(); const tick = () => { const r = s.getBoundingClientRect(); window.__popTrace.push({ top: Math.round(r.top), drag: s.classList.contains('dragging'), spr: !!s._spring, open: s.classList.contains('open') }); if (performance.now() - t0 < 1500) requestAnimationFrame(tick); }; requestAnimationFrame(tick); })()`);
 hp = await headPt();
@@ -361,10 +351,11 @@ await sleep(1700);
 const popTrace = JSON.parse(await ev(`(() => JSON.stringify(window.__popTrace || []))()`));
 const crossIdx = popTrace.findIndex(p => p.top >= 898);
 const reentry = crossIdx >= 0 ? popTrace.slice(crossIdx).some(p => p.top < 890) : true;
-const landIdx = popTrace.findIndex(p => !p.spr && !p.open);
-const dragAtLand = landIdx >= 0 ? popTrace[landIdx].drag : false;
-const dragLater = landIdx >= 0 ? popTrace.slice(landIdx + 6).some(p => !p.drag) : false;
-ok('N34 the flick close lands clean - no pop back up, transitions stay off through the landing | n ' + popTrace.length + ' cross ' + crossIdx + ' reentry ' + reentry + ' dragAtLand ' + dragAtLand + ' dragLater ' + dragLater, crossIdx >= 0 && !reentry && dragAtLand === true && dragLater === true);
+const closeIdx = popTrace.findIndex(p => !p.open);
+const dragAtClose = closeIdx >= 0 ? popTrace[closeIdx].drag === false : false;
+const dragStaysOff = closeIdx >= 0 ? popTrace.slice(closeIdx).every(p => !p.drag) : false;
+ok('N34 the flick close lands clean - no pop back up, the drag state lifts with the close flip itself | n ' + popTrace.length + ' cross ' + crossIdx
+  + ' reentry ' + reentry + ' dragAtClose ' + dragAtClose + ' dragStaysOff ' + dragStaysOff, crossIdx >= 0 && !reentry && dragAtClose === true && dragStaysOff === true);
 // N32/N33 (Beta 1.184): Pace joins the shared detent contract. Through 1.183
 // Pace's content was short (~204px), so its default stop was its own natural
 // height - the 1.82 pin. The redesign's Pace content (stat grid, verdict

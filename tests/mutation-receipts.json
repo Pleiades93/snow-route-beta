@@ -5928,6 +5928,18 @@
    "red": "proof-1231 22 pass, 1 fail under the mutation - 3c (no spring exit remains) FAILED, exactly the check the re-pin changed",
    "green": "proof-1231 23 pass, 0 fail at final bytes",
    "issued": "2026-12-09 round-1328"
+  },
+  {
+   "id": "round-1328-drive145",
+   "check": "tests/browser/drive145.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive145.mjs": "5333a01f15e047ff5198d337f205503c615672f12ed4b82893ad924ad5349413"
+   },
+   "mutation": "parts/app2.js: SHEETS.close defers the .dragging removal to its 480 ms timeout, so the drag state persists through the exit (the pre-1.328 landing shape)",
+   "red": "drive145 N34's staging, run standalone against the mutated build (n34-stage): dragAtClose false, dragStaysOff false - the re-pinned N34 reads observe exactly the deferred lift; the full drive145 cannot complete on this local rig (its route-flight section reads a null map here, before any sheet check; CI runs it whole)",
+   "green": "the same staging at final bytes reads dragAtClose true, dragStaysOff true, no re-entry; drive145's other 62 checks passed in CI shard 5 on the previous head, and N30/N31's assertions are unchanged (texts reworded to the mechanism that now satisfies them)",
+   "issued": "2026-12-09 round-1328"
   }
  ]
 }
