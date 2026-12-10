@@ -6036,6 +6036,42 @@
    "red": "the re-pinned N30 convicted on its staging replica (n30-stage, the drive145 local seat - the full drive cannot complete on this rig, its route-flight section reads a null map): on the open curve the flick close read +151px at +45ms and +325px at +210ms, outside both new bounds (<=12 and <=160); CI's run of the full drive on the pre-fix head read the old clause's shape (580 -> 580 -> 582 at +90ms)",
    "green": "the same staging on the flipped build reads +0px at +45ms and +18px at +210ms - inside both bounds with margin; CI judges the whole drive",
    "issued": "2026-12-09 round-1329"
+  },
+  {
+   "id": "round-1330-drive257",
+   "check": "tests/browser/drive257.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive257.mjs": "06cf4b68d16f409d6c43747e359f1f733890a3fde643fdfc62b93c063655ca17"
+   },
+   "mutation": "parts/app2.js: the drag release's flick-down branch routed back to SHEETS.close (closeDrag(sheet, h, -v * 1000) -> close(sheet)), restoring the Beta 1.329 behaviour - the thrown close leaves on the fixed reversed-curve transition and the release velocity is discarded",
+   "red": "drive257 13/16 under the mutation at final check bytes: R-sheet and R-pace FAILED (post-release top-edge rate 0.017 / 0.009 px/ms against the drag's own 1.0 / 1.17 - the brake; f at ~100ms 0.002 / 0.004; fully off at ~431 / ~440 ms) and X FAILED (no spring exists to interrupt); W, T, D, S, O, E stayed green - the mutation isolates the thrown path",
+   "green": "drive257 17/17 PASS at final bytes (R/W/X/Y thrown-path checks). The Codex fix round added Y (the mid-throw catch): red on the pre-fix build, where the catch restarted the drag from the frozen height and the sheet snapped 144px back up (topBefore 818, topAfterCatch 674 against the expected ~832); the M1 mutation also turns Y red by absence (no spring to catch)",
+   "issued": "2026-12-10 round-1330"
+  },
+  {
+   "id": "round-1330-drive145",
+   "check": "tests/browser/drive145.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive145.mjs": "ae80aa23b679217fcf58f13507d3e5ff3950c86d9609885bb56dc16730b4c2e5"
+   },
+   "mutation": "parts/app2.js: the drag release's flick-down branch routed back to SHEETS.close (closeDrag(sheet, h, -v * 1000) -> close(sheet)), restoring the Beta 1.329 behaviour - the thrown close leaves on the fixed reversed-curve transition and the release velocity is discarded (the same mutated build as the drive257 receipt)",
+   "red": "N30 convicted on its staging replica (n30-stage, the drive145 local seat - the full drive cannot complete on this rig, its route-flight section reads a null map): under the mutation the flick close read +0px at +45ms and +18px at ~+210ms against the new bounds (>=40 and >=280)",
+   "green": "the same staging on the shipped build reads +163px at +45ms and +333px at ~+210ms (the closed-form solver predicts 149 / ~331); CI judges the drive itself The Codex fix round also moved N30/N34's setups onto the app's own door (SHEETS.open): on fast runners N29's release reads as a flick, the thrown finish's deferred clear is still pending when the old hand-rolled classList setup re-opened the sheet inside its window, and the seated offset survived - top 910 at every N30 read, twice in CI; through the door the same sequence presents at the half (staging replica-verified)",
+   "issued": "2026-12-10 round-1330"
+  },
+  {
+   "id": "round-1330-proof1231",
+   "check": "tests/proof/proof-1231.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-1231.mjs": "07e4425eeaeb02fe44edf2fbbfacd6388a79e0bf7248b93e66e1bea1a0b0cf68"
+   },
+   "mutation": "parts/app2.js: the drag release's flick-down branch routed back to SHEETS.close (closeDrag(sheet, h, -v * 1000) -> close(sheet)), restoring the Beta 1.329 behaviour - the thrown close leaves on the fixed reversed-curve transition and the release velocity is discarded (the same mutated build as the drive257 receipt)",
+   "red": "proof-1231 3c FAILED alone under the mutation (proofs 109/110): the routing literal is gone, so the thrown-close conjunct no longer reads the tree",
+   "green": "proofs 110/110 PASS at final bytes",
+   "issued": "2026-12-10 round-1330"
   }
  ]
 }

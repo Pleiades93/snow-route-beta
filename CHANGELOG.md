@@ -1,5 +1,15 @@
 # Changelog
 
+## Beta 1.330 — 2026-12-10
+
+A sheet swiped away now leaves at the finger's own
+speed: the release velocity seeds a spring, so a fast
+swipe throws the sheet off instead of braking into
+the tap-away glide. A gentle release and the
+tap-away itself keep the reversed-opening close from
+1.329, and the detent settles are unchanged. Plus 0
+maintenance PRs since Beta 1.329.
+
 ## Beta 1.329 — 2026-12-09
 
 The Streets and Pace sheets now close with the

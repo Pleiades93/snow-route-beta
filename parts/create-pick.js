@@ -1970,7 +1970,7 @@ $('crSbDeselect').addEventListener('click', () => crDeselectSectors()); // Desel
     const now = performance.now(); const s0 = samples.find(s => now - s.t <= 130) || samples[0];
     const dt = now - s0.t; const vy = dt >= 30 ? (lastY - s0.y) / dt : 0; // px/ms, positive = downward (the sheets' release-velocity rule)
     if (dy > 70 || vy > 0.45) crCollapsePanel(dy, vy * 1000);
-    else springSheet(sheet, dy, 0, vy * 1000, q => { sheet.style.transform = 'translateY(' + q + 'px)'; }, () => { sheet.style.transform = ''; });
+    else springSheet(sheet, dy, 0, vy * 1000, springTy(sheet), () => { sheet.style.transform = ''; });
   });
   head.addEventListener('pointerup', up);
   head.addEventListener('pointercancel', up);

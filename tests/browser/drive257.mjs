@@ -2,8 +2,9 @@ import { launchDrive, finish, bootThrough, tapById } from './harness.mjs';
 const { proc, send, S, ev, poll, sleep } = await launchDrive();
 await bootThrough(ev, poll);
 
-// drive257: sheets exit on the opening in reverse, tap and
-// swipe alike; both menus open on one spec.
+// drive257: sheet exits. Tap-away and gentle releases
+// run the opening in reverse; a thrown release rides
+// the velocity-seeded spring.
 
 const R = { checks: [] };
 const ok = (name, cond) => R.checks.push([name, cond === true]);
@@ -74,7 +75,8 @@ ok('O2 sampled warm opens: both menus are ~90% travelled at +200ms and within 0.
 const grabPt = async (id) => J(`(() => { const g = $('${id}').querySelector('.grab'); const r = g.getBoundingClientRect();
   return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })()`);
 const dragAndSettle = async (id, openExpr) => {
-  await ev(openExpr); await sleep(650);
+  await ev(openExpr);
+  await poll(`$('${id}').getBoundingClientRect().top < 500`, 8000); await sleep(250); // pumped wait: a bare sleep can leave the open un-run on a starved rig
   const pt = await grabPt(id);
   const h0 = await J(`$('${id}').offsetHeight`);
   await touch('touchStart', [{ x: pt.x, y: pt.y, id: 31 }]);
@@ -82,39 +84,53 @@ const dragAndSettle = async (id, openExpr) => {
   for (let i = 1; i <= 3; i++) { await touch('touchMove', [{ x: pt.x, y: pt.y + 20 * i, id: 31 }]); await sleep(45); }
   const mid = await J(`(() => { const el = $('${id}'); const cs = getComputedStyle(el);
     return { dragging: el.classList.contains('dragging'), dur: cs.transitionDuration, h: el.offsetHeight }; })()`);
-  for (let i = 4; i <= 13; i++) { await touch('touchMove', [{ x: pt.x, y: pt.y + 20 * i, id: 31 }]); await sleep(45); }
-  const frozenH = await J(`$('${id}').offsetHeight`);
-  await ev(`window.__frozenH = ${frozenH}; true`);
-  await ev(`(() => { window.__srec = []; const el = $('${id}'); const t0 = performance.now();
+  // the recorder runs through the burst and the release:
+  // top-edge samples on both sides of the handoff
+  await ev(`(() => { window.__srec = []; const el = $('${id}');
     window.__srecT = setInterval(() => { const cs = getComputedStyle(el); const m = /matrix\\(1, 0, 0, 1, 0, ([-\\d.]+)\\)/.exec(cs.transform);
-      window.__srec.push({ t: Math.round(performance.now() - t0), inline: el.style.transform, vis: cs.visibility,
-        f: m ? parseFloat(m[1]) / (1.05 * window.__frozenH) : 0, dur: cs.transitionDuration, tim: cs.transitionTimingFunction }); }, 20);
+      window.__srec.push({ t: Math.round(performance.now()), inline: el.style.transform, vis: cs.visibility, spr: !!el._spring,
+        top: Math.round(el.getBoundingClientRect().top), ty: m ? parseFloat(m[1]) : 0 }); }, 20);
     return true; })()`);
+  for (let i = 1; i <= 6; i++) { await touch('touchMove', [{ x: pt.x, y: pt.y + 60 + 35 * i, id: 31 }]); await sleep(16); }
+  const frozenH = await J(`$('${id}').offsetHeight`);
   await touch('touchEnd', []);
-  await sleep(950);
+  const tRel = await J(`performance.now()`);
+  await poll(`!$('${id}').classList.contains('open') && getComputedStyle($('${id}')).visibility === 'hidden'`, 5000);
   await ev(`clearInterval(window.__srecT); true`);
   const rec = await J(`window.__srec`);
   const endState = await J(`({ open: $('${id}').classList.contains('open'), vis: getComputedStyle($('${id}')).visibility })`);
-  return { pt, h0, mid, frozenH, rec, endState };
+  return { pt, h0, mid, frozenH, rec, tRel, endState };
 };
 const nearT = (rec, t) => rec.reduce((a, b) => Math.abs(b.t - t) < Math.abs(a.t - t) ? b : a, rec[0]);
+const rateIn = (rec, t0, t1) => { const w = rec.filter(s => s.t >= t0 && s.t <= t1);
+  return w.length > 1 ? (w[w.length - 1].top - w[0].top) / (w[w.length - 1].t - w[0].t) : null; };
+const thrownProfile = (r) => {
+  const fAt = (t) => { const s = r.rec.length ? nearT(r.rec, r.tRel + t) : null; return s ? s.ty / (1.05 * r.frozenH) : null; };
+  let offAt = null;
+  for (const s of r.rec) { if (s.t > r.tRel && s.ty / (1.05 * r.frozenH) >= 0.95) { offAt = s.t - r.tRel; break; } }
+  return { sprung: r.rec.some(s => s.spr || s.inline !== ''), pre: rateIn(r.rec, r.tRel - 170, r.tRel - 25),
+    post: rateIn(r.rec, r.tRel + 10, r.tRel + 140), f100: fAt(100), offAt };
+};
 
 const st = await dragAndSettle('sheet', `SHEETS.open($('sheet'), renderStreets); true`);
 ok('D-sheet DURING a staged drag the sheet tracks the finger: drag state on, NO transition in force, height follows the pointer (~60px of travel) | ' + JSON.stringify({ h0: st.h0, mid: st.mid }),
   st.mid.dragging === true && st.mid.dur === '0s' && Math.abs(st.mid.h - (st.h0 - 60)) <= 9);
-const st300 = st.rec.length ? nearT(st.rec, 300) : null;
-ok('R-sheet release-to-close settles on the CLASS spec: no script-written transform at any sample, the 420ms flipped-curve transition in force, still visibly travelling at ~300ms, closed by ~950ms | '
-  + JSON.stringify({ st300, end: st.endState, first: st.rec[0] }),
-  st.rec.length > 5 && st.rec.every(s => s.inline === '') && !!st300 && st300.vis === 'visible' && st300.f > 0.05 && st300.f < 0.6 &&
-  st300.dur.split(',')[0].trim() === '0.42s' && st300.tim.includes('cubic-bezier(0.72, 0, 0.78, 0.1)') &&
+const stp = thrownProfile(st);
+ok('R-sheet a THROWN release rides the velocity-seeded spring: the spring writes the transform, the top edge crosses the handoff at the drag\'s own rate '
+  + '(no brake: post-release rate at least half the drag rate), over half the exit covered by ~100ms, fully off by ~320ms, closed and hidden after | '
+  + JSON.stringify({ p: stp, end: st.endState }),
+  st.rec.length > 5 && stp.sprung === true && stp.pre !== null && stp.pre > 0.3 && stp.post !== null && stp.post >= 0.5 * stp.pre &&
+  stp.f100 !== null && stp.f100 >= 0.45 && stp.offAt !== null && stp.offAt <= 320 &&
   st.endState.open === false && st.endState.vis === 'hidden');
 
 const pc = await dragAndSettle('pacePanel', `openPace(); true`);
 ok('D-pace DURING a staged drag the Pace sheet tracks the finger the same way | ' + JSON.stringify({ h0: pc.h0, mid: pc.mid }),
   pc.mid.dragging === true && pc.mid.dur === '0s' && Math.abs(pc.mid.h - (pc.h0 - 60)) <= 9);
-const pc300 = pc.rec.length ? nearT(pc.rec, 300) : null;
-ok('R-pace release-to-close settles on the CLASS spec: no script-written transform, still visibly travelling at ~300ms, closed by ~950ms | ' + JSON.stringify({ pc300, end: pc.endState }),
-  pc.rec.length > 5 && pc.rec.every(s => s.inline === '') && !!pc300 && pc300.vis === 'visible' && pc300.f > 0.05 && pc300.f < 0.6 &&
+const pcp = thrownProfile(pc);
+ok('R-pace a THROWN release rides the velocity-seeded spring the same way: no brake at the handoff, over half the exit by ~100ms, fully off by ~320ms, closed and hidden after | '
+  + JSON.stringify({ p: pcp, end: pc.endState }),
+  pc.rec.length > 5 && pcp.sprung === true && pcp.pre !== null && pcp.pre > 0.3 && pcp.post !== null && pcp.post >= 0.5 * pcp.pre &&
+  pcp.f100 !== null && pcp.f100 >= 0.45 && pcp.offAt !== null && pcp.offAt <= 320 &&
   pc.endState.open === false && pc.endState.vis === 'hidden');
 
 // ---------- T: the tap-away close travels the opening in reverse ----------
@@ -157,6 +173,112 @@ for (const [id, openExpr] of [['sheet', `SHEETS.open($('sheet'), renderStreets);
     !!tp.prof && tp.prof.f100 < 0.25 && tp.prof.f300 > 0.03 && tp.prof.f300 < 0.6 &&
     tp.endState.open === false && tp.endState.vis === 'hidden');
 }
+
+// ---------- W: a gentle release exits on the tap-away profile ----------
+const slowRelease = async (id, openExpr) => {
+  await ev(openExpr);
+  await poll(`$('${id}').getBoundingClientRect().top < 500`, 8000); await sleep(250); // pumped wait, as in dragAndSettle
+  const pt = await grabPt(id);
+  const H = await J(`$('${id}').offsetHeight`);
+  await touch('touchStart', [{ x: pt.x, y: pt.y, id: 51 }]);
+  await sleep(60);
+  for (let i = 1; i <= 12; i++) { await touch('touchMove', [{ x: pt.x, y: pt.y + 19 * i, id: 51 }]); await sleep(60); }
+  await sleep(400); // hold: the finger's speed dies before the release
+  const relH = await J(`$('${id}').offsetHeight`);
+  await ev(`(() => { window.__animT = null; window.__watchOn = true; const el = $('${id}');
+    window.__wrec = []; window.__wrecT = setInterval(() => { window.__wrec.push({ spr: !!el._spring, inline: el.style.transform }); }, 20);
+    const grab = () => { if (!window.__watchOn || el.classList.contains('open')) return;
+      const a = el.getAnimations().filter(x => x.transitionProperty === 'transform' && x.playState === 'running').pop();
+      if (a) { a.pause(); window.__animT = a; window.__watchOn = false; window.__obsT.disconnect(); } };
+    window.__obsT = new MutationObserver(grab);
+    window.__obsT.observe(el, { attributes: true, attributeFilter: ['class'] });
+    const step = () => { if (!window.__watchOn) return; grab(); if (window.__watchOn) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+    return true; })()`);
+  await touch('touchEnd', []);
+  const caught = await poll(`!!window.__animT`, 4000);
+  const prof = caught ? await J(`(() => { const el = $('${id}'); const a = window.__animT;
+    const read = () => { const m = /matrix\\(1, 0, 0, 1, 0, ([-\\d.]+)\\)/.exec(getComputedStyle(el).transform);
+      return m ? parseFloat(m[1]) / (1.05 * ${relH}) : 0; };
+    a.currentTime = 100; const f100 = read();
+    a.currentTime = 300; const f300 = read();
+    a.play(); return { f100, f300 }; })()`) : null;
+  await poll(`getComputedStyle($('${id}')).visibility === 'hidden'`, 4000);
+  await ev(`clearInterval(window.__wrecT); window.__watchOn = false; if (window.__obsT) window.__obsT.disconnect(); true`);
+  const wrec = await J(`window.__wrec`);
+  const endState = await J(`({ open: $('${id}').classList.contains('open'), vis: getComputedStyle($('${id}')).visibility })`);
+  return { H, relH, prof, wrec, endState };
+};
+for (const [id, openExpr] of [['sheet', `SHEETS.open($('sheet'), renderStreets); true`], ['pacePanel', `openPace(); true`]]) {
+  const w = await slowRelease(id, openExpr);
+  ok('W-' + id + ' a GENTLE drag release (speed held to ~0, landing below the close threshold) exits on the TAP-AWAY profile through the drag door: '
+    + 'no spring engaged, no script transform, under 25% of the exit at 100ms and under 60% at 300ms on the transition\'s own clock, closed and hidden after | '
+    + JSON.stringify({ relH: w.relH, prof: w.prof, sprung: w.wrec.some(s => s.spr || s.inline !== ''), end: w.endState }),
+    w.relH < w.H * 0.62 && !!w.prof && w.prof.f100 < 0.25 && w.prof.f300 > 0.03 && w.prof.f300 < 0.6 &&
+    w.wrec.length > 3 && w.wrec.every(s => !s.spr && s.inline === '') &&
+    w.endState.open === false && w.endState.vis === 'hidden');
+}
+
+// ---------- X: a programmatic close mid-throw keeps the position ----------
+await ev(`SHEETS.open($('sheet'), renderStreets); true`);
+await poll(`$('sheet').getBoundingClientRect().top < 500`, 8000); await sleep(250); // pumped wait, as in dragAndSettle
+const xPt = await grabPt('sheet');
+await touch('touchStart', [{ x: xPt.x, y: xPt.y, id: 61 }]);
+await sleep(60);
+for (let i = 1; i <= 6; i++) { await touch('touchMove', [{ x: xPt.x, y: xPt.y + 35 * i, id: 61 }]); await sleep(16); }
+await ev(`(() => { window.__xrec = []; const el = $('sheet');
+  window.__xrecT = setInterval(() => { window.__xrec.push({ t: Math.round(performance.now()), top: Math.round(el.getBoundingClientRect().top) }); }, 16);
+  window.__xCall = null;
+  const step = () => { if (window.__xCall) return;
+    if (!el._spring) { requestAnimationFrame(step); return; }
+    setTimeout(() => { window.__xCall = { top: el.getBoundingClientRect().top, when: performance.now() }; SHEETS.close(el); }, 80); // the interrupt fires in-page, mid-spring, not on the sampler's cadence
+  };
+  requestAnimationFrame(step);
+  return true; })()`);
+await touch('touchEnd', []);
+await poll(`!$('sheet').classList.contains('open') && getComputedStyle($('sheet')).visibility === 'hidden'`, 5000);
+const xCall = await J(`window.__xCall`);
+const xrec = await J(`window.__xrec`);
+await ev(`clearInterval(window.__xrecT); true`);
+let xOut = { sprung: !!xCall };
+if (xCall) {
+  const after = xrec.filter(s => s.t >= xCall.when);
+  xOut = { sprung: true, xTop: Math.round(xCall.top), n: after.length, minAfter: after.length ? Math.min(...after.map(s => s.top)) : null,
+    end: await J(`({ open: $('sheet').classList.contains('open'), vis: getComputedStyle($('sheet')).visibility })`) };
+}
+ok('X a programmatic close landing MID-THROW keeps the sheet\'s position: the close continues from the spring\'s live offset (no jump back up) and the sheet ends closed and hidden | ' + JSON.stringify(xOut),
+  xOut.sprung === true && xOut.n > 3 && xOut.minAfter >= xOut.xTop - 2 && xOut.end.open === false && xOut.end.vis === 'hidden');
+
+// ---------- Y: catching a thrown sheet mid-flight ----------
+// The catch restarts the drag from the LIVE position.
+await ev(`SHEETS.open($('sheet'), renderStreets); true`);
+await poll(`$('sheet').getBoundingClientRect().top < 500`, 4000); await sleep(250);
+const yPt = await grabPt('sheet');
+await touch('touchStart', [{ x: yPt.x, y: yPt.y, id: 5 }]);
+for (let i = 1; i <= 6; i++) { await touch('touchMove', [{ x: yPt.x, y: yPt.y + i * 35, id: 5 }]); await sleep(16); }
+await ev(`(() => { const el = $('sheet'); const grab = el.querySelector('.grab');
+  window.__yCatch = null;
+  const step = () => { if (window.__yCatch) return;
+    if (!el._spring) { requestAnimationFrame(step); return; }
+    setTimeout(() => { const r0 = el.getBoundingClientRect();
+      const opts = y => ({ bubbles: true, pointerId: 77, clientX: Math.round(r0.left + r0.width / 2), clientY: y, isPrimary: true, pointerType: 'touch' });
+      const y0 = Math.round(r0.top + 24);
+      grab.dispatchEvent(new PointerEvent('pointerdown', opts(y0)));
+      grab.dispatchEvent(new PointerEvent('pointermove', opts(y0 + 14)));
+      const topAfterCatch = Math.round(el.getBoundingClientRect().top);
+      setTimeout(() => { grab.dispatchEvent(new PointerEvent('pointermove', opts(y0 - 60)));
+        setTimeout(() => { grab.dispatchEvent(new PointerEvent('pointermove', opts(y0 - 110)));
+          setTimeout(() => { grab.dispatchEvent(new PointerEvent('pointermove', opts(y0 - 110))); // a settling sample at the same spot: the release velocity reads ~0, not the drag's average
+            setTimeout(() => { grab.dispatchEvent(new PointerEvent('pointerup', opts(y0 - 110)));
+              window.__yCatch = { topBefore: Math.round(r0.top), topAfterCatch }; }, 60); }, 120); }, 60); }, 150);
+    }, 25); };
+  requestAnimationFrame(step); return true; })()`);
+await touch('touchEnd', [{ x: yPt.x, y: yPt.y + 210, id: 5 }]);
+await poll(`!!window.__yCatch`, 5000);
+await poll(`!$('sheet')._spring && $('sheet').classList.contains('open')`, 5000);
+const yOut = await J(`({ c: window.__yCatch, open: $('sheet').classList.contains('open'), vis: getComputedStyle($('sheet')).visibility })`);
+ok('Y catching a THROWN sheet mid-flight restarts the drag from its LIVE position: no snap back up at the catch, and a gentle release after the catch settles it open again | ' + JSON.stringify(yOut),
+  !!yOut.c && Math.abs(yOut.c.topAfterCatch - (yOut.c.topBefore + 14)) <= 24 && yOut.open === true && yOut.vis === 'visible');
 
 // ---------- E: an editor-raised sheet keeps its release height ----------
 await ev(`SHEETS.open($('sheet'), renderStreets); true`); await sleep(650);

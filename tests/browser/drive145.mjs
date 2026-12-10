@@ -326,9 +326,9 @@ ok('N28 drag down from full settles back at HALF | ' + JSON.stringify(half), Mat
 hp = await headPt();
 await mDown(hp.x, hp.y); await mMove(hp.x, hp.y + 140); await sleep(60); await mMove(hp.x, hp.y + 260); await sleep(200); await mUp(hp.x, hp.y + 260); await sleep(650);
 ok('N29 drag down from half CLOSES the sheet', await ev(`!$('sheet').classList.contains('open')`));
-// N30/N31: a flick-down close leaves on the reversed curve,
-// gentle start, no dart, no dead pause, and lands closed.
-await ev(`(function(){ renderStreets(); $('sheet').classList.add('open'); })()`); await sleep(650);
+// N30/N31: a flick-down close leaves at the finger's own
+// speed on the velocity-seeded spring, and lands closed.
+await ev(`SHEETS.open($('sheet'), renderStreets); true`); await sleep(650); // through the app's own door: it clears a thrown close's seated offset and frozen height
 hp = await headPt();
 const topNow = async () => Math.round(await ev(`$('sheet').getBoundingClientRect().top`));
 await mDown(hp.x, hp.y);
@@ -337,14 +337,14 @@ await mUp(hp.x, fy);
 const topR = await topNow();
 await sleep(45); const top1 = await topNow();
 await sleep(165); const top2 = await topNow();
-ok('N30 a flick-down close leaves on the reversed curve: a gentle start, underway by ~210ms, no dart and no dead pause | top ' + topR + ' -> ' + top1 + ' -> ' + top2,
-  top1 >= topR && (top1 - topR) <= 12 && (top2 - topR) >= 8 && (top2 - topR) <= 160);
+ok('N30 a flick-down close leaves AT the finger\'s speed: substantial travel by +45ms (no brake at the handoff - the reversed curve read ~0-12px here), essentially home by ~+210ms | top ' + topR + ' -> ' + top1 + ' -> ' + top2,
+  top1 >= topR && (top1 - topR) >= 40 && (top1 - topR) <= 260 && (top2 - topR) >= 280);
 await sleep(900);
 const closedState = JSON.parse(await ev(`(() => JSON.stringify({ open: $('sheet').classList.contains('open'), vis: getComputedStyle($('sheet')).visibility, tf: $('sheet').style.transform, h: $('sheet').style.height }))()`));
 ok('N31 the flick close lands fully closed with inline geometry cleared | ' + JSON.stringify(closedState), closedState.open === false && closedState.vis === 'hidden' && closedState.tf === '' && closedState.h === '');
 // N34: a flick close lands clean: no re-entry past the screen
 // bottom, and no drag state after the close flip.
-await ev(`(function(){ renderStreets(); $('sheet').classList.add('open'); })()`); await sleep(650);
+await ev(`SHEETS.open($('sheet'), renderStreets); true`); await sleep(650); // through the app's own door: it clears a thrown close's seated offset and frozen height
 await ev(`(function(){ const s = $('sheet'); window.__popTrace = []; const t0 = performance.now(); const tick = () => { const r = s.getBoundingClientRect(); window.__popTrace.push({ top: Math.round(r.top), drag: s.classList.contains('dragging'), spr: !!s._spring, open: s.classList.contains('open') }); if (performance.now() - t0 < 1500) requestAnimationFrame(tick); }; requestAnimationFrame(tick); })()`);
 hp = await headPt();
 fy = hp.y; await mDown(hp.x, hp.y); for (let i = 0; i < 5; i++) { fy += 26; await mMove(hp.x, fy); await sleep(16); } await mUp(hp.x, fy);
