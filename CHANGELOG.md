@@ -1,5 +1,15 @@
 # Changelog
 
+## Beta 1.329 — 2026-12-09
+
+The Streets and Pace sheets now close with the
+opening played in reverse: the same 420 ms on the
+open curve's exact time-flip, so a tap-away or a
+swipe-away leaves the way the sheet arrived, instead
+of darting off on the opening's own front-loaded
+curve. Opening, dragging and the detent settles are
+unchanged. Plus 0 maintenance PRs since Beta 1.328.
+
 ## Beta 1.328 — 2026-12-09
 
 The blue menus (Routes, Settings) no longer slide
