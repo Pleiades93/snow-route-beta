@@ -6,6 +6,17 @@ and the rule that governs it. Seeded from the snow surface census of
 surface change - briefs reference this map when a change touches a
 surface.
 
+ROUND 1.329 (Beta 1.329, 2026-12-09): no new
+surfaces. The Streets and Pace sheets now close
+with the opening played in reverse - the same
+420 ms on the open curve's exact time-flip
+(--ease-open-flip), by tap and by swipe alike -
+after the 1.328 open-curve close read almost
+instant on device (that curve covers most of its
+travel in the first fraction). Opening, dragging
+and the detent settles are unchanged - motion
+only.
+
 ROUND 1.328 (Beta 1.328, 2026-12-09): no new
 surfaces. The blue menus (Routes, Settings) no
 longer animate out - closing one is instant, and

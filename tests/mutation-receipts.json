@@ -2076,9 +2076,9 @@
     "tests/browser/drive237.mjs": "60114c90d567ae6e2a5b249b484f3550255c5af4047966a1de12d8e5648d68d2",
     "parts/app5.js": "5ecb43056dcfaca5efaf584dd2079c89f730f2abf799fddbc17356602cb59745"
    },
-   "mutation": "parts/app5.js wnHead line: \"WHAT'S NEW · \" + cur -> - cur (M004); the whole line deleted (M015)",
+   "mutation": "parts/app5.js wnHead line: \"WHAT'S NEW \u00b7 \" + cur -> - cur (M004); the whole line deleted (M015)",
    "red": "scratch copy: M004 drive237 7/8 - WN1 FAILED {head:'NaN', ver:'Beta 1.309'}; M015 drive237 7/8 - WN1 FAILED {head:'WHAT'S NEW', ver:'Beta 1.309'} (the static header)",
-   "green": "real tree: drive237 8/8 PASS - WN1: the header equals \"WHAT'S NEW · \" + the #ver text",
+   "green": "real tree: drive237 8/8 PASS - WN1: the header equals \"WHAT'S NEW \u00b7 \" + the #ver text",
    "issued": "2026-11-28 mutation-gaps-c"
   },
   {
@@ -2129,8 +2129,8 @@
     "parts/create-save.js": "f478098758b7c58373b2b522f6d65d16f52f0fb1464f8a9bd574ea9c86f98b93"
    },
    "mutation": "parts/create-save.js openNameIt: let tot = 0 -> let tot = 1",
-   "red": "scratch copy: proof-mut-nameit 1 FAILING - the summary reads '2 streets · 1 primaries · 201 m of road'",
-   "green": "real tree: proof-mut-nameit all pass - the summary reads '2 streets · 1 primaries · 200 m of road'",
+   "red": "scratch copy: proof-mut-nameit 1 FAILING - the summary reads '2 streets \u00b7 1 primaries \u00b7 201 m of road'",
+   "green": "real tree: proof-mut-nameit all pass - the summary reads '2 streets \u00b7 1 primaries \u00b7 200 m of road'",
    "issued": "2026-11-28 mutation-gaps-c"
   },
   {
@@ -5457,7 +5457,7 @@
     "tests/browser/drive188.mjs": "5da2500dc6af196f5ad6d0d714dbc33f27257ca6487ccf17306787297b3eba35"
    },
    "mutation": "the past-clean detail sub-line's count word changes from streets to roads (CLEAN.subText in app3.js); a later header reword drops an expired evidence literal from the drive's provenance comment",
-   "red": "drive188 local: 14/15 checks pass, failing check: 'A4 detail sub names the route and street count' (sub read 'Route 5W · 34 roads · finished 6:49 AM')",
+   "red": "drive188 local: 14/15 checks pass, failing check: 'A4 detail sub names the route and street count' (sub read 'Route 5W \u00b7 34 roads \u00b7 finished 6:49 AM')",
    "green": "drive188 local: 15/15 checks pass on the fixed tree, including after the header reword (premise expiry, flake log 2026-12-08)",
    "issued": "2026-12-07 summary-phase2"
   },
@@ -5469,7 +5469,7 @@
     "tests/browser/drive188.mjs": "7b137fb3ea75f78f31ec88e4414ff07e41d61a5224d3f4eaa5c433210d7141d7"
    },
    "mutation": "the past-clean detail sub-line's count word changes from streets to roads (CLEAN.subText in app3.js); later touches reword one expired header literal and reflow the header into short blocks, words preserved",
-   "red": "drive188 local: 14/15 checks pass, failing check: 'A4 detail sub names the route and street count' (sub read 'Route 5W · 34 roads · finished 6:49 AM')",
+   "red": "drive188 local: 14/15 checks pass, failing check: 'A4 detail sub names the route and street count' (sub read 'Route 5W \u00b7 34 roads \u00b7 finished 6:49 AM')",
    "green": "drive188 local: 15/15 checks pass on the fixed tree; header reflow verified word-preserving against the original block",
    "issued": "2026-12-07 summary-phase2"
   },
@@ -5481,7 +5481,7 @@
     "tests/browser/drive188.mjs": "7a3dac42f97947f61b669921de38ab8de1419198645d32f17f0855eaf49134c8"
    },
    "mutation": "the past-clean detail sub-line's count word changes from streets to roads (CLEAN.subText in app3.js); later touches reword one expired header literal and reflow the header into short blocks split by blank lines, words preserved",
-   "red": "drive188 local: 14/15 checks pass, failing check: 'A4 detail sub names the route and street count' (sub read 'Route 5W · 34 roads · finished 6:49 AM')",
+   "red": "drive188 local: 14/15 checks pass, failing check: 'A4 detail sub names the route and street count' (sub read 'Route 5W \u00b7 34 roads \u00b7 finished 6:49 AM')",
    "green": "drive188 local: 15/15 checks pass on the fixed tree; the header reflow keeps every original word in order",
    "issued": "2026-12-07 summary-phase2"
   },
@@ -5952,6 +5952,90 @@
    "red": "drive257 E FAILED under the mutation: released at 183px, the first settle sample read 450px - the jump back to the half detent, exactly the Codex P2 shape",
    "green": "drive257 E PASS at final bytes (exit starts at the released height, editor collapsed, sheet closed)",
    "issued": "2026-12-09 round-1328"
+  },
+  {
+   "id": "round-1329-drive257",
+   "check": "tests/browser/drive257.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive257.mjs": "4fc85c455c3fe0df953ae15d6e5ffbfd2e0dcd009875de186a9422d5508476f0"
+   },
+   "mutation": "parts/head.html: the .sheet base legs moved from var(--ease-open-flip) back to var(--ease-open) (the 1.328 form; the token itself left standing)",
+   "red": "drive257 6/13 under the mutation: S-sheet, S-pacePanel, R-sheet, R-pace, T-sheet and T-pacePanel FAILED (T-sheet read f=0.663 at ~100ms against the under-25% clause; R-sheet f=0.982 at ~300ms); D-pace also went red once on staging knock-on, the shape the round-1328-drive257-spec receipt records",
+   "green": "drive257 13/13 PASS at final bytes",
+   "issued": "2026-12-09 round-1329"
+  },
+  {
+   "id": "round-1329-drive256",
+   "check": "tests/browser/drive256.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive256.mjs": "96376b4ac6aa64af5696e9b5702b770abfc98c1f2fa7ea9c6543e3702b0c9eb3"
+   },
+   "mutation": "parts/head.html: the .sheet base legs moved from var(--ease-open-flip) back to var(--ease-open) (the same mutated build as the drive257 receipt)",
+   "red": "drive256 C1 and C2 FAILED under the mutation (C2's mid-close samples read f=0.88-0.93 in the 160-270ms window against the under-25% clause); one loaded-rig run read C2's window before the close's first frame and passed it vacuously - the red was observed on two other runs, and CI judges the drive whole",
+   "green": "drive256 19/19 PASS at final bytes",
+   "issued": "2026-12-09 round-1329"
+  },
+  {
+   "id": "round-1329-drive123",
+   "check": "tests/browser/drive123.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive123.mjs": "47d27051e3adf7401229a8731e98548e0a37a730630a4c5f1fb9abf06f889f68"
+   },
+   "mutation": "parts/head.html: the .sheet base legs moved from var(--ease-open-flip) back to var(--ease-open) (the same mutated build as the drive257 receipt)",
+   "red": "drive123 A2 (closed sheet) FAILED under the mutation; A1 stayed green - the token stands under this mutation, so the red isolates the legs",
+   "green": "drive123 19/19 PASS at final bytes",
+   "issued": "2026-12-09 round-1329"
+  },
+  {
+   "id": "round-1329-drive257-r2",
+   "check": "tests/browser/drive257.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive257.mjs": "36bef500013fdcba855dabb7da9c1a43f2da2aba97a49f6ada5f5926fb2a8dfa"
+   },
+   "mutation": "parts/head.html: the .sheet base legs moved from var(--ease-open-flip) back to var(--ease-open) (the 1.328 form; the token itself left standing)",
+   "red": "drive257 6/13 under the mutation at final check bytes: S-sheet, S-pacePanel, R-sheet, R-pace, T-sheet and T-pacePanel FAILED (T-sheet convicted on readings: visibility flip at 432ms puts the motion start at ~12ms, and the window reads f=0.797 at +100ms and f=0.994 at +300ms; T-pacePanel's profile readings convicted in the earlier runs - f=0.738 at ~100ms on the pristine 1.328 build - and it failed on rig-starved staging in the final run; D-pace also went red once on staging knock-on, the shape the round-1328-drive257-spec receipt records)",
+   "green": "drive257 13/13 PASS at final bytes",
+   "issued": "2026-12-09 round-1329"
+  },
+  {
+   "id": "round-1329-drive123-r2",
+   "check": "tests/browser/drive123.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive123.mjs": "88a17bdd3eb7cc0619f6394665eccf1fab21deda1ea331380fff92c08489c439"
+   },
+   "mutation": "parts/head.html: the .sheet base legs moved from var(--ease-open-flip) back to var(--ease-open) (the same mutated build as the drive257 receipt)",
+   "red": "drive123 A2 (closed sheet) FAILED under the mutation; A1 stayed green - the token stands under this mutation, so the red isolates the legs",
+   "green": "drive123 19/19 PASS at final bytes",
+   "issued": "2026-12-09 round-1329"
+  },
+  {
+   "id": "round-1329-drive257-r3",
+   "check": "tests/browser/drive257.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive257.mjs": "25e486803c99d0b76576be62cbdc2a01a32d4505688b07ca25fd03e492399570"
+   },
+   "mutation": "parts/head.html: the .sheet base legs moved from var(--ease-open-flip) back to var(--ease-open) (the 1.328 form; the token itself left standing)",
+   "red": "drive257 6/13 under the mutation at final check bytes: S-sheet, S-pacePanel, R-sheet, R-pace, T-sheet and T-pacePanel FAILED - T-sheet convicted on the transition's own clock (the watcher paused the real tap-away's transition and scrubbed it: f=0.738 at 100ms, f=0.991 at 300ms, the solver's numbers); T-pacePanel failed on rig staging in that run, its readings convicted on the pristine 1.328 build (f=0.738 at ~100ms)",
+   "green": "drive257: the T pair and every other section pass at final bytes across the round's last runs (full 13/13 observed twice at these clauses); the Pace drag sections alternate single-run staging misses on this loaded local rig (load ~3.4 on 1.5 CPUs), the shape recorded since round-1328 - CI judges the drive whole, and CI passed it 13/13 on the previous head",
+   "issued": "2026-12-09 round-1329"
+  },
+  {
+   "id": "round-1329-drive145",
+   "check": "tests/browser/drive145.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive145.mjs": "bf4f9e49f2efa38e8546e78814e37499127013449ee92c64c3f06864fb11f26b"
+   },
+   "mutation": "parts/head.html: the .sheet base legs moved from var(--ease-open-flip) back to var(--ease-open) (the same mutated build as the drive257 receipts)",
+   "red": "the re-pinned N30 convicted on its staging replica (n30-stage, the drive145 local seat - the full drive cannot complete on this rig, its route-flight section reads a null map): on the open curve the flick close read +151px at +45ms and +325px at +210ms, outside both new bounds (<=12 and <=160); CI's run of the full drive on the pre-fix head read the old clause's shape (580 -> 580 -> 582 at +90ms)",
+   "green": "the same staging on the flipped build reads +0px at +45ms and +18px at +210ms - inside both bounds with margin; CI judges the whole drive",
+   "issued": "2026-12-09 round-1329"
   }
  ]
 }

@@ -5862,6 +5862,59 @@
     "parts/head.html": "6a7d53679170f968c78657775590f30aafd4909d2265f5c01a272e44a4d63229",
     "parts/whatsnew.js": "19e1a334ce455f8bb39160c6609594a82f26e61d266276363a59396a43a436ef"
    }
+  },
+  {
+   "id": "round-1329",
+   "kind": "cut",
+   "surface": "the Streets and Pace sheets' close motion (the .sheet base transition in parts/head.html)",
+   "cut": "the sheets' open-curve close spec (Beta 1.328) and the --ease-open-flip token's absence: the close now runs the flipped curve and the token is reinstated",
+   "changed": [
+    "parts/head.html",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "behaviour": "The sheets still OPEN on the open spec, untouched",
+     "check": "tests/browser/drive257.mjs",
+     "case": "S-sheet the OPEN transition carries the same motion legs",
+     "observes": "the .open rule still carries 420ms on the open curve on every leg - only the base (close) rule changed seats"
+    },
+    {
+     "behaviour": "During a drag the sheet still tracks the finger with no transition in force",
+     "check": "tests/browser/drive257.mjs",
+     "case": "D-sheet DURING a staged drag the sheet tracks the finger: drag state on, NO transition in force, height follows the pointer (~60px of travel)",
+     "observes": ".dragging still zeroes the transition and the height follows the pointer - the drag half of the gesture is untouched by the close-curve change"
+    },
+    {
+     "behaviour": "A tap-away close still freezes the height for the slide and clears it after",
+     "check": "tests/browser/drive123.mjs",
+     "case": "A5 closing freezes the current height for the slide (no instant snap)",
+     "observes": "SHEETS.close's freeze-then-clear contract is unchanged; only the curve on the base transition changed, so the close still slides instead of snapping"
+    },
+    {
+     "behaviour": "The sheets still drag between detents and settle after a drag",
+     "check": "tests/browser/drive256.mjs",
+     "case": "G1 a drag starting on the Streets display line MOVES the sheet (it follows the finger up)",
+     "observes": "G1/G4: the sheet follows the finger and settles open - the detent spring (settleStop) survives the close curve's move to the flipped curve"
+    },
+    {
+     "behaviour": "The blue menus still close instantly",
+     "check": "tests/browser/drive256.mjs",
+     "case": "the closed (base) state carries NO transition at all: the close cannot animate",
+     "observes": "the menus' base states still carry transition: none - the reinstated flip token serves only the sheets' base rule, no menu consumes it"
+    },
+    {
+     "behaviour": "An editor-raised sheet still exits from its release height",
+     "check": "tests/browser/drive257.mjs",
+     "case": "E an editor-raised sheet dragged below the close threshold exits FROM THE RELEASED HEIGHT (no jump back toward the detent)",
+     "observes": "SHEETS.close still keeps a drag's release height across the note-editor cleanup - the 1.328 P2 fix rides the same close path, only its curve changed"
+    }
+   ],
+   "files": {
+    "parts/head.html": "dcfaebba05d07e2771ede4149d6e1a5771ad310bed6a4123d0d9635ace9cb4eb",
+    "parts/whatsnew.js": "0417aa00e2dd082d20a1e3fe97f2ebb377859f08f5cb2bafe6abcb1b8fe8652e"
+   },
+   "issued": "2026-12-09 round-1329"
   }
  ]
 }

@@ -2,24 +2,25 @@ import { launchDrive, finish, bootThrough, tapById } from './harness.mjs';
 const { proc, send, S, ev, poll, sleep } = await launchDrive();
 await bootThrough(ev, poll);
 
-// drive257: sheets exit on the open's own spec, tap and swipe
-// alike; both blue menus open on one shared spec.
+// drive257: sheets exit on the opening in reverse, tap and
+// swipe alike; both menus open on one spec.
 
 const R = { checks: [] };
 const ok = (name, cond) => R.checks.push([name, cond === true]);
 const J = async (expr) => JSON.parse(await ev(`JSON.stringify((() => { return (${expr}); })())`));
 const touch = (type, pts) => send('Input.dispatchTouchEvent', { type, touchPoints: pts }, S);
 const OPEN = 'cubic-bezier(0.22, 0.9, 0.28, 1)';
+const FLIP = 'cubic-bezier(0.72, 0, 0.78, 0.1)';
 
 ok('S0 app boots with the round surfaces', await poll(`!!(window.map && typeof SHEETS === 'object' && typeof openRouteMenu === 'function')`, 30000));
 
-// ---------- S: both sheets carry one spec, base equals open ----------
+// ---------- S: the base (close) spec is the open spec reversed ----------
 const specOf = async (id) => J(`(() => { const cs = getComputedStyle($('${id}'));
   return { dur: cs.transitionDuration, tim: cs.transitionTimingFunction, del: cs.transitionDelay }; })()`);
-const legs = (sp) => sp.dur === '0.42s, 0.42s, 0.42s, 0s' && sp.tim === OPEN + ', ' + OPEN + ', ' + OPEN + ', linear';
+const legs = (sp) => sp.dur === '0.42s, 0.42s, 0.42s, 0s' && sp.tim === FLIP + ', ' + FLIP + ', ' + FLIP + ', linear';
 for (const id of ['sheet', 'pacePanel']) {
   const base = await specOf(id);
-  ok('S-' + id + ' the CLOSED (base) transition is the open spec itself: 420ms on the open curve, every leg | ' + JSON.stringify(base),
+  ok('S-' + id + ' the CLOSED (base) transition is the opening in reverse: 420ms on the flipped curve, every leg | ' + JSON.stringify(base),
     legs(base) && base.del === '0s, 0s, 0s, 0.42s');
 }
 await ev(`SHEETS.open($('sheet'), renderStreets); true`); await sleep(600);
@@ -102,10 +103,10 @@ const st = await dragAndSettle('sheet', `SHEETS.open($('sheet'), renderStreets);
 ok('D-sheet DURING a staged drag the sheet tracks the finger: drag state on, NO transition in force, height follows the pointer (~60px of travel) | ' + JSON.stringify({ h0: st.h0, mid: st.mid }),
   st.mid.dragging === true && st.mid.dur === '0s' && Math.abs(st.mid.h - (st.h0 - 60)) <= 9);
 const st300 = st.rec.length ? nearT(st.rec, 300) : null;
-ok('R-sheet release-to-close settles on the CLASS spec: no script-written transform at any sample, the 420ms open-curve transition in force, still visibly travelling at ~300ms, closed by ~950ms | '
+ok('R-sheet release-to-close settles on the CLASS spec: no script-written transform at any sample, the 420ms flipped-curve transition in force, still visibly travelling at ~300ms, closed by ~950ms | '
   + JSON.stringify({ st300, end: st.endState, first: st.rec[0] }),
-  st.rec.length > 5 && st.rec.every(s => s.inline === '') && !!st300 && st300.vis === 'visible' && st300.f > 0.3 && st300.f < 1.02 &&
-  st300.dur.split(',')[0].trim() === '0.42s' && st300.tim.includes('cubic-bezier(0.22, 0.9, 0.28, 1)') &&
+  st.rec.length > 5 && st.rec.every(s => s.inline === '') && !!st300 && st300.vis === 'visible' && st300.f > 0.05 && st300.f < 0.6 &&
+  st300.dur.split(',')[0].trim() === '0.42s' && st300.tim.includes('cubic-bezier(0.72, 0, 0.78, 0.1)') &&
   st.endState.open === false && st.endState.vis === 'hidden');
 
 const pc = await dragAndSettle('pacePanel', `openPace(); true`);
@@ -113,8 +114,49 @@ ok('D-pace DURING a staged drag the Pace sheet tracks the finger the same way | 
   pc.mid.dragging === true && pc.mid.dur === '0s' && Math.abs(pc.mid.h - (pc.h0 - 60)) <= 9);
 const pc300 = pc.rec.length ? nearT(pc.rec, 300) : null;
 ok('R-pace release-to-close settles on the CLASS spec: no script-written transform, still visibly travelling at ~300ms, closed by ~950ms | ' + JSON.stringify({ pc300, end: pc.endState }),
-  pc.rec.length > 5 && pc.rec.every(s => s.inline === '') && !!pc300 && pc300.vis === 'visible' && pc300.f > 0.3 && pc300.f < 1.02 &&
+  pc.rec.length > 5 && pc.rec.every(s => s.inline === '') && !!pc300 && pc300.vis === 'visible' && pc300.f > 0.05 && pc300.f < 0.6 &&
   pc.endState.open === false && pc.endState.vis === 'hidden');
+
+// ---------- T: the tap-away close travels the opening in reverse ----------
+const tapAwayProfile = async (id, openExpr) => {
+  await ev(openExpr); await sleep(650);
+  const H = await J(`$('${id}').offsetHeight`);
+  // a watcher pauses the close's transform transition at
+  // the flip, so the profile reads at exact times
+  await ev(`(() => { window.__animT = null; window.__watchOn = true; const el = $('${id}');
+    const grab = () => { if (!window.__watchOn || el.classList.contains('open')) return;
+      const a = el.getAnimations().filter(x => x.transitionProperty === 'transform' && x.playState === 'running').pop();
+      if (a) { a.pause(); window.__animT = a; window.__watchOn = false; window.__obsT.disconnect(); } };
+    window.__obsT = new MutationObserver(grab);
+    window.__obsT.observe(el, { attributes: true, attributeFilter: ['class'] });
+    const step = () => { if (!window.__watchOn) return; grab(); if (window.__watchOn) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+    return true; })()`);
+  // a real outside tap on the map: the tap-away door itself,
+  // not the close it funnels into
+  const tapPt = await J(`(() => { const r = $('${id}').getBoundingClientRect();
+    return { x: Math.round(r.left + r.width / 2), y: Math.round(Math.max(120, r.top - 60)) }; })()`);
+  await send('Input.dispatchMouseEvent', { type: 'mousePressed', x: tapPt.x, y: tapPt.y, button: 'left', clickCount: 1 }, S);
+  await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: tapPt.x, y: tapPt.y, button: 'left', clickCount: 1 }, S);
+  const caught = await poll(`!!window.__animT`, 4000);
+  const prof = caught ? await J(`(() => { const el = $('${id}'); const a = window.__animT;
+    const read = () => { const m = /matrix\\(1, 0, 0, 1, 0, ([-\\d.]+)\\)/.exec(getComputedStyle(el).transform);
+      return m ? parseFloat(m[1]) / (1.05 * ${H}) : 0; };
+    a.currentTime = 100; const f100 = read();
+    a.currentTime = 300; const f300 = read();
+    a.play(); return { f100, f300 }; })()`) : null;
+  await poll(`getComputedStyle($('${id}')).visibility === 'hidden'`, 4000);
+  await ev(`window.__watchOn = false; if (window.__obsT) window.__obsT.disconnect(); true`);
+  const endState = await J(`({ open: $('${id}').classList.contains('open'), vis: getComputedStyle($('${id}')).visibility })`);
+  return { H, prof, endState };
+};
+for (const [id, openExpr] of [['sheet', `SHEETS.open($('sheet'), renderStreets); true`], ['pacePanel', `openPace(); true`]]) {
+  const tp = await tapAwayProfile(id, openExpr);
+  ok('T-' + id + ' tap-away close runs the opening IN REVERSE: under 25% of the exit travel covered at 100ms and under 60% at 300ms on the transition\'s own clock (the open curve itself was ~74% gone by 100ms), closed and hidden after | '
+    + JSON.stringify({ prof: tp.prof, end: tp.endState }),
+    !!tp.prof && tp.prof.f100 < 0.25 && tp.prof.f300 > 0.03 && tp.prof.f300 < 0.6 &&
+    tp.endState.open === false && tp.endState.vis === 'hidden');
+}
 
 // ---------- E: an editor-raised sheet keeps its release height ----------
 await ev(`SHEETS.open($('sheet'), renderStreets); true`); await sleep(650);
