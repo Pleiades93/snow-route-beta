@@ -133,12 +133,10 @@
     }
     ctx.globalAlpha = 1;
   }
-  var holdUntil = 0; // a menu exit's grace window: the field stays for the slide, then cuts
   function live() { // Beta 1.299: the scene is any open blue menu, plus the splash that carries the boot menu
     var rm = document.getElementById('routeMenu'), sm = document.getElementById('setMenu'), sp = document.getElementById('splash');
     if (sp && sp.classList.contains('go')) return true; // the pick fade: paint until finish() removes the splash
     if ((rm && (rm.classList.contains('open') || rm.classList.contains('show'))) || (sm && sm.classList.contains('open'))) return true;
-    if (performance.now() < holdUntil) return true;
     if (sp && sp.style.visibility !== 'hidden') return true; // the splash is up and not parked for Create
     return false;
   }
@@ -160,12 +158,7 @@
     render(settleAmount());
     raf = window.requestAnimationFrame(loop);
   }
-  var menuOpenSeen = false; // the previous flip's menu state, so an exit can arm the hold
   function syncSnow() { // menu flips re-judge the scene: resume if live, park if not
-    var rm = document.getElementById('routeMenu'), sm = document.getElementById('setMenu');
-    var open = !!((rm && rm.classList.contains('open')) || (sm && sm.classList.contains('open')));
-    if (menuOpenSeen && !open) holdUntil = performance.now() + 460; // the field outlives a menu exit, then cuts: the mirror of its instant arrival
-    menuOpenSeen = open;
     if (live()) resume(); else park();
   }
   /** @param {number} ts @returns {void} */

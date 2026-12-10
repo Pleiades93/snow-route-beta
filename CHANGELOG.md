@@ -1,5 +1,17 @@
 # Changelog
 
+## Beta 1.328 — 2026-12-09
+
+The blue menus (Routes, Settings) no longer slide
+away when you close them - they are simply gone the
+moment you tap the X or the menu's own button, snow
+and all. Opening them is unchanged. The Streets and
+Pace sheets now close on the same motion they open
+with, by tap and by swipe alike: a sheet swiped away
+settles out on that one curve instead of its own
+spring, so every exit moves the way the tap-away
+does. Plus 0 maintenance PRs since Beta 1.327.
+
 ## Beta 1.327 — 2026-12-09
 
 The photo preview's white X moves from the top of

@@ -2,7 +2,7 @@ import { launchDrive, finish, bootThrough } from './harness.mjs';
 const { proc, send, S, ev, poll, sleep } = await launchDrive();
 await bootThrough(ev, poll);
 
-// drive256: one gated press painter, mirrored menu and sheet closes, the enlarged sheet grab zone.
+// drive256: one gated press painter, instant menu closes, the sheet close on the open curve, the enlarged sheet grab zone.
 
 const R = { checks: [] };
 const ok = (name, cond) => R.checks.push([name, cond === true]);
@@ -22,52 +22,50 @@ const settlePoint = async (expr) => { // wait for stable touch coordinates, on s
 
 ok('S0 app boots with the round surfaces', await poll(`!!(window.map && typeof SHEETS === 'object' && typeof openRouteMenu === 'function' && typeof statsLine === 'function')`, 30000));
 
-// ---------- M: the blue menus close as the mirror of their open ----------
+// ---------- M: the blue menus close instantly; the open is untouched ----------
 const specOf = async (id) => J(`(() => { const cs = getComputedStyle($('${id}'));
   return { prop: cs.transitionProperty, dur: cs.transitionDuration, tim: cs.transitionTimingFunction, del: cs.transitionDelay }; })()`);
-const FLIP = 'cubic-bezier(0.72, 0, 0.78, 0.1)';
+const OPEN = 'cubic-bezier(0.22, 0.9, 0.28, 1)';
 const sampleClose = async (menuId, closeExpr) => {
   await ev(`(() => { window.__rec = []; const el = $('${menuId}'); const t0 = performance.now();
     window.__recT = setInterval(() => { const m = /matrix\\(1, 0, 0, 1, 0, ([-\\d.]+)\\)/.exec(getComputedStyle(el).transform);
-      window.__rec.push({ t: Math.round(performance.now() - t0), op: parseFloat(getComputedStyle(el).opacity), ty: m ? parseFloat(m[1]) : 0, snow: document.body.classList.contains('snow-scene') }); }, 16);
+      window.__rec.push({ t: Math.round(performance.now() - t0), op: parseFloat(getComputedStyle(el).opacity), ty: m ? parseFloat(m[1]) : 0,
+        vis: getComputedStyle(el).visibility, snow: document.body.classList.contains('snow-scene') }); }, 16);
     return true; })()`);
   await ev(closeExpr);
   await sleep(950);
   await ev(`clearInterval(window.__recT); true`);
   return J(`window.__rec`);
 };
-const near = (rec, t) => rec.reduce((a, b) => Math.abs(b.t - t) < Math.abs(a.t - t) ? b : a, rec[0]);
-const anchor = (rec) => { // anchor fade timing to observed slide motion
-  const i0 = rec.findIndex(s => s.ty > 2);
-  if (i0 < 0) return null;
-  const t0 = rec[i0].t;
-  return { start: rec[i0], plus100: near(rec, t0 + 100) };
-};
+const firstChanged = (rec) => rec.find(s => s.op < 0.99 || s.ty > 2) || null;
 
 await ev(`openRouteMenu(); true`); await sleep(700);
 ok('M-open Routes open: the snow field is live over the menu', await ev(`document.body.classList.contains('snow-scene') && $('routeMenu').classList.contains('open')`));
 const recR = await sampleClose('routeMenu', `closeRouteMenu(); true`);
-const aR = anchor(recR), r200 = near(recR, 200), rEnd = recR[recR.length - 1];
-ok('M-close Routes: 100ms after the slide begins the fade has NOT begun (opacity still ~1, inside its mirrored delay) while the slide advances | ' + JSON.stringify({ aR, r200 }),
-  !!aR && aR.plus100.op >= 0.99 && aR.plus100.ty > aR.start.ty);
-const rGone = await poll(`!document.body.classList.contains('snow-scene')`, 4000);
-ok('M-close Routes: the snow field OUTLIVES the exit (present at ~200ms) and is GONE once the exit settles | ' + JSON.stringify({ r200snow: r200.snow, endSnow: rEnd.snow, rGone }),
-  r200.snow === true && rGone === true);
+const jR = firstChanged(recR);
+ok('M-close Routes: the close is INSTANT - the first changed sample is already final (opacity 0, hidden), no sample sits mid-fade, and the snow is gone in that same sample | ' + JSON.stringify({ jR, n: recR.length }),
+  !!jR && jR.op === 0 && jR.vis === 'hidden' && jR.snow === false && recR.every(s => !(s.op > 0.02 && s.op < 0.98)));
 await ev(`$('setBtn').click(); true`); await sleep(700);
 ok('M-open Settings open: the snow field is live over the menu', await ev(`document.body.classList.contains('snow-scene') && $('setMenu').classList.contains('open')`));
 const recS = await sampleClose('setMenu', `$('setClose').click(); true`);
-const aS = anchor(recS), s200 = near(recS, 200), sEnd = recS[recS.length - 1];
-ok('M-close Settings: 100ms after the slide begins the fade has NOT begun while the slide advances | ' + JSON.stringify({ aS, s200 }),
-  !!aS && aS.plus100.op >= 0.99 && aS.plus100.ty > aS.start.ty);
-const sGone = await poll(`!document.body.classList.contains('snow-scene')`, 4000);
-ok('M-close Settings: the snow field outlives the exit and is gone once the exit settles | ' + JSON.stringify({ s200snow: s200.snow, endSnow: sEnd.snow, sGone }),
-  s200.snow === true && sGone === true);
+const jS = firstChanged(recS);
+ok('M-close Settings: the close is INSTANT, the same contract as Routes | ' + JSON.stringify({ jS, n: recS.length }),
+  !!jS && jS.op === 0 && jS.vis === 'hidden' && jS.snow === false && recS.every(s => !(s.op > 0.02 && s.op < 0.98)));
 
 for (const id of ['routeMenu', 'setMenu']) { // inspect the settled post-boot state
   const sp = await specOf(id);
-  ok('M-' + id + ' the closed (base) transition IS the open mirrored: 420ms flipped slide, opacity leg flipped and delayed to its mirrored window [120,420]ms, visibility at the end | ' + JSON.stringify(sp),
-    sp.dur === '0.42s, 0.3s, 0s' && sp.del === '0s, 0.12s, 0.42s' && sp.tim === FLIP + ', ' + FLIP + ', linear');
+  ok('M-' + id + ' the closed (base) state carries NO transition at all: the close cannot animate | ' + JSON.stringify(sp),
+    sp.prop === 'none' && sp.dur === '0s');
 }
+await ev(`openRouteMenu(); true`); await sleep(120);
+const rmOpenSpec = await specOf('routeMenu');
+await ev(`closeRouteMenu(); true`);
+await ev(`$('setBtn').click(); true`); await sleep(120);
+const smOpenSpec = await specOf('setMenu');
+await ev(`$('setMenu').classList.remove('open'); true`);
+const openSpecOk = (sp) => sp.dur === '0.42s, 0.3s, 0s' && sp.tim === OPEN + ', ' + OPEN + ', ease' && sp.del === '0s, 0s, 0s';
+ok('M-open-spec both menus OPEN exactly as before: 420ms slide and 300ms fade on the open curve, no delays | ' + JSON.stringify({ rmOpenSpec, smOpenSpec }),
+  openSpecOk(rmOpenSpec) && openSpecOk(smOpenSpec));
 
 // ---------- G: the grab zone reaches the display line ----------
 await ev(`SHEETS.open($('sheet'), renderStreets); true`); await sleep(600);
@@ -109,11 +107,11 @@ ok('G5 a TAP on the Pace display line changes nothing | ' + JSON.stringify({ pTa
   pTap.open === true && pTap.drag === false && Math.abs(pTap.h - pTapH) <= 3);
 await ev(`closeSheets(); true`); await sleep(600);
 
-// ---------- C: the sheet close mirrors its open ----------
+// ---------- C: the sheet close runs the open's own spec ----------
 const sheetSpec = await J(`(() => { const cs = getComputedStyle($('sheet'));
   return { dur: cs.transitionDuration, tim: cs.transitionTimingFunction, del: cs.transitionDelay }; })()`);
-ok('C1 the sheet base (close) transition IS the open mirrored: the same 420ms on every leg, the flipped curve, visibility at 420ms | ' + JSON.stringify(sheetSpec),
-  sheetSpec.dur === '0.42s, 0.42s, 0.42s, 0s' && sheetSpec.tim === FLIP + ', ' + FLIP + ', ' + FLIP + ', linear' && sheetSpec.del === '0s, 0s, 0s, 0.42s');
+ok('C1 the sheet base (close) transition IS the open spec: the same 420ms and the same curve on every leg, visibility at 420ms | ' + JSON.stringify(sheetSpec),
+  sheetSpec.dur === '0.42s, 0.42s, 0.42s, 0s' && sheetSpec.tim === OPEN + ', ' + OPEN + ', ' + OPEN + ', linear' && sheetSpec.del === '0s, 0s, 0s, 0.42s');
 await ev(`SHEETS.open($('sheet'), renderStreets); true`); await sleep(650);
 const cH = await J(`$('sheet').offsetHeight`);
 await ev(`(() => { window.__crec = []; const el = $('sheet'); const t0 = performance.now();
@@ -125,8 +123,8 @@ await sleep(750);
 await ev(`clearInterval(window.__crecT); true`);
 const crec = await J(`window.__crec`);
 const mid = crec.filter(s => s.t >= 160 && s.t <= 270);
-ok('C2 mid-close (~210ms) the sheet has covered under 40% of its exit travel (the flipped curve starts slow; the old 350ms close curve sat past 55% there) | ' + JSON.stringify(mid.slice(0, 3)),
-  mid.length > 0 && mid.every(s => s.f < 0.4));
+ok('C2 mid-close (~210ms) the sheet has covered over 60% of its exit travel (the open curve runs fast early; the flipped curve sat under 40% there) | ' + JSON.stringify(mid.slice(0, 3)),
+  mid.length > 0 && mid.every(s => s.f > 0.6));
 await sleep(300);
 
 // ---------- P: press paint - one gated painter, proven with real input ----------

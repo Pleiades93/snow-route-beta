@@ -910,18 +910,6 @@ const SHEETS = (() => { // the sheet lifecycle owner: opening, detents, gesture 
     sheet.classList.remove('open'); sheet.classList.remove('full'); sheet.classList.remove('snapping'); sheet.classList.remove('dragging'); // the base (closing) transition and curve own the motion from here
     setTimeout(() => { if (!sheet.classList.contains('open')) clearHeight(sheet); }, 480);
   }
-  /** @param {AppElement} sheet @param {number} height @param {number} velocity @returns {void} */
-  function closeGesture(sheet, height, velocity) { // spring the sheet off the bottom edge at the finger's speed, then land closed
-    sheet.classList.remove('full');
-    sheet.style.height = height + 'px'; sheet.style.maxHeight = 'none';
-    springSheet(sheet, 0, height * 1.05 + 8, -velocity * 1000, q => { sheet.style.transform = 'translateY(' + q + 'px)'; }, () => {
-      sheet.classList.remove('open');
-      clearHeight(sheet); sheet.style.transform = '';
-      if (sheet.id === 'sheet') collapseNoteEditor(); // a drag/flick close lands here, not in close: the note-editor reset rides both close funnels
-      // the close lands under .dragging: closed state settles first; .dragging lifts two frames later, unanimated
-      requestAnimationFrame(() => requestAnimationFrame(() => { if (!sheet.classList.contains('open')) sheet.classList.remove('dragging'); }));
-    });
-  }
   /** @returns {void} */
   function closeAll() { document.querySelectorAll('.sheet').forEach(sheet => close(sheet)); } // every sheet by class, present and future: no hand-kept list to fall behind a new menu
   // the drag/flick zone is the empty top strip (handle, title row, display line): content below is pure scrolling
@@ -1007,8 +995,8 @@ const SHEETS = (() => { // the sheet lifecycle owner: opening, detents, gesture 
         });
       });
       if (flick > 0) { settleStop(sheetFullH(vh)); return; }
-      if (flick < 0) { if (sheet.classList.contains('full')) settleStop(naturalH); else closeGesture(sheet, h, v); return; }
-      if (h < defH * 0.55) { closeGesture(sheet, h, v); return; }
+      if (flick < 0) { if (sheet.classList.contains('full')) settleStop(naturalH); else close(sheet); return; }
+      if (h < defH * 0.55) { close(sheet); return; }
       if (h > (defH + sheetFullH(vh)) / 2) { settleStop(sheetFullH(vh)); return; }
       settleStop(naturalH);
     });

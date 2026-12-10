@@ -4,13 +4,13 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "canonical_registry_sha256": "9a0aa78e4c6995da18bc862a45ca83adf02a4b0af401998ebcf75133b575cd86",
+  "canonical_registry_sha256": "39cbe24cf5f6ee5e4f1e1488c7820a086eca5880bca83e8e72e1f765a9bc42c8",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "canonical": 2052,
-   "included": 2018,
+   "canonical": 2055,
+   "included": 2021,
    "excluded_total": 34,
    "excluded_by_reason": {
     "target outside the repo tree": 20,
@@ -3611,10 +3611,10 @@
   {
    "added": "2026-11-01",
    "file": "parts/app2.js",
-   "fix": "A drag/flick close LANDS clean (the sheet owner's close springs the sheet off the bottom edge at the finger's own speed, then lands closed) \u2014 and the note-editor reset rides this funnel too, not just the X.",
+   "fix": "A drag/flick close LANDS clean (the sheet owner's close springs the sheet off the bottom edge at the finger's own speed, then lands closed) - and the note-editor reset rides this funnel too, not just the X. Superseded in mechanism by Beta 1.328 (Andrew's ruling, 2026-12-09): the spring exit is deleted - a gesture close now runs SHEETS.close itself, which collapses the note editor before measuring, so the reset rides every close; this probe now guards the spring call's absence.",
    "id": "beta-sheet-close-clean-landing",
    "pattern": "springSheet(sheet, 0, height * 1.05 + 8, -velocity * 1000",
-   "type": "grep_present"
+   "type": "grep_absent"
   },
   {
    "added": "2026-11-01",
@@ -16871,10 +16871,10 @@
   {
    "added": "2026-11-26",
    "file": "parts/head.html",
-   "fix": "Beta 1.298 (transitions-1298): the sheet close is the open's quicker mirror at 350ms on the close curve WITH the detent height legs - the audit flags the layout legs for the record only, because the detents ride them; dropping them breaks drive123 A2 and the detent close. Superseded in part by Beta 1.327 (Andrew's ruling, 2026-12-09): the close is now the open's exact mirror - the same 420 ms on the flipped curve; the detent-legs claim stands and this probe pins the new string.",
+   "fix": "Beta 1.298 (transitions-1298): the sheet close is the open's quicker mirror at 350ms on the close curve WITH the detent height legs - the audit flags the layout legs for the record only, because the detents ride them; dropping them breaks drive123 A2 and the detent close. Superseded in part by Beta 1.327 (Andrew's ruling, 2026-12-09): the close is now the open's exact mirror - the same 420 ms on the flipped curve; the detent-legs claim stands and this probe pins the new string. Superseded in part by Beta 1.328 (Andrew's ruling, 2026-12-09): the close now runs the open's own curve (the flip is gone); the detent-legs claim stands and this probe pins the new string.",
    "fix_id": "transitions-1298",
    "id": "transitions1298-sheet-close",
-   "pattern": "transition: transform var(--anim-dur) var(--ease-open-flip), height var(--anim-dur) var(--ease-open-flip), max-height var(--anim-dur) var(--ease-open-flip), visibility 0s linear var(--anim-dur);",
+   "pattern": "transition: transform var(--anim-dur) var(--ease-open), height var(--anim-dur) var(--ease-open), max-height var(--anim-dur) var(--ease-open), visibility 0s linear var(--anim-dur)",
    "type": "grep_present"
   },
   {
@@ -17915,27 +17915,27 @@
   {
    "id": "r1327-flip-token",
    "file": "parts/head.html",
-   "type": "grep_present",
-   "pattern": "--ease-open-flip: cubic-bezier(.72,0,.78,.1)",
-   "fix": "Round 1.327 (Beta 1.327, Andrew's rulings 2026-12-09): the motion tokens gain the exact time-flip of --ease-open, the curve every mirrored close in this round runs on.",
+   "type": "grep_absent",
+   "pattern": "--ease-open-flip",
+   "fix": "Round 1.327 (Beta 1.327): the motion tokens gained the exact time-flip of --ease-open. Superseded by Beta 1.328 (Andrew's ruling, 2026-12-09): the flip lost its last consumers and the token is removed; this probe now guards its absence.",
    "added": "2026-12-09",
    "fix_id": "round-1327"
   },
   {
    "id": "r1327-menu-close-mirror",
    "file": "parts/head.html",
-   "type": "grep_present",
+   "type": "grep_absent",
    "pattern": "opacity .3s var(--ease-open-flip) .12s",
-   "fix": "Round 1.327 (Beta 1.327, Andrew's rulings 2026-12-09): both blue menus close as the mirror of their open: the opacity leg rides the flipped curve in its mirrored window (120-420 ms).",
+   "fix": "Round 1.327 (Beta 1.327): both blue menus closed as the mirror of their open. Superseded by Beta 1.328 (Andrew's ruling, 2026-12-09): the menus close instantly, no transition at all; this probe now guards the mirrored leg's absence.",
    "added": "2026-12-09",
    "fix_id": "round-1327"
   },
   {
    "id": "r1327-sheet-close-mirror",
    "file": "parts/head.html",
-   "type": "grep_present",
+   "type": "grep_absent",
    "pattern": "max-height var(--anim-dur) var(--ease-open-flip), visibility 0s linear var(--anim-dur)",
-   "fix": "Round 1.327 (Beta 1.327, Andrew's rulings 2026-12-09): the sheets close as the mirror of their open: the same 420 ms on the flipped curve, visibility at the end (the 350 ms close is gone).",
+   "fix": "Round 1.327 (Beta 1.327): the sheets closed as the mirror of their open. Superseded by Beta 1.328 (Andrew's ruling, 2026-12-09): the close runs the open's own spec; this probe now guards the mirrored string's absence.",
    "added": "2026-12-09",
    "fix_id": "round-1327"
   },
@@ -18005,9 +18005,9 @@
   {
    "id": "r1327-snow-hold",
    "file": "parts/brand-snow.js",
-   "type": "grep_present",
-   "pattern": "holdUntil = performance.now() + 460",
-   "fix": "Round 1.327 (Beta 1.327, Andrew's rulings 2026-12-09): when the last blue menu closes, the snow field is held for the exit slide (460 ms) and then cuts - the mirror of its instant arrival.",
+   "type": "grep_absent",
+   "pattern": "holdUntil",
+   "fix": "Round 1.327 (Beta 1.327): the snow field was held 460 ms past a menu exit. Superseded by Beta 1.328 (Andrew's ruling, 2026-12-09): the close is instant, so the field parks on the closing flip; this probe now guards the hold's absence.",
    "added": "2026-12-09",
    "fix_id": "round-1327"
   },
@@ -18037,6 +18037,33 @@
    "fix": "Round 1.327 (Beta 1.327, Andrew's rulings 2026-12-09): the speed number scales with the S1 circle: 33.75 px.",
    "added": "2026-12-09",
    "fix_id": "round-1327"
+  },
+  {
+   "id": "r1328-menu-close-instant-routes",
+   "file": "parts/head.html",
+   "type": "grep_present",
+   "pattern": "transition: none; } /* outlives the splash, parked below the screen; the close is instant, no exit motion */",
+   "fix": "Round 1.328 (Beta 1.328, Andrew's ruling, 2026-12-09): the Routes menu's closed state carries no transition - closing is instant; the .open rule keeps the open animation.",
+   "added": "2026-12-09",
+   "fix_id": "round-1328"
+  },
+  {
+   "id": "r1328-menu-close-instant-settings",
+   "file": "parts/head.html",
+   "type": "grep_present",
+   "pattern": "transition: none; } /* a blue takeover like Routes; the close is instant, no exit motion */",
+   "fix": "Round 1.328 (Beta 1.328, Andrew's ruling, 2026-12-09): the Settings menu's closed state carries no transition - closing is instant; the .open rule keeps the open animation.",
+   "added": "2026-12-09",
+   "fix_id": "round-1328"
+  },
+  {
+   "id": "r1328-gesture-close-class",
+   "file": "parts/app2.js",
+   "type": "grep_absent",
+   "pattern": "closeGesture",
+   "fix": "Round 1.328 (Beta 1.328, Andrew's ruling, 2026-12-09): a swipe-away release closes through SHEETS.close like a tap; the spring exit (closeGesture) is deleted and stays deleted.",
+   "added": "2026-12-09",
+   "fix_id": "round-1328"
   }
  ]
 }

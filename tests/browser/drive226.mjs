@@ -129,9 +129,9 @@ const T1 = await J(`({ running: window.__snow.running(), n: window.__snow.flakes
 await sleep(250);
 const T2 = await J(`window.__snow.frames()`);
 await tapById(ev, 'rmClose');
-await sleep(700); // past the exit's hold window: a real close parks the field by here
+await sleep(700); // a real close parks the field on the flip itself; by here it is certainly parked
 const PARKED = await J(`window.__snow.running()`);
-ok('F7 rapid open/close/open converges through a real close: middle state closed (the field drains on the exit clock), then open, one field, frames advancing, parked after the final close | ' + JSON.stringify({ MID, T1, T2, PARKED }),
+ok('F7 rapid open/close/open converges through a real close: middle state closed (the field parks with the close), then open, one field, frames advancing, parked after the final close | ' + JSON.stringify({ MID, T1, T2, PARKED }),
   MID.open === false && T1.open === true && T1.running === true && T1.n === N0 && T2 > T1.frames && PARKED === false);
 
 // ---------- F10/F11: the sub-pane keeps its snow, and Settings keeps its own ----------
