@@ -957,7 +957,7 @@ const SHEETS = (() => { // the sheet lifecycle owner: opening, detents, gesture 
       if (!moved) {
         moved = true;
         if (sheet._spring) { cancelSheetSpring(sheet);
-        const liveTy = parseFloat((/translateY\(([\d.]+)px\)/.exec(sheet.style.transform) || [])[1]) || 0; // a transform spring's live offset (a thrown close in flight)
+        const liveTy = parseFloat((/translateY\(([\d.]+)px\)/.exec(sheet.style.getPropertyValue('transform')) || [])[1]) || 0; // a transform spring's live offset (a thrown close in flight)
         sheet.style.transform = '';
         if (liveTy > 0) sheet.style.height = Math.max(SHEET_MIN_PX, sheet.offsetHeight - liveTy) + 'px'; // the catch restarts from the sheet's live visual height, not its frozen one
         startY = e.clientY;

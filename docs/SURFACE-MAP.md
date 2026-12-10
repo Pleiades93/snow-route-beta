@@ -15,7 +15,8 @@ tap-away glide. A gentle release and the tap-away
 itself keep the 1.329 reversed-opening close, and
 the detent settles are unchanged - motion only.
 Grabbing a sheet again mid-throw catches it at its
-live position, and the throw's landing seats the
+live position (the drag restarts from the spring's
+live offset), and the throw's landing seats the
 closed offset so no part of the sheet reappears.
 
 ROUND 1.329 (Beta 1.329, 2026-12-09): no new

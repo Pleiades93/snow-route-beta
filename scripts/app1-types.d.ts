@@ -511,6 +511,7 @@ interface AppStyle {
   display: string;
   width: string;
   setProperty(name: string, value: string): void;
+  getPropertyValue(name: string): string;
   [key: string]: string | ((name: string, value: string) => void);
 }
 

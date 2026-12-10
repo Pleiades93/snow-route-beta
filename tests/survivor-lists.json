@@ -6218,6 +6218,67 @@
     "parts/whatsnew.js": "757d51113990808f0f4e2e15b57bfb99f5f1d1b3806a55dcf301bd1c13c7a557"
    },
    "issued": "2026-12-10 round-1330-r5"
+  },
+  {
+   "id": "round-1330-r6",
+   "kind": "cut",
+   "surface": "the Streets and Pace sheets' drag-release close (the drag end() in parts/app2.js)",
+   "cut": "the thrown close's driver: a flick down from a non-full sheet left through SHEETS.close's fixed reversed-curve transition, which braked the swipe; it now rides closeDrag's velocity-seeded spring",
+   "changed": [
+    "parts/app2.js",
+    "parts/create-pick.js",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "behaviour": "The tap-away close still runs the opening in reverse (Andrew's approved 1.329 spec, untouched)",
+     "check": "tests/browser/drive257.mjs",
+     "case": "tap-away close runs the opening IN REVERSE",
+     "observes": "SHEETS.close is byte-untouched this round; drive257 T samples its reversed profile on both sheets through the real tap-away door"
+    },
+    {
+     "behaviour": "A gentle drag release still exits on the tap-away profile, not the spring",
+     "check": "tests/browser/drive257.mjs",
+     "case": "exits on the TAP-AWAY profile through the drag door",
+     "observes": "the no-flick close branch still calls SHEETS.close; drive257 W stages it at ~0 speed and reads the reversed profile on the transition's own clock, no spring engaged"
+    },
+    {
+     "behaviour": "The detent settles still spring from the release velocity to their stops",
+     "check": "tests/browser/drive145.mjs",
+     "case": "release past the midpoint snaps to FULL",
+     "observes": "settleStop and springSheet are untouched; only the flick-down-from-non-full branch changed drivers, and N27/N28's position-based settles land as before"
+    },
+    {
+     "behaviour": "An editor-raised sheet still exits from its release height",
+     "check": "tests/browser/drive257.mjs",
+     "case": "exits FROM THE RELEASED HEIGHT (no jump back toward the detent)",
+     "observes": "closeDrag runs the same editor collapse as close() and takes the release height as its input, so the 1.328 fix rides the thrown path; drive257 E pins the gentle path"
+    },
+    {
+     "behaviour": "A flick close still lands fully closed with inline geometry cleared",
+     "check": "tests/browser/drive145.mjs",
+     "case": "the flick close lands fully closed with inline geometry cleared",
+     "observes": "closeDrag's finish performs close()'s terminal cleanup in one turn (open/dragging off, transform and height cleared) - the end state N31 and N34 read is produced identically by the spring path"
+    },
+    {
+     "behaviour": "The sheets still open on the open spec, untouched",
+     "check": "tests/browser/drive257.mjs",
+     "case": "the OPEN transition carries the same motion legs",
+     "observes": "no stylesheet change this round; the .open rule still carries 420ms on the open curve on every leg"
+    },
+    {
+     "behaviour": "A programmatic close still freezes the height for the slide and cancels a running spring first",
+     "check": "tests/browser/drive123.mjs",
+     "case": "closing freezes the current height for the slide (no instant snap)",
+     "observes": "SHEETS.close ships in its exact 1.329 form (a transform freeze was built, driven and removed as unnecessary); drive257 X pins the mid-throw interrupt keeping position"
+    }
+   ],
+   "files": {
+    "parts/app2.js": "46ece0ac4f39ac62239f867cb38b6958f1bbc90f26079e9135560ef66aaf25b8",
+    "parts/create-pick.js": "8f0e6858c542aae47fc9e41aaee80dc8c05ee319d442f3b33851c25ea46e0b21",
+    "parts/whatsnew.js": "757d51113990808f0f4e2e15b57bfb99f5f1d1b3806a55dcf301bd1c13c7a557"
+   },
+   "issued": "2026-12-10 round-1330-r6"
   }
  ]
 }
