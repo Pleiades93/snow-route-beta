@@ -875,6 +875,8 @@ seatFilterPill(false);
 const SHEET_OMEGA = 30;
 /** @param {AppElement} sheet @returns {void} */
 function cancelSheetSpring(sheet) { if (sheet._spring) { cancelAnimationFrame(sheet._spring); sheet._spring = null; } }
+/** @param {AppElement} sheet @returns {(q: number) => void} */
+function springTy(sheet) { return q => { sheet.style.transform = 'translateY(' + q + 'px)'; }; } // the one transform seat for a spring: every translateY spring applies through it
 /** @param{AppElement} sheet @param{number} q0 @param{number} qT @param{number} v0 @param{(q: number) => void} apply @param{() => void} finish @returns{void} */
 function springSheet(sheet, q0, qT, v0, apply, finish) {
   cancelSheetSpring(sheet);
@@ -910,6 +912,16 @@ const SHEETS = (() => { // the sheet lifecycle owner: opening, detents, gesture 
     sheet.style.height = (dragH !== null ? dragH : sheet.offsetHeight) + 'px'; sheet.style.maxHeight = 'none'; sheet.style.transform = '';
     sheet.classList.remove('open'); sheet.classList.remove('full'); sheet.classList.remove('snapping'); sheet.classList.remove('dragging'); // the base (closing) transition and curve own the motion from here
     setTimeout(() => { if (!sheet.classList.contains('open')) clearHeight(sheet); }, 480);
+  }
+  /** @param {AppElement} sheet @param {number} h @param {number} vPx @returns {void} */
+  function closeDrag(sheet, h, vPx) { // a thrown close: the spring slides the sheet off at the finger's own speed, one property the whole way
+    if (sheet.id === 'sheet') collapseNoteEditor(); // the editor reset can clear the height - the release height rides in as h
+    sheet.style.height = h + 'px'; sheet.style.maxHeight = 'none'; sheet.style.transform = 'translateY(0px)';
+    sheet.classList.remove('full'); sheet.classList.remove('snapping'); // open and dragging stay on: the spring owns the motion, transitions stay off
+    springSheet(sheet, 0, h * 1.05, vPx, springTy(sheet), () => {
+      sheet.classList.remove('open'); sheet.classList.remove('dragging');
+      sheet.style.transform = ''; clearHeight(sheet);
+    });
   }
   /** @returns {void} */
   function closeAll() { document.querySelectorAll('.sheet').forEach(sheet => close(sheet)); } // every sheet by class, present and future: no hand-kept list to fall behind a new menu
@@ -996,7 +1008,7 @@ const SHEETS = (() => { // the sheet lifecycle owner: opening, detents, gesture 
         });
       });
       if (flick > 0) { settleStop(sheetFullH(vh)); return; }
-      if (flick < 0) { if (sheet.classList.contains('full')) settleStop(naturalH); else close(sheet); return; }
+      if (flick < 0) { if (sheet.classList.contains('full')) settleStop(naturalH); else closeDrag(sheet, h, -v * 1000); return; }
       if (h < defH * 0.55) { close(sheet); return; }
       if (h > (defH + sheetFullH(vh)) / 2) { settleStop(sheetFullH(vh)); return; }
       settleStop(naturalH);

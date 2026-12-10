@@ -4,13 +4,13 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "canonical_registry_sha256": "7dced3a74897b82a41a3904f9130ff9d407eb48ff5e98131f50fdebd9f67d35e",
+  "canonical_registry_sha256": "08d9322ca3a5282e2a369c4c81377d5550805d9a0ccb41cc6feebcd3e9a73f67",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "canonical": 2057,
-   "included": 2023,
+   "canonical": 2060,
+   "included": 2026,
    "excluded_total": 34,
    "excluded_by_reason": {
     "target outside the repo tree": 20,
@@ -18082,6 +18082,33 @@
    "fix": "Round 1.329 (Beta 1.329, Andrew's ruling, 2026-12-09): drive257's T checks sample the tap-away close of both sheets and assert the reversed travel profile (under 25% covered at ~100 ms, where the 1.328 close read 74%); this probe guards the proof case's presence.",
    "added": "2026-12-09",
    "fix_id": "round-1329"
+  },
+  {
+   "id": "r1330-thrown-close-routed",
+   "file": "parts/app2.js",
+   "type": "grep_present",
+   "pattern": "closeDrag(sheet, h, -v * 1000)",
+   "fix": "Round 1.330 (Beta 1.330, Andrew's ruling, 2026-12-10): a thrown drag release (flick down from a non-full sheet) routes to closeDrag with the release velocity converted to the top edge's downward px/s, instead of SHEETS.close, whose rest-start transition braked the swipe into the tap-away glide; this probe guards the routing.",
+   "added": "2026-12-10",
+   "fix_id": "round-1330"
+  },
+  {
+   "id": "r1330-thrown-close-spring",
+   "file": "parts/app2.js",
+   "type": "grep_present",
+   "pattern": "springSheet(sheet, 0, h * 1.05, vPx",
+   "fix": "Round 1.330 (Beta 1.330): closeDrag springs the transform from 0 to the closed offset (1.05 x the frozen release height) seeded with the release velocity - one property, velocity in = velocity through; this probe guards the seeded spring call.",
+   "added": "2026-12-10",
+   "fix_id": "round-1330"
+  },
+  {
+   "id": "r1330-thrown-release-proof",
+   "file": "tests/browser/drive257.mjs",
+   "type": "grep_present",
+   "pattern": "a THROWN release rides the velocity-seeded spring",
+   "fix": "Round 1.330 (Beta 1.330): drive257's R checks stage real drag releases on both sheets and assert the velocity-seeded spring profile (no brake at the handoff, over half the exit by ~100 ms, off by ~320 ms; the 1.329 build read ~1% of the drag rate after release); this probe guards the proof case's presence.",
+   "added": "2026-12-10",
+   "fix_id": "round-1330"
   }
  ]
 }

@@ -326,8 +326,8 @@ ok('N28 drag down from full settles back at HALF | ' + JSON.stringify(half), Mat
 hp = await headPt();
 await mDown(hp.x, hp.y); await mMove(hp.x, hp.y + 140); await sleep(60); await mMove(hp.x, hp.y + 260); await sleep(200); await mUp(hp.x, hp.y + 260); await sleep(650);
 ok('N29 drag down from half CLOSES the sheet', await ev(`!$('sheet').classList.contains('open')`));
-// N30/N31: a flick-down close leaves on the reversed curve,
-// gentle start, no dart, no dead pause, and lands closed.
+// N30/N31: a flick-down close leaves at the finger's own
+// speed on the velocity-seeded spring, and lands closed.
 await ev(`(function(){ renderStreets(); $('sheet').classList.add('open'); })()`); await sleep(650);
 hp = await headPt();
 const topNow = async () => Math.round(await ev(`$('sheet').getBoundingClientRect().top`));
@@ -337,8 +337,8 @@ await mUp(hp.x, fy);
 const topR = await topNow();
 await sleep(45); const top1 = await topNow();
 await sleep(165); const top2 = await topNow();
-ok('N30 a flick-down close leaves on the reversed curve: a gentle start, underway by ~210ms, no dart and no dead pause | top ' + topR + ' -> ' + top1 + ' -> ' + top2,
-  top1 >= topR && (top1 - topR) <= 12 && (top2 - topR) >= 8 && (top2 - topR) <= 160);
+ok('N30 a flick-down close leaves AT the finger\'s speed: substantial travel by +45ms (no brake at the handoff - the reversed curve read ~0-12px here), essentially home by ~+210ms | top ' + topR + ' -> ' + top1 + ' -> ' + top2,
+  top1 >= topR && (top1 - topR) >= 40 && (top1 - topR) <= 260 && (top2 - topR) >= 280);
 await sleep(900);
 const closedState = JSON.parse(await ev(`(() => JSON.stringify({ open: $('sheet').classList.contains('open'), vis: getComputedStyle($('sheet')).visibility, tf: $('sheet').style.transform, h: $('sheet').style.height }))()`));
 ok('N31 the flick close lands fully closed with inline geometry cleared | ' + JSON.stringify(closedState), closedState.open === false && closedState.vis === 'hidden' && closedState.tf === '' && closedState.h === '');

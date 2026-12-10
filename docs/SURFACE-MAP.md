@@ -6,6 +6,15 @@ and the rule that governs it. Seeded from the snow surface census of
 surface change - briefs reference this map when a change touches a
 surface.
 
+ROUND 1.330 (Beta 1.330, 2026-12-10): no new
+surfaces. A sheet thrown shut by a fast swipe now
+leaves at the finger's own speed - the release
+velocity seeds the standing sheet spring on the
+transform, so the swipe no longer brakes into the
+tap-away glide. A gentle release and the tap-away
+itself keep the 1.329 reversed-opening close, and
+the detent settles are unchanged - motion only.
+
 ROUND 1.329 (Beta 1.329, 2026-12-09): no new
 surfaces. The Streets and Pace sheets now close
 with the opening played in reverse - the same
