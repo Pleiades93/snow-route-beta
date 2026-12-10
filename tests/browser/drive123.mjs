@@ -26,24 +26,24 @@ let A;
 
 ok('A0 app boots with the map active', await poll120(`typeof glOk !== 'undefined' && glOk === true`, 30000));
 
-// The sheets' motion contract, pinned in computed styles:
-// open 420 ms on the open curve, close on its time-flip.
+// Sheets' motion contract, pinned in computed styles:
+// open and close both 420 ms, on their own curves.
 const TOK = JSON.parse(await ev(`(() => { const cs = getComputedStyle(document.documentElement); return JSON.stringify({
-  dur: cs.getPropertyValue('--anim-dur').trim(), open: cs.getPropertyValue('--ease-open').trim(), close: cs.getPropertyValue('--ease-close').trim(), flip: cs.getPropertyValue('--ease-open-flip').trim() }); })()`));
+  dur: cs.getPropertyValue('--anim-dur').trim(), open: cs.getPropertyValue('--ease-open').trim(), close: cs.getPropertyValue('--ease-close').trim(), sclose: cs.getPropertyValue('--ease-sheet-close').trim() }); })()`));
 const ANCHOR = JSON.parse(await ev(`(() => { const g = $('tabBar').getBoundingClientRect(); const cs = getComputedStyle($('tabBar')); return JSON.stringify({
   pos: cs.position, gx: Math.round(g.x), gw: Math.round(g.width), gb: Math.round(g.bottom), vw: window.innerWidth, vh: window.innerHeight }); })()`));
 ok('A0 chrome anchored as designed (tab bar fixed across the bottom, Beta 1.23) | ' + JSON.stringify(ANCHOR),
   ANCHOR.pos === 'fixed' && ANCHOR.gx === 0 && ANCHOR.gw === ANCHOR.vw && ANCHOR.gb === ANCHOR.vh);
 
-ok('A1 shared tokens exist (420ms - Andrew slowed the pace in 1.29, smooth over snappy; mirrored curve pair and the open curve time-flip) | ' + JSON.stringify(TOK),
-  TOK.dur === '420ms' && TOK.open === 'cubic-bezier(.22,.9,.28,1)' && TOK.close === 'cubic-bezier(.72,0,.1,.78)' && TOK.flip === 'cubic-bezier(.72,0,.78,.1)');
+ok('A1 shared tokens exist (420ms - Andrew slowed the pace in 1.29, smooth over snappy; the open, close and sheet-close curves) | ' + JSON.stringify(TOK),
+  TOK.dur === '420ms' && TOK.open === 'cubic-bezier(.22,.9,.28,1)' && TOK.close === 'cubic-bezier(.72,0,.1,.78)' && TOK.sclose === 'cubic-bezier(.42,0,.58,1)');
 
 const sheetT = async () => JSON.parse(await ev(`(() => { const cs = getComputedStyle($('sheet')); return JSON.stringify({
   dur: cs.transitionDuration.split(',')[0].trim(), raw: cs.transitionTimingFunction, props: cs.transitionProperty }); })()`));
 const firstFn = (raw) => { const seg = String(raw).split('),')[0]; return (seg.endsWith(')') ? seg : seg + ')').replace(/\s+/g, ''); };
 const closed = await sheetT(); closed.fn = firstFn(closed.raw);
-ok('A2 closed sheet animates on the FLIPPED curve at the SAME 420ms (the opening played in reverse), height included | ' + JSON.stringify(closed),
-  closed.dur === '0.42s' && closed.fn === 'cubic-bezier(0.72,0,0.78,0.1)' && closed.props.includes('transform') && closed.props.includes('height') && closed.props.includes('max-height'));
+ok('A2 closed sheet animates on the SHEET-CLOSE curve at the SAME 420ms, height included | ' + JSON.stringify(closed),
+  closed.dur === '0.42s' && closed.fn === 'cubic-bezier(0.42,0,0.58,1)' && closed.props.includes('transform') && closed.props.includes('height') && closed.props.includes('max-height'));
 await ev(`(() => { $('streetsBtn').click(); return true; })()`);
 await poll120(`$('sheet').classList.contains('open')`, 5000);
 const opened = await sheetT(); opened.fn = firstFn(opened.raw);

@@ -3,7 +3,7 @@ const { proc, send, S, ev, poll, sleep } = await launchDrive();
 await bootThrough(ev, poll);
 
 // drive257: sheet exits. Tap-away and gentle releases
-// run the opening in reverse; a thrown release rides
+// run the sheet-close curve; a thrown release rides
 // the velocity-seeded spring.
 
 const R = { checks: [] };
@@ -11,17 +11,17 @@ const ok = (name, cond) => R.checks.push([name, cond === true]);
 const J = async (expr) => JSON.parse(await ev(`JSON.stringify((() => { return (${expr}); })())`));
 const touch = (type, pts) => send('Input.dispatchTouchEvent', { type, touchPoints: pts }, S);
 const OPEN = 'cubic-bezier(0.22, 0.9, 0.28, 1)';
-const FLIP = 'cubic-bezier(0.72, 0, 0.78, 0.1)';
+const CLOSE = 'cubic-bezier(0.42, 0, 0.58, 1)';
 
 ok('S0 app boots with the round surfaces', await poll(`!!(window.map && typeof SHEETS === 'object' && typeof openRouteMenu === 'function')`, 30000));
 
-// ---------- S: the base (close) spec is the open spec reversed ----------
+// ---------- S: the base (close) spec is the sheet-close curve ----------
 const specOf = async (id) => J(`(() => { const cs = getComputedStyle($('${id}'));
   return { dur: cs.transitionDuration, tim: cs.transitionTimingFunction, del: cs.transitionDelay }; })()`);
-const legs = (sp) => sp.dur === '0.42s, 0.42s, 0.42s, 0s' && sp.tim === FLIP + ', ' + FLIP + ', ' + FLIP + ', linear';
+const legs = (sp) => sp.dur === '0.42s, 0.42s, 0.42s, 0s' && sp.tim === CLOSE + ', ' + CLOSE + ', ' + CLOSE + ', linear';
 for (const id of ['sheet', 'pacePanel']) {
   const base = await specOf(id);
-  ok('S-' + id + ' the CLOSED (base) transition is the opening in reverse: 420ms on the flipped curve, every leg | ' + JSON.stringify(base),
+  ok('S-' + id + ' the CLOSED (base) transition runs the sheet-close curve: 420ms ease-in-out, every leg | ' + JSON.stringify(base),
     legs(base) && base.del === '0s, 0s, 0s, 0.42s');
 }
 await ev(`SHEETS.open($('sheet'), renderStreets); true`); await sleep(600);
@@ -133,7 +133,7 @@ ok('R-pace a THROWN release rides the velocity-seeded spring the same way: no br
   pcp.f100 !== null && pcp.f100 >= 0.45 && pcp.offAt !== null && pcp.offAt <= 320 &&
   pc.endState.open === false && pc.endState.vis === 'hidden');
 
-// ---------- T: the tap-away close travels the opening in reverse ----------
+// ---------- T: the tap-away close travels the sheet-close curve ----------
 const tapAwayProfile = async (id, openExpr) => {
   await ev(openExpr); await sleep(650);
   const H = await J(`$('${id}').offsetHeight`);
@@ -159,8 +159,9 @@ const tapAwayProfile = async (id, openExpr) => {
     const read = () => { const m = /matrix\\(1, 0, 0, 1, 0, ([-\\d.]+)\\)/.exec(getComputedStyle(el).transform);
       return m ? parseFloat(m[1]) / (1.05 * ${H}) : 0; };
     a.currentTime = 100; const f100 = read();
+    a.currentTime = 210; const f210 = read();
     a.currentTime = 300; const f300 = read();
-    a.play(); return { f100, f300 }; })()`) : null;
+    a.play(); return { f100, f210, f300 }; })()`) : null;
   await poll(`getComputedStyle($('${id}')).visibility === 'hidden'`, 4000);
   await ev(`window.__watchOn = false; if (window.__obsT) window.__obsT.disconnect(); true`);
   const endState = await J(`({ open: $('${id}').classList.contains('open'), vis: getComputedStyle($('${id}')).visibility })`);
@@ -168,9 +169,9 @@ const tapAwayProfile = async (id, openExpr) => {
 };
 for (const [id, openExpr] of [['sheet', `SHEETS.open($('sheet'), renderStreets); true`], ['pacePanel', `openPace(); true`]]) {
   const tp = await tapAwayProfile(id, openExpr);
-  ok('T-' + id + ' tap-away close runs the opening IN REVERSE: under 25% of the exit travel covered at 100ms and under 60% at 300ms on the transition\'s own clock (the open curve itself was ~74% gone by 100ms), closed and hidden after | '
+  ok('T-' + id + ' tap-away close runs the SHEET-CLOSE curve: ~12% of the exit travel at 100ms, ~half at 210ms and ~83% at 300ms on the transition\'s own clock (the flip was under 5% at 210ms), closed and hidden after | '
     + JSON.stringify({ prof: tp.prof, end: tp.endState }),
-    !!tp.prof && tp.prof.f100 < 0.25 && tp.prof.f300 > 0.03 && tp.prof.f300 < 0.6 &&
+    !!tp.prof && tp.prof.f100 > 0.05 && tp.prof.f100 < 0.25 && tp.prof.f210 > 0.3 && tp.prof.f210 < 0.65 && tp.prof.f300 > 0.65 && tp.prof.f300 < 0.95 &&
     tp.endState.open === false && tp.endState.vis === 'hidden');
 }
 
@@ -201,8 +202,9 @@ const slowRelease = async (id, openExpr) => {
     const read = () => { const m = /matrix\\(1, 0, 0, 1, 0, ([-\\d.]+)\\)/.exec(getComputedStyle(el).transform);
       return m ? parseFloat(m[1]) / (1.05 * ${relH}) : 0; };
     a.currentTime = 100; const f100 = read();
+    a.currentTime = 210; const f210 = read();
     a.currentTime = 300; const f300 = read();
-    a.play(); return { f100, f300 }; })()`) : null;
+    a.play(); return { f100, f210, f300 }; })()`) : null;
   await poll(`getComputedStyle($('${id}')).visibility === 'hidden'`, 4000);
   await ev(`clearInterval(window.__wrecT); window.__watchOn = false; if (window.__obsT) window.__obsT.disconnect(); true`);
   const wrec = await J(`window.__wrec`);
@@ -212,9 +214,9 @@ const slowRelease = async (id, openExpr) => {
 for (const [id, openExpr] of [['sheet', `SHEETS.open($('sheet'), renderStreets); true`], ['pacePanel', `openPace(); true`]]) {
   const w = await slowRelease(id, openExpr);
   ok('W-' + id + ' a GENTLE drag release (speed held to ~0, landing below the close threshold) exits on the TAP-AWAY profile through the drag door: '
-    + 'no spring engaged, no script transform, under 25% of the exit at 100ms and under 60% at 300ms on the transition\'s own clock, closed and hidden after | '
+    + 'no spring engaged, no script transform, ~12% of the exit at 100ms, ~half at 210ms and ~83% at 300ms on the transition\'s own clock, closed and hidden after | '
     + JSON.stringify({ relH: w.relH, prof: w.prof, sprung: w.wrec.some(s => s.spr || s.inline !== ''), end: w.endState }),
-    w.relH < w.H * 0.62 && !!w.prof && w.prof.f100 < 0.25 && w.prof.f300 > 0.03 && w.prof.f300 < 0.6 &&
+    w.relH < w.H * 0.62 && !!w.prof && w.prof.f100 > 0.05 && w.prof.f100 < 0.25 && w.prof.f210 > 0.3 && w.prof.f210 < 0.65 && w.prof.f300 > 0.65 && w.prof.f300 < 0.95 &&
     w.wrec.length > 3 && w.wrec.every(s => !s.spr && s.inline === '') &&
     w.endState.open === false && w.endState.vis === 'hidden');
 }

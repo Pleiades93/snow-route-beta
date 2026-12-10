@@ -2,7 +2,7 @@ import { launchDrive, finish, bootThrough } from './harness.mjs';
 const { proc, send, S, ev, poll, sleep } = await launchDrive();
 await bootThrough(ev, poll);
 
-// drive256: one gated press painter, instant menu closes, the sheet close on the open curve, the enlarged sheet grab zone.
+// drive256: one gated press painter, instant menu closes, the sheet close curve, the enlarged sheet grab zone.
 
 const R = { checks: [] };
 const ok = (name, cond) => R.checks.push([name, cond === true]);
@@ -26,7 +26,7 @@ ok('S0 app boots with the round surfaces', await poll(`!!(window.map && typeof S
 const specOf = async (id) => J(`(() => { const cs = getComputedStyle($('${id}'));
   return { prop: cs.transitionProperty, dur: cs.transitionDuration, tim: cs.transitionTimingFunction, del: cs.transitionDelay }; })()`);
 const OPEN = 'cubic-bezier(0.22, 0.9, 0.28, 1)';
-const FLIP = 'cubic-bezier(0.72, 0, 0.78, 0.1)';
+const CLOSE = 'cubic-bezier(0.42, 0, 0.58, 1)';
 const sampleClose = async (menuId, closeExpr) => {
   await ev(`(() => { window.__rec = []; const el = $('${menuId}'); const t0 = performance.now();
     window.__recT = setInterval(() => { const m = /matrix\\(1, 0, 0, 1, 0, ([-\\d.]+)\\)/.exec(getComputedStyle(el).transform);
@@ -108,11 +108,11 @@ ok('G5 a TAP on the Pace display line changes nothing | ' + JSON.stringify({ pTa
   pTap.open === true && pTap.drag === false && Math.abs(pTap.h - pTapH) <= 3);
 await ev(`closeSheets(); true`); await sleep(600);
 
-// ---------- C: the sheet close runs the opening in reverse ----------
+// ---------- C: the sheet close runs the sheet-close curve ----------
 const sheetSpec = await J(`(() => { const cs = getComputedStyle($('sheet'));
   return { dur: cs.transitionDuration, tim: cs.transitionTimingFunction, del: cs.transitionDelay }; })()`);
-ok('C1 the sheet base (close) transition is the opening IN REVERSE: the same 420ms on the flipped curve on every leg, visibility at 420ms | ' + JSON.stringify(sheetSpec),
-  sheetSpec.dur === '0.42s, 0.42s, 0.42s, 0s' && sheetSpec.tim === FLIP + ', ' + FLIP + ', ' + FLIP + ', linear' && sheetSpec.del === '0s, 0s, 0s, 0.42s');
+ok('C1 the sheet base (close) transition runs the SHEET-CLOSE curve: the same 420ms ease-in-out on every leg, visibility at 420ms | ' + JSON.stringify(sheetSpec),
+  sheetSpec.dur === '0.42s, 0.42s, 0.42s, 0s' && sheetSpec.tim === CLOSE + ', ' + CLOSE + ', ' + CLOSE + ', linear' && sheetSpec.del === '0s, 0s, 0s, 0.42s');
 await ev(`SHEETS.open($('sheet'), renderStreets); true`); await sleep(650);
 const cH = await J(`$('sheet').offsetHeight`);
 await ev(`(() => { window.__crec = []; const el = $('sheet'); const t0 = performance.now();
@@ -124,8 +124,8 @@ await sleep(750);
 await ev(`clearInterval(window.__crecT); true`);
 const crec = await J(`window.__crec`);
 const mid = crec.filter(s => s.t >= 160 && s.t <= 270);
-ok('C2 mid-close (~210ms) the sheet has covered under 25% of its exit travel (the flipped curve runs slow early; the open curve itself was ~95% gone there) | ' + JSON.stringify(mid.slice(0, 3)),
-  mid.length > 0 && mid.every(s => s.f < 0.25));
+ok('C2 mid-close (~210ms) the sheet has covered roughly half of its exit travel (the sheet-close curve runs even; the flipped curve it replaces was under 15% there, the dart over 85%) | ' + JSON.stringify(mid.slice(0, 3)),
+  mid.length > 0 && mid.every(s => s.f > 0.2 && s.f < 0.8));
 await sleep(300);
 
 // ---------- P: press paint - one gated painter, proven with real input ----------
