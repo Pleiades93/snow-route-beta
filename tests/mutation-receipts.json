@@ -5916,6 +5916,18 @@
    "red": "drive226 F5, F7 and F8b FAILED under the mutation (the field never stops after a close); F1 also read the unparked boot state",
    "green": "the changed-path checks (F5, F5b, F7, F9c) PASS locally at final bytes in every run; the open-span frame budgets (F2/F3/F9b) rotated single-check failures across three local runs on this rig - CI judges those",
    "issued": "2026-12-09 round-1328"
+  },
+  {
+   "id": "round-1328-proof1231",
+   "check": "tests/proof/proof-1231.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-1231.mjs": "34348287251164850728c6b30ffacdb531a64f638bfb8e124148e574b94a73cf"
+   },
+   "mutation": "parts/app2.js: the deleted spring exit (closeGesture) restored verbatim, so its spring call shape exists again",
+   "red": "proof-1231 22 pass, 1 fail under the mutation - 3c (no spring exit remains) FAILED, exactly the check the re-pin changed",
+   "green": "proof-1231 23 pass, 0 fail at final bytes",
+   "issued": "2026-12-09 round-1328"
   }
  ]
 }
