@@ -29,13 +29,11 @@ ok('S-sheet the OPEN transition carries the same motion legs (its visibility leg
 await ev(`closeSheets(); true`); await sleep(600);
 
 // ---------- O: the two blue menus open on one shared spec ----------
-const menuSpec = async (id) => J(`(() => { const cs = getComputedStyle($('${id}'));
-  return { dur: cs.transitionDuration, tim: cs.transitionTimingFunction, del: cs.transitionDelay }; })()`);
 await ev(`openRouteMenu(); true`); await sleep(650);
-const rmOpen = await menuSpec('routeMenu');
+const rmOpen = await specOf('routeMenu');
 await ev(`closeRouteMenu(); true`); await sleep(200);
 await ev(`$('setBtn').click(); true`); await sleep(650);
-const smOpen = await menuSpec('setMenu');
+const smOpen = await specOf('setMenu');
 await ev(`$('setMenu').classList.remove('open'); true`); await sleep(200);
 ok('O1 both menus OPEN on the identical spec: 420ms slide and 300ms fade on the open curve | ' + JSON.stringify({ rmOpen, smOpen }),
   JSON.stringify(rmOpen) === JSON.stringify(smOpen) && rmOpen.dur === '0.42s, 0.3s, 0s' && rmOpen.tim === OPEN + ', ' + OPEN + ', ease' && rmOpen.del === '0s, 0s, 0s');

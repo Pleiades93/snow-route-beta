@@ -5862,7 +5862,7 @@
    "check": "tests/browser/drive257.mjs",
    "kind": "mutation",
    "files": {
-    "tests/browser/drive257.mjs": "a2f9a8ca80e48d0fef27867bb8c201f3722111aede935652cb380b7ee2b21aa0"
+    "tests/browser/drive257.mjs": "8fb2fe744a2e764e6440994dc9906f742437898a3bf0b87ead5dd8d087624640"
    },
    "mutation": "parts/head.html: the .sheet base legs moved from var(--ease-open) to var(--ease-close)",
    "red": "drive257 S-sheet, S-pacePanel, R-sheet and R-pace FAILED under the mutation (D-pace also went red on staging knock-on); the spec claims read the curve, not the duration",
@@ -5874,7 +5874,7 @@
    "check": "tests/browser/drive257.mjs",
    "kind": "mutation",
    "files": {
-    "tests/browser/drive257.mjs": "a2f9a8ca80e48d0fef27867bb8c201f3722111aede935652cb380b7ee2b21aa0"
+    "tests/browser/drive257.mjs": "8fb2fe744a2e764e6440994dc9906f742437898a3bf0b87ead5dd8d087624640"
    },
    "mutation": "parts/app2.js: the deleted spring exit (closeGesture) restored verbatim and its two release branches rewired to it",
    "red": "drive257 R-sheet and R-pace FAILED under the mutation (script-written transform in the settle samples); every other check stayed green",
