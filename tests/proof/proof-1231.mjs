@@ -41,10 +41,10 @@ check('2a: the theme-swap guard rule stands in the page (glyph spans exempt)', h
 check('2b: applyNight raises the guard BEFORE the class flip and lifts it after', app5.indexOf("de.classList.add('theme-swap')") > -1 && app5.indexOf("de.classList.add('theme-swap')") < app5.indexOf("document.body.classList.toggle('night', isNight())") && app5.includes("requestAnimationFrame(lift); setTimeout(lift, 150);"));
 check('2c: the swap still flips the theme-color meta and the night button icon', app5.includes("tc.setAttribute('content', isNight() ? '#14171d' : '#eceff2')") && app5.includes('stampNightBtn();'));
 
-// ---------- Piece 3: the 1.81 spring stands untouched ----------
+// ---------- Piece 3: the 1.81 spring stands for the detent settles ----------
 check('3a: springSheet stands with its closed form and omega', app2.includes('const SHEET_OMEGA = 30;') && app2.includes('function springSheet(sheet, q0, qT, v0, apply, finish)'));
 check('3b: the spring lands exactly and is hard-capped', app2.includes('(Math.abs(q - qT) < 0.7 && Math.abs(vel) < 15) || t > 1'));
-check('3c: both settle paths start the spring at the release velocity', app2.includes('springSheet(sheet, h, targetH, v * 1000') && app2.includes('springSheet(sheet, 0, height * 1.05 + 8, -velocity * 1000'));
+check('3c: the detent settle starts the spring at the release velocity, and no spring exit remains', app2.includes('springSheet(sheet, h, targetH, v * 1000') && !app2.includes('springSheet(sheet, 0, height * 1.05 + 8'));
 check('3d: a close cancels a running spring first', (() => {
   const i = app2.indexOf('function close(sheet)');
   const seg = i < 0 ? '' : app2.slice(i, i + 700);

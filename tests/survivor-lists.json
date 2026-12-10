@@ -5805,6 +5805,63 @@
     "parts/whatsnew.js": "e26cec752bcfe99092abb992d90b0213616d789905ebe761ec54e785f9ca1dbd"
    },
    "issued": "2026-12-09 round-1327"
+  },
+  {
+   "id": "round-1328",
+   "kind": "cut",
+   "surface": "the blue menus' close, the snow field's exit lifetime, the sheets' close motion by tap and by swipe",
+   "cut": "the blue menus' mirrored close transition, the snow field's 460 ms exit hold, the sheets' flipped-curve close spec, the gesture spring exit (closeGesture), the --ease-open-flip token",
+   "changed": [
+    "parts/app2.js",
+    "parts/brand-snow.js",
+    "parts/head.html",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "behaviour": "Both blue menus still OPEN with the shipped animation",
+     "case": "M-open-spec both menus OPEN exactly as before: 420ms slide and 300ms fade on the open curve, no delays",
+     "check": "tests/browser/drive256.mjs",
+     "observes": "the .open computed spec of both menus after the base transition went to none - the open rule is a separate rule and this case proves it still governs the entrance"
+    },
+    {
+     "behaviour": "The two menu opens remain one shared motion, sampled",
+     "case": "O2 sampled warm opens: both menus are ~90% travelled at +200ms and within 0.06 of each other (one motion, sampled)",
+     "check": "tests/browser/drive257.mjs",
+     "observes": "warm opens of Routes and Settings sampled frame by frame land on the same curve - the opens survive the close-side cuts unchanged and undrifted"
+    },
+    {
+     "behaviour": "The snow pile persists across menu open/close cycles",
+     "case": "F6 the pile persists across menus: amount and the flake field at reopen are the held ones (amount drift <= 0.02, flake 0 within 2 px, same count)",
+     "check": "tests/browser/drive226.mjs",
+     "observes": "park() still holds the field rather than ending it: after an instant close and a reopen, the amount and flake 0 are the held ones - the hold's removal changed WHEN it parks, not what parking keeps"
+    },
+    {
+     "behaviour": "The sheets still drag between detents and settle after a drag",
+     "case": "G1 a drag starting on the Streets display line MOVES the sheet (it follows the finger up)",
+     "check": "tests/browser/drive256.mjs",
+     "observes": "G1/G4: the sheet follows the finger and settles open - the detent spring (settleStop) survives the exit's move to the class path"
+    },
+    {
+     "behaviour": "A tap-away close still freezes the height for the slide and clears it after",
+     "case": "A5 closing freezes the current height for the slide (no instant snap)",
+     "check": "tests/browser/drive123.mjs",
+     "observes": "SHEETS.close's freeze-then-clear contract is unchanged; only the curve on the base transition changed, so the close still slides instead of snapping"
+    },
+    {
+     "behaviour": "During a drag the sheet still tracks the finger with no transition in force",
+     "case": "D-sheet DURING a staged drag the sheet tracks the finger: drag state on, NO transition in force, height follows the pointer (~60px of travel)",
+     "check": "tests/browser/drive257.mjs",
+     "observes": "the drag half of the gesture was already sound and is untouched: .dragging zeroes the transition and the height follows the pointer exactly"
+    }
+   ],
+   "issued": "2026-12-09 round-1328",
+   "files": {
+    "parts/app2.js": "caa085291d81ff633052f45c71d381131896123e65d1b9c01cefc38e9d5d81c4",
+    "parts/brand-snow.js": "2a421c3d4ac2c47455dae4988a4d7aea0204638a51e8a52b19c088e7f26e6db9",
+    "parts/head.html": "6a7d53679170f968c78657775590f30aafd4909d2265f5c01a272e44a4d63229",
+    "parts/whatsnew.js": "19e1a334ce455f8bb39160c6609594a82f26e61d266276363a59396a43a436ef"
+   }
   }
  ]
 }

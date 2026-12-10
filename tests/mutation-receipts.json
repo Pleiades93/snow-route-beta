@@ -2076,9 +2076,9 @@
     "tests/browser/drive237.mjs": "60114c90d567ae6e2a5b249b484f3550255c5af4047966a1de12d8e5648d68d2",
     "parts/app5.js": "5ecb43056dcfaca5efaf584dd2079c89f730f2abf799fddbc17356602cb59745"
    },
-   "mutation": "parts/app5.js wnHead line: \"WHAT'S NEW \u00b7 \" + cur -> - cur (M004); the whole line deleted (M015)",
+   "mutation": "parts/app5.js wnHead line: \"WHAT'S NEW · \" + cur -> - cur (M004); the whole line deleted (M015)",
    "red": "scratch copy: M004 drive237 7/8 - WN1 FAILED {head:'NaN', ver:'Beta 1.309'}; M015 drive237 7/8 - WN1 FAILED {head:'WHAT'S NEW', ver:'Beta 1.309'} (the static header)",
-   "green": "real tree: drive237 8/8 PASS - WN1: the header equals \"WHAT'S NEW \u00b7 \" + the #ver text",
+   "green": "real tree: drive237 8/8 PASS - WN1: the header equals \"WHAT'S NEW · \" + the #ver text",
    "issued": "2026-11-28 mutation-gaps-c"
   },
   {
@@ -2129,8 +2129,8 @@
     "parts/create-save.js": "f478098758b7c58373b2b522f6d65d16f52f0fb1464f8a9bd574ea9c86f98b93"
    },
    "mutation": "parts/create-save.js openNameIt: let tot = 0 -> let tot = 1",
-   "red": "scratch copy: proof-mut-nameit 1 FAILING - the summary reads '2 streets \u00b7 1 primaries \u00b7 201 m of road'",
-   "green": "real tree: proof-mut-nameit all pass - the summary reads '2 streets \u00b7 1 primaries \u00b7 200 m of road'",
+   "red": "scratch copy: proof-mut-nameit 1 FAILING - the summary reads '2 streets · 1 primaries · 201 m of road'",
+   "green": "real tree: proof-mut-nameit all pass - the summary reads '2 streets · 1 primaries · 200 m of road'",
    "issued": "2026-11-28 mutation-gaps-c"
   },
   {
@@ -5457,7 +5457,7 @@
     "tests/browser/drive188.mjs": "5da2500dc6af196f5ad6d0d714dbc33f27257ca6487ccf17306787297b3eba35"
    },
    "mutation": "the past-clean detail sub-line's count word changes from streets to roads (CLEAN.subText in app3.js); a later header reword drops an expired evidence literal from the drive's provenance comment",
-   "red": "drive188 local: 14/15 checks pass, failing check: 'A4 detail sub names the route and street count' (sub read 'Route 5W \u00b7 34 roads \u00b7 finished 6:49 AM')",
+   "red": "drive188 local: 14/15 checks pass, failing check: 'A4 detail sub names the route and street count' (sub read 'Route 5W · 34 roads · finished 6:49 AM')",
    "green": "drive188 local: 15/15 checks pass on the fixed tree, including after the header reword (premise expiry, flake log 2026-12-08)",
    "issued": "2026-12-07 summary-phase2"
   },
@@ -5469,7 +5469,7 @@
     "tests/browser/drive188.mjs": "7b137fb3ea75f78f31ec88e4414ff07e41d61a5224d3f4eaa5c433210d7141d7"
    },
    "mutation": "the past-clean detail sub-line's count word changes from streets to roads (CLEAN.subText in app3.js); later touches reword one expired header literal and reflow the header into short blocks, words preserved",
-   "red": "drive188 local: 14/15 checks pass, failing check: 'A4 detail sub names the route and street count' (sub read 'Route 5W \u00b7 34 roads \u00b7 finished 6:49 AM')",
+   "red": "drive188 local: 14/15 checks pass, failing check: 'A4 detail sub names the route and street count' (sub read 'Route 5W · 34 roads · finished 6:49 AM')",
    "green": "drive188 local: 15/15 checks pass on the fixed tree; header reflow verified word-preserving against the original block",
    "issued": "2026-12-07 summary-phase2"
   },
@@ -5481,7 +5481,7 @@
     "tests/browser/drive188.mjs": "7a3dac42f97947f61b669921de38ab8de1419198645d32f17f0855eaf49134c8"
    },
    "mutation": "the past-clean detail sub-line's count word changes from streets to roads (CLEAN.subText in app3.js); later touches reword one expired header literal and reflow the header into short blocks split by blank lines, words preserved",
-   "red": "drive188 local: 14/15 checks pass, failing check: 'A4 detail sub names the route and street count' (sub read 'Route 5W \u00b7 34 roads \u00b7 finished 6:49 AM')",
+   "red": "drive188 local: 14/15 checks pass, failing check: 'A4 detail sub names the route and street count' (sub read 'Route 5W · 34 roads · finished 6:49 AM')",
    "green": "drive188 local: 15/15 checks pass on the fixed tree; the header reflow keeps every original word in order",
    "issued": "2026-12-07 summary-phase2"
   },
@@ -5856,6 +5856,102 @@
    "red": "drive256 19/20 - P1 (no paint remains after the gate's clear mid-press) FAILED under the mutation",
    "green": "drive256 20/20 PASS at final bytes",
    "issued": "2026-12-09 round-1327"
+  },
+  {
+   "id": "round-1328-drive257-spec",
+   "check": "tests/browser/drive257.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive257.mjs": "237ae7ba743a2f2285bc302774a131badec3d12d78a120fe8ff88cafe5af7b59"
+   },
+   "mutation": "parts/head.html: the .sheet base legs moved from var(--ease-open) to var(--ease-close)",
+   "red": "drive257 S-sheet, S-pacePanel, R-sheet and R-pace FAILED under the mutation (D-pace also went red on staging knock-on); the spec claims read the curve, not the duration",
+   "green": "drive257 11/11 PASS at final bytes (the Pace drag sections alternate single-run misses on this loaded local rig; CI judges the drive whole)",
+   "issued": "2026-12-09 round-1328"
+  },
+  {
+   "id": "round-1328-drive257-spring",
+   "check": "tests/browser/drive257.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive257.mjs": "237ae7ba743a2f2285bc302774a131badec3d12d78a120fe8ff88cafe5af7b59"
+   },
+   "mutation": "parts/app2.js: the deleted spring exit (closeGesture) restored verbatim and its two release branches rewired to it",
+   "red": "drive257 R-sheet and R-pace FAILED under the mutation (script-written transform in the settle samples); every other check stayed green",
+   "green": "drive257 11/11 PASS at final bytes (the Pace drag sections alternate single-run misses on this loaded local rig; CI judges the drive whole)",
+   "issued": "2026-12-09 round-1328"
+  },
+  {
+   "id": "round-1328-drive256",
+   "check": "tests/browser/drive256.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive256.mjs": "8a83ebd8cf2f5a84dad7b39efa463fec0812f44caae28a3ba9cb29b68c8862e9"
+   },
+   "mutation": "parts/head.html: the #setMenu base transition restored to the 1.327 mirrored spec (flipped curve, .12s opacity delay)",
+   "red": "drive256 M-close Settings and M-setMenu FAILED under the mutation; the Routes checks and all other sections stayed green",
+   "green": "drive256 19/19 PASS at final bytes",
+   "issued": "2026-12-09 round-1328"
+  },
+  {
+   "id": "round-1328-drive123",
+   "check": "tests/browser/drive123.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive123.mjs": "83e297153a7110ea53788401f9baac47cf5ffb85887c1b33ef3f90b2214da2fd"
+   },
+   "mutation": "parts/head.html: the .sheet base legs moved from var(--ease-open) to var(--ease-close) (the same mutated build as the drive257-spec receipt)",
+   "red": "drive123 A2 (closed sheet) FAILED under the mutation; the other 18 checks stayed green",
+   "green": "drive123 19/19 PASS at final bytes",
+   "issued": "2026-12-09 round-1328"
+  },
+  {
+   "id": "round-1328-drive226",
+   "check": "tests/browser/drive226.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive226.mjs": "221ce9c9e5536ede5f63b0831bcbfdff534d4d2e94a35b5f7a670cd29c545bba"
+   },
+   "mutation": "parts/brand-snow.js: park() disabled (immediate return), so a close never parks the snow field",
+   "red": "drive226 F5, F7 and F8b FAILED under the mutation (the field never stops after a close); F1 also read the unparked boot state",
+   "green": "the changed-path checks (F5, F5b, F7, F9c) PASS locally at final bytes in every run; the open-span frame budgets (F2/F3/F9b) rotated single-check failures across three local runs on this rig - CI judges those",
+   "issued": "2026-12-09 round-1328"
+  },
+  {
+   "id": "round-1328-proof1231",
+   "check": "tests/proof/proof-1231.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-1231.mjs": "34348287251164850728c6b30ffacdb531a64f638bfb8e124148e574b94a73cf"
+   },
+   "mutation": "parts/app2.js: the deleted spring exit (closeGesture) restored verbatim, so its spring call shape exists again",
+   "red": "proof-1231 22 pass, 1 fail under the mutation - 3c (no spring exit remains) FAILED, exactly the check the re-pin changed",
+   "green": "proof-1231 23 pass, 0 fail at final bytes",
+   "issued": "2026-12-09 round-1328"
+  },
+  {
+   "id": "round-1328-drive145",
+   "check": "tests/browser/drive145.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive145.mjs": "5333a01f15e047ff5198d337f205503c615672f12ed4b82893ad924ad5349413"
+   },
+   "mutation": "parts/app2.js: SHEETS.close defers the .dragging removal to its 480 ms timeout, so the drag state persists through the exit (the pre-1.328 landing shape)",
+   "red": "drive145 N34's staging, run standalone against the mutated build (n34-stage): dragAtClose false, dragStaysOff false - the re-pinned N34 reads observe exactly the deferred lift; the full drive145 cannot complete on this local rig (its route-flight section reads a null map here, before any sheet check; CI runs it whole)",
+   "green": "the same staging at final bytes reads dragAtClose true, dragStaysOff true, no re-entry; drive145's other 62 checks passed in CI shard 5 on the previous head, and N30/N31's assertions are unchanged (texts reworded to the mechanism that now satisfies them)",
+   "issued": "2026-12-09 round-1328"
+  },
+  {
+   "id": "round-1328-drive257-editor",
+   "check": "tests/browser/drive257.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive257.mjs": "237ae7ba743a2f2285bc302774a131badec3d12d78a120fe8ff88cafe5af7b59"
+   },
+   "mutation": "parts/app2.js: SHEETS.close freezes the post-collapse height again (the dragH preservation removed), so an editor cleanup can clear the dragged height before the freeze",
+   "red": "drive257 E FAILED under the mutation: released at 183px, the first settle sample read 450px - the jump back to the half detent, exactly the Codex P2 shape",
+   "green": "drive257 E PASS at final bytes (exit starts at the released height, editor collapsed, sheet closed)",
+   "issued": "2026-12-09 round-1328"
   }
  ]
 }
