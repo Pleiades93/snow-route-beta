@@ -6054,11 +6054,11 @@
    "check": "tests/browser/drive145.mjs",
    "kind": "mutation",
    "files": {
-    "tests/browser/drive145.mjs": "9a0f0972afae36daabf4b2f582e0da1b1dcb942a7c8fd2573acbadd85f7ef7f5"
+    "tests/browser/drive145.mjs": "ae80aa23b679217fcf58f13507d3e5ff3950c86d9609885bb56dc16730b4c2e5"
    },
    "mutation": "parts/app2.js: the drag release's flick-down branch routed back to SHEETS.close (closeDrag(sheet, h, -v * 1000) -> close(sheet)), restoring the Beta 1.329 behaviour - the thrown close leaves on the fixed reversed-curve transition and the release velocity is discarded (the same mutated build as the drive257 receipt)",
    "red": "N30 convicted on its staging replica (n30-stage, the drive145 local seat - the full drive cannot complete on this rig, its route-flight section reads a null map): under the mutation the flick close read +0px at +45ms and +18px at ~+210ms against the new bounds (>=40 and >=280)",
-   "green": "the same staging on the shipped build reads +163px at +45ms and +333px at ~+210ms (the closed-form solver predicts 149 / ~331); CI judges the drive itself",
+   "green": "the same staging on the shipped build reads +163px at +45ms and +333px at ~+210ms (the closed-form solver predicts 149 / ~331); CI judges the drive itself The Codex fix round also moved N30/N34's setups onto the app's own door (SHEETS.open): on fast runners N29's release reads as a flick, the thrown finish's deferred clear is still pending when the old hand-rolled classList setup re-opened the sheet inside its window, and the seated offset survived - top 910 at every N30 read, twice in CI; through the door the same sequence presents at the half (staging replica-verified)",
    "issued": "2026-12-10 round-1330"
   },
   {
