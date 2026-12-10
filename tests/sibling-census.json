@@ -14896,6 +14896,333 @@
     "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
    },
    "issued": "2026-12-09 round-1328-r2"
+  },
+  {
+   "id": "round-1328-r3",
+   "kind": "app",
+   "anchors": {
+    "elements": [
+     "pacePanel",
+     "routeMenu",
+     "setMenu",
+     "sheet",
+     "snowCv"
+    ],
+    "functions": [
+     "closeRouteMenu",
+     "closeSheets",
+     "collapseNoteEditor",
+     "live",
+     "openRouteMenu",
+     "renderStreets",
+     "springSheet",
+     "syncNoteSheetRaise",
+     "syncSnow"
+    ],
+    "guards": []
+   },
+   "changed": [
+    "parts/app2.js",
+    "parts/brand-snow.js",
+    "parts/head.html",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "id": "caller:closeRouteMenu:parts/app2.js:rmClose:click",
+     "kind": "caller",
+     "source": "derived: handler scan of parts/ - closeRouteMenu is registered by reference as the rmClose click handler in parts/app2.js; the event invokes it directly",
+     "status": "covered",
+     "note": "the X door itself: drive256 M-close Routes samples this exact close - the first changed frame is already final and the snow is gone in it"
+    },
+    {
+     "id": "caller:closeRouteMenu:parts/app2.js:routesBtn:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - closeRouteMenu() is called from routesBtn:click in parts/app2.js",
+     "status": "covered",
+     "note": "the menu's own button toggles it shut; the close is a property of the menu's base state (no transition), so every door lands the same instant close drive256 M pins"
+    },
+    {
+     "id": "caller:closeRouteMenu:parts/app2.js:top-level",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - closeRouteMenu() is called from top-level in parts/app2.js",
+     "status": "covered",
+     "note": "the top-level registration wires the same closeRouteMenu; no behaviour of its own beyond the doors above"
+    },
+    {
+     "id": "caller:closeRouteMenu:parts/create-pick.js:crCityBack:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - closeRouteMenu() is called from crCityBack:click in parts/create-pick.js",
+     "status": "covered",
+     "note": "a create-flow door out of the same Routes menu element; the instant close is the element's base state, pinned by drive256 M for the menu itself"
+    },
+    {
+     "id": "caller:closeRouteMenu:parts/create-pick.js:crEnterPickFromCity",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - closeRouteMenu() is called from crEnterPickFromCity in parts/create-pick.js",
+     "status": "covered",
+     "note": "same Routes menu element, same base state; the create drives exercise this path's function, the close's instantness is pinned at the element by drive256 M"
+    },
+    {
+     "id": "caller:closeRouteMenu:parts/create-pick.js:enterCreate",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - closeRouteMenu() is called from enterCreate in parts/create-pick.js",
+     "status": "covered",
+     "note": "same Routes menu element, same base state as the crEnterPickFromCity row"
+    },
+    {
+     "id": "caller:closeRouteMenu:parts/create-save.js:crNameBack:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - closeRouteMenu() is called from crNameBack:click in parts/create-save.js",
+     "status": "covered",
+     "note": "same Routes menu element, same base state; drive256 M pins the menu's close, this door only reaches it"
+    },
+    {
+     "id": "caller:closeSheets:parts/app2.js:openRouteMenu",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - closeSheets() is called from openRouteMenu in parts/app2.js",
+     "status": "covered",
+     "note": "opening Routes first closes any sheet through SHEETS.close - the funnel whose motion this round re-spec'd; drive257 S pins both sheets' base spec, drive256 C2 samples the close"
+    },
+    {
+     "id": "caller:closeSheets:parts/app2.js:renderStreets",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - closeSheets() is called from renderStreets in parts/app2.js",
+     "status": "covered",
+     "note": "renderStreets closes sheets through the same funnel; drive256 C and drive257 R sample SHEETS.close outcomes on the Streets sheet itself"
+    },
+    {
+     "id": "caller:closeSheets:parts/app2.js:streetsBtn:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - closeSheets() is called from streetsBtn:click in parts/app2.js",
+     "status": "covered",
+     "note": "the Streets button's closeSheets call rides the same funnel; drive123 A5 pins the frozen-height close it produces"
+    },
+    {
+     "id": "caller:closeSheets:parts/app3.js:askCancelStart",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - closeSheets() is called from askCancelStart in parts/app3.js",
+     "status": "covered",
+     "note": "cancel-start closes the Pace sheet through the funnel; drive255 (18/18 this round) covers the Pace seats end to end"
+    },
+    {
+     "id": "caller:closeSheets:parts/app3.js:openPace",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - closeSheets() is called from openPace in parts/app3.js",
+     "status": "covered",
+     "note": "openPace closes the Streets sheet through the funnel before opening Pace; drive255 covers the Pace flow, drive257 S pins the Pace sheet's own spec"
+    },
+    {
+     "id": "caller:closeSheets:parts/app5.js:document:pointerdown",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - closeSheets() is called from document:pointerdown in parts/app5.js",
+     "status": "covered",
+     "note": "the tap-away funnel: a pointerdown outside a sheet closes it through closeSheets; drive256 C2 samples exactly the class-path close this produces"
+    },
+    {
+     "id": "caller:closeSheets:parts/create-pick.js:enterCreate",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - closeSheets() is called from enterCreate in parts/create-pick.js",
+     "status": "covered",
+     "note": "entering create closes sheets through the same funnel; the motion change is the funnel's spec, pinned by drive257 S on both sheets"
+    },
+    {
+     "id": "caller:collapseNoteEditor:parts/app2.js:close",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - collapseNoteEditor() is called from close in parts/app2.js",
+     "status": "covered",
+     "note": "the fix seat itself: SHEETS.close now keeps a dragging sheet's offsetHeight before this collapse runs; drive257 E pins the outcome (exit starts at the released height, editor still collapses)"
+    },
+    {
+     "id": "caller:collapseNoteEditor:parts/app5.js:pack",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - collapseNoteEditor() is called from pack in parts/app5.js",
+     "status": "covered",
+     "note": "the backup path collapses the editor outside any drag; the fix's kept height applies only under .dragging, so this caller's behaviour is unchanged"
+    },
+    {
+     "id": "caller:live:parts/brand-snow.js:loop",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - live() is called from loop in parts/brand-snow.js",
+     "status": "covered",
+     "note": "the snow loop consults live() every frame; the hold line is gone, so a closed menu parks the loop - drive226 F5 pins frames frozen and engine parked after a close"
+    },
+    {
+     "id": "caller:live:parts/brand-snow.js:syncSnow",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - live() is called from syncSnow in parts/brand-snow.js",
+     "status": "covered",
+     "note": "syncSnow is now a direct live() judgement (no hold arming); drive226 F7 pins the field parked after a rapid toggle's final close"
+    },
+    {
+     "id": "caller:openRouteMenu:parts/app2.js:routesBtn:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - openRouteMenu() is called from routesBtn:click in parts/app2.js",
+     "status": "covered",
+     "note": "the open is untouched this round; drive257 O1/O2 pin its spec and sampled motion against Settings, drive226 F2 its first frame"
+    },
+    {
+     "id": "caller:openRouteMenu:parts/create-pick.js:crOpenCityPane",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - openRouteMenu() is called from crOpenCityPane in parts/create-pick.js",
+     "status": "covered",
+     "note": "a create door into the same Routes open; the open spec is the element's .open rule, pinned by drive257 O1"
+    },
+    {
+     "id": "caller:openRouteMenu:parts/create-pick.js:openDoors",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - openRouteMenu() is called from openDoors in parts/create-pick.js",
+     "status": "covered",
+     "note": "same Routes open as the crOpenCityPane row; the open is untouched"
+    },
+    {
+     "id": "caller:openRouteMenu:parts/create-save.js:crSaveBtn:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - openRouteMenu() is called from crSaveBtn:click in parts/create-save.js",
+     "status": "covered",
+     "note": "same Routes open after a save; the open is untouched, pinned by drive257 O1/O2"
+    },
+    {
+     "id": "caller:openRouteMenu:parts/create-save.js:pvSaveBtn:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - openRouteMenu() is called from pvSaveBtn:click in parts/create-save.js",
+     "status": "covered",
+     "note": "same Routes open as the crSaveBtn row; untouched"
+    },
+    {
+     "id": "caller:renderStreets:parts/app2.js:collapseNoteEditor",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderStreets() is called from collapseNoteEditor in parts/app2.js",
+     "status": "covered",
+     "note": "the collapse's re-render is the path whose syncNoteSheetRaise cleared the dragged height; renderStreets itself is unchanged - drive257 E observes the corrected outcome at this exact funnel"
+    },
+    {
+     "id": "caller:renderStreets:parts/app2.js:finishChange",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderStreets() is called from finishChange in parts/app2.js",
+     "status": "covered",
+     "note": "a street-edit save re-renders the list; untouched by the fix, and the editor raise still follows the editor's existence on every render"
+    },
+    {
+     "id": "caller:renderStreets:parts/app2.js:refreshAll",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderStreets() is called from refreshAll in parts/app2.js",
+     "status": "covered",
+     "note": "the refresh path re-renders the list; untouched by the fix"
+    },
+    {
+     "id": "caller:renderStreets:parts/app2.js:selBtn:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderStreets() is called from selBtn:click in parts/app2.js",
+     "status": "covered",
+     "note": "the selection button re-renders the list; untouched by the fix"
+    },
+    {
+     "id": "caller:renderStreets:parts/app3.js:cancelStart",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderStreets() is called from cancelStart in parts/app3.js",
+     "status": "covered",
+     "note": "cancel-start re-renders the list from app3; untouched by the fix (drive255 covers the Pace/cancel seats)"
+    },
+    {
+     "id": "caller:renderStreets:parts/app3.js:noteYes:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderStreets() is called from noteYes:click in parts/app3.js",
+     "status": "covered",
+     "note": "the note confirm re-renders the list; untouched by the fix"
+    },
+    {
+     "id": "caller:springSheet:parts/app2.js:makeSheetDraggable",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - springSheet() is called from makeSheetDraggable in parts/app2.js",
+     "status": "covered",
+     "note": "the detent settles keep the spring (only the exit left it); drive257 D pins drag tracking and drive256 G pins the settle back onto a stop"
+    },
+    {
+     "id": "caller:springSheet:parts/create-pick.js:crMorphTo",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - springSheet() is called from crMorphTo in parts/create-pick.js",
+     "status": "na",
+     "note": "create-pick's own springSheet calls serve the create morph, a different surface; this round deleted app2's closeGesture only and touched nothing in create-pick.js"
+    },
+    {
+     "id": "caller:springSheet:parts/create-pick.js:top-level",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - springSheet() is called from top-level in parts/create-pick.js",
+     "status": "na",
+     "note": "create-pick's springSheet definition itself; untouched by this round (see the crMorphTo row)"
+    },
+    {
+     "id": "caller:syncNoteSheetRaise:parts/app2.js:renderStreets",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - syncNoteSheetRaise() is called from renderStreets in parts/app2.js",
+     "status": "covered",
+     "note": "the raise sync itself is unchanged: it still lowers the sheet when no editor is open - a drag close now outranks its height clear with the kept release height (drive257 E)"
+    },
+    {
+     "id": "gesture:parts/app5.js:document:pointerdown",
+     "kind": "gesture",
+     "source": "derived: handler scan - the document pointerdown handler in parts/app5.js touches closeSheets without dismissing it",
+     "status": "covered",
+     "note": "the tap-away gesture seat: pointerdown outside closes sheets via closeSheets; drive256 C2 samples the resulting close motion, drive257 R the release path"
+    },
+    {
+     "id": "theme:pacePanel",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #pacePanel has NO day rule and NO body.night rule",
+     "status": "covered",
+     "note": "no colour change: only the base transition's curve changed (to the open's own); the sheet faces stay pinned by drive231 as before Also: no colour change: the fix is one kept measurement in SHEETS.close; the Pace sheet has no note editor and its close is unchanged in outcome"
+    },
+    {
+     "id": "theme:routeMenu",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #routeMenu has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "no colour change: the gradient and snow transparency rule are untouched; only the base transition went to none - drive256 M samples the close live"
+    },
+    {
+     "id": "theme:setMenu",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #setMenu has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "no colour change: same as routeMenu - drive256 M samples its instant close live"
+    },
+    {
+     "id": "theme:sheet",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #sheet has NO day rule and NO body.night rule",
+     "status": "covered",
+     "note": "no colour change: sheets keep var(--card-solid) in both themes (drive231 pins it); only the close curve changed Also: no colour change: sheets keep var(--card-solid) in both themes (drive231 pins it); only the close's height freeze changed"
+    },
+    {
+     "id": "theme:snowCv",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #snowCv has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "the canvas paint is untouched; only its lifetime changed - the field now parks on the closing flip instead of after a 460ms hold (drive226 F5/F7)"
+    }
+   ],
+   "files": {
+    "parts/app1.js": "20e707cb87edd292b783f809be03e85d9352a018eb2ad9bc7f3d6d8331a3e1a1",
+    "parts/app2.js": "caa085291d81ff633052f45c71d381131896123e65d1b9c01cefc38e9d5d81c4",
+    "parts/app3.js": "f2c11742e809bccb66211814563c33e375d743543718c5057057b4d7edb0edd7",
+    "parts/app4.js": "fad273a7256153ce3b60577c4acc13e86cdf506cb70d9f48bf319fa3cabf7021",
+    "parts/app5.js": "2e9b19ca712eb98330424b46c2cff69eb0c39ce43fe400d770debab8a680c65e",
+    "parts/brand-snow.js": "2a421c3d4ac2c47455dae4988a4d7aea0204638a51e8a52b19c088e7f26e6db9",
+    "parts/create-cache.js": "5ac2fa634dfde56fdc545ef5963c30247146bf38ec0b64e477560b6db87c6feb",
+    "parts/create-citydata.js": "492abf8d258aa32ca6627c6da40f45fe0b62316b6e6355c3b7896f1bb303c765",
+    "parts/create-fetch.js": "7c3688ffd0e8a83f88377548654d4c65c5e43c49fdf81c1945a208a161e65f7a",
+    "parts/create-packs.js": "1958a45d8917dc4fdd766a1f9474489eb63dc68f791f734217ac0c4285c3ffb2",
+    "parts/create-pick.js": "88c12bc9745ce48c292ee4b2ee246566391a1abeea3e4a5385522621f340f896",
+    "parts/create-save.js": "f84ccb213df2c923a16a500603dc9b6b6e462058820f53c0a796bfbb2c731c99",
+    "parts/data.js": "b0ba66e297ee43e1caa4339ee607775ebf38cfeafd5c15bd8c0efcc0fae75545",
+    "parts/engine.js": "5d262311145fef159159cd677bc65966fea5b77e04c9c6ff9a4d27ecb128fd75",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "19e1a334ce455f8bb39160c6609594a82f26e61d266276363a59396a43a436ef",
+    "parts/head.html": "6a7d53679170f968c78657775590f30aafd4909d2265f5c01a272e44a4d63229",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-12-09 round-1328-r3"
   }
  ]
 }
