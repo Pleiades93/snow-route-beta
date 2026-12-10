@@ -900,7 +900,7 @@ const SHEETS = (() => { // the sheet lifecycle owner: opening, detents, gesture 
   /** @param {AppElement} sheet @returns {void} */
   function clearHeight(sheet) { sheet.style.height = ''; sheet.style.maxHeight = ''; }
   /** @param {AppElement} sheet @param {(() => void)|null} [prepare] @param {boolean} [keepHeight] @returns {void} */
-  function open(sheet, prepare, keepHeight) { if (!keepHeight) clearHeight(sheet); if (prepare) prepare(); sheet.classList.add('open'); }
+  function open(sheet, prepare, keepHeight) { if (!keepHeight) clearHeight(sheet); sheet.style.transform = ''; if (prepare) prepare(); sheet.classList.add('open'); } // the transform clear drops a thrown close's stale offset
   /** @param {AppElement} sheet @param {boolean} full @returns {void} */
   function setFull(sheet, full) { if (full) { sheet.classList.add('full'); sheet.style.maxHeight = 'none'; sheet.style.height = sheetFullH(vvHeight()) + 'px'; } else { sheet.classList.remove('full'); clearHeight(sheet); } }
   /** @param {AppElement} sheet @returns {void} */
@@ -919,8 +919,9 @@ const SHEETS = (() => { // the sheet lifecycle owner: opening, detents, gesture 
     sheet.style.height = h + 'px'; sheet.style.maxHeight = 'none'; sheet.style.transform = 'translateY(0px)';
     sheet.classList.remove('full'); sheet.classList.remove('snapping'); // open and dragging stay on: the spring owns the motion, transitions stay off
     springSheet(sheet, 0, h * 1.05, vPx, springTy(sheet), () => {
+      sheet.style.transform = 'translateY(105%)'; // the closed offset in its own units: no computed change, so no transition starts
       sheet.classList.remove('open'); sheet.classList.remove('dragging');
-      sheet.style.transform = ''; clearHeight(sheet);
+      setTimeout(() => { if (!sheet.classList.contains('open')) { sheet.style.transform = ''; clearHeight(sheet); } }, 480); // the geometry clears once the close has landed, as it does for close()
     });
   }
   /** @returns {void} */
@@ -956,7 +957,9 @@ const SHEETS = (() => { // the sheet lifecycle owner: opening, detents, gesture 
       if (!moved) {
         moved = true;
         if (sheet._spring) { cancelSheetSpring(sheet);
+        const liveTy = parseFloat((/translateY\(([\d.]+)px\)/.exec(sheet.style.transform) || [])[1]) || 0; // a transform spring's live offset (a thrown close in flight)
         sheet.style.transform = '';
+        if (liveTy > 0) sheet.style.height = Math.max(SHEET_MIN_PX, sheet.offsetHeight - liveTy) + 'px'; // the catch restarts from the sheet's live visual height, not its frozen one
         startY = e.clientY;
         lastY = e.clientY;
         startH = sheet.offsetHeight;

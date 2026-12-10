@@ -249,6 +249,37 @@ if (xCall) {
 ok('X a programmatic close landing MID-THROW keeps the sheet\'s position: the close continues from the spring\'s live offset (no jump back up) and the sheet ends closed and hidden | ' + JSON.stringify(xOut),
   xOut.sprung === true && xOut.n > 3 && xOut.minAfter >= xOut.xTop - 2 && xOut.end.open === false && xOut.end.vis === 'hidden');
 
+// ---------- Y: catching a thrown sheet mid-flight ----------
+// The catch restarts the drag from the LIVE position.
+await ev(`SHEETS.open($('sheet'), renderStreets); true`);
+await poll(`$('sheet').getBoundingClientRect().top < 500`, 4000); await sleep(250);
+const yPt = await grabPt('sheet');
+await touch('touchStart', [{ x: yPt.x, y: yPt.y, id: 5 }]);
+for (let i = 1; i <= 6; i++) { await touch('touchMove', [{ x: yPt.x, y: yPt.y + i * 35, id: 5 }]); await sleep(16); }
+await ev(`(() => { const el = $('sheet'); const grab = el.querySelector('.grab');
+  window.__yCatch = null;
+  const step = () => { if (window.__yCatch) return;
+    if (!el._spring) { requestAnimationFrame(step); return; }
+    setTimeout(() => { const r0 = el.getBoundingClientRect();
+      const opts = y => ({ bubbles: true, pointerId: 77, clientX: Math.round(r0.left + r0.width / 2), clientY: y, isPrimary: true, pointerType: 'touch' });
+      const y0 = Math.round(r0.top + 24);
+      grab.dispatchEvent(new PointerEvent('pointerdown', opts(y0)));
+      grab.dispatchEvent(new PointerEvent('pointermove', opts(y0 + 14)));
+      const topAfterCatch = Math.round(el.getBoundingClientRect().top);
+      setTimeout(() => { grab.dispatchEvent(new PointerEvent('pointermove', opts(y0 - 60)));
+        setTimeout(() => { grab.dispatchEvent(new PointerEvent('pointermove', opts(y0 - 110)));
+          setTimeout(() => { grab.dispatchEvent(new PointerEvent('pointermove', opts(y0 - 110))); // a settling sample at the same spot: the release velocity reads ~0, not the drag's average
+            setTimeout(() => { grab.dispatchEvent(new PointerEvent('pointerup', opts(y0 - 110)));
+              window.__yCatch = { topBefore: Math.round(r0.top), topAfterCatch }; }, 60); }, 120); }, 60); }, 150);
+    }, 25); };
+  requestAnimationFrame(step); return true; })()`);
+await touch('touchEnd', [{ x: yPt.x, y: yPt.y + 210, id: 5 }]);
+await poll(`!!window.__yCatch`, 5000);
+await poll(`!$('sheet')._spring && $('sheet').classList.contains('open')`, 5000);
+const yOut = await J(`({ c: window.__yCatch, open: $('sheet').classList.contains('open'), vis: getComputedStyle($('sheet')).visibility })`);
+ok('Y catching a THROWN sheet mid-flight restarts the drag from its LIVE position: no snap back up at the catch, and a gentle release after the catch settles it open again | ' + JSON.stringify(yOut),
+  !!yOut.c && Math.abs(yOut.c.topAfterCatch - (yOut.c.topBefore + 14)) <= 24 && yOut.open === true && yOut.vis === 'visible');
+
 // ---------- E: an editor-raised sheet keeps its release height ----------
 await ev(`SHEETS.open($('sheet'), renderStreets); true`); await sleep(650);
 await ev(`NOTEEDIT.openFor = 'Velmar'; renderStreets(); true`); await sleep(800);

@@ -6042,11 +6042,11 @@
    "check": "tests/browser/drive257.mjs",
    "kind": "mutation",
    "files": {
-    "tests/browser/drive257.mjs": "a3799e78ab47ae536898e247b79f4693ea220eff3912f31ef51ec75521481a39"
+    "tests/browser/drive257.mjs": "06cf4b68d16f409d6c43747e359f1f733890a3fde643fdfc62b93c063655ca17"
    },
    "mutation": "parts/app2.js: the drag release's flick-down branch routed back to SHEETS.close (closeDrag(sheet, h, -v * 1000) -> close(sheet)), restoring the Beta 1.329 behaviour - the thrown close leaves on the fixed reversed-curve transition and the release velocity is discarded",
    "red": "drive257 13/16 under the mutation at final check bytes: R-sheet and R-pace FAILED (post-release top-edge rate 0.017 / 0.009 px/ms against the drag's own 1.0 / 1.17 - the brake; f at ~100ms 0.002 / 0.004; fully off at ~431 / ~440 ms) and X FAILED (no spring exists to interrupt); W, T, D, S, O, E stayed green - the mutation isolates the thrown path",
-   "green": "drive257 16/16 PASS at final bytes",
+   "green": "drive257 17/17 PASS at final bytes (R/W/X/Y thrown-path checks). The Codex fix round added Y (the mid-throw catch): red on the pre-fix build, where the catch restarted the drag from the frozen height and the sheet snapped 144px back up (topBefore 818, topAfterCatch 674 against the expected ~832); the M1 mutation also turns Y red by absence (no spring to catch)",
    "issued": "2026-12-10 round-1330"
   },
   {
