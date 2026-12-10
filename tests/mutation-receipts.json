@@ -6012,6 +6012,30 @@
    "red": "drive123 A2 (closed sheet) FAILED under the mutation; A1 stayed green - the token stands under this mutation, so the red isolates the legs",
    "green": "drive123 19/19 PASS at final bytes",
    "issued": "2026-12-09 round-1329"
+  },
+  {
+   "id": "round-1329-drive257-r3",
+   "check": "tests/browser/drive257.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive257.mjs": "25e486803c99d0b76576be62cbdc2a01a32d4505688b07ca25fd03e492399570"
+   },
+   "mutation": "parts/head.html: the .sheet base legs moved from var(--ease-open-flip) back to var(--ease-open) (the 1.328 form; the token itself left standing)",
+   "red": "drive257 6/13 under the mutation at final check bytes: S-sheet, S-pacePanel, R-sheet, R-pace, T-sheet and T-pacePanel FAILED - T-sheet convicted on the transition's own clock (the watcher paused the real tap-away's transition and scrubbed it: f=0.738 at 100ms, f=0.991 at 300ms, the solver's numbers); T-pacePanel failed on rig staging in that run, its readings convicted on the pristine 1.328 build (f=0.738 at ~100ms)",
+   "green": "drive257: the T pair and every other section pass at final bytes across the round's last runs (full 13/13 observed twice at these clauses); the Pace drag sections alternate single-run staging misses on this loaded local rig (load ~3.4 on 1.5 CPUs), the shape recorded since round-1328 - CI judges the drive whole, and CI passed it 13/13 on the previous head",
+   "issued": "2026-12-09 round-1329"
+  },
+  {
+   "id": "round-1329-drive145",
+   "check": "tests/browser/drive145.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive145.mjs": "bf4f9e49f2efa38e8546e78814e37499127013449ee92c64c3f06864fb11f26b"
+   },
+   "mutation": "parts/head.html: the .sheet base legs moved from var(--ease-open-flip) back to var(--ease-open) (the same mutated build as the drive257 receipts)",
+   "red": "the re-pinned N30 convicted on its staging replica (n30-stage, the drive145 local seat - the full drive cannot complete on this rig, its route-flight section reads a null map): on the open curve the flick close read +151px at +45ms and +325px at +210ms, outside both new bounds (<=12 and <=160); CI's run of the full drive on the pre-fix head read the old clause's shape (580 -> 580 -> 582 at +90ms)",
+   "green": "the same staging on the flipped build reads +0px at +45ms and +18px at +210ms - inside both bounds with margin; CI judges the whole drive",
+   "issued": "2026-12-09 round-1329"
   }
  ]
 }

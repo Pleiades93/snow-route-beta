@@ -326,8 +326,8 @@ ok('N28 drag down from full settles back at HALF | ' + JSON.stringify(half), Mat
 hp = await headPt();
 await mDown(hp.x, hp.y); await mMove(hp.x, hp.y + 140); await sleep(60); await mMove(hp.x, hp.y + 260); await sleep(200); await mUp(hp.x, hp.y + 260); await sleep(650);
 ok('N29 drag down from half CLOSES the sheet', await ev(`!$('sheet').classList.contains('open')`));
-// N30/N31: a flick-down close moves off at once (the open
-// curve's fast start) and lands fully closed, geometry cleared.
+// N30/N31: a flick-down close leaves on the reversed curve,
+// gentle start, no dart, no dead pause, and lands closed.
 await ev(`(function(){ renderStreets(); $('sheet').classList.add('open'); })()`); await sleep(650);
 hp = await headPt();
 const topNow = async () => Math.round(await ev(`$('sheet').getBoundingClientRect().top`));
@@ -336,8 +336,9 @@ let fy = hp.y; for (let i = 0; i < 5; i++) { fy += 26; await mMove(hp.x, fy); aw
 await mUp(hp.x, fy);
 const topR = await topNow();
 await sleep(45); const top1 = await topNow();
-await sleep(45); const top2 = await topNow();
-ok('N30 a flick-down close moves off at once (no restart-from-rest pause) | top ' + topR + ' -> ' + top1 + ' -> ' + top2, top1 >= topR && (top2 - topR) >= 45);
+await sleep(165); const top2 = await topNow();
+ok('N30 a flick-down close leaves on the reversed curve: a gentle start, underway by ~210ms, no dart and no dead pause | top ' + topR + ' -> ' + top1 + ' -> ' + top2,
+  top1 >= topR && (top1 - topR) <= 12 && (top2 - topR) >= 8 && (top2 - topR) <= 160);
 await sleep(900);
 const closedState = JSON.parse(await ev(`(() => JSON.stringify({ open: $('sheet').classList.contains('open'), vis: getComputedStyle($('sheet')).visibility, tf: $('sheet').style.transform, h: $('sheet').style.height }))()`));
 ok('N31 the flick close lands fully closed with inline geometry cleared | ' + JSON.stringify(closedState), closedState.open === false && closedState.vis === 'hidden' && closedState.tf === '' && closedState.h === '');

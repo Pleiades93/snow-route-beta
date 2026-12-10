@@ -121,28 +121,40 @@ ok('R-pace release-to-close settles on the CLASS spec: no script-written transfo
 const tapAwayProfile = async (id, openExpr) => {
   await ev(openExpr); await sleep(650);
   const H = await J(`$('${id}').offsetHeight`);
-  await ev(`(() => { window.__trec = []; const el = $('${id}'); const t0 = performance.now();
-    window.__trecT = setInterval(() => { const cs = getComputedStyle(el); const m = /matrix\\(1, 0, 0, 1, 0, ([-\\d.]+)\\)/.exec(cs.transform);
-      window.__trec.push({ t: Math.round(performance.now() - t0), f: m ? parseFloat(m[1]) / (1.05 * ${H}) : 0, vis: cs.visibility }); }, 16);
+  // a watcher pauses the close's transform transition at
+  // the flip, so the profile reads at exact times
+  await ev(`(() => { window.__animT = null; window.__watchOn = true; const el = $('${id}');
+    const grab = () => { if (!window.__watchOn || el.classList.contains('open')) return;
+      const a = el.getAnimations().filter(x => x.transitionProperty === 'transform' && x.playState === 'running').pop();
+      if (a) { a.pause(); window.__animT = a; window.__watchOn = false; window.__obsT.disconnect(); } };
+    window.__obsT = new MutationObserver(grab);
+    window.__obsT.observe(el, { attributes: true, attributeFilter: ['class'] });
+    const step = () => { if (!window.__watchOn) return; grab(); if (window.__watchOn) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
     return true; })()`);
-  await ev(`SHEETS.close($('${id}')); true`);
-  await sleep(900);
-  await ev(`clearInterval(window.__trecT); true`);
-  const rec = await J(`window.__trec`);
+  // a real outside tap on the map: the tap-away door itself,
+  // not the close it funnels into
+  const tapPt = await J(`(() => { const r = $('${id}').getBoundingClientRect();
+    return { x: Math.round(r.left + r.width / 2), y: Math.round(Math.max(120, r.top - 60)) }; })()`);
+  await send('Input.dispatchMouseEvent', { type: 'mousePressed', x: tapPt.x, y: tapPt.y, button: 'left', clickCount: 1 }, S);
+  await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: tapPt.x, y: tapPt.y, button: 'left', clickCount: 1 }, S);
+  const caught = await poll(`!!window.__animT`, 4000);
+  const prof = caught ? await J(`(() => { const el = $('${id}'); const a = window.__animT;
+    const read = () => { const m = /matrix\\(1, 0, 0, 1, 0, ([-\\d.]+)\\)/.exec(getComputedStyle(el).transform);
+      return m ? parseFloat(m[1]) / (1.05 * ${H}) : 0; };
+    a.currentTime = 100; const f100 = read();
+    a.currentTime = 300; const f300 = read();
+    a.play(); return { f100, f300 }; })()`) : null;
+  await poll(`getComputedStyle($('${id}')).visibility === 'hidden'`, 4000);
+  await ev(`window.__watchOn = false; if (window.__obsT) window.__obsT.disconnect(); true`);
   const endState = await J(`({ open: $('${id}').classList.contains('open'), vis: getComputedStyle($('${id}')).visibility })`);
-  return { H, rec, endState };
+  return { H, prof, endState };
 };
 for (const [id, openExpr] of [['sheet', `SHEETS.open($('sheet'), renderStreets); true`], ['pacePanel', `openPace(); true`]]) {
   const tp = await tapAwayProfile(id, openExpr);
-  // the window anchors on the visibility flip minus the
-  // 420 ms duration, so dispatch lag cannot shift it
-  const flip = tp.rec.find(s => s.vis === 'hidden');
-  const t0m = flip ? flip.t - 420 : null;
-  const t100 = t0m !== null ? nearT(tp.rec, t0m + 100) : null;
-  const t300 = t0m !== null ? nearT(tp.rec, t0m + 300) : null;
-  ok('T-' + id + ' tap-away close runs the opening IN REVERSE: under 25% of the exit travel covered at ~100ms and under 60% at ~300ms (the open curve itself was ~74% gone by ~100ms), closed and hidden by ~900ms | '
-    + JSON.stringify({ flip, t100, t300, end: tp.endState }),
-    tp.rec.length > 5 && !!t100 && !!t300 && t100.f < 0.25 && t300.f > 0.03 && t300.f < 0.6 &&
+  ok('T-' + id + ' tap-away close runs the opening IN REVERSE: under 25% of the exit travel covered at 100ms and under 60% at 300ms on the transition\'s own clock (the open curve itself was ~74% gone by 100ms), closed and hidden after | '
+    + JSON.stringify({ prof: tp.prof, end: tp.endState }),
+    !!tp.prof && tp.prof.f100 < 0.25 && tp.prof.f300 > 0.03 && tp.prof.f300 < 0.6 &&
     tp.endState.open === false && tp.endState.vis === 'hidden');
 }
 
