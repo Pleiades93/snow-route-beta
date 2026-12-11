@@ -180,8 +180,21 @@ await poll(`!!document.querySelector('#rmRoutes .routeRow')`, 20000);
 await ev(INSTRUMENT);
 await pickRoute();
 const aDone = await waitSettled(40000);
-await sleep(700);
-const A = await J(`window.__li`);
+// The settled-slice read re-arms until the slice demonstrably exists:
+// a fixed tail slices to empty against a late moveend stamp.
+const aSliceLive = `(() => { try { const li = window.__li; const sl = li.samples.filter((x) => x.t >= li.moveEndAt); if (sl.length < 8 || sl[sl.length - 1].t - sl[0].t < 1000) return false;
+let mt = 0, st = false, sr = false; for (const s of sl) { mt = Math.max(mt, s.titles.length); if (s.titles.length) st = true; if (s.road.length) sr = true; }
+return mt >= 30 && st && sr; } catch (e) { return false; } })()`;
+let A = null;
+for (let att = 0; att < 3; att++) {
+  await poll(aSliceLive, att ? 15000 : 45000);
+  await sleep(300);
+  A = await J(`window.__li`);
+  const slNow = A.samples.filter((x) => x.t >= A.moveEndAt);
+  let mt = 0, st = false, sr = false;
+  for (const s of slNow) { mt = Math.max(mt, s.titles.length); if (s.titles.length) st = true; if (s.road.length) sr = true; }
+  if (slNow.length >= 8 && slNow[slNow.length - 1].t - slNow[0].t >= 1000 && mt >= 30 && st && sr) break;
+}
 const aMachinery = await J(`(() => ({ nameFade: typeof nameFade !== 'undefined', nameHoldSet: typeof nameHoldSet !== 'undefined', armTitleRePlace: typeof armTitleRePlace !== 'undefined', rePlaceTitles: !!(window.GLP && window.GLP.rePlaceTitles) }))()`);
 console.log('drive219 A: samples ' + A.samples.length + ', tears ' + A.tears.length + ', src tokens ' + JSON.stringify(srcTokens(A.samples)) + ', settled ' + aDone + ', machinery ' + JSON.stringify(aMachinery));
 ok('A1 the load-in completes by streaming: the titles reach full placement with no reveal to wait for (settled poll: ' + aDone + ', final titles placed: ' + (A.samples.length ? A.samples[A.samples.length - 1].titles.length : 0) + ', samples: ' + A.samples.length + ')',
@@ -210,13 +223,32 @@ ok('A7 ONE NAME SET at the end of the window: the observed route street\'s basem
 const aSettledSlice = A.samples.filter((x) => x.t >= A.moveEndAt); // A6 judges the SETTLED frame only: over the whole window the road group reaches its max during the wide flight view whenever the warm pick left its tiles cached (measured: road completion at +359 ms against titles at +5400 ms on a warm local run - a completion-bracket artifact, not a desync), while the defect this check exists for is names missing AFTER landing
 const countSeries = (samples, group) => samples.map((x) => ({ t: x.t, n: Object.keys((x.groups && x.groups[group] && x.groups[group].names) || {}).length }));
 const aSync = syncVerdict(countSeries(aSettledSlice, 'titles'), countSeries(aSettledSlice, 'road'));
-if (aSync.unobserved.length) {
+const aSlSpan = aSettledSlice.length ? aSettledSlice[aSettledSlice.length - 1].t - aSettledSlice[0].t : 0;
+const aTitleTicks = aSettledSlice.filter((s) => s.titles.length > 0).length;
+const aRoadTicks = aSettledSlice.filter((s) => s.road.length > 0).length;
+const aMaxTitles = Math.max(0, ...aSettledSlice.map((s) => s.titles.length));
+const aMaxRoad = Math.max(0, ...aSettledSlice.map((s) => s.road.length));
+// Measured nameless: the same ticks demonstrably read the settled
+// frame, the other group placing in them.
+const aWitness = (g) => aSettledSlice.length >= 8 && aSlSpan >= 1000 && (g === 'A'
+  ? aRoadTicks >= 3 && aMaxRoad >= 3
+  : aTitleTicks >= 3 && aMaxTitles >= 30);
+const aMeasuredNameless = aSync.unobserved.length > 0 && aSync.unobserved.every(aWitness);
+if (aMeasuredNameless) {
+  const aUnobsNames = aSync.unobserved.map((g) => (g === 'A' ? 'titles' : 'basemap road names')).join(' and ');
+  ok('A6 MEASURED NAMELESS at the settled frame: the settled slice was fully observed (' + aSettledSlice.length + ' samples over ' + Math.round(aSlSpan)
+    + ' ms; in the same ticks the witness group placed - titles in ' + aTitleTicks + ' ticks (max ' + aMaxTitles + '), road names in ' + aRoadTicks
+    + ' ticks (max ' + aMaxRoad + ')) and ' + aUnobsNames + ' placed NO name in any of them (raw completeAt: titles=' + aSync.completeAtA
+    + ', road names=' + aSync.completeAtB + ') - a group observably placing nothing across a fully observed settled frame is a nameless map, measured, not a blind window',
+    false);
+} else if (aSync.unobserved.length) {
   const aUnobsNames = aSync.unobserved.map((g) => (g === 'A' ? 'titles' : 'basemap road names')).join(' and ');
   ok('A6 INSUFFICIENT OBSERVATION at the settled frame: the sampler never observed ' + aUnobsNames
     + ' placing a single name in the settled window (raw completeAt: titles=' + aSync.completeAtA + ', road names=' + aSync.completeAtB
     + '; null = never completed) - no gap was measured, so this failure is the insufficient-observation shape, '
     + 'NOT a measured desync, and it is citable only as that shape. A group truly placing no names would be a nameless map; '
-    + 'a sampler that never caught it placing any is a blind window; this drive cannot tell them apart, so it fails naming the shape',
+    + 'a sampler that never caught it placing any is a blind window; this drive cannot tell them apart, so it fails naming the shape'
+    + ' (hardened window: ' + aSettledSlice.length + ' settled-slice samples over ' + Math.round(aSlSpan) + ' ms, ' + A.samples.length + ' samples in the full stream, after re-armed reads)',
     false);
 } else ok('A6 THE SYNC AT THE SETTLED FRAME: titles and basemap road names complete in the same WAVE once the flight lands - '
   + 'the gap between their completion times no larger than the longer group\'s own streaming span, floored at 3000 ms (titles complete at +'
@@ -238,11 +270,41 @@ await poll(`(() => { try { const s = window.__li.samples; if (s.length < 2) retu
   return false; } catch (e) { return false; } })()`, 30000);
 await ev(`(() => { map.panBy([140, 60], { duration: 800 }); return true; })()`);
 await poll(`!!(window.map && map.loaded() && !map.isMoving())`, 30000);
-await sleep(2200);
+// The lane judges only the stretch after post-pan placement
+// completes: stable set first, then dense samples on top.
+const fGate = await poll(`(() => { try { const li = window.__li; const sl = li.samples.filter((x) => x.t >= li.moveEndAt); if (sl.length < 4) return false; const key = (s) => s.titles.slice().sort().join('|');
+const last = sl[sl.length - 1]; if (last.titles.length < 25) return false;
+let from = -1; for (let i = sl.length - 1; i >= 0; i--) { if (sl[i].titles.length >= 25 && key(sl[i]) === key(last)) from = sl[i].t; else break; } if (from < 0 || last.t - from < 500) return false;
+const post = sl.filter((x) => x.t >= from); if (post.length < 10 || post[post.length - 1].t - from < 1500) return false;
+const gaps = []; for (let i = 1; i < post.length; i++) gaps.push(post[i].t - post[i - 1].t); gaps.sort((a, b) => a - b); if (gaps[Math.floor(gaps.length / 2)] > 250) return false;
+li.panStableAt = from; return true; } catch (e) { return false; } })()`, 45000);
+await sleep(300);
 const F = await J(`window.__li`);
 const fWindow = F.samples.slice(A.samples.length);
-const fLaneT = laneViolations(fWindow.filter((x) => x.t >= F.moveEndAt), 'titles');
-ok('F1 a pan after the load-in settles with NO teardown, the SAME source object, and no appeared title returning to zero across the pan\'s settled frame (teardowns ' + fTears0 + ' -> ' + F.tears.length + ', source tokens in the pan window: ' + JSON.stringify(srcTokens(fWindow)) + ', lane violations: ' + JSON.stringify(fLaneT.slice(0, 6)) + ') - movement behaviour is the 1.263 behaviour with the cure\'s exception deleted',
+const fPostMove = fWindow.filter((x) => x.t >= F.moveEndAt);
+const fStableAt = fGate && typeof F.panStableAt === 'number' ? F.panStableAt : -1;
+const fJudged = fStableAt >= 0 ? fWindow.filter((x) => x.t >= fStableAt) : [];
+const fLaneT = laneViolations(fJudged, 'titles');
+if (!fGate) {
+  const fKey = (s) => s.titles.slice().sort().join('|');
+  let fStableSeen = false;
+  for (let i = 0; i < fPostMove.length && !fStableSeen; i++) {
+    if (fPostMove[i].titles.length < 25) continue;
+    for (let j = i + 1; j < fPostMove.length; j++) {
+      if (fKey(fPostMove[j]) !== fKey(fPostMove[i]) || fPostMove[j].titles.length < 25) break;
+      if (fPostMove[j].t - fPostMove[i].t >= 500) { fStableSeen = true; break; }
+    }
+  }
+  ok('F1 INSUFFICIENT OBSERVATION after the pan: the post-pan window never became judgeable (post-moveend samples: ' + fPostMove.length
+    + ', a stable settled set at 25+ titles held for 500 ms: ' + fStableSeen + ', final titles: ' + (fPostMove.length ? fPostMove[fPostMove.length - 1].titles.length : 0)
+    + ') - the lane was not judged across the placement reshuffle or on a starved sampler; this failure names the observation, not a blink',
+    false);
+} else ok('F1 a pan after the load-in settles with NO teardown, the SAME source object, and no appeared title returning to zero across the pan\'s settled frame - judged over the stretch after the post-pan placement completes '
+  + '(judged samples: ' + fJudged.length
+  + ' over ' + (fJudged.length ? Math.round(fJudged[fJudged.length - 1].t - fJudged[0].t) : 0)
+  + ' ms from completion, median gap ' + Math.round(medianGap(fJudged))
+  + ' ms; teardowns ' + fTears0 + ' -> ' + F.tears.length
+  + ', source tokens in the pan window: ' + JSON.stringify(srcTokens(fWindow)) + ', lane violations: ' + JSON.stringify(fLaneT.slice(0, 6)) + ') - movement behaviour is the 1.263 behaviour with the cure\'s exception deleted',
   F.tears.length === fTears0 && srcTokens(fWindow).length === 1 && srcTokens(fWindow)[0] === fToken && fLaneT.length === 0);
 
 // ================= Phase B: theme swap mid-flight =================

@@ -15885,6 +15885,12 @@
     "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
    },
    "issued": "Round 1.332 (Beta 1.332, 2026-12-10): the Pace set exactly as sampled - the detail's Back button moves to the Pace title row, the detail meta block is removed, the sub-line carries the total time"
+  },
+  {
+   "id": "drive219-hardening",
+   "kind": "machinery-exempt",
+   "reason": "Test-only round: drive219's A6 and F1 sampler windows hardened (re-armed settled-slice read with a measured-nameless witness; post-pan completion + density gate) after two straight nightly failures on this drive; lane-judge.mjs byte-identical, no parts/ surface changes, so there are no anchors to enumerate.",
+   "issued": "2026-12-11 drive219-hardening"
   }
  ]
 }

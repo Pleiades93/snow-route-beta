@@ -6336,6 +6336,19 @@
    "red": "drive88 dies at its line-50 reload on this rig before P3 (the recorded local-shell loadRoute shape, seen on both builds); P3's exact read and condition staged in a replica on the 1.331 build read sub 'Route 5W - 3 streets - finished 1:26 AM' (middle dots in the original), hasMeta true, wantSub '30min' - the P3 condition reads false",
    "green": "drive88 17/17 PASS on the new build at the pre-wrap bytes; at the final wrapped bytes (line wraps inside the P3 read only, for the limits judge) the drive kept dying at the same line-50 race, and P3's exact wrapped read staged in a replica on the new build reads the condition true (sub 'Route 5W - 3 streets - 30min', hasMeta false) - CI judges the drive",
    "issued": "2026-12-10 round-1332-r3"
+  },
+  {
+   "id": "drive219-hardening-drive219",
+   "check": "tests/browser/drive219.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive219.mjs": "13d5cb3196433bab52136950fe7747449076d6d251f61e313621e31baed27d34",
+    "tests/browser/lane-judge.mjs": "2603d2d2520e0705618d138f7b713490d6e159b09ed9d57d5604fbd7ec93f6b4"
+   },
+   "mutation": "two staged mutations in work-dir copies of the final drive (beta1/work/drive219-hardening-2026-12-11/): (1) mut-a6-nameless - every basemap road-group layer removed before the graded pick, so the road group can place no name ever; (2) mut-f1-blink - a watcher waits for the pan's moveend plus the same 500 ms stable-set signal the new gate uses, then sets streetnamespt1's text-opacity to 0 for 2500 ms inside the judged stretch (the copy's post-gate tail is 1500 ms so the blink lands inside it)",
+   "red": "at the final bytes: (1) A6 FAILS as MEASURED NAMELESS - the settled slice was fully observed (1481 samples over 75973 ms; titles placed in 1481 ticks, max 32; road names in 0 ticks) and the road group placed no name in any of them (mut-a6-final.out); (2) F1 FAILS with lane violations exactly [Ferrari, Angie, Topper, Tina] - streetnamespt1's four post-pan names, judged over 48 samples / 8884 ms from completion at median gap 57 ms (mut-f1-final.out)",
+   "green": "unstaged drive219 at the same final bytes: 38/38 PASS locally (hardened-local-final.out), F1 judged over the gated stretch with no violations, A6 a measured sync verdict; selftest-lane219 30/30 against the byte-identical judge (sha256 2603d2d2...)",
+   "issued": "2026-12-11 drive219-hardening"
   }
  ]
 }
