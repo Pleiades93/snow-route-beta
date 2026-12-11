@@ -6108,6 +6108,234 @@
    "red": "drive123 17/19 on the 1.330 build at final check bytes: A1 FAILED (--ease-sheet-close reads empty on that tree), A2 FAILED (the closed sheet's fn reads cubic-bezier(0.72,0,0.78,0.1)); all else green",
    "green": "drive123 19/19 PASS at final bytes on the 1.331 build: A1 reads --ease-sheet-close as cubic-bezier(.42,0,.58,1), A2's closed fn is cubic-bezier(0.42,0,0.58,1) at the same 0.42s with the height legs intact",
    "issued": "2026-12-10 round-1331"
+  },
+  {
+   "id": "round-1332-drive258",
+   "check": "tests/browser/drive258.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/drive258.mjs": "fd8ccf078483e10936b08b5aab0ac2692eddd00a0df2db81f7cbe8133fd0d07d"
+   },
+   "mutation": "the Beta 1.331 tree (the pace-back sample's scratch copy; parts identical to main 38b60940 - no #cvBackBtn, the detail head carries its own button, the detail renders its .cvMeta block, the sub-line ends with the finish time); the final check bytes were copied in and the tree assembled",
+   "red": "drive258 3/14 at final check bytes on the 1.331 build: M1, D1-D4, G1, G2, L1 (the grid-to-Streets gap read 47), I1, I2, K1 FAILED; the survivors P0, D5, S1 stayed green - the red isolates the round's four items",
+   "green": "drive258 14/14 PASS on the 1.332 build: insets 14 == 14, button box 36, centres 500 == 500, gap 47 -> 0, arrow ink rows 30..49 == the B rows 30..49 with weighted edges -0.498 / -0.485 device px, the sub-line exactly the route, count and '3hr 16min', a real tap on Back returns with the staged scroll restored",
+   "issued": "2026-12-10 round-1332"
+  },
+  {
+   "id": "round-1332-drive88",
+   "check": "tests/browser/drive88.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/drive88.mjs": "32f403685c9a5789b1f92cf5f13fcb9d0a1f559c0e83345f1facde50ed42a6b6"
+   },
+   "mutation": "the Beta 1.331 tree (the pace-back sample's scratch copy; parts identical to main 38b60940 - no #cvBackBtn, the detail head carries its own button, the detail renders its .cvMeta block, the sub-line ends with the finish time); the final check bytes were copied in and the tree assembled",
+   "red": "drive88 dies at its line-50 reload on this rig before P3 (the recorded local-shell loadRoute shape, seen on both builds); P3's exact read and condition staged in a replica on the 1.331 build read sub 'Route 5W - 3 streets - finished 1:26 AM' (middle dots in the original), hasMeta true, wantSub '30min' - the P3 condition reads false",
+   "green": "drive88 17/17 PASS on the 1.332 build, the line-50 race clearing on the re-run",
+   "issued": "2026-12-10 round-1332"
+  },
+  {
+   "id": "round-1332-drive89",
+   "check": "tests/browser/drive89.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/drive89.mjs": "41d2c2eae61ec06078079b9a7fc410e068b07d7301b73c09ededc4e9264f9727"
+   },
+   "mutation": "the Beta 1.331 tree (the pace-back sample's scratch copy; parts identical to main 38b60940 - no #cvBackBtn, the detail head carries its own button, the detail renders its .cvMeta block, the sub-line ends with the finish time); the final check bytes were copied in and the tree assembled",
+   "red": "on the 1.331 build the drive dies at the T6 step: $('cvBackBtn') is null and the click throws - the button T6 taps does not exist there",
+   "green": "drive89 15/15 PASS on the 1.332 build (a first run read 14/15 with the starved-sampling T4 shape, green on the standing re-run)",
+   "issued": "2026-12-10 round-1332"
+  },
+  {
+   "id": "round-1332-drive123",
+   "check": "tests/browser/drive123.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/drive123.mjs": "f38cdf3bcdfad155b44458f76adcb3999af37a412bebbc776d3784b3dd7752f3"
+   },
+   "mutation": "the Beta 1.331 tree (the pace-back sample's scratch copy; parts identical to main 38b60940 - no #cvBackBtn, the detail head carries its own button, the detail renders its .cvMeta block, the sub-line ends with the finish time); the final check bytes were copied in and the tree assembled",
+   "red": "drive123 18/19 on the 1.331 build at final check bytes: only A6 FAILED - the Pace head reads no buttons where the re-pin expects the one hidden cvBackBtn",
+   "green": "drive123's A6 passes on the 1.332 build; the local run read 17/19 with only the recorded local A8 offline-download family failing - CI judges the drive",
+   "issued": "2026-12-10 round-1332"
+  },
+  {
+   "id": "round-1332-drive145",
+   "check": "tests/browser/drive145.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/drive145.mjs": "9f632bcd477ed4baf23fcc349634f3e0dc6d9d750620c47a4bea4a4ae2bc1c18"
+   },
+   "mutation": "the Beta 1.331 tree (the pace-back sample's scratch copy; parts identical to main 38b60940 - no #cvBackBtn, the detail head carries its own button, the detail renders its .cvMeta block, the sub-line ends with the finish time); the final check bytes were copied in and the tree assembled",
+   "red": "drive145's sheet sections cannot complete on this rig (recorded standing shape); N15's exact read staged in a replica on the 1.331 build: the Pace sheet head carries 0 buttons - the N15 condition reads false",
+   "green": "the same read on the 1.332 build is covered by drive246 A1 (the Pace head carries exactly cvBackBtn, display none) and drive192's D-bounds (the one head button in bounds, day and night); drive145 itself is CI-judged",
+   "issued": "2026-12-10 round-1332"
+  },
+  {
+   "id": "round-1332-drive187",
+   "check": "tests/browser/drive187.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/drive187.mjs": "5b3c59af1ae7091870dad9fb76e4c0e17fcdeb5006e9e519d932f7a240058538"
+   },
+   "mutation": "the Beta 1.331 tree (the pace-back sample's scratch copy; parts identical to main 38b60940 - no #cvBackBtn, the detail head carries its own button, the detail renders its .cvMeta block, the sub-line ends with the finish time); the final check bytes were copied in and the tree assembled",
+   "red": "drive187 16/19 on the 1.331 build at final check bytes: B3a, B3f, B4b FAILED (the meta block present; the sub-lines end with finish times); B3b's retired-evidence negatives pass on both builds",
+   "green": "drive187 19/19 PASS on the 1.332 build",
+   "issued": "2026-12-10 round-1332"
+  },
+  {
+   "id": "round-1332-drive188",
+   "check": "tests/browser/drive188.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/drive188.mjs": "79754df6d5d4da30ff08a2a368e8c875fbe58b03725252be9292341c2ee099aa"
+   },
+   "mutation": "the Beta 1.331 tree (the pace-back sample's scratch copy; parts identical to main 38b60940 - no #cvBackBtn, the detail head carries its own button, the detail renders its .cvMeta block, the sub-line ends with the finish time); the final check bytes were copied in and the tree assembled",
+   "red": "drive188 14/15 on the 1.331 build at final check bytes: only A4 FAILED - the detail sub-line ends with the finish time, not the row's total time",
+   "green": "drive188 15/15 PASS on the 1.332 build",
+   "issued": "2026-12-10 round-1332"
+  },
+  {
+   "id": "round-1332-drive192",
+   "check": "tests/browser/drive192.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/drive192.mjs": "2fbb7bd472c8f34a556408da64cb23bc528dc2f605cea28c75fa16bb5e3966f3"
+   },
+   "mutation": "the Beta 1.331 tree (the pace-back sample's scratch copy; parts identical to main 38b60940 - no #cvBackBtn, the detail head carries its own button, the detail renders its .cvMeta block, the sub-line ends with the finish time); the final check bytes were copied in and the tree assembled",
+   "red": "drive192 47/54 on the 1.331 build at final check bytes: P8 FAILED and all six pacePanel D-bounds FAILED (head button count 0 where the re-pin expects the one head button in bounds); the detent sections passed that run",
+   "green": "drive192 on the 1.332 build: the first run read 53/54 with only the old P8 text failing (since re-pinned); the second read 52/54 with P8 and the D-bounds green and only the recorded local D-detent family missing - CI judges the drive",
+   "issued": "2026-12-10 round-1332"
+  },
+  {
+   "id": "round-1332-drive246",
+   "check": "tests/browser/drive246.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/drive246.mjs": "527d34eec683fc14920100c12ca528539b0d2368c7599a197fd913f173765ee0"
+   },
+   "mutation": "the Beta 1.331 tree (the pace-back sample's scratch copy; parts identical to main 38b60940 - no #cvBackBtn, the detail head carries its own button, the detail renders its .cvMeta block, the sub-line ends with the finish time); the final check bytes were copied in and the tree assembled",
+   "red": "drive246 9/10 on the 1.331 build at final check bytes: only A1 FAILED - the Pace head carries no button",
+   "green": "drive246 10/10 PASS on the 1.332 build",
+   "issued": "2026-12-10 round-1332"
+  },
+  {
+   "id": "round-1332-drive254",
+   "check": "tests/browser/drive254.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/drive254.mjs": "0d2ce520412c41802a5d398c8830e750d44dd023551756ddabd6db7e6a1f7769"
+   },
+   "mutation": "the Beta 1.331 tree (the pace-back sample's scratch copy; parts identical to main 38b60940 - no #cvBackBtn, the detail head carries its own button, the detail renders its .cvMeta block, the sub-line ends with the finish time); the final check bytes were copied in and the tree assembled",
+   "red": "drive254 22/23 on the 1.331 build at final check bytes: only D1 FAILED - the detail still carries its meta block",
+   "green": "drive254 23/23 PASS on the 1.332 build",
+   "issued": "2026-12-10 round-1332"
+  },
+  {
+   "id": "round-1332-drive255",
+   "check": "tests/browser/drive255.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/drive255.mjs": "ecd2d9e226adc7dc3123f1cc66504418ce543de896cb241711f1a32410d006d1"
+   },
+   "mutation": "the Beta 1.331 tree (the pace-back sample's scratch copy; parts identical to main 38b60940 - no #cvBackBtn, the detail head carries its own button, the detail renders its .cvMeta block, the sub-line ends with the finish time); the final check bytes were copied in and the tree assembled",
+   "red": "no red, by the claim's shape: drive255 reads 18/18 on the 1.331 build too - K is a preservation claim (the old button shared the .cvBack class and the same backToCleans action, so the re-aimed selector clicks it there); the seat move itself is convicted by drive258 M1/D1/K1 and drive246 A1",
+   "green": "drive255 18/18 PASS on the 1.332 build: K1 asserts the panel restored exactly (detent, height, scroll) through the new seat",
+   "issued": "2026-12-10 round-1332"
+  },
+  {
+   "id": "round-1332-proof-1228",
+   "check": "tests/proof/proof-1228.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/proof/proof-1228.mjs": "d6fd7228313e013b63a13aaebce00419ab291493c2229cf09b06c31dfa1a3da3"
+   },
+   "mutation": "the Beta 1.331 tree (the pace-back sample's scratch copy; parts identical to main 38b60940 - no #cvBackBtn, the detail head carries its own button, the detail renders its .cvMeta block, the sub-line ends with the finish time); the final check bytes were copied in and the tree assembled",
+   "red": "proof-1228 19 passed / 1 failed on the 1.331 parts: 1f FAILED - the night line names the retired .cvHead seat",
+   "green": "proof-1228 20 passed / 0 failed on the 1.332 parts",
+   "issued": "2026-12-10 round-1332"
+  },
+  {
+   "id": "round-1332-proof-1299",
+   "check": "tests/proof/proof-1299.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/proof/proof-1299.mjs": "ca905eee32cdd3357009e926ecd6a637ef8b51e98723c0414940a4623435c93a"
+   },
+   "mutation": "the Beta 1.331 tree (the pace-back sample's scratch copy; parts identical to main 38b60940 - no #cvBackBtn, the detail head carries its own button, the detail renders its .cvMeta block, the sub-line ends with the finish time); the final check bytes were copied in and the tree assembled",
+   "red": "proof-1299 cannot build its fixture on the 1.331 parts: extraction fails ('function setCvBack( not found') - the round's helper does not exist there; the head and sub-line claims it asserts are convicted behaviourally by drive258 D1/D4 and drive187 B3a",
+   "green": "proof-1299 12 passed / 0 failed on the 1.332 parts",
+   "issued": "2026-12-10 round-1332"
+  },
+  {
+   "id": "round-1332-drive258-r2",
+   "check": "tests/browser/drive258.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/drive258.mjs": "b8f21d06f4bbd8f603659b487e23154d7ff74027e7f4e572499504408e924713"
+   },
+   "mutation": "the Beta 1.331 tree (the pace-back sample's scratch copy; parts identical to main 38b60940 - no #cvBackBtn, the detail head carries its own button, the detail renders its .cvMeta block, the sub-line ends with the finish time); the final check bytes were copied in and the tree assembled",
+   "red": "drive258 3/14 at final check bytes on the 1.331 build: M1, D1-D4, G1, G2, L1 (the grid-to-Streets gap read 47), I1, I2, K1 FAILED; the survivors P0, D5, S1 stayed green - the red isolates the round's four items",
+   "green": "drive258 14/14 PASS at final bytes (the header comment trimmed to the limits judge's 20 words after the first issue; no check changed): insets 14 == 14, button box 36, centres 500 == 500, gap 47 -> 0, arrow ink rows 30..49 == the B rows, weighted edges -0.498 / -0.485 device px, a real tap on Back returns with the staged scroll restored",
+   "issued": "2026-12-10 round-1332-r2"
+  },
+  {
+   "id": "round-1332-drive88-r2",
+   "check": "tests/browser/drive88.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/drive88.mjs": "4c7c25b3ae40edd6077685ae48d04b53d7de4d3a39d14f16b90bb0731f6406e8"
+   },
+   "mutation": "the Beta 1.331 tree (the pace-back sample's scratch copy; parts identical to main 38b60940 - no #cvBackBtn, the detail head carries its own button, the detail renders its .cvMeta block, the sub-line ends with the finish time); the final check bytes were copied in and the tree assembled",
+   "red": "drive88 dies at its line-50 reload on this rig before P3 (the recorded local-shell loadRoute shape, seen on both builds); P3's exact read and condition staged in a replica on the 1.331 build read sub 'Route 5W - 3 streets - finished 1:26 AM' (middle dots in the original), hasMeta true, wantSub '30min' - the P3 condition reads false",
+   "green": "drive88 17/17 PASS on the new build at the pre-wrap bytes; at the final wrapped bytes (a line wrap inside the P3 read only) the drive kept dying at the same line-50 race across three runs, and P3's exact wrapped read staged in a replica on the new build reads the condition true (sub 'Route 5W - 3 streets - 30min', hasMeta false) - CI judges the drive",
+   "issued": "2026-12-10 round-1332-r2"
+  },
+  {
+   "id": "round-1332-drive89-r2",
+   "check": "tests/browser/drive89.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/drive89.mjs": "16285bbf919cc77f972cc83d62e85c522e3abf95002fdc8780ca6ed0021ef2c9"
+   },
+   "mutation": "the Beta 1.331 tree (the pace-back sample's scratch copy; parts identical to main 38b60940 - no #cvBackBtn, the detail head carries its own button, the detail renders its .cvMeta block, the sub-line ends with the finish time); the final check bytes were copied in and the tree assembled",
+   "red": "on the 1.331 build the drive dies at the T6 step: $('cvBackBtn') is null and the click throws - the button T6 taps does not exist there",
+   "green": "drive89 15/15 PASS at final bytes (the T6 step call wrapped over three lines after the first issue; no check changed)",
+   "issued": "2026-12-10 round-1332-r2"
+  },
+  {
+   "id": "round-1332-drive145-r2",
+   "check": "tests/browser/drive145.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/drive145.mjs": "e97fa066d24526f1eebde9f54e85e4e36b7fd6b5e1ca0c336eb8e305a2a02446"
+   },
+   "mutation": "the Beta 1.331 tree (the pace-back sample's scratch copy; parts identical to main 38b60940 - no #cvBackBtn, the detail head carries its own button, the detail renders its .cvMeta block, the sub-line ends with the finish time); the final check bytes were copied in and the tree assembled",
+   "red": "drive145's sheet sections cannot complete on this rig (recorded standing shape); N15's exact read staged in a replica on the 1.331 build: the Pace sheet head carries 0 buttons - the N15 condition reads false",
+   "green": "the same read on the 1.332 build is covered by drive246 A1 (the Pace head carries exactly cvBackBtn, display none) and drive192's D-bounds (the one head button in bounds, day and night); the N15 line was wrapped for the limits judge after the first issue - drive145 itself is CI-judged",
+   "issued": "2026-12-10 round-1332-r2"
+  },
+  {
+   "id": "round-1332-drive192-r2",
+   "check": "tests/browser/drive192.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/drive192.mjs": "8de64182672cf90a1dcfd2949528c00f71e50351f6ede6c93c492994520d77c5"
+   },
+   "mutation": "the Beta 1.331 tree (the pace-back sample's scratch copy; parts identical to main 38b60940 - no #cvBackBtn, the detail head carries its own button, the detail renders its .cvMeta block, the sub-line ends with the finish time); the final check bytes were copied in and the tree assembled",
+   "red": "drive192 47/54 on the 1.331 build at final check bytes: P8 FAILED and all six pacePanel D-bounds FAILED (head button count 0 where the re-pin expects the one head button in bounds); the detent sections passed that run",
+   "green": "drive192 at final bytes on the 1.332 build: 53/54, the only miss one D-detent section (the recorded local family); P8 and the D-bounds are green in every new-build run - CI judges the drive",
+   "issued": "2026-12-10 round-1332-r2"
+  },
+  {
+   "id": "round-1332-drive88-r3",
+   "check": "tests/browser/drive88.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/drive88.mjs": "4cad975966f87c09d0b7ce1591a93208f6eead570df25eada47badd7c03b44a6"
+   },
+   "mutation": "the Beta 1.331 tree (the pace-back sample's scratch copy; parts identical to main 38b60940); the final check bytes were copied in and the tree assembled",
+   "red": "drive88 dies at its line-50 reload on this rig before P3 (the recorded local-shell loadRoute shape, seen on both builds); P3's exact read and condition staged in a replica on the 1.331 build read sub 'Route 5W - 3 streets - finished 1:26 AM' (middle dots in the original), hasMeta true, wantSub '30min' - the P3 condition reads false",
+   "green": "drive88 17/17 PASS on the new build at the pre-wrap bytes; at the final wrapped bytes (line wraps inside the P3 read only, for the limits judge) the drive kept dying at the same line-50 race, and P3's exact wrapped read staged in a replica on the new build reads the condition true (sub 'Route 5W - 3 streets - 30min', hasMeta false) - CI judges the drive",
+   "issued": "2026-12-10 round-1332-r3"
   }
  ]
 }

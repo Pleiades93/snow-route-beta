@@ -385,6 +385,7 @@
   #sheetBody { flex: 1 1 auto; min-height: 0; }
   .sheetHead { display: flex; align-items: center; gap: 8px; padding: 8px 48px 6px 14px; }
   .sheetTitle { font-size: 16px; font-weight: 700; flex: 1; }
+  #pacePanel .sheetHead { padding-right: 14px; } /* Pace's head seats the Back button: its right inset matches the title's left */
   #rmClose img, #setClose img, #pvClose img { width: 30px; height: 30px; display: block; } /* the artwork at the bottom pair's glyph size (30px) inside the same 44px box; those buttons centre by flex */
   body.kb .sheet { transition: none; } /* the sheet keeps its pre-keyboard size and place (layout variables frozen); its own scroll surfaces the field */
   .modal .card { max-height: calc(var(--vvh, 100dvh) - 44px); overflow-y: auto; } /* a modal card can never outgrow the visible area, keyboard or not */
@@ -501,7 +502,7 @@
   .srow .nmNote { display: inline-flex; color: var(--link); flex-shrink: 0; }
   .srow .nmNote svg, .srow .nmNote img { width: 14px; height: 14px; display: block; } /* the img form fills the same box */
   body.night .srow .sbtn, body.night .srow .nmNote, body.night .noteEd .nedSave, body.night .statgrid .ic,
-  body.night .gb-c, body.night .prow.histRow .sc-t, body.night .cvHead .cvBack, body.night .cvRow .cvNoteIco, body.night .cvRow .cvCamIco { color: #8fa8ff; }
+  body.night .gb-c, body.night .prow.histRow .sc-t, body.night #pacePanel .cvBack, body.night .cvRow .cvNoteIco, body.night .cvRow .cvCamIco { color: #8fa8ff; }
   .noteEd .nedLbl, .phLbl { font-size: 12px; font-weight: 700; letter-spacing: .04em; color: var(--ink); padding-bottom: 6px; }
   .noteEd .nedActs { display: flex; gap: 18px; align-items: center; margin-top: 7px; }
   .noteEd .nedActs .nhint { margin-top: 0; margin-left: auto; }
@@ -540,7 +541,8 @@
   .prow.histRow .sc-t { font-size: 17px; font-weight: 800; color: var(--link); }
   .prow.histRow .sc-t2 { font-size: 12.5px; color: var(--ink-dim); }
   .cvHead { display: block; padding: 8px 2px 0; }
-  .cvHead .cvBack { border: none; background: transparent; color: var(--link); font-size: 14px; font-weight: 600; min-height: 36px; padding: 6px 0; cursor: pointer; }
+  #pacePanel .cvBack { border: none; background: transparent; color: var(--link); font-size: 14px; font-weight: 600; min-height: 36px; padding: 6px 0; cursor: pointer; flex: none; }
+  #pacePanel .cvBackArr { font-size: 24.9px; line-height: 0; position: relative; top: 2px; vertical-align: 0; display: inline-block; transform: translateY(-0.3px); } /* the arrow's ink copies the B's extent at this size and seat */
   .cvHead .cvTtlRow { display: flex; align-items: baseline; }
   .cvHead .cvTtl { font-size: 25px; font-weight: 800; color: var(--ink); flex: none; }
   .cvHead .cvSub { font-size: 13.5px; color: #9a9aa2; margin-left: 8px; }
@@ -1197,7 +1199,7 @@ html.theme-swap *:not(.nbIco), html.theme-swap *::before, html.theme-swap *::aft
 </div>
 <div id="pacePanel" class="sheet">
   <div class="grab"><div class="grabBar"></div></div>
-  <div class="sheetHead"><div class="sheetTitle">Pace</div></div>
+  <div class="sheetHead"><div class="sheetTitle">Pace</div><button class="cvBack" id="cvBackBtn" type="button" style="display:none"><span class="cvBackArr">‹</span> Back</button></div>
   <div id="paceHead"></div>
   <div id="pacePad"></div>
   <div id="cleanView" style="display:none"></div>

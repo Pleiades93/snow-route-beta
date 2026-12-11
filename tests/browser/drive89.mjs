@@ -102,7 +102,9 @@ ok('T5 after delete: Saved cleans showing, NOT the Streets list', !A.sheetOpen &
 await mark3();
 await ev(`(() => { performReset(); openClean(0); return true; })()`);
 await pollRead(`(() => JSON.stringify({ cvOpen: !$('cleanView').classList.contains('hidden') }))()`, v => v.cvOpen === true, 6000);
-await step(`(() => { $('cleanView').querySelector('.cvBack').click(); return true; })()`, `(() => JSON.stringify({ sheetOpen: $('sheet').classList.contains('open'), paceVis: !$('pacePanel').classList.contains('hidden'), histRows: document.querySelectorAll('.histRow').length }))()`, v => !v.sheetOpen && v.paceVis && v.histRows === 1);
+await step(`(() => { $('cvBackBtn').click(); return true; })()`,
+  `(() => JSON.stringify({ sheetOpen: $('sheet').classList.contains('open'), paceVis: !$('pacePanel').classList.contains('hidden'), histRows: document.querySelectorAll('.histRow').length }))()`,
+  v => !v.sheetOpen && v.paceVis && v.histRows === 1);
 A = JSON.parse(await ev(`(() => JSON.stringify({ sheetOpen: $('sheet').classList.contains('open'), paceVis: !$('pacePanel').classList.contains('hidden'), histRows: document.querySelectorAll('.histRow').length }))()`));
 ok('T6 Back returns to Saved cleans too', !A.sheetOpen && A.paceVis && A.histRows === 1);
 R.exceptions = consoleLog.filter(c => c.type === 'EXCEPTION').map(c => String((c.args && c.args[0]) || c.text || '').slice(0, 220));

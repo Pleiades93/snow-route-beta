@@ -4,13 +4,13 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "canonical_registry_sha256": "81ede0d7d40e5a131552850099bdeeb94c9a971b1c1c6f9a364bd091f96c04f7",
+  "canonical_registry_sha256": "fe5f72505043624e6d35e8b9d072c89afea8bb8aae56f1ee4ce50be9cf5f2fd2",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "canonical": 2061,
-   "included": 2027,
+   "canonical": 2067,
+   "included": 2033,
    "excluded_total": 34,
    "excluded_by_reason": {
     "target outside the repo tree": 20,
@@ -18118,6 +18118,60 @@
    "fix": "Round 1.331 (Beta 1.331, Andrew's ruling, 2026-12-10): the sheets' close runs his picked curve from the close-curve samples - V2 symmetric ease-in-out - on the --ease-sheet-close token at the unchanged 420 ms; the flipped curve's dead start read slow on his phone. This probe pins the token's definition.",
    "added": "2026-12-10",
    "fix_id": "round-1331"
+  },
+  {
+   "id": "r1332-back-btn-markup",
+   "file": "parts/head.html",
+   "type": "grep_present",
+   "pattern": "<button class=\"cvBack\" id=\"cvBackBtn\"",
+   "fix": "Round 1.332 (Beta 1.332, Andrew's ruling, 2026-12-10): the Pace detail's Back button rides the title row, the meta block leaves the detail, and the sub-line ends with the total time - the approved v3 sample built into the app. This probe pins the title-row Back button's markup.",
+   "added": "2026-12-10",
+   "fix_id": "round-1332"
+  },
+  {
+   "id": "r1332-back-inset-rule",
+   "file": "parts/head.html",
+   "type": "grep_present",
+   "pattern": "#pacePanel .sheetHead { padding-right: 14px; }",
+   "fix": "Round 1.332 (Beta 1.332, Andrew's ruling, 2026-12-10): the Pace detail's Back button rides the title row, the meta block leaves the detail, and the sub-line ends with the total time - the approved v3 sample built into the app. This probe pins the scoped head padding that makes Back's right inset equal the title's left.",
+   "added": "2026-12-10",
+   "fix_id": "round-1332"
+  },
+  {
+   "id": "r1332-back-arrow-rule",
+   "file": "parts/head.html",
+   "type": "grep_present",
+   "pattern": ".cvBackArr { font-size: 24.9px",
+   "fix": "Round 1.332 (Beta 1.332, Andrew's ruling, 2026-12-10): the Pace detail's Back button rides the title row, the meta block leaves the detail, and the sub-line ends with the total time - the approved v3 sample built into the app. This probe pins the arrow span's size, whose ink extent copies the capital B's.",
+   "added": "2026-12-10",
+   "fix_id": "round-1332"
+  },
+  {
+   "id": "r1332-sub-total-time",
+   "file": "parts/app3.js",
+   "type": "grep_present",
+   "pattern": "pd.dur ? fmtDurLong(pd.dur.durMs) : 'time not recorded'",
+   "fix": "Round 1.332 (Beta 1.332, Andrew's ruling, 2026-12-10): the Pace detail's Back button rides the title row, the meta block leaves the detail, and the sub-line ends with the total time - the approved v3 sample built into the app. This probe pins the sub-line's total-time segment and its legacy-clean fallback.",
+   "added": "2026-12-10",
+   "fix_id": "round-1332"
+  },
+  {
+   "id": "r1332-meta-out-of-detail",
+   "file": "parts/app3.js",
+   "type": "grep_absent",
+   "pattern": "meta.className = 'cvMeta'",
+   "fix": "Round 1.332 (Beta 1.332, Andrew's ruling, 2026-12-10): the Pace detail's Back button rides the title row, the meta block leaves the detail, and the sub-line ends with the total time - the approved v3 sample built into the app. This probe guards the detail against regrowing its meta block (the summary pop-up's own meta is a different construction and stays).",
+   "added": "2026-12-10",
+   "fix_id": "round-1332"
+  },
+  {
+   "id": "r1332-old-back-gone",
+   "file": "parts/app3.js",
+   "type": "grep_absent",
+   "pattern": "\u2039 Saved cleans",
+   "fix": "Round 1.332 (Beta 1.332, Andrew's ruling, 2026-12-10): the Pace detail's Back button rides the title row, the meta block leaves the detail, and the sub-line ends with the total time - the approved v3 sample built into the app. This probe guards the retired in-detail back button against returning.",
+   "added": "2026-12-10",
+   "fix_id": "round-1332"
   }
  ]
 }

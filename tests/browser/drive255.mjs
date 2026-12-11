@@ -93,7 +93,7 @@ const K0 = await J(`(() => ({ full: $('pacePanel').classList.contains('full'), h
 ok('K0 the staged panel state is real (full detent, scrolled list) | ' + JSON.stringify(K0), K0.full === true && K0.scroll > 0);
 await ev(`openClean(history.length - 1); true`);
 await poll(`!$('cleanView').classList.contains('hidden')`, 10000);
-await ev(`document.querySelector('#cleanView .cvBack').click(); true`); await sleep(300);
+await ev(`document.querySelector('#pacePanel .cvBack').click(); true`); await sleep(300);
 const K1 = await J(`(() => ({ full: $('pacePanel').classList.contains('full'), h: $('pacePanel').style.height,
   scroll: $('pacePad').scrollTop, cvHidden: $('cleanView').classList.contains('hidden'), padShown: $('pacePad').style.display !== 'none' }))()`);
 ok('K1 Back returns the Pace panel EXACTLY as left: same detent, same height, same scroll | ' + JSON.stringify({ K0, K1 }),

@@ -15,8 +15,8 @@ await setVp(430, 932);
 ok('S0 app boots with the map active', await poll(`typeof glOk !== 'undefined' && glOk === true`, 30000));
 
 // ---------- A: the corner X is gone from both sheet heads ----------
-const a = JSON.parse(await ev(`JSON.stringify({ headBtns: document.querySelectorAll('#sheet .sheetHead button, #pacePanel .sheetHead button').length })`));
-ok('A1 neither sheet head carries a close button | ' + JSON.stringify(a), a.headBtns === 0);
+const a = JSON.parse(await ev(`JSON.stringify({ streets: document.querySelectorAll('#sheet .sheetHead button').length, pace: [...document.querySelectorAll('#pacePanel .sheetHead button')].map(b => b.id + ':' + b.style.display) })`));
+ok('A1 neither sheet head carries a close button; the Pace head holds only the hidden detail Back button | ' + JSON.stringify(a), a.streets === 0 && a.pace.length === 1 && a.pace[0] === 'cvBackBtn:none');
 
 // ---------- B: Streets closes on tap-away ----------
 await ev(`$('streetsBtn').click(); true`);

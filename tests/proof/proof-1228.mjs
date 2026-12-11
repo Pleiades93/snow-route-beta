@@ -44,7 +44,7 @@ check('1e: the touch area covers the row height over the pill column (the measur
   rule('.srow .sbtn::after {').includes('left: 0; right: 0; top: -12px; bottom: -27px;'));
 check('1f: the night ink is the pre-existing flip the glyph wore (no new colour)',
   head.includes('body.night .srow .sbtn, body.night .srow .nmNote, body.night .noteEd .nedSave, body.night .statgrid .ic,') &&
-  head.includes('body.night .gb-c, body.night .prow.histRow .sc-t, body.night .cvHead .cvBack, body.night .cvRow .cvNoteIco, body.night .cvRow .cvCamIco { color: #8fa8ff; }'));
+  head.includes('body.night .gb-c, body.night .prow.histRow .sc-t, body.night #pacePanel .cvBack, body.night .cvRow .cvNoteIco, body.night .cvRow .cvCamIco { color: #8fa8ff; }'));
 check('1g: the note mark still stamps beside the pill', app2.includes("d.querySelector('.nmNote').innerHTML = ICONS.note;"));
 
 // ---------- The presses are separate ----------

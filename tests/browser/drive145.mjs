@@ -62,7 +62,9 @@ ok('N9c the menu X closes the full-screen menu', await ev(`!$('routeMenu').class
 
 // menu consistency: menus carry the others' closers - sheets
 // share tap-away and swipe; the route menu keeps its circle
-ok('N15 the sheet heads carry no close button - tap-away and swipe close the sheets', await ev(`document.querySelectorAll('.sheet .sheetHead button').length === 0`));
+ok('N15 the sheet heads carry no close button - tap-away and swipe close the sheets; the one head button is Pace\'s detail Back, hidden on the main view',
+  await ev(`(() => { const bs = [...document.querySelectorAll('.sheet .sheetHead button')];
+    return bs.length === 1 && bs[0].id === 'cvBackBtn' && bs[0].style.display === 'none'; })()`));
 ok('N15c no corner-X artwork is stamped anywhere - the corner job retired with its buttons', await ev(`![...document.querySelectorAll('img')].some(i => i.getAttribute('src') === GLYPH_X.corner)`));
 await ev(`$('routesBtn').click(); true`); await poll(`$('routeMenu').classList.contains('open')`, 5000);
 ok('N15b the route menu close is the bare white X at bottom centre, no circle (Beta 1.80, Andrew - option E of six)', await ev(`(function(){ var b = document.getElementById('rmClose'); var cs = getComputedStyle(b); var r = b.getBoundingClientRect(); return cs.display !== 'none' && r.width === 44 && r.height === 44 && cs.backgroundColor === 'rgba(0, 0, 0, 0)' && cs.color === 'rgb(255, 255, 255)' && cs.fontSize === '30px' && cs.fontWeight === '800' && Math.abs((r.left + r.width / 2) - innerWidth / 2) <= 2 && (innerHeight - r.bottom) <= 90; })()`));

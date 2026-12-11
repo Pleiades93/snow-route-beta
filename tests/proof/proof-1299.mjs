@@ -63,7 +63,7 @@ const context = vm.createContext({
   setTimeout: (fn, ms) => { timers.set(++serial, { fn, ms }); return serial; },
   clearTimeout: id => timers.delete(id),
   fmtDate3: value => value, fmtClock: date => String(date.getTime()), fmtHM: ms => ms + 'ms',
-  fmtDur: ms => ms + 'ms', fmtRate: rate => String(rate), fmtWhen: value => value,
+  fmtDur: ms => ms + 'ms', fmtDurLong: ms => ms + 'ms', fmtRate: rate => String(rate), fmtWhen: value => value,
   dispName: name => name, // the full-name mapping is pinned live by drive250; here names pass through
   statCell: (icon, value, label) => '[' + icon + '/' + value + '/' + label + ']',
   ICONS: { note: 'note icon' },
@@ -72,6 +72,7 @@ const open = vm.runInContext(app3.match(/^const CLEAN_DEL_MIN_ARM_MS = [^;]+;/m)
   extractFn(app3, 'function photoRefs(') + '\n' + extractFn(app3, 'function revokeTileUrls(') + '\n' +
   extractFn(app3, 'function bareNoteLine(') + '\n' + extractFn(app3, 'function cleanMetaText(') + '\n' +
   extractFn(app3, 'function cleanFactsCells(') + '\n' +
+  extractFn(app3, 'function setCvBack(') + '\n' +
   extractFn(app3, 'function renderCleanSummary(') + '\n' + extractFn(app3, 'function renderCleanStreetRows(') + '\n' +
   extractFn(app3, 'function renderCleanNotedOnlyRows(') + '\n' + extractFn(app3, 'function createCleanShareControl(') + '\n' +
   extractFn(app3, 'function createCleanDeleteControl(') + '\n' +
@@ -84,15 +85,16 @@ const view = nodes.cleanView;
 open(9);
 check('missing index changes neither selection nor sheet', !events.length && context.cleanIdx === -1 && view.scrollTop === 42);
 open(1);
-const [head, stats, meta, section, rowA, rowB, rowC, notesHeading, rowD, rowE, share, del] = view.children;
+const [head, stats, section, rowA, rowB, rowC, notesHeading, rowD, rowE, share, del] = view.children;
 check('valid index disarms old confirmation and seats detail in Pace after deselection',
   equal(events, ['deselect', 'detail:1', 'open']) && context.cleanIdx === 1 && context.cleanDelArmed === false &&
   Number.isNaN(context.cleanDelArmedAt) && nodes.paceHead.style.display === 'none' && nodes.pacePad.style.display === 'none' &&
   !view.classList.contains('hidden') && view.style.display === '' && view.scrollTop === 0);
-check('header, stats, and meta use the selected clean in the summary form',
-  head.querySelector('.cvTtl').textContent === at && head.querySelector('.cvBack').onclick === backToCleans &&
+check('header and stats use the selected clean in the summary form; no back button or meta rides the detail',
+  head.querySelector('.cvTtl').textContent === at && head.querySelector('.cvBack') === null &&
+  (head.querySelector('.cvSub').textContent || '').includes('· 3 streets · 20ms') && !(head.querySelector('.cvSub').textContent || '').includes('finished') &&
   stats.html === '[list/3/STREETS DONE][road/87/STRETCHES DONE][note/2/NOTES][camera/0/PHOTOS]' &&
-  meta.textContent === 'Started ' + stamp + ' · Finished ' + stamp + '\nTotal elapsed 50ms' &&
+  !view.children.some(c => c.className === 'cvMeta') &&
   section.textContent === 'Streets');
 check('street rows carry the time completed only - no span, no one-go, no evidence',
   rowA.children[0].querySelector('.cvTm').textContent === String(stamp) &&
@@ -128,7 +130,7 @@ delete nodes.pacePad;
 open(0);
 const emptyDelete = view.children.at(-1);
 check('empty detail replaces old rows and reads honest zeros in the summary cells',
-  view.children.length === 6 && view.children[1].html ===
+  view.children.length === 5 && view.children[1].html ===
   '[list/0/STREETS DONE][road/0/STRETCHES DONE][note/0/NOTES][camera/0/PHOTOS]');
 events.length = 0;
 emptyDelete.onclick({});

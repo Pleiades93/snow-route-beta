@@ -63,11 +63,11 @@ const D1 = await J(`(() => { const cv = $('cleanView');
   const rows = [...cv.querySelectorAll('.cvRow')].map(r => ({ nm: r.querySelector('.cvNm').textContent, tm: r.querySelector('.cvTm').textContent,
     note: !!r.querySelector('.cvNoteIco'), cam: !!r.querySelector('.cvCamIco'), detOpen: r.querySelector('.cvDet').style.display !== 'none' }));
   const share = cv.querySelector('.cvShare'), del = cv.querySelector('.cvDel');
-  return { cells, rows, meta: cv.querySelector('.cvMeta').textContent, all: cv.textContent,
+  return { cells, rows, hasMeta: !!cv.querySelector('.cvMeta'), all: cv.textContent,
     shareAboveDel: !!(share && del) && (share.compareDocumentPosition(del) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0,
     para: /Pace divides/.test(cv.textContent) }; })()`);
-ok('D1 the detail wears the summary form: same four figures, two-line meta, no explanatory paragraph | ' + JSON.stringify(D1.cells),
-  D1.cells['STREETS DONE'] === '3' && D1.cells['NOTES'] === '2' && D1.cells['PHOTOS'] === '3' && D1.meta.split('\n').length === 2 && D1.para === false);
+ok('D1 the detail wears the summary form: same four figures, no meta block, no explanatory paragraph | ' + JSON.stringify(D1.cells),
+  D1.cells['STREETS DONE'] === '3' && D1.cells['NOTES'] === '2' && D1.cells['PHOTOS'] === '3' && D1.hasMeta === false && D1.para === false);
 ok('D2 rows sit CLOSED with the time completed only; note + camera icons ride the Velmar and Astona lines, Mellings bare | ' + JSON.stringify(D1.rows),
   D1.rows.length === 3 && D1.rows.every(r => r.detOpen === false) &&
   D1.rows.every(r => !/span|gap|marked/i.test(r.tm) && /(AM|PM)/.test(r.tm)) &&

@@ -62,10 +62,13 @@ ok('P2 clean archived with its notes (cleaned + not-cleaned streets)', A.h === 1
 ok('P2 live notes cleared for the next clean', A.live === 0 && A.done === 0);
 // Phase 3: clean detail screen
 await ev(`(() => { openClean(0); return true; })()`); await poll(`!$('cleanView').classList.contains('hidden')`, 10000); // T4: poll the terminal state P3 asserts (the clean view open)
-A = JSON.parse(await ev(`(() => { const cv = $('cleanView'); const rows = [...cv.querySelectorAll('.cvRow')]; return JSON.stringify({ open: !cv.classList.contains('hidden'), ttl: cv.querySelector('.cvTtl').textContent, wantTtl: fmtDate3(history[0].at), sub: cv.querySelector('.cvSub').textContent, meta: cv.querySelector('.cvMeta').textContent, rowNames: rows.map(r => r.querySelector('.cvNm').textContent), firstTm: rows[0] ? rows[0].querySelector('.cvTm').textContent : '', sec: (cv.querySelector('.cvSec') || {}).textContent || '' }); })()`));
-// Beta 1.325: the detail meta is the summary two lines; the header form is 1.184's.
-ok('P3 detail opens with the clean totals', A.open && A.ttl === A.wantTtl && /3 streets · finished/.test(A.sub) &&
-  /Started .* · Finished /.test(A.meta) && /Total elapsed/.test(A.meta));
+A = JSON.parse(await ev(`(() => { const cv = $('cleanView'); const rows = [...cv.querySelectorAll('.cvRow')];
+  return JSON.stringify({ open: !cv.classList.contains('hidden'), ttl: cv.querySelector('.cvTtl').textContent, wantTtl: fmtDate3(history[0].at), sub: cv.querySelector('.cvSub').textContent,
+  hasMeta: !!cv.querySelector('.cvMeta'), wantSub: fmtDurLong(histDur(history[0]).durMs),
+  rowNames: rows.map(r => r.querySelector('.cvNm').textContent), firstTm: rows[0] ? rows[0].querySelector('.cvTm').textContent : '', sec: (cv.querySelector('.cvSec') || {}).textContent || '' }); })()`));
+// the detail header carries the date and the total-time sub-line; the meta lives in the summary only
+ok('P3 detail opens with the clean totals', A.open && A.ttl === A.wantTtl && A.sub.includes('3 streets · ' + A.wantSub) &&
+  !A.sub.includes('finished') && A.hasMeta === false);
 // Beta 1.167 (B3): no side stamps in this seed, so the first street's time is the stamp-less GAP figure
 ok('P3 streets in mark order with the time completed only on each row (Beta 1.325: no gap, no span, no suffix)',
   JSON.stringify(A.rowNames.slice(0, 3)) === JSON.stringify(['Velmar Drive', 'Mellings Drive', 'Astona Boulevard']) && !/gap|span|marked/.test(A.firstTm) && /(AM|PM)/.test(A.firstTm));

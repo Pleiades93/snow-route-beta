@@ -41,18 +41,21 @@ try {
     const rowFor = nm => [...document.querySelectorAll('.cvRow')].find(x => { const n = x.querySelector('.cvNm'); return n && n.textContent === nm; });
     const read = nm => { const r = rowFor(nm); if (!r) return { tm: '', det: '' }; r.click(); return { tm: r.querySelector('.cvTm').textContent, det: r.querySelector('.cvDet').textContent }; };
     const aA = read('Astona Boulevard'), aV = read('Velmar Drive'), aM = read('Mellings Drive');
-    const metaA = document.querySelector('.cvMeta').textContent;
+    const metaA = !!document.querySelector('#cleanView .cvMeta');
+    const subA = document.querySelector('#cleanView .cvSub').textContent;
+    const durA = fmtDurLong(histDur(history[0]).durMs);
     openClean(1);
     const bV = read('Velmar Drive');
-    const metaB = document.querySelector('.cvMeta').textContent;
-    return { metaA, metaB, aA, aV, aM, bV, f60: fmtDur(3600000),
+    const metaB = !!document.querySelector('#cleanView .cvMeta');
+    const subB = document.querySelector('#cleanView .cvSub').textContent;
+    return { metaA, metaB, subA, subB, durA, aA, aV, aM, bV, f60: fmtDur(3600000),
       sc0: fmtClock(new Date(T0)), scA: fmtClock(new Date(T0 + 1500000)), scV: fmtClock(new Date(T0 + 1800000)), scF: fmtClock(new Date(T0 + 3600000)) };
   })()`);
-  // the evidence form is retired; B3 pins the summary form here.
-  ok('B3a the detail meta is the summary two lines: Started + Finished, then Total elapsed ' + b3.f60 + ' | ' + (b3.metaA || '').slice(0, 120),
-    (b3.metaA || '').includes('Started ' + b3.sc0) && (b3.metaA || '').includes('Finished ' + b3.scF) && (b3.metaA || '').includes('Total elapsed ' + b3.f60));
-  ok('B3b the meta carries none of the retired evidence (no pace basis, no streets-done-in line, no paragraph)',
-    !(b3.metaA || '').includes('Pace ') && !(b3.metaA || '').includes('Streets done ' + 'in') && !(b3.metaA || '').includes('Pace divides'));
+  // the detail's figures ride the header and the grid; the meta text lives in the summary
+  ok('B3a the detail carries no meta block; its sub-line ends with the total time in the long form | ' + (b3.subA || ''),
+    b3.metaA === false && (b3.subA || '').endsWith('· ' + b3.durA) && !(b3.subA || '').includes('finished'));
+  ok('B3b the sub-line carries none of the retired evidence (no pace basis, no streets-done-in line, no paragraph)',
+    !(b3.subA || '').includes('Pace ') && !(b3.subA || '').includes('Streets done ' + 'in') && !(b3.subA || '').includes('Pace divides'));
   ok('B3c a street with real side stamps shows the time completed ONLY (no span) | ' + b3.aV.tm,
     b3.aV.tm === b3.scV && !(b3.aV.tm || '').includes('span'));
   ok('B3d a whole-street mark shows the time completed only, and its opened street is EMPTY (no note, no photos, no one-go text) | ' + b3.aM.tm,
@@ -60,7 +63,7 @@ try {
   ok('B3e the stamp-less street likewise: time completed only, empty opened street | ' + b3.aA.tm,
     b3.aA.tm === b3.scA && b3.aA.det === '');
   ok('B3f a skewed entry (startedAt after the completion) renders NO negative duration and no evidence text | ' + JSON.stringify(b3.bV),
-    !(b3.bV.tm || '').includes('gap') && b3.bV.det === '' && (b3.metaB || '').includes('Total elapsed'));
+    !(b3.bV.tm || '').includes('gap') && b3.bV.det === '' && b3.metaB === false && (b3.subB || '').endsWith('· 0min'));
 
   // ---- B4: the legacy clean is listed, opens, and deletes ----
   const b4seed = await J(`(() => { const iso = new Date(Date.now() - 86400000).toISOString(); history = [{ at: iso, items: { Velmar: null, Mellings: null }, via: {}, notes: {}, sides: { p: {}, t: {} }, km: 0, startedAt: null }]; HIST.save(); histOpen = true; renderPace(); const rows = [...document.querySelectorAll('.histRow')]; return { n: rows.length, text: rows.length ? rows[0].textContent : '' }; })()`);
@@ -68,8 +71,8 @@ try {
     b4seed.n === 1 && (b4seed.text || '').includes('time not recorded'));
   await ev(`document.querySelector('.histRow').click(); true`); await sleep(400);
   const b4open = await J(`({ ttl: (document.querySelector('.cvTtl') || {}).textContent || '', sub: (document.querySelector('.cvSub') || {}).textContent || '', want: fmtDate3(history[0].at), del: !!document.querySelector('.cvDel') })`);
-  ok('B4b the legacy clean OPENS in the detail view (Beta 1.184 header: the date + a streets/finished sub-line) with its delete button | ' + JSON.stringify(b4open),
-    (b4open.ttl || '') === b4open.want && (b4open.sub || '').includes('2 streets · finished') && b4open.del === true);
+  ok('B4b the legacy clean OPENS in the detail view (the date + a streets/total-time sub-line) with its delete button | ' + JSON.stringify(b4open),
+    (b4open.ttl || '') === b4open.want && (b4open.sub || '').includes('2 streets · time not recorded') && b4open.del === true);
   await ev(`document.querySelector('.cvDel').click(); true`); await sleep(850); // Beta 1.284 (#174): the confirm tap must land at least 700 ms after the arming tap (the delete's arm minimum)
   const b4arm = await J(`(document.querySelector('.cvDel') || {}).textContent || ''`);
   await ev(`document.querySelector('.cvDel').click(); true`); await sleep(400);

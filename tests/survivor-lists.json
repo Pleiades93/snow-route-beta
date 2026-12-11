@@ -6371,6 +6371,55 @@
     "parts/whatsnew.js": "3d16bc1784bd384cb2d7a6f0a23daf0cd58952d27ece7d7b9138a6e0b25422c3"
    },
    "issued": "Round 1.331 r2 (Beta 1.331, 2026-12-10): union record - the whatsnew line joins the round"
+  },
+  {
+   "id": "round-1332",
+   "kind": "cut",
+   "surface": "the saved-clean detail in the Pace sheet (its head and meta block) and the Pace sheet head",
+   "cut": "the detail's own Back button and .cvMeta block are removed; Back moves to the Pace title row (#cvBackBtn); the sub-line's last segment becomes the total time",
+   "changed": [
+    "parts/app3.js",
+    "parts/head.html",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "behaviour": "The Back tap still performs the same return (backToCleans) from its new title-row seat",
+     "case": "a real tap on Back returns to the cleans list",
+     "check": "tests/browser/drive258.mjs",
+     "observes": "the wiring moved, the action did not - drive258 K1 taps #cvBackBtn for real (CDP tap) and lands back on the cleans list with the button hidden again"
+    },
+    {
+     "behaviour": "Place-keeping on the return survives the seat move: same detent, same height, same scroll",
+     "case": "Back returns the Pace panel EXACTLY as left",
+     "check": "tests/browser/drive255.mjs",
+     "observes": "the 1.326 behaviour rides backToCleans/showPaceMain, both untouched in substance; drive255 K1 clicks the button at its new seat and asserts the panel restored exactly"
+    },
+    {
+     "behaviour": "The summary pop-up keeps its own meta element and facts (Started / Finished / Total elapsed) - a different element from the detail block this round removed",
+     "case": "the summary meta element and its two-line text survive untouched",
+     "check": "tests/browser/drive258.mjs",
+     "observes": "cleanMetaText and #sumMeta are untouched; drive258 S1 asserts the element exists and the two-line facts shape still renders"
+    },
+    {
+     "behaviour": "The cleans list rows still carry the long-form duration (and 'time not recorded' for a legacy clean)",
+     "case": "the timestamp-less legacy clean is LISTED in Saved cleans as time-not-recorded",
+     "check": "tests/browser/drive187.mjs",
+     "observes": "the rows were never in this round's scope; drive187 B4a reads the row text and drive188 A4 cross-reads a row's duration against the detail"
+    },
+    {
+     "behaviour": "The detail's date line (.cvTtl) is unchanged",
+     "case": "the date beside it is unchanged",
+     "check": "tests/browser/drive258.mjs",
+     "observes": "only the sub-line last segment changed; drive258 D5 asserts the date text verbatim against fmtDate3 and D4 reads the facts-bearing sub-line beside it"
+    }
+   ],
+   "files": {
+    "parts/app3.js": "109ee63954e96b45f4edccae0d8a38e426f36140bf949357cdf9dbbf472c13c5",
+    "parts/head.html": "ea37f37ab9c5cb9801577d24b3a87526753888104933333de7102bae103d733c",
+    "parts/whatsnew.js": "c9e3ea877e127c056ca0d5ec35098ed2acc9647b56ec842a92acb3eae6ef66eb"
+   },
+   "issued": "Round 1.332 (Beta 1.332, 2026-12-10)"
   }
  ]
 }

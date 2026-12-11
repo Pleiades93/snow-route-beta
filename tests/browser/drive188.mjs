@@ -73,16 +73,16 @@ try {
     histOpen = true; renderPace();
     const pad = document.getElementById('pacePad').textContent;
     openClean(0);
-    const meta = document.querySelector('#cleanView .cvMeta').textContent;
+    const hasMeta = !!document.querySelector('#cleanView .cvMeta');
     const sub = document.querySelector('#cleanView .cvSub').textContent;
-    return { n: names.length, dcount: d && d.count, refIs: ref === h, pad, meta, sub, rowWant: d ? fmtDurLong(d.durMs) : '' };
+    return { n: names.length, dcount: d && d.count, refIs: ref === h, pad, hasMeta, sub, rowWant: d ? fmtDurLong(d.durMs) : '' };
   })()`);
   ok('A1 histDur counts the null-timestamped street (count === route size) | ' + JSON.stringify({ n: a.n, dcount: a.dcount }), a.dcount === a.n && a.n > 5);
   ok('A2 refRun takes the clean as the FULL reference (a null time is still a cleaned street) | refIs=' + a.refIs, a.refIs === true);
   ok('A3 the pace surfaces read the same count in the Beta 1.184 slots (the saved-clean row count; the row duration in the long form since 1.326, the reference banner retired) | ' + (a.pad || '').slice(0, 200),
     a.pad.includes('· ' + a.n + ' streets') && a.pad.includes(a.rowWant) && !a.pad.includes('Reference clean' + ' ('));
-  ok('A4 the clean detail header agrees (Beta 1.325: the count rides the sub-line; the meta is the summary two lines) | sub: ' + (a.sub || '') + ' meta: ' + (a.meta || '').slice(0, 80),
-    (a.sub || '').includes(a.n + ' streets') && (a.meta || '').includes('Total elapsed'));
+  ok('A4 the clean detail header agrees: the count and the total time ride the sub-line, and no meta block follows | sub: ' + (a.sub || ''),
+    (a.sub || '').includes(a.n + ' streets · ' + a.rowWant) && a.hasMeta === false);
 
   // ---- B: B-06 the fuller legacy derivation ----
   const b = await J(`(() => {

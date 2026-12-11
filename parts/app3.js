@@ -236,8 +236,12 @@ function renderPace() {
   const c = $('paceCancel'); if (c) c.addEventListener('click', () => { askCancelStart(); });
   $('pacePad').querySelectorAll('.histRow').forEach(r => r.addEventListener('click', () => openClean(+r.dataset.i)));
 }
+/** @param {boolean} on @returns {void} */
+function setCvBack(on) { const b = $('cvBackBtn'); if (b) b.style.display = on ? '' : 'none'; } // the title-row Back shows only while the detail does
+$('cvBackBtn').addEventListener('click', backToCleans);
 /** @returns {void} */
 function showPaceMain() { // the Pace sheet main view - header + pace content visible, the clean detail hidden
+  setCvBack(false);
   const cv = $('cleanView'); if (cv) { cv.style.display = 'none'; cv.classList.add('hidden'); }
   const ph = $('paceHead'); if (ph) ph.style.display = '';
   const pp = $('pacePad'); if (pp) pp.style.display = '';
@@ -269,6 +273,7 @@ function openClean(i) {
   const cv = $('cleanView');
   cv.classList.remove('hidden');
   cv.style.display = '';
+  setCvBack(true);
   revokeTileUrls(cv); // the outgoing detail's tile URLs die with its DOM
   cv.innerHTML = '';
   renderCleanSummary(cv, h, pd);
@@ -283,7 +288,7 @@ const NOTE_MARK = '📝 ';
 /** @param {string} L @returns {string} */
 function bareNoteLine(L) { return L.startsWith(NOTE_MARK) ? L.slice(NOTE_MARK.length) : L; } // the detail and the PDF show the note's words, never its marker glyph
 /** @param {CleanFacts} f @returns {string} */
-function cleanMetaText(f) { // the summary's two lines, identical in the pop-up, the detail and (as one line) the PDF
+function cleanMetaText(f) { // the summary's two lines, identical in the pop-up and (as one line) the PDF
   const fin = 'Finished ' + fmtClock(new Date(f.endMs));
   if (isNaN(f.startMs)) return fin;
   return 'Started ' + fmtClock(new Date(f.startMs)) + ' · ' + fin + '\nTotal elapsed ' + fmtDur(f.elapsedMs);
@@ -296,19 +301,15 @@ function cleanFactsCells(f) { // the 2x2 grid's cells, one construction for the 
 /** @param {AppElement} cv @param {HistoryEntry} h @param {CleanDetail} pd @returns {void} */
 function renderCleanSummary(cv, h, pd) {
   const head = document.createElement('div'); head.className = 'cvHead';
-  head.innerHTML = '<button class="cvBack">‹ Saved cleans</button><div class="cvTtlRow"><span class="cvTtl"></span><span class="cvSub"></span></div>';
+  head.innerHTML = '<div class="cvTtlRow"><span class="cvTtl"></span><span class="cvSub"></span></div>';
   head.querySelector('.cvTtl').textContent = fmtDate3(h.at);
-  head.querySelector('.cvSub').textContent = (activeRoute ? activeRoute.name : '') + ' · ' + pd.count + ' streets · finished ' + fmtClock(new Date(h.at));
-  head.querySelector('.cvBack').onclick = backToCleans;
+  head.querySelector('.cvSub').textContent = (activeRoute ? activeRoute.name : '') + ' · ' + pd.count + ' streets · ' + (pd.dur ? fmtDurLong(pd.dur.durMs) : 'time not recorded');
   cv.appendChild(head);
   const f = CLEAN.facts(h);
   const stats = document.createElement('div'); stats.className = 'statgrid d2';
   stats.innerHTML = cleanFactsCells(f);
   const pv = stats.querySelector('.cell:nth-child(4) .v'); if (pv) pv.classList.add('cvPhotosV'); // the archived-delete refresh rewrites this one value in place
   cv.appendChild(stats);
-  const meta = document.createElement('div'); meta.className = 'cvMeta';
-  meta.textContent = cleanMetaText(f);
-  cv.appendChild(meta);
 }
 /** @param {AppElement} cv @param {HistoryEntry} h @param {CleanDetail} pd @returns {void} */
 function renderCleanStreetRows(cv, h, pd) {
