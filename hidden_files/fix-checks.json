@@ -4,7 +4,7 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "canonical_registry_sha256": "ee705bc9fe24dae4e47ee70ffe13444660395ed25ca01c302c9e0c90aecffbee",
+  "canonical_registry_sha256": "61747beb4aecd77caa2f163b6d26785db71c60d828c590f6c2f77bb2fb626933",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
@@ -18203,10 +18203,10 @@
   {
    "added": "2026-12-11",
    "file": "tests/browser/drive219.mjs",
-   "fix": "Drive219 sampler hardening round (2026-12-11; Andrew's order after two straight nightly failures on this drive - Dec 10 run 48483523747 F1 lane violation [\"Boddy\"], Dec 11 run 48724601640 A6 INSUFFICIENT OBSERVATION with both groups null; diagnosis in beta1/work/drive219-hardening-2026-12-11/RECORD.md): A6's phase read once on a fixed 700 ms tail against a moveEndAt boundary that can move past the name-bearing samples, so the settled slice it judges sliced to empty while A1/A3/A7 passed on the same snapshot; F1's lane window opened at the pan's moveend across the placement reshuffle the drive's own U3 comment documents, with no completion or density gate, so a marginal title's cull epoch (>= 3 samples, >= 300 ms) convicted as a blink. The windows now poll for their own judged conditions (PR #314 settle-poll pattern): phase A's settled-slice read re-arms (3 attempts, 45 s + 15 s + 15 s) until the slice demonstrably exists, and an unobserved group with a fully-observed witness fails as MEASURED NAMELESS instead of a blind window; phase F's lane judges only samples at/after a completion + density gate (stable title set held 500 ms at 25+ titles - the post-pan frame measured stable at 27 - then >= 10 samples over >= 1500 ms at median gap <= 250 ms, stamped panStableAt), failing as INSUFFICIENT OBSERVATION when the gate never certifies. lane-judge.mjs is byte-identical: the >= 3-sample AND >= 300 ms conviction bar does not move. Teeth on the final bytes: staged road-layer removal convicts A6 MEASURED NAMELESS; a staged 2.5 s text-opacity blink on streetnamespt1 convicts F1 naming exactly its four names.",
+   "fix": "Drive219 sampler hardening round (2026-12-11; Andrew's order after two straight nightly failures on this drive - Dec 10 run 48483523747 F1 lane violation [\"Boddy\"], Dec 11 run 48724601640 A6 INSUFFICIENT OBSERVATION with both groups null; diagnosis in beta1/work/drive219-hardening-2026-12-11/RECORD.md): A6's phase read once on a fixed 700 ms tail against a moveEndAt boundary that can move past the name-bearing samples, so the settled slice it judges sliced to empty while A1/A3/A7 passed on the same snapshot; F1's lane window opened at the pan's moveend across the placement reshuffle the drive's own U3 comment documents, with no completion or density gate, so a marginal title's cull epoch (>= 3 samples, >= 300 ms) convicted as a blink. The windows now poll for their own judged conditions (PR #314 settle-poll pattern): phase A's settled-slice read re-arms (3 attempts, 45 s + 15 s + 15 s) until the slice demonstrably exists, and an unobserved group with a fully-observed witness fails as MEASURED NAMELESS instead of a blind window; phase F's lane judges only samples at/after a completion + density gate (stable title set held 500 ms at 25+ titles - the post-pan frame measured stable at 27 - then >= 10 samples over >= 1500 ms at median gap <= 250 ms, latched at panStableAt), failing as INSUFFICIENT OBSERVATION when the gate never certifies. lane-judge.mjs is byte-identical: the >= 3-sample AND >= 300 ms conviction bar does not move. Teeth on the final bytes: staged road-layer removal convicts A6 MEASURED NAMELESS; a staged 2.5 s text-opacity blink on streetnamespt1 convicts F1 naming exactly its four names.",
    "fix_id": "drive219-sampler-hardening",
    "id": "drive219-hardening-f1-completion-gate",
-   "pattern": "li.panStableAt = from; return true;",
+   "pattern": "if (typeof li.panStableAt !== 'number') {",
    "type": "grep_present"
   },
   {

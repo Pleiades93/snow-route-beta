@@ -182,18 +182,16 @@ await pickRoute();
 const aDone = await waitSettled(40000);
 // The settled-slice read re-arms until the slice demonstrably exists:
 // a fixed tail slices to empty against a late moveend stamp.
-const aSliceLive = `(() => { try { const li = window.__li; const sl = li.samples.filter((x) => x.t >= li.moveEndAt); if (sl.length < 8 || sl[sl.length - 1].t - sl[0].t < 1000) return false;
-let mt = 0, st = false, sr = false; for (const s of sl) { mt = Math.max(mt, s.titles.length); if (s.titles.length) st = true; if (s.road.length) sr = true; }
-return mt >= 30 && st && sr; } catch (e) { return false; } })()`;
+const sliceReady = (samples, moveEndAt) => { const sl = samples.filter((x) => x.t >= moveEndAt); if (sl.length < 8 || sl[sl.length - 1].t - sl[0].t < 1000) return false;
+  let mt = 0, st = false, sr = false; for (const s of sl) { mt = Math.max(mt, s.titles.length); if (s.titles.length) st = true; if (s.road.length) sr = true; }
+  return mt >= 30 && st && sr; };
+const aSliceLive = `(() => { try { const li = window.__li; return (${sliceReady.toString()})(li.samples, li.moveEndAt); } catch (e) { return false; } })()`;
 let A = null;
 for (let att = 0; att < 3; att++) {
   await poll(aSliceLive, att ? 15000 : 45000);
   await sleep(300);
   A = await J(`window.__li`);
-  const slNow = A.samples.filter((x) => x.t >= A.moveEndAt);
-  let mt = 0, st = false, sr = false;
-  for (const s of slNow) { mt = Math.max(mt, s.titles.length); if (s.titles.length) st = true; if (s.road.length) sr = true; }
-  if (slNow.length >= 8 && slNow[slNow.length - 1].t - slNow[0].t >= 1000 && mt >= 30 && st && sr) break;
+  if (sliceReady(A.samples, A.moveEndAt)) break;
 }
 const aMachinery = await J(`(() => ({ nameFade: typeof nameFade !== 'undefined', nameHoldSet: typeof nameHoldSet !== 'undefined', armTitleRePlace: typeof armTitleRePlace !== 'undefined', rePlaceTitles: !!(window.GLP && window.GLP.rePlaceTitles) }))()`);
 console.log('drive219 A: samples ' + A.samples.length + ', tears ' + A.tears.length + ', src tokens ' + JSON.stringify(srcTokens(A.samples)) + ', settled ' + aDone + ', machinery ' + JSON.stringify(aMachinery));
@@ -271,13 +269,14 @@ await poll(`(() => { try { const s = window.__li.samples; if (s.length < 2) retu
 await ev(`(() => { map.panBy([140, 60], { duration: 800 }); return true; })()`);
 await poll(`!!(window.map && map.loaded() && !map.isMoving())`, 30000);
 // The lane judges only the stretch after post-pan placement
-// completes: stable set first, then dense samples on top.
+// completes: completion latches at the first 500 ms stable set.
 const fGate = await poll(`(() => { try { const li = window.__li; const sl = li.samples.filter((x) => x.t >= li.moveEndAt); if (sl.length < 4) return false; const key = (s) => s.titles.slice().sort().join('|');
-const last = sl[sl.length - 1]; if (last.titles.length < 25) return false;
-let from = -1; for (let i = sl.length - 1; i >= 0; i--) { if (sl[i].titles.length >= 25 && key(sl[i]) === key(last)) from = sl[i].t; else break; } if (from < 0 || last.t - from < 500) return false;
-const post = sl.filter((x) => x.t >= from); if (post.length < 10 || post[post.length - 1].t - from < 1500) return false;
-const gaps = []; for (let i = 1; i < post.length; i++) gaps.push(post[i].t - post[i - 1].t); gaps.sort((a, b) => a - b); if (gaps[Math.floor(gaps.length / 2)] > 250) return false;
-li.panStableAt = from; return true; } catch (e) { return false; } })()`, 45000);
+const last = sl[sl.length - 1];
+if (typeof li.panStableAt !== 'number') { if (last.titles.length < 25) return false; let from = -1;
+for (let i = sl.length - 1; i >= 0; i--) { if (sl[i].titles.length >= 25 && key(sl[i]) === key(last)) from = sl[i].t; else break; }
+if (from < 0 || last.t - from < 500) return false; li.panStableAt = from; }
+const post = sl.filter((x) => x.t >= li.panStableAt); if (post.length < 10 || post[post.length - 1].t - li.panStableAt < 1500) return false;
+const gaps = []; for (let i = 1; i < post.length; i++) gaps.push(post[i].t - post[i - 1].t); gaps.sort((a, b) => a - b); if (gaps[Math.floor(gaps.length / 2)] > 250) return false; return true; } catch (e) { return false; } })()`, 45000);
 await sleep(300);
 const F = await J(`window.__li`);
 const fWindow = F.samples.slice(A.samples.length);
