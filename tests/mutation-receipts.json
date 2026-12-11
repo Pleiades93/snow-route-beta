@@ -6375,6 +6375,19 @@
    "red": "at the final bytes: (1) A6 FAILS as MEASURED NAMELESS - the settled slice was fully observed (1506 samples over 76001 ms; titles placed in 1506 ticks, max 32; road names in 0 ticks) and the road group placed no name in any of them (mut-a6-v3.out); (2) F1 FAILS with lane violations exactly [Ferrari, Angie, Topper, Tina] - streetnamespt1's four post-pan names, judged over 54 samples / 5539 ms from the latched completion (mut-f1-v3.out)",
    "green": "unstaged drive219 at the same final bytes: 38/38 PASS locally (hardened-local-v3.out); selftest-lane219 30/30 against the byte-identical judge (sha256 2603d2d2...)",
    "issued": "2026-12-11 drive219-hardening"
+  },
+  {
+   "id": "drive219-hardening-drive219-r4",
+   "check": "tests/browser/drive219.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive219.mjs": "88f462f1b26ef315f8d9edb85d4816aef1c450c60a127cc3f0fd31a7ba8ae79c",
+    "tests/browser/lane-judge.mjs": "2603d2d2520e0705618d138f7b713490d6e159b09ed9d57d5604fbd7ec93f6b4"
+   },
+   "mutation": "two staged mutations in work-dir copies of the final drive (beta1/work/drive219-hardening-2026-12-11/): (1) mut-a6-nameless - every basemap road-group layer removed before the graded pick, so the road group can place no name ever; (2) mut-f1-blink - a watcher waits for the pan's moveend plus the same 500 ms stable-set signal the gate uses, then sets streetnamespt1's text-opacity to 0 for 2500 ms inside the judged stretch (the copy's post-gate tail is 1500 ms so the blink lands inside it). Re-observation after the Codex round-3 fix (the density gate serializes the shared medianGap helper); supersedes drive219-hardening-drive219-r3",
+   "red": "at the final bytes: (1) A6 FAILS as MEASURED NAMELESS - the settled slice was fully observed and the road group placed no name in any tick (mut-a6-v4.out); (2) F1 FAILS with lane violations exactly [Ferrari, Angie, Topper, Tina] - streetnamespt1's four post-pan names (mut-f1-v4.out). The gate also convicts Codex's synthetic escape scenario in a Node replay of the evaluated gate string (replay-codex-scenario.out)",
+   "green": "unstaged drive219 at the same final bytes: 38/38 PASS locally (hardened-local-v4.out); selftest-lane219 30/30 against the byte-identical judge (sha256 2603d2d2...)",
+   "issued": "2026-12-11 drive219-hardening"
   }
  ]
 }

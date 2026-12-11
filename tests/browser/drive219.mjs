@@ -276,7 +276,7 @@ if (typeof li.panStableAt !== 'number') { if (last.titles.length < 25) return fa
 for (let i = sl.length - 1; i >= 0; i--) { if (sl[i].titles.length >= 25 && key(sl[i]) === key(last)) from = sl[i].t; else break; }
 if (from < 0 || last.t - from < 500) return false; li.panStableAt = from; }
 const post = sl.filter((x) => x.t >= li.panStableAt); if (post.length < 10 || post[post.length - 1].t - li.panStableAt < 1500) return false;
-const gaps = []; for (let i = 1; i < post.length; i++) gaps.push(post[i].t - post[i - 1].t); gaps.sort((a, b) => a - b); if (gaps[Math.floor(gaps.length / 2)] > 250) return false; return true; } catch (e) { return false; } })()`, 45000);
+if ((${medianGap.toString()})(post) > 250) return false; return true; } catch (e) { return false; } })()`, 45000);
 await sleep(300);
 const F = await J(`window.__li`);
 const fWindow = F.samples.slice(A.samples.length);
