@@ -15753,6 +15753,138 @@
     "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
    },
    "issued": "Round 1.331 r2 (Beta 1.331, 2026-12-10): union record - the whatsnew line joins the round; same anchors, marks carried from round-1331"
+  },
+  {
+   "id": "round-1332",
+   "kind": "app",
+   "anchors": {
+    "elements": [
+     "pacePanel",
+     "cleanView",
+     "cvBackBtn"
+    ],
+    "functions": [
+     "renderCleanSummary",
+     "openClean",
+     "showPaceMain",
+     "backToCleans",
+     "setCvBack",
+     "closeClean"
+    ],
+    "guards": []
+   },
+   "changed": [
+    "parts/app3.js",
+    "parts/head.html",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "id": "caller:backToCleans:parts/app3.js:createCleanDeleteControl",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - backToCleans() is called from createCleanDeleteControl in parts/app3.js",
+     "status": "covered",
+     "note": "the delete flow's own return rides the same door; showPaceMain hides the title-row button on every return - drive258 K1 reads it hidden after a return, drive187 B4c stages the delete"
+    },
+    {
+     "id": "caller:backToCleans:parts/app3.js:cvBackBtn:click",
+     "kind": "caller",
+     "source": "derived: handler scan of parts/ - backToCleans is registered by reference as the cvBackBtn click handler in parts/app3.js; the event invokes it directly",
+     "status": "covered",
+     "note": "the new seat's own wiring - drive258 K1 taps it for real; drive255 K1 and drive89 T6 click it"
+    },
+    {
+     "id": "caller:closeClean:parts/app3.js:cvBackBtn:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - closeClean() is called from cvBackBtn:click in parts/app3.js",
+     "status": "covered",
+     "note": "the same tap runs closeClean on the way back - drive255 K1 asserts the panel restored exactly"
+    },
+    {
+     "id": "caller:openClean:parts/app3.js:r:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - openClean() is called from r:click in parts/app3.js",
+     "status": "covered",
+     "note": "the cleans-row door into the detail - drive258 stages the open directly, drive187 B4b clicks the row"
+    },
+    {
+     "id": "caller:renderCleanSummary:parts/app3.js:openClean",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderCleanSummary() is called from openClean in parts/app3.js",
+     "status": "covered",
+     "note": "the only builder of the detail head - drive258 D1-D5 read its output; drive187 B3/B4 and drive188 A4 read the same head on other fixtures"
+    },
+    {
+     "id": "caller:setCvBack:parts/app3.js:openClean",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - setCvBack() is called from openClean in parts/app3.js",
+     "status": "covered",
+     "note": "drive258 D2/M1 - the button shows when the detail opens"
+    },
+    {
+     "id": "caller:setCvBack:parts/app3.js:showPaceMain",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - setCvBack() is called from showPaceMain in parts/app3.js",
+     "status": "covered",
+     "note": "drive258 K1/M1 - the button hides on the return and stays hidden on a fresh Pace open"
+    },
+    {
+     "id": "caller:showPaceMain:parts/app3.js:closeClean",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - showPaceMain() is called from closeClean in parts/app3.js",
+     "status": "covered",
+     "note": "drive255 K1 and drive89 T5/T6 stage the return through closeClean"
+    },
+    {
+     "id": "caller:showPaceMain:parts/app3.js:openPace",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - showPaceMain() is called from openPace in parts/app3.js",
+     "status": "covered",
+     "note": "drive258 M1 - a fresh Pace open shows the cleans list with the button hidden"
+    },
+    {
+     "id": "theme:cleanView",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #cleanView has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "the detail's colours ride the shared day/night rules (the .cvSub night line is untouched by this round); drive192 P7-P10 read the detail open in the sheet, drive254 D sections read its figures"
+    },
+    {
+     "id": "theme:cvBackBtn",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #cvBackBtn has NO day rule and NO body.night rule",
+     "status": "covered",
+     "note": "the day rule (#pacePanel .cvBack) and the night rule (body.night #pacePanel .cvBack) both stand in parts/head.html - proof-1228 1f pins the night line verbatim; drive258 reads the day face rendered"
+    },
+    {
+     "id": "theme:pacePanel",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #pacePanel has a day rule and a body.night rule",
+     "status": "covered",
+     "note": "the scoped head padding serves both themes (no theme variant on the element, same as 1.331's mark); drive192 D bounds read the head in day and night at three sizes"
+    }
+   ],
+   "files": {
+    "parts/app1.js": "20e707cb87edd292b783f809be03e85d9352a018eb2ad9bc7f3d6d8331a3e1a1",
+    "parts/app2.js": "46ece0ac4f39ac62239f867cb38b6958f1bbc90f26079e9135560ef66aaf25b8",
+    "parts/app3.js": "109ee63954e96b45f4edccae0d8a38e426f36140bf949357cdf9dbbf472c13c5",
+    "parts/app4.js": "fad273a7256153ce3b60577c4acc13e86cdf506cb70d9f48bf319fa3cabf7021",
+    "parts/app5.js": "2e9b19ca712eb98330424b46c2cff69eb0c39ce43fe400d770debab8a680c65e",
+    "parts/brand-snow.js": "2a421c3d4ac2c47455dae4988a4d7aea0204638a51e8a52b19c088e7f26e6db9",
+    "parts/create-cache.js": "5ac2fa634dfde56fdc545ef5963c30247146bf38ec0b64e477560b6db87c6feb",
+    "parts/create-citydata.js": "492abf8d258aa32ca6627c6da40f45fe0b62316b6e6355c3b7896f1bb303c765",
+    "parts/create-fetch.js": "7c3688ffd0e8a83f88377548654d4c65c5e43c49fdf81c1945a208a161e65f7a",
+    "parts/create-packs.js": "1958a45d8917dc4fdd766a1f9474489eb63dc68f791f734217ac0c4285c3ffb2",
+    "parts/create-pick.js": "8f0e6858c542aae47fc9e41aaee80dc8c05ee319d442f3b33851c25ea46e0b21",
+    "parts/create-save.js": "f84ccb213df2c923a16a500603dc9b6b6e462058820f53c0a796bfbb2c731c99",
+    "parts/data.js": "b0ba66e297ee43e1caa4339ee607775ebf38cfeafd5c15bd8c0efcc0fae75545",
+    "parts/engine.js": "5d262311145fef159159cd677bc65966fea5b77e04c9c6ff9a4d27ecb128fd75",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "c9e3ea877e127c056ca0d5ec35098ed2acc9647b56ec842a92acb3eae6ef66eb",
+    "parts/head.html": "ea37f37ab9c5cb9801577d24b3a87526753888104933333de7102bae103d733c",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "Round 1.332 (Beta 1.332, 2026-12-10): the Pace set exactly as sampled - the detail's Back button moves to the Pace title row, the detail meta block is removed, the sub-line carries the total time"
   }
  ]
 }

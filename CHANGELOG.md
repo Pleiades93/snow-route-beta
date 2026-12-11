@@ -1,5 +1,17 @@
 # Changelog
 
+## Beta 1.332 — 2026-12-10
+
+In Pace, a saved clean's detail now goes back
+from a "‹ Back" button on the Pace title row, at
+the right end: its distance from the screen edge
+matches the Pace title's own, and its arrow is
+sized to the word it rides with. The detail's
+Started / Finished / Total elapsed lines are
+gone, and the line beside the date now ends with
+the clean's total time instead of its finish
+time. Plus 0 maintenance PRs since Beta 1.331.
+
 ## Beta 1.331 — 2026-12-10
 
 The Streets and Pace sheets now close on an even

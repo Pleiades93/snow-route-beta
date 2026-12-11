@@ -81,12 +81,14 @@ try {
     const velmar = [...cv.querySelectorAll('.cvRow')].find(r => r.querySelector('.cvNm').textContent === 'Velmar Drive');
     return { open: $('pacePanel').classList.contains('open'), cvShown: cv.style.display !== 'none', padHidden: $('pacePad').style.display === 'none',
       ttl: cv.querySelector('.cvTtl').textContent, sub: cv.querySelector('.cvSub').textContent,
+      wantSub: fmtDurLong(histDur(history[history.length - 1]).durMs),
       locs: cv.querySelectorAll('.sloc').length, icons: cv.querySelectorAll('.cvNoteIco').length,
       velmarIcon: !!velmar.querySelector('.cvNoteIco'), rows: cv.querySelectorAll('.cvRow').length }; })()`);
   ok('P7 tapping a saved clean opens its detail INSIDE the Pace sheet (sheet stays open, pace content yields) | ' + JSON.stringify({ open: dt.open, cvShown: dt.cvShown, padHidden: dt.padHidden }),
     dt.open === true && dt.cvShown === true && dt.padHidden === true);
-  ok('P8 the detail header and stats bind to the clean in the summary form (Beta 1.325): streets, stretches, notes, photos counted from the entry | ' + JSON.stringify({ dt, dm }),
-    dt.ttl === seed.ttl && dt.sub.includes(PACK5W.names + ' streets · finished') && dm['STREETS DONE'] === String(PACK5W.names) && dm['STRETCHES DONE'] === '87' && dm['NOTES'] === '1' && dm['PHOTOS'] === '0' && dt.rows === PACK5W.names);
+  ok('P8 the detail header and stats bind to the clean: the sub-line carries the count and the total time; the figures count from the entry | ' + JSON.stringify({ dt, dm }),
+    dt.ttl === seed.ttl && dt.sub.includes(PACK5W.names + ' streets · ' + dt.wantSub) && !dt.sub.includes('finished') &&
+    dm['STREETS DONE'] === String(PACK5W.names) && dm['STRETCHES DONE'] === '87' && dm['NOTES'] === '1' && dm['PHOTOS'] === '0' && dt.rows === PACK5W.names);
   ok('P9 no Locate pill anywhere in the detail; a note icon ONLY on the street that had a note saved on this clean | pills ' + dt.locs + ' icons ' + dt.icons,
     dt.locs === 0 && dt.icons === 1 && dt.velmarIcon === true);
   await ev(`(() => { const r = [...$('cleanView').querySelectorAll('.cvRow')].find(x => x.querySelector('.cvNm').textContent === 'Velmar Drive'); r.click(); return true; })()`); await sleep(200);
@@ -217,7 +219,7 @@ try {
         await ev(opener); await sleep(650);
         const b = await J(`(() => { const hd = document.getElementById('${id}').querySelector('.sheetHead').getBoundingClientRect(); return { l: hd.left, r: hd.right }; })()`);
         const xb = await J(`document.querySelectorAll('#${id} .sheetHead button').length`);
-        ok(`D bounds ${theme} ${w}x${h} ${id}: head in-bounds at half, no close button in the head`, b.l >= -1 && b.r <= w + 1 && xb === 0);
+        ok(`D bounds ${theme} ${w}x${h} ${id}: head in-bounds at half, no close button in the head (Pace's one button is the detail Back)`, b.l >= -1 && b.r <= w + 1 && xb === (id === 'pacePanel' ? 1 : 0));
         await ev(`closeSheets(); true`); await sleep(500);
       }
     }

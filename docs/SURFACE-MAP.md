@@ -6,6 +6,21 @@ and the rule that governs it. Seeded from the snow surface census of
 surface change - briefs reference this map when a change touches a
 surface.
 
+ROUND 1.332 (Beta 1.332, 2026-12-10): no new
+surfaces. The saved-clean detail's way back
+moves: the "‹ Saved cleans" button leaves the
+detail head, and a "‹ Back" button rides the
+Pace title row at its right end, shown only
+while the detail is open - its right inset
+matches the Pace title's left inset, and its
+arrow's ink copies the capital B's extent. The
+detail's Started / Finished / Total elapsed
+block is removed, and the sub-line beside the
+date ends with the clean's total time (the
+standing duration) instead of its finish time.
+The summary pop-up and the PDF keep their own
+meta lines, unchanged.
+
 ROUND 1.331 (Beta 1.331, 2026-12-10): no new
 surfaces. The Streets and Pace sheets now close
 on an even ease-in-out curve (--ease-sheet-close)

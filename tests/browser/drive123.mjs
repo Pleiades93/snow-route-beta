@@ -72,8 +72,8 @@ ok('A5 the frozen height clears once the close motion has ended | ' + JSON.strin
 // A6: neither sheet carries a corner close button; tap-away and
 // swipe are the close paths now (drive246 pins both).
 await ev(`(() => { $('sheet').classList.add('open'); return true; })()`); await sleep(500);
-const A6 = JSON.parse(await ev(`JSON.stringify({ headBtns: document.querySelectorAll('#sheet .sheetHead button, #pacePanel .sheetHead button').length })`));
-ok('A6 neither sheet carries the retired corner X | ' + JSON.stringify(A6), A6.headBtns === 0);
+const A6 = JSON.parse(await ev(`JSON.stringify({ streets: document.querySelectorAll('#sheet .sheetHead button').length, pace: [...document.querySelectorAll('#pacePanel .sheetHead button')].map(b => b.id + ':' + b.style.display) })`));
+ok('A6 neither sheet carries the retired corner X; the Pace head holds only the hidden detail Back button | ' + JSON.stringify(A6), A6.streets === 0 && A6.pace.length === 1 && A6.pace[0] === 'cvBackBtn:none');
 await ev(`closeSheets()`); await sleep(300);
 
 // A7 (Beta 1.34, Andrew; re-scoped Beta 1.296): the SHEET closes keep the same plain red
