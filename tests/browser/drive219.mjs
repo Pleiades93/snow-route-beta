@@ -285,15 +285,7 @@ const fStableAt = fGate && typeof F.panStableAt === 'number' ? F.panStableAt : -
 const fJudged = fStableAt >= 0 ? fWindow.filter((x) => x.t >= fStableAt) : [];
 const fLaneT = laneViolations(fJudged, 'titles');
 if (!fGate) {
-  const fKey = (s) => s.titles.slice().sort().join('|');
-  let fStableSeen = false;
-  for (let i = 0; i < fPostMove.length && !fStableSeen; i++) {
-    if (fPostMove[i].titles.length < 25) continue;
-    for (let j = i + 1; j < fPostMove.length; j++) {
-      if (fKey(fPostMove[j]) !== fKey(fPostMove[i]) || fPostMove[j].titles.length < 25) break;
-      if (fPostMove[j].t - fPostMove[i].t >= 500) { fStableSeen = true; break; }
-    }
-  }
+  const fStableSeen = typeof F.panStableAt === 'number';
   ok('F1 INSUFFICIENT OBSERVATION after the pan: the post-pan window never became judgeable (post-moveend samples: ' + fPostMove.length
     + ', a stable settled set at 25+ titles held for 500 ms: ' + fStableSeen + ', final titles: ' + (fPostMove.length ? fPostMove[fPostMove.length - 1].titles.length : 0)
     + ') - the lane was not judged across the placement reshuffle or on a starved sampler; this failure names the observation, not a blink',
