@@ -4,13 +4,13 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "canonical_registry_sha256": "61747beb4aecd77caa2f163b6d26785db71c60d828c590f6c2f77bb2fb626933",
+  "canonical_registry_sha256": "cb78d2f0c8cd4c19f2506650f67e7a006d0696e3edc2c525ec2a8ac83784b2c9",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "canonical": 2072,
-   "included": 2038,
+   "canonical": 2078,
+   "included": 2044,
    "excluded_total": 34,
    "excluded_by_reason": {
     "target outside the repo tree": 20,
@@ -17456,10 +17456,10 @@
   {
    "added": "2026-12-03",
    "file": "tests/browser/e2e-offline.mjs",
-   "fix": "Check-fixes round (2026-12-03; Dec 3 nightly diagnosis, work/nightly-failure-2026-12-03/DIAGNOSIS.md): offline-e2e E20's arithmetic clause r2.n === r1.n + 1 graded r1's landed-count census, read by a single keys() call immediately after migratePack returned; on the Dec 3 nightly 10 copies were still mid-put (r1.n 32 against the settled 42) while E20's named contract held in full. Both E20 censuses (r1 and r2 - the file's 2026-11-04 hardening comments record the same mid-put race on r2's side) now take a settled read: keys().length polled every 200 ms until the count has been unchanged for a full second with at least 3 s of observation (30 s cap), reporting settled + read count in the printed JSON. The observation floor matters: a stability window alone is beaten by any commit lag longer than the window (proven by the round's own staging - a 2500 ms commit lag read a stable 0 under a 1 s window). The E20 predicate is byte-identical - every clause grades exactly what it graded before; only the census timing moved. Staged proofs: delayed-put staging (real commits delayed 2500 ms, promises resolving at once) failed the old census (r1.n 40) and passes the settled census; a never-lands mutant (puts throwing on every pass) still fails E20.",
+   "fix": "Check-fixes round (2026-12-03; Dec 3 nightly diagnosis, work/nightly-failure-2026-12-03/DIAGNOSIS.md): offline-e2e E20's arithmetic clause r2.n === r1.n + 1 graded r1's landed-count census, read by a single keys() call immediately after migratePack returned; on the Dec 3 nightly 10 copies were still mid-put (r1.n 32 against the settled 42) while E20's named contract held in full. Both E20 censuses (r1 and r2 - the file's 2026-11-04 hardening comments record the same mid-put race on r2's side) now take a settled read: keys().length polled every 200 ms until the count has been unchanged for a full second with at least 3 s of observation (30 s cap), reporting settled + read count in the printed JSON. The observation floor matters: a stability window alone is beaten by any commit lag longer than the window (proven by the round's own staging - a 2500 ms commit lag read a stable 0 under a 1 s window). The E20 predicate is byte-identical - every clause grades exactly what it graded before; only the census timing moved. Staged proofs: delayed-put staging (real commits delayed 2500 ms, promises resolving at once) failed the old census (r1.n 40) and passes the settled census; a never-lands mutant (puts throwing on every pass) still fails E20. [Re-pin, e20-hardening round 2026-12-12: E20's censuses now take settledCensus (the key set under the same settle rule) instead of settledCount, so the pinned field triple moves from the count to the keys; the claim - both censuses are settled reads reporting settled + read count - is unchanged.]",
    "fix_id": "check-fixes",
    "id": "check-fixes-e20-census-fields",
-   "pattern": "n: c.n, settled: c.settled, reads: c.reads",
+   "pattern": "keys: c.keys, settled: c.settled, reads: c.reads",
    "type": "grep_present"
   },
   {
@@ -18216,6 +18216,60 @@
    "fix_id": "drive219-sampler-hardening",
    "id": "drive219-hardening-f1-insufficient",
    "pattern": "F1 INSUFFICIENT OBSERVATION after the pan",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-12",
+   "file": "tests/browser/e2e-offline.mjs",
+   "fix": "E20 contract-census hardening round (2026-12-12; Andrew's order after the Dec 12 nightly run 48939027861 failed offline-e2e on E20 alone - r1 {ok:false, failed:1, n:42, flag:null}, r2 {ok:true, n:44, flag == fp} against the assertion r2.n === r1.n + 1; same family as 2026-11-30 (PR #297 head) and 2026-11-26 (E19); diagnosis in beta1/work/e20-hardening-2026-12-12/RECORD.md): migratePack copies every manifest entry the browsing cache holds, and the service worker keeps writing that cache (src/sw.js cacheFirst background put under waitUntil) for every tile/glyph the live map fetches, so the recoverable set grows between E20's two passes and the retry legitimately lands more than the recovered copy. The exact-delta premise is retired; E20 now judges the contract on settled key sets (SETTLE_CORE unchanged): the injection records the failed copy's URL, the browsing cache is censused before the retry as the recoverable set t1, and the clauses assert the flag stays unset while a copy has failed, the flag sets only on the verified retry, no landed entry is lost, the failed copy recovers, every recoverable entry lands, and any extra entry is a manifest tile the live map fetched meanwhile (present in the browsing cache). Teeth at the final bytes: staged flag-before-verification convicts on failUnset; staged dropped copy with verify neutered convicts on recovered/allRecoverable while the old +1 arithmetic reads exactly +1 and would have passed; the stage-2 writer race that fails the old check passes with the extra accounted.",
+   "fix_id": "e20-contract-census",
+   "id": "e20-hardening-premise-retired",
+   "pattern": "r2.n === r1.n + 1",
+   "type": "grep_absent"
+  },
+  {
+   "added": "2026-12-12",
+   "file": "tests/browser/e2e-offline.mjs",
+   "fix": "E20 contract-census hardening round (2026-12-12; Andrew's order after the Dec 12 nightly run 48939027861 failed offline-e2e on E20 alone - r1 {ok:false, failed:1, n:42, flag:null}, r2 {ok:true, n:44, flag == fp} against the assertion r2.n === r1.n + 1; same family as 2026-11-30 (PR #297 head) and 2026-11-26 (E19); diagnosis in beta1/work/e20-hardening-2026-12-12/RECORD.md): migratePack copies every manifest entry the browsing cache holds, and the service worker keeps writing that cache (src/sw.js cacheFirst background put under waitUntil) for every tile/glyph the live map fetches, so the recoverable set grows between E20's two passes and the retry legitimately lands more than the recovered copy. The exact-delta premise is retired; E20 now judges the contract on settled key sets (SETTLE_CORE unchanged): the injection records the failed copy's URL, the browsing cache is censused before the retry as the recoverable set t1, and the clauses assert the flag stays unset while a copy has failed, the flag sets only on the verified retry, no landed entry is lost, the failed copy recovers, every recoverable entry lands, and any extra entry is a manifest tile the live map fetched meanwhile (present in the browsing cache). Teeth at the final bytes: staged flag-before-verification convicts on failUnset; staged dropped copy with verify neutered convicts on recovered/allRecoverable while the old +1 arithmetic reads exactly +1 and would have passed; the stage-2 writer race that fails the old check passes with the extra accounted. [Re-pin at r2, same round: Codex's P1 on PR #325 reduced the pinned comment to the rationale alone (dated change history does not belong in a code comment), so the probe follows the comment's new literal; the claim is unchanged.]",
+   "fix_id": "e20-contract-census",
+   "id": "e20-hardening-contract-comment",
+   "pattern": "Live map fetches can grow the recoverable set between passes",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-12",
+   "file": "tests/browser/e2e-offline.mjs",
+   "fix": "E20 contract-census hardening round (2026-12-12; Andrew's order after the Dec 12 nightly run 48939027861 failed offline-e2e on E20 alone - r1 {ok:false, failed:1, n:42, flag:null}, r2 {ok:true, n:44, flag == fp} against the assertion r2.n === r1.n + 1; same family as 2026-11-30 (PR #297 head) and 2026-11-26 (E19); diagnosis in beta1/work/e20-hardening-2026-12-12/RECORD.md): migratePack copies every manifest entry the browsing cache holds, and the service worker keeps writing that cache (src/sw.js cacheFirst background put under waitUntil) for every tile/glyph the live map fetches, so the recoverable set grows between E20's two passes and the retry legitimately lands more than the recovered copy. The exact-delta premise is retired; E20 now judges the contract on settled key sets (SETTLE_CORE unchanged): the injection records the failed copy's URL, the browsing cache is censused before the retry as the recoverable set t1, and the clauses assert the flag stays unset while a copy has failed, the flag sets only on the verified retry, no landed entry is lost, the failed copy recovers, every recoverable entry lands, and any extra entry is a manifest tile the live map fetched meanwhile (present in the browsing cache). Teeth at the final bytes: staged flag-before-verification convicts on failUnset; staged dropped copy with verify neutered convicts on recovered/allRecoverable while the old +1 arithmetic reads exactly +1 and would have passed; the stage-2 writer race that fails the old check passes with the extra accounted.",
+   "fix_id": "e20-contract-census",
+   "id": "e20-hardening-failed-url-recorded",
+   "pattern": "bitExactly: !!r1.failedUrl",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-12",
+   "file": "tests/browser/e2e-offline.mjs",
+   "fix": "E20 contract-census hardening round (2026-12-12; Andrew's order after the Dec 12 nightly run 48939027861 failed offline-e2e on E20 alone - r1 {ok:false, failed:1, n:42, flag:null}, r2 {ok:true, n:44, flag == fp} against the assertion r2.n === r1.n + 1; same family as 2026-11-30 (PR #297 head) and 2026-11-26 (E19); diagnosis in beta1/work/e20-hardening-2026-12-12/RECORD.md): migratePack copies every manifest entry the browsing cache holds, and the service worker keeps writing that cache (src/sw.js cacheFirst background put under waitUntil) for every tile/glyph the live map fetches, so the recoverable set grows between E20's two passes and the retry legitimately lands more than the recovered copy. The exact-delta premise is retired; E20 now judges the contract on settled key sets (SETTLE_CORE unchanged): the injection records the failed copy's URL, the browsing cache is censused before the retry as the recoverable set t1, and the clauses assert the flag stays unset while a copy has failed, the flag sets only on the verified retry, no landed entry is lost, the failed copy recovers, every recoverable entry lands, and any extra entry is a manifest tile the live map fetched meanwhile (present in the browsing cache). Teeth at the final bytes: staged flag-before-verification convicts on failUnset; staged dropped copy with verify neutered convicts on recovered/allRecoverable while the old +1 arithmetic reads exactly +1 and would have passed; the stage-2 writer race that fails the old check passes with the extra accounted.",
+   "fix_id": "e20-contract-census",
+   "id": "e20-hardening-recoverable-set",
+   "pattern": "const t1 = t1raw.keys.filter",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-12",
+   "file": "tests/browser/e2e-offline.mjs",
+   "fix": "E20 contract-census hardening round (2026-12-12; Andrew's order after the Dec 12 nightly run 48939027861 failed offline-e2e on E20 alone - r1 {ok:false, failed:1, n:42, flag:null}, r2 {ok:true, n:44, flag == fp} against the assertion r2.n === r1.n + 1; same family as 2026-11-30 (PR #297 head) and 2026-11-26 (E19); diagnosis in beta1/work/e20-hardening-2026-12-12/RECORD.md): migratePack copies every manifest entry the browsing cache holds, and the service worker keeps writing that cache (src/sw.js cacheFirst background put under waitUntil) for every tile/glyph the live map fetches, so the recoverable set grows between E20's two passes and the retry legitimately lands more than the recovered copy. The exact-delta premise is retired; E20 now judges the contract on settled key sets (SETTLE_CORE unchanged): the injection records the failed copy's URL, the browsing cache is censused before the retry as the recoverable set t1, and the clauses assert the flag stays unset while a copy has failed, the flag sets only on the verified retry, no landed entry is lost, the failed copy recovers, every recoverable entry lands, and any extra entry is a manifest tile the live map fetched meanwhile (present in the browsing cache). Teeth at the final bytes: staged flag-before-verification convicts on failUnset; staged dropped copy with verify neutered convicts on recovered/allRecoverable while the old +1 arithmetic reads exactly +1 and would have passed; the stage-2 writer race that fails the old check passes with the extra accounted.",
+   "fix_id": "e20-contract-census",
+   "id": "e20-hardening-all-recoverable-clause",
+   "pattern": "allRecoverable: unrecovered.length === 0",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-12",
+   "file": "tests/browser/e2e-offline.mjs",
+   "fix": "E20 contract-census hardening round (2026-12-12; Andrew's order after the Dec 12 nightly run 48939027861 failed offline-e2e on E20 alone - r1 {ok:false, failed:1, n:42, flag:null}, r2 {ok:true, n:44, flag == fp} against the assertion r2.n === r1.n + 1; same family as 2026-11-30 (PR #297 head) and 2026-11-26 (E19); diagnosis in beta1/work/e20-hardening-2026-12-12/RECORD.md): migratePack copies every manifest entry the browsing cache holds, and the service worker keeps writing that cache (src/sw.js cacheFirst background put under waitUntil) for every tile/glyph the live map fetches, so the recoverable set grows between E20's two passes and the retry legitimately lands more than the recovered copy. The exact-delta premise is retired; E20 now judges the contract on settled key sets (SETTLE_CORE unchanged): the injection records the failed copy's URL, the browsing cache is censused before the retry as the recoverable set t1, and the clauses assert the flag stays unset while a copy has failed, the flag sets only on the verified retry, no landed entry is lost, the failed copy recovers, every recoverable entry lands, and any extra entry is a manifest tile the live map fetched meanwhile (present in the browsing cache). Teeth at the final bytes: staged flag-before-verification convicts on failUnset; staged dropped copy with verify neutered convicts on recovered/allRecoverable while the old +1 arithmetic reads exactly +1 and would have passed; the stage-2 writer race that fails the old check passes with the extra accounted.",
+   "fix_id": "e20-contract-census",
+   "id": "e20-hardening-extras-clause",
+   "pattern": "extrasAccounted: extrasUnaccounted.length === 0",
    "type": "grep_present"
   }
  ]

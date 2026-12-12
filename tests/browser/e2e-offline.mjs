@@ -490,15 +490,44 @@ try {
   await loadRouteE2E();
   const q20 = await poll(`localStorage.getItem('snowroute.v5.packmig') === ${JSON.stringify(FIX_FP)}`, 300000);
   await ev2(`(async () => { const sample = ${JSON.stringify(baseKeys.filter(u => u.includes('tiles.basemaps.cartocdn.com')).slice(0, 3))}; await caches.delete('snowroute-offline-v1'); const tc = await caches.open('snowroute-tiles-v1'); for (const u of sample) { if (!(await tc.match(u))) await tc.put(u, new Response('x')); } localStorage.removeItem('snowroute.v5.packmig'); return true; })()`);
-  await ev2(`(() => { const realOpen = CacheStorage.prototype.open.bind(caches); let n = 0; caches.open = async (name) => { const c = await realOpen(name); if (name !== 'snowroute-offline-v1') return c; return new Proxy(c, { get(t, p) { if (p === 'put') return async (rq, rs) => { n++; if (n === 2) throw new Error('injected pack write failure'); return t.put(rq, rs); }; const v = t[p]; return typeof v === 'function' ? v.bind(t) : v; } }); }; window.__restoreOpen = () => { caches.open = realOpen; }; return true; })()`);
+  await ev2(`(() => { const realOpen = CacheStorage.prototype.open.bind(caches); let n = 0; window.__e20FailedUrl = null;
+    caches.open = async (name) => { const c = await realOpen(name); if (name !== 'snowroute-offline-v1') return c;
+    return new Proxy(c, { get(t, p) { if (p === 'put') return async (rq, rs) => { n++;
+    if (n === 2) { try { window.__e20FailedUrl = new URL(typeof rq === 'string' ? rq : rq.url).href; } catch (e) {} throw new Error('injected pack write failure'); }
+    return t.put(rq, rs); }; const v = t[p]; return typeof v === 'function' ? v.bind(t) : v; } }); };
+    window.__restoreOpen = () => { caches.open = realOpen; }; return true; })()`);
   const r1 = JSON.parse(await ev2(`(async () => { ${SETTLE_CORE} const r = await migratePack(); const oc = await caches.open('snowroute-offline-v1');
-    const c = await settledCount(oc); return JSON.stringify({ ok: !!(r && r.ok), why: (r && r.why) || null, failed: (r && r.failed) || 0,
-    n: c.n, settled: c.settled, reads: c.reads, flag: localStorage.getItem('snowroute.v5.packmig') }); })()`));
+    const c = await settledCensus(oc); return JSON.stringify({ ok: !!(r && r.ok), why: (r && r.why) || null, failed: (r && r.failed) || 0,
+    keys: c.keys, settled: c.settled, reads: c.reads, flag: c.flag, failedUrl: window.__e20FailedUrl || null }); })()`));
   await ev2(`(() => { window.__restoreOpen(); return true; })()`);
+  const t1raw = JSON.parse(await ev2(`(async () => { ${SETTLE_CORE} const tc = await caches.open('snowroute-tiles-v1'); const k = await settledKeys(tc);
+    return JSON.stringify({ keys: k.keys, settled: k.settled, reads: k.reads }); })()`));
+  const t1 = t1raw.keys.filter(u => FIX_SET.has(u)); // the recoverable set, censused before the retry: everything the retry must land
   const r2 = JSON.parse(await ev2(`(async () => { ${SETTLE_CORE} const r = await migratePack(); const oc = await caches.open('snowroute-offline-v1');
-    const c = await settledCount(oc); return JSON.stringify({ ok: !!(r && r.ok), why: (r && r.why) || null, failed: (r && r.failed) || 0,
-    n: c.n, settled: c.settled, reads: c.reads, flag: localStorage.getItem('snowroute.v5.packmig'), fp: ${JSON.stringify(FIX_FP)} }); })()`));
-  ok('E20 a failed pack copy leaves the flag UNSET and a retry completes the migration, landing exactly the failed copies (Beta 1.95, SR-194-05) | q20 ' + q20 + ' r1 ' + JSON.stringify(r1) + ' r2 ' + JSON.stringify(r2), q20 === true && hasFn === true && r1.ok === false && r1.flag === null && r2.ok === true && r2.flag === r2.fp && r2.n === r1.n + 1);
+    const c = await settledCensus(oc); return JSON.stringify({ ok: !!(r && r.ok), why: (r && r.why) || null, failed: (r && r.failed) || 0,
+    keys: c.keys, settled: c.settled, reads: c.reads, flag: c.flag, fp: ${JSON.stringify(FIX_FP)} }); })()`));
+  const set1 = new Set(r1.keys), set2 = new Set(r2.keys);
+  const lost = r1.keys.filter(u => !set2.has(u));
+  const unrecovered = t1.filter(u => !set2.has(u));
+  const extras = r2.keys.filter(u => !set1.has(u) && u !== r1.failedUrl);
+  const outside = r2.keys.filter(u => !FIX_SET.has(u));
+  const extraInTiles = extras.length === 0 ? {} : JSON.parse(await ev2(`(async () => { const tc = await caches.open('snowroute-tiles-v1'); const out = {};
+    for (const u of ${JSON.stringify(extras)}) out[u] = !!(await tc.match(u)); return JSON.stringify(out); })()`));
+  const extrasUnaccounted = extras.filter(u => !FIX_SET.has(u) || !extraInTiles[u]);
+  // Live map fetches can grow the recoverable set between passes.
+  const cl = { quiesced: q20 === true, fn: hasFn === true, failUnset: r1.ok === false && r1.failed === 1 && r1.flag === null,
+    bitExactly: !!r1.failedUrl && FIX_SET.has(r1.failedUrl) && !set1.has(r1.failedUrl) && t1.includes(r1.failedUrl),
+    retryVerified: r2.ok === true && r2.flag === r2.fp, noneLost: lost.length === 0,
+    recovered: !!r1.failedUrl && set2.has(r1.failedUrl), allRecoverable: unrecovered.length === 0,
+    extrasAccounted: extrasUnaccounted.length === 0, manifestBounded: outside.length === 0,
+    settled: r1.settled === true && r2.settled === true && t1raw.settled === true };
+  const e20pass = Object.values(cl).every(v => v === true);
+  ok('E20 a failed pack copy leaves the flag UNSET and a retry completes the migration: nothing landed is lost, the failed copy recovers, '
+    + 'every recoverable entry lands, and extras are manifest tiles the live map fetched meanwhile (Beta 1.95, SR-194-05) | clauses ' + JSON.stringify(cl)
+    + ' | r1 {ok:' + r1.ok + ', failed:' + r1.failed + ', n:' + r1.keys.length + ', flag:' + r1.flag + ', failedUrl:' + r1.failedUrl + '}'
+    + ' r2 {ok:' + r2.ok + ', n:' + r2.keys.length + ', flag:' + r2.flag + ', extras:' + extras.length + '}'
+    + ' lost ' + JSON.stringify(lost) + ' unrecovered ' + JSON.stringify(unrecovered) + ' extrasUnaccounted ' + JSON.stringify(extrasUnaccounted)
+    + ' outside ' + JSON.stringify(outside), e20pass);
 } catch (e) { ok('E20 pack migration failure leaves flag unset, retry completes (Beta 1.95, SR-194-05) | threw ' + String(e).slice(0, 150), false); }
 
 // E21 (Beta 1.96, audit-2 N-1): the download cleanup must delete a browsing

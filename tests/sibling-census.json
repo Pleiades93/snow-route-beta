@@ -15891,6 +15891,12 @@
    "kind": "machinery-exempt",
    "reason": "Test-only round: drive219's A6 and F1 sampler windows hardened (re-armed settled-slice read with a measured-nameless witness; post-pan completion + density gate) after two straight nightly failures on this drive; lane-judge.mjs byte-identical, no parts/ surface changes, so there are no anchors to enumerate.",
    "issued": "2026-12-11 drive219-hardening"
+  },
+  {
+   "id": "e20-hardening",
+   "kind": "machinery-exempt",
+   "reason": "Machinery only: e20-hardening round (Dec 12 nightly diagnosis) changes test observation plumbing - e2e-offline E20's exact +1 count premise is replaced by contract clauses over settled key sets (failed-copy URL recorded by the injection, recoverable set censused from the browsing cache before the retry, extras accounted to the service worker's live-fetch writes) - and changes no parts/ surface, so there are no anchors to enumerate.",
+   "issued": "2026-12-12 e20-hardening"
   }
  ]
 }
