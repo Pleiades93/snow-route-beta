@@ -514,7 +514,7 @@ try {
   const extraInTiles = extras.length === 0 ? {} : JSON.parse(await ev2(`(async () => { const tc = await caches.open('snowroute-tiles-v1'); const out = {};
     for (const u of ${JSON.stringify(extras)}) out[u] = !!(await tc.match(u)); return JSON.stringify(out); })()`));
   const extrasUnaccounted = extras.filter(u => !FIX_SET.has(u) || !extraInTiles[u]);
-  // 2026-12-12: +1 premise retired - the live map fetches manifest tiles between passes; judge the contract on settled key sets.
+  // Live map fetches can grow the recoverable set between passes.
   const cl = { quiesced: q20 === true, fn: hasFn === true, failUnset: r1.ok === false && r1.failed === 1 && r1.flag === null,
     bitExactly: !!r1.failedUrl && FIX_SET.has(r1.failedUrl) && !set1.has(r1.failedUrl) && t1.includes(r1.failedUrl),
     retryVerified: r2.ok === true && r2.flag === r2.fp, noneLost: lost.length === 0,
