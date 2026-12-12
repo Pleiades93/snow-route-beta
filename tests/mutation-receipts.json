@@ -6388,6 +6388,18 @@
    "red": "at the final bytes: (1) A6 FAILS as MEASURED NAMELESS - the settled slice was fully observed and the road group placed no name in any tick (mut-a6-v4.out); (2) F1 FAILS with lane violations exactly [Ferrari, Angie, Topper, Tina] - streetnamespt1's four post-pan names (mut-f1-v4.out). The gate also convicts Codex's synthetic escape scenario in a Node replay of the evaluated gate string (replay-codex-scenario.out)",
    "green": "unstaged drive219 at the same final bytes: 38/38 PASS locally (hardened-local-v4.out); selftest-lane219 30/30 against the byte-identical judge (sha256 2603d2d2...)",
    "issued": "2026-12-11 drive219-hardening"
+  },
+  {
+   "id": "e20-hardening-e20",
+   "check": "tests/browser/e2e-offline.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/e2e-offline.mjs": "3015d2a802e3ad44dd9405e82b2a58bd4d7e8af5efeb3e4499759bdff865be0b"
+   },
+   "mutation": "three stagings against truncated copies of the suite (through E20 + summary tail), local seat: (1) writer race - one manifest tile fetched through the page between r1 and r2 so the worker's cacheFirst carries it into the browsing cache; (2) flag-early - parts/app5.js staged with lsSet(PACKMIG_KEY, fp) before migratePack's copy loop, rebuilt; (3) dropped copy - migratePack's copy loop staged to skip its second copy with the verify sweep neutered, rebuilt. App restored byte-identical after each staging (parts/app5.js sha256 2e9b19ca..., index.html back to a4932b91...)",
+   "red": "unhardened check under staging (1): E20 FAILS with every contract clause green - r1 {ok:false, failed:1, n:40, settled:true, flag:null}, r2 {ok:true, n:42, flag == fp}, the +1 premise reading +2 (staging-race-unhardened.log). Hardened check under staging (2): E20 FAILS on failUnset alone - r1 {ok:false, failed:1, flag == fp} (teeth-tflag.log). Under staging (3): E20 FAILS on recovered + allRecoverable, naming the dropped glyph range, while r2 reports ok with the flag set and the counts read 37 -> 38 - the old +1 arithmetic exactly satisfied, the loss invisible to it (teeth-tloss.log)",
+   "green": "hardened check under staging (1): suite 32/32, E20 PASSES, all 11 clauses true - r1 {failed:1, n:39, flag:null}, r2 {ok:true, n:41, extras:1, extrasUnaccounted []} (staging-race-hardened.log); full-suite green judged by the CI battery on the PR head (the local seat ran the truncated copies)",
+   "issued": "2026-12-12 e20-hardening"
   }
  ]
 }
