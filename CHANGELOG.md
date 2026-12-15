@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- push.py: the sw.js pair can ship again — a basename-only sw.js
+  entry resolves to the root copy while the pair is byte-identical,
+  and either side alone now refuses (the pair ships together).
+
 ## Beta 1.332 — 2026-12-10
 
 In Pace, a saved clean's detail now goes back

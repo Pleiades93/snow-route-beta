@@ -6412,6 +6412,30 @@
    "red": "unhardened check under staging (1): E20 FAILS with every contract clause green - r1 {ok:false, failed:1, n:40, settled:true, flag:null}, r2 {ok:true, n:42, flag == fp}, the +1 premise reading +2 (staging-race-unhardened.log). Hardened check under staging (2): E20 FAILS on failUnset alone - r1 {ok:false, failed:1, flag == fp} (teeth-tflag.log). Under staging (3): E20 FAILS on recovered + allRecoverable, naming the dropped glyph range, while r2 reports ok with the flag set and the counts read 37 -> 38 - the old +1 arithmetic exactly satisfied, the loss invisible to it (teeth-tloss.log)",
    "green": "hardened check under staging (1): suite 32/32, E20 PASSES, all 11 clauses true - r1 {failed:1, n:39, flag:null}, r2 {ok:true, n:41, extras:1, extrasUnaccounted []} (staging-race-hardened.log); full-suite green judged by the CI battery on the PR head (the local seat ran the truncated copies); r2 re-issued because Codex's P1 on PR #325 (dated history in a code comment) reduced one Node-side comment line to the rationale alone - the comment-stripped bytes of the r2 file are identical to the r1 file the stagings ran against (mechanical comparison in work/e20-hardening-2026-12-12/r2-bytes.json), so the r1 staging evidence stands at this hash",
    "issued": "2026-12-12 e20-hardening r2 (final bytes)"
+  },
+  {
+   "id": "drive257-hardening-drive257",
+   "check": "tests/browser/drive257.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive257.mjs": "d7a476e701ef502ccf9588cd978afe695f0d7832781c617fd7e0668749cecf1b"
+   },
+   "mutation": "three staged pokes in work-dir copies of the drive truncated after the S section (beta1/work/drive257-hardening-2026-12-15/): after boot, an inline !important style on #sheet and #pacePanel (1) withholds the transition entirely ('transition: none' - the read the CI style race produces, held for the whole window), (2) stages wrong duration legs (transition-duration 0.5s), (3) stages a wrong easing (transition-timing-function cubic-bezier(0.1, 0.2, 0.3, 0.4) legs)",
+   "red": "the UNHARDENED drive under staging (1) renders both S checks as spec verdicts on {\"dur\":\"0s\",\"tim\":\"ease\",\"del\":\"0s\"} (mut-old-none.out) - the fabricated conviction that failed five battery attempts on PR #325's head; the hardened drive under stagings (2) and (3) convicts both S checks as MEASURED spec failures with the staged values in evidence (mut-new-dur.out, mut-new-ease.out)",
+   "green": "hardened drive, full local run: 17/17 PASS; under staging (1) both S checks fail as INSUFFICIENT OBSERVATION naming the window (127 polls over 30007 ms; 149 polls over 30181 ms; last read the UA default) instead of a spec mismatch (mut-new-none.out); the truncated copy unstaged passes S0 + both S checks (mut-new-clean.out)",
+   "issued": "2026-12-15 drive257-hardening"
+  },
+  {
+   "id": "pushpy-pair-fix-push-r2",
+   "check": "scripts/push.py",
+   "kind": "mutation",
+   "files": {
+    "scripts/push.py": "3093a39e7d22054c0b26d72363f276f7ce68d46d94ccb36c2574140d517bcdcc"
+   },
+   "mutation": "the pre-fix push.py (main's build) set against the held build's validate() over a sparse scratch root (beta1/work/all-three-2026-12-15/job2-proofs/prove-pair.py, re-run at these final bytes - the staged held build is byte-identical to this push.py, sha256 9a9b3bbd...) (r2: re-issued after the PR-limits pre-check trimmed two validate() comment blocks from 21 to <=20 words - comment-only, the staged held build refreshed to these bytes and the proofs re-run, observations unchanged.)",
+   "red": "main build refuses the pair set ['sw.js','src/sw.js'] at the basename guard: 'basename-only entry 'sw.js' - this path takes repo-relative paths; the file lives at src/sw.js, sw.js' - the defect that forced every sw.js-carrying round onto a hand transport workaround",
+   "green": "held build (this file): the pair set resolves in both entry orders; basename 'sw.js' alone and 'src/sw.js' alone each refuse with 'the sw.js pair ships together'; a drifted root copy refuses with the build-pages instruction; controls unchanged (README.md root basename resolves; app1.js nested basename refuses). PROOFS PASS, exit 0",
+   "issued": "2026-12-15 pushpy-pair-fix (gate-forced packaging into PR #325)"
   }
  ]
 }
