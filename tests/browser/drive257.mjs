@@ -19,10 +19,24 @@ ok('S0 app boots with the round surfaces', await poll(`!!(window.map && typeof S
 const specOf = async (id) => J(`(() => { const cs = getComputedStyle($('${id}'));
   return { dur: cs.transitionDuration, tim: cs.transitionTimingFunction, del: cs.transitionDelay }; })()`);
 const legs = (sp) => sp.dur === '0.42s, 0.42s, 0.42s, 0s' && sp.tim === CLOSE + ', ' + CLOSE + ', ' + CLOSE + ', linear';
+// polled until it lands: a one-shot read can beat the style pass and read the UA default
+const specPoll = async (id) => {
+  const t0 = Date.now(); let n = 0; let last = null;
+  while (Date.now() - t0 < 30000) {
+    last = await specOf(id); n++;
+    if (last.dur !== '0s') return { landed: true, spec: last, n, ms: Date.now() - t0 };
+    await sleep(200);
+  }
+  return { landed: false, spec: last, n, ms: Date.now() - t0 };
+};
 for (const id of ['sheet', 'pacePanel']) {
-  const base = await specOf(id);
-  ok('S-' + id + ' the CLOSED (base) transition runs the sheet-close curve: 420ms ease-in-out, every leg | ' + JSON.stringify(base),
-    legs(base) && base.del === '0s, 0s, 0s, 0.42s');
+  const p = await specPoll(id);
+  ok('S-' + id + (p.landed
+    ? ' the CLOSED (base) transition runs the sheet-close curve: 420ms ease-in-out, every leg | ' + JSON.stringify(p.spec)
+    : ' INSUFFICIENT OBSERVATION: the authored transition never landed in the computed style inside the poll window ('
+      + p.n + ' polls over ' + p.ms + ' ms; last read ' + JSON.stringify(p.spec) + ') - the style pass never completed, '
+      + 'so no spec was measured; this failure names the blind window, not a spec mismatch'),
+    p.landed && legs(p.spec) && p.spec.del === '0s, 0s, 0s, 0.42s');
 }
 await ev(`SHEETS.open($('sheet'), renderStreets); true`); await sleep(600);
 const openSpec = await specOf('sheet');

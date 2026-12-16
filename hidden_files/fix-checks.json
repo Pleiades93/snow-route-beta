@@ -4,17 +4,17 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "canonical_registry_sha256": "61747beb4aecd77caa2f163b6d26785db71c60d828c590f6c2f77bb2fb626933",
+  "canonical_registry_sha256": "7d2e20323741c566ce58a342a9d2aea3f6a707614363e2306c8a9f683a6828f9",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "canonical": 2072,
-   "included": 2038,
-   "excluded_total": 34,
+   "canonical": 2083,
+   "included": 2048,
+   "excluded_total": 35,
    "excluded_by_reason": {
     "target outside the repo tree": 20,
-    "command references paths outside the repo tree": 10,
+    "command references paths outside the repo tree": 11,
     "cron_job: no scheduler in CI": 4
    }
   }
@@ -17456,10 +17456,10 @@
   {
    "added": "2026-12-03",
    "file": "tests/browser/e2e-offline.mjs",
-   "fix": "Check-fixes round (2026-12-03; Dec 3 nightly diagnosis, work/nightly-failure-2026-12-03/DIAGNOSIS.md): offline-e2e E20's arithmetic clause r2.n === r1.n + 1 graded r1's landed-count census, read by a single keys() call immediately after migratePack returned; on the Dec 3 nightly 10 copies were still mid-put (r1.n 32 against the settled 42) while E20's named contract held in full. Both E20 censuses (r1 and r2 - the file's 2026-11-04 hardening comments record the same mid-put race on r2's side) now take a settled read: keys().length polled every 200 ms until the count has been unchanged for a full second with at least 3 s of observation (30 s cap), reporting settled + read count in the printed JSON. The observation floor matters: a stability window alone is beaten by any commit lag longer than the window (proven by the round's own staging - a 2500 ms commit lag read a stable 0 under a 1 s window). The E20 predicate is byte-identical - every clause grades exactly what it graded before; only the census timing moved. Staged proofs: delayed-put staging (real commits delayed 2500 ms, promises resolving at once) failed the old census (r1.n 40) and passes the settled census; a never-lands mutant (puts throwing on every pass) still fails E20.",
+   "fix": "Check-fixes round (2026-12-03; Dec 3 nightly diagnosis, work/nightly-failure-2026-12-03/DIAGNOSIS.md): offline-e2e E20's arithmetic clause r2.n === r1.n + 1 graded r1's landed-count census, read by a single keys() call immediately after migratePack returned; on the Dec 3 nightly 10 copies were still mid-put (r1.n 32 against the settled 42) while E20's named contract held in full. Both E20 censuses (r1 and r2 - the file's 2026-11-04 hardening comments record the same mid-put race on r2's side) now take a settled read: keys().length polled every 200 ms until the count has been unchanged for a full second with at least 3 s of observation (30 s cap), reporting settled + read count in the printed JSON. The observation floor matters: a stability window alone is beaten by any commit lag longer than the window (proven by the round's own staging - a 2500 ms commit lag read a stable 0 under a 1 s window). The E20 predicate is byte-identical - every clause grades exactly what it graded before; only the census timing moved. Staged proofs: delayed-put staging (real commits delayed 2500 ms, promises resolving at once) failed the old census (r1.n 40) and passes the settled census; a never-lands mutant (puts throwing on every pass) still fails E20. [Re-pin, e20-hardening round 2026-12-12: E20's censuses now take settledCensus (the key set under the same settle rule) instead of settledCount, so the pinned field triple moves from the count to the keys; the claim - both censuses are settled reads reporting settled + read count - is unchanged.]",
    "fix_id": "check-fixes",
    "id": "check-fixes-e20-census-fields",
-   "pattern": "n: c.n, settled: c.settled, reads: c.reads",
+   "pattern": "keys: c.keys, settled: c.settled, reads: c.reads",
    "type": "grep_present"
   },
   {
@@ -17787,391 +17787,391 @@
    "type": "grep_present"
   },
   {
-   "id": "pace-banner-verdict-only",
+   "added": "2026-12-08",
    "file": "parts/app3.js",
-   "type": "grep_present",
-   "pattern": "let banner = '';",
    "fix": "Pace Fix Round (Beta 1.326, Andrew's rulings 2026-12-08): the Pace banner carries the live verdict only; the idle reference line under the stats is removed (the stats and the saved clean carry those facts).",
-   "added": "2026-12-08",
-   "fix_id": "pace-fix-round"
+   "fix_id": "pace-fix-round",
+   "id": "pace-banner-verdict-only",
+   "pattern": "let banner = '';",
+   "type": "grep_present"
   },
   {
-   "id": "pace-reference-line-absent",
+   "added": "2026-12-08",
    "file": "parts/app3.js",
-   "type": "grep_absent",
-   "pattern": "Reference clean (' + fmtDate3(ref.at)",
    "fix": "Pace Fix Round (Beta 1.326, Andrew's rulings 2026-12-08): the reference-clean line (date, streets done in, pace) never renders in the Pace panel again.",
-   "added": "2026-12-08",
-   "fix_id": "pace-fix-round"
+   "fix_id": "pace-fix-round",
+   "id": "pace-reference-line-absent",
+   "pattern": "Reference clean (' + fmtDate3(ref.at)",
+   "type": "grep_absent"
   },
   {
-   "id": "pace-no-reference-line-absent",
+   "added": "2026-12-08",
    "file": "parts/app3.js",
-   "type": "grep_absent",
-   "pattern": "No reference clean yet",
    "fix": "Pace Fix Round (Beta 1.326, Andrew's rulings 2026-12-08): the no-reference hint line goes with the reference line: idle shows no banner at all.",
-   "added": "2026-12-08",
-   "fix_id": "pace-fix-round"
+   "fix_id": "pace-fix-round",
+   "id": "pace-no-reference-line-absent",
+   "pattern": "No reference clean yet",
+   "type": "grep_absent"
   },
   {
-   "id": "halfway-caption-absent",
+   "added": "2026-12-08",
    "file": "parts/app3.js",
-   "type": "grep_absent",
-   "pattern": "gb-cap",
    "fix": "Pace Fix Round (Beta 1.326, Andrew's rulings 2026-12-08): the 'dashed line = halfway' caption under Progress by group is removed; the dashed marker inside the bars stays.",
-   "added": "2026-12-08",
-   "fix_id": "pace-fix-round"
+   "fix_id": "pace-fix-round",
+   "id": "halfway-caption-absent",
+   "pattern": "gb-cap",
+   "type": "grep_absent"
   },
   {
-   "id": "halfway-caption-css-absent",
+   "added": "2026-12-08",
    "file": "parts/head.html",
-   "type": "grep_absent",
-   "pattern": ".gb-cap {",
    "fix": "Pace Fix Round (Beta 1.326, Andrew's rulings 2026-12-08): the retired caption's CSS leaves with its markup - no dead rule for the removed element.",
-   "added": "2026-12-08",
-   "fix_id": "pace-fix-round"
+   "fix_id": "pace-fix-round",
+   "id": "halfway-caption-css-absent",
+   "pattern": ".gb-cap {",
+   "type": "grep_absent"
   },
   {
-   "id": "title-line-no-rate",
+   "added": "2026-12-08",
    "file": "parts/app3.js",
-   "type": "grep_present",
-   "pattern": "if (!runStart) return '';",
    "fix": "Pace Fix Round (Beta 1.326, Andrew's rulings 2026-12-08): statsLine speaks only while a clean runs (ETA + started); the pace rate is off the title line in every state - it stretched the line under the day/night button.",
-   "added": "2026-12-08",
-   "fix_id": "pace-fix-round"
+   "fix_id": "pace-fix-round",
+   "id": "title-line-no-rate",
+   "pattern": "if (!runStart) return '';",
+   "type": "grep_present"
   },
   {
-   "id": "last-clean-cell-units",
+   "added": "2026-12-08",
    "file": "parts/app3.js",
-   "type": "grep_present",
-   "pattern": "statCell('cal', ls && ls.dur ? fmtDurUnits(ls.dur.durMs) : '\u2013', 'LAST CLEAN')",
    "fix": "Pace Fix Round (Beta 1.326, Andrew's rulings 2026-12-08): the Last clean cell renders the V4 units form (3h16m) - both units, no spaces - from the same start-to-last-street measure.",
-   "added": "2026-12-08",
-   "fix_id": "pace-fix-round"
+   "fix_id": "pace-fix-round",
+   "id": "last-clean-cell-units",
+   "pattern": "statCell('cal', ls && ls.dur ? fmtDurUnits(ls.dur.durMs) : '\u2013', 'LAST CLEAN')",
+   "type": "grep_present"
   },
   {
-   "id": "saved-row-long-form",
+   "added": "2026-12-08",
    "file": "parts/app3.js",
-   "type": "grep_present",
-   "pattern": "fmtDurLong(s.dur.durMs)",
    "fix": "Pace Fix Round (Beta 1.326, Andrew's rulings 2026-12-08): every saved clean's row renders its own duration in the long form (3hr 16min) - the universal row template in the renderer, not a per-clean exception.",
-   "added": "2026-12-08",
-   "fix_id": "pace-fix-round"
+   "fix_id": "pace-fix-round",
+   "id": "saved-row-long-form",
+   "pattern": "fmtDurLong(s.dur.durMs)",
+   "type": "grep_present"
   },
   {
-   "id": "saved-row-link-blue",
+   "added": "2026-12-08",
    "file": "parts/head.html",
-   "type": "grep_present",
-   "pattern": ".prow.histRow .sc-t { font-size: 17px; font-weight: 800; color: var(--link); }",
    "fix": "Pace Fix Round (Beta 1.326, Andrew's rulings 2026-12-08): the saved row's duration wears the Progress-by-group count blue (var(--link), the .gb-c rule) with the grouped night override.",
-   "added": "2026-12-08",
-   "fix_id": "pace-fix-round"
+   "fix_id": "pace-fix-round",
+   "id": "saved-row-link-blue",
+   "pattern": ".prow.histRow .sc-t { font-size: 17px; font-weight: 800; color: var(--link); }",
+   "type": "grep_present"
   },
   {
-   "id": "back-returns-panel-state",
+   "added": "2026-12-08",
    "file": "parts/app3.js",
-   "type": "grep_present",
-   "pattern": "if (pad) pad.scrollTop = pacePadScroll;",
    "fix": "Pace Fix Round (Beta 1.326, Andrew's rulings 2026-12-08): Back from a saved clean restores the Pace panel exactly as left: the return never re-opens the panel (its detent survives) and the captured list scroll is restored.",
-   "added": "2026-12-08",
-   "fix_id": "pace-fix-round"
+   "fix_id": "pace-fix-round",
+   "id": "back-returns-panel-state",
+   "pattern": "if (pad) pad.scrollTop = pacePadScroll;",
+   "type": "grep_present"
   },
   {
-   "id": "pace-scroll-captured-at-entry",
+   "added": "2026-12-08",
    "file": "parts/app3.js",
-   "type": "grep_present",
-   "pattern": "pacePadScroll = pp.scrollTop",
    "fix": "Pace Fix Round (Beta 1.326, Andrew's rulings 2026-12-08): the Pace list's scroll is captured at the moment a saved clean opens, before the list hides - the value the return restores.",
-   "added": "2026-12-08",
-   "fix_id": "pace-fix-round"
+   "fix_id": "pace-fix-round",
+   "id": "pace-scroll-captured-at-entry",
+   "pattern": "pacePadScroll = pp.scrollTop",
+   "type": "grep_present"
   },
   {
-   "id": "preview-tap-not-clickaway",
+   "added": "2026-12-08",
    "file": "parts/app5.js",
-   "type": "grep_present",
-   "pattern": "!e.target.closest('#photoView')",
    "fix": "Pace Fix Round (Beta 1.326, Andrew's rulings 2026-12-08): the click-away sheet closer exempts the photo preview: a tap on the preview (the X included) is spent on the preview, so the X returns to the invoking seat instead of closing every sheet under it.",
-   "added": "2026-12-08",
-   "fix_id": "pace-fix-round"
+   "fix_id": "pace-fix-round",
+   "id": "preview-tap-not-clickaway",
+   "pattern": "!e.target.closest('#photoView')",
+   "type": "grep_present"
   },
   {
-   "id": "press-clears-on-scroll",
+   "added": "2026-12-08",
    "file": "parts/app5.js",
-   "type": "grep_present",
-   "pattern": "Math.abs(e.clientX - pressRowX) > 10",
    "fix": "Pace Fix Round (Beta 1.326, Andrew's rulings 2026-12-08): a row's press shrink clears once the gesture moves past the opener gate's own 10 px threshold: scrolling a saved clean shows no press animation; a genuine tap keeps its press.",
-   "added": "2026-12-08",
-   "fix_id": "pace-fix-round"
+   "fix_id": "pace-fix-round",
+   "id": "press-clears-on-scroll",
+   "pattern": "Math.abs(e.clientX - pressRowX) > 10",
+   "type": "grep_present"
   },
   {
-   "id": "streets-editor-no-autofocus",
+   "added": "2026-12-08",
    "file": "parts/app2.js",
-   "type": "grep_absent",
-   "pattern": "ta.focus()",
    "fix": "Pace Fix Round (Beta 1.326, Andrew's rulings 2026-12-08): opening a street in the Streets menu never focuses the note box: the keyboard rises only when the reader taps the box himself.",
-   "added": "2026-12-08",
-   "fix_id": "pace-fix-round"
+   "fix_id": "pace-fix-round",
+   "id": "streets-editor-no-autofocus",
+   "pattern": "ta.focus()",
+   "type": "grep_absent"
   },
   {
-   "id": "r1327-flip-token",
+   "added": "2026-12-09",
    "file": "parts/head.html",
-   "type": "grep_absent",
-   "pattern": "--ease-open-flip: cubic-bezier(.72,0,.78,.1)",
    "fix": "Round 1.327 (Beta 1.327): the motion tokens gained the exact time-flip of --ease-open. Beta 1.328 removed the token when the menus stopped consuming it. Superseded by Beta 1.329 (Andrew's ruling, 2026-12-09): the token is reinstated as the sheets' close curve (the opening played in reverse); this probe now pins its definition. Superseded by Beta 1.331 (Andrew's ruling, 2026-12-10): the sheets' close moved to --ease-sheet-close and nothing else consumed the flip, so the token is removed; this probe now guards its absence.",
-   "added": "2026-12-09",
-   "fix_id": "round-1327"
+   "fix_id": "round-1327",
+   "id": "r1327-flip-token",
+   "pattern": "--ease-open-flip: cubic-bezier(.72,0,.78,.1)",
+   "type": "grep_absent"
   },
   {
-   "id": "r1327-menu-close-mirror",
+   "added": "2026-12-09",
    "file": "parts/head.html",
-   "type": "grep_absent",
-   "pattern": "opacity .3s var(--ease-open-flip) .12s",
    "fix": "Round 1.327 (Beta 1.327): both blue menus closed as the mirror of their open. Superseded by Beta 1.328 (Andrew's ruling, 2026-12-09): the menus close instantly, no transition at all; this probe now guards the mirrored leg's absence.",
-   "added": "2026-12-09",
-   "fix_id": "round-1327"
+   "fix_id": "round-1327",
+   "id": "r1327-menu-close-mirror",
+   "pattern": "opacity .3s var(--ease-open-flip) .12s",
+   "type": "grep_absent"
   },
   {
-   "id": "r1327-sheet-close-mirror",
+   "added": "2026-12-09",
    "file": "parts/head.html",
-   "type": "grep_present",
-   "pattern": "max-height var(--anim-dur) var(--ease-sheet-close), visibility 0s linear var(--anim-dur)",
    "fix": "Round 1.327 (Beta 1.327): the sheets closed as the mirror of their open. Beta 1.328 superseded it (the close ran the open's own spec) and this probe guarded the mirrored string's absence. Superseded by Beta 1.329 (Andrew's ruling, 2026-12-09): the mirrored close is restored - the open curve front-loads a close (74% of travel in the first 100 ms) and read almost instant on device; this probe now pins the restored string's presence. Superseded by Beta 1.331 (Andrew's ruling, 2026-12-10): the close now runs the sheet-close curve, not the mirror; this probe pins the new string's tail.",
-   "added": "2026-12-09",
-   "fix_id": "round-1327"
+   "fix_id": "round-1327",
+   "id": "r1327-sheet-close-mirror",
+   "pattern": "max-height var(--anim-dur) var(--ease-sheet-close), visibility 0s linear var(--anim-dur)",
+   "type": "grep_present"
   },
   {
-   "id": "r1327-active-twin-cvrow",
+   "added": "2026-12-09",
    "file": "parts/head.html",
-   "type": "grep_absent",
-   "pattern": ".cvRow:active",
    "fix": "Round 1.327 (Beta 1.327, Andrew's rulings 2026-12-09): the saved-clean rows carry ONE press painter (the gated pressOn class); the ungated :active twin that painted through scrolls is removed.",
-   "added": "2026-12-09",
-   "fix_id": "round-1327"
+   "fix_id": "round-1327",
+   "id": "r1327-active-twin-cvrow",
+   "pattern": ".cvRow:active",
+   "type": "grep_absent"
   },
   {
-   "id": "r1327-active-twin-histrow",
+   "added": "2026-12-09",
    "file": "parts/head.html",
-   "type": "grep_absent",
-   "pattern": ".prow.histRow:active",
    "fix": "Round 1.327 (Beta 1.327, Andrew's rulings 2026-12-09): the history rows' ungated :active press twin is removed; pressOn is the only painter.",
-   "added": "2026-12-09",
-   "fix_id": "round-1327"
+   "fix_id": "round-1327",
+   "id": "r1327-active-twin-histrow",
+   "pattern": ".prow.histRow:active",
+   "type": "grep_absent"
   },
   {
-   "id": "r1327-active-twin-crprow",
+   "added": "2026-12-09",
    "file": "parts/head.html",
-   "type": "grep_absent",
-   "pattern": ".crPRow:active",
    "fix": "Round 1.327 (Beta 1.327, Andrew's rulings 2026-12-09): the create rows' ungated :active press twin is removed; pressOn is the only painter.",
-   "added": "2026-12-09",
-   "fix_id": "round-1327"
+   "fix_id": "round-1327",
+   "id": "r1327-active-twin-crprow",
+   "pattern": ".crPRow:active",
+   "type": "grep_absent"
   },
   {
-   "id": "r1327-pvclose-bottom",
+   "added": "2026-12-09",
    "file": "parts/head.html",
-   "type": "grep_present",
-   "pattern": "#pvClose { position: absolute; bottom: 10px;",
    "fix": "Round 1.327 (Beta 1.327, Andrew's rulings 2026-12-09): the photo preview's white X sits at the bottom middle of the photo, seated in the photo frame.",
-   "added": "2026-12-09",
-   "fix_id": "round-1327"
+   "fix_id": "round-1327",
+   "id": "r1327-pvclose-bottom",
+   "pattern": "#pvClose { position: absolute; bottom: 10px;",
+   "type": "grep_present"
   },
   {
-   "id": "r1327-pvclose-top-absent",
+   "added": "2026-12-09",
    "file": "parts/head.html",
-   "type": "grep_absent",
-   "pattern": "#pvClose { position: absolute; top:",
    "fix": "Round 1.327 (Beta 1.327, Andrew's rulings 2026-12-09): the preview X's old top seat never returns.",
-   "added": "2026-12-09",
-   "fix_id": "round-1327"
+   "fix_id": "round-1327",
+   "id": "r1327-pvclose-top-absent",
+   "pattern": "#pvClose { position: absolute; top:",
+   "type": "grep_absent"
   },
   {
-   "id": "r1327-grab-zone-touch",
+   "added": "2026-12-09",
    "file": "parts/head.html",
-   "type": "grep_present",
-   "pattern": ".grab, .sheetHead, #stRoute, #paceHead { touch-action: none; }",
    "fix": "Round 1.327 (Beta 1.327, Andrew's rulings 2026-12-09): the sheets' grab zone reaches the display line under the title: those lines take no native scroll gesture, so a swipe starting there drags the sheet.",
-   "added": "2026-12-09",
-   "fix_id": "round-1327"
+   "fix_id": "round-1327",
+   "id": "r1327-grab-zone-touch",
+   "pattern": ".grab, .sheetHead, #stRoute, #paceHead { touch-action: none; }",
+   "type": "grep_present"
   },
   {
-   "id": "r1327-grab-zone-gate",
+   "added": "2026-12-09",
    "file": "parts/app2.js",
-   "type": "grep_present",
-   "pattern": "closest('.grab, .sheetHead, #stRoute, #paceHead')",
    "fix": "Round 1.327 (Beta 1.327, Andrew's rulings 2026-12-09): the sheet drag gate starts drags from the display line under the title as well as the handle and title row.",
-   "added": "2026-12-09",
-   "fix_id": "round-1327"
+   "fix_id": "round-1327",
+   "id": "r1327-grab-zone-gate",
+   "pattern": "closest('.grab, .sheetHead, #stRoute, #paceHead')",
+   "type": "grep_present"
   },
   {
-   "id": "r1327-snow-hold",
+   "added": "2026-12-09",
    "file": "parts/brand-snow.js",
-   "type": "grep_absent",
-   "pattern": "holdUntil",
    "fix": "Round 1.327 (Beta 1.327): the snow field was held 460 ms past a menu exit. Superseded by Beta 1.328 (Andrew's ruling, 2026-12-09): the close is instant, so the field parks on the closing flip; this probe now guards the hold's absence.",
-   "added": "2026-12-09",
-   "fix_id": "round-1327"
+   "fix_id": "round-1327",
+   "id": "r1327-snow-hold",
+   "pattern": "holdUntil",
+   "type": "grep_absent"
   },
   {
-   "id": "r1327-statsline-started-absent",
+   "added": "2026-12-09",
    "file": "parts/app3.js",
-   "type": "grep_absent",
-   "pattern": "bits.push('started '",
    "fix": "Round 1.327 (Beta 1.327, Andrew's rulings 2026-12-09): the title line carries the ETA alone while a clean runs; the started bit never returns.",
-   "added": "2026-12-09",
-   "fix_id": "round-1327"
+   "fix_id": "round-1327",
+   "id": "r1327-statsline-started-absent",
+   "pattern": "bits.push('started '",
+   "type": "grep_absent"
   },
   {
-   "id": "r1327-spd-size",
+   "added": "2026-12-09",
    "file": "parts/head.html",
-   "type": "grep_present",
-   "pattern": "width: 80px; height: 80px; border-radius: 50%;",
    "fix": "Round 1.327 (Beta 1.327, Andrew's rulings 2026-12-09): the speed circle is 80 px across at its unchanged top-left seat (Andrew's S1 pick).",
-   "added": "2026-12-09",
-   "fix_id": "round-1327"
+   "fix_id": "round-1327",
+   "id": "r1327-spd-size",
+   "pattern": "width: 80px; height: 80px; border-radius: 50%;",
+   "type": "grep_present"
   },
   {
-   "id": "r1327-spd-num-size",
+   "added": "2026-12-09",
    "file": "parts/head.html",
-   "type": "grep_present",
-   "pattern": "#spdNum { font-size: 33.75px;",
    "fix": "Round 1.327 (Beta 1.327, Andrew's rulings 2026-12-09): the speed number scales with the S1 circle: 33.75 px.",
-   "added": "2026-12-09",
-   "fix_id": "round-1327"
+   "fix_id": "round-1327",
+   "id": "r1327-spd-num-size",
+   "pattern": "#spdNum { font-size: 33.75px;",
+   "type": "grep_present"
   },
   {
-   "id": "r1328-menu-close-instant-routes",
+   "added": "2026-12-09",
    "file": "parts/head.html",
-   "type": "grep_present",
-   "pattern": "transition: none; } /* outlives the splash, parked below the screen; the close is instant, no exit motion */",
    "fix": "Round 1.328 (Beta 1.328, Andrew's ruling, 2026-12-09): the Routes menu's closed state carries no transition - closing is instant; the .open rule keeps the open animation.",
-   "added": "2026-12-09",
-   "fix_id": "round-1328"
+   "fix_id": "round-1328",
+   "id": "r1328-menu-close-instant-routes",
+   "pattern": "transition: none; } /* outlives the splash, parked below the screen; the close is instant, no exit motion */",
+   "type": "grep_present"
   },
   {
-   "id": "r1328-menu-close-instant-settings",
+   "added": "2026-12-09",
    "file": "parts/head.html",
-   "type": "grep_present",
-   "pattern": "transition: none; } /* a blue takeover like Routes; the close is instant, no exit motion */",
    "fix": "Round 1.328 (Beta 1.328, Andrew's ruling, 2026-12-09): the Settings menu's closed state carries no transition - closing is instant; the .open rule keeps the open animation.",
-   "added": "2026-12-09",
-   "fix_id": "round-1328"
+   "fix_id": "round-1328",
+   "id": "r1328-menu-close-instant-settings",
+   "pattern": "transition: none; } /* a blue takeover like Routes; the close is instant, no exit motion */",
+   "type": "grep_present"
   },
   {
-   "id": "r1328-gesture-close-class",
+   "added": "2026-12-09",
    "file": "parts/app2.js",
-   "type": "grep_absent",
-   "pattern": "closeGesture",
    "fix": "Round 1.328 (Beta 1.328, Andrew's ruling, 2026-12-09): a swipe-away release closes through SHEETS.close like a tap; the spring exit (closeGesture) is deleted and stays deleted.",
-   "added": "2026-12-09",
-   "fix_id": "round-1328"
+   "fix_id": "round-1328",
+   "id": "r1328-gesture-close-class",
+   "pattern": "closeGesture",
+   "type": "grep_absent"
   },
   {
-   "id": "r1328-close-drag-height",
+   "added": "2026-12-09",
    "file": "parts/app2.js",
-   "type": "grep_present",
-   "pattern": "sheet.classList.contains('dragging') ? sheet.offsetHeight : null",
    "fix": "Round 1.328 (Beta 1.328, Codex P2 on PR #319): SHEETS.close keeps a drag's release height before the note-editor cleanup can clear it, so an editor-raised sheet exits from where the finger released it.",
-   "added": "2026-12-09",
-   "fix_id": "round-1328"
+   "fix_id": "round-1328",
+   "id": "r1328-close-drag-height",
+   "pattern": "sheet.classList.contains('dragging') ? sheet.offsetHeight : null",
+   "type": "grep_present"
   },
   {
-   "id": "r1329-tapaway-reverse-profile",
+   "added": "2026-12-09",
    "file": "tests/browser/drive257.mjs",
-   "type": "grep_present",
-   "pattern": "tap-away close runs the SHEET-CLOSE curve",
    "fix": "Round 1.329 (Beta 1.329, Andrew's ruling, 2026-12-09): drive257's T checks sample the tap-away close of both sheets and assert the reversed travel profile (under 25% covered at ~100 ms, where the 1.328 close read 74%); this probe guards the proof case's presence. Superseded by Beta 1.331 (Andrew's ruling, 2026-12-10): the tap-away profile is now the sheet-close curve's (V2 ease-in-out: ~12% at 100 ms, ~half at 210 ms, ~83% at 300 ms), re-pinned in drive257's T checks; this probe pins the new claim text.",
-   "added": "2026-12-09",
-   "fix_id": "round-1329"
+   "fix_id": "round-1329",
+   "id": "r1329-tapaway-reverse-profile",
+   "pattern": "tap-away close runs the SHEET-CLOSE curve",
+   "type": "grep_present"
   },
   {
-   "id": "r1330-thrown-close-routed",
+   "added": "2026-12-10",
    "file": "parts/app2.js",
-   "type": "grep_present",
-   "pattern": "closeDrag(sheet, h, -v * 1000)",
    "fix": "Round 1.330 (Beta 1.330, Andrew's ruling, 2026-12-10): a thrown drag release (flick down from a non-full sheet) routes to closeDrag with the release velocity converted to the top edge's downward px/s, instead of SHEETS.close, whose rest-start transition braked the swipe into the tap-away glide; this probe guards the routing.",
-   "added": "2026-12-10",
-   "fix_id": "round-1330"
+   "fix_id": "round-1330",
+   "id": "r1330-thrown-close-routed",
+   "pattern": "closeDrag(sheet, h, -v * 1000)",
+   "type": "grep_present"
   },
   {
-   "id": "r1330-thrown-close-spring",
+   "added": "2026-12-10",
    "file": "parts/app2.js",
-   "type": "grep_present",
-   "pattern": "springSheet(sheet, 0, h * 1.05, vPx",
    "fix": "Round 1.330 (Beta 1.330): closeDrag springs the transform from 0 to the closed offset (1.05 x the frozen release height) seeded with the release velocity - one property, velocity in = velocity through; this probe guards the seeded spring call.",
-   "added": "2026-12-10",
-   "fix_id": "round-1330"
+   "fix_id": "round-1330",
+   "id": "r1330-thrown-close-spring",
+   "pattern": "springSheet(sheet, 0, h * 1.05, vPx",
+   "type": "grep_present"
   },
   {
-   "id": "r1330-thrown-release-proof",
+   "added": "2026-12-10",
    "file": "tests/browser/drive257.mjs",
-   "type": "grep_present",
-   "pattern": "a THROWN release rides the velocity-seeded spring",
    "fix": "Round 1.330 (Beta 1.330): drive257's R checks stage real drag releases on both sheets and assert the velocity-seeded spring profile (no brake at the handoff, over half the exit by ~100 ms, off by ~320 ms; the 1.329 build read ~1% of the drag rate after release); this probe guards the proof case's presence.",
-   "added": "2026-12-10",
-   "fix_id": "round-1330"
+   "fix_id": "round-1330",
+   "id": "r1330-thrown-release-proof",
+   "pattern": "a THROWN release rides the velocity-seeded spring",
+   "type": "grep_present"
   },
   {
-   "id": "r1331-sheet-close-token",
+   "added": "2026-12-10",
    "file": "parts/head.html",
-   "type": "grep_present",
-   "pattern": "--ease-sheet-close: cubic-bezier(.42,0,.58,1)",
    "fix": "Round 1.331 (Beta 1.331, Andrew's ruling, 2026-12-10): the sheets' close runs his picked curve from the close-curve samples - V2 symmetric ease-in-out - on the --ease-sheet-close token at the unchanged 420 ms; the flipped curve's dead start read slow on his phone. This probe pins the token's definition.",
-   "added": "2026-12-10",
-   "fix_id": "round-1331"
+   "fix_id": "round-1331",
+   "id": "r1331-sheet-close-token",
+   "pattern": "--ease-sheet-close: cubic-bezier(.42,0,.58,1)",
+   "type": "grep_present"
   },
   {
-   "id": "r1332-back-btn-markup",
+   "added": "2026-12-10",
    "file": "parts/head.html",
-   "type": "grep_present",
-   "pattern": "<button class=\"cvBack\" id=\"cvBackBtn\"",
    "fix": "Round 1.332 (Beta 1.332, Andrew's ruling, 2026-12-10): the Pace detail's Back button rides the title row, the meta block leaves the detail, and the sub-line ends with the total time - the approved v3 sample built into the app. This probe pins the title-row Back button's markup.",
-   "added": "2026-12-10",
-   "fix_id": "round-1332"
+   "fix_id": "round-1332",
+   "id": "r1332-back-btn-markup",
+   "pattern": "<button class=\"cvBack\" id=\"cvBackBtn\"",
+   "type": "grep_present"
   },
   {
-   "id": "r1332-back-inset-rule",
+   "added": "2026-12-10",
    "file": "parts/head.html",
-   "type": "grep_present",
-   "pattern": "#pacePanel .sheetHead { padding-right: 14px; }",
    "fix": "Round 1.332 (Beta 1.332, Andrew's ruling, 2026-12-10): the Pace detail's Back button rides the title row, the meta block leaves the detail, and the sub-line ends with the total time - the approved v3 sample built into the app. This probe pins the scoped head padding that makes Back's right inset equal the title's left.",
-   "added": "2026-12-10",
-   "fix_id": "round-1332"
+   "fix_id": "round-1332",
+   "id": "r1332-back-inset-rule",
+   "pattern": "#pacePanel .sheetHead { padding-right: 14px; }",
+   "type": "grep_present"
   },
   {
-   "id": "r1332-back-arrow-rule",
+   "added": "2026-12-10",
    "file": "parts/head.html",
-   "type": "grep_present",
-   "pattern": ".cvBackArr { font-size: 24.9px",
    "fix": "Round 1.332 (Beta 1.332, Andrew's ruling, 2026-12-10): the Pace detail's Back button rides the title row, the meta block leaves the detail, and the sub-line ends with the total time - the approved v3 sample built into the app. This probe pins the arrow span's size, whose ink extent copies the capital B's.",
-   "added": "2026-12-10",
-   "fix_id": "round-1332"
+   "fix_id": "round-1332",
+   "id": "r1332-back-arrow-rule",
+   "pattern": ".cvBackArr { font-size: 24.9px",
+   "type": "grep_present"
   },
   {
-   "id": "r1332-sub-total-time",
+   "added": "2026-12-10",
    "file": "parts/app3.js",
-   "type": "grep_present",
-   "pattern": "pd.dur ? fmtDurLong(pd.dur.durMs) : 'time not recorded'",
    "fix": "Round 1.332 (Beta 1.332, Andrew's ruling, 2026-12-10): the Pace detail's Back button rides the title row, the meta block leaves the detail, and the sub-line ends with the total time - the approved v3 sample built into the app. This probe pins the sub-line's total-time segment and its legacy-clean fallback.",
-   "added": "2026-12-10",
-   "fix_id": "round-1332"
+   "fix_id": "round-1332",
+   "id": "r1332-sub-total-time",
+   "pattern": "pd.dur ? fmtDurLong(pd.dur.durMs) : 'time not recorded'",
+   "type": "grep_present"
   },
   {
-   "id": "r1332-meta-out-of-detail",
+   "added": "2026-12-10",
    "file": "parts/app3.js",
-   "type": "grep_absent",
-   "pattern": "meta.className = 'cvMeta'",
    "fix": "Round 1.332 (Beta 1.332, Andrew's ruling, 2026-12-10): the Pace detail's Back button rides the title row, the meta block leaves the detail, and the sub-line ends with the total time - the approved v3 sample built into the app. This probe guards the detail against regrowing its meta block (the summary pop-up's own meta is a different construction and stays).",
-   "added": "2026-12-10",
-   "fix_id": "round-1332"
+   "fix_id": "round-1332",
+   "id": "r1332-meta-out-of-detail",
+   "pattern": "meta.className = 'cvMeta'",
+   "type": "grep_absent"
   },
   {
-   "id": "r1332-old-back-gone",
-   "file": "parts/app3.js",
-   "type": "grep_absent",
-   "pattern": "\u2039 Saved cleans",
-   "fix": "Round 1.332 (Beta 1.332, Andrew's ruling, 2026-12-10): the Pace detail's Back button rides the title row, the meta block leaves the detail, and the sub-line ends with the total time - the approved v3 sample built into the app. This probe guards the retired in-detail back button against returning.",
    "added": "2026-12-10",
-   "fix_id": "round-1332"
+   "file": "parts/app3.js",
+   "fix": "Round 1.332 (Beta 1.332, Andrew's ruling, 2026-12-10): the Pace detail's Back button rides the title row, the meta block leaves the detail, and the sub-line ends with the total time - the approved v3 sample built into the app. This probe guards the retired in-detail back button against returning.",
+   "fix_id": "round-1332",
+   "id": "r1332-old-back-gone",
+   "pattern": "\u2039 Saved cleans",
+   "type": "grep_absent"
   },
   {
    "added": "2026-12-11",
@@ -18216,6 +18216,96 @@
    "fix_id": "drive219-sampler-hardening",
    "id": "drive219-hardening-f1-insufficient",
    "pattern": "F1 INSUFFICIENT OBSERVATION after the pan",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-12",
+   "file": "tests/browser/e2e-offline.mjs",
+   "fix": "E20 contract-census hardening round (2026-12-12; Andrew's order after the Dec 12 nightly run 48939027861 failed offline-e2e on E20 alone - r1 {ok:false, failed:1, n:42, flag:null}, r2 {ok:true, n:44, flag == fp} against the assertion r2.n === r1.n + 1; same family as 2026-11-30 (PR #297 head) and 2026-11-26 (E19); diagnosis in beta1/work/e20-hardening-2026-12-12/RECORD.md): migratePack copies every manifest entry the browsing cache holds, and the service worker keeps writing that cache (src/sw.js cacheFirst background put under waitUntil) for every tile/glyph the live map fetches, so the recoverable set grows between E20's two passes and the retry legitimately lands more than the recovered copy. The exact-delta premise is retired; E20 now judges the contract on settled key sets (SETTLE_CORE unchanged): the injection records the failed copy's URL, the browsing cache is censused before the retry as the recoverable set t1, and the clauses assert the flag stays unset while a copy has failed, the flag sets only on the verified retry, no landed entry is lost, the failed copy recovers, every recoverable entry lands, and any extra entry is a manifest tile the live map fetched meanwhile (present in the browsing cache). Teeth at the final bytes: staged flag-before-verification convicts on failUnset; staged dropped copy with verify neutered convicts on recovered/allRecoverable while the old +1 arithmetic reads exactly +1 and would have passed; the stage-2 writer race that fails the old check passes with the extra accounted.",
+   "fix_id": "e20-contract-census",
+   "id": "e20-hardening-premise-retired",
+   "pattern": "r2.n === r1.n + 1",
+   "type": "grep_absent"
+  },
+  {
+   "added": "2026-12-12",
+   "file": "tests/browser/e2e-offline.mjs",
+   "fix": "E20 contract-census hardening round (2026-12-12; Andrew's order after the Dec 12 nightly run 48939027861 failed offline-e2e on E20 alone - r1 {ok:false, failed:1, n:42, flag:null}, r2 {ok:true, n:44, flag == fp} against the assertion r2.n === r1.n + 1; same family as 2026-11-30 (PR #297 head) and 2026-11-26 (E19); diagnosis in beta1/work/e20-hardening-2026-12-12/RECORD.md): migratePack copies every manifest entry the browsing cache holds, and the service worker keeps writing that cache (src/sw.js cacheFirst background put under waitUntil) for every tile/glyph the live map fetches, so the recoverable set grows between E20's two passes and the retry legitimately lands more than the recovered copy. The exact-delta premise is retired; E20 now judges the contract on settled key sets (SETTLE_CORE unchanged): the injection records the failed copy's URL, the browsing cache is censused before the retry as the recoverable set t1, and the clauses assert the flag stays unset while a copy has failed, the flag sets only on the verified retry, no landed entry is lost, the failed copy recovers, every recoverable entry lands, and any extra entry is a manifest tile the live map fetched meanwhile (present in the browsing cache). Teeth at the final bytes: staged flag-before-verification convicts on failUnset; staged dropped copy with verify neutered convicts on recovered/allRecoverable while the old +1 arithmetic reads exactly +1 and would have passed; the stage-2 writer race that fails the old check passes with the extra accounted. [Re-pin at r2, same round: Codex's P1 on PR #325 reduced the pinned comment to the rationale alone (dated change history does not belong in a code comment), so the probe follows the comment's new literal; the claim is unchanged.]",
+   "fix_id": "e20-contract-census",
+   "id": "e20-hardening-contract-comment",
+   "pattern": "Live map fetches can grow the recoverable set between passes",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-12",
+   "file": "tests/browser/e2e-offline.mjs",
+   "fix": "E20 contract-census hardening round (2026-12-12; Andrew's order after the Dec 12 nightly run 48939027861 failed offline-e2e on E20 alone - r1 {ok:false, failed:1, n:42, flag:null}, r2 {ok:true, n:44, flag == fp} against the assertion r2.n === r1.n + 1; same family as 2026-11-30 (PR #297 head) and 2026-11-26 (E19); diagnosis in beta1/work/e20-hardening-2026-12-12/RECORD.md): migratePack copies every manifest entry the browsing cache holds, and the service worker keeps writing that cache (src/sw.js cacheFirst background put under waitUntil) for every tile/glyph the live map fetches, so the recoverable set grows between E20's two passes and the retry legitimately lands more than the recovered copy. The exact-delta premise is retired; E20 now judges the contract on settled key sets (SETTLE_CORE unchanged): the injection records the failed copy's URL, the browsing cache is censused before the retry as the recoverable set t1, and the clauses assert the flag stays unset while a copy has failed, the flag sets only on the verified retry, no landed entry is lost, the failed copy recovers, every recoverable entry lands, and any extra entry is a manifest tile the live map fetched meanwhile (present in the browsing cache). Teeth at the final bytes: staged flag-before-verification convicts on failUnset; staged dropped copy with verify neutered convicts on recovered/allRecoverable while the old +1 arithmetic reads exactly +1 and would have passed; the stage-2 writer race that fails the old check passes with the extra accounted.",
+   "fix_id": "e20-contract-census",
+   "id": "e20-hardening-failed-url-recorded",
+   "pattern": "bitExactly: !!r1.failedUrl",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-12",
+   "file": "tests/browser/e2e-offline.mjs",
+   "fix": "E20 contract-census hardening round (2026-12-12; Andrew's order after the Dec 12 nightly run 48939027861 failed offline-e2e on E20 alone - r1 {ok:false, failed:1, n:42, flag:null}, r2 {ok:true, n:44, flag == fp} against the assertion r2.n === r1.n + 1; same family as 2026-11-30 (PR #297 head) and 2026-11-26 (E19); diagnosis in beta1/work/e20-hardening-2026-12-12/RECORD.md): migratePack copies every manifest entry the browsing cache holds, and the service worker keeps writing that cache (src/sw.js cacheFirst background put under waitUntil) for every tile/glyph the live map fetches, so the recoverable set grows between E20's two passes and the retry legitimately lands more than the recovered copy. The exact-delta premise is retired; E20 now judges the contract on settled key sets (SETTLE_CORE unchanged): the injection records the failed copy's URL, the browsing cache is censused before the retry as the recoverable set t1, and the clauses assert the flag stays unset while a copy has failed, the flag sets only on the verified retry, no landed entry is lost, the failed copy recovers, every recoverable entry lands, and any extra entry is a manifest tile the live map fetched meanwhile (present in the browsing cache). Teeth at the final bytes: staged flag-before-verification convicts on failUnset; staged dropped copy with verify neutered convicts on recovered/allRecoverable while the old +1 arithmetic reads exactly +1 and would have passed; the stage-2 writer race that fails the old check passes with the extra accounted.",
+   "fix_id": "e20-contract-census",
+   "id": "e20-hardening-recoverable-set",
+   "pattern": "const t1 = t1raw.keys.filter",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-12",
+   "file": "tests/browser/e2e-offline.mjs",
+   "fix": "E20 contract-census hardening round (2026-12-12; Andrew's order after the Dec 12 nightly run 48939027861 failed offline-e2e on E20 alone - r1 {ok:false, failed:1, n:42, flag:null}, r2 {ok:true, n:44, flag == fp} against the assertion r2.n === r1.n + 1; same family as 2026-11-30 (PR #297 head) and 2026-11-26 (E19); diagnosis in beta1/work/e20-hardening-2026-12-12/RECORD.md): migratePack copies every manifest entry the browsing cache holds, and the service worker keeps writing that cache (src/sw.js cacheFirst background put under waitUntil) for every tile/glyph the live map fetches, so the recoverable set grows between E20's two passes and the retry legitimately lands more than the recovered copy. The exact-delta premise is retired; E20 now judges the contract on settled key sets (SETTLE_CORE unchanged): the injection records the failed copy's URL, the browsing cache is censused before the retry as the recoverable set t1, and the clauses assert the flag stays unset while a copy has failed, the flag sets only on the verified retry, no landed entry is lost, the failed copy recovers, every recoverable entry lands, and any extra entry is a manifest tile the live map fetched meanwhile (present in the browsing cache). Teeth at the final bytes: staged flag-before-verification convicts on failUnset; staged dropped copy with verify neutered convicts on recovered/allRecoverable while the old +1 arithmetic reads exactly +1 and would have passed; the stage-2 writer race that fails the old check passes with the extra accounted.",
+   "fix_id": "e20-contract-census",
+   "id": "e20-hardening-all-recoverable-clause",
+   "pattern": "allRecoverable: unrecovered.length === 0",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-12",
+   "file": "tests/browser/e2e-offline.mjs",
+   "fix": "E20 contract-census hardening round (2026-12-12; Andrew's order after the Dec 12 nightly run 48939027861 failed offline-e2e on E20 alone - r1 {ok:false, failed:1, n:42, flag:null}, r2 {ok:true, n:44, flag == fp} against the assertion r2.n === r1.n + 1; same family as 2026-11-30 (PR #297 head) and 2026-11-26 (E19); diagnosis in beta1/work/e20-hardening-2026-12-12/RECORD.md): migratePack copies every manifest entry the browsing cache holds, and the service worker keeps writing that cache (src/sw.js cacheFirst background put under waitUntil) for every tile/glyph the live map fetches, so the recoverable set grows between E20's two passes and the retry legitimately lands more than the recovered copy. The exact-delta premise is retired; E20 now judges the contract on settled key sets (SETTLE_CORE unchanged): the injection records the failed copy's URL, the browsing cache is censused before the retry as the recoverable set t1, and the clauses assert the flag stays unset while a copy has failed, the flag sets only on the verified retry, no landed entry is lost, the failed copy recovers, every recoverable entry lands, and any extra entry is a manifest tile the live map fetched meanwhile (present in the browsing cache). Teeth at the final bytes: staged flag-before-verification convicts on failUnset; staged dropped copy with verify neutered convicts on recovered/allRecoverable while the old +1 arithmetic reads exactly +1 and would have passed; the stage-2 writer race that fails the old check passes with the extra accounted.",
+   "fix_id": "e20-contract-census",
+   "id": "e20-hardening-extras-clause",
+   "pattern": "extrasAccounted: extrasUnaccounted.length === 0",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-14",
+   "file": "scripts/push.py",
+   "fix": "push.py validate(): basename sw.js resolves to the root copy while the pair is byte-identical; either side alone refuses.",
+   "fix_id": "push-swjs-guard-2026-12-14",
+   "id": "push-swjs-pair-guard",
+   "pattern": "the sw.js pair ships together",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-15",
+   "file": "tests/browser/drive257.mjs",
+   "fix": "Drive257 S-spec hardening round (2026-12-15; Andrew's order after this drive's style-read race held PR #325's merge for days - five failed battery attempts on that head plus an unmodified-main control battery, all S-sheet + S-pacePanel at the UA default {\"dur\":\"0s\",\"tim\":\"ease\"}; diagnosis in beta1/work/drive257-hardening-2026-12-15/RECORD.md): the S checks read the closed sheets' computed transition once, immediately after boot, and never waited for the stylesheet to apply, so a slow style pass convicted a healthy build as a spec mismatch - the third drive in the fixed-read species (drive219 PR #324, E20 PR #325). The base-spec read now polls (specPoll, every 200 ms, 30 s bound per element) until the authored transition is present in the computed style (dur !== '0s'; the UA default is a bare '0s'), and the judged spec is the landing read itself. A genuinely wrong spec still convicts as a MEASURED failure (staged 0.5 s duration legs and staged wrong easing legs both convict on the final bytes); a window where the spec never lands fails as INSUFFICIENT OBSERVATION naming the window stats (polls, ms, last read) instead of a fabricated spec mismatch. The T pause-and-scrub profile method and every other section are untouched; the S loop keeps one ok() site per element, so the README assertion count does not move.",
+   "fix_id": "drive257-spec-poll",
+   "id": "drive257-spec-poll-helper",
+   "pattern": "const specPoll = async (id) => {",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-15",
+   "file": "tests/browser/drive257.mjs",
+   "fix": "Drive257 S-spec hardening round (2026-12-15; Andrew's order after this drive's style-read race held PR #325's merge for days - five failed battery attempts on that head plus an unmodified-main control battery, all S-sheet + S-pacePanel at the UA default {\"dur\":\"0s\",\"tim\":\"ease\"}; diagnosis in beta1/work/drive257-hardening-2026-12-15/RECORD.md): the S checks read the closed sheets' computed transition once, immediately after boot, and never waited for the stylesheet to apply, so a slow style pass convicted a healthy build as a spec mismatch - the third drive in the fixed-read species (drive219 PR #324, E20 PR #325). The base-spec read now polls (specPoll, every 200 ms, 30 s bound per element) until the authored transition is present in the computed style (dur !== '0s'; the UA default is a bare '0s'), and the judged spec is the landing read itself. A genuinely wrong spec still convicts as a MEASURED failure (staged 0.5 s duration legs and staged wrong easing legs both convict on the final bytes); a window where the spec never lands fails as INSUFFICIENT OBSERVATION naming the window stats (polls, ms, last read) instead of a fabricated spec mismatch. The T pause-and-scrub profile method and every other section are untouched; the S loop keeps one ok() site per element, so the README assertion count does not move.",
+   "fix_id": "drive257-spec-poll",
+   "id": "drive257-spec-poll-landed-read",
+   "pattern": "if (last.dur !== '0s') return { landed: true, spec: last, n, ms: Date.now() - t0 };",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-15",
+   "file": "tests/browser/drive257.mjs",
+   "fix": "Drive257 S-spec hardening round (2026-12-15; Andrew's order after this drive's style-read race held PR #325's merge for days - five failed battery attempts on that head plus an unmodified-main control battery, all S-sheet + S-pacePanel at the UA default {\"dur\":\"0s\",\"tim\":\"ease\"}; diagnosis in beta1/work/drive257-hardening-2026-12-15/RECORD.md): the S checks read the closed sheets' computed transition once, immediately after boot, and never waited for the stylesheet to apply, so a slow style pass convicted a healthy build as a spec mismatch - the third drive in the fixed-read species (drive219 PR #324, E20 PR #325). The base-spec read now polls (specPoll, every 200 ms, 30 s bound per element) until the authored transition is present in the computed style (dur !== '0s'; the UA default is a bare '0s'), and the judged spec is the landing read itself. A genuinely wrong spec still convicts as a MEASURED failure (staged 0.5 s duration legs and staged wrong easing legs both convict on the final bytes); a window where the spec never lands fails as INSUFFICIENT OBSERVATION naming the window stats (polls, ms, last read) instead of a fabricated spec mismatch. The T pause-and-scrub profile method and every other section are untouched; the S loop keeps one ok() site per element, so the README assertion count does not move.",
+   "fix_id": "drive257-spec-poll",
+   "id": "drive257-spec-poll-insufficient",
+   "pattern": "INSUFFICIENT OBSERVATION: the authored transition never landed in the computed style",
    "type": "grep_present"
   }
  ]
