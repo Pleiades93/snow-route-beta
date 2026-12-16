@@ -6475,6 +6475,61 @@
     "parts/head.html": "623de84d50bd37d8f70ad3141696b626cef461eea2937c5981179be47a32df84"
    },
    "issued": "2026-12-16 garden-duty"
+  },
+  {
+   "id": "garden-duty-2026-12-16-r2",
+   "kind": "cut",
+   "surface": "create-packs.js endsPtSeg, head.html night faces of #selPop and #confirmPill, engine.js clipOne wall crossings",
+   "cut": "endsPtSeg delegates to ptSegM; night rules grouped; clipOne crossings extracted into crossAt. Re-issue: the dead-end row cites drive220 A3, not A1 (Codex P1, PR #326).",
+   "changed": [
+    "parts/create-packs.js",
+    "parts/engine.js",
+    "parts/head.html"
+   ],
+   "rows": [
+    {
+     "behaviour": "computeBoundaryEnds derives each boundary end's record using the point-to-segment distance its join test judges by: the census fixture's 7 records at their census ends with their census join distances",
+     "case": "A1 computeBoundaryEnds derives exactly the census fixture from the Vaughan extract: 7 records, each at its census end with its census join distance",
+     "check": "tests/browser/drive214.mjs",
+     "observes": "computeBoundaryEnds run in the page over the Vaughan extract, compared record-for-record with the census fixture; its distance calls run through endsPtSeg, which now delegates to ptSegM"
+    },
+    {
+     "behaviour": "Dead-end derivation keeps its census: computeDeadEnds, judging distances through endsPtSeg, reproduces the field's 8 dead ends at their shipped points",
+     "case": "A3 in-page derivation from the Vaughan library reproduces the field: 7 boundary + 8 dead, dead streets exact, every derived dead end within 2 m of its shipped record",
+     "check": "tests/browser/drive220.mjs",
+     "observes": "computeDeadEnds and computeBoundaryEnds run in the page over the Vaughan library and are compared against the shipped ends field; the dead-end half judges distances through endsPtSeg, which now delegates to ptSegM"
+    },
+    {
+     "behaviour": "The selection pop-up's night face is the shared night black the sheets wear",
+     "case": "C1 the street pop-up wears the same night black as the sheets",
+     "check": "tests/browser/drive245.mjs",
+     "observes": "the computed backgroundColor of #selPop at night against the sheet's, in the live page; both now come from the one grouped night rule"
+    },
+    {
+     "behaviour": "The confirmation pill's night face mirrors the selection pop-up's night black, never its own",
+     "case": "C2 the confirm pill mirrors the same black, never its own",
+     "check": "tests/browser/drive245.mjs",
+     "observes": "the computed backgroundColor of #confirmPill at night against #selPop's, in the live page; both now come from the one grouped night rule"
+    },
+    {
+     "behaviour": "Junction clipping keeps board paint inside its joins: pieces cut at a junction land their ends on the corridor walls, so no paint projects past a join",
+     "case": "C5 no board paint crosses a join: at the two overshoot ends (and every other fixture end) no centres/bands/fills/fades vertex projects past the join by more than 0.75 m",
+     "check": "tests/browser/drive214.mjs",
+     "observes": "the built board's centres/bands/fills/fades vertices projected against every fixture end's join, end-to-end through the clip path clipOne now serves through crossAt"
+    },
+    {
+     "behaviour": "Every treated end keeps its fade pair after the clip: exactly 15 centre fades and 15 casing fades at rest",
+     "case": "C3 at rest the board carries exactly 15 centre fades and 15 casing fades - one per treated end (7 boundary + 8 dead since Beta 1.267)",
+     "check": "tests/browser/drive214.mjs",
+     "observes": "the built board's fade counts at rest, downstream of the junction clip clipOne performs"
+    }
+   ],
+   "files": {
+    "parts/create-packs.js": "e7b19fc6cfbd347a48f35075aa77c930e98b525a48db4fef29cfd41c9c08235a",
+    "parts/engine.js": "f675b237a4932f2822a3dfbd347e9a9a8aefbc8d90806fdf2d504293ae3c00ca",
+    "parts/head.html": "623de84d50bd37d8f70ad3141696b626cef461eea2937c5981179be47a32df84"
+   },
+   "issued": "2026-12-16 garden-duty"
   }
  ]
 }
