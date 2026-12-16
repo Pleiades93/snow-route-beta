@@ -4,16 +4,16 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "canonical_registry_sha256": "7d2e20323741c566ce58a342a9d2aea3f6a707614363e2306c8a9f683a6828f9",
+  "canonical_registry_sha256": "1aa6beab945113256a3382b2cdee08736c368e40333b34e4299b8253e9e57d91",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "canonical": 2083,
+   "canonical": 2086,
    "included": 2048,
-   "excluded_total": 35,
+   "excluded_total": 38,
    "excluded_by_reason": {
-    "target outside the repo tree": 20,
+    "target outside the repo tree": 23,
     "command references paths outside the repo tree": 11,
     "cron_job: no scheduler in CI": 4
    }
@@ -1154,10 +1154,10 @@
   {
    "added": "2026-11-29",
    "file": "parts/head.html",
-   "fix": "Audit fixes Phase 4 (Beta 1.314): Andrew's pop-up fix 2 - the street selection pop-up's night face is the shared night black (var(--card-solid), rgb 32 33 37) the sheets and the note pop-up wear.",
+   "fix": "Audit fixes Phase 4 (Beta 1.314): Andrew's pop-up fix 2 - the street selection pop-up's night face is the shared night black (var(--card-solid), rgb 32 33 37) the sheets and the note pop-up wear. [Re-pinned 2026-12-16, garden duty: the night rule is now grouped with #confirmPill; claim verified intact at the new text.]",
    "fix_id": "audit-fixes-phase-4",
    "id": "audit-p4-popup-selpop-night-black",
-   "pattern": "body.night #selPop { background: var(--card-solid);",
+   "pattern": "body.night #selPop, body.night #confirmPill { background: var(--card-solid);",
    "type": "grep_present"
   },
   {
@@ -16188,10 +16188,10 @@
   {
    "added": "2026-11-15",
    "file": "parts/head.html",
-   "fix": "Beta 1.209 (PR #84, merge 75d1f49f; rollback: revert the merge -> Beta 1.208 at 7920dabe). Five Andrew-directed fixes from his Beta 1.208 phone session: (1) the sector-trim glow covers only the still-picked sectors; (2) multi-select side arrows follow the driver's path through turns (groupSideMap, tap order = the drive, 20 m join band); (3) the class pills wear true black #000000; (4) the selection card wears Look 2 and its button reads 'Complete entire road'; (5) the progress pill's slot is permanently reserved (visibility toggle) so the dock never moves. Proof: tests/proof/proof-trim-glow-path-pills.mjs (48 checks); gate: all four contexts SUCCESS, key drives name-checked in shard logs (drive125 28/28, drive128 18/18, drive156 36/36, drive194 39/39, drive198 11/11); merged tree == tested tree; live page byte-identical. Scope 4: the selection card's Look 2 night surface. [Re-pinned 2026-11-29, Audit fixes Phase 4 (Beta 1.314): claim verified intact at the new text.]",
+   "fix": "Beta 1.209 (PR #84, merge 75d1f49f; rollback: revert the merge -> Beta 1.208 at 7920dabe). Five Andrew-directed fixes from his Beta 1.208 phone session: (1) the sector-trim glow covers only the still-picked sectors; (2) multi-select side arrows follow the driver's path through turns (groupSideMap, tap order = the drive, 20 m join band); (3) the class pills wear true black #000000; (4) the selection card wears Look 2 and its button reads 'Complete entire road'; (5) the progress pill's slot is permanently reserved (visibility toggle) so the dock never moves. Proof: tests/proof/proof-trim-glow-path-pills.mjs (48 checks); gate: all four contexts SUCCESS, key drives name-checked in shard logs (drive125 28/28, drive128 18/18, drive156 36/36, drive194 39/39, drive198 11/11); merged tree == tested tree; live page byte-identical. Scope 4: the selection card's Look 2 night surface. [Re-pinned 2026-11-29, Audit fixes Phase 4 (Beta 1.314): claim verified intact at the new text.] [Re-pinned 2026-12-16, garden duty: the night rule is now grouped with #confirmPill; claim verified intact at the new text.]",
    "fix_id": "trim-glow-path-pills",
    "id": "tgp-card-look2-night",
-   "pattern": "body.night #selPop { background: var(--card-solid); color: #f2f3f5;",
+   "pattern": "body.night #selPop, body.night #confirmPill { background: var(--card-solid); color: #f2f3f5;",
    "type": "grep_present"
   },
   {

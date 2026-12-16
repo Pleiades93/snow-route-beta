@@ -181,6 +181,14 @@ computeBoundaryEnds' interpolation copy deleted (atD
 delegates to sliceLine). No surface, element or behaviour
 changed. Map reviewed; no update needed beyond this note.
 
+GARDEN DUTY (2026-12-16): clone burn-down - endsPtSeg's
+private point-to-segment body deleted (it delegates to
+ptSegM), the selection pop-up's and confirmation pill's
+identical night rules grouped into one shared rule, and
+clipOne's two wall-crossing copies extracted into one
+shared helper. No surface, element or behaviour changed.
+Map reviewed; no update needed beyond this note.
+
 S1 type-safety round (2026-11-27): parts/ changed by JSDoc
 annotation only - no surface, element or behaviour changed. Map
 reviewed against the change; no update needed.

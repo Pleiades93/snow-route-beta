@@ -6436,6 +6436,32 @@
    "red": "main build refuses the pair set ['sw.js','src/sw.js'] at the basename guard: 'basename-only entry 'sw.js' - this path takes repo-relative paths; the file lives at src/sw.js, sw.js' - the defect that forced every sw.js-carrying round onto a hand transport workaround",
    "green": "held build (this file): the pair set resolves in both entry orders; basename 'sw.js' alone and 'src/sw.js' alone each refuse with 'the sw.js pair ships together'; a drifted root copy refuses with the build-pages instruction; controls unchanged (README.md root basename resolves; app1.js nested basename refuses). PROOFS PASS, exit 0",
    "issued": "2026-12-15 pushpy-pair-fix (gate-forced packaging into PR #325)"
+  },
+  {
+   "id": "garden-night-face-1255-2026-12-16",
+   "check": "tests/proof/proof-1255.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-1255.mjs": "4c2dfc0785a44b26f1842607bd03f5698afef0ffa1ebc90243d1f0826d6e3170",
+    "parts/head.html": "623de84d50bd37d8f70ad3141696b626cef461eea2937c5981179be47a32df84"
+   },
+   "mutation": "the grouped night rule's background (parts/head.html: body.night #selPop, body.night #confirmPill) changed from var(--card-solid) to #000000",
+   "red": "proof-1255 10 passed, 1 failed: check 3 (the night face is the selection pill's night face) fails alone under the mutation (run 2026-12-16, this tree)",
+   "green": "proof-1255 11 passed, 0 failed on the clean garden-duty tree (run 2026-12-16)",
+   "issued": "2026-12-16 garden-duty"
+  },
+  {
+   "id": "garden-night-face-trim-glow-2026-12-16",
+   "check": "tests/proof/proof-trim-glow-path-pills.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-trim-glow-path-pills.mjs": "9bc3dc4b4c475b815da173766d2983edd90514c33a71e42d4aeff7a977d50a34",
+    "parts/head.html": "623de84d50bd37d8f70ad3141696b626cef461eea2937c5981179be47a32df84"
+   },
+   "mutation": "the grouped night rule's background (parts/head.html: body.night #selPop, body.night #confirmPill) changed from var(--card-solid) to #000000",
+   "red": "proof-trim-glow-path-pills 47 pass, 1 fail: 'card is Look 2 night' fails alone under the mutation (run 2026-12-16, this tree)",
+   "green": "proof-trim-glow-path-pills 48 pass, 0 fail on the clean garden-duty tree (run 2026-12-16)",
+   "issued": "2026-12-16 garden-duty"
   }
  ]
 }

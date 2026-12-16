@@ -15909,6 +15909,92 @@
    "kind": "machinery-exempt",
    "reason": "Machinery only: scripts/push.py validate() gains the sw.js pair resolution (basename sw.js resolves to the root copy while the pair is byte-identical; either side alone refuses) plus the CHANGELOG Unreleased entry; no parts/ surface changes, so there are no anchors to enumerate.",
    "issued": "2026-12-15 pushpy-pair-fix"
+  },
+  {
+   "id": "garden-duty-2026-12-16",
+   "kind": "app",
+   "anchors": {
+    "elements": [
+     "selPop",
+     "confirmPill"
+    ],
+    "functions": [
+     "endsPtSeg",
+     "ptSegM",
+     "clipOne"
+    ],
+    "guards": []
+   },
+   "changed": [
+    "parts/create-packs.js",
+    "parts/engine.js",
+    "parts/head.html"
+   ],
+   "rows": [
+    {
+     "id": "caller:endsPtSeg:parts/create-packs.js:ox",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - endsPtSeg() is called from ox in parts/create-packs.js",
+     "status": "na",
+     "note": "not a call site: \"ox\" is a local variable in computeDeadEnds (the outward-direction x component), the same spurious anchor hit the archived census recorded. endsPtSeg's real callers are computeBoundaryEnds (aliased ptSeg) and computeDeadEnds' proximity scan, both inside create-packs.js and both covered: the delegation to ptSegM was proven identical to the deleted body over 20,000 randomized inputs (equiv.cjs in the round folder), and drive214 A1 / drive220 A1 pin the derived ends."
+    },
+    {
+     "id": "caller:ptSegM:parts/app3.js:best",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - ptSegM() is called from best in parts/app3.js",
+     "status": "covered",
+     "note": "covered: pre-existing caller, untouched; ptSegM's own body is byte-identical in this round - only endsPtSeg's duplicate body was deleted - so every ptSegM caller sees the same function."
+    },
+    {
+     "id": "caller:ptSegM:parts/app3.js:pts",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - ptSegM() is called from pts in parts/app3.js",
+     "status": "covered",
+     "note": "covered: pre-existing caller, untouched; ptSegM's own body is byte-identical in this round, so every ptSegM caller sees the same function."
+    },
+    {
+     "id": "caller:ptSegM:parts/create-packs.js:endsPtSeg",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - ptSegM() is called from endsPtSeg in parts/create-packs.js",
+     "status": "covered",
+     "note": "covered: the new seat - endsPtSeg delegates to ptSegM with the same arguments and return; proven identical to the deleted copy over 20,000 randomized inputs and pinned end-to-end by drive214 A1 and drive220 A1."
+    },
+    {
+     "id": "theme:confirmPill",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #confirmPill has a day rule and a body.night rule",
+     "status": "covered",
+     "note": "covered: the day rule is untouched; the night face now comes from the one grouped rule body.night #selPop, body.night #confirmPill wearing the same declarations the two separate rules carried. drive245 C2 reads the pill's computed night background against the pop-up's; proof-1255 check 3 pins the shared night black (mutation receipt garden-night-face-1255-2026-12-16)."
+    },
+    {
+     "id": "theme:selPop",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #selPop has a day rule and a body.night rule",
+     "status": "covered",
+     "note": "covered: the day rule is untouched; the night face now comes from the one grouped rule at the confirmPill seat - no intervening rule writes either surface's night background, colour, border-colour or shadow, so the cascade is unchanged. drive245 C1 reads the pop-up's computed night background against the sheets'; the trim-glow proof's Look 2 night check pins the rule (mutation receipt garden-night-face-trim-glow-2026-12-16)."
+    }
+   ],
+   "files": {
+    "parts/app1.js": "20e707cb87edd292b783f809be03e85d9352a018eb2ad9bc7f3d6d8331a3e1a1",
+    "parts/app2.js": "46ece0ac4f39ac62239f867cb38b6958f1bbc90f26079e9135560ef66aaf25b8",
+    "parts/app3.js": "109ee63954e96b45f4edccae0d8a38e426f36140bf949357cdf9dbbf472c13c5",
+    "parts/app4.js": "fad273a7256153ce3b60577c4acc13e86cdf506cb70d9f48bf319fa3cabf7021",
+    "parts/app5.js": "2e9b19ca712eb98330424b46c2cff69eb0c39ce43fe400d770debab8a680c65e",
+    "parts/brand-snow.js": "2a421c3d4ac2c47455dae4988a4d7aea0204638a51e8a52b19c088e7f26e6db9",
+    "parts/create-cache.js": "5ac2fa634dfde56fdc545ef5963c30247146bf38ec0b64e477560b6db87c6feb",
+    "parts/create-citydata.js": "492abf8d258aa32ca6627c6da40f45fe0b62316b6e6355c3b7896f1bb303c765",
+    "parts/create-fetch.js": "7c3688ffd0e8a83f88377548654d4c65c5e43c49fdf81c1945a208a161e65f7a",
+    "parts/create-packs.js": "e7b19fc6cfbd347a48f35075aa77c930e98b525a48db4fef29cfd41c9c08235a",
+    "parts/create-pick.js": "8f0e6858c542aae47fc9e41aaee80dc8c05ee319d442f3b33851c25ea46e0b21",
+    "parts/create-save.js": "f84ccb213df2c923a16a500603dc9b6b6e462058820f53c0a796bfbb2c731c99",
+    "parts/data.js": "b0ba66e297ee43e1caa4339ee607775ebf38cfeafd5c15bd8c0efcc0fae75545",
+    "parts/engine.js": "f675b237a4932f2822a3dfbd347e9a9a8aefbc8d90806fdf2d504293ae3c00ca",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "c9e3ea877e127c056ca0d5ec35098ed2acc9647b56ec842a92acb3eae6ef66eb",
+    "parts/head.html": "623de84d50bd37d8f70ad3141696b626cef461eea2937c5981179be47a32df84",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-12-16 garden-duty"
   }
  ]
 }

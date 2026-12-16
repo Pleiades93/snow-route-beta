@@ -305,7 +305,7 @@ console.log('S4 - selection card Look 2 chrome; button says Complete entire road
     selPopRule.includes('box-shadow: 0 8px 22px rgba(20,22,26,.13)'), selPopRule.slice(0, 160));
   check('the street-colour edge is retired (no --accent in the card shadow, no accent feed left)',
     !selPopRule.includes('--accent') && !app2.includes("setProperty('--accent'") && !app2.includes('oneStreet'));
-  const nightRule = (head.match(/body\.night #selPop \{[^}]*\}/) || [''])[0];
+  const nightRule = (head.match(/body\.night #selPop, body\.night #confirmPill \{[^}]*\}/) || [''])[0];
   check('card is Look 2 night: the shared night black, hairline white border, black shadow',
     nightRule.includes('background: var(--card-solid)') && nightRule.includes('rgba(255,255,255,.07)') && nightRule.includes('0 8px 22px rgba(0,0,0,.4)'), nightRule.slice(0, 120));
   check('title 16px/800, sub-line 12px in the Look 2 greys',

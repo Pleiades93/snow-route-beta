@@ -115,12 +115,7 @@ async function initUserPacks() { // migration + boot registration; never blocks 
 const BOUNDARY_FADE_M = 15; // a boundary end's fade length, carried on each record (element 5): the length is per-record data
 const DEAD_FADE_M = 10; // a dead end's fade length, likewise per-record
 /** @param {AnyPoint} p @param {AnyPoint} a @param {AnyPoint} b @returns {number} */
-function endsPtSeg(p, a, b) { // distance from p to segment a-b in flat-metre space, shared by both end computations
-  const ax = a[1] * MLNG, ay = a[0] * MLAT, bx = b[1] * MLNG, by = b[0] * MLAT, px = p[1] * MLNG, py = p[0] * MLAT;
-  const vx = bx - ax, vy = by - ay, L2 = vx * vx + vy * vy;
-  let t = L2 ? ((px - ax) * vx + (py - ay) * vy) / L2 : 0; t = Math.max(0, Math.min(1, t));
-  return Math.hypot(px - (ax + vx * t), py - (ay + vy * t));
-}
+function endsPtSeg(p, a, b) { return ptSegM(p, a, b); } // the end computations share app1's point-to-segment distance
 /** @param {string[]} routeNames @param {(n: string) => LatLng[][]} runsOf @param {string} n @param {LatLng} E @returns {boolean} */
 function endsJunction(routeNames, runsOf, n, E) { // another route street's vertex at the run end (<=2 m): the one junction test both end computations judge by
   for (const m of routeNames) { if (m === n) continue; for (const rl of runsOf(m)) for (const v of rl) if (Math.abs(v[0] - E[0]) < 0.00004 && Math.abs(v[1] - E[1]) < 0.00004 && distM(v, E) <= 2) return true; }
