@@ -139,10 +139,6 @@
       "parts/engine.js/<callback>/assignTiers/<callback>@07176498"
     ],
     [
-      "parts/app1.js/ptSegM",
-      "parts/create-packs.js/endsPtSeg"
-    ],
-    [
       "parts/app1.js/segLenM",
       "parts/create-pick.js/crLineLen"
     ],
@@ -157,10 +153,6 @@
     [
       "parts/app1.js/zeroMarks/<callback>@86cbda80",
       "parts/create-pick.js/crAlongSorter/<callback>@86cbda80"
-    ],
-    [
-      "parts/app2.js/<callback>#2/closeGesture/<callback>@50caf923",
-      "parts/create-pick.js/<callback>/<callback>/<callback>@50caf923"
     ],
     [
       "parts/app2.js/<callback>#2/makeSheetDraggable/<callback>/<callback>@8a870b04",
@@ -861,10 +853,6 @@
     [
       "parts/engine.js/<callback>/clipEndAtJunction/<callback:forEach>/<callback>@1e84cf51",
       "parts/engine.js/<callback>/clipEndAtJunction/<callback:forEach>/<callback>@1e84cf51#2"
-    ],
-    [
-      "parts/engine.js/<callback>/clipOne/<callback>@2fcbc725",
-      "parts/engine.js/<callback>/clipOne/<callback>@93aef443"
     ],
     [
       "parts/engine.js/<callback>/clipOne/U",
@@ -1667,10 +1655,6 @@
       "parts/head.html/body.kb .sheet"
     ],
     [
-      "parts/head.html/.srow.pressOn, .crPRow.pressOn, .cvRow.pressOn, .prow.histRow.pressOn",
-      "parts/head.html/.tabItem:active, .dockBtn:active, .runBtn:active, .sideChip .chi~ecbd0034c63122ec"
-    ],
-    [
       "parts/head.html/.tabItem.on",
       "parts/head.html/body.night .tabItem.on"
     ],
@@ -2245,10 +2229,6 @@
     [
       "parts/head.html/body.night",
       "parts/head.html/body.night #map"
-    ],
-    [
-      "parts/head.html/body.night #confirmPill",
-      "parts/head.html/body.night #selPop"
     ],
     [
       "parts/head.html/body.night #confirmPill .cfSub",

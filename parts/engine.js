@@ -336,21 +336,17 @@ function clipOne(pc, J, R) {
   const aug = [pc.pts[0]];
   for (let i = 0; i + 1 < pc.pts.length; i++) {
     const p = pc.pts[i], q = pc.pts[i + 1], wp = W(p), wq = W(q), up = U(p), uq = U(q), cr = /** @type {{t: number, c: AnyPoint}[]} */ ([]);
-    [R, -R].forEach(sv => {
-      if ((wp - sv) * (wq - sv) < 0) {
-        const t = (sv - wp) / (wq - wp);
+    /** @type {(vp: number, vq: number, other: (p: AnyPoint) => number, lim: number, sv: number) => void} */
+    const crossAt = (vp, vq, other, lim, sv) => { // one wall crossing: interpolate it, keep it inside the other axis
+      if ((vp - sv) * (vq - sv) < 0) {
+        const t = (sv - vp) / (vq - vp);
         const c = [p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1])];
-        if (Math.abs(U(c)) < L) cr.push({ t, c });
+        if (Math.abs(other(c)) < lim) cr.push({ t, c });
       }
-    });
+    };
+    [R, -R].forEach(sv => crossAt(wp, wq, U, L, sv));
     // end-wall exits (U = +/-L) count too: uninserted, an exiting piece lost everything past the box
-    [L, -L].forEach(sv => {
-      if ((up - sv) * (uq - sv) < 0) {
-        const t = (sv - up) / (uq - up);
-        const c = [p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1])];
-        if (Math.abs(W(c)) < R) cr.push({ t, c });
-      }
-    });
+    [L, -L].forEach(sv => crossAt(up, uq, W, R, sv));
     cr.sort((x, y) => x.t - y.t).forEach(({ c }) => {
       const last = aug[aug.length - 1];
       if (coordKey(c) === coordKey(last)) return;
