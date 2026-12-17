@@ -6514,6 +6514,45 @@
    "red": "crashes at first sliceLine call: ReferenceError: linePtAt is not defined (at sliceLine, via finishJunctionCuts in computeStretches) - no verdict is reached (run 2026-12-17, this tree)",
    "green": "proof-topo-ends: 11 passed, 0 failed on the garden-doorway tree (run 2026-12-17)",
    "issued": "2026-12-17 garden-doorway"
+  },
+  {
+   "id": "garden-doorway-proof-anchors-2026-12-17",
+   "check": "tests/proof/proof-anchors.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-anchors.mjs": "17a7770a8e5b8f39c0508a304bccb19e694a05896eac1e988cfdf93191d9de53",
+    "parts/app1.js": "927daa904e87fc412ca94a28ec031d060afd2db9a7ace993ea79977e8a0825d1"
+   },
+   "mutation": "the proof's new linePtAt extraction line removed (the pre-round proof against the new app1): sliceLine's shared helper never enters the proof's eval scope",
+   "red": "crashes at first sliceLine call: ReferenceError: linePtAt is not defined (at sliceLine, via finishJunctionCuts and computeStretches) - no proof verdict is reached (run 2026-12-17, retire-probes-doorway round, this tree)",
+   "green": "proof-anchors: 14 passed, 0 failed on the retire-probes-doorway tree (run 2026-12-17)",
+   "issued": "2026-12-17 garden-doorway (retire-probes-doorway completion)"
+  },
+  {
+   "id": "garden-doorway-proof-sync-perf-2026-12-17",
+   "check": "tests/proof/proof-sync-perf.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-sync-perf.mjs": "023f20022b5b820693d047a90c6b432726da713196314a80ca41c5dee6689802",
+    "parts/app1.js": "927daa904e87fc412ca94a28ec031d060afd2db9a7ace993ea79977e8a0825d1"
+   },
+   "mutation": "the factory's new linePtAt extraction line removed (the pre-round proof against the new app1): sliceLine's shared helper never enters the factory's eval scope",
+   "red": "crashes at first sliceLine call: ReferenceError: linePtAt is not defined (at sliceLine, via finishJunctionCuts and computeStretches) - no proof verdict is reached (run 2026-12-17, retire-probes-doorway round, this tree)",
+   "green": "proof-sync-perf: 3 passed, 0 failed (102-street host median flip 68.0 ms) on the retire-probes-doorway tree (run 2026-12-17)",
+   "issued": "2026-12-17 garden-doorway (retire-probes-doorway completion)"
+  },
+  {
+   "id": "garden-doorway-proof-trim-glow-2026-12-17",
+   "check": "tests/proof/proof-trim-glow-path-pills.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-trim-glow-path-pills.mjs": "76cfe51aeecf2d3b41a23a9ec9ae74c9f15aaa581a7e69eee0d96ac7d8dc1413",
+    "parts/app1.js": "927daa904e87fc412ca94a28ec031d060afd2db9a7ace993ea79977e8a0825d1"
+   },
+   "mutation": "linePtAt dropped from the proof's app1 extraction list (the pre-round proof against the new app1): sliceLine's shared helper never enters the proof's vm context",
+   "red": "crashes at computeStretches: ReferenceError: linePtAt is not defined (at sliceLine, via finishJunctionCuts) - the run dies mid-suite (run 2026-12-17, retire-probes-doorway round, this tree)",
+   "green": "proof-trim-glow-path-pills: 48 pass, 0 fail on the retire-probes-doorway tree (run 2026-12-17)",
+   "issued": "2026-12-17 garden-doorway (retire-probes-doorway completion)"
   }
  ]
 }

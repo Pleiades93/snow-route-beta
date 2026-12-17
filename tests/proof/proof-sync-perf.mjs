@@ -50,6 +50,7 @@ const factory = new Function(`
   ${extract(app1, 'function segLenM(')}
   ${extract(app1, 'function stitchRuns(')}
   ${extract(app1, 'function projOnLine(')}
+  ${extract(app1, 'function linePtAt(')}
   ${extract(app1, 'function sliceLine(')}
   ${extract(app1, 'function finishJunctionCuts(')}
   ${extract(app1, 'function computeStretches(')}
@@ -57,13 +58,13 @@ const factory = new Function(`
   ${extract(app1, 'function ptSegM(')}
   const jDistM = distM;
   ${extract(app1, 'function buildGeometry(')}
-  return { ROADS, REFERENCE, STRETCH, SPOT, STREETNAMES, PRIMARIES, MLAT, MLNG, buildGeometry, jDistM, ptSegM };
+  return { ROADS, REFERENCE, STRETCH, SPOT, STREETNAMES, PRIMARIES, MLAT, MLNG, buildGeometry, jDistM, ptSegM, linePtAt };
 `)();
 const host = {
   MLAT: factory.MLAT, MLNG: factory.MLNG,
   PRIMARIES: factory.PRIMARIES, SPOT: factory.SPOT, STRETCH: factory.STRETCH, ROADS: factory.ROADS,
   names: factory.STREETNAMES,
-  jDistM: factory.jDistM, ptSegM: factory.ptSegM,
+  jDistM: factory.jDistM, ptSegM: factory.ptSegM, linePtAt: factory.linePtAt,
   isNight: () => false,
   pieces: {}, selSet: [], selStretch: null,
   activeRoute: { name: 'Proof' }, glUnifyLabels: () => {},
