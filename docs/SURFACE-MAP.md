@@ -197,6 +197,18 @@ through GL_HOST (the engine surface grows to 16 names).
 No surface, element or behaviour changed. Map reviewed;
 no update needed beyond this note.
 
+GARDEN CAMPAIGN BATCH 5 (2026-12-17): clone burn-down -
+the cleared-board test extracted to one shared helper in
+app1 (boardIsClear), the note editor's blur and Save button
+share one flush in app2, the Settings job pane opener and
+the status landing each extracted to one shared helper in
+app4 (openJobPane, landOnStatus), the pack transaction's
+error and abort settle through one handler in create-packs
+(failTx), and eight CSS rules grouped (the tab and GPS
+state colours, the night done-mint faces, the menu scroll
+rules). No surface, element or behaviour changed. Map
+reviewed; no update needed beyond this note.
+
 GARDEN CAMPAIGN BATCH 4 (2026-12-17): clone burn-down -
 the URL normalizer and the service-worker controller wait
 each extracted to one shared helper in app4 (hrefOf,

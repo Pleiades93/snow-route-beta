@@ -36,7 +36,7 @@ function upTx(mode, fn) { return new Promise(res => { upIdbOpen().then(db => { i
 /** @type {AppIdbRequest|undefined} */
 let req; try { const tx = db.transaction(UP_IDB_STORE, mode); tx.oncomplete = () => { db.close(); res(req ?
   req.result :
-    true); }; tx.onerror = () => { db.close(); res(UP_TX_FAILED); }; tx.onabort = () => { db.close(); res(UP_TX_FAILED); }; req = fn(tx.objectStore(UP_IDB_STORE)); } catch (e) { try { db.close(); } catch (e2) {} res(UP_TX_FAILED); } }); });
+    true); }; const failTx = () => { db.close(); res(UP_TX_FAILED); }; tx.onerror = failTx; tx.onabort = failTx; req = fn(tx.objectStore(UP_IDB_STORE)); } catch (e) { try { db.close(); } catch (e2) {} res(UP_TX_FAILED); } }); });
 } // one short transaction per operation: a write counts at transaction COMPLETE, never at request success alone
 /** @returns {Promise<any>} */
 async function upGetAll() { const all = await upTx('readonly', st => st.getAll()); if (all === UP_TX_FAILED || !Array.isArray(all)) return null;

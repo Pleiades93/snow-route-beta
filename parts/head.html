@@ -240,17 +240,12 @@
   .tabItem .pwrapT { display: inline-flex; width: 24px; height: 24px; align-items: center; justify-content: center; } /* the tab icon wrapper keeps the shipped 24px layout box: no tab changes size */
   .tabItem .pwrapT .pico { width: 30px; height: 30px; flex: none; display: block; } /* the artwork carries its own padding, so the img runs larger in the same box at the old glyph size */
   .tabLbl { font-size: 10px; font-weight: 600; letter-spacing: .02em; }
-  .tabItem.on { color: #2c4ad2; }
+  .tabItem.on, body.night .tabItem.on { color: #2c4ad2; }
   /* (the tab bar's night surface comes from --card via body.night - no separate override) */
   body.night .tabItem { color: #dde5ec; }
-  body.night .tabItem.on { color: #2c4ad2; }
-  .tabItem.rec { color: #d92c1e; } /* the rec colour for a tab item; on the Locate tab the #gpsBtn.rec mint overrides it */
-  body.night .tabItem.rec { color: #ff6b5e; }
-  .tabItem.red { color: #ff6b5e; }
-  #gpsBtn.on { color: #d92c1e; } /* only the Locate tab wears state colours (red view-only, green recording), scoped to #gpsBtn */
-  body.night #gpsBtn.on { color: #ff6b5e; }
-  #gpsBtn.rec { color: #06d6a0; }
-  body.night #gpsBtn.rec { color: #06d6a0; }
+  .tabItem.rec, #gpsBtn.on { color: #d92c1e; } /* the rec colour for a tab item; on the Locate tab the #gpsBtn.rec mint overrides it */
+  body.night .tabItem.rec, .tabItem.red, body.night #gpsBtn.on { color: #ff6b5e; }
+  #gpsBtn.rec, body.night #gpsBtn.rec { color: #06d6a0; }
   /* rides the tab bar's -7 so the rendered gap above its top edge stays unchanged */
   /* flex-start plus the 24px top margin centres the dock buttons on the big circle, not on the taller slot */
   /* List | round run button | Pace, one level, symmetrical */
@@ -490,7 +485,7 @@
   .srow .tm.st-done { color: #177245; }
   .srow .tm.st-half { color: #9c6d00; }
   .srow .tm.st-todo { color: #9a9aa2; }
-  body.night .srow .tm.st-done { color: #9fd3ae; }
+  body.night .srow .tm.st-done, body.night .verd .vd-g { color: #9fd3ae; }
   body.night .srow .tm.st-half { color: #ffc233; }
   body.night .srow .tm.st-todo { color: rgba(214,226,242,.45); }
   .srow .nmNote svg, .srow .nmNote img, .cvRow .cvNoteIco svg, .cvRow .cvNoteIco img, .cvRow .cvCamIco svg, .cvRow .cvCamIco img { width: 14px; height: 14px; display: block; } /* the img form fills the same box */
@@ -514,7 +509,6 @@
   .verd { margin-top: 12px; background: #e9eefc; border-radius: 10px; padding: 11px 12px; font-size: 14.5px; color: var(--ink); line-height: 1.4; }
   body.night .verd { background: rgba(61,101,239,.18); }
   .verd .vd-g { color: #177245; font-weight: 700; }
-  body.night .verd .vd-g { color: #9fd3ae; }
   .verd .vd-r { color: #e63a2e; font-weight: 700; }
   #pacePad button.red { width: 100%; }
   .psec2 { font-size: 22px; font-weight: 800; padding: 16px 2px 6px; color: var(--ink); }
@@ -604,7 +598,7 @@
   #setVer { position: fixed; right: 24px; bottom: calc(58px + env(safe-area-inset-bottom, 0px));
     color: rgba(255,255,255,.75); font-size: 12px; font-weight: 600; letter-spacing: .04em; } /* the 58px seat clears the snow mound's 51px crest at every width */
   /* the settings card, switch and check language: values verbatim from the approved mockups, class names kept from them */
-  #setMenu { overflow-y: auto; }
+  #setMenu, #routeMenu { overflow-y: auto; } /* the Routes menu scrolls like Settings: the city list outgrew the screen and could not be moved at all */
   #setMenu .rmPane { flex-shrink: 0; margin-top: auto; margin-bottom: auto; } /* tall panes (Status, Chime) scroll instead of clipping on short screens */
   .rmBtn .m-sub { display: block; font-size: 13px; font-weight: 500; color: rgba(255,255,255,.75); margin-top: 3px; line-height: 1.35; }
   /* the Settings card rows wear the unified blue-menu family tokens (see .rmBtn), so the two menus stay one family */
@@ -688,7 +682,6 @@
 #routeMenu { position: fixed; inset: 0; z-index: 10000; background: linear-gradient(135deg, #3d65ef, #1b2fb6); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px;
   opacity: 0; visibility: hidden; transform: translateY(103%); pointer-events: none;
   transition: none; } /* outlives the splash, parked below the screen; the close is instant, no exit motion */
-#routeMenu { overflow-y: auto; } /* the Routes menu scrolls like Settings: the city list outgrew the screen and could not be moved at all */
 #routeMenu .rmPane { flex-shrink: 0; margin-top: auto; margin-bottom: auto; position: relative; } /* panes centre when they fit, scroll from the top when they do not; relative positioning lifts them above the snow */
 #rmCityListPane { height: 100%; justify-content: center; } /* full height, the block centred in the pane: the capped list no longer fills it; short screens scroll list inside */
 #rmCityListPane #crCityList { max-height: 510px; flex: 0 1 auto; min-height: 0; margin-bottom: 0; } /* cap 7.5 row pitches: seven cities stand fully, the eighth peeks cut by the box edge as the scroll signal */

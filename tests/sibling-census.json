@@ -17475,6 +17475,220 @@
     "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
    },
    "issued": "2026-12-17"
+  },
+  {
+   "id": "garden-batch05",
+   "kind": "app",
+   "anchors": {
+    "elements": [
+     "tabBar",
+     "gpsBtn",
+     "setMenu",
+     "routeMenu",
+     "dock",
+     "hud",
+     "selPop"
+    ],
+    "functions": [
+     "boardIsClear",
+     "openJobPane",
+     "landOnStatus",
+     "upTx",
+     "renderStreets"
+    ],
+    "guards": []
+   },
+   "changed": [
+    "parts/app1.js",
+    "parts/app2.js",
+    "parts/app4.js",
+    "parts/create-packs.js",
+    "parts/head.html"
+   ],
+   "rows": [
+    {
+     "id": "caller:boardIsClear:parts/app1.js:completeFinishCleanup",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - boardIsClear() is called from completeFinishCleanup in parts/app1.js",
+     "status": "covered",
+     "note": "covered: completeFinishCleanup now judges through the shared boardIsClear; the body it calls is byte-identical to its old inline test. drive147's 167-B2 case runs this cleanup on the real page and drive176 P1 runs the armed record through it; inverting boardIsClear reddened both (receipt garden-batch05-proof-1250-r1)."
+    },
+    {
+     "id": "caller:boardIsClear:parts/app1.js:reconcileInterruptedFinish",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - boardIsClear() is called from reconcileInterruptedFinish in parts/app1.js",
+     "status": "covered",
+     "note": "covered: reconcileInterruptedFinish now judges through the shared boardIsClear; proof-1250 extracts the real reconcile with boardIsClear wired real and its planted-board scenarios pass, and drive147's R1/R2/R6/R7 table cases pass on the real page. Inverting boardIsClear reddened both (receipt garden-batch05-proof-1250-r1)."
+    },
+    {
+     "id": "caller:landOnStatus:parts/app4.js:stBtn:click",
+     "kind": "caller",
+     "source": "derived: handler scan of parts/ - landOnStatus is registered by reference as the stBtn click handler in parts/app4.js; the event invokes it directly",
+     "status": "covered",
+     "note": "covered: the Status row's tap now lands through the shared landOnStatus (updDone is its alias); drive161 T2/T2a/T2b watch the pane open and render fresh, and T6 watches the update check land the same way. Emptying landOnStatus reddened all four (staging, batch 5)."
+    },
+    {
+     "id": "caller:openJobPane:parts/app4.js:chimeBack:click",
+     "kind": "caller",
+     "source": "derived: handler scan of parts/ - openJobPane is registered by reference as the chimeBack click handler in parts/app4.js; the event invokes it directly",
+     "status": "covered",
+     "note": "covered: the chime pane's Back now opens the job pane through the shared openJobPane; drive211 clicks chimeBack on the real page and passes, and drive247's A0b watches the same opening from the settings row. Emptying openJobPane reddened drive247 A0b (staging, batch 5)."
+    },
+    {
+     "id": "caller:openJobPane:parts/app4.js:jobBtn:click",
+     "kind": "caller",
+     "source": "derived: handler scan of parts/ - openJobPane is registered by reference as the jobBtn click handler in parts/app4.js; the event invokes it directly",
+     "status": "covered",
+     "note": "covered: the Display and Sound row now opens through the shared openJobPane; drive247 A0b polls the job pane open after the row's tap and drive211 clicks jobBtn on the real page. Emptying openJobPane reddened drive247 A0b (staging, batch 5)."
+    },
+    {
+     "id": "caller:renderStreets:parts/app2.js:collapseNoteEditor",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderStreets() is called from collapseNoteEditor in parts/app2.js",
+     "status": "covered",
+     "note": "covered: renderStreets is unchanged except the note editor wiring inside it (blur and the Save button share one flush); this caller still rebuilds the list the same way. drive192 runs the rebuilt editor end to end (S11: the Save button writes through flush) and proof-1233 A2a pins the wiring; emptying flush reddened both (receipt garden-batch05-proof-1233-r1)."
+    },
+    {
+     "id": "caller:renderStreets:parts/app2.js:finishChange",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderStreets() is called from finishChange in parts/app2.js",
+     "status": "covered",
+     "note": "covered: renderStreets is unchanged except the note editor wiring inside it (blur and the Save button share one flush); this caller still rebuilds the list the same way. drive192 runs the rebuilt editor end to end (S11: the Save button writes through flush) and proof-1233 A2a pins the wiring; emptying flush reddened both (receipt garden-batch05-proof-1233-r1)."
+    },
+    {
+     "id": "caller:renderStreets:parts/app2.js:refreshAll",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderStreets() is called from refreshAll in parts/app2.js",
+     "status": "covered",
+     "note": "covered: renderStreets is unchanged except the note editor wiring inside it (blur and the Save button share one flush); this caller still rebuilds the list the same way. drive192 runs the rebuilt editor end to end (S11: the Save button writes through flush) and proof-1233 A2a pins the wiring; emptying flush reddened both (receipt garden-batch05-proof-1233-r1)."
+    },
+    {
+     "id": "caller:renderStreets:parts/app2.js:selBtn:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderStreets() is called from selBtn:click in parts/app2.js",
+     "status": "covered",
+     "note": "covered: renderStreets is unchanged except the note editor wiring inside it (blur and the Save button share one flush); this caller still rebuilds the list the same way. drive192 runs the rebuilt editor end to end (S11: the Save button writes through flush) and proof-1233 A2a pins the wiring; emptying flush reddened both (receipt garden-batch05-proof-1233-r1)."
+    },
+    {
+     "id": "caller:renderStreets:parts/app3.js:cancelStart",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderStreets() is called from cancelStart in parts/app3.js",
+     "status": "covered",
+     "note": "covered: renderStreets is unchanged except the note editor wiring inside it (blur and the Save button share one flush); this caller still rebuilds the list the same way. drive192 runs the rebuilt editor end to end (S11: the Save button writes through flush) and proof-1233 A2a pins the wiring; emptying flush reddened both (receipt garden-batch05-proof-1233-r1)."
+    },
+    {
+     "id": "caller:renderStreets:parts/app3.js:noteYes:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderStreets() is called from noteYes:click in parts/app3.js",
+     "status": "covered",
+     "note": "covered: renderStreets is unchanged except the note editor wiring inside it (blur and the Save button share one flush); this caller still rebuilds the list the same way. drive192 runs the rebuilt editor end to end (S11: the Save button writes through flush) and proof-1233 A2a pins the wiring; emptying flush reddened both (receipt garden-batch05-proof-1233-r1)."
+    },
+    {
+     "id": "caller:upTx:parts/app4.js:top-level",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - upTx() is called from top-level in parts/app4.js",
+     "status": "covered",
+     "note": "covered: this call site is untouched; inside upTx only the error and abort handlers merged into the one failTx, which resolves the same sentinel and closes the database as the two copies did. proof-uptx-settle (new this batch) runs the real upTx against complete, error, abort, throw and no-database fakes (receipt garden-batch05-proof-uptx-settle-r1)."
+    },
+    {
+     "id": "caller:upTx:parts/create-packs.js:upDel",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - upTx() is called from upDel in parts/create-packs.js",
+     "status": "covered",
+     "note": "covered: upDel is untouched; inside upTx only the error and abort handlers merged into the one failTx, resolving the same sentinel upDel branches on. proof-uptx-settle (new this batch) runs the real upTx against complete, error, abort, throw and no-database fakes (receipt garden-batch05-proof-uptx-settle-r1)."
+    },
+    {
+     "id": "caller:upTx:parts/create-packs.js:upGet",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - upTx() is called from upGet in parts/create-packs.js",
+     "status": "covered",
+     "note": "covered: upGet is untouched; inside upTx only the error and abort handlers merged into the one failTx, resolving the same sentinel upGet branches on. proof-uptx-settle (new this batch) runs the real upTx against complete, error, abort, throw and no-database fakes (receipt garden-batch05-proof-uptx-settle-r1)."
+    },
+    {
+     "id": "caller:upTx:parts/create-packs.js:upGetAll",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - upTx() is called from upGetAll in parts/create-packs.js",
+     "status": "covered",
+     "note": "covered: upGetAll is untouched; inside upTx only the error and abort handlers merged into the one failTx, resolving the same sentinel upGetAll branches on. proof-uptx-settle (new this batch) runs the real upTx against complete, error, abort, throw and no-database fakes (receipt garden-batch05-proof-uptx-settle-r1)."
+    },
+    {
+     "id": "caller:upTx:parts/create-packs.js:upPut",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - upTx() is called from upPut in parts/create-packs.js",
+     "status": "covered",
+     "note": "covered: upPut is untouched; inside upTx only the error and abort handlers merged into the one failTx, resolving the same sentinel upPut branches on. proof-uptx-settle (new this batch) runs the real upTx against complete, error, abort, throw and no-database fakes, and proof-pack-cache-c01 covers the put path end to end (receipt garden-batch05-proof-uptx-settle-r1)."
+    },
+    {
+     "id": "theme:dock",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #dock has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "covered: no dock rule changed this batch; the anchor rides along because drive234 Leg A2 reads the dock's neighbours on the same page. drive234 28/28 at final bytes, its day control cases reading the live chrome."
+    },
+    {
+     "id": "theme:gpsBtn",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #gpsBtn has a day rule and a body.night rule",
+     "status": "covered",
+     "note": "covered: the gps button's on colour now rides the grouped day rule and its rec colour the grouped mint rule, night on the grouped night-red rule; drive234 Leg A2 reads the computed colour in all four states, and shifting any grouped value reddened exactly its own cases (receipts garden-batch05-drive234-dayred-r1, -nightred-r1, -gpsrec-r1)."
+    },
+    {
+     "id": "theme:hud",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #hud has a day rule and a body.night rule",
+     "status": "covered",
+     "note": "covered: no hud rule changed this batch; the anchor rides along because drive234 Leg A2 reads the hud's neighbours on the same page. drive234 28/28 at final bytes, its day control cases reading the live chrome."
+    },
+    {
+     "id": "theme:routeMenu",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #routeMenu has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "covered: the route menu's scroll rule now rides the grouped #setMenu, #routeMenu rule; drive234 Leg A2 reads overflow-y on the live element in both themes, and switching the grouped value to hidden reddened exactly that case (receipt garden-batch05-drive234-menuscroll-r1). Registry probe beta-1137-route-menu-scroll re-pinned to the grouped text."
+    },
+    {
+     "id": "theme:selPop",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #selPop has a day rule and a body.night rule",
+     "status": "covered",
+     "note": "covered: no selPop rule changed this batch; the anchor rides along because drive234 Leg A2 reads the selection pop's neighbours on the same page. drive234 28/28 at final bytes."
+    },
+    {
+     "id": "theme:setMenu",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #setMenu has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "covered: the settings menu's scroll rule now rides the grouped #setMenu, #routeMenu rule; drive234 Leg A2 reads overflow-y on the live element, and switching the grouped value to hidden reddened exactly that case (receipt garden-batch05-drive234-menuscroll-r1)."
+    },
+    {
+     "id": "theme:tabBar",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #tabBar has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "covered: the tab items' on/rec/red colours now ride grouped rules shared with the gps button; drive234 Leg A2 reads the computed colour of tab items by day and night in each state, and shifting any grouped value reddened exactly its own cases (receipts garden-batch05-drive234-tabon-r1, -dayred-r1, -nightred-r1)."
+    }
+   ],
+   "files": {
+    "parts/app1.js": "fa8024c8c9ae3c3e820d8f0e8d30c6558abc3d54d3399c90c752033c0d8ab2ad",
+    "parts/app2.js": "b904d3d6d39302a7c2f2cee394e9258e75c167427b99b8873a0b9d3df0090190",
+    "parts/app3.js": "57e2e559b600ba467f4fbad180ca4eb5d4287ed32df6425a12b74c8b2b4ec7c7",
+    "parts/app4.js": "0ef988207966a434a41ae79aafbe062c902360951f1365cad2fe6eab7663fb6a",
+    "parts/app5.js": "b3d519fce0a97378ccb19e7346cc7184374541d618f8acbe6ac3bb97d5f348b1",
+    "parts/brand-snow.js": "2a421c3d4ac2c47455dae4988a4d7aea0204638a51e8a52b19c088e7f26e6db9",
+    "parts/create-cache.js": "8d0e79fe4756db53410a9e1ba75e3a95265630b2a0c919b41fa1f5ec905e5f23",
+    "parts/create-citydata.js": "b674f7b1b2066d46ac79cdf20658d5ba71ec4b5e0616f0ef92853486080248e1",
+    "parts/create-fetch.js": "7c3688ffd0e8a83f88377548654d4c65c5e43c49fdf81c1945a208a161e65f7a",
+    "parts/create-packs.js": "c1d59977368018c364fe07795ef20e9edd0796702c0bb33064f1ac1f09b295d7",
+    "parts/create-pick.js": "2936ce2dc019e427fb72405d0dc3b306b6db038b51c23f9812c2d90a4417660f",
+    "parts/create-save.js": "f84ccb213df2c923a16a500603dc9b6b6e462058820f53c0a796bfbb2c731c99",
+    "parts/data.js": "b0ba66e297ee43e1caa4339ee607775ebf38cfeafd5c15bd8c0efcc0fae75545",
+    "parts/engine.js": "56e7ad61a19c938e7f3306ae50351b30be1f9db08554293f341f741f3dee5a26",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "c9e3ea877e127c056ca0d5ec35098ed2acc9647b56ec842a92acb3eae6ef66eb",
+    "parts/head.html": "050e58704f2fc3ac0da348ed1f710a1db7433a8f22bba6829d488d3ff84cd065",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-12-17 garden-batch05"
   }
  ]
 }

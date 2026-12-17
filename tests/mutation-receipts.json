@@ -7328,6 +7328,210 @@
    "red": "proof-font-helpers FAILs (road-Noto preference and first-Noto picks)",
    "green": "proof-font-helpers: all pass at final bytes; neutering notoRoad, notoAny or the plain road fallback each fails exactly its own case",
    "issued": "2026-12-17"
+  },
+  {
+   "id": "garden-batch05-drive234-tabon-r1",
+   "check": "tests/browser/drive234.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive234.mjs": "510b39796e03829dc73b7dc5c2ce79c2343c7385e0fbf1ec8c26d18b5367a5df"
+   },
+   "mutation": "grouped .tabItem.on colour #2c4ad2 -> #2c4ad3 in parts/head.html, assembled",
+   "red": "drive234 Leg A2 tab-on cases fail (day and night): 2 of 28",
+   "green": "drive234 28/28 PASS at final bytes",
+   "issued": "2026-12-17 garden-batch05"
+  },
+  {
+   "id": "garden-batch05-drive234-dayred-r1",
+   "check": "tests/browser/drive234.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive234.mjs": "510b39796e03829dc73b7dc5c2ce79c2343c7385e0fbf1ec8c26d18b5367a5df"
+   },
+   "mutation": "grouped .tabItem.rec/#gpsBtn.on colour #d92c1e -> #d92c1f in parts/head.html, assembled",
+   "red": "drive234 Leg A2 day cases fail (Locate on, tab rec): 2 of 28",
+   "green": "drive234 28/28 PASS at final bytes",
+   "issued": "2026-12-17 garden-batch05"
+  },
+  {
+   "id": "garden-batch05-drive234-nightred-r1",
+   "check": "tests/browser/drive234.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive234.mjs": "510b39796e03829dc73b7dc5c2ce79c2343c7385e0fbf1ec8c26d18b5367a5df"
+   },
+   "mutation": "grouped night-red colour #ff6b5e -> #ff6b5f in parts/head.html, assembled",
+   "red": "drive234 Leg A2 night-red cases fail (Locate on, tab rec, tab red cascade): 3 of 28",
+   "green": "drive234 28/28 PASS at final bytes",
+   "issued": "2026-12-17 garden-batch05"
+  },
+  {
+   "id": "garden-batch05-drive234-gpsrec-r1",
+   "check": "tests/browser/drive234.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive234.mjs": "510b39796e03829dc73b7dc5c2ce79c2343c7385e0fbf1ec8c26d18b5367a5df"
+   },
+   "mutation": "grouped #gpsBtn.rec colour #06d6a0 -> #06d6a1 in parts/head.html, assembled",
+   "red": "drive234 Leg A2 gps-rec cases fail (day and night): 2 of 28",
+   "green": "drive234 28/28 PASS at final bytes",
+   "issued": "2026-12-17 garden-batch05"
+  },
+  {
+   "id": "garden-batch05-drive234-nightmint-r1",
+   "check": "tests/browser/drive234.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive234.mjs": "510b39796e03829dc73b7dc5c2ce79c2343c7385e0fbf1ec8c26d18b5367a5df"
+   },
+   "mutation": "grouped night done-mint colour #9fd3ae -> #9fd3af in parts/head.html, assembled",
+   "red": "drive234 Leg A2 night-mint case fails: 1 of 28",
+   "green": "drive234 28/28 PASS at final bytes",
+   "issued": "2026-12-17 garden-batch05"
+  },
+  {
+   "id": "garden-batch05-drive234-menuscroll-r1",
+   "check": "tests/browser/drive234.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive234.mjs": "510b39796e03829dc73b7dc5c2ce79c2343c7385e0fbf1ec8c26d18b5367a5df"
+   },
+   "mutation": "grouped #setMenu/#routeMenu overflow-y auto -> hidden in parts/head.html, assembled",
+   "red": "drive234 Leg A2 menu-scroll case fails: 1 of 28",
+   "green": "drive234 28/28 PASS at final bytes",
+   "issued": "2026-12-17 garden-batch05"
+  },
+  {
+   "id": "garden-batch05-proof-uptx-settle-r1",
+   "check": "tests/proof/proof-uptx-settle.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-uptx-settle.mjs": "3cdc8f2acd5bb2324e0be7ec29cdfde3daae226d84fc5f3c3396ce3f51ba8631"
+   },
+   "mutation": "upTx failTx resolves 'wrong' instead of UP_TX_FAILED in parts/create-packs.js",
+   "red": "proof-uptx-settle error and abort cases FAIL (2 FAIL, exit 1)",
+   "green": "proof-uptx-settle 7/7 PASS at final bytes",
+   "issued": "2026-12-17 garden-batch05"
+  },
+  {
+   "id": "garden-batch05-proof-1233-r1",
+   "check": "tests/proof/proof-1233.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-1233.mjs": "904d3f14e1d33ea82d2b5490f544e2b966e01a830e9bc4110cda1b88ff930443"
+   },
+   "mutation": "note editor flush emptied in parts/app2.js (saveNow call removed)",
+   "red": "proof-1233 A2a FAILS (38 pass, 1 fail); drive192 S11 also fails (Save writes nothing)",
+   "green": "proof-1233 39/39 PASS and drive192 54/54 PASS at final bytes",
+   "issued": "2026-12-17 garden-batch05"
+  },
+  {
+   "id": "garden-batch05-proof-1250-r1",
+   "check": "tests/proof/proof-1250.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-1250.mjs": "25559bc7973aed0cc9606e7811714d1248c708282102a8aad8aa431a452d7321"
+   },
+   "mutation": "boardIsClear inverted in parts/app1.js",
+   "red": "proof-1250 4 of 8 FAIL; drive147 7 of 33 FAIL (R1, R2, R6, R7, 167-A1/A3/B2); drive176 1 of 5 FAIL (P1)",
+   "green": "proof-1250 8/8 PASS, drive147 and drive176 PASS at final bytes",
+   "issued": "2026-12-17 garden-batch05"
+  },
+  {
+   "id": "garden-batch05-drive234-tabon-r2",
+   "check": "tests/browser/drive234.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive234.mjs": "7f6fb7eeddfa621b590ed1a75cdff85b70d4853f8175dfd65e9a4c1eb694f432"
+   },
+   "mutation": "grouped .tabItem.on colour #2c4ad2 -> #2c4ad3 in parts/head.html, assembled",
+   "red": "drive234 Leg A2 tab-on cases fail (day and night): 2 of 28",
+   "green": "drive234 28/28 PASS at final bytes",
+   "issued": "2026-12-17 garden-batch05"
+  },
+  {
+   "id": "garden-batch05-drive234-dayred-r2",
+   "check": "tests/browser/drive234.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive234.mjs": "7f6fb7eeddfa621b590ed1a75cdff85b70d4853f8175dfd65e9a4c1eb694f432"
+   },
+   "mutation": "grouped .tabItem.rec/#gpsBtn.on colour #d92c1e -> #d92c1f in parts/head.html, assembled",
+   "red": "drive234 Leg A2 day cases fail (Locate on, tab rec): 2 of 28",
+   "green": "drive234 28/28 PASS at final bytes",
+   "issued": "2026-12-17 garden-batch05"
+  },
+  {
+   "id": "garden-batch05-drive234-nightred-r2",
+   "check": "tests/browser/drive234.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive234.mjs": "7f6fb7eeddfa621b590ed1a75cdff85b70d4853f8175dfd65e9a4c1eb694f432"
+   },
+   "mutation": "grouped night-red colour #ff6b5e -> #ff6b5f in parts/head.html, assembled",
+   "red": "drive234 Leg A2 night-red cases fail (Locate on, tab rec, tab red cascade): 3 of 28",
+   "green": "drive234 28/28 PASS at final bytes",
+   "issued": "2026-12-17 garden-batch05"
+  },
+  {
+   "id": "garden-batch05-drive234-gpsrec-r2",
+   "check": "tests/browser/drive234.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive234.mjs": "7f6fb7eeddfa621b590ed1a75cdff85b70d4853f8175dfd65e9a4c1eb694f432"
+   },
+   "mutation": "grouped #gpsBtn.rec colour #06d6a0 -> #06d6a1 in parts/head.html, assembled",
+   "red": "drive234 Leg A2 gps-rec cases fail (day and night): 2 of 28",
+   "green": "drive234 28/28 PASS at final bytes",
+   "issued": "2026-12-17 garden-batch05"
+  },
+  {
+   "id": "garden-batch05-drive234-nightmint-r2",
+   "check": "tests/browser/drive234.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive234.mjs": "7f6fb7eeddfa621b590ed1a75cdff85b70d4853f8175dfd65e9a4c1eb694f432"
+   },
+   "mutation": "grouped night done-mint colour #9fd3ae -> #9fd3af in parts/head.html, assembled",
+   "red": "drive234 Leg A2 night-mint case fails: 1 of 28",
+   "green": "drive234 28/28 PASS at final bytes",
+   "issued": "2026-12-17 garden-batch05"
+  },
+  {
+   "id": "garden-batch05-drive234-menuscroll-r2",
+   "check": "tests/browser/drive234.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive234.mjs": "7f6fb7eeddfa621b590ed1a75cdff85b70d4853f8175dfd65e9a4c1eb694f432"
+   },
+   "mutation": "grouped #setMenu/#routeMenu overflow-y auto -> hidden in parts/head.html, assembled",
+   "red": "drive234 Leg A2 menu-scroll case fails: 1 of 28",
+   "green": "drive234 28/28 PASS at final bytes",
+   "issued": "2026-12-17 garden-batch05"
+  },
+  {
+   "id": "garden-batch05-proof-uptx-settle-r2",
+   "check": "tests/proof/proof-uptx-settle.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-uptx-settle.mjs": "866bd25204fb7cd31fb343da00b5d9f4ff1ae9b6a76690cd1cafea21b031b70b"
+   },
+   "mutation": "upTx failTx resolves 'wrong' instead of UP_TX_FAILED in parts/create-packs.js",
+   "red": "proof-uptx-settle error and abort cases FAIL (2 FAIL, exit 1)",
+   "green": "proof-uptx-settle 7/7 PASS at final bytes",
+   "issued": "2026-12-17 garden-batch05"
+  },
+  {
+   "id": "garden-batch05-proof-1233-r2",
+   "check": "tests/proof/proof-1233.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-1233.mjs": "fdcfb7db2dfd76d0c727e9aae3324fc540071852383b589726e775cf07452cf6"
+   },
+   "mutation": "note editor flush emptied in parts/app2.js (saveNow call removed)",
+   "red": "proof-1233 A2a FAILS (38 pass, 1 fail); drive192 S11 also fails (Save writes nothing)",
+   "green": "proof-1233 39/39 PASS and drive192 54/54 PASS at final bytes",
+   "issued": "2026-12-17 garden-batch05"
   }
  ]
 }
