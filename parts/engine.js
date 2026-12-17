@@ -587,15 +587,15 @@ const pathBadNear = /** @param {AnyPoint[]} pts @param {AnyPoint} J */ (pts, J) 
     }
     return false;
 };
+/** @type {(sl: EngineStrand) => EngineStrand} */
+const revStrand = sl => ({ pts: [...sl.pts].reverse(), key: sl.key, mem: sl.mem, e0: sl.e1, e1: sl.e0 });
 /** @param {EngineStrand[]} slices @param {EnginePairs} pairs */
 function mergeStrands(slices, pairs) {
-  /** @type {(sl: EngineStrand) => EngineStrand} */
-  const rev = sl => ({ pts: [...sl.pts].reverse(), key: sl.key, mem: sl.mem, e0: sl.e1, e1: sl.e0 });
   const joinInfo = /** @param {EngineStrand} a @param {EngineStrand} b */ (a, b) => {
     /** @type {{score:number,merged:EngineStrand}[]} */
     const out = [];
     const aS = coordKey(a.pts[0]), aE = coordKey(a.pts[a.pts.length - 1]);
-    [b, rev(b)].forEach(v => {
+    [b, revStrand(b)].forEach(v => {
       if (coordKey(v.pts[0]) === aE) out.push({ score: 2, merged: { pts: a.pts.concat(v.pts.slice(1)), key: a.key, mem: a.mem.concat(v.mem), e0: a.e0, e1: v.e1 } });
       if (coordKey(v.pts[v.pts.length - 1]) === aS) out.push({ score: 2, merged: { pts: v.pts.concat(a.pts.slice(1)), key: a.key, mem: v.mem.concat(a.mem), e0: v.e0, e1: a.e1 } });
     });
@@ -605,7 +605,7 @@ function mergeStrands(slices, pairs) {
         (pairs[meta.n + '|' + meta.vi + '|' + meta.side] || []).forEach(pr => {
           /** @type {(m: EngineEnd) => boolean} */
           const match = m => m && m.n === pr.n2 && m.vi === pr.vi2 && m.side === pr.side2;
-          const bo = match(b.e0) ? b : match(b.e1) ? rev(b) : null;
+          const bo = match(b.e0) ? b : match(b.e1) ? revStrand(b) : null;
           if (!bo) return;
           // vet the actual bridge path: corner path, then the chord, else leave a gap at the corner
           const J = GEO[pr.n2].stitched[pr.vi2];
@@ -675,8 +675,6 @@ function mergeStrands(slices, pairs) {
 function bridgeStragglers(chains, pairs) {
   // candidacy is geometric: two ends within 10 m of one junction point, same quadrant, within 13 m, bridge
   if (!JUNC) buildJunctions();
-  /** @type {(c: EngineStrand) => EngineStrand} */
-  const revC = c => ({ pts: [...c.pts].reverse(), key: c.key, mem: c.mem, e0: c.e1, e1: c.e0 });
   const dirLL = /** @param {string} n @param {number} vi */ (n, vi) => {
     const st = GEO[n].stitched;
     const [lo, hi] = TOPO.win(n, vi, st.length); // same run clamp as buildJunctions' dirAt (the clamp is TOPO.win's - the two hand-written copies are one now)
@@ -730,8 +728,8 @@ function bridgeStragglers(chains, pairs) {
           if (pathLen(path) <= cap && !pathBadNear(path, V) && !pathBadGreen(path, V, exclG, cand.length ? cand[0] : null)) { bridge = cand; break; }
         }
         if (!bridge) continue;
-        const ci2 = E1.at === 'e1' ? chains[E1.ci] : revC(chains[E1.ci]);
-        const cj2 = E2.at === 'e0' ? chains[E2.ci] : revC(chains[E2.ci]);
+        const ci2 = E1.at === 'e1' ? chains[E1.ci] : revStrand(chains[E1.ci]);
+        const cj2 = E2.at === 'e0' ? chains[E2.ci] : revStrand(chains[E2.ci]);
         chains[E1.ci] = { pts: ci2.pts.concat(bridge, cj2.pts), key: ci2.key, mem: ci2.mem.concat(cj2.mem), e0: ci2.e0, e1: cj2.e1 };
         chains.splice(E2.ci, 1);
         merged = true;
@@ -1504,7 +1502,7 @@ function buildFamilies() {
     bands: fc(bands, () => MUGREEN),
     edges: fc(edges, () => MUGREEN),
     fills: fc(fills, () => MUGREEN),
-    fades: { type: 'FeatureCollection', features: fadeSlices.map(sl => ({ type: 'Feature', properties: { col: sl.col, k: sl.k }, geometry: { type: 'LineString', coordinates: GJ(sl.pts) } })) } };
+    fades: { type: 'FeatureCollection', features: fadeSlices.map(fadeFeat) } };
   // the fade features bypass mergeStrands by design: each is its own short line, so progress spans exactly the fade zone
 }
 function currentSelList() { // every selected stretch: the app's selSet when multi-selecting, else the single anchor - read live at build time
@@ -1578,9 +1576,11 @@ function buildSelC() {   // the selected sector's core: a vibrant BAND when comp
   }
   return { sel: selFeats.length ? { type: 'FeatureCollection', features: selFeats } : EMPTYFC, selBand: bandFeats.length ? { type: 'FeatureCollection', features: bandFeats } : EMPTYFC, selFades };
 }
+/** @param {EngineFade} sl @returns {EngineFeature} */
+function fadeFeat(sl) { return { type: 'Feature', properties: { col: sl.col, k: sl.k }, geometry: { type: 'LineString', coordinates: GJ(sl.pts) } }; }
 /** @param {EngineFade[]} triples */
 function fadeFC(triples) { // fade triples ({pts, k, col}) -> the selFades collection
-  return triples.length ? { type: 'FeatureCollection', features: triples.map(sl => ({ type: 'Feature', properties: { col: sl.col, k: sl.k }, geometry: { type: 'LineString', coordinates: GJ(sl.pts) } })) } : EMPTYFC;
+  return triples.length ? { type: 'FeatureCollection', features: triples.map(fadeFeat) } : EMPTYFC;
 }
 /** @type {EngineCollection} */
 const HIT = { type: 'FeatureCollection', features: [] }; // filled per load by buildEngineGeometry

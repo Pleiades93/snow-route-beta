@@ -43,4 +43,13 @@ const cExpr = `JSON.stringify((() => { const saved = saveSettings(); const rec =
 const c = JSON.parse(await ev(cExpr));
 ok('C1 the vib key still persists through saveSettings (control) | ' + JSON.stringify(c), c.saved === true && c.hasVib === true && c.vibVal === true);
 ok('C2 the revival switch exists and reads off | ' + JSON.stringify(c), c.uiOn === false);
+
+// ---------- D: the grouped menu accents and the What's New list layout ----------
+const dExpr = `JSON.stringify((() => { const mk = (cls, parentCls) => { const host = document.createElement('div'); if (parentCls) host.className = parentCls;`
+  + ` const s = document.createElement('span'); s.className = cls; host.appendChild(s); document.body.appendChild(host); const v = getComputedStyle(s).color; host.remove(); return v; };`
+  + ` const wl = $('wnList'); const wcs = wl ? getComputedStyle(wl) : null;`
+  + ` return { tick: mk('m-tick', 'm-statusLine'), dot: mk('m-wnDot', ''), wnDisplay: wcs ? wcs.display : 'ABSENT', wnDir: wcs ? wcs.flexDirection : 'ABSENT' }; })())`;
+const d = JSON.parse(await ev(dExpr));
+ok('D1 the status tick and the What\'s New dot wear the mint from the grouped accent rule | ' + JSON.stringify(d), d.tick === 'rgb(6, 214, 160)' && d.dot === 'rgb(6, 214, 160)');
+ok('D2 the What\'s New list lays out as a flex column from the grouped layout rule | ' + JSON.stringify(d), d.wnDisplay === 'flex' && d.wnDir === 'column');
 finish(R, proc);

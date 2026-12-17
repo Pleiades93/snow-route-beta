@@ -6934,6 +6934,123 @@
    "red": "drive150 37/38 FAIL on the hand-merged head f2a09ca0: the only failure is A2 (the result row's .crPin computed display read block, not flex)",
    "green": "drive150 full run green at the merged bytes (38/38 checks, 0 exceptions); A2 pinD reads flex. Re-pin at the merged drive150 bytes (the union of the batch-02 and ci-flake-fixes contents), which neither parent round's receipt covered.",
    "issued": "2026-12-17 garden campaign batch 02 finish"
+  },
+  {
+   "id": "garden-batch3-mergestrands-revstrand",
+   "check": "tests/proof/proof-mergestrands-score.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-mergestrands-score.mjs": "3b754c0b23254ca61cbb419c7f8d548f17bc2c8ed0560b65fd4fb8b9ec05cda0",
+    "parts/engine.js": "55ac4127d9fa53cf49f38cc1001f448bb15c293bff65e9d1d13dabdebe88f58f"
+   },
+   "mutation": "revStrand in parts/engine.js replaced with the identity (no point reversal, no end swap)",
+   "red": "proof-mergestrands-score FAIL on the mutated engine: the new check 'a backwards-stored slice still joins into one strand running the street's full length' reads strands=2; the four pre-existing checks still pass",
+   "green": "proof-mergestrands-score full pass at final bytes (5/5 checks PASS, exit 0)",
+   "issued": "2026-12-17 garden campaign batch 3"
+  },
+  {
+   "id": "garden-batch3-addstack-fadefeat",
+   "check": "tests/proof/proof-1300.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-1300.mjs": "550527933ef774e3253dda80e50aee27948dcea3468ce426e1836bda1475e028",
+    "parts/engine.js": "55ac4127d9fa53cf49f38cc1001f448bb15c293bff65e9d1d13dabdebe88f58f"
+   },
+   "mutation": "fadeFeat in parts/engine.js drops the k kind tag from the feature properties",
+   "red": "proof-1300 (proof-add-stack) FAIL on the mutated engine: 6 passed, 1 failed - the failing check is 'the shared fadeFeat carries the slice colour and kind tag through GJ-flipped geometry'",
+   "green": "proof-1300 full pass at final bytes (7 passed, 0 failed)",
+   "issued": "2026-12-17 garden campaign batch 3"
+  },
+  {
+   "id": "garden-batch3-covowner-crboxknown",
+   "check": "tests/proof/proof-cov-owner.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-cov-owner.mjs": "a293ac660800b4f8a8f5a101caedcc871c071afd2bcb99ed59f50c12f76c00b0",
+    "parts/create-citydata.js": "56061e8ca114452c8c35b347e26d4f7eaaf09025d96016d841f7c91ff19768e7"
+   },
+   "mutation": "crBoxKnown in parts/create-citydata.js replaced with an always-false body",
+   "red": "proof-cov-owner FAIL on the mutated citydata: 12 passed, 2 failed - 6b (second fold dedupes the box) and 6d (merge joins its box) both read the wrong box count",
+   "green": "proof-cov-owner full pass at final bytes (14 passed, 0 failed)",
+   "issued": "2026-12-17 garden campaign batch 3"
+  },
+  {
+   "id": "garden-batch3-drive125-muted",
+   "check": "tests/browser/drive125.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive125.mjs": "ce05fd10063860428f17114bc7a5a17e08f765e9bb0179299bba8cd6e120f878",
+    "parts/head.html": "37438e6d37bdf72341ee0a30e99d750fe83ec3f9dd360f9722f2c0e14dd0d5e2"
+   },
+   "mutation": "grouped night muted colour in parts/head.html changed rgba(214,226,242,.55) -> rgba(214,226,242,.56); source reassembled and page rebuilt",
+   "red": "drive125 30/31 FAIL on the mutated build: the only failure is S7c, its four seats (heroU, heroL, caps, grp) all reading rgba(214, 226, 242, 0.56)",
+   "green": "drive125 full pass at final bytes (31/31 checks, 0 exceptions)",
+   "issued": "2026-12-17 garden campaign batch 3"
+  },
+  {
+   "id": "garden-batch3-drive258-muted",
+   "check": "tests/browser/drive258.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive258.mjs": "a59f5924ae570172bb7bd8a04e5c082820baec96e19fdabc18de5a14412ca0c5",
+    "parts/head.html": "37438e6d37bdf72341ee0a30e99d750fe83ec3f9dd360f9722f2c0e14dd0d5e2"
+   },
+   "mutation": "grouped night muted colour in parts/head.html changed rgba(214,226,242,.55) -> rgba(214,226,242,.56); source reassembled and page rebuilt",
+   "red": "drive258 16/18 FAIL on the mutated build: the only failures are N1 and N2, their four seats (scn, phs, sub, gridL) all reading rgba(214, 226, 242, 0.56)",
+   "green": "drive258 full pass at final bytes (18/18 checks, 0 exceptions)",
+   "issued": "2026-12-17 garden campaign batch 3"
+  },
+  {
+   "id": "garden-batch3-drive247-mint",
+   "check": "tests/browser/drive247.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive247.mjs": "e464b9f17043656c102f41d4ef7e02b37d83fd64e0c9c60f08475dcd82c07b5f",
+    "parts/head.html": "37438e6d37bdf72341ee0a30e99d750fe83ec3f9dd360f9722f2c0e14dd0d5e2"
+   },
+   "mutation": "grouped accent rule (.m-statusLine .m-tick, .m-wnDot) colour in parts/head.html changed #06d6a0 -> #06d6a1; source reassembled",
+   "red": "drive247 10/11 FAIL on the mutated build: the only failure is D1, both seats reading rgb(6, 214, 161); D2 (the grouped layout read) still passes",
+   "green": "drive247 full pass at final bytes (11/11 checks, 0 exceptions)",
+   "issued": "2026-12-17 garden campaign batch 3"
+  },
+  {
+   "id": "garden-batch3-mergestrands-revstrand-r2",
+   "check": "tests/proof/proof-mergestrands-score.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-mergestrands-score.mjs": "58fc45b372a019a94145b426a1031d00cc94080a7b273b3ff99799b07c7bf82e",
+    "parts/engine.js": "55ac4127d9fa53cf49f38cc1001f448bb15c293bff65e9d1d13dabdebe88f58f"
+   },
+   "mutation": "revStrand in parts/engine.js replaced with the identity (no point reversal, no end swap). Re-pin: the check file's bytes moved after the first receipt (an over-long comment block was shortened to the house limit)",
+   "red": "proof-mergestrands-score FAIL on the mutated engine: the check 'a backwards-stored slice still joins into one strand running the street's full length' reads strands=2; the four pre-existing checks still pass",
+   "green": "proof-mergestrands-score full pass at final bytes (5/5 checks PASS, exit 0)",
+   "issued": "2026-12-17 garden campaign batch 3"
+  },
+  {
+   "id": "garden-batch3-addstack-fadefeat-r2",
+   "check": "tests/proof/proof-1300.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-1300.mjs": "0ca81b1a1278d43cbd18f6bff08da9060df197b93023173ca88712b522d9f478",
+    "parts/engine.js": "55ac4127d9fa53cf49f38cc1001f448bb15c293bff65e9d1d13dabdebe88f58f"
+   },
+   "mutation": "fadeFeat in parts/engine.js drops the k kind tag from the feature properties. Re-pin: the check file's bytes moved after the first receipt (an over-long comment block was shortened to the house limit)",
+   "red": "proof-1300 (proof-add-stack) FAIL on the mutated engine: 6 passed, 1 failed - the failing check is 'the shared fadeFeat carries the slice colour and kind tag through GJ-flipped geometry'",
+   "green": "proof-1300 full pass at final bytes (7 passed, 0 failed)",
+   "issued": "2026-12-17 garden campaign batch 3"
+  },
+  {
+   "id": "garden-batch3-covowner-crboxknown-r2",
+   "check": "tests/proof/proof-cov-owner.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-cov-owner.mjs": "a293ac660800b4f8a8f5a101caedcc871c071afd2bcb99ed59f50c12f76c00b0",
+    "parts/create-citydata.js": "b674f7b1b2066d46ac79cdf20658d5ba71ec4b5e0616f0ef92853486080248e1"
+   },
+   "mutation": "crBoxKnown in parts/create-citydata.js replaced with an always-false body. Re-pin: crCovFold's over-long line was wrapped (its trailing comment moved to its own line) after the first receipt, moving the product file's bytes",
+   "red": "proof-cov-owner FAIL on the mutated citydata: 12 passed, 2 failed - 6b (second fold dedupes the box) and 6d (merge joins its box) both read the wrong box count",
+   "green": "proof-cov-owner full pass at final bytes (14 passed, 0 failed); the full proof set passes 110/110 at the same bytes",
+   "issued": "2026-12-17 garden campaign batch 3"
   }
  ]
 }

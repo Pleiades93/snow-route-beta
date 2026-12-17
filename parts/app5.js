@@ -361,11 +361,7 @@ function kbSync() { // the owner: a render destroying the focused editor calls k
 }
 document.addEventListener('focusout', e => {
   if (!e.target.matches('textarea, input')) return;
-  setTimeout(() => {
-    const ae = document.activeElement;
-    if (ae && (ae.tagName === 'TEXTAREA' || ae.tagName === 'INPUT')) return;   // moved to another field - still typing
-    startKbSettle();
-  }, 0);
+  setTimeout(kbSync, 0);   // moved to another field - still typing: kbSync's own guard reads the new focus
 });
 document.addEventListener('focusout', () => setTimeout(syncViewport, 60));
 syncViewport();

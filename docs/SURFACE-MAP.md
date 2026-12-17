@@ -197,6 +197,18 @@ through GL_HOST (the engine surface grows to 16 names).
 No surface, element or behaviour changed. Map reviewed;
 no update needed beyond this note.
 
+GARDEN CAMPAIGN BATCH 3 (2026-12-17): clone burn-down -
+the engine's strand reversal and fade feature each extracted
+to one shared helper (revStrand, fadeFeat), the keyboard
+settle timer now passes the shared kbSync by reference, the
+coverage box test extracted to one helper (crBoxKnown), and
+eighteen duplicated CSS rule pairs grouped into shared
+selectors (the night muted text colour across six seats,
+the settings tick and What's New dot mint, the title-stack
+and What's New list flex column, the create first-row
+night tint). No surface, element or behaviour changed.
+Map reviewed; no update needed beyond this note.
+
 GARDEN CAMPAIGN BATCH 2 (2026-12-17): clone burn-down -
 seventeen duplicated CSS rule bodies grouped into shared
 selectors (the state-dot colours across the street rows,
