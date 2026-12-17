@@ -6462,6 +6462,110 @@
    "red": "proof-trim-glow-path-pills 47 pass, 1 fail: 'card is Look 2 night' fails alone under the mutation (run 2026-12-16, this tree)",
    "green": "proof-trim-glow-path-pills 48 pass, 0 fail on the clean garden-duty tree (run 2026-12-16)",
    "issued": "2026-12-16 garden-duty"
+  },
+  {
+   "id": "garden-doorway-engine-surface-2026-12-17",
+   "check": "tests/browser/selftest-engine-surface.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/selftest-engine-surface.mjs": "0e7ba2122b26625e894bfef70616883d3201edaab5afa2372bf2b01098b6d7ea",
+    "parts/app1.js": "927daa904e87fc412ca94a28ec031d060afd2db9a7ace993ea79977e8a0825d1"
+   },
+   "mutation": "linePtAt removed from the GL_HOST literal in parts/app1.js (the doorway closed; the engine still calls H.linePtAt)",
+   "red": "engine-surface selftest FAIL: 'FAIL GL_HOST carries linePtAt' - the frozen-surface check names the missing host member alone (run 2026-12-17, this tree)",
+   "green": "engine-surface selftest: PASS (16 frozen names) on the garden-doorway tree (run 2026-12-17)",
+   "issued": "2026-12-17 garden-doorway"
+  },
+  {
+   "id": "garden-doorway-judging-fixtures-2026-12-17",
+   "check": "tests/browser/selftest-judging-fixtures.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/selftest-judging-fixtures.mjs": "0a0ea8599d89bf8833ca38db2af4bcc118fa4cd1a10dec097af9aaf5cd31f5d5",
+    "parts/app1.js": "927daa904e87fc412ca94a28ec031d060afd2db9a7ace993ea79977e8a0825d1"
+   },
+   "mutation": "the fixture's new linePtAt extraction line removed (the pre-round fixture against the new app1): sliceLine's shared helper never enters the fixture's eval scope",
+   "red": "crashes at first sliceLine call: ReferenceError: linePtAt is not defined (at sliceLine, via finishJunctionCuts) - no fixture verdict is reached (run 2026-12-17, this tree)",
+   "green": "selftest-judging-fixtures: all fixtures hold (127 checks) on the garden-doorway tree (run 2026-12-17)",
+   "issued": "2026-12-17 garden-doorway"
+  },
+  {
+   "id": "garden-doorway-nv1152-2026-12-17",
+   "check": "tests/browser/selftest-nv1152.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/selftest-nv1152.mjs": "1d7837955bf1fccb0ab529592541b74deabfa36f5dc9c0cafe729a3ce9f2004a",
+    "parts/app1.js": "927daa904e87fc412ca94a28ec031d060afd2db9a7ace993ea79977e8a0825d1"
+   },
+   "mutation": "the selftest's new linePtAt extraction line removed (the pre-round selftest against the new app1): sliceLine's shared helper never enters the eval scope",
+   "red": "crashes at first sliceLine call: ReferenceError: linePtAt is not defined (at sliceLine) - no verdict is reached (run 2026-12-17, this tree)",
+   "green": "selftest-nv1152: 20 passed, 0 failed on the garden-doorway tree (run 2026-12-17)",
+   "issued": "2026-12-17 garden-doorway"
+  },
+  {
+   "id": "garden-doorway-topo-ends-2026-12-17",
+   "check": "tests/proof/proof-topo-ends.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-topo-ends.mjs": "2fa6be1eb526e6bfd93a2f0a2a806a324269cd958ceea6b18fc7d8181c5549af",
+    "parts/app1.js": "927daa904e87fc412ca94a28ec031d060afd2db9a7ace993ea79977e8a0825d1"
+   },
+   "mutation": "the proof's new linePtAt extraction line removed (the pre-round proof against the new app1): sliceLine's shared helper never enters the proof's eval scope",
+   "red": "crashes at first sliceLine call: ReferenceError: linePtAt is not defined (at sliceLine, via finishJunctionCuts in computeStretches) - no verdict is reached (run 2026-12-17, this tree)",
+   "green": "proof-topo-ends: 11 passed, 0 failed on the garden-doorway tree (run 2026-12-17)",
+   "issued": "2026-12-17 garden-doorway"
+  },
+  {
+   "id": "garden-doorway-proof-anchors-2026-12-17",
+   "check": "tests/proof/proof-anchors.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-anchors.mjs": "17a7770a8e5b8f39c0508a304bccb19e694a05896eac1e988cfdf93191d9de53",
+    "parts/app1.js": "927daa904e87fc412ca94a28ec031d060afd2db9a7ace993ea79977e8a0825d1"
+   },
+   "mutation": "the proof's new linePtAt extraction line removed (the pre-round proof against the new app1): sliceLine's shared helper never enters the proof's eval scope",
+   "red": "crashes at first sliceLine call: ReferenceError: linePtAt is not defined (at sliceLine, via finishJunctionCuts and computeStretches) - no proof verdict is reached (run 2026-12-17, retire-probes-doorway round, this tree)",
+   "green": "proof-anchors: 14 passed, 0 failed on the retire-probes-doorway tree (run 2026-12-17)",
+   "issued": "2026-12-17 garden-doorway (retire-probes-doorway completion)"
+  },
+  {
+   "id": "garden-doorway-proof-sync-perf-2026-12-17",
+   "check": "tests/proof/proof-sync-perf.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-sync-perf.mjs": "023f20022b5b820693d047a90c6b432726da713196314a80ca41c5dee6689802",
+    "parts/app1.js": "927daa904e87fc412ca94a28ec031d060afd2db9a7ace993ea79977e8a0825d1"
+   },
+   "mutation": "the factory's new linePtAt extraction line removed (the pre-round proof against the new app1): sliceLine's shared helper never enters the factory's eval scope",
+   "red": "crashes at first sliceLine call: ReferenceError: linePtAt is not defined (at sliceLine, via finishJunctionCuts and computeStretches) - no proof verdict is reached (run 2026-12-17, retire-probes-doorway round, this tree)",
+   "green": "proof-sync-perf: 3 passed, 0 failed (102-street host median flip 68.0 ms) on the retire-probes-doorway tree (run 2026-12-17)",
+   "issued": "2026-12-17 garden-doorway (retire-probes-doorway completion)"
+  },
+  {
+   "id": "garden-doorway-proof-trim-glow-2026-12-17",
+   "check": "tests/proof/proof-trim-glow-path-pills.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-trim-glow-path-pills.mjs": "76cfe51aeecf2d3b41a23a9ec9ae74c9f15aaa581a7e69eee0d96ac7d8dc1413",
+    "parts/app1.js": "927daa904e87fc412ca94a28ec031d060afd2db9a7ace993ea79977e8a0825d1"
+   },
+   "mutation": "linePtAt dropped from the proof's app1 extraction list (the pre-round proof against the new app1): sliceLine's shared helper never enters the proof's vm context",
+   "red": "crashes at computeStretches: ReferenceError: linePtAt is not defined (at sliceLine, via finishJunctionCuts) - the run dies mid-suite (run 2026-12-17, retire-probes-doorway round, this tree)",
+   "green": "proof-trim-glow-path-pills: 48 pass, 0 fail on the retire-probes-doorway tree (run 2026-12-17)",
+   "issued": "2026-12-17 garden-doorway (retire-probes-doorway completion)"
+  },
+  {
+   "id": "garden-doorway-engine-surface-comment-2026-12-17",
+   "check": "tests/browser/selftest-engine-surface.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/selftest-engine-surface.mjs": "e070838fe3fd4f7729296e499a17cb81cf165b827470a28cac5163d2dd0e6f43",
+    "parts/app1.js": "927daa904e87fc412ca94a28ec031d060afd2db9a7ace993ea79977e8a0825d1"
+   },
+   "mutation": "linePtAt removed from the GL_HOST literal in parts/app1.js (the doorway closed under the re-commented frozen list)",
+   "red": "FAIL GL_HOST carries linePtAt - engine-surface selftest: FAIL (16 frozen names), exit 1 (run 2026-12-17, retire-probes-doorway round, this tree)",
+   "green": "engine-surface selftest: PASS (16 frozen names) on the retire-probes-doorway tree (run 2026-12-17)",
+   "issued": "2026-12-17 garden-doorway (retire-probes-doorway completion)"
   }
  ]
 }

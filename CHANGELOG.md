@@ -5,6 +5,10 @@
 - push.py: the sw.js pair can ship again — a basename-only sw.js
   entry resolves to the root copy while the pair is byte-identical,
   and either side alone now refuses (the pair ships together).
+- Garden doorway: the boundary splitter and sliceLine now share one
+  interpolation (linePtAt) through the engine host; five registry
+  probes whose evidence files the Dec 16 cleanup deleted were
+  retired (Andrew's ruling, 2026-12-17).
 
 ## Beta 1.332 — 2026-12-10
 

@@ -27,9 +27,12 @@ import { readFileSync } from 'node:fs';
 // segment of the ROADS runs), so both names return to the list - the
 // surface is the Phase 6 census's 15 names again, and the GL_HOST
 // literal in app1.js regrew to match.
+
+// linePtAt is on the surface because the splitter's cuts run through
+// the host's one shared interpolation (group (b), 16 names).
 const FROZEN = [
   'MLAT', 'MLNG', 'PRIMARIES', 'STRETCH', 'names', 'SPOT', 'ROADS',   // (a)
-  'jDistM', 'ptSegM', 'isNight', 'glUnifyLabels',                     // (b)
+  'jDistM', 'ptSegM', 'linePtAt', 'isNight', 'glUnifyLabels',         // (b)
   'pieces', 'selSet', 'selStretch', 'activeRoute',                   // (c)
 ];
 

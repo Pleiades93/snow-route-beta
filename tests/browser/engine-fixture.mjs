@@ -32,6 +32,12 @@ export function makeEngineFixture(eng, opts = {}) {
       const t = Math.max(0, Math.min(1, ((px - ax) * vx + (py - ay) * vy) / L2));
       return Math.hypot(px - (ax + t * vx), py - (ay + t * vy));
     },
+    linePtAt(pts, cum, d) {
+      for (let i = 1; i < pts.length; i++) { if (d <= cum[i] || i === pts.length - 1) { const span = cum[i] - cum[i - 1] || 1; const t = Math.max(0,
+        Math.min(1, (d - cum[i - 1]) / span)); return [pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * t,
+        pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * t]; } }
+      return pts[pts.length - 1];
+    },
     names, STRETCH,
     ROADS: Object.fromEntries(names.map(n => [n, STRETCH[n].runs.flatMap(r => r.parts)])),
     SPOT: {},

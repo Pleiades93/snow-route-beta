@@ -15995,6 +15995,142 @@
     "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
    },
    "issued": "2026-12-16 garden-duty"
+  },
+  {
+   "id": "garden-doorway-2026-12-17",
+   "kind": "app",
+   "anchors": {
+    "elements": [],
+    "functions": [
+     "sliceLine",
+     "linePtAt",
+     "splitBoundaryEnd"
+    ],
+    "guards": []
+   },
+   "changed": [
+    "parts/app1.js",
+    "parts/engine.js"
+   ],
+   "rows": [
+    {
+     "id": "caller:linePtAt:parts/app1.js:sliceLine",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - linePtAt() is called from sliceLine in parts/app1.js",
+     "status": "covered",
+     "note": "covered: the new shared caller itself. sliceLine's two cut points now come from linePtAt, the extracted body of its own deleted local at - proven identical to the pre-round sliceLine over the round's 1,909-case equivalence sweep (old vs new sliceLine and splitBoundaryEnd, byte-identical outputs), and pinned by selftest-judging-fixtures' sliceLine/finishJunctionCuts cases and pack-expect, whose extraction lists gained linePtAt in this round."
+    },
+    {
+     "id": "caller:sliceLine:parts/app1.js:finishJunctionCuts",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - sliceLine() is called from finishJunctionCuts in parts/app1.js",
+     "status": "covered",
+     "note": "covered: pre-existing caller, untouched; sliceLine's outputs are proven identical to the pre-round body over the equivalence sweep, and finishJunctionCuts is judged directly by selftest-judging-fixtures (127 checks) and proof-topo-ends check 5's street cuts."
+    },
+    {
+     "id": "caller:sliceLine:parts/create-packs.js:t",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - sliceLine() is called from t in parts/create-packs.js",
+     "status": "covered",
+     "note": "covered: create-packs' atD delegates to sliceLine(line, cum, d, d)[0]; the derivation names the seat 't' from the surrounding scope. sliceLine is output-identical in this round (equivalence sweep), so atD's derived ends are unchanged - pinned by drive214 A1 and drive220 A1/A3 on the derived ends records."
+    },
+    {
+     "id": "caller:splitBoundaryEnd:parts/engine.js:fades",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - splitBoundaryEnd() is called from fades in parts/engine.js",
+     "status": "covered",
+     "note": "covered: boundarySplit is splitBoundaryEnd's only caller (the derivation names its fades accumulation seat). The splitter's cuts now interpolate through H.linePtAt instead of its deleted private at copy - proven output-identical over the equivalence sweep (both atStart branches, fade lengths 15/10/0/negative/NaN/42.5, off-line joins); the painted result is pinned by drive214's feather geometry (sections C onward) and proof-topo-ends grades boundarySplit's decisions."
+    }
+   ],
+   "files": {
+    "parts/app1.js": "dca64a4768dea706f2bf05c74f0acda1cbcce10277ecc12d33007e3196a9e9da",
+    "parts/app2.js": "46ece0ac4f39ac62239f867cb38b6958f1bbc90f26079e9135560ef66aaf25b8",
+    "parts/app3.js": "109ee63954e96b45f4edccae0d8a38e426f36140bf949357cdf9dbbf472c13c5",
+    "parts/app4.js": "fad273a7256153ce3b60577c4acc13e86cdf506cb70d9f48bf319fa3cabf7021",
+    "parts/app5.js": "2e9b19ca712eb98330424b46c2cff69eb0c39ce43fe400d770debab8a680c65e",
+    "parts/brand-snow.js": "2a421c3d4ac2c47455dae4988a4d7aea0204638a51e8a52b19c088e7f26e6db9",
+    "parts/create-cache.js": "5ac2fa634dfde56fdc545ef5963c30247146bf38ec0b64e477560b6db87c6feb",
+    "parts/create-citydata.js": "492abf8d258aa32ca6627c6da40f45fe0b62316b6e6355c3b7896f1bb303c765",
+    "parts/create-fetch.js": "7c3688ffd0e8a83f88377548654d4c65c5e43c49fdf81c1945a208a161e65f7a",
+    "parts/create-packs.js": "e7b19fc6cfbd347a48f35075aa77c930e98b525a48db4fef29cfd41c9c08235a",
+    "parts/create-pick.js": "8f0e6858c542aae47fc9e41aaee80dc8c05ee319d442f3b33851c25ea46e0b21",
+    "parts/create-save.js": "f84ccb213df2c923a16a500603dc9b6b6e462058820f53c0a796bfbb2c731c99",
+    "parts/data.js": "b0ba66e297ee43e1caa4339ee607775ebf38cfeafd5c15bd8c0efcc0fae75545",
+    "parts/engine.js": "7cd218088cec0f675e78bb1a6a175d8564d61ecc743d47741ccbb6cc3869a664",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "c9e3ea877e127c056ca0d5ec35098ed2acc9647b56ec842a92acb3eae6ef66eb",
+    "parts/head.html": "623de84d50bd37d8f70ad3141696b626cef461eea2937c5981179be47a32df84",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-12-17 garden-doorway"
+  },
+  {
+   "id": "garden-doorway-2026-12-17-r2",
+   "kind": "app",
+   "anchors": {
+    "elements": [],
+    "functions": [
+     "sliceLine",
+     "linePtAt",
+     "splitBoundaryEnd"
+    ],
+    "guards": []
+   },
+   "changed": [
+    "parts/app1.js",
+    "parts/engine.js"
+   ],
+   "rows": [
+    {
+     "id": "caller:linePtAt:parts/app1.js:sliceLine",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - linePtAt() is called from sliceLine in parts/app1.js",
+     "status": "covered",
+     "note": "covered: the new shared caller itself. sliceLine's two cut points now come from linePtAt, the extracted body of its own deleted local at - proven identical to the pre-round sliceLine over the round's 1,909-case equivalence sweep (old vs new sliceLine and splitBoundaryEnd, byte-identical outputs), and pinned by selftest-judging-fixtures' sliceLine/finishJunctionCuts cases and pack-expect, whose extraction lists gained linePtAt in this round."
+    },
+    {
+     "id": "caller:sliceLine:parts/app1.js:finishJunctionCuts",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - sliceLine() is called from finishJunctionCuts in parts/app1.js",
+     "status": "covered",
+     "note": "covered: pre-existing caller, untouched; sliceLine's outputs are proven identical to the pre-round body over the equivalence sweep, and finishJunctionCuts is judged directly by selftest-judging-fixtures (127 checks) and proof-topo-ends check 5's street cuts."
+    },
+    {
+     "id": "caller:sliceLine:parts/create-packs.js:t",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - sliceLine() is called from t in parts/create-packs.js",
+     "status": "covered",
+     "note": "covered: create-packs' atD delegates to sliceLine(line, cum, d, d)[0]; the derivation names the seat 't' from the surrounding scope. sliceLine is output-identical in this round (equivalence sweep), so atD's derived ends are unchanged - pinned by drive214 A1 and drive220 A1/A3 on the derived ends records."
+    },
+    {
+     "id": "caller:splitBoundaryEnd:parts/engine.js:fades",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - splitBoundaryEnd() is called from fades in parts/engine.js",
+     "status": "covered",
+     "note": "covered: boundarySplit is splitBoundaryEnd's only caller (the derivation names its fades accumulation seat). The splitter's cuts now interpolate through H.linePtAt instead of its deleted private at copy - proven output-identical over the equivalence sweep (both atStart branches, fade lengths 15/10/0/negative/NaN/42.5, off-line joins); the painted result is pinned by drive214's feather geometry (sections C onward) and proof-topo-ends grades boundarySplit's decisions."
+    }
+   ],
+   "files": {
+    "parts/app1.js": "927daa904e87fc412ca94a28ec031d060afd2db9a7ace993ea79977e8a0825d1",
+    "parts/app2.js": "46ece0ac4f39ac62239f867cb38b6958f1bbc90f26079e9135560ef66aaf25b8",
+    "parts/app3.js": "109ee63954e96b45f4edccae0d8a38e426f36140bf949357cdf9dbbf472c13c5",
+    "parts/app4.js": "fad273a7256153ce3b60577c4acc13e86cdf506cb70d9f48bf319fa3cabf7021",
+    "parts/app5.js": "2e9b19ca712eb98330424b46c2cff69eb0c39ce43fe400d770debab8a680c65e",
+    "parts/brand-snow.js": "2a421c3d4ac2c47455dae4988a4d7aea0204638a51e8a52b19c088e7f26e6db9",
+    "parts/create-cache.js": "5ac2fa634dfde56fdc545ef5963c30247146bf38ec0b64e477560b6db87c6feb",
+    "parts/create-citydata.js": "492abf8d258aa32ca6627c6da40f45fe0b62316b6e6355c3b7896f1bb303c765",
+    "parts/create-fetch.js": "7c3688ffd0e8a83f88377548654d4c65c5e43c49fdf81c1945a208a161e65f7a",
+    "parts/create-packs.js": "e7b19fc6cfbd347a48f35075aa77c930e98b525a48db4fef29cfd41c9c08235a",
+    "parts/create-pick.js": "8f0e6858c542aae47fc9e41aaee80dc8c05ee319d442f3b33851c25ea46e0b21",
+    "parts/create-save.js": "f84ccb213df2c923a16a500603dc9b6b6e462058820f53c0a796bfbb2c731c99",
+    "parts/data.js": "b0ba66e297ee43e1caa4339ee607775ebf38cfeafd5c15bd8c0efcc0fae75545",
+    "parts/engine.js": "7cd218088cec0f675e78bb1a6a175d8564d61ecc743d47741ccbb6cc3869a664",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "c9e3ea877e127c056ca0d5ec35098ed2acc9647b56ec842a92acb3eae6ef66eb",
+    "parts/head.html": "623de84d50bd37d8f70ad3141696b626cef461eea2937c5981179be47a32df84",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-12-17 garden-doorway re-pin at final bytes (retire-probes-doorway round): the original record's app1.js pin predates the round's final app1.js edit; derived rows verified identical to the original record before re-issue"
   }
  ]
 }

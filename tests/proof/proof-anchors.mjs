@@ -92,6 +92,7 @@ const csPrelude = [
   extractFn(app1, 'function ptSegM('),
   extractFn(app1, 'function stitchRuns('),
   extractFn(app1, 'function projOnLine('),
+  extractFn(app1, 'function linePtAt('),
   extractFn(app1, 'function sliceLine('),
   extractFn(app1, 'function finishJunctionCuts('),
   extractFn(app1, 'function computeStretches('),

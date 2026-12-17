@@ -6530,6 +6530,59 @@
     "parts/head.html": "623de84d50bd37d8f70ad3141696b626cef461eea2937c5981179be47a32df84"
    },
    "issued": "2026-12-16 garden-duty"
+  },
+  {
+   "id": "garden-doorway-2026-12-17",
+   "kind": "cut",
+   "surface": "app1.js sliceLine interpolation, engine.js splitBoundaryEnd sub-slices, the GL_HOST doorway",
+   "cut": "sliceLine's local at and splitBoundaryEnd's private at copy deleted; both call the one shared linePtAt in app1.js, which the engine reads through GL_HOST (surface 15 -> 16 names).",
+   "changed": [
+    "parts/app1.js",
+    "parts/engine.js"
+   ],
+   "rows": [
+    {
+     "behaviour": "Junction cuts slice a street's line at the surviving bounds, cut points interpolated linearly between vertices",
+     "case": "F2 cut at the middle vertex -> 2 parts",
+     "check": "tests/browser/selftest-judging-fixtures.mjs",
+     "observes": "finishJunctionCuts over a hand-computed 3-point line, run through sliceLine, whose cut points now come from the shared linePtAt; the fixture extraction list gained linePtAt in this round"
+    },
+    {
+     "behaviour": "A dead end's fade spans its last metres and its centre paint stops where the fade begins, the split cut interpolated along the line",
+     "case": "C6 Topper E IS treated as a dead end (Beta 1.267): a centre fade of 8.5-11.5 m spans its last metres, and its centre paint stops where the fade begins (about 10 m short of the natural end)",
+     "check": "tests/browser/drive214.mjs",
+     "observes": "the built board's fade geometry at Topper E in the live page, produced end-to-end by boundarySplit/splitBoundaryEnd - whose sub-slices now interpolate through H.linePtAt instead of the deleted private copy"
+    },
+    {
+     "behaviour": "The boundary fade weakens mid-fade along the gradient the split geometry lays down",
+     "case": "E2 rendered: mid-fade (7.5 m inside the join) the gold is present but weakened by the gradient",
+     "check": "tests/browser/drive214.mjs",
+     "observes": "rendered pixels along the Valeria boundary end in the live page, downstream of splitBoundaryEnd's solid/fade split points, which now come from the shared linePtAt"
+    },
+    {
+     "behaviour": "No paint overshoots the join: the fade is gone exactly where the split says the street ends",
+     "case": "E3 rendered: 6 m PAST the join (the old overshoot stub) there is no gold left (similarity <= 0.15)",
+     "check": "tests/browser/drive214.mjs",
+     "observes": "rendered pixels past the Valeria join in the live page; the overshoot stub was the pre-split line running long, and the split points now come from the shared linePtAt"
+    },
+    {
+     "behaviour": "boundarySplit splits exactly the feather ends, each with its own record's join and fade length",
+     "case": "boundarySplit splits exactly the feather ends",
+     "check": "tests/proof/proof-topo-ends.mjs",
+     "observes": "boundarySplit's decisions over every cut of every street in the real geometry build, against the classification; the proof's app1 extraction list gained linePtAt in this round"
+    },
+    {
+     "behaviour": "The paint engine touches the app only through the host object, and the host carries every name the engine reads",
+     "case": "surface is exactly the census list, no more, no less",
+     "check": "tests/browser/selftest-engine-surface.mjs",
+     "observes": "a mechanical scan of parts/engine.js and the GL_HOST literal in parts/app1.js: the new doorway is a host read like every other, and the frozen census grew by exactly the one new name (linePtAt, 16 total) in this round"
+    }
+   ],
+   "files": {
+    "parts/app1.js": "927daa904e87fc412ca94a28ec031d060afd2db9a7ace993ea79977e8a0825d1",
+    "parts/engine.js": "7cd218088cec0f675e78bb1a6a175d8564d61ecc743d47741ccbb6cc3869a664"
+   },
+   "issued": "2026-12-17 garden-doorway"
   }
  ]
 }
