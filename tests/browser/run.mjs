@@ -21,7 +21,6 @@
 // Browser binary: CHROME_BIN env var, else /opt/meta-chromium/chrome when
 // present, else google-chrome from PATH (the drives apply the same rule).
 import { spawn } from 'node:child_process';
-import { probeWebGL } from './harness.mjs';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -88,6 +87,8 @@ if (argv.includes('--shard')) {
 }
 // a dead WebGL runner fails here as infrastructure, before it can poison every map drive in the shard
 if (argv.includes('--shard') || argv.length === 0) {
+  // the probe imports lazily: --list mode must run in a bare tree with no harness beside the runner
+  const { probeWebGL } = await import('./harness.mjs');
   let probe = null, probeErr = null;
   try { probe = await probeWebGL(); } catch (e) { probeErr = e; }
   if (!probe || !probe.ok) {
