@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
+import { extractFn } from '../browser/extract-fn.mjs';
 
 // mergeStrands best-score proof (dead-score fix, 2026-11-15).
 //
@@ -114,23 +115,6 @@ check('centres invariant: LongAve\u2019s centre line is one strand spanning (-12
   `centres=${centres.length}`);
 
 // ---------- a backwards-stored slice joins only through the reversal ----------
-function extractFn(srcText, header) {
-  const at = srcText.indexOf(header);
-  if (at < 0) return '';
-  let i = srcText.indexOf('{', at), depth = 0, str = null, esc = false, line = false, block = false;
-  for (; i < srcText.length; i++) {
-    const c = srcText[i], n = srcText[i + 1];
-    if (line) { if (c === '\n') line = false; continue; }
-    if (block) { if (c === '*' && n === '/') { block = false; i++; } continue; }
-    if (str) { if (esc) esc = false; else if (c === '\\') esc = true; else if (c === str) str = null; continue; }
-    if (c === '/' && n === '/') { line = true; i++; continue; }
-    if (c === '/' && n === '*') { block = true; i++; continue; }
-    if (c === "'" || c === '"' || c === '`') { str = c; continue; }
-    if (c === '{') depth++;
-    else if (c === '}') { depth--; if (depth === 0) return srcText.slice(at, i + 1); }
-  }
-  return '';
-}
 const lineOf = prefix => src.split('\n').find(l => l.startsWith(prefix)) || '';
 const direct = vm.runInNewContext(
   lineOf('const coordKey =') + '\n' + lineOf('const revStrand =') + '\n'
