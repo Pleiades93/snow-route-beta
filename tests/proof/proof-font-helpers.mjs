@@ -30,12 +30,13 @@ function check(label, cond) { console.log((cond ? 'PASS: ' : 'FAIL: ') + label);
 
 layers = [
   L('water-name', 'symbol', ['Open Sans Regular']),
+  L('place-name', 'symbol', ['Noto Sans Bold']),
   L('road-label', 'symbol', ['Noto Sans Regular']),
   L('poi-icon', 'symbol', null),
   L('road-line', 'line', ['Noto Sans Regular']),
 ];
 check('fontSyms keeps only symbol layers carrying a text font',
-  JSON.stringify(F.fontSyms().map(l => l.id)) === JSON.stringify(['water-name', 'road-label']));
+  JSON.stringify(F.fontSyms().map(l => l.id)) === JSON.stringify(['water-name', 'place-name', 'road-label']));
 check('notoStack reads the layer font, not its id',
   F.notoStack(layers[1]) === true && F.notoStack(layers[0]) === false);
 
@@ -43,7 +44,7 @@ fontSet = null; F.pickFontFromStyle();
 check('pickFontFromStyle prefers the road layer Noto stack',
   JSON.stringify(fontSet) === JSON.stringify(['Noto Sans Regular']));
 check('crPoiFont returns the first Noto stack',
-  JSON.stringify(F.crPoiFont()) === JSON.stringify(['Noto Sans Regular']));
+  JSON.stringify(F.crPoiFont()) === JSON.stringify(['Noto Sans Bold']));
 
 layers = [
   L('water-name', 'symbol', ['Open Sans Regular']),

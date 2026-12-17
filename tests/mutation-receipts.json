@@ -7304,6 +7304,18 @@
    "red": "proof-font-helpers FAILs (road-Noto preference and first-Noto picks)",
    "green": "proof-font-helpers: all pass at final bytes; the place-name fixture also reddens when notoAny is neutered",
    "issued": "2026-12-17"
+  },
+  {
+   "id": "garden-batch04-proof-font-helpers-r4",
+   "check": "tests/proof/proof-font-helpers.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-font-helpers.mjs": "89fed341df08418bd946e1d5791a20211f5df7d886046016778849ba08953326"
+   },
+   "mutation": "app2.js notoStack body replaced with return false",
+   "red": "proof-font-helpers FAILs (road-Noto preference and first-Noto picks)",
+   "green": "proof-font-helpers: all pass at final bytes; neutering notoRoad or notoAny each fails exactly its own case",
+   "issued": "2026-12-17"
   }
  ]
 }
