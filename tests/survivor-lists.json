@@ -6583,6 +6583,83 @@
     "parts/engine.js": "7cd218088cec0f675e78bb1a6a175d8564d61ecc743d47741ccbb6cc3869a664"
    },
    "issued": "2026-12-17 garden-doorway"
+  },
+  {
+   "id": "garden-campaign-batch-01-2026-12-17",
+   "kind": "cut",
+   "surface": "the garden campaign batch 01 dedupe: engine signsAt/properCross/sideMarkedNear/clipOne-axis extractions and seven grouped CSS rules in parts/head.html",
+   "cut": "the duplicated function bodies and CSS rule bodies the batch replaced with shared helpers and grouped selectors",
+   "changed": [
+    "parts/engine.js",
+    "parts/head.html"
+   ],
+   "rows": [
+    {
+     "behaviour": "The engine's stretch output is unchanged: through-grants, bridge quadrant tests, corner-touch vetting and junction clipping now judge through the shared signsAt, properCross and sideMarkedNear",
+     "case": "NV2 parity: Route 5W stretches identical to the pre-fix implementation (digest ",
+     "check": "tests/browser/selftest-nv1152.mjs",
+     "observes": "the full stretch digest of Route 5W computed by the engine in Node; every extracted helper feeds this pipeline, so any behavioural drift in signsAt, properCross, sideMarkedNear or clipOne's axis factory changes the digest"
+    },
+    {
+     "behaviour": "Junction clipping keeps board paint inside its joins: pieces cut at a junction land their ends on the corridor walls, so no paint projects past a join",
+     "case": "C5 no board paint crosses a join: at the two overshoot ends (and every other fixture end) no centres/bands/fills/fades vertex projects past the join by more than 0.75 m",
+     "check": "tests/browser/drive214.mjs",
+     "observes": "the built board's centres/bands/fills/fades vertices projected against every fixture end's join, end-to-end through clipOne (its U/W projections now come from one axis factory) and the vetting the helpers serve"
+    },
+    {
+     "behaviour": "Every treated end keeps its fade pair after the clip: exactly 15 centre fades and 15 casing fades at rest",
+     "case": "C3 at rest the board carries exactly 15 centre fades and 15 casing fades - one per treated end (7 boundary + 8 dead since Beta 1.267)",
+     "check": "tests/browser/drive214.mjs",
+     "observes": "the built board's fade counts at rest, downstream of the junction clip clipOne performs through the shared axis projections"
+    },
+    {
+     "behaviour": "computeBoundaryEnds derives each boundary end's record using the point-to-segment distance its join test judges by: the census fixture's 7 records at their census ends with their census join distances",
+     "case": "A1 computeBoundaryEnds derives exactly the census fixture from the Vaughan extract: 7 records, each at its census end with its census join distance",
+     "check": "tests/browser/drive214.mjs",
+     "observes": "computeBoundaryEnds run in the page over the Vaughan extract, compared record-for-record with the census fixture; the derivation runs over the built geometry the extracted engine helpers produce"
+    },
+    {
+     "behaviour": "Pack end derivation keeps its census: exactly 15 records (7 boundary at fade 15, 8 dead at fade 10), every dead join at its end",
+     "case": "A1 pack ends: exactly 15 records - 7 boundary at fade 15, 8 dead at fade 10 on the proven streets, every dead join == its end",
+     "check": "tests/browser/drive220.mjs",
+     "observes": "the shipped pack's ends records and their fade lengths, derived over the engine geometry this round's extractions serve"
+    },
+    {
+     "behaviour": "At night the count pill wears the shared dark glass: background var(--glass-night), colour #eef4ee, border rgba(255,255,255,.16) - now from the one grouped rule it shares with the speed pill",
+     "case": "S7 night mode: chrome flips to dark glass with bright icons",
+     "check": "tests/browser/drive125.mjs",
+     "observes": "getComputedStyle($('#count')).color at night, asserted rgb(238, 244, 238) - the #eef4ee the grouped body.night #count, body.night #spdPill rule declares; the speed pill wears the same grouped body"
+    },
+    {
+     "behaviour": "The day/night button's sun and moon crossfade on the swap: at night the sun is fully in and the moon fully out (opacity 0 from the grouped .nbSun / body.night .nbMoon hidden-state rule)",
+     "case": "S7 night mode: the day/night button now offers Day - sun icon, state in agreement (transitions round: the swap crossfades - sun fully in, moon fully out)",
+     "check": "tests/browser/drive125.mjs",
+     "observes": "the computed opacity of #nightBtn .nbSun (1) and .nbMoon (0) at night; the moon's 0 comes from the grouped hidden-state rule this round created"
+    },
+    {
+     "behaviour": "A modal's card rises on open with the shared menuRise and settles at rest: #mapNote and the modal cards now take that animation from one grouped rule each for the rise and the leave",
+     "case": "both cards' menuRise animations completed (no running/pending card animation; the animated transform/opacity back at their settled none/1 values)",
+     "check": "tests/browser/drive123.mjs",
+     "observes": "the finModal and noteModal cards' animations polled to their settled state after un-hiding; the cards' rise comes from the grouped .modal:not(.hidden) .card, #mapNote:not(.hidden) rule"
+    },
+    {
+     "behaviour": "The map-failed note still appears on its arm and explains streets work: #mapNote's show path is untouched, its rise now rides the grouped rule",
+     "case": "N1 the map-failed note appears on the 15 s arm alone (mapNoteArmed, never basemapDead)",
+     "check": "tests/browser/drive235.mjs",
+     "observes": "#mapNote appearing in the WebGL-failure world on the 15 s arm; the note's :not(.hidden) animation is the grouped menuRise rule"
+    },
+    {
+     "behaviour": "A saved clean's detail renders whole after the CSS groupings: its head, section heads (.cvSec), sub-line and total time read as before",
+     "case": "D4 the sub-line ends with the total time in the long form, never a finish time",
+     "check": "tests/browser/drive258.mjs",
+     "observes": "the saved-clean detail's rendered head and sub-line in the Pace panel; its section heads wear the grouped .cvSec, .psec rule and its note/camera marks the grouped icon rule - declarations identical to the rules replaced"
+    }
+   ],
+   "files": {
+    "parts/engine.js": "a3f41042c657683f2c6dc12200bf9e2fbba40905302a1dc7717f128f65308b1d",
+    "parts/head.html": "dbb35ecd9a18eec18e5ecef8ce19456dcd0911db782739cd57efeb669a144b00"
+   },
+   "issued": "2026-12-17 garden campaign batch 01"
   }
  ]
 }

@@ -197,6 +197,18 @@ through GL_HOST (the engine surface grows to 16 names).
 No surface, element or behaviour changed. Map reviewed;
 no update needed beyond this note.
 
+GARDEN CAMPAIGN BATCH 1 (2026-12-17): clone burn-down -
+the engine's sign test, proper-crossing test and
+marked-side test each extracted to one shared helper
+(signsAt, the existing properCross, sideMarkedNear),
+clipOne's two axis projections folded into one factory,
+and seven duplicated CSS rule bodies grouped into shared
+selectors (the night glass on #count/#spdPill, the modal
+and map-note rise/leave rules, the section-head, note-icon,
+boot-frame and sun/moon hidden-state rules). No surface,
+element or behaviour changed. Map reviewed; no update
+needed beyond this note.
+
 S1 type-safety round (2026-11-27): parts/ changed by JSDoc
 annotation only - no surface, element or behaviour changed. Map
 reviewed against the change; no update needed.

@@ -35,6 +35,8 @@ const GLP = (() => {
   }
 /** @type {(p: AnyPoint) => AnyPoint} */
 const XYOf = p => [p[1] * H.MLNG, p[0] * H.MLAT];
+/** @type {(Vx: AnyPoint, nA: AnyPoint, nB: AnyPoint, pt: AnyPoint) => AnyPoint} */
+const signsAt = (Vx, nA, nB, pt) => { const w = XYOf(pt); return [Math.sign((w[0] - Vx[0]) * nA[0] + (w[1] - Vx[1]) * nA[1]), Math.sign((w[0] - Vx[0]) * nB[0] + (w[1] - Vx[1]) * nB[1])]; };
 /** @param {AnyPoint[]} pts */
 function segLenM(pts) { let L = 0; for (let i = 1; i < pts.length; i++) L += H.jDistM(pts[i - 1], pts[i]); return L; }
 /** @type {(pts: AnyPoint[]) => AnyPoint[]} */
@@ -276,8 +278,6 @@ function throughOK(A, side, J, runPts) {
   const off = (side === 0 ? GEO[A].off0 : GEO[A].off1)[J.viA];
   const sideSign = Math.sign((XYOf(off)[0] - Vx[0]) * nA[0] + (XYOf(off)[1] - Vx[1]) * nA[1]);
   if (!sideSign) return false;
-  /** @type {(pt: AnyPoint) => AnyPoint} */
-  const signsOf = pt => { const w = XYOf(pt); return [Math.sign((w[0] - Vx[0]) * nA[0] + (w[1] - Vx[1]) * nA[1]), Math.sign((w[0] - Vx[0]) * nB[0] + (w[1] - Vx[1]) * nB[1])]; };
   // a raw crossing within 13 m of V blocks the through (it would paint an X)
   const pairsNow = PAIRS_CUR || junctionPairs();
   const offA = side === 0 ? GEO[A].off0 : GEO[A].off1;
@@ -312,7 +312,7 @@ function throughOK(A, side, J, runPts) {
     if (coordKey(seg.V) !== vKey) continue;
     // same street+side, same line, not a rival: the first grant must not block the rest
     if (seg.A === A && seg.side === side) continue;
-    if (seg.pts.some(pt => signsOf(pt)[0] === sideSign)) return false;
+    if (seg.pts.some(pt => signsAt(Vx, nA, nB, pt)[0] === sideSign)) return false;
   }
   THROUGH_SEGS.push({ V, A, side, pts: runPts.filter(pt => H.jDistM(pt, V) < CORRIDOR + 5) });
   return true;
@@ -326,10 +326,10 @@ function sameRoad(J1, J2) {
 /** @param {EngineClipPiece} pc @param {EngineJunction} J @param {number} R */
 function clipOne(pc, J, R) {
   const Vx = XYOf(J.V), L = R / Math.max(J.sin, 0.42) + 9;
-  /** @type {(p:AnyPoint)=>number} */
-  const W = p => { const q = XYOf(p); return (q[0] - Vx[0]) * J.nB[0] + (q[1] - Vx[1]) * J.nB[1]; };
-  /** @type {(p:AnyPoint)=>number} */
-  const U = p => { const q = XYOf(p); return (q[0] - Vx[0]) * J.dB[0] + (q[1] - Vx[1]) * J.dB[1]; };
+  /** @type {(d: AnyPoint) => (p: AnyPoint) => number} */
+  const axis = d => p => { const q = XYOf(p); return (q[0] - Vx[0]) * d[0] + (q[1] - Vx[1]) * d[1]; };
+  const W = axis(J.nB);
+  const U = axis(J.dB);
   // the 1e-6 margin is load-bearing: interpolated crossings carry ~1e-8 float noise and misclassify at 1e-9
   /** @type {(p:AnyPoint)=>boolean} */
   const inside = p => Math.abs(W(p)) < R - 1e-6 && Math.abs(U(p)) < L - 1e-6;
@@ -418,8 +418,6 @@ function edgeRunSlices(n, side, marked) {
       if (otherArmBand) {
         // skip the clip only if following this line unclipped to the vertex crosses NO street's marked side line
         let crosses = false;
-        const properX = /** @param {AnyPoint} a @param {AnyPoint} b @param {AnyPoint} c @param {AnyPoint} d */ (a, b, c, d) => {
-  if (!segCross(a, b, c, d)) return false; const X = lineHit(a, b, c, d); return !!X && [a, b, c, d].every(pt => H.jDistM(X, pt) >= 0.35); };
         for (let si = 0; si + 1 < run.pts.length && !crosses; si++) {
           if (H.ptSegM(J.V, run.pts[si], run.pts[si + 1]) > CORRIDOR + 6) continue;
           for (const dn of H.names) {
@@ -427,13 +425,13 @@ function edgeRunSlices(n, side, marked) {
             if (dn === n) continue;
             const gd = GEO[dn];
             for (const t of [0, 1]) {
-              const marked = gd.cuts.some((ab, ci) => H.pieces[dn][ci] !== 3 && (H.pieces[dn][ci] & (1 << t)) && ab.some(v => H.jDistM(gd.stitched[v], J.V) < 16));
+              const marked = sideMarkedNear(gd, dn, t, J.V);
               if (!marked) continue;
               const off = t === 0 ? gd.off0 : gd.off1;
               for (let oi = 0; oi + 1 < off.length; oi++) {
                 if (!TOPO.segReal(dn, oi)) continue; // not a real segment (between two runs of dn)
                 if (H.ptSegM(J.V, off[oi], off[oi + 1]) > 14) continue;
-                if (properX(run.pts[si], run.pts[si + 1], off[oi], off[oi + 1])) { crosses = true; break; }
+                if (properCross(run.pts[si], run.pts[si + 1], off[oi], off[oi + 1])) { crosses = true; break; }
               }
               if (crosses) break;
             }
@@ -494,13 +492,17 @@ function polyCorner(n1, side1, n2, side2, V, vi1, vi2) {
   return best;
 }
 // a bridge must not cross a line either (joined lines excluded; the corner touch is the join)
+/** @param {EngineStreet} g @param {string} n @param {number} t @param {AnyPoint} V */
+function sideMarkedNear(g, n, t, V) {
+  return g.cuts.some((ab, ci) => H.pieces[n][ci] !== 3 && (H.pieces[n][ci] & (1 << t)) && ab.some(v => H.jDistM(g.stitched[v], V) < 16));
+}
 /** @param {AnyPoint[]} pts @param {AnyPoint} J @param {Set<string>} excl @param {AnyPoint} cornerPt */
 function pathBadGreen(pts, J, excl, cornerPt) {
   for (const n2 of H.names) {
     const g2 = GEO[n2];
     for (const t of [0, 1]) {
       if (excl.has(n2 + '|' + t)) continue;
-      const marked = g2.cuts.some((ab, ci) => H.pieces[n2][ci] !== 3 && (H.pieces[n2][ci] & (1 << t)) && ab.some(v => H.jDistM(g2.stitched[v], J) < 16));
+      const marked = sideMarkedNear(g2, n2, t, J);
       if (!marked) continue;
       const off = t === 0 ? g2.off0 : g2.off1;
       for (let si = 0; si + 1 < off.length; si++) {
@@ -705,9 +707,7 @@ function bridgeStragglers(chains, pairs) {
         const J2 = (JUNC[E2.meta.n] || []).find(x => x.B === E1.meta.n && H.jDistM(x.V, V) < 2);
         if (!J1 || !J2) continue;
         const nA = J2.nB, nB = J1.nB, Vx = XYOf(V);
-        /** @type {(pt: AnyPoint) => AnyPoint} */
-        const signs = pt => { const w = XYOf(pt); return [Math.sign((w[0] - Vx[0]) * nA[0] + (w[1] - Vx[1]) * nA[1]), Math.sign((w[0] - Vx[0]) * nB[0] + (w[1] - Vx[1]) * nB[1])]; };
-        const s1 = signs(E1.pt), s2 = signs(E2.pt);
+        const s1 = signsAt(Vx, nA, nB, E1.pt), s2 = signsAt(Vx, nA, nB, E2.pt);
         const sameQ = !(s1[0] !== 0 && s2[0] !== 0 && s1[0] !== s2[0]) && !(s1[1] !== 0 && s2[1] !== 0 && s1[1] !== s2[1]);
         if (!sameQ) continue;
         const dA = dirLL(E1.meta.n, E1.meta.vi), dB = dirLL(E2.meta.n, E2.meta.vi);
@@ -987,8 +987,6 @@ function rawPath(n, side, fromPt, toPt, V) {
 function cornerTouchSlices(slices, pairs) {
   const endKeys = new Set();
   slices.forEach(sl => { [sl.e0, sl.e1].forEach(m => { if (m) endKeys.add(m.n + '|' + m.vi + '|' + m.side); }); });
-  const properX = /** @param {AnyPoint} a @param {AnyPoint} b @param {AnyPoint} c @param {AnyPoint} d */ (a, b, c, d) => {
-    if (!segCross(a, b, c, d)) return false; const X = lineHit(a, b, c, d); return !!X && [a, b, c, d].every(pt => H.jDistM(X, pt) >= 0.35); };
   slices.forEach(sl => {
     /** @type {[EngineEndKey, boolean][]} */ ([['e1', true], ['e0', false]]).forEach(([key, atEnd]) => {
       const meta = sl[key];
@@ -1014,13 +1012,13 @@ function cornerTouchSlices(slices, pairs) {
           if (dn === meta.n || dn === pr.n2) continue;
           const gd = GEO[dn];
           for (const t2 of [0, 1]) {
-            const marked = gd.cuts.some((ab, ci) => H.pieces[dn][ci] !== 3 && (H.pieces[dn][ci] & (1 << t2)) && ab.some(v => H.jDistM(gd.stitched[v], V) < 16));
+            const marked = sideMarkedNear(gd, dn, t2, V);
             if (!marked) continue;
             const off = t2 === 0 ? gd.off0 : gd.off1;
             for (let s2 = 0; s2 + 1 < off.length && !bad; s2++) {
               if (!TOPO.segReal(dn, s2)) continue; // the segment between two runs is not street - it cannot veto a corner hop
               if (H.ptSegM(V, off[s2], off[s2 + 1]) > 16) continue;
-              if (properX(endPt, pr.corner, off[s2], off[s2 + 1])) bad = true;
+              if (properCross(endPt, pr.corner, off[s2], off[s2 + 1])) bad = true;
             }
           }
           if (bad) break;

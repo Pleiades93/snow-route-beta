@@ -807,10 +807,6 @@
       "parts/engine.js/<callback>/mergeStrands/rev"
     ],
     [
-      "parts/engine.js/<callback>/bridgeStragglers/signs",
-      "parts/engine.js/<callback>/throughOK/signsOf"
-    ],
-    [
       "parts/engine.js/<callback>/buildFamilies/<callback>@d9f88f5f",
       "parts/engine.js/<callback>/buildFamilies/<callback>@d9f88f5f#2"
     ],
@@ -851,10 +847,6 @@
       "parts/engine.js/<callback>/clipEndAtJunction/<callback:forEach>/<callback>@1e84cf51#2"
     ],
     [
-      "parts/engine.js/<callback>/clipOne/U",
-      "parts/engine.js/<callback>/clipOne/W"
-    ],
-    [
       "parts/engine.js/<callback>/clipPieces/<callback>@f4878edd",
       "parts/engine.js/<callback>/edgeRunSlices/flush/<callback>@f4878edd"
     ],
@@ -877,34 +869,6 @@
     [
       "parts/engine.js/<callback>/cornerTouchSlices/<callback:forEach>#2/<callback:forEach>/<callback:some>/<callback>@a5160600",
       "parts/engine.js/<callback>/throughTouch/<callback:forEach>/<callback:forEach>/<callback:forEach>/<callback:some>/<callback>@a5160600"
-    ],
-    [
-      "parts/engine.js/<callback>/cornerTouchSlices/<callback:forEach>#2/<callback:forEach>/<callback>@3fb0bae2",
-      "parts/engine.js/<callback>/pathBadGreen/<callback>@b4477204"
-    ],
-    [
-      "parts/engine.js/<callback>/cornerTouchSlices/properX",
-      "parts/engine.js/<callback>/edgeRunSlices/flush/properX"
-    ],
-    [
-      "parts/engine.js/<callback>/cornerTouchSlices/properX",
-      "parts/engine.js/<callback>/properCross"
-    ],
-    [
-      "parts/engine.js/<callback>/cornerTouchSlices/properX/<callback>@308738d0",
-      "parts/engine.js/<callback>/edgeRunSlices/flush/properX/<callback>@308738d0"
-    ],
-    [
-      "parts/engine.js/<callback>/cornerTouchSlices/properX/<callback>@308738d0",
-      "parts/engine.js/<callback>/properCross/<callback>@308738d0"
-    ],
-    [
-      "parts/engine.js/<callback>/edgeRunSlices/flush/properX",
-      "parts/engine.js/<callback>/properCross"
-    ],
-    [
-      "parts/engine.js/<callback>/edgeRunSlices/flush/properX/<callback>@308738d0",
-      "parts/engine.js/<callback>/properCross/<callback>@308738d0"
     ],
     [
       "parts/engine.js/<callback>/fillCornerLinks/<callback>@76163de7",
@@ -1331,14 +1295,6 @@
       "parts/head.html/@media (prefers-reduced-motion: reduce)/#spdNum .subtleOld"
     ],
     [
-      "parts/head.html/#mapNote.leaving",
-      "parts/head.html/.modal.leaving .card"
-    ],
-    [
-      "parts/head.html/#mapNote:not(.hidden)",
-      "parts/head.html/.modal:not(.hidden) .card"
-    ],
-    [
       "parts/head.html/#photoView.pvOff",
       "parts/head.html/#rmCityListPane #crCityArrow.gone"
     ],
@@ -1543,10 +1499,6 @@
       "parts/head.html/.srow .nmNote svg, .srow .nmNote img"
     ],
     [
-      "parts/head.html/.cvRow .cvNoteIco, .cvRow .cvCamIco",
-      "parts/head.html/.srow .nmNote"
-    ],
-    [
       "parts/head.html/.cvRow .dot-done",
       "parts/head.html/.m-switch.on"
     ],
@@ -1557,10 +1509,6 @@
     [
       "parts/head.html/.cvRow .dot-gold",
       "parts/head.html/.srow.primary .dot"
-    ],
-    [
-      "parts/head.html/.cvSec",
-      "parts/head.html/.psec"
     ],
     [
       "parts/head.html/.m-navRow",
@@ -1577,10 +1525,6 @@
     [
       "parts/head.html/.modal.hidden",
       "parts/head.html/@media (prefers-reduced-motion: reduce)/#spdNum .subtleOld"
-    ],
-    [
-      "parts/head.html/.nbSun",
-      "parts/head.html/body.night .nbMoon"
     ],
     [
       "parts/head.html/.rmBtn.primary:active",
@@ -2231,10 +2175,6 @@
       "parts/head.html/body.night #selStatus"
     ],
     [
-      "parts/head.html/body.night #count",
-      "parts/head.html/body.night #spdPill"
-    ],
-    [
       "parts/head.html/body.night #filters",
       "parts/head.html/body.night .gb-track"
     ],
@@ -2325,10 +2265,6 @@
     [
       "parts/head.html/body.night .stHeroU, body.night .stHeroL, body.night .stCaps",
       "parts/head.html/body.night .statgrid .l"
-    ],
-    [
-      "parts/head.html/html.boot #map",
-      "parts/head.html/html.boot, html.boot body"
     ]
   ]
 }
