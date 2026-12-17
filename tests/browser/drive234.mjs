@@ -59,6 +59,34 @@ const swapCss = JSON.parse(await ev(`(() => { const rm = document.getElementById
 ok('Leg A: theme-swap and notrans both freeze the menu transition (the grouped freeze rule)',
   swapCss.a === '0s' && swapCss.b === '0s');
 
+// ---- leg A2: the grouped tab, verdict and menu-scroll rules ----
+// computed styles on live elements, one pass per theme.
+const colourLeg = async night => JSON.parse(await ev(`(() => { const body = document.body; const was = body.classList.contains('night'); body.classList.toggle('night', ${night});
+  const gps = document.getElementById('gpsBtn'), home = document.getElementById('homeBtn');
+  const host = document.createElement('div');
+  host.innerHTML = '<div class="srow"><span class="tm st-done">d</span></div><div class="verd"><span class="vd-g">g</span></div>';
+  document.body.appendChild(host);
+  const read = (el, cls) => { const keep = el.className; el.classList.add(cls); const c = getComputedStyle(el).color; el.className = keep; return c; };
+  const out = { gpsOn: read(gps, 'on'), gpsRec: read(gps, 'rec'), tabOn: read(home, 'on'), tabRec: read(home, 'rec'), tabRed: read(home, 'red'),
+    tmDone: getComputedStyle(host.querySelector('.tm')).color, vdG: getComputedStyle(host.querySelector('.vd-g')).color,
+    rmOf: getComputedStyle(document.getElementById('routeMenu')).overflowY, smOf: getComputedStyle(document.getElementById('setMenu')).overflowY };
+  host.remove(); body.classList.toggle('night', was); return JSON.stringify(out); })()`));
+const night234 = await colourLeg(true);
+ok('Leg A2: the Locate tab at night reads the grouped night red on its on state', night234.gpsOn === 'rgb(255, 107, 94)');
+ok('Leg A2: the Locate tab at night reads the grouped mint on its rec state', night234.gpsRec === 'rgb(6, 214, 160)');
+ok('Leg A2: a tab at night reads the grouped blue on its on state', night234.tabOn === 'rgb(44, 74, 210)');
+ok('Leg A2: a tab at night reads the grouped red on its rec state', night234.tabRec === 'rgb(255, 107, 94)');
+ok('Leg A2: a red tab at night still reads the night base colour (the cascade the grouping preserves)', night234.tabRed === 'rgb(221, 229, 236)');
+ok('Leg A2: the done time and the verdict green at night read the one grouped mint', night234.tmDone === 'rgb(159, 211, 174)' && night234.vdG === 'rgb(159, 211, 174)');
+ok('Leg A2: both menus read the grouped scroll rule', night234.rmOf === 'auto' && night234.smOf === 'auto');
+const day234 = await colourLeg(false);
+ok('Leg A2: the Locate tab by day reads the grouped red on its on state', day234.gpsOn === 'rgb(217, 44, 30)');
+ok('Leg A2: a tab by day reads the grouped red on its rec state', day234.tabRec === 'rgb(217, 44, 30)');
+ok('Leg A2: a tab by day reads the grouped blue on its on state', day234.tabOn === 'rgb(44, 74, 210)');
+ok('Leg A2: a red tab by day reads the grouped red', day234.tabRed === 'rgb(255, 107, 94)');
+ok('Leg A2: the Locate tab by day reads the grouped mint on its rec state', day234.gpsRec === 'rgb(6, 214, 160)');
+ok('Leg A2: the done time and the verdict green by day keep their own green (the control seats)', day234.tmDone === 'rgb(23, 114, 69)' && day234.vdG === 'rgb(23, 114, 69)');
+
 // ---- leg B: full open, automatic resolution ----
 await ev(`localStorage.setItem('theme234.mode', 'B');
   localStorage.removeItem('snowroute.v2.night');

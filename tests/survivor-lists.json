@@ -7422,6 +7422,101 @@
     "parts/head.html": "8a41432efb073aba0d944f0d2345dbc56140d23e2c8bdd32791e32a5a68006fb"
    },
    "issued": "2026-12-17"
+  },
+  {
+   "id": "garden-batch05-2026-12-17",
+   "kind": "cut",
+   "surface": "garden campaign batch 5: shared JS helpers (boardIsClear, the note editor flush, openJobPane, landOnStatus, the upTx failTx) and eight grouped CSS rules in parts/head.html",
+   "cut": "the duplicated function bodies and CSS rule bodies the batch replaced with shared helpers and grouped selectors",
+   "changed": [
+    "parts/app1.js",
+    "parts/app2.js",
+    "parts/app4.js",
+    "parts/create-packs.js",
+    "parts/head.html"
+   ],
+   "rows": [
+    {
+     "behaviour": "an interrupted finish still rolls back or completes by the same cleared-board judgement - reconcileInterruptedFinish now calls the one shared boardIsClear instead of its inline copy",
+     "case": "R1 interrupted finish (board live): duplicate archive removed, run resumes intact",
+     "check": "tests/browser/drive147.mjs",
+     "observes": "the real page's load-time reconcile acting on planted runs: the live board resumes the run, the cleared board lets the finish stand. Inverting boardIsClear reddened R1, R2, R6, R7 (receipt garden-batch05-proof-1250-r1)"
+    },
+    {
+     "behaviour": "the completed finish's marker is still discharged by the load cleanup judging the same cleared board - completeFinishCleanup now calls the one shared boardIsClear",
+     "case": "167-B2 the completed finish\\'s marker is discharged by the load cleanup (completeFinishCleanup), not by reconcile",
+     "check": "tests/browser/drive147.mjs",
+     "observes": "the real page's cleanup discharging the planted marker; inverting boardIsClear reddened this case and drive176's P1 alike (receipt garden-batch05-proof-1250-r1)"
+    },
+    {
+     "behaviour": "the interrupted-finish rollback still preserves raw history entries the sanitizer dropped - the reconcile runs with boardIsClear wired real, not stubbed",
+     "case": "N-03: the strip-dropped raw entry survives the rollback write itself (page-close-before-save case)",
+     "check": "tests/proof/proof-1250.mjs",
+     "observes": "the shipped reconcile extracted verbatim with the shared boardIsClear in its prelude, driven against planted raw/view state; inverting boardIsClear reddened 4 of its 8 checks (receipt garden-batch05-proof-1250-r1)"
+    },
+    {
+     "behaviour": "the note editor's Save button still writes the note through the same store act - the button and the textarea blur now share the one flush in renderStreets",
+     "case": "S11 Save note writes through the same store, and the note icon appears on that street only",
+     "check": "tests/browser/drive192.mjs",
+     "observes": "the real editor's Save click landing the note text in the store and painting the street's note icon; emptying flush left the save unwritten and reddened exactly S11 (receipt garden-batch05-proof-1233-r1)"
+    },
+    {
+     "behaviour": "the note editor's four hint sites still land on the session owner's save acts - scheduleSave for the debounce, the shared flush (on saveNow) for blur and the Save button",
+     "case": "A2a: the note editor line is the ruled form at all four hint sites (architecture #7: the session owner holds the save acts, and both immediate wirings land on the shared flush on saveNow)",
+     "check": "tests/proof/proof-1233.mjs",
+     "observes": "the shipped wiring counted in parts/app2.js: saveNow occurs once, inside flush, and both the blur and click wirings land on flush; emptying flush reddened A2a (receipt garden-batch05-proof-1233-r1)"
+    },
+    {
+     "behaviour": "the Display and Sound settings row and the chime pane's Back still open the job pane the same way - both now call the one shared openJobPane",
+     "case": "A0b the Display and Sound pane opens",
+     "check": "tests/browser/drive247.mjs",
+     "observes": "the real settings row's tap polled until the job pane carries its on class; emptying openJobPane left the pane shut and reddened exactly A0b (staging, batch 5)"
+    },
+    {
+     "behaviour": "a manual Update check still lands on the System Health pane with the version row rendered fresh - updDone is now an alias of the one shared landOnStatus the Status row also calls",
+     "case": "T6 a manual Update check lands on its result: System Health pane in front, version row showing the checked outcome",
+     "check": "tests/browser/drive161.mjs",
+     "observes": "the real About-pane check switching panes and rendering the outcome; emptying landOnStatus reddened T6 with T2/T2a/T2b (staging, batch 5)"
+    },
+    {
+     "behaviour": "a pack transaction that errors or aborts still resolves the failure sentinel and closes the database - upTx's two handlers now share the one failTx",
+     "case": "an error transaction resolves the failure sentinel and closes the database",
+     "check": "tests/proof/proof-uptx-settle.mjs",
+     "observes": "the shipped upTx extracted verbatim against a hand-driven fake database: each end resolves its value with the close counted. A wrong failTx value reddened those two cases (receipt garden-batch05-proof-uptx-settle-r1)"
+    },
+    {
+     "behaviour": "the tab items and the Locate button still read the same state colours by day and night - their on/rec/red rules now ride grouped selectors",
+     "case": "Leg A2: a tab by day reads the grouped blue on its on state",
+     "check": "tests/browser/drive234.mjs",
+     "observes": "computed styles read off live tab and gps elements in both themes; shifting any one grouped value reddened exactly its own cases (receipts garden-batch05-drive234-tabon-r1, -dayred-r1, -nightred-r1, -gpsrec-r1)"
+    },
+    {
+     "behaviour": "the finished street's time and the verdict green still read the night mint - the srow.tm.st-done rule now rides grouped with the verd.vd-g rule",
+     "case": "Leg A2: the done time and the verdict green at night read the one grouped mint",
+     "check": "tests/browser/drive234.mjs",
+     "observes": "computed styles read off a live done row and verdict at night; shifting the grouped mint reddened exactly that case (receipt garden-batch05-drive234-nightmint-r1)"
+    },
+    {
+     "behaviour": "both menus still scroll their overflow - the route menu's rule now rides grouped with the settings menu's",
+     "case": "Leg A2: both menus read the grouped scroll rule",
+     "check": "tests/browser/drive234.mjs",
+     "observes": "computed overflow-y read off the live #setMenu and #routeMenu elements; switching the grouped value to hidden reddened exactly that case (receipt garden-batch05-drive234-menuscroll-r1)"
+    },
+    {
+     "behaviour": "the Locate button still reads the mint on its recording state by day and night - its rule now rides grouped across both themes",
+     "case": "Leg A2: the Locate tab at night reads the grouped mint on its rec state",
+     "check": "tests/browser/drive234.mjs",
+     "observes": "computed styles read off the live gps button in both themes; shifting the grouped mint reddened exactly its day and night cases (receipt garden-batch05-drive234-gpsrec-r1)"
+    }
+   ],
+   "files": {
+    "parts/app1.js": "fa8024c8c9ae3c3e820d8f0e8d30c6558abc3d54d3399c90c752033c0d8ab2ad",
+    "parts/app2.js": "b904d3d6d39302a7c2f2cee394e9258e75c167427b99b8873a0b9d3df0090190",
+    "parts/app4.js": "0ef988207966a434a41ae79aafbe062c902360951f1365cad2fe6eab7663fb6a",
+    "parts/create-packs.js": "c1d59977368018c364fe07795ef20e9edd0796702c0bb33064f1ac1f09b295d7",
+    "parts/head.html": "050e58704f2fc3ac0da348ed1f710a1db7433a8f22bba6829d488d3ff84cd065"
+   },
+   "issued": "2026-12-17"
   }
  ]
 }

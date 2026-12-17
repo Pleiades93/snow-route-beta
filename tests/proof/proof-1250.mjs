@@ -55,6 +55,7 @@ function extractObj(src, name) {
 }
 const histSrc = extractObj(app1, 'HIST');
 const reconcileSrc = extractFn(app1, 'reconcileInterruptedFinish(rawHistory)');
+const boardSrc = extractFn(app1, 'boardIsClear()'); // the reconcile's cleared-board test, wired real like the rest
 const actionSrc = extractFn(app1, 'finishReconcileAction(startMs, lastStartedMs, boardEmpty)');
 const boardMatchSrc = extractFn(app1, 'finishBoardMatch(entry, P, T, names)');
 const noRunSrc = extractFn(app1, 'finishReconcileNoRunAction(markerRun, markerAt, lastRunId, boardEmpty, boardMatch)');
@@ -90,7 +91,7 @@ function txDel(k) { __writes.push([k, null]); return { ok: true }; }
 function lsGet(k) { return null; }
 function parseJ(t, fb) { if (t == null) return fb; try { return JSON.parse(t); } catch (e) { return fb; } }
 `, ctx);
-  vm.runInContext(histSrc + '\n' + actionSrc + '\n' + boardMatchSrc + '\n' + noRunSrc + '\n' + reconcileSrc, ctx);
+  vm.runInContext(histSrc + '\n' + actionSrc + '\n' + boardMatchSrc + '\n' + noRunSrc + '\n' + boardSrc + '\n' + reconcileSrc, ctx);
   const out = vm.runInContext(`
 const rawList = [${JSON.stringify(E_FOREIGN)}, ${JSON.stringify(E_PHANTOM_RAW)}, null];
 HIST._rawList = rawList;

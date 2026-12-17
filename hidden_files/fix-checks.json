@@ -4,7 +4,7 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "canonical_registry_sha256": "a8b3c2527a6c16b8ce338f77e63245ac4281e810d5e066ddfe13905c664332f9",
+  "canonical_registry_sha256": "b4de418e224d2f5bc8353db3b8a361be6dba71c21da01e4131e7bbb04ea78de0",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
@@ -2297,9 +2297,9 @@
   {
    "added": "2026-11-07",
    "file": "parts/head.html",
-   "fix": "The route menu SCROLLS (Beta 1.137): a route list taller than the screen must scroll \u2014 overflow-y:auto on #routeMenu is the whole fix and its regression is a menu that clips routes.",
+   "fix": "The route menu SCROLLS (Beta 1.137): a route list taller than the screen must scroll \u2014 overflow-y:auto on #routeMenu is the whole fix and its regression is a menu that clips routes. Re-pinned in the garden campaign batch 5 round (2026-12-17): the scroll rule is grouped with #setMenu under the one declaration; literal followed.",
    "id": "beta-1137-route-menu-scroll",
-   "pattern": "#routeMenu { overflow-y: auto; }",
+   "pattern": "#setMenu, #routeMenu { overflow-y: auto; }",
    "type": "grep_present"
   },
   {
@@ -8905,10 +8905,10 @@
   {
    "added": "2026-11-17",
    "file": "parts/app4.js",
-   "fix": "Beta 1.221 GATE FIX (Codex P2, PR #98): the Update check's outcome toasts were cut (Andrew's keep-list), leaving updState changing invisibly in the System Health pane while the button lives in About - a manual check appeared to do nothing. Every non-avail outcome now lands on the result surface: updDone() switches to the System Health pane and renders the version row fresh (renderStatus(true)). Regression: drive161 T6.",
+   "fix": "Beta 1.221 GATE FIX (Codex P2, PR #98): the Update check's outcome toasts were cut (Andrew's keep-list), leaving updState changing invisibly in the System Health pane while the button lives in About - a manual check appeared to do nothing. Every non-avail outcome now lands on the result surface: updDone() switches to the System Health pane and renders the version row fresh (renderStatus(true)). Regression: drive161 T6. Re-pinned in the garden campaign batch 5 round (2026-12-17): updDone is now an alias of the shared landOnStatus the Status row also calls; the landing behaviour is unchanged, literal followed.",
    "fix_id": "update-check-landing",
    "id": "gts-upd-done",
-   "pattern": "const updDone = () =>",
+   "pattern": "const updDone = landOnStatus;",
    "type": "grep_present"
   },
   {

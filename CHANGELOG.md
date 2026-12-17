@@ -9,6 +9,15 @@
   interpolation (linePtAt) through the engine host; five registry
   probes whose evidence files the Dec 16 cleanup deleted were
   retired (Andrew's ruling, 2026-12-17).
+- Garden campaign batch 5: fourteen duplicated bodies now
+  have one owner each - the cleared-board test is one
+  helper in app1 (boardIsClear), the note editor's blur and
+  Save button share one flush in app2, the job pane opener
+  and the status landing are shared helpers in app4
+  (openJobPane, landOnStatus), the pack transaction settles
+  errors through one handler in create-packs (failTx), and
+  eight CSS rules ride grouped selectors. No behaviour
+  change.
 - Garden campaign batch 4: eighteen duplicated bodies now
   have one owner each - the URL normalizer and the
   service-worker wait share helpers in app4 (hrefOf,

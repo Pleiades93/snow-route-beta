@@ -39,14 +39,6 @@
       "parts/create-pick.js/crAlongSorter/<callback>@86cbda80"
     ],
     [
-      "parts/app1.js/completeFinishCleanup/<callback:every>/<callback>@8851ab58",
-      "parts/app1.js/reconcileInterruptedFinish/<callback:every>/<callback>@8851ab58"
-    ],
-    [
-      "parts/app1.js/completeFinishCleanup/<callback>@290ed66f",
-      "parts/app1.js/reconcileInterruptedFinish/<callback>@290ed66f"
-    ],
-    [
       "parts/app1.js/completeStreet/<callback>@bbb2cc57",
       "parts/app4.js/mergeRestoreBoard/<callback>@bbb2cc57"
     ],
@@ -195,10 +187,6 @@
       "parts/app4.js/countUnknownNames/setFor/<callback>@8e5771c4"
     ],
     [
-      "parts/app2.js/renderStreets/<callback:forEach>/<callback>@c82abfe7",
-      "parts/app2.js/renderStreets/<callback:forEach>/<callback>@c82abfe7#2"
-    ],
-    [
       "parts/app2.js/streetHalf/<callback>@f941f16d",
       "parts/app3.js/boardHasMarks/<callback:some>/<callback>@f941f16d"
     ],
@@ -323,16 +311,8 @@
       "parts/app5.js/prefetchIntroTiles/<callback>@73477076"
     ],
     [
-      "parts/app4.js/<callback:addEventListener:click>#8/updDone",
-      "parts/app4.js/<callback>@3154897e"
-    ],
-    [
       "parts/app4.js/<callback>@24f541c8",
       "parts/app4.js/renderIcons/<callback>@24f541c8"
-    ],
-    [
-      "parts/app4.js/<callback>@2eddf373",
-      "parts/app4.js/<callback>@2eddf373#2"
     ],
     [
       "parts/app4.js/<callback>@6ffa52db",
@@ -581,10 +561,6 @@
     [
       "parts/create-packs.js/upIdbOpen/<callback>/<callback>@b46c1b64",
       "parts/create-packs.js/upIdbOpen/<callback>/<callback>@b46c1b64#2"
-    ],
-    [
-      "parts/create-packs.js/upTx/<callback>/<callback:then>/<callback>@77b5c9e7",
-      "parts/create-packs.js/upTx/<callback>/<callback:then>/<callback>@77b5c9e7#2"
     ],
     [
       "parts/create-pick.js/<callback:addEventListener:click>#14/<callback>@1c05fac9",
@@ -1175,14 +1151,6 @@
       "parts/head.html/body.night #crSearchInput"
     ],
     [
-      "parts/head.html/#gpsBtn.on",
-      "parts/head.html/.tabItem.rec"
-    ],
-    [
-      "parts/head.html/#gpsBtn.rec",
-      "parts/head.html/body.night #gpsBtn.rec"
-    ],
-    [
       "parts/head.html/#mapNote.hidden",
       "parts/head.html/#photoView.pvOff"
     ],
@@ -1273,10 +1241,6 @@
     [
       "parts/head.html/#routeMenu .routeRow:active",
       "parts/head.html/button.m-card:active"
-    ],
-    [
-      "parts/head.html/#routeMenu#2",
-      "parts/head.html/#setMenu#2"
     ],
     [
       "parts/head.html/#routeMenu.notrans, html.theme-swap *:not(.nbIco), html.theme-sw~a24a7c7b5a5f3e9d",
@@ -1453,18 +1417,6 @@
     [
       "parts/head.html/.sheet.dragging, body.kb .sheet",
       "parts/head.html/@media (prefers-reduced-motion: reduce)/.tabItem, .dockBtn, .run~a111e2c3b90e6bdf"
-    ],
-    [
-      "parts/head.html/.tabItem.on",
-      "parts/head.html/body.night .tabItem.on"
-    ],
-    [
-      "parts/head.html/.tabItem.red",
-      "parts/head.html/body.night #gpsBtn.on"
-    ],
-    [
-      "parts/head.html/.tabItem.red",
-      "parts/head.html/body.night .tabItem.rec"
     ],
     [
       "parts/head.html/@keyframes bannerDrop/100%",
@@ -1967,16 +1919,8 @@
       "parts/head.html/body.night #selStatus"
     ],
     [
-      "parts/head.html/body.night #gpsBtn.on",
-      "parts/head.html/body.night .tabItem.rec"
-    ],
-    [
       "parts/head.html/body.night #selPop #selAllBtn",
       "parts/head.html/body.night #selPop #selBtn"
-    ],
-    [
-      "parts/head.html/body.night .srow .tm.st-done",
-      "parts/head.html/body.night .verd .vd-g"
     ]
   ]
 }

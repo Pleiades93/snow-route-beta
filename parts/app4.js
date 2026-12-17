@@ -997,9 +997,10 @@ async function probeServedVer(signal) {
   const m = (await r.text()).match(/id="ver">([^<]+)</);
   return m ? m[1].trim() : null;
 }
+function landOnStatus() { showSetPane('setStatusPane'); renderStatus(true); } // the status pane, rendered fresh: the update check's landing and the Status row's tap
 $('updBtn').addEventListener('click', async ev => {
   if (!tapGuard('updBtn', ev)) return;
-  const updDone = () => { showSetPane('setStatusPane'); renderStatus(true); }; // the toasts are cut (Andrew's keep-list), so a finished check lands on the version row, rendered fresh
+  const updDone = landOnStatus; // the toasts are cut, so a finished check lands on the status pane, rendered fresh
   try {
     if (navigator.serviceWorker) { const reg = await navigator.serviceWorker.getRegistration(); if (reg) await reg.update(); }
     const served = await probeServedVer();
@@ -1218,7 +1219,8 @@ $('swAwake').addEventListener('click', () => { const prevAwake = settings.awake;
 if (VIB_UI_ON) $('swVib').addEventListener('click', () => { const prevVib = settings.vib; settings.vib = !settings.vib; if (!saveSettings()) { settings.vib = prevVib; renderSwitch($('swVib'), settings.vib); showBanner('Not saved'); return;
 } renderSwitch($('swVib'), settings.vib); if (settings.vib && navigator.vibrate) { try { navigator.vibrate(60); } catch (e) {} } }); // a failed save reverts the value and the render; a saved flip buzzes where supported
 $('chimeRow').addEventListener('click', () => { renderChime(); showSetPane('setChimePane'); });
-$('jobBtn').addEventListener('click', () => { renderJob(); showSetPane('setJobPane'); });
+function openJobPane() { renderJob(); showSetPane('setJobPane'); } // the job pane's one opening: the settings row and the chime pane's Back land alike
+$('jobBtn').addEventListener('click', openJobPane);
 $('jobBack').addEventListener('click', () => showSetPane('setMainPane'));
 
 // ---- Done chime: WebAudio-synthesized sounds (no files) ----
@@ -1287,7 +1289,7 @@ function renderChime() {
 }
 $('swChime').addEventListener('click', () => { const prevChime = settings.chime; settings.chime = !settings.chime; if (!saveSettings()) { settings.chime = prevChime; renderSwitch($('swChime'), settings.chime); renderJob();
 showBanner('Not saved'); return; } renderSwitch($('swChime'), settings.chime); renderJob(); }); // Beta 1.113 (round 112, CG-112-03): same save-honesty as the vibration switch - a failed save reverts and warns
-$('chimeBack').addEventListener('click', () => { renderJob(); showSetPane('setJobPane'); });
+$('chimeBack').addEventListener('click', openJobPane);
 // ---- Status: maps + health, every value read live at pane open ----
 async function packState() { // how much of the manifest is in the pack cache (record as fallback), with per-route counts and bytes
   const list = preloadUrlList(); const total = list.length;
@@ -1362,7 +1364,7 @@ async function renderStatus(resetStat) {
   else if (watchId != null || (lastGood && Date.now() - lastGood.at < 120000)) setHealth('stIcoGps', 'stValGps', 'ok', 'ready');
   else setHealth('stIcoGps', 'stValGps', 'idle', 'not started yet');
 }
-$('stBtn').addEventListener('click', () => { showSetPane('setStatusPane'); renderStatus(true); });
+$('stBtn').addEventListener('click', landOnStatus);
 $('statusBack').addEventListener('click', () => showSetPane('setMainPane'));
 $('stDel').addEventListener('click', async ev => {
   if (!tapGuard('stDel', ev)) return;

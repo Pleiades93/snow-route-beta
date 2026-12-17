@@ -728,6 +728,8 @@ BOARD.loadSides();
   completeFinishCleanup(); // complete a committed finish's metadata cleanup if its writes failed and a reload outlived the in-memory retry
   maybeSeedDemoClean() /* write-safe: the seed verifies every write itself and stays silent on failure */; // the one-time demo clean (app3), planted only into an empty cleans store
 }
+// every side of every street untouched: the cleared-board test both finish paths judge by
+/** @returns {boolean} */ function boardIsClear() { return STREETNAMES.every(n => pieces[n].every(v => v === 0)); }
 // signature: the entry's runId === stored start - marked board, entry removed; cleared board, finish stands
 /** @param {HistoryEntry[]} rawHistory @returns {void} */ function reconcileInterruptedFinish(rawHistory) {
   // judged on the raw newest entry; a rollback writes the raw array minus its tail
@@ -737,7 +739,7 @@ BOARD.loadSides();
   if (!last && !rawLast) return;
   const sig = (rawLast && typeof rawLast === 'object' && !Array.isArray(rawLast)) ? rawLast : last; // a raw tail that is no entry object carries no identity: the sanitized tail stands in
   const lastMs = sig && sig.runId ? (+sig.runId || 0) : 0; // the entry's identity (none yields 0); in the no-run branch it must equal the finclean marker's at
-  const boardEmpty = STREETNAMES.every(n => pieces[n].every(v => v === 0));
+  const boardEmpty = boardIsClear();
   if (runStart) { const act = finishReconcileAction(runStart, lastMs, boardEmpty); if (act === 'rollback') { HIST.dropPhantom(sig, rawLast, last, lastMs); } else if (act === 'complete') { if (txDel(LS.start).ok) runStart = 0; } return; }
   const marker = parseJ(lsGet(LS.finclean), null);
   const markerRun = marker && typeof marker === 'object' && !Array.isArray(marker) ? marker.run : null;
@@ -749,7 +751,7 @@ BOARD.loadSides();
 /** @returns {void} */ function completeFinishCleanup() {
   if (runStart) return;
   if (lsGet(LS.finclean) === null) return;
-  if (!STREETNAMES.every(n => pieces[n].every(v => v === 0))) return;
+  if (!boardIsClear()) return;
   if (!txSet(LS.notes, '{}').ok) return;
   if (!txSet(LS.cov, '{}').ok) return;
   BOARD.clearNotesAndCoverage();
