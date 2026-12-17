@@ -46,21 +46,39 @@ function chromeArgs(profileDir, proxyArgs) {
     '--window-size=420,900', 'about:blank'
   ];
 }
+// one browser bootstrap for the drives and the WebGL probe: a cold-start failure retries before anything is judged
+async function launchBrowser(profilePrefix, proxyArgs) {
+  let proc = null, wsUrl = null, lastLaunchErr = null;
+  for (let attempt = 1; attempt <= 3 && !wsUrl; attempt++) {
+    // the profile lives under this process's TMPDIR, the runner's per-drive dir, never shared /tmp
+    proc = spawn(CHROME, chromeArgs(path.join(os.tmpdir(), profilePrefix + Date.now() + '-a' + attempt), proxyArgs), { stdio: ['ignore', 'pipe', 'pipe'] });
+    try {
+      wsUrl = await new Promise((res, rej) => {
+        let buf = ''; let settled = false;
+        const to = setTimeout(() => { if (!settled) { settled = true; rej(new Error('no devtools url: ' + buf.slice(0, 500))); } }, 25000);
+        proc.stderr.on('data', d => { buf += d; const m = buf.match(/DevTools listening on (ws:\S+)/); if (m && !settled) { settled = true; clearTimeout(to); res(m[1]); } });
+        proc.on('exit', (code, sig) => { if (!settled) { settled = true; clearTimeout(to); rej(new Error('chrome exited before devtools (code ' + code + ', signal ' + sig + '): ' + buf.slice(0, 500))); } });
+      });
+    } catch (e) {
+      lastLaunchErr = e;
+      console.error('CHROME LAUNCH attempt ' + attempt + ' of 3 failed: ' + String((e && e.message) || e).slice(0, 220));
+      try { proc.kill('SIGKILL'); } catch (e2) {}
+      proc = null;
+      if (attempt < 3) await new Promise(r => setTimeout(r, 300));
+    }
+  }
+  if (!wsUrl) throw lastLaunchErr || new Error('chrome launch failed after 3 attempts');
+  return { proc, wsUrl };
+}
+
 // can this runner's Chrome create a WebGL context under the drives' own launch flags
 export async function probeWebGL() {
   const bridge = await ensureProxyBridge();
   const proxyArgs = bridge
     ? ['--proxy-server=http://127.0.0.1:' + bridge.port, '--ignore-certificate-errors']
     : ['--no-proxy-server'];
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'glprobe-'));
-  const proc = spawn(CHROME, chromeArgs(dir, proxyArgs), { stdio: ['ignore', 'pipe', 'pipe'] });
+  const { proc, wsUrl } = await launchBrowser('glprobe-', proxyArgs);
   try {
-    const wsUrl = await new Promise((res, rej) => {
-      let buf = ''; let settled = false;
-      const to = setTimeout(() => { if (!settled) { settled = true; rej(new Error('no devtools url: ' + buf.slice(0, 300))); } }, 25000);
-      proc.stderr.on('data', d => { buf += d; const m = buf.match(/DevTools listening on (ws:\S+)/); if (m && !settled) { settled = true; clearTimeout(to); res(m[1]); } });
-      proc.on('exit', (code, sig) => { if (!settled) { settled = true; clearTimeout(to); rej(new Error('chrome exited before devtools (code ' + code + ', signal ' + sig + ')')); } });
-    });
     const ws = new WebSocket(wsUrl);
     await new Promise(r => ws.addEventListener('open', r, { once: true }));
     let nextId = 1; const pending = new Map();
@@ -78,7 +96,6 @@ export async function probeWebGL() {
     return { ok: !!(v.webgl2 || v.webgl), webgl2: v.webgl2 || null, webgl: v.webgl || null, error: v.error || '' };
   } finally {
     try { proc.kill('SIGKILL'); } catch (e) {}
-    try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e) {}
   }
 }
 const DIR = new URL('../../src/', import.meta.url).pathname;
@@ -129,26 +146,7 @@ export async function launchDrive({ patterns = PATTERNS_DEFAULT, page = process.
   const proxyArgs = bridge
     ? ['--proxy-server=http://127.0.0.1:' + bridge.port, '--ignore-certificate-errors']
     : ['--no-proxy-server'];
-  let proc = null, wsUrl = null, lastLaunchErr = null;
-  for (let attempt = 1; attempt <= 3 && !wsUrl; attempt++) {
-    // the profile lives under this process's TMPDIR, the runner's per-drive dir, never shared /tmp
-    proc = spawn(CHROME, chromeArgs(path.join(os.tmpdir(), 'v6profile-' + Date.now() + '-a' + attempt), proxyArgs), { stdio: ['ignore', 'pipe', 'pipe'] });
-    try {
-      wsUrl = await new Promise((res, rej) => {
-        let buf = ''; let settled = false;
-        const to = setTimeout(() => { if (!settled) { settled = true; rej(new Error('no devtools url: ' + buf.slice(0, 500))); } }, 25000);
-        proc.stderr.on('data', d => { buf += d; const m = buf.match(/DevTools listening on (ws:\S+)/); if (m && !settled) { settled = true; clearTimeout(to); res(m[1]); } });
-        proc.on('exit', (code, sig) => { if (!settled) { settled = true; clearTimeout(to); rej(new Error('chrome exited before devtools (code ' + code + ', signal ' + sig + '): ' + buf.slice(0, 500))); } });
-      });
-    } catch (e) {
-      lastLaunchErr = e;
-      console.error('CHROME LAUNCH attempt ' + attempt + ' of 3 failed: ' + String((e && e.message) || e).slice(0, 220));
-      try { proc.kill('SIGKILL'); } catch (e2) {}
-      proc = null;
-      if (attempt < 3) await new Promise(r => setTimeout(r, 300));
-    }
-  }
-  if (!wsUrl) throw lastLaunchErr || new Error('chrome launch failed after 3 attempts');
+  const { proc, wsUrl } = await launchBrowser('v6profile-', proxyArgs);
   liveProcs.add(proc);
   proc.on('exit', () => liveProcs.delete(proc));
 const ws = new WebSocket(wsUrl);
