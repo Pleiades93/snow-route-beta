@@ -37,6 +37,50 @@ export const sleep = ms => new Promise(r => setTimeout(r, ms));
 const liveProcs = new Set();
 process.on('exit', () => { for (const p of liveProcs) { try { p.kill('SIGKILL'); } catch (e) {} } });
 const CHROME = process.env.CHROME_BIN || (fs.existsSync('/opt/meta-chromium/chrome') ? '/opt/meta-chromium/chrome' : 'google-chrome');
+// the probe and the drives spawn from this one list, so the probe tests the drives' own configuration
+function chromeArgs(profileDir, proxyArgs) {
+  return [
+    '--headless=new', '--no-sandbox', '--disable-gpu', '--hide-scrollbars', ...proxyArgs,
+    '--enable-unsafe-swiftshader', // Chromium 159+ gates software WebGL behind this flag; without it contexts fail on GPU-less runners
+    '--remote-debugging-port=0', '--disable-features=LocalNetworkAccessChecks', '--user-data-dir=' + profileDir,
+    '--window-size=420,900', 'about:blank'
+  ];
+}
+// can this runner's Chrome create a WebGL context under the drives' own launch flags
+export async function probeWebGL() {
+  const bridge = await ensureProxyBridge();
+  const proxyArgs = bridge
+    ? ['--proxy-server=http://127.0.0.1:' + bridge.port, '--ignore-certificate-errors']
+    : ['--no-proxy-server'];
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'glprobe-'));
+  const proc = spawn(CHROME, chromeArgs(dir, proxyArgs), { stdio: ['ignore', 'pipe', 'pipe'] });
+  try {
+    const wsUrl = await new Promise((res, rej) => {
+      let buf = ''; let settled = false;
+      const to = setTimeout(() => { if (!settled) { settled = true; rej(new Error('no devtools url: ' + buf.slice(0, 300))); } }, 25000);
+      proc.stderr.on('data', d => { buf += d; const m = buf.match(/DevTools listening on (ws:\S+)/); if (m && !settled) { settled = true; clearTimeout(to); res(m[1]); } });
+      proc.on('exit', (code, sig) => { if (!settled) { settled = true; clearTimeout(to); rej(new Error('chrome exited before devtools (code ' + code + ', signal ' + sig + ')')); } });
+    });
+    const ws = new WebSocket(wsUrl);
+    await new Promise(r => ws.addEventListener('open', r, { once: true }));
+    let nextId = 1; const pending = new Map();
+    ws.addEventListener('message', e => { const msg = JSON.parse(e.data); if (msg.id && pending.has(msg.id)) { pending.get(msg.id)(msg); pending.delete(msg.id); } });
+    const send = (method, params = {}, sessionId) => new Promise(res => { const id = nextId++; pending.set(id, res); ws.send(JSON.stringify({ id, method, params, ...(sessionId ? { sessionId } : {}) })); });
+    const { result: { targetId } } = await send('Target.createTarget', { url: 'about:blank' });
+    const { result: { sessionId } } = await send('Target.attachToTarget', { targetId, flatten: true });
+    const expr = `(() => new Promise(res => { let err = '';`
+      + ` const mk = kind => { const c = document.createElement('canvas'); c.addEventListener('webglcontextcreationerror', e => { err = e.statusMessage || 'webglcontextcreationerror'; }); return c.getContext(kind); };`
+      + ` const rend = gl => { if (!gl) return null; const d = gl.getExtension('WEBGL_debug_renderer_info'); return d ? String(gl.getParameter(d.UNMASKED_RENDERER_WEBGL)) : String(gl.getParameter(gl.RENDERER)); };`
+      + ` const g2 = mk('webgl2'); const g1 = mk('webgl'); res({ webgl2: rend(g2), webgl: rend(g1), error: err }); }))()`;
+    const r = await send('Runtime.evaluate', { expression: expr, returnByValue: true, awaitPromise: true }, sessionId);
+    if (r.result && r.result.exceptionDetails) throw new Error('probe evaluation threw');
+    const v = (r.result && r.result.result && r.result.result.value) || {};
+    return { ok: !!(v.webgl2 || v.webgl), webgl2: v.webgl2 || null, webgl: v.webgl || null, error: v.error || '' };
+  } finally {
+    try { proc.kill('SIGKILL'); } catch (e) {}
+    try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e) {}
+  }
+}
 const DIR = new URL('../../src/', import.meta.url).pathname;
 export const PATTERNS_DEFAULT = [
   { urlPattern: '*jsdelivr*', requestStage: 'Request' },
@@ -87,11 +131,8 @@ export async function launchDrive({ patterns = PATTERNS_DEFAULT, page = process.
     : ['--no-proxy-server'];
   let proc = null, wsUrl = null, lastLaunchErr = null;
   for (let attempt = 1; attempt <= 3 && !wsUrl; attempt++) {
-    proc = spawn(CHROME, [
-    '--headless=new', '--no-sandbox', '--disable-gpu', '--hide-scrollbars', ...proxyArgs,
-    '--remote-debugging-port=0', '--disable-features=LocalNetworkAccessChecks', '--user-data-dir=' + path.join(os.tmpdir(), 'v6profile-' + Date.now() + '-a' + attempt), // Beta 1.272 (Codex P2, PR #168): under this process's TMPDIR - the runner's per-drive dir - never shared /tmp
-    '--window-size=420,900', 'about:blank'
-  ], { stdio: ['ignore', 'pipe', 'pipe'] });
+    // the profile lives under this process's TMPDIR, the runner's per-drive dir, never shared /tmp
+    proc = spawn(CHROME, chromeArgs(path.join(os.tmpdir(), 'v6profile-' + Date.now() + '-a' + attempt), proxyArgs), { stdio: ['ignore', 'pipe', 'pipe'] });
     try {
       wsUrl = await new Promise((res, rej) => {
         let buf = ''; let settled = false;

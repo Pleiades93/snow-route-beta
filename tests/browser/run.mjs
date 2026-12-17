@@ -21,6 +21,7 @@
 // Browser binary: CHROME_BIN env var, else /opt/meta-chromium/chrome when
 // present, else google-chrome from PATH (the drives apply the same rule).
 import { spawn } from 'node:child_process';
+import { probeWebGL } from './harness.mjs';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -84,6 +85,20 @@ if (argv.includes('--shard')) {
   names = shards[n - 1];
 } else {
   names = argv.length ? argv : ALL;
+}
+// a dead WebGL runner fails here as infrastructure, before it can poison every map drive in the shard
+if (argv.includes('--shard') || argv.length === 0) {
+  let probe = null, probeErr = null;
+  try { probe = await probeWebGL(); } catch (e) { probeErr = e; }
+  if (!probe || !probe.ok) {
+    const evidence = probeErr
+      ? 'probe launch failed: ' + String((probeErr && probeErr.message) || probeErr).slice(0, 200)
+      : 'webgl2: ' + (probe && probe.webgl2) + ', webgl: ' + (probe && probe.webgl) + ', error: ' + (probe && probe.error);
+    console.log('SHARD PREFLIGHT: INSUFFICIENT OBSERVATION (infrastructure) - this runner cannot create a WebGL context (' + evidence + '); no drives were run and no drive failed');
+    console.log('BROWSER TESTS: INSUFFICIENT OBSERVATION (infrastructure: WebGL unavailable on this runner)');
+    process.exit(3);
+  }
+  console.log('SHARD PREFLIGHT: WebGL available (' + (probe.webgl2 || probe.webgl) + ')');
 }
 const TIMEOUT_MS = Number(process.env.RUNNER_TIMEOUT_MS) || 300000;
 
