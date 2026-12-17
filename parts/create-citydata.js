@@ -169,8 +169,11 @@ function crCovFromWays(byId, boxes) { // the record: ways by name, ids in byId (
 }
 /** @returns {CrCov} */
 function crCovEnsure() { if (!crCov) crCov = crCovFromWays(Object.create(null), []); return crCov; } // byId starts null-prototype too: a stored '__proto__' id must land as an entry, never the prototype
+/** @param {RouteBox[]} boxes @param {RouteBox} box @returns {boolean} */
+function crBoxKnown(boxes, box) { return boxes.some(b => b.s === box.s && b.w === box.w && b.n === box.n && b.e === box.e); }
 /** @param {Record<string,{name: string, pts: LatLng[]}>} byId @param {RouteBox|null} box @returns {CrCov} */
-function crCovFold(byId, box) { const cov = crCovEnsure(); for (const id of Object.keys(byId)) cov.byId[id] = byId[id]; if (box && !cov.boxes.some(b => b.s === box.s && b.w === box.w && b.n === box.n && b.e === box.e)) cov.boxes.push(box); return cov; } // Architecture #17: the coverage record's FOLD - already-validated ways and one answered box land on the record, and nothing else happens: no reindex, no search refresh. The cache restore folds per restored cell through here (through 1.280 it wrote crCov.byId and crCov.boxes directly from create-cache.js); the once-only reindex + refresh after its loop stays the caller's discipline (Beta 1.254, A-02)
+// the coverage record's FOLD: validated ways and one answered box land; no reindex, no search refresh
+function crCovFold(byId, box) { const cov = crCovEnsure(); for (const id of Object.keys(byId)) cov.byId[id] = byId[id]; if (box && !crBoxKnown(cov.boxes, box)) cov.boxes.push(box); return cov; }
 /** @returns {CrCov} */
 function crCovReindex() { const cov = crCovEnsure(); cov.byName = crCovFromWays(cov.byId, cov.boxes).byName; return cov; } // the byName rebuild: the name index is a pure function of byId, rebuilt when coverage settles, never per cell
 /** @param {any} elements @param {RouteBox|null} box @returns {CrCov} */
@@ -178,7 +181,7 @@ function crCovMerge(elements, box) { // fold one answered extract into the cover
   const cov = crCovEnsure();
   crIndexWays(elements, cov.byId);
   crCovReindex();
-  if (box && !cov.boxes.some(b => b.s === box.s && b.w === box.w && b.n === box.n && b.e === box.e)) cov.boxes.push(box);
+  if (box && !crBoxKnown(cov.boxes, box)) cov.boxes.push(box);
   cov.fetchedAt = Date.now();
   crRefreshSearch(); // a merge changes coverage: an open search re-runs against the fuller extract here, not its earlier answer
   return cov;

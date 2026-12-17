@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
+import { extractFn } from '../browser/extract-fn.mjs';
 
 // mergeStrands best-score proof (dead-score fix, 2026-11-15).
 //
@@ -112,5 +113,18 @@ const longCentre = strandWith(centres, -120, 0);
 check('centres invariant: LongAve\u2019s centre line is one strand spanning (-120, 0) to (120, 0)',
   centres.length === 3 && !!longCentre && longCentre.some(p => near(p, 120, 0)),
   `centres=${centres.length}`);
+
+// ---------- a backwards-stored slice joins only through the reversal ----------
+const lineOf = prefix => src.split('\n').find(l => l.startsWith(prefix)) || '';
+const direct = vm.runInNewContext(
+  lineOf('const coordKey =') + '\n' + lineOf('const revStrand =') + '\n'
+  + extractFn(src, 'function mergeStrands(') + '\n;({ mergeStrands });', {});
+const west = { pts: seg(-120, 0, 0, 0), key: 'k', mem: [], e0: null, e1: null };
+const eastStored = { pts: seg(120, 0, 0, 0), key: 'k', mem: [], e0: null, e1: null };
+const joined = direct.mergeStrands([west, eastStored], null);
+const joinedM = joined.map(s => s.pts.map(p => [(p[1] - LNG0) * MLNG, (p[0] - LAT0) * MLAT]));
+check('a backwards-stored slice still joins into one strand running the street\u2019s full length',
+  joinedM.length === 1 && near(joinedM[0][0], -120, 0) && near(joinedM[0][joinedM[0].length - 1], 120, 0),
+  `strands=${joinedM.length}`);
 
 process.exit(failed ? 1 : 0);

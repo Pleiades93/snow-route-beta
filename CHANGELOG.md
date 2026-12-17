@@ -9,6 +9,12 @@
   interpolation (linePtAt) through the engine host; five registry
   probes whose evidence files the Dec 16 cleanup deleted were
   retired (Andrew's ruling, 2026-12-17).
+- Garden campaign batch 3: twenty-two duplicated bodies now
+  have one owner each - the engine's strand reversal and fade
+  feature share helpers (revStrand, fadeFeat), the keyboard
+  settle timer passes kbSync by reference, the coverage box
+  test is one helper (crBoxKnown), and eighteen CSS rule
+  pairs ride grouped selectors. No behaviour change.
 - Garden campaign batch 2: seventeen duplicated CSS rule bodies
   now ride grouped selectors - the state-dot colours, the night
   track and night-mint faces, the note/camera icon box, the

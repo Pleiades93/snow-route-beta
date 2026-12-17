@@ -491,10 +491,6 @@
       "parts/engine.js/<callback>/assignTiers/<callback>@07176498"
     ],
     [
-      "parts/app5.js/<callback:addEventListener:focusout>/<callback>@c449c59a",
-      "parts/app5.js/kbSync"
-    ],
-    [
       "parts/app5.js/<callback:then>#2/<callback>@73477076",
       "parts/app5.js/<callback>@73477076"
     ],
@@ -597,10 +593,6 @@
     [
       "parts/create-cache.js/crIdbPut/<callback>/<callback>@430b6476",
       "parts/create-cache.js/crIdbPut/<callback>/<callback>@430b6476#2"
-    ],
-    [
-      "parts/create-citydata.js/crCovFold/<callback>@c0f6a4da",
-      "parts/create-citydata.js/crCovMerge/<callback>@c0f6a4da"
     ],
     [
       "parts/create-citydata.js/crPackResolveCity/<callback>/<callback>@b46c1b64",
@@ -803,10 +795,6 @@
       "parts/engine.js/<callback>/lastResortConnect/<callback:map>/<callback>@76163de7"
     ],
     [
-      "parts/engine.js/<callback>/bridgeStragglers/revC",
-      "parts/engine.js/<callback>/mergeStrands/rev"
-    ],
-    [
       "parts/engine.js/<callback>/buildFamilies/<callback>@d9f88f5f",
       "parts/engine.js/<callback>/buildFamilies/<callback>@d9f88f5f#2"
     ],
@@ -817,10 +805,6 @@
     [
       "parts/engine.js/<callback>/buildFamilies/<callback>@d9f88f5f#2",
       "parts/engine.js/<callback>/buildFamilies/<callback>@d9f88f5f#3"
-    ],
-    [
-      "parts/engine.js/<callback>/buildFamilies/<callback>@fe96b0b6",
-      "parts/engine.js/<callback>/fadeFC/<callback>@fe96b0b6"
     ],
     [
       "parts/engine.js/<callback>/buildJunctions/<callback:forEach>#2/<callback>@76163de7",
@@ -1255,10 +1239,6 @@
       "parts/head.html/body.night #gpsBtn.rec"
     ],
     [
-      "parts/head.html/#hud .titleStack",
-      "parts/head.html/#wnList"
-    ],
-    [
       "parts/head.html/#mapNote.hidden",
       "parts/head.html/#photoView.pvOff"
     ],
@@ -1465,10 +1445,6 @@
     [
       "parts/head.html/.csheet.on",
       "parts/head.html/.rmPane.on"
-    ],
-    [
-      "parts/head.html/.m-statusLine .m-tick",
-      "parts/head.html/.m-wnDot"
     ],
     [
       "parts/head.html/.modal.hidden",
@@ -2127,76 +2103,12 @@
       "parts/head.html/body.night .tabItem.rec"
     ],
     [
-      "parts/head.html/body.night #paceHead .ph-s",
-      "parts/head.html/body.night #stGroupC"
-    ],
-    [
-      "parts/head.html/body.night #paceHead .ph-s",
-      "parts/head.html/body.night .cvHead .cvSub"
-    ],
-    [
-      "parts/head.html/body.night #paceHead .ph-s",
-      "parts/head.html/body.night .prow .sc-n"
-    ],
-    [
-      "parts/head.html/body.night #paceHead .ph-s",
-      "parts/head.html/body.night .stHeroU, body.night .stHeroL, body.night .stCaps"
-    ],
-    [
-      "parts/head.html/body.night #paceHead .ph-s",
-      "parts/head.html/body.night .statgrid .l"
-    ],
-    [
       "parts/head.html/body.night #selPop #selAllBtn",
       "parts/head.html/body.night #selPop #selBtn"
     ],
     [
-      "parts/head.html/body.night #stGroupC",
-      "parts/head.html/body.night .cvHead .cvSub"
-    ],
-    [
-      "parts/head.html/body.night #stGroupC",
-      "parts/head.html/body.night .prow .sc-n"
-    ],
-    [
-      "parts/head.html/body.night #stGroupC",
-      "parts/head.html/body.night .stHeroU, body.night .stHeroL, body.night .stCaps"
-    ],
-    [
-      "parts/head.html/body.night #stGroupC",
-      "parts/head.html/body.night .statgrid .l"
-    ],
-    [
-      "parts/head.html/body.night .crResult:first-child",
-      "parts/head.html/body.night .crResult:first-child:active"
-    ],
-    [
-      "parts/head.html/body.night .cvHead .cvSub",
-      "parts/head.html/body.night .prow .sc-n"
-    ],
-    [
-      "parts/head.html/body.night .cvHead .cvSub",
-      "parts/head.html/body.night .stHeroU, body.night .stHeroL, body.night .stCaps"
-    ],
-    [
-      "parts/head.html/body.night .cvHead .cvSub",
-      "parts/head.html/body.night .statgrid .l"
-    ],
-    [
-      "parts/head.html/body.night .prow .sc-n",
-      "parts/head.html/body.night .stHeroU, body.night .stHeroL, body.night .stCaps"
-    ],
-    [
-      "parts/head.html/body.night .prow .sc-n",
-      "parts/head.html/body.night .statgrid .l"
-    ],
-    [
       "parts/head.html/body.night .srow .tm.st-done",
       "parts/head.html/body.night .verd .vd-g"
-    ],
-    [
-      "parts/head.html/body.night .stHeroU, body.night .stHeroL, body.night .stCaps",
-      "parts/head.html/body.night .statgrid .l"
     ]
   ]
 }

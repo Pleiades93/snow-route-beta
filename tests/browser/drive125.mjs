@@ -158,10 +158,16 @@ const S7 = JSON.parse(await ev(`(() => JSON.stringify({ night: document.body.cla
   filtersBg: getComputedStyle($('filters')).backgroundColor,
   stBarBg: (document.querySelector('.stBar') ? getComputedStyle(document.querySelector('.stBar')).backgroundColor : ''),
   cvDotNight: (() => { const w = document.createElement('div'); w.className = 'cvRow'; const s = document.createElement('span'); s.className = 'dot dot-done'; w.appendChild(s); document.body.appendChild(w);
-    const v = getComputedStyle(s).backgroundColor; w.remove(); return v; })() }))()`));
+    const v = getComputedStyle(s).backgroundColor; w.remove(); return v; })(),
+  muted: (() => { const read = sel => { const e = document.querySelector(sel); return e ? getComputedStyle(e).color : 'ABSENT'; };
+    return { heroU: read('.stHeroU'), heroL: read('.stHeroL'), caps: read('.stCaps'), grp: read('#stGroupC') }; })(),
+  titleStack: (() => { const e = document.querySelector('#hud .titleStack'); if (!e) return 'ABSENT'; const cs = getComputedStyle(e); return cs.display + '/' + cs.flexDirection; })() }))()`));
 ok('S7 night mode: chrome flips to dark glass with bright icons | ' + JSON.stringify(S7),
   S7.night === true && S7.listCol === 'rgb(242, 244, 248)' && S7.tabCol === 'rgb(221, 229, 236)' && S7.barBg === 'rgba(32, 33, 37, 0.94)' && S7.countCol === 'rgb(238, 244, 238)'
     && S7.filtersBg === 'rgb(38, 40, 45)' && S7.stBarBg === 'rgb(38, 40, 45)' && S7.cvDotNight === 'rgb(159, 211, 174)');
+ok('S7c night mode: the muted text seats wear the one grouped muted colour | ' + JSON.stringify(S7.muted),
+  ['heroU', 'heroL', 'caps', 'grp'].every(k => S7.muted[k] === 'rgba(214, 226, 242, 0.55)'));
+ok('S7d the HUD title stack lays out as a flex column from the grouped layout rule | ' + S7.titleStack, S7.titleStack === 'flex/column');
 const S7a = JSON.parse(await ev(`(() => { const l = map && map.getLayer('buildings-3d'); return JSON.stringify({ there: !!l, type: l && l.type, h: l && map.getPaintProperty('buildings-3d', 'fill-extrusion-height') }); })()`));
 ok('S7a the 3D buildings layer survives a basemap swap (Beta 1.90): a fill-extrusion on the buildings source-layer with the estimated-height ramp, still there after the theme flip rebuilt the style | ' + JSON.stringify(S7a),
   S7a.there && S7a.type === 'fill-extrusion' && JSON.stringify(S7a.h).includes('coalesce'));

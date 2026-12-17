@@ -121,4 +121,18 @@ const S2 = await J(`(() => { const t = cleanMetaText(CLEAN.facts(history[history
 ok('S1 the summary meta element and its two-line text survive untouched | ' + JSON.stringify(S2),
   S2.has === true && S2.lines === 2 && S2.shape === true);
 
+// ---------- night: the last two muted seats wear the grouped colour ----------
+await ev(`$('nightBtn').click(); true`);
+ok('N0 the night flip lands', await poll(`document.body.classList.contains('night')`, 10000));
+const N1 = await J(`(() => { const read = sel => { const e = document.querySelector(sel); return e ? getComputedStyle(e).color : 'ABSENT'; };
+  return { scn: read('.prow .sc-n'), phs: read('#paceHead .ph-s') }; })()`);
+ok('N1 at night the history count text and the Pace head sub wear the grouped muted colour | ' + JSON.stringify(N1),
+  N1.scn === 'rgba(214, 226, 242, 0.55)' && N1.phs === 'rgba(214, 226, 242, 0.55)');
+await ev(`openClean(history.length - 1); true`);
+await poll(`!$('cleanView').classList.contains('hidden') && !!document.querySelector('#cleanView .cvRow')`, 10000);
+const N2 = await J(`(() => { const read = sel => { const e = document.querySelector(sel); return e ? getComputedStyle(e).color : 'ABSENT'; };
+  return { sub: read('#cleanView .cvSub'), gridL: read('#cleanView .statgrid .l') }; })()`);
+ok('N2 at night the clean detail sub-line and stat labels wear the grouped muted colour | ' + JSON.stringify(N2),
+  N2.sub === 'rgba(214, 226, 242, 0.55)' && N2.gridL === 'rgba(214, 226, 242, 0.55)');
+
 finish(R, proc);

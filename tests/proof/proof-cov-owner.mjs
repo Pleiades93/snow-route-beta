@@ -73,6 +73,7 @@ const prelude = [
   extractFn(citydata, 'function crCleanPts('),
   extractFn(citydata, 'function crCovFromWays('),
   extractFn(citydata, 'function crCovEnsure()'),
+  extractFn(citydata, 'function crBoxKnown('),
   extractFn(citydata, 'function crCovFold('),
   extractFn(citydata, 'function crCovReindex()'),
   extractFn(citydata, 'function crCovMerge('),

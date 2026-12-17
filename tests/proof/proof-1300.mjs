@@ -79,5 +79,13 @@ check('repeat preserves existing layers and sources, restores a missing layer, a
   layers.get('t1-casing') === existing && layers.has('hit') && stackArgs.stack.newStack === false &&
   equal(events, ['tune', 'layer:road-label', 'labels', 'push', 'glow', 'pulse', 'crpulse', 'theme']));
 
+// the shared fadeFeat, verbatim: its kind tag is what the layers filter on
+const gjLine = engine.split('\n').find(l => l.startsWith('const GJ =')) || '';
+const fadeFeat = vm.runInContext(gjLine + '\n' + extractFn(engine, 'function fadeFeat(') + '\n;fadeFeat', vm.createContext({}));
+const feat = fadeFeat({ pts: [[43.8, -79.5], [43.801, -79.501]], col: '#06d6a0', k: 'b' });
+check('the shared fadeFeat carries the slice colour and kind tag through GJ-flipped geometry',
+  feat.type === 'Feature' && feat.properties.col === '#06d6a0' && feat.properties.k === 'b' &&
+  equal(feat.geometry.coordinates, [[-79.5, 43.8], [-79.501, 43.801]]));
+
 console.log(`proof-add-stack: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

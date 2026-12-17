@@ -6857,6 +6857,111 @@
     "parts/head.html": "221c500b982aab32cacb682ff737cef6a6dcff8aac55a608174ee670af1d7d8c"
    },
    "issued": "2026-12-17"
+  },
+  {
+   "id": "garden-campaign-batch-03-2026-12-17",
+   "kind": "cut",
+   "surface": "garden campaign batch 3: four shared helpers (engine revStrand + fadeFeat, app5 kbSync reference, create-citydata crBoxKnown) and six grouped CSS rules in parts/head.html",
+   "cut": "the duplicated function bodies and CSS rule bodies the batch replaced with shared helpers and grouped selectors",
+   "changed": [
+    "parts/app5.js",
+    "parts/create-citydata.js",
+    "parts/engine.js",
+    "parts/head.html"
+   ],
+   "rows": [
+    {
+     "behaviour": "mergeStrands still joins a backwards-stored slice into one strand running the street's full length - the reversal now comes from the one shared revStrand",
+     "case": "a backwards-stored slice still joins into one strand running the street\\u2019s full length",
+     "check": "tests/proof/proof-mergestrands-score.mjs",
+     "observes": "mergeStrands and revStrand extracted verbatim and driven directly: the east slice is stored east-to-west, so the pair joins only if revStrand reverses it; neutered, the check reads strands=2 and fails"
+    },
+    {
+     "behaviour": "bridgeStragglers still bridges straggler strands onto their neighbours (orienting each chain through the shared revStrand) and the build's run-end census is unchanged",
+     "case": "3b: the census is the ground truth - 68 run ends = 53 junction + 15 feather + 0 plain",
+     "check": "tests/proof/proof-topo-ends.mjs",
+     "observes": "the whole geometry build over the shipped 5W pack, classified end by end; bridgeStragglers runs inside that build and the bridged chains feed the census this case grades"
+    },
+    {
+     "behaviour": "A fade slice still becomes a map feature carrying its colour and its kind tag with GJ-flipped geometry - both fade builders now map the one shared fadeFeat",
+     "case": "the shared fadeFeat carries the slice colour and kind tag through GJ-flipped geometry",
+     "check": "tests/proof/proof-1300.mjs",
+     "observes": "fadeFeat extracted verbatim and run on a sample slice: the feature must carry col and the k tag the fade layers filter on, coordinates flipped to [lng, lat]; dropping the tag fails"
+    },
+    {
+     "behaviour": "The rendered boundary and selection fades still paint as graded gradients on the live map, fed by the shared fadeFeat at both builders",
+     "case": "E2 rendered: mid-fade (7.5 m inside the join) the gold is present but weakened by the gradient (0.15 < similarity, and clearly below solid)",
+     "check": "tests/browser/drive214.mjs",
+     "observes": "the rendered fade paint sampled on the live map over the real pack: the fades and selFades features behind the gradient are built by buildFamilies and fadeFC, both mapping the shared fadeFeat"
+    },
+    {
+     "behaviour": "After the keyboard dismisses, the sheet freeze holds until the height is home, then releases through kbSync - the focusout timer now passes the kbSync reference itself",
+     "case": "V3b once the height is home, the freeze releases and the size is the settled one",
+     "check": "tests/browser/drive135.mjs",
+     "observes": "the live kb freeze lifecycle around a real blur: the release is kbSync running on the settle path the app5 focusout handler starts, so a broken reference or body leaves the freeze stuck"
+    },
+    {
+     "behaviour": "Keyboard down still returns the sheet to normal motion through the same kbSync lifecycle",
+     "case": "K2 keyboard down: the sheet returns to normal motion",
+     "check": "tests/browser/drive88.mjs",
+     "observes": "the note editor's keyboard-up then blur sequence in the Streets sheet: the kb class clears only when kbSync judges the height settled"
+    },
+    {
+     "behaviour": "A second coverage fold of the same box still dedupes the box - the membership test now comes from the shared crBoxKnown",
+     "case": "6b: a second fold of the same box dedupes the box and still does not reindex",
+     "check": "tests/proof/proof-cov-owner.mjs",
+     "observes": "crCovFold and crCovMerge extracted verbatim and run in a VM: the dedupe count (boxes stays 1, then 2 after a new box merges) is exactly crBoxKnown's answer at both seats"
+    },
+    {
+     "behaviour": "At night the Streets hero, group count and caps seats wear the one grouped muted colour instead of six separate rules",
+     "case": "S7c night mode: the muted text seats wear the one grouped muted colour",
+     "check": "tests/browser/drive125.mjs",
+     "observes": "computed colours read off the live elements under body.night: .stHeroU, .stHeroL, .stCaps and #stGroupC resolve to rgba(214, 226, 242, 0.55) only if the grouped rule carries them"
+    },
+    {
+     "behaviour": "At night the Pace head sub and the saved-clean history count text wear the same grouped muted colour",
+     "case": "N1 at night the history count text and the Pace head sub wear the grouped muted colour",
+     "check": "tests/browser/drive258.mjs",
+     "observes": "computed colours read off the live Pace surfaces under body.night: #paceHead .ph-s and .prow .sc-n resolve to the grouped muted colour"
+    },
+    {
+     "behaviour": "At night the clean detail's sub-line and stat labels wear the same grouped muted colour",
+     "case": "N2 at night the clean detail sub-line and stat labels wear the grouped muted colour",
+     "check": "tests/browser/drive258.mjs",
+     "observes": "computed colours read off the open clean detail under body.night: .cvHead .cvSub and .statgrid .l resolve to the grouped muted colour"
+    },
+    {
+     "behaviour": "The HUD title stack still lays out as a flex column, now from the grouped #hud .titleStack, #wnList rule",
+     "case": "S7d the HUD title stack lays out as a flex column from the grouped layout rule",
+     "check": "tests/browser/drive125.mjs",
+     "observes": "the computed display and flex-direction of the live #hud .titleStack element: flex/column only if the grouped rule carries the seat"
+    },
+    {
+     "behaviour": "The What's New list still lays out as a flex column from the same grouped rule",
+     "case": "D2 the What\\'s New list lays out as a flex column from the grouped layout rule",
+     "check": "tests/browser/drive247.mjs",
+     "observes": "the computed display and flex-direction of the live #wnList element in the Settings About pane"
+    },
+    {
+     "behaviour": "The Status pane tick and the What's New dot still wear the done mint, now from the grouped .m-statusLine .m-tick, .m-wnDot rule",
+     "case": "D1 the status tick and the What\\'s New dot wear the mint from the grouped accent rule",
+     "check": "tests/browser/drive247.mjs",
+     "observes": "computed colours of the two accent seats built in the live page: both resolve to rgb(6, 214, 160) only if the grouped rule carries them"
+    },
+    {
+     "behaviour": "The first create result row still wears its night tint - the night rule now rides the grouped first-child rule with the pinned selector last",
+     "case": "3d: the first row wears the tint in both modes and holds it on press (Beta 1.232: the day tint went neutral with the bar)",
+     "check": "tests/proof/proof-1227.mjs",
+     "observes": "the stylesheet text the proof pins: the grouped body.night .crResult:first-child rule still yields background rgba(255,255,255,.06) at the exact lookup the proof performs"
+    }
+   ],
+   "files": {
+    "parts/app5.js": "8030afa7b1b8d6e03c86fe5aa7f8aebd5a2e118083ba274747e82434fd836577",
+    "parts/create-citydata.js": "b674f7b1b2066d46ac79cdf20658d5ba71ec4b5e0616f0ef92853486080248e1",
+    "parts/engine.js": "55ac4127d9fa53cf49f38cc1001f448bb15c293bff65e9d1d13dabdebe88f58f",
+    "parts/head.html": "37438e6d37bdf72341ee0a30e99d750fe83ec3f9dd360f9722f2c0e14dd0d5e2"
+   },
+   "issued": "2026-12-17 garden campaign batch 3"
   }
  ]
 }
