@@ -88,15 +88,16 @@
   html, body { height: 100%; height: 100dvh; overflow: hidden; font-family: -apple-system, sans-serif; background: #eceff2; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; overscroll-behavior: none; }
   html { min-height: min(100lvh, calc(100% + env(safe-area-inset-top))); } /* iOS gives a short document an undersized layout viewport; forcing the document screen-tall makes WebKit grant the full one */
   html.boot, html.android { min-height: 100lvh; } /* Android always, and boot while it lasts: the document claims the largest viewport height outright */
-  body.night { background: #14171d; } /* Safari paints its strips with the frame colour, which follows the mode, so the app reads as one full screen */
   html.boot, html.boot body, html.boot #map { background: linear-gradient(135deg, #3d65ef, #1b2fb6); } /* while the splash is up every boot frame is splash blue, so no early frame can flash light */
-  html.boot body > *:not(#splash):not(#snowCv):not(#routeMenu):not(#brandLayer):not(#map):not(#crModal):not(#banner) { display: none !important; } /* boot is a state: app chrome does not exist in the paint until the splash lifts */
+  html.boot body > *:not(#splash):not(#snowCv):not(#routeMenu):not(#brandLayer):not(#map):not(#crModal):not(#banner),
+  body.creating #dock, body.creating #tabBar, body.creating #hud, body.creating #nightBtn,
+  body.creating #centreBtn, body.creating #selPop, body.creating #chips, body.creating #mapNote { display: none !important; } /* app chrome does not exist in the paint while booting or creating */
   /* MENU ANIMATION BASELINE: openings run --anim-dur on --ease-open; the blue menus close instantly, sheets close on --ease-sheet-close */
   :root { --anim-dur: 420ms; --ease-open: cubic-bezier(.22,.9,.28,1); --ease-close: cubic-bezier(.72,0,.1,.78); --ease-sheet-close: cubic-bezier(.42,0,.58,1); }
   :root { --sat: env(safe-area-inset-top, 0px); --sab: env(safe-area-inset-bottom, 0px); --sal: env(safe-area-inset-left, 0px); --sar: env(safe-area-inset-right, 0px);
     --card: rgba(255,255,255,.92); --card-solid: #ffffff; /* Beta 1.98: the card colour at full opacity - worn by a sheet while it is being dragged, when the frosted blur is off (see .sheet.dragging) */ --ink: #1c2534; --ink-dim: rgba(28,37,52,.64); --ink-faint: rgba(28,37,52,.32); --hair: rgba(20,28,44,.13); --chip: rgba(44,74,210,.06); --field: #ffffff; --sec: #47617f; --link: #2c4ad2; --done-nm: #177245; --tm-c: #4d7a5e; --nt-c: #96690f; /* Beta 1.29: menus follow the map - light glass by day (opaque enough that text never washes out on the bright map), a neutral charcoal by night */ --rad-card: 14px; --rad-btn: 11px; --shadow-card: 0 10px 34px rgba(10,14,20,.28); --shadow-float: 0 8px 24px rgba(10,14,20,.22); --glass-day: rgba(255,255,255,.78); --glass-night: rgba(32,33,37,.78); /* Beta 1.75: same neutral charcoal family as --card night */ --blur: blur(18px) saturate(1.6); } /* Beta 1.22 modern chrome: frosted glass surfaces, soft deep shadows */
   #map { position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 1; background: #eceff2; }
-  body.night #map { background: #14171d; }
+  body.night, body.night #map { background: #14171d; } /* Safari paints its strips with the frame colour, which follows the mode, so the app reads as one full screen */
   /* no top banner: the map runs full-screen under the floating title */
   /* slim title-only header; the 70px left inset clears the top-left hamburger */
   #hud { position: fixed; top: var(--vvt, 0px); left: 0; right: 0; z-index: 1000; background: transparent; box-shadow: none; color: #fff; padding: calc(25px + var(--sat)) calc(12px + var(--sar)) 8px calc(12px + var(--sal)); }
@@ -376,15 +377,14 @@
   .sheet.open { transform: translateY(0); visibility: visible; transition: transform var(--anim-dur) var(--ease-open), height var(--anim-dur) var(--ease-open), max-height var(--anim-dur) var(--ease-open), visibility 0s; }
   .grab { padding: 12px 0 7px; cursor: grab; touch-action: none; flex: none; }
   .grabBar { width: 44px; height: 5px; border-radius: 3px; background: var(--ink-faint); margin: 0 auto; }
-  /* while dragging, transitions drop so the sheet tracks the finger */
-  .sheet.dragging { transition: none; }
+  /* while dragging or keyboard-up, transitions drop so the sheet tracks the finger and holds its place */
+  .sheet.dragging, body.kb .sheet { transition: none; }
   .sheet.snapping { transition: transform var(--anim-dur) var(--ease-open), height var(--anim-dur) var(--ease-open), max-height var(--anim-dur) var(--ease-open), visibility 0s; }
   #sheetBody { flex: 1 1 auto; min-height: 0; }
   .sheetHead { display: flex; align-items: center; gap: 8px; padding: 8px 48px 6px 14px; }
   .sheetTitle { font-size: 16px; font-weight: 700; flex: 1; }
   #pacePanel .sheetHead { padding-right: 14px; } /* Pace's head seats the Back button: its right inset matches the title's left */
   #rmClose img, #setClose img, #pvClose img { width: 30px; height: 30px; display: block; } /* the artwork at the bottom pair's glyph size (30px) inside the same 44px box; those buttons centre by flex */
-  body.kb .sheet { transition: none; } /* the sheet keeps its pre-keyboard size and place (layout variables frozen); its own scroll surfaces the field */
   .modal .card { max-height: calc(var(--vvh, 100dvh) - 44px); overflow-y: auto; } /* a modal card can never outgrow the visible area, keyboard or not */
   #filters { display: flex; gap: 0; background: #f0f0f3; border-radius: 999px; padding: 3px; margin: 2px 14px 8px; position: relative; } /* the segmented track: two group tabs on one grey track */
   #filtersPill { position: absolute; left: 0; top: 0; border-radius: 999px; background: linear-gradient(135deg, #3d65ef, #1b2fb6); opacity: 0;
@@ -727,7 +727,6 @@ body.snow-scene #snowCv ~ #routeMenu, body.snow-scene #snowCv ~ #setMenu { backg
 #routeMenu.boot.show .rmPane { opacity: 1; visibility: visible; transition: opacity .35s var(--ease-open), visibility 0s linear; } /* the doors menu's arrival: a .35s fade, no delay, no rise; the brand cuts away in the same moment */
 #routeMenu.boot.show, #routeMenu.open { opacity: 1; visibility: visible; transform: none; pointer-events: auto; }
 #routeMenu.open { transition: transform var(--anim-dur) var(--ease-open), opacity .3s var(--ease-open), visibility 0s; }
-#routeMenu.notrans { transition: none !important; } /* the boot-to-parked swap in finish() must not animate */
 #rmClose, #setClose { position: fixed; left: 50%; bottom: calc(26px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 2; width: 44px; height: 44px; border: none; background: none; color: #fff; font-size: 30px; font-weight: 800; text-shadow: 0 1px 8px rgba(8,12,40,.45); line-height: 1; padding: 0; display: flex; align-items: center; justify-content: center; cursor: pointer; } /* Beta 1.80 (Andrew, picked from six rendered options A-F): a BARE white X at bottom centre - no circle, no frosting (the translucent circle was 1.79's). The 44px box stays as the invisible touch target; the soft shadow keeps the glyph readable on the blue. Sweep re-run E-05: fixed, not absolute - inside the scrolling menus an absolute X rode the content up across the pane on short screens (measured: a 34px scroll moved it exactly 34px); fixed parks it at the screen's bottom, and the menus are full-screen so the resting spot is unchanged */
 #routeMenu:not(.tab) #rmClose { display: none; } /* the X exists only in tab mode - at boot there is nowhere to go back to */
 .rmPane { width: min(342px, 92vw); display: none; flex-direction: column; gap: 12px; }
@@ -798,7 +797,6 @@ body.snow-scene #snowCv ~ #routeMenu, body.snow-scene #snowCv ~ #setMenu { backg
 #routeMenu .routeRow:active { background: rgba(255,255,255,.18); }
 #routeMenu .routeRow.ddOpen { border-bottom-left-radius: 0; border-bottom-right-radius: 0; transition: transform 150ms ease-out, border-bottom-left-radius var(--anim-dur) var(--ease-open), border-bottom-right-radius var(--anim-dur) var(--ease-open); } /* Beta 1.273 (Andrew, the FLUID seam): while its dropdown grows, the pill's bottom corners morph continuously from 14px to square in sync with the slide - same duration, same curve, neither ahead nor behind (his amendment to the S1 sample: NOT a quick sub-switch at the start). The class rides the row beside the card's .open (app2's ddOpen/ddClose keep the pair together); drive222 samples the radius mid-animation and requires it strictly between 0 and 14 */
 /* create-a-route: panes in the blue route menu, pick and preview on the map. Gold primary, raspberry secondary */
-body.creating #dock, body.creating #tabBar, body.creating #hud, body.creating #nightBtn, body.creating #centreBtn, body.creating #selPop, body.creating #chips, body.creating #mapNote { display: none !important; }
 /* the row sits lower by half its height: a fixed 25px, named once here, added to bar and hint tops */
 :root { --cr-shift: 25px; }
 #createBar { position: fixed; top: calc(10px + var(--cr-shift) + env(safe-area-inset-top, 0px)); left: 10px; right: 10px; z-index: 5000; display: none; gap: 10px; align-items: stretch; }
@@ -999,8 +997,8 @@ input, textarea { caret-color: currentColor; } /* the typing caret is always vis
 #cancelStartBtn:active { transform: translateX(-50%) scale(.97); }
 #rmClose:active, #setClose:active { transform: translateX(-50%) scale(.97); }
 #crHintBtn:active { transform: translateX(-50%) scale(.97); }
-/* a theme switch is instant: this guard on <html> while the class flips stops transitioned colours animating across the swap */
-html.theme-swap *:not(.nbIco), html.theme-swap *::before, html.theme-swap *::after { transition: none !important; }
+/* the boot-to-parked swap and a theme switch both land in one frame */
+#routeMenu.notrans, html.theme-swap *:not(.nbIco), html.theme-swap *::before, html.theme-swap *::after { transition: none !important; }
 @media (prefers-reduced-motion: reduce) { #splashIcon { animation: none; opacity: 1; } #routeMenu, #routeMenu.boot, #routeMenu.open, #routeMenu.bye { transition: none; } /* Beta 1.163: under reduced motion the CHILDREN are static from the first frame (the entrances are theirs again, as through 1.161; 1.162's static-block form stood for one release) and arm() cuts the brand instantly (Beta 1.178: the cut is the transition in every motion mode - the block never lands in a menu pose any more). Sweep re-run E-02: the state selectors ride along because a media query adds NO specificity - a bare #routeMenu (1,0,0) lost to #routeMenu.boot / .open / .bye (1,1,0), so the menu still animated 0.5s/0.42s/0.3s for reduced-motion users; at equal specificity this block wins by source order */ #routeMenu.boot .rmPane, #routeMenu.boot.show .rmPane { transition: none; } #brandLayer, #brandLayer.bye { transition: none; } /* Beta 1.153: under reduced motion the boot panes simply appear (the FLIP in arm() is likewise skipped there). Beta 1.155: the title layer's pick fade is likewise instant */ #setMenu, #setMenu.open { transition: none; } /* sweep re-run E-02: the Settings menu has the same shape as #routeMenu - its .open rule (1,1,0) beat the bare-id form too */ #routeMenu .rmPane .routeRow, #routeMenu .routeRow.ddOpen, .routeDrop, .routeDrop.open, .routeDropIn, .routeDrop.open .routeDropIn { transition: none; } /* Beta 1.273: the dropdown's growth, slide and corner morph rest under reduced motion, like the rest of the menu system - the card simply appears (the state selectors ride along at matching specificity, the E-02 lesson) */ #crCityResults { transition: none; } .crSkel { animation: none; opacity: .6; } #crCityResults .crRowIn { animation: none; } /* Beta 1.229: the city-search motion rests under reduced motion, like the rest of the menu system */ #createResults .crRowIn { animation: none; } #createResults .crRowOut { transition: none; } /* Beta 1.234: the street search's populate motion rests the same way - rows simply rest, and a narrowed-away row is removed at once (crRenderRows reads the same media query for its removal timer) */ #createResults.crCardIn { animation: none; } /* Beta 1.236: the results card's own landing rests too - under reduced motion it simply appears, with its rows already in it */ }
 @media (prefers-reduced-motion: reduce) { /* transitions round (FIX 12): the surfaces rest too, at matching specificity */
   .sheet, .sheet.open { transition: none; }

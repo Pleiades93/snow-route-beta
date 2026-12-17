@@ -100,6 +100,8 @@ const handlerSrc = extractHandler("$('xPre').addEventListener('click'");
 const fingerprintSrc = extractFn('function packMigFingerprint');
 const sizeLine = marker => { const l = lines.find(x => x.includes(marker)); if (!l) throw new Error('size helper not found: ' + marker); return l; };
 const sizesSrc = [sizeLine('const PACKSIZE_KEY ='), extractFn('function packSizesLoad'), extractFn('function packSizesSave')].join('\n'); // the handler's size-map helpers, wired with an empty stored map below
+const hrefSrc = sizeLine('function hrefOf(u)'); // the handler's shared helpers, hoisted out of the handler
+const swWaitSrc = sizeLine('function swControlWait()');
 if (!handlerSrc.includes('takePackWriteTurn') || !handlerSrc.includes('packCache.keys()') || !handlerSrc.includes('OFFLINE_PACK_CAP_BYTES')) {
   throw new Error('extracted xPre handler does not look like the download handler');
 }
@@ -178,7 +180,7 @@ const sandbox = {
 };
 sandbox.window = sandbox;
 const ctx = vm.createContext(sandbox);
-vm.runInContext(turnLine + '\n' + fingerprintSrc + '\n' + sizesSrc + '\n' + handlerSrc, ctx);
+vm.runInContext(turnLine + '\n' + fingerprintSrc + '\n' + sizesSrc + '\n' + hrefSrc + '\n' + swWaitSrc + '\n' + handlerSrc, ctx);
 if (typeof harness.click !== 'function') throw new Error('xPre click handler was not registered');
 
 let failures = 0;

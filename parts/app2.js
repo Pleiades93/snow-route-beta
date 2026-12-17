@@ -384,13 +384,15 @@ function addGpsLayers() {
   ensureGpsBeamImage(); addGpsUnderlayLayers(); map.addLayer(createGpsPuckLayer()); // one WebGL layer: a quad on project(dispPos) per frame, shader-shaped, depth off (buildings never cover it)
 }
 // no trail layer: his trail is the streets marked done; the stored trail is a distance fallback only
+function fontSyms() { return (/** @type {any[]} */ ((map.getStyle().layers || []))).filter(l => l.type === 'symbol' && l.layout && l.layout['text-font']); } // the basemap's symbol layers that carry a text font
+/** @param {any} l @returns {boolean} */ function notoStack(l) { return /noto/i.test(l.layout['text-font'].join(' ')); }
 /** @returns {void} */
 function pickFontFromStyle() { // adopt a NOTO stack from the CURRENT basemap for our route labels
   // a guessed stack renders NO text: prefer a stack the style itself carries and mentions Noto
   try {
-    const syms = (/** @type {any[]} */ ((map.getStyle().layers || []))).filter(l => l.type === 'symbol' && l.layout && l.layout['text-font']);
-    const notoRoad = syms.find(l => /road|highway|street|label/i.test(l.id) && /noto/i.test(l.layout['text-font'].join(' ')));
-    const notoAny = syms.find(l => /noto/i.test(l.layout['text-font'].join(' ')));
+    const syms = fontSyms();
+    const notoRoad = syms.find(l => /road|highway|street|label/i.test(l.id) && notoStack(l));
+    const notoAny = syms.find(notoStack);
     const road = syms.find(l => /road|highway|street|label/i.test(l.id));
     const pick = (notoRoad || notoAny || road || syms[0] || {}).layout && (notoRoad || notoAny || road || syms[0]).layout['text-font'];
     if (pick && window.GLP) window.GLP.setFont(pick);

@@ -37,6 +37,7 @@ const GLP = (() => {
 const XYOf = p => [p[1] * H.MLNG, p[0] * H.MLAT];
 /** @type {(Vx: AnyPoint, nA: AnyPoint, nB: AnyPoint, pt: AnyPoint) => AnyPoint} */
 const signsAt = (Vx, nA, nB, pt) => { const w = XYOf(pt); return [Math.sign((w[0] - Vx[0]) * nA[0] + (w[1] - Vx[1]) * nA[1]), Math.sign((w[0] - Vx[0]) * nB[0] + (w[1] - Vx[1]) * nB[1])]; };
+function partnerMem(/** @type {{n2: string, side2: number}} */ pr, /** @type {{mem: EngineMember[]}} */ o) { return o.mem.some(m => m.n === pr.n2 && m.side === pr.side2); }
 /** @param {AnyPoint[]} pts */
 function segLenM(pts) { let L = 0; for (let i = 1; i < pts.length; i++) L += H.jDistM(pts[i - 1], pts[i]); return L; }
 /** @type {(pts: AnyPoint[]) => AnyPoint[]} */
@@ -44,7 +45,7 @@ const GJ = pts => pts.map(p => [p[1], p[0]]);   // [lat,lng] -> [lng,lat]
 // offset a [lat,lng] polyline by `m` metres (positive = left of travel), in the app's flat-metre space
 /** @param {AnyPoint[]} pts @param {number} m */
 function offsetLine(pts, m) {
-  const P = pts.map(p => [p[1] * H.MLNG, p[0] * H.MLAT]);
+  const P = pts.map(XYOf);
   const out = [];
   for (let i = 0; i < P.length; i++) {
     // direction from a ~2 m window each way, not the neighbours: near-duplicate points make their normal noise
@@ -753,7 +754,7 @@ function throughTouch(chains, pairs) {
         const onOther = chains.some(o => {
           if (o === c) return false;
           // the partner's OWN line must carry the corner (not just any chain)
-          if (!o.mem.some(m => m.n === pr.n2 && m.side === pr.side2)) return false;
+          if (!partnerMem(pr, o)) return false;
           for (let s2 = 0; s2 + 1 < o.pts.length; s2++) if (H.ptSegM(pr.corner, o.pts[s2], o.pts[s2 + 1]) < 1.0) return true;
           return false;
         });
@@ -994,7 +995,7 @@ function cornerTouchSlices(slices, pairs) {
         if (!pr.corner || tried.has(coordKey(pr.corner))) continue;
         tried.add(coordKey(pr.corner));
         // the partner shows if a slice ends here or runs through with the corner on it
-        const partnerShown = endKeys.has(pr.n2 + '|' + pr.vi2 + '|' + pr.side2) || slices.some(o => o !== sl && o.mem.some(m => m.n === pr.n2 && m.side === pr.side2) && o.pts.some((p,
+        const partnerShown = endKeys.has(pr.n2 + '|' + pr.vi2 + '|' + pr.side2) || slices.some(o => o !== sl && partnerMem(pr, o) && o.pts.some((p,
           pi) => pi + 1 < o.pts.length && H.ptSegM(pr.corner,
           p,
           o.pts[pi + 1]) < 1.0));
