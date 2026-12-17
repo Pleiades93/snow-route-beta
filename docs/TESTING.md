@@ -59,7 +59,12 @@ drive overruns its timeout (300s default, `RUNNER_TIMEOUT_MS` overrides).
 `selftest-runner.mjs` feeds the runner fixture drives — including one that
 prints a passing block and then exits non-zero, and one that hangs — and
 asserts each verdict, so the runner cannot silently go back to trusting
-the printed block alone.
+the printed block alone. On shard and full-roster runs the runner first
+probes the runner's Chrome for a creatable WebGL context under the
+drives' own launch flags (`probeWebGL` in `harness.mjs`); a runner that
+cannot create one fails the shard at the preflight as INSUFFICIENT
+OBSERVATION (infrastructure), exit 3, with zero drives run, instead of
+poisoning every map drive downstream.
 
 Drives boot through the shared preamble in `tests/browser/harness.mjs`
 (`launchDrive` — browser spawn, CDP plumbing, request interception,

@@ -6592,6 +6592,36 @@
    "red": "selftest-pr23-fixes: FAIL S1 (own name first: crossing street still checked) and FAIL S2 (crossing street first) - 17 pass, 2 fail: with the marked test dead the scan never reaches the crossing loop, crosses stays false and the junction is wrongly skipped",
    "green": "selftest-pr23-fixes: 19 pass, 0 fail on the final check file and restored engine (engine.js sha256 verified identical to the pushed batch tree before and after the mutation)",
    "issued": "2026-12-17 garden campaign batch 01"
+  },
+  {
+   "id": "ci-flake-fixes-drive150",
+   "check": "tests/browser/drive150.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive150.mjs": "631cd83a49bfabcc3e459f77c37b034a79f602f45eeaa24b15f2279354a0e2d6"
+   },
+   "mutation": "two staged restore variants run against scratch copies of the hardened drive: (1) the restore text replaced by a backup RESTORE.plan refuses, so the app-timed reload never fires; (2) the real backup with userpacks['route-6w'] deleted, so the created route's definition never re-registers",
+   "red": "(1) D4/D5/D6 fail as INSUFFICIENT OBSERVATION with the window stats (131 polls over 30063 ms), the result block prints, the drive exits cleanly - no crash; (2) D4 fails under its judging name (route-6w absent from the listing and the store read) and D5 downstream - a measured conviction, result block printed, no crash. The pre-fix drive in the same absent-target state is the recorded CI failure: TypeError 'Cannot read properties of null (reading click)' at the bare rmChoose click, no result block (garden batch 2 ci-shard1.log, drive150.mjs:386 on that branch)",
+   "green": "the unstaged hardened drive150 at the receipt bytes passes 38/38 locally, twice consecutively; before the sibling D1 poll was added, D1 failed plain registration lag in 2 of 3 local runs (one-shot row read), the control included - after it, both runs are clean",
+   "issued": "2026-12-17 ci-flake-fixes"
+  },
+  {
+   "id": "ci-flake-fixes-webgl",
+   "check": "tests/browser/run.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/harness.mjs": "8ad59f6ecddccc521503bb7f3b53c3a9a8ac47a8e1f9815a80b74cab69f445f5",
+    "tests/browser/run.mjs": "47e068cf9b598ee0608c5188cb5c66a87d250326ffce1de954f5dfb6eac6a47f",
+    "tests/browser/selftest-runner.mjs": "51fef178d30f995da7cb6dd6e1a9f5a4eac3838a1cf00b4cc67f4a4e9e3131d6",
+    "tests/browser/harness-create.mjs": "2ed247bf7203ebccb0d879633d968d7b7aa03ce8a3f82e34d9e166bc115fd45e",
+    "tests/browser/harness-http.mjs": "15a264aa26d1df8793d0984ae2bc166a4d1dfce9029adaa7b2cf1e621552b270",
+    "tests/browser/e2e-offline.mjs": "8dd9a72df5b5090979ba4e123b2ccaaa357939810f4596c098314395a8f01784",
+    "tests/browser/coldstart.mjs": "b74b51f3178967603ae9bc95aa0f89dd90e28778f97da65a5c7db015532c6041"
+   },
+   "mutation": "the pre-fix launch configuration replayed on Chromium 159 (Chrome for Testing 159.0.8154.6): the drives' flags without --enable-unsafe-swiftshader, via a raw experiment harness and via a flag-stripping CHROME_BIN wrapper under the shipped run.mjs",
+   "red": "without the flag on Chromium 159, getContext('webgl2') and getContext('webgl') both return null; run.mjs --shard 1 behind the stripping wrapper exits 3 at the preflight with the INSUFFICIENT OBSERVATION (infrastructure) classification, zero drives run, and the captured error is the recorded CI string verbatim ('Could not create a WebGL context, VENDOR = 0xffff ... GL_VENDOR = Disabled ... BindToCurrentSequence failed'); CHROME_BIN=/bin/false classifies the launch-failure path identically",
+   "green": "with the flag, probeWebGL returns SwiftShader contexts on Chromium 158 and 159 alike; selftest-runner passes in full including the three new preflight checks; a local shard-1 run under run.mjs passes the preflight and runs its drives (round record)",
+   "issued": "2026-12-17 ci-flake-fixes"
   }
  ]
 }

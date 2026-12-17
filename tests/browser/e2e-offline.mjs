@@ -51,7 +51,7 @@ async function launchBrowser() {
   let wsUrl = null, lastLaunchErr = null;
   for (let attempt = 1; attempt <= 3 && !wsUrl; attempt++) {
     proc = spawn(CHROME, [
-      '--headless=new', '--no-sandbox', '--disable-gpu', '--hide-scrollbars', '--no-proxy-server',
+      '--headless=new', '--no-sandbox', '--disable-gpu', '--enable-unsafe-swiftshader', '--hide-scrollbars', '--no-proxy-server',
       '--remote-debugging-port=0', '--disable-features=LocalNetworkAccessChecks', '--user-data-dir=' + PROFILE,
       '--window-size=420,900', 'about:blank'
     ], { stdio: ['ignore', 'pipe', 'pipe'] });

@@ -123,6 +123,11 @@ try {
     try { fs.unlinkSync(path.join(HERE, 'fixture-startup.mjs')); } catch {}
     try { fs.rmSync(flakyDir, { recursive: true, force: true }); } catch {}
   }
+  // a shard run on a dead browser classifies as infrastructure: exit 3, zero drives run
+  const pre = spawnSync(process.execPath, [path.join(HERE, 'run.mjs'), '--shard', '1'], { cwd: HERE, env: { ...process.env, CHROME_BIN: '/bin/false', RUNNER_TIMEOUT_MS: '2500' }, encoding: 'utf8', timeout: 120000 });
+  check('preflight: a dead runner exits 3 (infrastructure, not a drive verdict)', pre.status === 3);
+  check('preflight: the classification is printed', /SHARD PREFLIGHT: INSUFFICIENT OBSERVATION \(infrastructure\)/.test(pre.stdout || '') && /BROWSER TESTS: INSUFFICIENT OBSERVATION/.test(pre.stdout || ''));
+  check('preflight: no drive ran', !/^DRIVE_TIME /m.test(pre.stdout || ''));
   // One combined run: a single bad drive must fail the whole suite.
   const all = spawnSync(process.execPath, [path.join(HERE, 'run.mjs'), ...Object.keys(FIXTURES)], { cwd: HERE, env: { ...process.env, RUNNER_TIMEOUT_MS: '2500' }, encoding: 'utf8', timeout: 120000 });
   check('combined run: exit 1 when any drive fails', all.status === 1);

@@ -351,6 +351,7 @@ await sleep(1200);
 await poll(`performance.timeOrigin !== ${origin0}`, 20000);
 await poll(`!!window.__bootAt`, 30000);
 await ev(`document.getElementById('rmChoose').click()`);
+await poll(`[...document.querySelectorAll('#rmRoutes .routeRow')].some(r => r.getAttribute('data-route') === 'route-6w')`, 20000); // poll the listing itself - a one-shot read convicts plain registration lag
 const P1 = await J(`({ rows: [...document.querySelectorAll('#rmRoutes .routeRow')].map(r => r.getAttribute('data-route')) })`);
 ok('D1 after a reload the created route is still listed (boot registration from the store) | ' + JSON.stringify(P1.rows), P1.rows.includes('route-6w') && P1.rows.includes('5w'));
 await ev(`(() => { const r = document.querySelector('#rmRoutes .routeRow[data-route="5w"]'); if (r) { r.click(); const b = r.nextElementSibling && r.nextElementSibling.querySelector('.dropLoad'); if (b) b.click(); } return true; })()`);
@@ -372,11 +373,30 @@ ok('D3 after a wipe only the shipped pack remains (the created route is gone)', 
 await ev(`(() => { const r = document.querySelector('#rmRoutes .routeRow[data-route="5w"]'); if (r) { r.click(); const b = r.nextElementSibling && r.nextElementSibling.querySelector('.dropLoad'); if (b) b.click(); } return true; })()`);
 await poll(`typeof routeLoaded !== 'undefined' && routeLoaded === true`, 20000);
 await poll(`!document.getElementById('splash')`, 20000);
+const origin2 = await ev(`performance.timeOrigin`);
 await ev('window.__bakText = ' + JSON.stringify(bak));
 await ev(`document.getElementById('xText').value = window.__bakText; doRestore();`); // the pane's own path: xText -> doRestore -> restoreBackup
-await sleep(1500);
-await poll(`typeof ROUTE_PACKS !== 'undefined'`, 30000);
-await poll(`!!window.__bootAt`, 30000);
+// the restore reload is app-timed: readiness is the new page carrying the click target
+const rmReady = async () => {
+  const t0 = Date.now(); let n = 0; let last = null;
+  while (Date.now() - t0 < 30000) {
+    n++;
+    last = await J(`({ origin: performance.timeOrigin, boot: !!window.__bootAt, rm: !!document.getElementById('rmChoose') })`);
+    if (last.origin !== origin2 && last.boot && last.rm) return { landed: true, n, ms: Date.now() - t0, last };
+    await sleep(200);
+  }
+  return { landed: false, n, ms: Date.now() - t0, last };
+};
+const rp = await rmReady();
+if (!rp.landed) {
+  ok('D4 INSUFFICIENT OBSERVATION: the restore reload never produced a page carrying #rmChoose inside the poll window ('
+    + rp.n + ' polls over ' + rp.ms + ' ms; last read ' + JSON.stringify(rp.last)
+    + ') - the click was never fired, so no restore behaviour was measured; this failure names the blind window, not a restore defect', false);
+  ok('D5 INSUFFICIENT OBSERVATION: not judged - the restore window starved (see D4)', false);
+  ok('D6 INSUFFICIENT OBSERVATION: not judged - the restore window starved (see D4)', false);
+  R.exceptions = consoleLog.filter(l => l.type === 'EXCEPTION').map(l => l.text.slice(0, 200));
+  finish(R, proc);
+}
 await ev(`document.getElementById('rmChoose').click()`);
 await poll(`[...document.querySelectorAll('#rmRoutes .routeRow')].some(r => r.getAttribute('data-route') === 'route-6w')`, 30000); // poll the listing itself - a one-shot read convicts plain registration lag
 const P3 = JSON.parse(await ev(`(async () => { const m = await upGetAll(); return JSON.stringify({ rows: [...document.querySelectorAll('#rmRoutes .routeRow')].map(r => r.getAttribute('data-route')), rec: Object.keys(m || {}) }); })()`));
