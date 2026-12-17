@@ -85,6 +85,22 @@ if (argv.includes('--shard')) {
 } else {
   names = argv.length ? argv : ALL;
 }
+// a dead WebGL runner fails here as infrastructure, before it can poison every map drive in the shard
+if (argv.includes('--shard') || argv.length === 0) {
+  // the probe imports lazily: --list mode must run in a bare tree with no harness beside the runner
+  const { probeWebGL } = await import('./harness.mjs');
+  let probe = null, probeErr = null;
+  try { probe = await probeWebGL(); } catch (e) { probeErr = e; }
+  if (!probe || !probe.ok) {
+    const evidence = probeErr
+      ? 'probe launch failed: ' + String((probeErr && probeErr.message) || probeErr).slice(0, 200)
+      : 'webgl2: ' + (probe && probe.webgl2) + ', webgl: ' + (probe && probe.webgl) + ', error: ' + (probe && probe.error);
+    console.log('SHARD PREFLIGHT: INSUFFICIENT OBSERVATION (infrastructure) - this runner cannot create a WebGL context (' + evidence + '); no drives were run and no drive failed');
+    console.log('BROWSER TESTS: INSUFFICIENT OBSERVATION (infrastructure: WebGL unavailable on this runner)');
+    process.exit(3);
+  }
+  console.log('SHARD PREFLIGHT: WebGL available (' + (probe.webgl2 || probe.webgl) + ')');
+}
 const TIMEOUT_MS = Number(process.env.RUNNER_TIMEOUT_MS) || 300000;
 
 // Tranche 1 (2026-11-07) cleanup ownership: each drive spawns DETACHED,

@@ -84,7 +84,8 @@ export async function startCreateRig({ profile, fulfil = null, jsonMode = 'coded
   // drive close). Profiles never sit in shared /tmp again, so no cleanup
   // sweep of shared directories is needed or wanted.
   if (profile) profile = path.join(os.tmpdir(), path.basename(profile));
-  const proc = spawn(CHROME, ['--headless=new', '--no-sandbox', '--disable-gpu', '--hide-scrollbars', '--no-proxy-server', '--remote-debugging-port=0', '--disable-features=' + disableFeatures, '--user-data-dir=' + profile, ...extraFlags, '--window-size=420,900', 'about:blank'], { stdio: ['ignore', 'pipe', 'pipe'] });
+  const proc = spawn(CHROME, ['--headless=new', '--no-sandbox', '--disable-gpu', '--enable-unsafe-swiftshader', '--hide-scrollbars', '--no-proxy-server',
+    '--remote-debugging-port=0', '--disable-features=' + disableFeatures, '--user-data-dir=' + profile, ...extraFlags, '--window-size=420,900', 'about:blank'], { stdio: ['ignore', 'pipe', 'pipe'] });
   const wsUrl = await new Promise((res, rej) => { let buf = ''; proc.stderr.on('data', d => { buf += d; const m = buf.match(/DevTools listening on (ws:\/\/\S+)/); if (m) res(m[1]); }); setTimeout(() => rej(new Error(devtoolsErrorWithBuf ? 'no devtools url: ' + buf.slice(0, 500) : 'no devtools url')), 25000); });
   const ws = new WebSocket(wsUrl);
   await new Promise(r => ws.addEventListener('open', r, { once: true }));

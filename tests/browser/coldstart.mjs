@@ -189,7 +189,7 @@ async function launch(proxyArg, fixedProfileDir) {
   let rig = null, lastErr = null;
   for (let attempt = 0; attempt < 3 && !rig; attempt++) {
     const profileDir = fixedProfileDir || fs.mkdtempSync(path.join(os.tmpdir(), 'coldstart-'));
-    const args = ['--disable-gpu', '--hide-scrollbars', '--user-data-dir=' + profileDir, '--window-size=420,900'];
+    const args = ['--disable-gpu', '--enable-unsafe-swiftshader', '--hide-scrollbars', '--user-data-dir=' + profileDir, '--window-size=420,900'];
     if (proxyArg) args.push('--ignore-certificate-errors', '--proxy-server=' + proxyArg);
     else args.push('--no-proxy-server');
     const network = [], exceptions = [], fetchPaused = [];

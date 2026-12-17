@@ -16338,6 +16338,12 @@
     "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
    },
    "issued": "2026-12-17"
+  },
+  {
+   "id": "ci-flake-fixes-2026-12-17",
+   "kind": "machinery-exempt",
+   "reason": "Test-only round: drive150's restore sequence hardened (the bare #rmChoose click after the app-timed restore reload now waits on the new page carrying the target; a starved window fails as INSUFFICIENT OBSERVATION) and its D1 listing read polls the listing itself; the browser harnesses launch with --enable-unsafe-swiftshader (Chromium 159+ gates software WebGL) and run.mjs gains a per-shard WebGL preflight that classifies a dead runner as infrastructure; no parts/ surface changes, so there are no anchors to enumerate.",
+   "issued": "2026-12-17 ci-flake-fixes"
   }
  ]
 }
