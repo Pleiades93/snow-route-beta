@@ -28,8 +28,8 @@ import { readFileSync } from 'node:fs';
 // surface is the Phase 6 census's 15 names again, and the GL_HOST
 // literal in app1.js regrew to match.
 
-// Garden doorway (2026-12-17): linePtAt joins group (b) - the splitter's
-// copy deleted, cuts run through the host's linePtAt (16 names).
+// linePtAt is on the surface because the splitter's cuts run through
+// the host's one shared interpolation (group (b), 16 names).
 const FROZEN = [
   'MLAT', 'MLNG', 'PRIMARIES', 'STRETCH', 'names', 'SPOT', 'ROADS',   // (a)
   'jDistM', 'ptSegM', 'linePtAt', 'isNight', 'glUnifyLabels',         // (b)

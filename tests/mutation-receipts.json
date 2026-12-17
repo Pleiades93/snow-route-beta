@@ -6553,6 +6553,19 @@
    "red": "crashes at computeStretches: ReferenceError: linePtAt is not defined (at sliceLine, via finishJunctionCuts) - the run dies mid-suite (run 2026-12-17, retire-probes-doorway round, this tree)",
    "green": "proof-trim-glow-path-pills: 48 pass, 0 fail on the retire-probes-doorway tree (run 2026-12-17)",
    "issued": "2026-12-17 garden-doorway (retire-probes-doorway completion)"
+  },
+  {
+   "id": "garden-doorway-engine-surface-comment-2026-12-17",
+   "check": "tests/browser/selftest-engine-surface.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/selftest-engine-surface.mjs": "e070838fe3fd4f7729296e499a17cb81cf165b827470a28cac5163d2dd0e6f43",
+    "parts/app1.js": "927daa904e87fc412ca94a28ec031d060afd2db9a7ace993ea79977e8a0825d1"
+   },
+   "mutation": "linePtAt removed from the GL_HOST literal in parts/app1.js (the doorway closed under the re-commented frozen list)",
+   "red": "FAIL GL_HOST carries linePtAt - engine-surface selftest: FAIL (16 frozen names), exit 1 (run 2026-12-17, retire-probes-doorway round, this tree)",
+   "green": "engine-surface selftest: PASS (16 frozen names) on the retire-probes-doorway tree (run 2026-12-17)",
+   "issued": "2026-12-17 garden-doorway (retire-probes-doorway completion)"
   }
  ]
 }
