@@ -7064,6 +7064,270 @@
    "red": "proof-mergestrands-score FAIL on the mutated engine: the check 'a backwards-stored slice still joins into one strand running the street's full length' reads strands=2; the four pre-existing checks still pass",
    "green": "proof-mergestrands-score full pass at final bytes (5/5 checks PASS, exit 0)",
    "issued": "2026-12-17 garden campaign batch 3"
+  },
+  {
+   "id": "garden-batch04-proof-mut-offset-r1",
+   "check": "tests/proof/proof-mut-offset.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-mut-offset.mjs": "e6d7512abdfaad472fd08b494575b96c3f5c97a5ade61018abfb7fd067c4c756"
+   },
+   "mutation": "engine.js XYOf components swapped ([p[0]*H.MLNG, p[1]*H.MLAT])",
+   "red": "proof-mut-offset: 7 FAILING (hand-listed offset windows mismatch)",
+   "green": "proof-mut-offset: all pass at final bytes",
+   "issued": "2026-12-17"
+  },
+  {
+   "id": "garden-batch04-proof-pack-cache-c01-r1",
+   "check": "tests/proof/proof-pack-cache-c01.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-pack-cache-c01.mjs": "200729d66fdae873720a25b613a8fe4271d16d7720ce4acb5061bfab75f8b6e2"
+   },
+   "mutation": "app4.js hrefOf body replaced with the identity (no URL normalization)",
+   "red": "proof-pack-cache-c01 FAILs (normalized-key prune/measurement checks)",
+   "green": "proof-pack-cache-c01: all pass at final bytes",
+   "issued": "2026-12-17"
+  },
+  {
+   "id": "garden-batch04-proof-font-helpers-r1",
+   "check": "tests/proof/proof-font-helpers.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-font-helpers.mjs": "1af0dc796a44a991934ace2330a94b0943aee589e79fc5d70cacc946ef069630"
+   },
+   "mutation": "app2.js notoStack body replaced with return false",
+   "red": "proof-font-helpers FAILs (road-Noto preference and first-Noto picks)",
+   "green": "proof-font-helpers: all pass at final bytes",
+   "issued": "2026-12-17"
+  },
+  {
+   "id": "garden-batch04-proof-idb-put-settle-r1",
+   "check": "tests/proof/proof-idb-put-settle.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-idb-put-settle.mjs": "f3e278635cf6b91a0b294cde63c128666a1728e1d5e49dec27b61f4cf920587d"
+   },
+   "mutation": "create-cache.js crIdbPut fail settle resolves true instead of false",
+   "red": "proof-idb-put-settle FAILs (error and abort transaction cases)",
+   "green": "proof-idb-put-settle: all pass at final bytes",
+   "issued": "2026-12-17"
+  },
+  {
+   "id": "garden-batch04-drive234-night-r1",
+   "check": "tests/browser/drive234.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive234.mjs": "bfacd947bc9259385c06c284a3dac99e2ffa93613706fc21145b89f3a95e26d4"
+   },
+   "mutation": "head.html grouped night rule colour #14171d changed to #14171e",
+   "red": "Leg A night background check FAIL, other 14 pass",
+   "green": "drive234: 15/15 checks pass at final bytes",
+   "issued": "2026-12-17"
+  },
+  {
+   "id": "garden-batch04-drive234-boot-r1",
+   "check": "tests/browser/drive234.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive234.mjs": "bfacd947bc9259385c06c284a3dac99e2ffa93613706fc21145b89f3a95e26d4"
+   },
+   "mutation": "head.html boot selector gains :not(#hud) so the HUD escapes the boot hide",
+   "red": "Leg A boot chrome check FAIL, other 14 pass",
+   "green": "drive234: 15/15 checks pass at final bytes",
+   "issued": "2026-12-17"
+  },
+  {
+   "id": "garden-batch04-drive234-freeze-r1",
+   "check": "tests/browser/drive234.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive234.mjs": "bfacd947bc9259385c06c284a3dac99e2ffa93613706fc21145b89f3a95e26d4"
+   },
+   "mutation": "head.html grouped theme-swap freeze rule loses its !important",
+   "red": "Leg A theme-swap/notrans freeze check FAIL, other 14 pass",
+   "green": "drive234: 15/15 checks pass at final bytes",
+   "issued": "2026-12-17"
+  },
+  {
+   "id": "garden-batch04-drive155-creating-r1",
+   "check": "tests/browser/drive155.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive155.mjs": "d66868abf56536d3b37a684ab093a9d17a7cc6fbf18e463499f2c09bd6070a10"
+   },
+   "mutation": "head.html grouped boot/creating rule loses body.creating #nightBtn (built page restaged)",
+   "red": "drive155 A2b FAIL (nightBtn computes grid in the pick stage), other 6 checks pass",
+   "green": "drive155: 7/7 checks pass at final bytes",
+   "issued": "2026-12-17"
+  },
+  {
+   "id": "garden-batch04-drive145-sheetfreeze-r1",
+   "check": "tests/browser/drive145.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive145.mjs": "a67a58c2fd3d6e84b241b37498d1d4ded175dec1345ba7de9142c3f2feac6e8c"
+   },
+   "mutation": "head.html grouped sheet freeze rule loses body.kb .sheet",
+   "red": "drive145 N35 FAIL (keyboard-up read returns the base 0.42s spec, drag read stays 0s)",
+   "green": "drive145: all checks pass, exceptions empty, at final bytes",
+   "issued": "2026-12-17"
+  },
+  {
+   "id": "garden-batch04-proof-idb-put-settle-r2",
+   "check": "tests/proof/proof-idb-put-settle.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-idb-put-settle.mjs": "ccb626f2688ef56b91974961ae62403ab63a827528a86906bf80c2decccf995b"
+   },
+   "mutation": "create-cache.js crIdbPut fail settle resolves true instead of false",
+   "red": "proof-idb-put-settle FAILs (error and abort transaction cases)",
+   "green": "proof-idb-put-settle: all pass at final bytes",
+   "issued": "2026-12-17"
+  },
+  {
+   "id": "garden-batch04-proof-font-helpers-r2",
+   "check": "tests/proof/proof-font-helpers.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-font-helpers.mjs": "c78e713e929005e92eb42a875c15686b751e7a8fcf3ef5c852ca91a9d9122450"
+   },
+   "mutation": "app2.js notoStack body replaced with return false",
+   "red": "proof-font-helpers FAILs (road-Noto preference and first-Noto picks)",
+   "green": "proof-font-helpers: all pass at final bytes",
+   "issued": "2026-12-17"
+  },
+  {
+   "id": "garden-batch04-proof-idb-put-settle-r3",
+   "check": "tests/proof/proof-idb-put-settle.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-idb-put-settle.mjs": "ba7f17d6c6d1eafcfbfc7b11730c2ca475a79241ef851ff0b7aae901d56f96dd"
+   },
+   "mutation": "create-cache.js crIdbPut fail settle resolves true instead of false",
+   "red": "proof-idb-put-settle FAILs (error and abort transaction cases)",
+   "green": "proof-idb-put-settle: all pass at final bytes",
+   "issued": "2026-12-17"
+  },
+  {
+   "id": "garden-batch04-drive234-night-r2",
+   "check": "tests/browser/drive234.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive234.mjs": "c3525b792e3c61512d636d2544acd9ff965b46fc4a92a2b99c8ecf773a74c7ab"
+   },
+   "mutation": "head.html grouped night rule colour #14171d changed to #14171e",
+   "red": "Leg A night background check FAIL, other 14 pass",
+   "green": "drive234: 15/15 checks pass at final bytes",
+   "issued": "2026-12-17"
+  },
+  {
+   "id": "garden-batch04-drive234-boot-r2",
+   "check": "tests/browser/drive234.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive234.mjs": "c3525b792e3c61512d636d2544acd9ff965b46fc4a92a2b99c8ecf773a74c7ab"
+   },
+   "mutation": "head.html boot selector gains :not(#hud) so the HUD escapes the boot hide",
+   "red": "Leg A boot chrome check FAIL, other 14 pass",
+   "green": "drive234: 15/15 checks pass at final bytes",
+   "issued": "2026-12-17"
+  },
+  {
+   "id": "garden-batch04-drive234-freeze-r2",
+   "check": "tests/browser/drive234.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive234.mjs": "c3525b792e3c61512d636d2544acd9ff965b46fc4a92a2b99c8ecf773a74c7ab"
+   },
+   "mutation": "head.html grouped theme-swap freeze rule loses its !important",
+   "red": "Leg A theme-swap/notrans freeze check FAIL, other 14 pass",
+   "green": "drive234: 15/15 checks pass at final bytes",
+   "issued": "2026-12-17"
+  },
+  {
+   "id": "garden-batch04-drive155-creating-r2",
+   "check": "tests/browser/drive155.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive155.mjs": "00392ebc11abcc2dac8158ad04fa359610d2a1165cb9a4890ce911189299448d"
+   },
+   "mutation": "head.html grouped boot/creating rule loses body.creating #nightBtn (built page restaged)",
+   "red": "drive155 A2b FAIL (nightBtn computes grid in the pick stage), other 6 checks pass",
+   "green": "drive155: 7/7 checks pass at final bytes",
+   "issued": "2026-12-17"
+  },
+  {
+   "id": "garden-batch04-drive145-sheetfreeze-r2",
+   "check": "tests/browser/drive145.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive145.mjs": "68b198007c8b0e48db8143c477373005ec99a970dfe09b012e663b823aecd9c2"
+   },
+   "mutation": "head.html grouped sheet freeze rule loses body.kb .sheet",
+   "red": "drive145 N35 FAIL (keyboard-up read returns the base 0.42s spec, drag read stays 0s) - observed under this mutation; the drive file's only later change is a line wrap producing a byte-identical evaluated string",
+   "green": "drive145: 64 checks pass, exceptions empty, on this batch's parts; final-bytes local re-runs stall at the pre-existing N22 route-pick step on this rig (network-bound) - CI is the judge",
+   "issued": "2026-12-17"
+  },
+  {
+   "id": "garden-batch04-drive155-creating-r3",
+   "check": "tests/browser/drive155.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive155.mjs": "18ccd476c2d99e243a09e14c688b93aad96dd8d1cba1066548f0ac8315182650"
+   },
+   "mutation": "head.html grouped boot/creating rule loses body.creating #nightBtn (built page restaged)",
+   "red": "drive155 A2b FAIL (nightBtn computes grid in the pick stage), other 6 checks pass",
+   "green": "drive155: 7/7 checks pass at final bytes",
+   "issued": "2026-12-17"
+  },
+  {
+   "id": "garden-batch04-drive155-creating-r4",
+   "check": "tests/browser/drive155.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive155.mjs": "98fb618128060d7a364c8f000a7bd7d387fe89bab754dd8bdf4a9bad9745f31e"
+   },
+   "mutation": "head.html grouped boot/creating rule loses body.creating #nightBtn (built page restaged)",
+   "red": "drive155 A2b FAIL (nightBtn computes grid in the pick stage), other 6 checks pass",
+   "green": "drive155: 7/7 checks pass at final bytes",
+   "issued": "2026-12-17"
+  },
+  {
+   "id": "garden-batch04-proof-font-helpers-r3",
+   "check": "tests/proof/proof-font-helpers.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-font-helpers.mjs": "943c9c0bdf9bc95c90de144de29ba4bd6b9a41c24afd2976405d90433f9264d6"
+   },
+   "mutation": "app2.js notoStack body replaced with return false",
+   "red": "proof-font-helpers FAILs (road-Noto preference and first-Noto picks)",
+   "green": "proof-font-helpers: all pass at final bytes; the place-name fixture also reddens when notoAny is neutered",
+   "issued": "2026-12-17"
+  },
+  {
+   "id": "garden-batch04-proof-font-helpers-r4",
+   "check": "tests/proof/proof-font-helpers.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-font-helpers.mjs": "89fed341df08418bd946e1d5791a20211f5df7d886046016778849ba08953326"
+   },
+   "mutation": "app2.js notoStack body replaced with return false",
+   "red": "proof-font-helpers FAILs (road-Noto preference and first-Noto picks)",
+   "green": "proof-font-helpers: all pass at final bytes; neutering notoRoad or notoAny each fails exactly its own case",
+   "issued": "2026-12-17"
+  },
+  {
+   "id": "garden-batch04-proof-font-helpers-r5",
+   "check": "tests/proof/proof-font-helpers.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-font-helpers.mjs": "5a5278f1580a35aeefc952fe0939aa5da1b582eb8c6f30fa31ec69332fccf240"
+   },
+   "mutation": "app2.js notoStack body replaced with return false",
+   "red": "proof-font-helpers FAILs (road-Noto preference and first-Noto picks)",
+   "green": "proof-font-helpers: all pass at final bytes; neutering notoRoad, notoAny or the plain road fallback each fails exactly its own case",
+   "issued": "2026-12-17"
   }
  ]
 }

@@ -140,7 +140,7 @@ if ('serviceWorker' in navigator) {
     try {
       // 'ready' can resolve before page control; a fetch in that gap caches nothing - wait for control
       if (!navigator.serviceWorker.controller) await Promise.race([
-        new Promise(res => navigator.serviceWorker.addEventListener('controllerchange', res, { once: true })),
+        swControlWait(),
         new Promise(res => setTimeout(res, 3000))]);
       // both styles are embedded in the page (pmstyles.js): a first install is offline-ready by construction
       window.__warm = 'embedded';
@@ -194,7 +194,7 @@ async function migratePack() { let migRelease = () => {}; // the move, honestly:
     migRelease = await takePackWriteTurn(); if (!('caches' in window)) return { ok: false, why: 'nocache' };
     const list = preloadUrlList();
     const fp = packMigFingerprint(list);
-    const want = new Set(list.map(u => { try { return new URL(u).href; } catch (e) { return u; } })); // keys are URL-normalized (%20-encoded): the prune compares like with like, or it deletes the pack's own glyphs
+    const want = new Set(list.map(hrefOf)); // keys are URL-normalized (%20-encoded): the prune compares like with like, or it deletes the pack's own glyphs
     if (!anyPreloadRecord()) { // no pack was ever downloaded on this install (under any route - see anyPreloadRecord)
       let evidence = false; // Record gate exception: an all-manifest recordless pack is an interrupted first download; off-manifest keys are a deleted route's leftover
       try { const ocG = await caches.open('snowroute-offline-v1'); const gk = await ocG.keys(); evidence = gk.length > 0 && gk.every(rq => want.has(rq.url)); } catch (e) {}

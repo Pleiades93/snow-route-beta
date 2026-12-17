@@ -6962,6 +6962,466 @@
     "parts/head.html": "37438e6d37bdf72341ee0a30e99d750fe83ec3f9dd360f9722f2c0e14dd0d5e2"
    },
    "issued": "2026-12-17 garden campaign batch 3"
+  },
+  {
+   "id": "garden-batch04-2026-12-17",
+   "kind": "cut",
+   "surface": "garden campaign batch 4: shared JS helpers (hrefOf, swControlWait, fontSyms, notoStack, makeRunsOf, partnerMem, XYOf adoption, two shared handlers) and four grouped CSS rules in parts/head.html",
+   "cut": "the duplicated function bodies and CSS rule bodies the batch replaced with shared helpers and grouped selectors",
+   "changed": [
+    "parts/app2.js",
+    "parts/app3.js",
+    "parts/app4.js",
+    "parts/app5.js",
+    "parts/create-cache.js",
+    "parts/create-packs.js",
+    "parts/create-pick.js",
+    "parts/engine.js",
+    "parts/head.html"
+   ],
+   "rows": [
+    {
+     "behaviour": "the offline pack download still keys every saved file by its URL-normalized href - app4's two copies and app5's migration copy now all call the one shared hrefOf",
+     "case": "glyph entry survived under its normalized (%20) key",
+     "check": "tests/proof/proof-pack-cache-c01.mjs",
+     "observes": "the real xPre handler extracted verbatim with the shared hrefOf in its chain, run end to end: the glyph URL survives only under its normalized key (receipt garden-batch04-proof-pack-cache-c01-r1)"
+    },
+    {
+     "behaviour": "the preload handler and the app5 warm-up still wait out the same service-worker controllerchange promise, now the one shared swControlWait",
+     "case": "pack turn acquired before the registration refresh and the manifest build",
+     "check": "tests/proof/proof-pack-cache-c01.mjs",
+     "observes": "the handler's evaluated chain includes the shared swControlWait source and its async prelude runs in the asserted order; offline-e2e runs the same wait live on the real page at both seats"
+    },
+    {
+     "behaviour": "pickFontFromStyle still hands GLP the road layer's Noto stack, reading the style through the shared fontSyms/notoStack pair",
+     "case": "pickFontFromStyle prefers the road layer Noto stack",
+     "check": "tests/proof/proof-font-helpers.mjs",
+     "observes": "fontSyms, notoStack and pickFontFromStyle extracted verbatim and driven over fixture styles; a return-false notoStack reddened four cases (receipt garden-batch04-proof-font-helpers-r1)"
+    },
+    {
+     "behaviour": "crPoiFont still returns the first Noto stack in the style, now through the same shared fontSyms/notoStack pair as the road labels",
+     "case": "crPoiFont returns the first Noto stack",
+     "check": "tests/proof/proof-font-helpers.mjs",
+     "observes": "crPoiFont extracted verbatim from create-pick.js and driven over the same fixtures - first-Noto, first-symbol and coded-fallback cases all read its real return"
+    },
+    {
+     "behaviour": "computeBoundaryEnds and computeDeadEnds still walk the same memoised runs - the runsOf each carried privately now comes from the one makeRunsOf factory",
+     "case": "3b: the census is the ground truth - 68 run ends = 53 junction + 15 feather + 0 plain",
+     "check": "tests/proof/proof-topo-ends.mjs",
+     "observes": "the whole geometry build over the shipped 5W pack: the feather class comes from computeBoundaryEnds and the dead ends from computeDeadEnds, both drawing runs from the factory inside that build"
+    },
+    {
+     "behaviour": "crIdbPut still resolves false when its transaction errors or aborts - both ends now settle through the one shared fail handler",
+     "case": "an error transaction resolves false and closes the database",
+     "check": "tests/proof/proof-idb-put-settle.mjs",
+     "observes": "crIdbPut extracted verbatim against a hand-fired fake database - complete, error, abort, throw and no-database cases; a res(true) fail settle reddened exactly the error and abort cases (receipt r2)"
+    },
+    {
+     "behaviour": "a map press still releases identically on pointerup and pointercancel - the two handlers are now the one shared release in onMapReady",
+     "case": "F2 camera follows with location on and NO run started",
+     "check": "tests/browser/drive126.mjs",
+     "observes": "the follow family runs the real press lifecycle on the live map with GPS follow on: presses pause the follow through the shared handlers and releases clear the press for the next one"
+    },
+    {
+     "behaviour": "offsetLine still offsets in the engine's XY space - its inline coordinate copy now calls the shared XYOf",
+     "case": "offsets along its hand-listed window",
+     "check": "tests/proof/proof-mut-offset.mjs",
+     "observes": "offsetLine extracted verbatim with XYOf in its prelude, graded against hand-listed windows; a component swap in XYOf reddened seven cases (receipt garden-batch04-proof-mut-offset-r1)"
+    },
+    {
+     "behaviour": "cornerTouchSlices and throughTouch still test chain membership the same way - the test each carried is now the one shared partnerMem",
+     "case": "3b: the census is the ground truth - 68 run ends = 53 junction + 15 feather + 0 plain",
+     "check": "tests/proof/proof-topo-ends.mjs",
+     "observes": "the full geometry build consumes both touch paths and the classified end census grades their output; proof-1259, proof-1267 and the judging fixtures run the same build"
+    },
+    {
+     "behaviour": "the night background still paints body and the map alike - the standalone body.night rule is grouped into the body.night #map seat after the boot rule",
+     "case": "Leg A: the night background paints body and map alike (the grouped night rule)",
+     "check": "tests/browser/drive234.mjs",
+     "observes": "computed background-color read on live body and #map elements in a night boot - both rgb(20, 23, 29); a one-step colour change reddened only this case (receipt garden-batch04-drive234-night-r1)"
+    },
+    {
+     "behaviour": "a sheet's transition still drops to none while dragging and while the keyboard is up - the two rules are one grouped rule",
+     "case": "N35 the sheet transition freezes while dragging and while the keyboard is up (the grouped freeze rule)",
+     "check": "tests/browser/drive145.mjs",
+     "observes": "computed transition-duration on the live Pace sheet: base spec non-zero, 0s with .dragging forced, 0s with body.kb forced; dropping body.kb .sheet reddened only the keyboard read (receipt r1)"
+    },
+    {
+     "behaviour": "the route menu still freezes its transition under .notrans and under a theme swap - notrans is grouped into the theme-swap freeze rule",
+     "case": "Leg A: theme-swap and notrans both freeze the menu transition (the grouped freeze rule)",
+     "check": "tests/browser/drive234.mjs",
+     "observes": "computed transition-duration on the live #routeMenu with html.theme-swap forced and with .notrans forced - 0s both ways; dropping the rule's !important reddened only this case (receipt r1)"
+    },
+    {
+     "behaviour": "app chrome still does not exist in the paint while booting - the html.boot hide rule is grouped with the body.creating hide list",
+     "case": "Leg A: app chrome is display:none while the boot class holds (the grouped boot rule)",
+     "check": "tests/browser/drive234.mjs",
+     "observes": "the pre-boot sampler reads #hud's computed display from the first tick - none while the boot class holds, displayed after it lifts; a :not(#hud) exemption reddened only this case (receipt r1)"
+    },
+    {
+     "behaviour": "app chrome still does not exist in the paint while creating - the body.creating hide list is the same grouped rule as the boot hide",
+     "case": "A2b THE APP CHROME IS COMPUTED HIDDEN IN THE PICK STAGE",
+     "check": "tests/browser/drive155.mjs",
+     "observes": "computed display on live #tabBar, #hud and #nightBtn in the real pick stage - all none; nightBtn discriminates (its own rule displays it as a grid) and dropping its selector reddened only this case"
+    }
+   ],
+   "files": {
+    "parts/app2.js": "af69be3830750b6677ffc3adc0c9a2bc214ae62a3ecf1e39fb3aea532524cfbf",
+    "parts/app3.js": "bbcb8e2c668628211494b3d49b63e36cba15018042765becab06b6e1d5e64448",
+    "parts/app4.js": "0914f70f8fd6cb9888346abcf3f3dd59d8663519c61cdaa20c9c55e4385a684f",
+    "parts/app5.js": "b3d519fce0a97378ccb19e7346cc7184374541d618f8acbe6ac3bb97d5f348b1",
+    "parts/create-cache.js": "8d0e79fe4756db53410a9e1ba75e3a95265630b2a0c919b41fa1f5ec905e5f23",
+    "parts/create-packs.js": "d5c92683ffe460465e9fd3347c7aa4c1a13328691b0d81d33bd1836b1a7c113a",
+    "parts/create-pick.js": "2936ce2dc019e427fb72405d0dc3b306b6db038b51c23f9812c2d90a4417660f",
+    "parts/engine.js": "9c86667d3b326cfc0296fc61b064f028e738377733048c86766935d19f546a55",
+    "parts/head.html": "4a0d9578a5f07cd34db22d6926215485461723efceffb9cbf1a8343de03055c7"
+   },
+   "issued": "2026-12-17"
+  },
+  {
+   "id": "garden-batch04-2026-12-17-r2",
+   "kind": "cut",
+   "surface": "garden campaign batch 4: shared JS helpers (hrefOf, swControlWait, fontSyms, notoStack, makeRunsOf, partnerMem, XYOf adoption, two shared handlers) and four grouped CSS rules in parts/head.html",
+   "cut": "the duplicated function bodies and CSS rule bodies the batch replaced with shared helpers and grouped selectors",
+   "changed": [
+    "parts/app2.js",
+    "parts/app3.js",
+    "parts/app4.js",
+    "parts/app5.js",
+    "parts/create-cache.js",
+    "parts/create-packs.js",
+    "parts/create-pick.js",
+    "parts/engine.js",
+    "parts/head.html"
+   ],
+   "rows": [
+    {
+     "behaviour": "the offline pack download still keys every saved file by its URL-normalized href - app4's two copies and app5's migration copy now all call the one shared hrefOf",
+     "case": "glyph entry survived under its normalized (%20) key",
+     "check": "tests/proof/proof-pack-cache-c01.mjs",
+     "observes": "the real xPre handler extracted verbatim with the shared hrefOf in its chain, run end to end: the glyph URL survives only under its normalized key (receipt garden-batch04-proof-pack-cache-c01-r1)"
+    },
+    {
+     "behaviour": "the preload handler and the app5 warm-up still wait out the same service-worker controllerchange promise, now the one shared swControlWait",
+     "case": "pack turn acquired before the registration refresh and the manifest build",
+     "check": "tests/proof/proof-pack-cache-c01.mjs",
+     "observes": "the handler's evaluated chain includes the shared swControlWait source and its async prelude runs in the asserted order; offline-e2e runs the same wait live on the real page at both seats"
+    },
+    {
+     "behaviour": "pickFontFromStyle still hands GLP the road layer's Noto stack, reading the style through the shared fontSyms/notoStack pair",
+     "case": "pickFontFromStyle prefers the road layer Noto stack",
+     "check": "tests/proof/proof-font-helpers.mjs",
+     "observes": "fontSyms, notoStack and pickFontFromStyle extracted verbatim and driven over fixture styles; a return-false notoStack reddened four cases (receipt garden-batch04-proof-font-helpers-r2)"
+    },
+    {
+     "behaviour": "crPoiFont still returns the first Noto stack in the style, now through the same shared fontSyms/notoStack pair as the road labels",
+     "case": "crPoiFont returns the first Noto stack",
+     "check": "tests/proof/proof-font-helpers.mjs",
+     "observes": "crPoiFont extracted verbatim from create-pick.js and driven over the same fixtures - first-Noto, first-symbol and coded-fallback cases all read its real return"
+    },
+    {
+     "behaviour": "computeBoundaryEnds and computeDeadEnds still walk the same memoised runs - the runsOf each carried privately now comes from the one makeRunsOf factory",
+     "case": "3b: the census is the ground truth - 68 run ends = 53 junction + 15 feather + 0 plain",
+     "check": "tests/proof/proof-topo-ends.mjs",
+     "observes": "the whole geometry build over the shipped 5W pack: the feather class comes from computeBoundaryEnds and the dead ends from computeDeadEnds, both drawing runs from the factory inside that build"
+    },
+    {
+     "behaviour": "crIdbPut still resolves false when its transaction errors or aborts - both ends now settle through the one shared fail handler",
+     "case": "an error transaction resolves false and closes the database",
+     "check": "tests/proof/proof-idb-put-settle.mjs",
+     "observes": "crIdbPut extracted verbatim against a hand-fired fake database - complete, error, abort, throw and no-database cases; a res(true) fail settle reddened exactly the error and abort cases (receipt r3)"
+    },
+    {
+     "behaviour": "a map press still releases identically on pointerup and pointercancel - the two handlers are now the one shared release in onMapReady",
+     "case": "F2 camera follows with location on and NO run started",
+     "check": "tests/browser/drive126.mjs",
+     "observes": "the follow family runs the real press lifecycle on the live map with GPS follow on: presses pause the follow through the shared handlers and releases clear the press for the next one"
+    },
+    {
+     "behaviour": "offsetLine still offsets in the engine's XY space - its inline coordinate copy now calls the shared XYOf",
+     "case": "offsets along its hand-listed window",
+     "check": "tests/proof/proof-mut-offset.mjs",
+     "observes": "offsetLine extracted verbatim with XYOf in its prelude, graded against hand-listed windows; a component swap in XYOf reddened seven cases (receipt garden-batch04-proof-mut-offset-r1)"
+    },
+    {
+     "behaviour": "cornerTouchSlices and throughTouch still test chain membership the same way - the test each carried is now the one shared partnerMem",
+     "case": "3b: the census is the ground truth - 68 run ends = 53 junction + 15 feather + 0 plain",
+     "check": "tests/proof/proof-topo-ends.mjs",
+     "observes": "the full geometry build consumes both touch paths and the classified end census grades their output; proof-1259, proof-1267 and the judging fixtures run the same build"
+    },
+    {
+     "behaviour": "the night background still paints body and the map alike - the standalone body.night rule is grouped into the body.night #map seat after the boot rule",
+     "case": "Leg A: the night background paints body and map alike (the grouped night rule)",
+     "check": "tests/browser/drive234.mjs",
+     "observes": "computed background-color read on live body and #map elements in a night boot - both rgb(20, 23, 29); a one-step colour change reddened only this case (receipt garden-batch04-drive234-night-r2)"
+    },
+    {
+     "behaviour": "a sheet's transition still drops to none while dragging and while the keyboard is up - the two rules are one grouped rule",
+     "case": "N35 the sheet transition freezes while dragging and while the keyboard is up (the grouped freeze rule)",
+     "check": "tests/browser/drive145.mjs",
+     "observes": "computed transition-duration on the live Pace sheet: base spec non-zero, 0s with .dragging forced, 0s with body.kb forced; dropping body.kb .sheet reddened only the keyboard read (receipt r2)"
+    },
+    {
+     "behaviour": "the route menu still freezes its transition under .notrans and under a theme swap - notrans is grouped into the theme-swap freeze rule",
+     "case": "Leg A: theme-swap and notrans both freeze the menu transition (the grouped freeze rule)",
+     "check": "tests/browser/drive234.mjs",
+     "observes": "computed transition-duration on the live #routeMenu with html.theme-swap forced and with .notrans forced - 0s both ways; dropping the rule's !important reddened only this case (receipt r2)"
+    },
+    {
+     "behaviour": "app chrome still does not exist in the paint while booting - the html.boot hide rule is grouped with the body.creating hide list",
+     "case": "Leg A: app chrome is display:none while the boot class holds (the grouped boot rule)",
+     "check": "tests/browser/drive234.mjs",
+     "observes": "the pre-boot sampler reads #hud's computed display from the first tick - none while the boot class holds, displayed after it lifts; a :not(#hud) exemption reddened only this case (receipt r2)"
+    },
+    {
+     "behaviour": "app chrome still does not exist in the paint while creating - the body.creating hide list is the same grouped rule as the boot hide",
+     "case": "A2b THE APP CHROME IS COMPUTED HIDDEN IN THE PICK STAGE",
+     "check": "tests/browser/drive155.mjs",
+     "observes": "computed display on live #tabBar, #hud and #nightBtn in the real pick stage - all none; nightBtn discriminates (its own rule displays it as a grid) and dropping its selector reddened only this case"
+    }
+   ],
+   "files": {
+    "parts/app2.js": "af69be3830750b6677ffc3adc0c9a2bc214ae62a3ecf1e39fb3aea532524cfbf",
+    "parts/app3.js": "bbcb8e2c668628211494b3d49b63e36cba15018042765becab06b6e1d5e64448",
+    "parts/app4.js": "0914f70f8fd6cb9888346abcf3f3dd59d8663519c61cdaa20c9c55e4385a684f",
+    "parts/app5.js": "b3d519fce0a97378ccb19e7346cc7184374541d618f8acbe6ac3bb97d5f348b1",
+    "parts/create-cache.js": "8d0e79fe4756db53410a9e1ba75e3a95265630b2a0c919b41fa1f5ec905e5f23",
+    "parts/create-packs.js": "d5c92683ffe460465e9fd3347c7aa4c1a13328691b0d81d33bd1836b1a7c113a",
+    "parts/create-pick.js": "2936ce2dc019e427fb72405d0dc3b306b6db038b51c23f9812c2d90a4417660f",
+    "parts/engine.js": "9c86667d3b326cfc0296fc61b064f028e738377733048c86766935d19f546a55",
+    "parts/head.html": "8a41432efb073aba0d944f0d2345dbc56140d23e2c8bdd32791e32a5a68006fb"
+   },
+   "issued": "2026-12-17"
+  },
+  {
+   "id": "garden-batch04-2026-12-17-r3",
+   "kind": "cut",
+   "surface": "garden campaign batch 4: shared JS helpers (hrefOf, swControlWait, fontSyms, notoStack, makeRunsOf, partnerMem, XYOf adoption, two shared handlers) and four grouped CSS rules in parts/head.html",
+   "cut": "the duplicated function bodies and CSS rule bodies the batch replaced with shared helpers and grouped selectors",
+   "changed": [
+    "parts/app2.js",
+    "parts/app3.js",
+    "parts/app4.js",
+    "parts/app5.js",
+    "parts/create-cache.js",
+    "parts/create-packs.js",
+    "parts/create-pick.js",
+    "parts/engine.js",
+    "parts/head.html"
+   ],
+   "rows": [
+    {
+     "behaviour": "the offline pack download still keys every saved file by its URL-normalized href - app4's two copies and app5's migration copy now all call the one shared hrefOf",
+     "case": "glyph entry survived under its normalized (%20) key",
+     "check": "tests/proof/proof-pack-cache-c01.mjs",
+     "observes": "the real xPre handler extracted verbatim with the shared hrefOf in its chain, run end to end: the glyph URL survives only under its normalized key (receipt garden-batch04-proof-pack-cache-c01-r1)"
+    },
+    {
+     "behaviour": "the preload handler and the app5 warm-up still wait out the same service-worker controllerchange promise, now the one shared swControlWait",
+     "case": "pack turn acquired before the registration refresh and the manifest build",
+     "check": "tests/proof/proof-pack-cache-c01.mjs",
+     "observes": "the handler's evaluated chain includes the shared swControlWait source and its async prelude runs in the asserted order; offline-e2e runs the same wait live on the real page at both seats"
+    },
+    {
+     "behaviour": "pickFontFromStyle still hands GLP the road layer's Noto stack, reading the style through the shared fontSyms/notoStack pair",
+     "case": "pickFontFromStyle prefers the road layer Noto stack",
+     "check": "tests/proof/proof-font-helpers.mjs",
+     "observes": "fontSyms, notoStack and pickFontFromStyle extracted verbatim and driven over fixture styles; a return-false notoStack reddened four cases (receipt garden-batch04-proof-font-helpers-r3)"
+    },
+    {
+     "behaviour": "crPoiFont still returns the first Noto stack in the style, now through the same shared fontSyms/notoStack pair as the road labels",
+     "case": "crPoiFont returns the first Noto stack",
+     "check": "tests/proof/proof-font-helpers.mjs",
+     "observes": "crPoiFont extracted verbatim from create-pick.js and driven over the same fixtures - first-Noto, first-symbol and coded-fallback cases all read its real return"
+    },
+    {
+     "behaviour": "computeBoundaryEnds and computeDeadEnds still walk the same memoised runs - the runsOf each carried privately now comes from the one makeRunsOf factory",
+     "case": "3b: the census is the ground truth - 68 run ends = 53 junction + 15 feather + 0 plain",
+     "check": "tests/proof/proof-topo-ends.mjs",
+     "observes": "the whole geometry build over the shipped 5W pack: the feather class comes from computeBoundaryEnds and the dead ends from computeDeadEnds, both drawing runs from the factory inside that build"
+    },
+    {
+     "behaviour": "crIdbPut still resolves false when its transaction errors or aborts - both ends now settle through the one shared fail handler",
+     "case": "an error transaction resolves false and closes the database",
+     "check": "tests/proof/proof-idb-put-settle.mjs",
+     "observes": "crIdbPut extracted verbatim against a hand-fired fake database - complete, error, abort, throw and no-database cases; a res(true) fail settle reddened exactly the error and abort cases (receipt r3)"
+    },
+    {
+     "behaviour": "a map press still releases identically on pointerup and pointercancel - the two handlers are now the one shared release in onMapReady",
+     "case": "F2 camera follows with location on and NO run started",
+     "check": "tests/browser/drive126.mjs",
+     "observes": "the follow family runs the real press lifecycle on the live map with GPS follow on: presses pause the follow through the shared handlers and releases clear the press for the next one"
+    },
+    {
+     "behaviour": "offsetLine still offsets in the engine's XY space - its inline coordinate copy now calls the shared XYOf",
+     "case": "offsets along its hand-listed window",
+     "check": "tests/proof/proof-mut-offset.mjs",
+     "observes": "offsetLine extracted verbatim with XYOf in its prelude, graded against hand-listed windows; a component swap in XYOf reddened seven cases (receipt garden-batch04-proof-mut-offset-r1)"
+    },
+    {
+     "behaviour": "cornerTouchSlices and throughTouch still test chain membership the same way - the test each carried is now the one shared partnerMem",
+     "case": "3b: the census is the ground truth - 68 run ends = 53 junction + 15 feather + 0 plain",
+     "check": "tests/proof/proof-topo-ends.mjs",
+     "observes": "the full geometry build consumes both touch paths and the classified end census grades their output; proof-1259, proof-1267 and the judging fixtures run the same build"
+    },
+    {
+     "behaviour": "the night background still paints body and the map alike - the standalone body.night rule is grouped into the body.night #map seat after the boot rule",
+     "case": "Leg A: the night background paints body and map alike (the grouped night rule)",
+     "check": "tests/browser/drive234.mjs",
+     "observes": "computed background-color read on live body and #map elements in a night boot - both rgb(20, 23, 29); a one-step colour change reddened only this case (receipt garden-batch04-drive234-night-r2)"
+    },
+    {
+     "behaviour": "a sheet's transition still drops to none while dragging and while the keyboard is up - the two rules are one grouped rule",
+     "case": "N35 the sheet transition freezes while dragging and while the keyboard is up (the grouped freeze rule)",
+     "check": "tests/browser/drive145.mjs",
+     "observes": "computed transition-duration on the live Pace sheet: base spec non-zero, 0s with .dragging forced, 0s with body.kb forced; dropping body.kb .sheet reddened only the keyboard read (receipt r2)"
+    },
+    {
+     "behaviour": "the route menu still freezes its transition under .notrans and under a theme swap - notrans is grouped into the theme-swap freeze rule",
+     "case": "Leg A: theme-swap and notrans both freeze the menu transition (the grouped freeze rule)",
+     "check": "tests/browser/drive234.mjs",
+     "observes": "computed transition-duration on the live #routeMenu with html.theme-swap forced and with .notrans forced - 0s both ways; dropping the rule's !important reddened only this case (receipt r2)"
+    },
+    {
+     "behaviour": "app chrome still does not exist in the paint while booting - the html.boot hide rule is grouped with the body.creating hide list",
+     "case": "Leg A: app chrome is display:none while the boot class holds (the grouped boot rule)",
+     "check": "tests/browser/drive234.mjs",
+     "observes": "the pre-boot sampler reads #hud's computed display from the first tick - none while the boot class holds, displayed after it lifts; a :not(#hud) exemption reddened only this case (receipt r2)"
+    },
+    {
+     "behaviour": "app chrome still does not exist in the paint while creating - the body.creating hide list is the same grouped rule as the boot hide",
+     "case": "A2b THE APP CHROME IS COMPUTED HIDDEN IN THE PICK STAGE",
+     "check": "tests/browser/drive155.mjs",
+     "observes": "computed display on live #tabBar, #hud and #nightBtn in the real pick stage - all none; nightBtn discriminates (its own rule displays it as a grid) and dropping its selector reddened only this case"
+    }
+   ],
+   "files": {
+    "parts/app2.js": "ef603be37108a42dd1b495ed306c847cd294d128b562b8aa045ebdad0cef0451",
+    "parts/app3.js": "57e2e559b600ba467f4fbad180ca4eb5d4287ed32df6425a12b74c8b2b4ec7c7",
+    "parts/app4.js": "e1d89f0ef962f110920c330987a7b75941c25f01e88cf3abd25f207791731fbe",
+    "parts/app5.js": "b3d519fce0a97378ccb19e7346cc7184374541d618f8acbe6ac3bb97d5f348b1",
+    "parts/create-cache.js": "8d0e79fe4756db53410a9e1ba75e3a95265630b2a0c919b41fa1f5ec905e5f23",
+    "parts/create-packs.js": "cb165fe9795a336d56a3a984291ae1ce0a1bf8a6fdde1a83b5f1d45310f87121",
+    "parts/create-pick.js": "2936ce2dc019e427fb72405d0dc3b306b6db038b51c23f9812c2d90a4417660f",
+    "parts/engine.js": "cdb898aad5a262679296d38ed26869c272870b978ed4bc16749d47ca3c773d7c",
+    "parts/head.html": "8a41432efb073aba0d944f0d2345dbc56140d23e2c8bdd32791e32a5a68006fb"
+   },
+   "issued": "2026-12-17"
+  },
+  {
+   "id": "garden-batch04-2026-12-17-r4",
+   "kind": "cut",
+   "surface": "garden campaign batch 4: shared JS helpers (hrefOf, swControlWait, fontSyms, notoStack, makeRunsOf, partnerMem, XYOf adoption, two shared handlers) and four grouped CSS rules in parts/head.html",
+   "cut": "the duplicated function bodies and CSS rule bodies the batch replaced with shared helpers and grouped selectors",
+   "changed": [
+    "parts/app2.js",
+    "parts/app3.js",
+    "parts/app4.js",
+    "parts/app5.js",
+    "parts/create-cache.js",
+    "parts/create-packs.js",
+    "parts/create-pick.js",
+    "parts/engine.js",
+    "parts/head.html"
+   ],
+   "rows": [
+    {
+     "behaviour": "the offline pack download still keys every saved file by its URL-normalized href - app4's two copies and app5's migration copy now all call the one shared hrefOf",
+     "case": "glyph entry survived under its normalized (%20) key",
+     "check": "tests/proof/proof-pack-cache-c01.mjs",
+     "observes": "the real xPre handler extracted verbatim with the shared hrefOf in its chain, run end to end: the glyph URL survives only under its normalized key (receipt garden-batch04-proof-pack-cache-c01-r1)"
+    },
+    {
+     "behaviour": "the preload handler and the app5 warm-up still wait out the same service-worker controllerchange promise, now the one shared swControlWait",
+     "case": "pack turn acquired before the registration refresh and the manifest build",
+     "check": "tests/proof/proof-pack-cache-c01.mjs",
+     "observes": "the handler's evaluated chain includes the shared swControlWait source and its async prelude runs in the asserted order; offline-e2e runs the same wait live on the real page at both seats"
+    },
+    {
+     "behaviour": "pickFontFromStyle still hands GLP the road layer's Noto stack, reading the style through the shared fontSyms/notoStack pair",
+     "case": "pickFontFromStyle prefers the road layer Noto stack",
+     "check": "tests/proof/proof-font-helpers.mjs",
+     "observes": "fontSyms, notoStack and pickFontFromStyle extracted verbatim and driven over fixture styles; a return-false notoStack reddened four cases (receipt garden-batch04-proof-font-helpers-r3)"
+    },
+    {
+     "behaviour": "crPoiFont still returns the first Noto stack in the style, now through the same shared fontSyms/notoStack pair as the road labels",
+     "case": "crPoiFont returns the first Noto stack",
+     "check": "tests/proof/proof-font-helpers.mjs",
+     "observes": "crPoiFont extracted verbatim from create-pick.js and driven over the same fixtures - first-Noto, first-symbol and coded-fallback cases all read its real return"
+    },
+    {
+     "behaviour": "computeBoundaryEnds and computeDeadEnds still walk the same memoised runs - the runsOf each carried privately now comes from the one makeRunsOf factory",
+     "case": "3b: the census is the ground truth - 68 run ends = 53 junction + 15 feather + 0 plain",
+     "check": "tests/proof/proof-topo-ends.mjs",
+     "observes": "the whole geometry build over the shipped 5W pack: the feather class comes from computeBoundaryEnds and the dead ends from computeDeadEnds, both drawing runs from the factory inside that build"
+    },
+    {
+     "behaviour": "crIdbPut still resolves false when its transaction errors or aborts - both ends now settle through the one shared fail handler",
+     "case": "an error transaction resolves false and closes the database",
+     "check": "tests/proof/proof-idb-put-settle.mjs",
+     "observes": "crIdbPut extracted verbatim against a hand-fired fake database - complete, error, abort, throw and no-database cases; a res(true) fail settle reddened exactly the error and abort cases (receipt r3)"
+    },
+    {
+     "behaviour": "a map press still releases identically on pointerup and pointercancel - the two handlers are now the one shared release in onMapReady",
+     "case": "F2 camera follows with location on and NO run started",
+     "check": "tests/browser/drive126.mjs",
+     "observes": "the follow family runs the real press lifecycle on the live map with GPS follow on: presses pause the follow through the shared handlers and releases clear the press for the next one"
+    },
+    {
+     "behaviour": "offsetLine still offsets in the engine's XY space - its inline coordinate copy now calls the shared XYOf",
+     "case": "offsets along its hand-listed window",
+     "check": "tests/proof/proof-mut-offset.mjs",
+     "observes": "offsetLine extracted verbatim with XYOf in its prelude, graded against hand-listed windows; a component swap in XYOf reddened seven cases (receipt garden-batch04-proof-mut-offset-r1)"
+    },
+    {
+     "behaviour": "cornerTouchSlices and throughTouch still test chain membership the same way - the test each carried is now the one shared partnerMem",
+     "case": "3b: the census is the ground truth - 68 run ends = 53 junction + 15 feather + 0 plain",
+     "check": "tests/proof/proof-topo-ends.mjs",
+     "observes": "the full geometry build consumes both touch paths and the classified end census grades their output; proof-1259, proof-1267 and the judging fixtures run the same build"
+    },
+    {
+     "behaviour": "the night background still paints body and the map alike - the standalone body.night rule is grouped into the body.night #map seat after the boot rule",
+     "case": "Leg A: the night background paints body and map alike (the grouped night rule)",
+     "check": "tests/browser/drive234.mjs",
+     "observes": "computed background-color read on live body and #map elements in a night boot - both rgb(20, 23, 29); a one-step colour change reddened only this case (receipt garden-batch04-drive234-night-r2)"
+    },
+    {
+     "behaviour": "a sheet's transition still drops to none while dragging and while the keyboard is up - the two rules are one grouped rule",
+     "case": "N35 the sheet transition freezes while dragging and while the keyboard is up (the grouped freeze rule)",
+     "check": "tests/browser/drive145.mjs",
+     "observes": "computed transition-duration on the live Pace sheet: base spec non-zero, 0s with .dragging forced, 0s with body.kb forced; dropping body.kb .sheet reddened only the keyboard read (receipt r2)"
+    },
+    {
+     "behaviour": "the route menu still freezes its transition under .notrans and under a theme swap - notrans is grouped into the theme-swap freeze rule",
+     "case": "Leg A: theme-swap and notrans both freeze the menu transition (the grouped freeze rule)",
+     "check": "tests/browser/drive234.mjs",
+     "observes": "computed transition-duration on the live #routeMenu with html.theme-swap forced and with .notrans forced - 0s both ways; dropping the rule's !important reddened only this case (receipt r2)"
+    },
+    {
+     "behaviour": "app chrome still does not exist in the paint while booting - the html.boot hide rule is grouped with the body.creating hide list",
+     "case": "Leg A: app chrome is display:none while the boot class holds (the grouped boot rule)",
+     "check": "tests/browser/drive234.mjs",
+     "observes": "the pre-boot sampler reads #hud's computed display from the first tick - none while the boot class holds, displayed after it lifts; a :not(#hud) exemption reddened only this case (receipt r2)"
+    },
+    {
+     "behaviour": "app chrome still does not exist in the paint while creating - the body.creating hide list is the same grouped rule as the boot hide",
+     "case": "A2b THE APP CHROME IS COMPUTED HIDDEN IN THE PICK STAGE",
+     "check": "tests/browser/drive155.mjs",
+     "observes": "computed display on live #tabBar, #hud and #nightBtn in the real pick stage - all none; nightBtn discriminates (its own rule displays it as a grid) and dropping its selector reddened only this case"
+    }
+   ],
+   "files": {
+    "parts/app2.js": "ef603be37108a42dd1b495ed306c847cd294d128b562b8aa045ebdad0cef0451",
+    "parts/app3.js": "57e2e559b600ba467f4fbad180ca4eb5d4287ed32df6425a12b74c8b2b4ec7c7",
+    "parts/app4.js": "224a8305aff20c6633723ef6c3724fc1929321848f33fefa2f9cc6d76f7b3c8a",
+    "parts/app5.js": "b3d519fce0a97378ccb19e7346cc7184374541d618f8acbe6ac3bb97d5f348b1",
+    "parts/create-cache.js": "8d0e79fe4756db53410a9e1ba75e3a95265630b2a0c919b41fa1f5ec905e5f23",
+    "parts/create-packs.js": "f1f4156743418e11367f700d5c6abc22a5ece11ac65e2d5b760303b538a321f1",
+    "parts/create-pick.js": "2936ce2dc019e427fb72405d0dc3b306b6db038b51c23f9812c2d90a4417660f",
+    "parts/engine.js": "56e7ad61a19c938e7f3306ae50351b30be1f9db08554293f341f741f3dee5a26",
+    "parts/head.html": "8a41432efb073aba0d944f0d2345dbc56140d23e2c8bdd32791e32a5a68006fb"
+   },
+   "issued": "2026-12-17"
   }
  ]
 }

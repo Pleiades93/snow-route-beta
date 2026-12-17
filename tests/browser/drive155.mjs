@@ -129,6 +129,10 @@ const readyA = await pickVaughanFromList();
 const visA = await visState();
 ok('A2 THE SEARCH BAR AND THE BOTTOM SHEET ARE COMPUTED VISIBLE IN THE PICK STAGE: after the active delete, Create -> Select from list -> Vaughan reaches a ready pick stage with #createBar and #createSheet actually displayed (computed style, not just the .on class the 1.86 boot rule overrides) | ready: ' + readyA + ' | ' + JSON.stringify(visA),
   readyA === true && visA.bar === 'flex' && visA.sheet === 'flex' && visA.htmlBoot === false);
+const chromeA = await J(`({ tabBar: getComputedStyle(document.getElementById('tabBar')).display,`
+  + ` hud: getComputedStyle(document.getElementById('hud')).display, nightBtn: getComputedStyle(document.getElementById('nightBtn')).display })`);
+ok('A2b THE APP CHROME IS COMPUTED HIDDEN IN THE PICK STAGE: while body.creating holds, #tabBar, #hud and #nightBtn compute to display:none under the grouped rule (#nightBtn discriminates) | ' + JSON.stringify(chromeA),
+  chromeA.tabBar === 'none' && chromeA.hud === 'none' && chromeA.nightBtn === 'none');
 await typeStreet('Bordeaux');
 const resA = await poll(`document.querySelectorAll('#createResults .crResult').length >= 1`, 15000);
 const resVisA = await J(`({ results: getComputedStyle(document.getElementById('createResults')).display, first: (document.querySelector('#createResults .crResult') || {}).textContent || '' })`);

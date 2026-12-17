@@ -16455,6 +16455,1026 @@
     "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
    },
    "issued": "garden campaign batch 3 (2026-12-17): four shared helpers extracted (revStrand, fadeFeat, kbSync reference, crBoxKnown) and six CSS groups; census taken at the batch's final parts bytes"
+  },
+  {
+   "id": "garden-batch04-2026-12-17",
+   "kind": "app",
+   "anchors": {
+    "elements": [
+     "map",
+     "routeMenu",
+     "dock",
+     "tabBar",
+     "hud",
+     "selPop",
+     "mapNote",
+     "chips",
+     "nightBtn",
+     "centreBtn"
+    ],
+    "functions": [
+     "hrefOf",
+     "swControlWait",
+     "fontSyms",
+     "notoStack",
+     "pickFontFromStyle",
+     "crPoiFont",
+     "makeRunsOf",
+     "partnerMem",
+     "offsetLine",
+     "crIdbPut",
+     "migratePack"
+    ],
+    "guards": []
+   },
+   "changed": [
+    "parts/app2.js",
+    "parts/app3.js",
+    "parts/app4.js",
+    "parts/app5.js",
+    "parts/create-cache.js",
+    "parts/create-packs.js",
+    "parts/create-pick.js",
+    "parts/engine.js",
+    "parts/head.html"
+   ],
+   "rows": [
+    {
+     "id": "caller:crIdbPut:parts/create-cache.js:crCacheSaveCell",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - crIdbPut() is called from crCacheSaveCell in parts/create-cache.js",
+     "status": "covered",
+     "note": "covered: crCacheSaveCell calls crIdbPut unchanged; inside crIdbPut the error and abort ends now share the one fail settle the delete path already used, and proof-idb-put-settle (new this batch) runs the real crIdbPut against complete, error, abort, throw and no-database fakes."
+    },
+    {
+     "id": "caller:crPoiFont:parts/create-pick.js:ensureCrPoiLayers",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - crPoiFont() is called from ensureCrPoiLayers in parts/create-pick.js",
+     "status": "covered",
+     "note": "covered: crPoiFont now reads the style through the shared fontSyms/notoStack seated in app2.js; proof-font-helpers (new this batch) runs the real crPoiFont against fixture styles - first-Noto, first-symbol and coded-fallback cases."
+    },
+    {
+     "id": "caller:fontSyms:parts/app2.js:pickFontFromStyle",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - fontSyms() is called from pickFontFromStyle in parts/app2.js",
+     "status": "covered",
+     "note": "covered: proof-font-helpers asserts fontSyms keeps only symbol layers carrying a text font, and pins pickFontFromStyle's stack choice in three fixture worlds (road Noto, any Noto, road fallback)."
+    },
+    {
+     "id": "caller:fontSyms:parts/create-pick.js:crPoiFont",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - fontSyms() is called from crPoiFont in parts/create-pick.js",
+     "status": "covered",
+     "note": "covered: the same proof-font-helpers cases run crPoiFont over the shared fontSyms - it skips non-Noto stacks in order and falls back to the first symbol stack."
+    },
+    {
+     "id": "caller:hrefOf:parts/app4.js:xPre:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - hrefOf() is called from xPre:click in parts/app4.js",
+     "status": "covered",
+     "note": "covered: proof-pack-cache-c01 extracts the real click handler plus the shared hrefOf and runs the offline download end to end (normalized %20 keys, prune, fingerprint); an identity hrefOf mutation reddened it (receipt garden-batch04-proof-pack-cache-c01-r1)."
+    },
+    {
+     "id": "caller:makeRunsOf:parts/create-packs.js:computeBoundaryEnds",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - makeRunsOf() is called from computeBoundaryEnds in parts/create-packs.js",
+     "status": "covered",
+     "note": "covered: makeRunsOf returns the same memoised runsOf both end-finders carried privately; proof-topo-ends' end census (the feather class comes from computeBoundaryEnds) and selftest-judging-fixtures run the real geometry build over it."
+    },
+    {
+     "id": "caller:makeRunsOf:parts/create-packs.js:computeDeadEnds",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - makeRunsOf() is called from computeDeadEnds in parts/create-packs.js",
+     "status": "covered",
+     "note": "covered: computeDeadEnds draws its runsOf from the same factory instance shape; the topo census and judging fixtures exercise the dead-end path in the same full build."
+    },
+    {
+     "id": "caller:migratePack:parts/create-packs.js:top-level",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - migratePack() is called from top-level in parts/create-packs.js",
+     "status": "covered",
+     "note": "covered: migratePack's inline URL normalizer became list.map(hrefOf), the shared app4 helper with identical semantics; offline-e2e E19/E20 run pack migration end to end on the real page."
+    },
+    {
+     "id": "caller:notoStack:parts/app2.js:pickFontFromStyle",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - notoStack() is called from pickFontFromStyle in parts/app2.js",
+     "status": "covered",
+     "note": "covered: proof-font-helpers pins notoStack directly and through both pickers; a return-false mutation reddened four of its cases (receipt garden-batch04-proof-font-helpers-r1)."
+    },
+    {
+     "id": "caller:offsetLine:parts/engine.js:stitched",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - offsetLine() is called from stitched in parts/engine.js",
+     "status": "covered",
+     "note": "covered: offsetLine now maps the shared XYOf instead of its inline copy; proof-mut-offset extracts offsetLine with XYOf and checks hand-listed offset windows (component-swap mutation receipt garden-batch04-proof-mut-offset-r1)."
+    },
+    {
+     "id": "caller:partnerMem:parts/engine.js:cornerTouchSlices",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - partnerMem() is called from cornerTouchSlices in parts/engine.js",
+     "status": "covered",
+     "note": "covered: partnerMem is the verbatim membership test both touch paths carried; proof-topo-ends, proof-1259, proof-1267 and selftest-judging-fixtures run the full geometry build where cornerTouchSlices consumes it."
+    },
+    {
+     "id": "caller:partnerMem:parts/engine.js:throughTouch",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - partnerMem() is called from throughTouch in parts/engine.js",
+     "status": "covered",
+     "note": "covered: throughTouch calls the same shared partnerMem; the same geometry proofs and fixtures exercise the through-touch path in the full build."
+    },
+    {
+     "id": "caller:pickFontFromStyle:parts/app2.js:map:load",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - pickFontFromStyle() is called from map:load in parts/app2.js",
+     "status": "covered",
+     "note": "covered: drive124 runs pickFontFromStyle in-page on the loaded map; proof-font-helpers pins which stack it hands GLP in each fixture world."
+    },
+    {
+     "id": "caller:swControlWait:parts/app4.js:xPre:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - swControlWait() is called from xPre:click in parts/app4.js",
+     "status": "covered",
+     "note": "covered: proof-pack-cache-c01 evaluates the handler with the shared swControlWait source in its chain, and offline-e2e exercises the service-worker controller wait on the real page."
+    },
+    {
+     "id": "caller:swControlWait:parts/app5.js:top-level",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - swControlWait() is called from top-level in parts/app5.js",
+     "status": "covered",
+     "note": "covered: the app5 warm-up now calls the same shared swControlWait promise; offline-e2e's warm-path cases run it on the real page."
+    },
+    {
+     "id": "gesture:parts/app2.js:map:load",
+     "kind": "gesture",
+     "source": "derived: handler scan - the map load handler in parts/app2.js touches pickFontFromStyle without dismissing it",
+     "status": "covered",
+     "note": "covered: the batch's app2 edit is confined to the font helpers read at style load; drive124 exercises the map-load path including the in-page pickFontFromStyle call."
+    },
+    {
+     "id": "gesture:parts/app2.js:map:move",
+     "kind": "gesture",
+     "source": "derived: handler scan - the map move handler in parts/app2.js touches chips without dismissing it",
+     "status": "na",
+     "note": "na: no map:move handler changed in this batch - the row derives only because the anchors name app2 functions; the font helpers run at style load, never on move."
+    },
+    {
+     "id": "theme:centreBtn",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #centreBtn has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "covered: centreBtn is a seat of the grouped boot/creating hide rule; the rule itself is convicted by drive234's boot sampler read (hud) and drive155 A2b's creating read (nightBtn), both computed-style reads on live elements."
+    },
+    {
+     "id": "theme:chips",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #chips has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "covered: chips is a seat of the same grouped boot/creating hide rule, convicted by the drive234 boot read and drive155 A2b creating read named above."
+    },
+    {
+     "id": "theme:dock",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #dock has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "covered: dock is a seat of the same grouped boot/creating hide rule, convicted by the drive234 boot read and drive155 A2b creating read named above."
+    },
+    {
+     "id": "theme:hud",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #hud has a day rule and a body.night rule",
+     "status": "covered",
+     "note": "covered: drive234's sampler reads hud's computed display from the first tick - none while the boot class holds, displayed once it lifts (receipt garden-batch04-drive234-boot-r1); drive155 A2b also reads it in the pick stage."
+    },
+    {
+     "id": "theme:map",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #map has a day rule and a body.night rule",
+     "status": "covered",
+     "note": "covered: drive234 leg A reads the map element's computed night background - rgb(20, 23, 29), the grouped night rule's colour (receipt garden-batch04-drive234-night-r1)."
+    },
+    {
+     "id": "theme:mapNote",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #mapNote has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "covered: mapNote is a seat of the same grouped boot/creating hide rule, convicted by the drive234 boot read and drive155 A2b creating read named above."
+    },
+    {
+     "id": "theme:nightBtn",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #nightBtn has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "covered: drive155 A2b reads nightBtn's computed display in the pick stage - none under the grouped creating rule, grid by its own rule when the selector is dropped (receipt garden-batch04-drive155-creating-r1)."
+    },
+    {
+     "id": "theme:routeMenu",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #routeMenu has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "covered: drive234 leg A reads routeMenu's computed transition duration under html.theme-swap and under its own notrans class - 0s both ways under the grouped freeze rule (receipt garden-batch04-drive234-freeze-r1)."
+    },
+    {
+     "id": "theme:selPop",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #selPop has a day rule and a body.night rule",
+     "status": "covered",
+     "note": "covered: selPop is a seat of the same grouped boot/creating hide rule, convicted by the drive234 boot read and drive155 A2b creating read named above."
+    },
+    {
+     "id": "theme:tabBar",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #tabBar has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "covered: drive155 A2b reads tabBar's computed display in the pick stage - none while body.creating holds."
+    }
+   ],
+   "files": {
+    "parts/app1.js": "927daa904e87fc412ca94a28ec031d060afd2db9a7ace993ea79977e8a0825d1",
+    "parts/app2.js": "af69be3830750b6677ffc3adc0c9a2bc214ae62a3ecf1e39fb3aea532524cfbf",
+    "parts/app3.js": "bbcb8e2c668628211494b3d49b63e36cba15018042765becab06b6e1d5e64448",
+    "parts/app4.js": "0914f70f8fd6cb9888346abcf3f3dd59d8663519c61cdaa20c9c55e4385a684f",
+    "parts/app5.js": "b3d519fce0a97378ccb19e7346cc7184374541d618f8acbe6ac3bb97d5f348b1",
+    "parts/brand-snow.js": "2a421c3d4ac2c47455dae4988a4d7aea0204638a51e8a52b19c088e7f26e6db9",
+    "parts/create-cache.js": "8d0e79fe4756db53410a9e1ba75e3a95265630b2a0c919b41fa1f5ec905e5f23",
+    "parts/create-citydata.js": "b674f7b1b2066d46ac79cdf20658d5ba71ec4b5e0616f0ef92853486080248e1",
+    "parts/create-fetch.js": "7c3688ffd0e8a83f88377548654d4c65c5e43c49fdf81c1945a208a161e65f7a",
+    "parts/create-packs.js": "d5c92683ffe460465e9fd3347c7aa4c1a13328691b0d81d33bd1836b1a7c113a",
+    "parts/create-pick.js": "2936ce2dc019e427fb72405d0dc3b306b6db038b51c23f9812c2d90a4417660f",
+    "parts/create-save.js": "f84ccb213df2c923a16a500603dc9b6b6e462058820f53c0a796bfbb2c731c99",
+    "parts/data.js": "b0ba66e297ee43e1caa4339ee607775ebf38cfeafd5c15bd8c0efcc0fae75545",
+    "parts/engine.js": "9c86667d3b326cfc0296fc61b064f028e738377733048c86766935d19f546a55",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "c9e3ea877e127c056ca0d5ec35098ed2acc9647b56ec842a92acb3eae6ef66eb",
+    "parts/head.html": "4a0d9578a5f07cd34db22d6926215485461723efceffb9cbf1a8343de03055c7",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-12-17"
+  },
+  {
+   "id": "garden-batch04-2026-12-17-r2",
+   "kind": "app",
+   "anchors": {
+    "elements": [
+     "map",
+     "routeMenu",
+     "dock",
+     "tabBar",
+     "hud",
+     "selPop",
+     "mapNote",
+     "chips",
+     "nightBtn",
+     "centreBtn"
+    ],
+    "functions": [
+     "hrefOf",
+     "swControlWait",
+     "fontSyms",
+     "notoStack",
+     "pickFontFromStyle",
+     "crPoiFont",
+     "makeRunsOf",
+     "partnerMem",
+     "offsetLine",
+     "crIdbPut",
+     "migratePack"
+    ],
+    "guards": []
+   },
+   "changed": [
+    "parts/app2.js",
+    "parts/app3.js",
+    "parts/app4.js",
+    "parts/app5.js",
+    "parts/create-cache.js",
+    "parts/create-packs.js",
+    "parts/create-pick.js",
+    "parts/engine.js",
+    "parts/head.html"
+   ],
+   "rows": [
+    {
+     "id": "caller:crIdbPut:parts/create-cache.js:crCacheSaveCell",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - crIdbPut() is called from crCacheSaveCell in parts/create-cache.js",
+     "status": "covered",
+     "note": "covered: crCacheSaveCell calls crIdbPut unchanged; inside crIdbPut the error and abort ends now share the one fail settle the delete path already used, and proof-idb-put-settle (new this batch) runs the real crIdbPut against complete, error, abort, throw and no-database fakes."
+    },
+    {
+     "id": "caller:crPoiFont:parts/create-pick.js:ensureCrPoiLayers",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - crPoiFont() is called from ensureCrPoiLayers in parts/create-pick.js",
+     "status": "covered",
+     "note": "covered: crPoiFont now reads the style through the shared fontSyms/notoStack seated in app2.js; proof-font-helpers (new this batch) runs the real crPoiFont against fixture styles - first-Noto, first-symbol and coded-fallback cases."
+    },
+    {
+     "id": "caller:fontSyms:parts/app2.js:pickFontFromStyle",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - fontSyms() is called from pickFontFromStyle in parts/app2.js",
+     "status": "covered",
+     "note": "covered: proof-font-helpers asserts fontSyms keeps only symbol layers carrying a text font, and pins pickFontFromStyle's stack choice in three fixture worlds (road Noto, any Noto, road fallback)."
+    },
+    {
+     "id": "caller:fontSyms:parts/create-pick.js:crPoiFont",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - fontSyms() is called from crPoiFont in parts/create-pick.js",
+     "status": "covered",
+     "note": "covered: the same proof-font-helpers cases run crPoiFont over the shared fontSyms - it skips non-Noto stacks in order and falls back to the first symbol stack."
+    },
+    {
+     "id": "caller:hrefOf:parts/app4.js:xPre:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - hrefOf() is called from xPre:click in parts/app4.js",
+     "status": "covered",
+     "note": "covered: proof-pack-cache-c01 extracts the real click handler plus the shared hrefOf and runs the offline download end to end (normalized %20 keys, prune, fingerprint); an identity hrefOf mutation reddened it (receipt garden-batch04-proof-pack-cache-c01-r1)."
+    },
+    {
+     "id": "caller:makeRunsOf:parts/create-packs.js:computeBoundaryEnds",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - makeRunsOf() is called from computeBoundaryEnds in parts/create-packs.js",
+     "status": "covered",
+     "note": "covered: makeRunsOf returns the same memoised runsOf both end-finders carried privately; proof-topo-ends' end census (the feather class comes from computeBoundaryEnds) and selftest-judging-fixtures run the real geometry build over it."
+    },
+    {
+     "id": "caller:makeRunsOf:parts/create-packs.js:computeDeadEnds",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - makeRunsOf() is called from computeDeadEnds in parts/create-packs.js",
+     "status": "covered",
+     "note": "covered: computeDeadEnds draws its runsOf from the same factory instance shape; the topo census and judging fixtures exercise the dead-end path in the same full build."
+    },
+    {
+     "id": "caller:migratePack:parts/create-packs.js:top-level",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - migratePack() is called from top-level in parts/create-packs.js",
+     "status": "covered",
+     "note": "covered: migratePack's inline URL normalizer became list.map(hrefOf), the shared app4 helper with identical semantics; offline-e2e E19/E20 run pack migration end to end on the real page."
+    },
+    {
+     "id": "caller:notoStack:parts/app2.js:pickFontFromStyle",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - notoStack() is called from pickFontFromStyle in parts/app2.js",
+     "status": "covered",
+     "note": "covered: proof-font-helpers pins notoStack directly and through both pickers; a return-false mutation reddened four of its cases (receipt garden-batch04-proof-font-helpers-r2)."
+    },
+    {
+     "id": "caller:offsetLine:parts/engine.js:stitched",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - offsetLine() is called from stitched in parts/engine.js",
+     "status": "covered",
+     "note": "covered: offsetLine now maps the shared XYOf instead of its inline copy; proof-mut-offset extracts offsetLine with XYOf and checks hand-listed offset windows (component-swap mutation receipt garden-batch04-proof-mut-offset-r1)."
+    },
+    {
+     "id": "caller:partnerMem:parts/engine.js:cornerTouchSlices",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - partnerMem() is called from cornerTouchSlices in parts/engine.js",
+     "status": "covered",
+     "note": "covered: partnerMem is the verbatim membership test both touch paths carried; proof-topo-ends, proof-1259, proof-1267 and selftest-judging-fixtures run the full geometry build where cornerTouchSlices consumes it."
+    },
+    {
+     "id": "caller:partnerMem:parts/engine.js:throughTouch",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - partnerMem() is called from throughTouch in parts/engine.js",
+     "status": "covered",
+     "note": "covered: throughTouch calls the same shared partnerMem; the same geometry proofs and fixtures exercise the through-touch path in the full build."
+    },
+    {
+     "id": "caller:pickFontFromStyle:parts/app2.js:map:load",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - pickFontFromStyle() is called from map:load in parts/app2.js",
+     "status": "covered",
+     "note": "covered: drive124 runs pickFontFromStyle in-page on the loaded map; proof-font-helpers pins which stack it hands GLP in each fixture world."
+    },
+    {
+     "id": "caller:swControlWait:parts/app4.js:xPre:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - swControlWait() is called from xPre:click in parts/app4.js",
+     "status": "covered",
+     "note": "covered: proof-pack-cache-c01 evaluates the handler with the shared swControlWait source in its chain, and offline-e2e exercises the service-worker controller wait on the real page."
+    },
+    {
+     "id": "caller:swControlWait:parts/app5.js:top-level",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - swControlWait() is called from top-level in parts/app5.js",
+     "status": "covered",
+     "note": "covered: the app5 warm-up now calls the same shared swControlWait promise; offline-e2e's warm-path cases run it on the real page."
+    },
+    {
+     "id": "gesture:parts/app2.js:map:load",
+     "kind": "gesture",
+     "source": "derived: handler scan - the map load handler in parts/app2.js touches pickFontFromStyle without dismissing it",
+     "status": "covered",
+     "note": "covered: the batch's app2 edit is confined to the font helpers read at style load; drive124 exercises the map-load path including the in-page pickFontFromStyle call."
+    },
+    {
+     "id": "gesture:parts/app2.js:map:move",
+     "kind": "gesture",
+     "source": "derived: handler scan - the map move handler in parts/app2.js touches chips without dismissing it",
+     "status": "na",
+     "note": "na: no map:move handler changed in this batch - the row derives only because the anchors name app2 functions; the font helpers run at style load, never on move."
+    },
+    {
+     "id": "theme:centreBtn",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #centreBtn has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "covered: centreBtn is a seat of the grouped boot/creating hide rule; the rule itself is convicted by drive234's boot sampler read (hud) and drive155 A2b's creating read (nightBtn), both computed-style reads on live elements."
+    },
+    {
+     "id": "theme:chips",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #chips has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "covered: chips is a seat of the same grouped boot/creating hide rule, convicted by the drive234 boot read and drive155 A2b creating read named above."
+    },
+    {
+     "id": "theme:dock",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #dock has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "covered: dock is a seat of the same grouped boot/creating hide rule, convicted by the drive234 boot read and drive155 A2b creating read named above."
+    },
+    {
+     "id": "theme:hud",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #hud has a day rule and a body.night rule",
+     "status": "covered",
+     "note": "covered: drive234's sampler reads hud's computed display from the first tick - none while the boot class holds, displayed once it lifts (receipt garden-batch04-drive234-boot-r2); drive155 A2b also reads it in the pick stage."
+    },
+    {
+     "id": "theme:map",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #map has a day rule and a body.night rule",
+     "status": "covered",
+     "note": "covered: drive234 leg A reads the map element's computed night background - rgb(20, 23, 29), the grouped night rule's colour (receipt garden-batch04-drive234-night-r2)."
+    },
+    {
+     "id": "theme:mapNote",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #mapNote has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "covered: mapNote is a seat of the same grouped boot/creating hide rule, convicted by the drive234 boot read and drive155 A2b creating read named above."
+    },
+    {
+     "id": "theme:nightBtn",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #nightBtn has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "covered: drive155 A2b reads nightBtn's computed display in the pick stage - none under the grouped creating rule, grid by its own rule when the selector is dropped (receipt garden-batch04-drive155-creating-r2)."
+    },
+    {
+     "id": "theme:routeMenu",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #routeMenu has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "covered: drive234 leg A reads routeMenu's computed transition duration under html.theme-swap and under its own notrans class - 0s both ways under the grouped freeze rule (receipt garden-batch04-drive234-freeze-r2)."
+    },
+    {
+     "id": "theme:selPop",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #selPop has a day rule and a body.night rule",
+     "status": "covered",
+     "note": "covered: selPop is a seat of the same grouped boot/creating hide rule, convicted by the drive234 boot read and drive155 A2b creating read named above."
+    },
+    {
+     "id": "theme:tabBar",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #tabBar has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "covered: drive155 A2b reads tabBar's computed display in the pick stage - none while body.creating holds."
+    }
+   ],
+   "files": {
+    "parts/app1.js": "927daa904e87fc412ca94a28ec031d060afd2db9a7ace993ea79977e8a0825d1",
+    "parts/app2.js": "af69be3830750b6677ffc3adc0c9a2bc214ae62a3ecf1e39fb3aea532524cfbf",
+    "parts/app3.js": "bbcb8e2c668628211494b3d49b63e36cba15018042765becab06b6e1d5e64448",
+    "parts/app4.js": "0914f70f8fd6cb9888346abcf3f3dd59d8663519c61cdaa20c9c55e4385a684f",
+    "parts/app5.js": "b3d519fce0a97378ccb19e7346cc7184374541d618f8acbe6ac3bb97d5f348b1",
+    "parts/brand-snow.js": "2a421c3d4ac2c47455dae4988a4d7aea0204638a51e8a52b19c088e7f26e6db9",
+    "parts/create-cache.js": "8d0e79fe4756db53410a9e1ba75e3a95265630b2a0c919b41fa1f5ec905e5f23",
+    "parts/create-citydata.js": "b674f7b1b2066d46ac79cdf20658d5ba71ec4b5e0616f0ef92853486080248e1",
+    "parts/create-fetch.js": "7c3688ffd0e8a83f88377548654d4c65c5e43c49fdf81c1945a208a161e65f7a",
+    "parts/create-packs.js": "d5c92683ffe460465e9fd3347c7aa4c1a13328691b0d81d33bd1836b1a7c113a",
+    "parts/create-pick.js": "2936ce2dc019e427fb72405d0dc3b306b6db038b51c23f9812c2d90a4417660f",
+    "parts/create-save.js": "f84ccb213df2c923a16a500603dc9b6b6e462058820f53c0a796bfbb2c731c99",
+    "parts/data.js": "b0ba66e297ee43e1caa4339ee607775ebf38cfeafd5c15bd8c0efcc0fae75545",
+    "parts/engine.js": "9c86667d3b326cfc0296fc61b064f028e738377733048c86766935d19f546a55",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "c9e3ea877e127c056ca0d5ec35098ed2acc9647b56ec842a92acb3eae6ef66eb",
+    "parts/head.html": "8a41432efb073aba0d944f0d2345dbc56140d23e2c8bdd32791e32a5a68006fb",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-12-17"
+  },
+  {
+   "id": "garden-batch04-2026-12-17-r3",
+   "kind": "app",
+   "anchors": {
+    "elements": [
+     "map",
+     "routeMenu",
+     "dock",
+     "tabBar",
+     "hud",
+     "selPop",
+     "mapNote",
+     "chips",
+     "nightBtn",
+     "centreBtn"
+    ],
+    "functions": [
+     "hrefOf",
+     "swControlWait",
+     "fontSyms",
+     "notoStack",
+     "pickFontFromStyle",
+     "crPoiFont",
+     "makeRunsOf",
+     "partnerMem",
+     "offsetLine",
+     "crIdbPut",
+     "migratePack"
+    ],
+    "guards": []
+   },
+   "changed": [
+    "parts/app2.js",
+    "parts/app3.js",
+    "parts/app4.js",
+    "parts/app5.js",
+    "parts/create-cache.js",
+    "parts/create-packs.js",
+    "parts/create-pick.js",
+    "parts/engine.js",
+    "parts/head.html"
+   ],
+   "rows": [
+    {
+     "id": "caller:crIdbPut:parts/create-cache.js:crCacheSaveCell",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - crIdbPut() is called from crCacheSaveCell in parts/create-cache.js",
+     "status": "covered",
+     "note": "covered: crCacheSaveCell calls crIdbPut unchanged; inside crIdbPut the error and abort ends now share the one fail settle the delete path already used, and proof-idb-put-settle (new this batch) runs the real crIdbPut against complete, error, abort, throw and no-database fakes."
+    },
+    {
+     "id": "caller:crPoiFont:parts/create-pick.js:ensureCrPoiLayers",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - crPoiFont() is called from ensureCrPoiLayers in parts/create-pick.js",
+     "status": "covered",
+     "note": "covered: crPoiFont now reads the style through the shared fontSyms/notoStack seated in app2.js; proof-font-helpers (new this batch) runs the real crPoiFont against fixture styles - first-Noto, first-symbol and coded-fallback cases."
+    },
+    {
+     "id": "caller:fontSyms:parts/app2.js:pickFontFromStyle",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - fontSyms() is called from pickFontFromStyle in parts/app2.js",
+     "status": "covered",
+     "note": "covered: proof-font-helpers asserts fontSyms keeps only symbol layers carrying a text font, and pins pickFontFromStyle's stack choice in three fixture worlds (road Noto, any Noto, road fallback)."
+    },
+    {
+     "id": "caller:fontSyms:parts/create-pick.js:crPoiFont",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - fontSyms() is called from crPoiFont in parts/create-pick.js",
+     "status": "covered",
+     "note": "covered: the same proof-font-helpers cases run crPoiFont over the shared fontSyms - it skips non-Noto stacks in order and falls back to the first symbol stack."
+    },
+    {
+     "id": "caller:hrefOf:parts/app4.js:xPre:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - hrefOf() is called from xPre:click in parts/app4.js",
+     "status": "covered",
+     "note": "covered: proof-pack-cache-c01 extracts the real click handler plus the shared hrefOf and runs the offline download end to end (normalized %20 keys, prune, fingerprint); an identity hrefOf mutation reddened it (receipt garden-batch04-proof-pack-cache-c01-r1)."
+    },
+    {
+     "id": "caller:makeRunsOf:parts/create-packs.js:computeBoundaryEnds",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - makeRunsOf() is called from computeBoundaryEnds in parts/create-packs.js",
+     "status": "covered",
+     "note": "covered: makeRunsOf returns the same memoised runsOf both end-finders carried privately; proof-topo-ends' end census (the feather class comes from computeBoundaryEnds) and selftest-judging-fixtures run the real geometry build over it."
+    },
+    {
+     "id": "caller:makeRunsOf:parts/create-packs.js:computeDeadEnds",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - makeRunsOf() is called from computeDeadEnds in parts/create-packs.js",
+     "status": "covered",
+     "note": "covered: computeDeadEnds draws its runsOf from the same factory instance shape; the topo census and judging fixtures exercise the dead-end path in the same full build."
+    },
+    {
+     "id": "caller:migratePack:parts/create-packs.js:top-level",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - migratePack() is called from top-level in parts/create-packs.js",
+     "status": "covered",
+     "note": "covered: migratePack's inline URL normalizer became list.map(hrefOf), the shared app4 helper with identical semantics; offline-e2e E19/E20 run pack migration end to end on the real page."
+    },
+    {
+     "id": "caller:notoStack:parts/app2.js:pickFontFromStyle",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - notoStack() is called from pickFontFromStyle in parts/app2.js",
+     "status": "covered",
+     "note": "covered: proof-font-helpers pins notoStack directly and through both pickers; a return-false mutation reddened four of its cases (receipt garden-batch04-proof-font-helpers-r3)."
+    },
+    {
+     "id": "caller:offsetLine:parts/engine.js:stitched",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - offsetLine() is called from stitched in parts/engine.js",
+     "status": "covered",
+     "note": "covered: offsetLine now maps the shared XYOf instead of its inline copy; proof-mut-offset extracts offsetLine with XYOf and checks hand-listed offset windows (component-swap mutation receipt garden-batch04-proof-mut-offset-r1)."
+    },
+    {
+     "id": "caller:partnerMem:parts/engine.js:cornerTouchSlices",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - partnerMem() is called from cornerTouchSlices in parts/engine.js",
+     "status": "covered",
+     "note": "covered: partnerMem is the verbatim membership test both touch paths carried; proof-topo-ends, proof-1259, proof-1267 and selftest-judging-fixtures run the full geometry build where cornerTouchSlices consumes it."
+    },
+    {
+     "id": "caller:partnerMem:parts/engine.js:throughTouch",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - partnerMem() is called from throughTouch in parts/engine.js",
+     "status": "covered",
+     "note": "covered: throughTouch calls the same shared partnerMem; the same geometry proofs and fixtures exercise the through-touch path in the full build."
+    },
+    {
+     "id": "caller:pickFontFromStyle:parts/app2.js:map:load",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - pickFontFromStyle() is called from map:load in parts/app2.js",
+     "status": "covered",
+     "note": "covered: drive124 runs pickFontFromStyle in-page on the loaded map; proof-font-helpers pins which stack it hands GLP in each fixture world."
+    },
+    {
+     "id": "caller:swControlWait:parts/app4.js:xPre:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - swControlWait() is called from xPre:click in parts/app4.js",
+     "status": "covered",
+     "note": "covered: proof-pack-cache-c01 evaluates the handler with the shared swControlWait source in its chain, and offline-e2e exercises the service-worker controller wait on the real page."
+    },
+    {
+     "id": "caller:swControlWait:parts/app5.js:top-level",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - swControlWait() is called from top-level in parts/app5.js",
+     "status": "covered",
+     "note": "covered: the app5 warm-up now calls the same shared swControlWait promise; offline-e2e's warm-path cases run it on the real page."
+    },
+    {
+     "id": "gesture:parts/app2.js:map:load",
+     "kind": "gesture",
+     "source": "derived: handler scan - the map load handler in parts/app2.js touches pickFontFromStyle without dismissing it",
+     "status": "covered",
+     "note": "covered: the batch's app2 edit is confined to the font helpers read at style load; drive124 exercises the map-load path including the in-page pickFontFromStyle call."
+    },
+    {
+     "id": "gesture:parts/app2.js:map:move",
+     "kind": "gesture",
+     "source": "derived: handler scan - the map move handler in parts/app2.js touches chips without dismissing it",
+     "status": "na",
+     "note": "na: no map:move handler changed in this batch - the row derives only because the anchors name app2 functions; the font helpers run at style load, never on move."
+    },
+    {
+     "id": "theme:centreBtn",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #centreBtn has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "covered: centreBtn is a seat of the grouped boot/creating hide rule; the rule itself is convicted by drive234's boot sampler read (hud) and drive155 A2b's creating read (nightBtn), both computed-style reads on live elements."
+    },
+    {
+     "id": "theme:chips",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #chips has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "covered: chips is a seat of the same grouped boot/creating hide rule, convicted by the drive234 boot read and drive155 A2b creating read named above."
+    },
+    {
+     "id": "theme:dock",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #dock has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "covered: dock is a seat of the same grouped boot/creating hide rule, convicted by the drive234 boot read and drive155 A2b creating read named above."
+    },
+    {
+     "id": "theme:hud",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #hud has a day rule and a body.night rule",
+     "status": "covered",
+     "note": "covered: drive234's sampler reads hud's computed display from the first tick - none while the boot class holds, displayed once it lifts (receipt garden-batch04-drive234-boot-r2); drive155 A2b also reads it in the pick stage."
+    },
+    {
+     "id": "theme:map",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #map has a day rule and a body.night rule",
+     "status": "covered",
+     "note": "covered: drive234 leg A reads the map element's computed night background - rgb(20, 23, 29), the grouped night rule's colour (receipt garden-batch04-drive234-night-r2)."
+    },
+    {
+     "id": "theme:mapNote",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #mapNote has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "covered: mapNote is a seat of the same grouped boot/creating hide rule, convicted by the drive234 boot read and drive155 A2b creating read named above."
+    },
+    {
+     "id": "theme:nightBtn",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #nightBtn has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "covered: drive155 A2b reads nightBtn's computed display in the pick stage - none under the grouped creating rule, grid by its own rule when the selector is dropped (receipt garden-batch04-drive155-creating-r2)."
+    },
+    {
+     "id": "theme:routeMenu",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #routeMenu has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "covered: drive234 leg A reads routeMenu's computed transition duration under html.theme-swap and under its own notrans class - 0s both ways under the grouped freeze rule (receipt garden-batch04-drive234-freeze-r2)."
+    },
+    {
+     "id": "theme:selPop",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #selPop has a day rule and a body.night rule",
+     "status": "covered",
+     "note": "covered: selPop is a seat of the same grouped boot/creating hide rule, convicted by the drive234 boot read and drive155 A2b creating read named above."
+    },
+    {
+     "id": "theme:tabBar",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #tabBar has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "covered: drive155 A2b reads tabBar's computed display in the pick stage - none while body.creating holds."
+    }
+   ],
+   "files": {
+    "parts/app1.js": "927daa904e87fc412ca94a28ec031d060afd2db9a7ace993ea79977e8a0825d1",
+    "parts/app2.js": "ef603be37108a42dd1b495ed306c847cd294d128b562b8aa045ebdad0cef0451",
+    "parts/app3.js": "57e2e559b600ba467f4fbad180ca4eb5d4287ed32df6425a12b74c8b2b4ec7c7",
+    "parts/app4.js": "e1d89f0ef962f110920c330987a7b75941c25f01e88cf3abd25f207791731fbe",
+    "parts/app5.js": "b3d519fce0a97378ccb19e7346cc7184374541d618f8acbe6ac3bb97d5f348b1",
+    "parts/brand-snow.js": "2a421c3d4ac2c47455dae4988a4d7aea0204638a51e8a52b19c088e7f26e6db9",
+    "parts/create-cache.js": "8d0e79fe4756db53410a9e1ba75e3a95265630b2a0c919b41fa1f5ec905e5f23",
+    "parts/create-citydata.js": "b674f7b1b2066d46ac79cdf20658d5ba71ec4b5e0616f0ef92853486080248e1",
+    "parts/create-fetch.js": "7c3688ffd0e8a83f88377548654d4c65c5e43c49fdf81c1945a208a161e65f7a",
+    "parts/create-packs.js": "cb165fe9795a336d56a3a984291ae1ce0a1bf8a6fdde1a83b5f1d45310f87121",
+    "parts/create-pick.js": "2936ce2dc019e427fb72405d0dc3b306b6db038b51c23f9812c2d90a4417660f",
+    "parts/create-save.js": "f84ccb213df2c923a16a500603dc9b6b6e462058820f53c0a796bfbb2c731c99",
+    "parts/data.js": "b0ba66e297ee43e1caa4339ee607775ebf38cfeafd5c15bd8c0efcc0fae75545",
+    "parts/engine.js": "cdb898aad5a262679296d38ed26869c272870b978ed4bc16749d47ca3c773d7c",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "c9e3ea877e127c056ca0d5ec35098ed2acc9647b56ec842a92acb3eae6ef66eb",
+    "parts/head.html": "8a41432efb073aba0d944f0d2345dbc56140d23e2c8bdd32791e32a5a68006fb",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-12-17"
+  },
+  {
+   "id": "garden-batch04-2026-12-17-r4",
+   "kind": "app",
+   "anchors": {
+    "elements": [
+     "map",
+     "routeMenu",
+     "dock",
+     "tabBar",
+     "hud",
+     "selPop",
+     "mapNote",
+     "chips",
+     "nightBtn",
+     "centreBtn"
+    ],
+    "functions": [
+     "hrefOf",
+     "swControlWait",
+     "fontSyms",
+     "notoStack",
+     "pickFontFromStyle",
+     "crPoiFont",
+     "makeRunsOf",
+     "partnerMem",
+     "offsetLine",
+     "crIdbPut",
+     "migratePack"
+    ],
+    "guards": []
+   },
+   "changed": [
+    "parts/app2.js",
+    "parts/app3.js",
+    "parts/app4.js",
+    "parts/app5.js",
+    "parts/create-cache.js",
+    "parts/create-packs.js",
+    "parts/create-pick.js",
+    "parts/engine.js",
+    "parts/head.html"
+   ],
+   "rows": [
+    {
+     "id": "caller:crIdbPut:parts/create-cache.js:crCacheSaveCell",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - crIdbPut() is called from crCacheSaveCell in parts/create-cache.js",
+     "status": "covered",
+     "note": "covered: crCacheSaveCell calls crIdbPut unchanged; inside crIdbPut the error and abort ends now share the one fail settle the delete path already used, and proof-idb-put-settle (new this batch) runs the real crIdbPut against complete, error, abort, throw and no-database fakes."
+    },
+    {
+     "id": "caller:crPoiFont:parts/create-pick.js:ensureCrPoiLayers",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - crPoiFont() is called from ensureCrPoiLayers in parts/create-pick.js",
+     "status": "covered",
+     "note": "covered: crPoiFont now reads the style through the shared fontSyms/notoStack seated in app2.js; proof-font-helpers (new this batch) runs the real crPoiFont against fixture styles - first-Noto, first-symbol and coded-fallback cases."
+    },
+    {
+     "id": "caller:fontSyms:parts/app2.js:pickFontFromStyle",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - fontSyms() is called from pickFontFromStyle in parts/app2.js",
+     "status": "covered",
+     "note": "covered: proof-font-helpers asserts fontSyms keeps only symbol layers carrying a text font, and pins pickFontFromStyle's stack choice in three fixture worlds (road Noto, any Noto, road fallback)."
+    },
+    {
+     "id": "caller:fontSyms:parts/create-pick.js:crPoiFont",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - fontSyms() is called from crPoiFont in parts/create-pick.js",
+     "status": "covered",
+     "note": "covered: the same proof-font-helpers cases run crPoiFont over the shared fontSyms - it skips non-Noto stacks in order and falls back to the first symbol stack."
+    },
+    {
+     "id": "caller:hrefOf:parts/app4.js:xPre:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - hrefOf() is called from xPre:click in parts/app4.js",
+     "status": "covered",
+     "note": "covered: proof-pack-cache-c01 extracts the real click handler plus the shared hrefOf and runs the offline download end to end (normalized %20 keys, prune, fingerprint); an identity hrefOf mutation reddened it (receipt garden-batch04-proof-pack-cache-c01-r1)."
+    },
+    {
+     "id": "caller:makeRunsOf:parts/create-packs.js:computeBoundaryEnds",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - makeRunsOf() is called from computeBoundaryEnds in parts/create-packs.js",
+     "status": "covered",
+     "note": "covered: makeRunsOf returns the same memoised runsOf both end-finders carried privately; proof-topo-ends' end census (the feather class comes from computeBoundaryEnds) and selftest-judging-fixtures run the real geometry build over it."
+    },
+    {
+     "id": "caller:makeRunsOf:parts/create-packs.js:computeDeadEnds",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - makeRunsOf() is called from computeDeadEnds in parts/create-packs.js",
+     "status": "covered",
+     "note": "covered: computeDeadEnds draws its runsOf from the same factory instance shape; the topo census and judging fixtures exercise the dead-end path in the same full build."
+    },
+    {
+     "id": "caller:migratePack:parts/create-packs.js:top-level",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - migratePack() is called from top-level in parts/create-packs.js",
+     "status": "covered",
+     "note": "covered: migratePack's inline URL normalizer became list.map(hrefOf), the shared app4 helper with identical semantics; offline-e2e E19/E20 run pack migration end to end on the real page."
+    },
+    {
+     "id": "caller:notoStack:parts/app2.js:pickFontFromStyle",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - notoStack() is called from pickFontFromStyle in parts/app2.js",
+     "status": "covered",
+     "note": "covered: proof-font-helpers pins notoStack directly and through both pickers; a return-false mutation reddened four of its cases (receipt garden-batch04-proof-font-helpers-r3)."
+    },
+    {
+     "id": "caller:offsetLine:parts/engine.js:stitched",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - offsetLine() is called from stitched in parts/engine.js",
+     "status": "covered",
+     "note": "covered: offsetLine now maps the shared XYOf instead of its inline copy; proof-mut-offset extracts offsetLine with XYOf and checks hand-listed offset windows (component-swap mutation receipt garden-batch04-proof-mut-offset-r1)."
+    },
+    {
+     "id": "caller:partnerMem:parts/engine.js:cornerTouchSlices",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - partnerMem() is called from cornerTouchSlices in parts/engine.js",
+     "status": "covered",
+     "note": "covered: partnerMem is the verbatim membership test both touch paths carried; proof-topo-ends, proof-1259, proof-1267 and selftest-judging-fixtures run the full geometry build where cornerTouchSlices consumes it."
+    },
+    {
+     "id": "caller:partnerMem:parts/engine.js:throughTouch",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - partnerMem() is called from throughTouch in parts/engine.js",
+     "status": "covered",
+     "note": "covered: throughTouch calls the same shared partnerMem; the same geometry proofs and fixtures exercise the through-touch path in the full build."
+    },
+    {
+     "id": "caller:pickFontFromStyle:parts/app2.js:map:load",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - pickFontFromStyle() is called from map:load in parts/app2.js",
+     "status": "covered",
+     "note": "covered: drive124 runs pickFontFromStyle in-page on the loaded map; proof-font-helpers pins which stack it hands GLP in each fixture world."
+    },
+    {
+     "id": "caller:swControlWait:parts/app4.js:xPre:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - swControlWait() is called from xPre:click in parts/app4.js",
+     "status": "covered",
+     "note": "covered: proof-pack-cache-c01 evaluates the handler with the shared swControlWait source in its chain, and offline-e2e exercises the service-worker controller wait on the real page."
+    },
+    {
+     "id": "caller:swControlWait:parts/app5.js:top-level",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - swControlWait() is called from top-level in parts/app5.js",
+     "status": "covered",
+     "note": "covered: the app5 warm-up now calls the same shared swControlWait promise; offline-e2e's warm-path cases run it on the real page."
+    },
+    {
+     "id": "gesture:parts/app2.js:map:load",
+     "kind": "gesture",
+     "source": "derived: handler scan - the map load handler in parts/app2.js touches pickFontFromStyle without dismissing it",
+     "status": "covered",
+     "note": "covered: the batch's app2 edit is confined to the font helpers read at style load; drive124 exercises the map-load path including the in-page pickFontFromStyle call."
+    },
+    {
+     "id": "gesture:parts/app2.js:map:move",
+     "kind": "gesture",
+     "source": "derived: handler scan - the map move handler in parts/app2.js touches chips without dismissing it",
+     "status": "na",
+     "note": "na: no map:move handler changed in this batch - the row derives only because the anchors name app2 functions; the font helpers run at style load, never on move."
+    },
+    {
+     "id": "theme:centreBtn",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #centreBtn has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "covered: centreBtn is a seat of the grouped boot/creating hide rule; the rule itself is convicted by drive234's boot sampler read (hud) and drive155 A2b's creating read (nightBtn), both computed-style reads on live elements."
+    },
+    {
+     "id": "theme:chips",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #chips has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "covered: chips is a seat of the same grouped boot/creating hide rule, convicted by the drive234 boot read and drive155 A2b creating read named above."
+    },
+    {
+     "id": "theme:dock",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #dock has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "covered: dock is a seat of the same grouped boot/creating hide rule, convicted by the drive234 boot read and drive155 A2b creating read named above."
+    },
+    {
+     "id": "theme:hud",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #hud has a day rule and a body.night rule",
+     "status": "covered",
+     "note": "covered: drive234's sampler reads hud's computed display from the first tick - none while the boot class holds, displayed once it lifts (receipt garden-batch04-drive234-boot-r2); drive155 A2b also reads it in the pick stage."
+    },
+    {
+     "id": "theme:map",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #map has a day rule and a body.night rule",
+     "status": "covered",
+     "note": "covered: drive234 leg A reads the map element's computed night background - rgb(20, 23, 29), the grouped night rule's colour (receipt garden-batch04-drive234-night-r2)."
+    },
+    {
+     "id": "theme:mapNote",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #mapNote has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "covered: mapNote is a seat of the same grouped boot/creating hide rule, convicted by the drive234 boot read and drive155 A2b creating read named above."
+    },
+    {
+     "id": "theme:nightBtn",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #nightBtn has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "covered: drive155 A2b reads nightBtn's computed display in the pick stage - none under the grouped creating rule, grid by its own rule when the selector is dropped (receipt garden-batch04-drive155-creating-r2)."
+    },
+    {
+     "id": "theme:routeMenu",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #routeMenu has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "covered: drive234 leg A reads routeMenu's computed transition duration under html.theme-swap and under its own notrans class - 0s both ways under the grouped freeze rule (receipt garden-batch04-drive234-freeze-r2)."
+    },
+    {
+     "id": "theme:selPop",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #selPop has a day rule and a body.night rule",
+     "status": "covered",
+     "note": "covered: selPop is a seat of the same grouped boot/creating hide rule, convicted by the drive234 boot read and drive155 A2b creating read named above."
+    },
+    {
+     "id": "theme:tabBar",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #tabBar has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "covered: drive155 A2b reads tabBar's computed display in the pick stage - none while body.creating holds."
+    }
+   ],
+   "files": {
+    "parts/app1.js": "927daa904e87fc412ca94a28ec031d060afd2db9a7ace993ea79977e8a0825d1",
+    "parts/app2.js": "ef603be37108a42dd1b495ed306c847cd294d128b562b8aa045ebdad0cef0451",
+    "parts/app3.js": "57e2e559b600ba467f4fbad180ca4eb5d4287ed32df6425a12b74c8b2b4ec7c7",
+    "parts/app4.js": "224a8305aff20c6633723ef6c3724fc1929321848f33fefa2f9cc6d76f7b3c8a",
+    "parts/app5.js": "b3d519fce0a97378ccb19e7346cc7184374541d618f8acbe6ac3bb97d5f348b1",
+    "parts/brand-snow.js": "2a421c3d4ac2c47455dae4988a4d7aea0204638a51e8a52b19c088e7f26e6db9",
+    "parts/create-cache.js": "8d0e79fe4756db53410a9e1ba75e3a95265630b2a0c919b41fa1f5ec905e5f23",
+    "parts/create-citydata.js": "b674f7b1b2066d46ac79cdf20658d5ba71ec4b5e0616f0ef92853486080248e1",
+    "parts/create-fetch.js": "7c3688ffd0e8a83f88377548654d4c65c5e43c49fdf81c1945a208a161e65f7a",
+    "parts/create-packs.js": "f1f4156743418e11367f700d5c6abc22a5ece11ac65e2d5b760303b538a321f1",
+    "parts/create-pick.js": "2936ce2dc019e427fb72405d0dc3b306b6db038b51c23f9812c2d90a4417660f",
+    "parts/create-save.js": "f84ccb213df2c923a16a500603dc9b6b6e462058820f53c0a796bfbb2c731c99",
+    "parts/data.js": "b0ba66e297ee43e1caa4339ee607775ebf38cfeafd5c15bd8c0efcc0fae75545",
+    "parts/engine.js": "56e7ad61a19c938e7f3306ae50351b30be1f9db08554293f341f741f3dee5a26",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "c9e3ea877e127c056ca0d5ec35098ed2acc9647b56ec842a92acb3eae6ef66eb",
+    "parts/head.html": "8a41432efb073aba0d944f0d2345dbc56140d23e2c8bdd32791e32a5a68006fb",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-12-17"
   }
  ]
 }

@@ -384,6 +384,11 @@ await sleep(150); const paceMid2 = await ev(`$('pacePanel').offsetHeight`);
 await sleep(600);
 const paceEnd2 = JSON.parse(await ev(`(() => JSON.stringify({ h: $('pacePanel').offsetHeight, full: $('pacePanel').classList.contains('full'), open: $('pacePanel').classList.contains('open') }))()`));
 ok('N33 drag down from full settles Pace at the HALF stop | mid ' + paceMid2 + ' end ' + JSON.stringify(paceEnd2), paceMid2 < 750 && Math.abs(paceEnd2.h - 450) <= 8 && paceEnd2.full === false && paceEnd2.open === true);
+const freezeSpec = JSON.parse(await ev(`(() => { const s = $('pacePanel'); const base = getComputedStyle(s).transitionDuration;`
+  + ` s.classList.add('dragging'); const drag = getComputedStyle(s).transitionDuration; s.classList.remove('dragging');`
+  + ` document.body.classList.add('kb'); const kb = getComputedStyle(s).transitionDuration; document.body.classList.remove('kb');`
+  + ` return JSON.stringify({ base, drag, kb }); })()`));
+ok('N35 the sheet transition freezes while dragging and while the keyboard is up (the grouped freeze rule) | ' + JSON.stringify(freezeSpec), freezeSpec.base !== '0s' && freezeSpec.drag === '0s' && freezeSpec.kb === '0s');
 await ev(`closeSheets()`); await sleep(600);
 
 R.exceptions = consoleLog.filter(c => c.type === 'EXCEPTION').map(c => String(c.text || '').slice(0, 200));

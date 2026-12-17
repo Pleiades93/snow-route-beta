@@ -40,8 +40,8 @@ async function crIdbPut(rec) {
       const tx = db.transaction(CR_IDB_STORE, 'readwrite');
       tx.objectStore(CR_IDB_STORE).put(rec);
       tx.oncomplete = () => { try { db.close(); } catch (e) {} res(true); };
-      tx.onerror = () => { try { db.close(); } catch (e) {} res(false); };
-      tx.onabort = () => { try { db.close(); } catch (e) {} res(false); };
+      const fail = () => { try { db.close(); } catch (e) {} res(false); }; // error and abort settle the same way
+      tx.onerror = fail; tx.onabort = fail;
     } catch (e) { try { db.close(); } catch (e2) {} res(false); }
   }));
 }

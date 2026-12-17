@@ -1112,8 +1112,8 @@ function crPoiFeatures() {
 /** @returns {string[]} */
 function crPoiFont() { // the basemap's own Noto stack, read the way pickFontFromStyle reads it - a guessed stack renders no text
   try {
-    const syms = (/** @type {any[]} */ ((map.getStyle().layers || []))).filter(l => l.type === 'symbol' && l.layout && l.layout['text-font']);
-    const pick = syms.find(l => /noto/i.test(l.layout['text-font'].join(' '))) || syms[0];
+    const syms = fontSyms();
+    const pick = syms.find(notoStack) || syms[0];
     if (pick) return pick.layout['text-font'];
   } catch (e) {}
   return ['Noto Sans Regular'];
