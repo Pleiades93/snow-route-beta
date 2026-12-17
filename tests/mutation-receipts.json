@@ -6610,7 +6610,7 @@
    "check": "tests/browser/run.mjs",
    "kind": "mutation",
    "files": {
-    "tests/browser/harness.mjs": "73221a1a6b876d0bdb065d3d70805ccb299a78a8d3669e5fccf29c4fffcd793a",
+    "tests/browser/harness.mjs": "1b42b45b16e4e76b25365150b6bce0cebe0a9741b957cdaa5b42d6f7cc5d531a",
     "tests/browser/run.mjs": "47e068cf9b598ee0608c5188cb5c66a87d250326ffce1de954f5dfb6eac6a47f",
     "tests/browser/selftest-runner.mjs": "51fef178d30f995da7cb6dd6e1a9f5a4eac3838a1cf00b4cc67f4a4e9e3131d6",
     "tests/browser/harness-create.mjs": "2ed247bf7203ebccb0d879633d968d7b7aa03ce8a3f82e34d9e166bc115fd45e",

@@ -4,13 +4,13 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "canonical_registry_sha256": "209a29124ebf204a941cfc1755604ae3949b0732d59b5786d12c427b9c98a8e4",
+  "canonical_registry_sha256": "c9a921021675b61195f135af9372ffcf2de459b681da67d27c990a7af0e3f7f2",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "canonical": 2094,
-   "included": 2061,
+   "canonical": 2096,
+   "included": 2063,
    "excluded_total": 33,
    "excluded_by_reason": {
     "target outside the repo tree": 18,
@@ -18423,6 +18423,24 @@
    "fix_id": "webgl-swiftshader-preflight",
    "id": "webgl-swiftshader-flag-offline",
    "pattern": "'--enable-unsafe-swiftshader'",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-17",
+   "file": "tests/browser/harness.mjs",
+   "fix": "CI flake-fix round (2026-12-17; Andrew's order after dead WebGL runners failed PR #327's shard 1 twice, PR #328's shard 8 and PR #329's shard 3): every browser harness launched Chrome with --disable-gpu and no SwiftShader opt-in, and CI resolves Chrome unpinned from the runner image (checks.yml 'Locate Chrome'). Proven locally (beta1/work/ci-flake-fixes-2026-12-17/RECORD.md): Chrome for Testing 158 creates SwiftShader WebGL contexts under the old flags, 159 returns null for both webgl2 and webgl - Chromium 159+ gates software WebGL behind --enable-unsafe-swiftshader - and runner-image rollout is gradual, which is why sibling shards in one battery differed and re-runs went green. The flag now rides every CI launch site (harness.mjs via the shared chromeArgs() list, harness-create.mjs, harness-http.mjs, e2e-offline.mjs, coldstart.mjs; scripts/live-walk.mjs is a manual tool and was left, named as debt in the round record). harness.mjs exports probeWebGL() (a context probe under chromeArgs(), the drives' own list) and run.mjs runs it before shard and full-roster runs: a runner that cannot create a context fails the shard at the preflight as INSUFFICIENT OBSERVATION (infrastructure) with the creation error captured, exit 3, zero drives run - never again sixteen poisoned drive failures. Staged: Chromium 159 behind a flag-stripping wrapper reproduces the verbatim CI error (GL_VENDOR = Disabled, BindToCurrentSequence failed) and the exit-3 classification; CHROME_BIN=/bin/false classifies the launch-failure path the same way; selftest-runner.mjs pins both. Named-drive runs skip the probe (debugging and selftests keep the drives' own verdicts). Codex P1 on PR #330 (verified and fixed in the same round): the probe's first bootstrap was a single-attempt copy, so a cold-start flake would have aborted a shard as infrastructure before launchDrive's 3-attempt retry ever ran; the launch + DevTools handshake now lives in one shared launchBrowser(profilePrefix, proxyArgs) called by both launchDrive and probeWebGL - staged with a fail-once Chrome wrapper (attempt 1 dies, attempt 2 recovers, preflight passes, drives run).",
+   "fix_id": "webgl-swiftshader-preflight",
+   "id": "webgl-shared-bootstrap",
+   "pattern": "async function launchBrowser(profilePrefix, proxyArgs) {",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-17",
+   "file": "tests/browser/harness.mjs",
+   "fix": "CI flake-fix round (2026-12-17; Andrew's order after dead WebGL runners failed PR #327's shard 1 twice, PR #328's shard 8 and PR #329's shard 3): every browser harness launched Chrome with --disable-gpu and no SwiftShader opt-in, and CI resolves Chrome unpinned from the runner image (checks.yml 'Locate Chrome'). Proven locally (beta1/work/ci-flake-fixes-2026-12-17/RECORD.md): Chrome for Testing 158 creates SwiftShader WebGL contexts under the old flags, 159 returns null for both webgl2 and webgl - Chromium 159+ gates software WebGL behind --enable-unsafe-swiftshader - and runner-image rollout is gradual, which is why sibling shards in one battery differed and re-runs went green. The flag now rides every CI launch site (harness.mjs via the shared chromeArgs() list, harness-create.mjs, harness-http.mjs, e2e-offline.mjs, coldstart.mjs; scripts/live-walk.mjs is a manual tool and was left, named as debt in the round record). harness.mjs exports probeWebGL() (a context probe under chromeArgs(), the drives' own list) and run.mjs runs it before shard and full-roster runs: a runner that cannot create a context fails the shard at the preflight as INSUFFICIENT OBSERVATION (infrastructure) with the creation error captured, exit 3, zero drives run - never again sixteen poisoned drive failures. Staged: Chromium 159 behind a flag-stripping wrapper reproduces the verbatim CI error (GL_VENDOR = Disabled, BindToCurrentSequence failed) and the exit-3 classification; CHROME_BIN=/bin/false classifies the launch-failure path the same way; selftest-runner.mjs pins both. Named-drive runs skip the probe (debugging and selftests keep the drives' own verdicts). Codex P1 on PR #330 (verified and fixed in the same round): the probe's first bootstrap was a single-attempt copy, so a cold-start flake would have aborted a shard as infrastructure before launchDrive's 3-attempt retry ever ran; the launch + DevTools handshake now lives in one shared launchBrowser(profilePrefix, proxyArgs) called by both launchDrive and probeWebGL - staged with a fail-once Chrome wrapper (attempt 1 dies, attempt 2 recovers, preflight passes, drives run). Codex P1+P2 on PR #330's second review (both verified, both fixed in the same round): the probe also carried a second copy of the CDP client (socket handshake, request transport, target create/attach) - now one shared connectCDP(wsUrl, onEvent) serves launchDrive (its console/exception/Log/Fetch routing rides onEvent) and the probe; and the probe's waits were unbounded (it runs before runOne installs the runner timeout, so a stalled socket or CDP reply would have burned the shard job's 45-minute timeout) - probeWebGL now races a 30 s deadline and resolves as infrastructure, staged with a stub that accepts the WebSocket upgrade and never answers CDP (exit 3 in ~30 s).",
+   "fix_id": "webgl-swiftshader-preflight",
+   "id": "webgl-shared-cdp",
+   "pattern": "async function connectCDP(wsUrl, onEvent = null) {",
    "type": "grep_present"
   }
  ]

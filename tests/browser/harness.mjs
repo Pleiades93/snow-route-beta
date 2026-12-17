@@ -71,6 +71,23 @@ async function launchBrowser(profilePrefix, proxyArgs) {
   return { proc, wsUrl };
 }
 
+// one CDP client for the drives and the WebGL probe: socket, request transport, target session
+async function connectCDP(wsUrl, onEvent = null) {
+  const ws = new WebSocket(wsUrl);
+  await new Promise(r => ws.addEventListener('open', r, { once: true }));
+  let nextId = 1;
+  const pending = new Map();
+  ws.addEventListener('message', ev => {
+    const msg = JSON.parse(ev.data);
+    if (msg.id && pending.has(msg.id)) { pending.get(msg.id)(msg); pending.delete(msg.id); }
+    else if (onEvent) onEvent(msg);
+  });
+  const send = (method, params = {}, sessionId) => new Promise(res => { const id = nextId++; pending.set(id, res); ws.send(JSON.stringify({ id, method, params, ...(sessionId ? { sessionId } : {}) })); });
+  const { result: { targetId } } = await send('Target.createTarget', { url: 'about:blank' });
+  const { result: { sessionId } } = await send('Target.attachToTarget', { targetId, flatten: true });
+  return { ws, send, sessionId };
+}
+
 // can this runner's Chrome create a WebGL context under the drives' own launch flags
 export async function probeWebGL() {
   const bridge = await ensureProxyBridge();
@@ -79,21 +96,21 @@ export async function probeWebGL() {
     : ['--no-proxy-server'];
   const { proc, wsUrl } = await launchBrowser('glprobe-', proxyArgs);
   try {
-    const ws = new WebSocket(wsUrl);
-    await new Promise(r => ws.addEventListener('open', r, { once: true }));
-    let nextId = 1; const pending = new Map();
-    ws.addEventListener('message', e => { const msg = JSON.parse(e.data); if (msg.id && pending.has(msg.id)) { pending.get(msg.id)(msg); pending.delete(msg.id); } });
-    const send = (method, params = {}, sessionId) => new Promise(res => { const id = nextId++; pending.set(id, res); ws.send(JSON.stringify({ id, method, params, ...(sessionId ? { sessionId } : {}) })); });
-    const { result: { targetId } } = await send('Target.createTarget', { url: 'about:blank' });
-    const { result: { sessionId } } = await send('Target.attachToTarget', { targetId, flatten: true });
-    const expr = `(() => new Promise(res => { let err = '';`
-      + ` const mk = kind => { const c = document.createElement('canvas'); c.addEventListener('webglcontextcreationerror', e => { err = e.statusMessage || 'webglcontextcreationerror'; }); return c.getContext(kind); };`
-      + ` const rend = gl => { if (!gl) return null; const d = gl.getExtension('WEBGL_debug_renderer_info'); return d ? String(gl.getParameter(d.UNMASKED_RENDERER_WEBGL)) : String(gl.getParameter(gl.RENDERER)); };`
-      + ` const g2 = mk('webgl2'); const g1 = mk('webgl'); res({ webgl2: rend(g2), webgl: rend(g1), error: err }); }))()`;
-    const r = await send('Runtime.evaluate', { expression: expr, returnByValue: true, awaitPromise: true }, sessionId);
-    if (r.result && r.result.exceptionDetails) throw new Error('probe evaluation threw');
-    const v = (r.result && r.result.result && r.result.result.value) || {};
-    return { ok: !!(v.webgl2 || v.webgl), webgl2: v.webgl2 || null, webgl: v.webgl || null, error: v.error || '' };
+    // the deadline bounds every wait below: a stalled socket or CDP reply must still resolve as infrastructure
+    const work = (async () => {
+      const { send, sessionId } = await connectCDP(wsUrl);
+      const expr = `(() => new Promise(res => { let err = '';`
+        + ` const mk = kind => { const c = document.createElement('canvas'); c.addEventListener('webglcontextcreationerror', e => { err = e.statusMessage || 'webglcontextcreationerror'; }); return c.getContext(kind); };`
+        + ` const rend = gl => { if (!gl) return null; const d = gl.getExtension('WEBGL_debug_renderer_info'); return d ? String(gl.getParameter(d.UNMASKED_RENDERER_WEBGL)) : String(gl.getParameter(gl.RENDERER)); };`
+        + ` const g2 = mk('webgl2'); const g1 = mk('webgl'); res({ webgl2: rend(g2), webgl: rend(g1), error: err }); }))()`;
+      const r = await send('Runtime.evaluate', { expression: expr, returnByValue: true, awaitPromise: true }, sessionId);
+      if (r.result && r.result.exceptionDetails) throw new Error('probe evaluation threw');
+      const v = (r.result && r.result.result && r.result.result.value) || {};
+      return { ok: !!(v.webgl2 || v.webgl), webgl2: v.webgl2 || null, webgl: v.webgl || null, error: v.error || '' };
+    })();
+    work.catch(() => {});
+    const deadline = new Promise((_, rej) => setTimeout(() => rej(new Error('the WebGL probe passed its 30 s deadline without a verdict')), 30000));
+    return await Promise.race([work, deadline]);
   } finally {
     try { proc.kill('SIGKILL'); } catch (e) {}
   }
@@ -149,15 +166,9 @@ export async function launchDrive({ patterns = PATTERNS_DEFAULT, page = process.
   const { proc, wsUrl } = await launchBrowser('v6profile-', proxyArgs);
   liveProcs.add(proc);
   proc.on('exit', () => liveProcs.delete(proc));
-const ws = new WebSocket(wsUrl);
-  await new Promise(r => ws.addEventListener('open', r, { once: true }));
-  let nextId = 1;
-  const pending = new Map();
   const consoleLog = [];
-  ws.addEventListener('message', ev => {
-    const msg = JSON.parse(ev.data);
-    if (msg.id && pending.has(msg.id)) { pending.get(msg.id)(msg); pending.delete(msg.id); }
-    else if (msg.method === 'Runtime.consoleAPICalled') {
+  const onEvent = msg => {
+    if (msg.method === 'Runtime.consoleAPICalled') {
       consoleLog.push({ type: msg.params.type, text: (msg.params.args || []).map(a => a.value !== undefined ? String(a.value) : (a.description || a.type)).join(' ') });
     } else if (msg.method === 'Runtime.exceptionThrown') {
       const d = msg.params.exceptionDetails;
@@ -167,13 +178,8 @@ const ws = new WebSocket(wsUrl);
     } else if (msg.method === 'Fetch.requestPaused') {
       handlePaused(msg.params);
     }
-  });
-  function send(method, params = {}, sessionId) {
-    const id = nextId++;
-    return new Promise(res => { pending.set(id, res); ws.send(JSON.stringify({ id, method, params, ...(sessionId ? { sessionId } : {}) })); });
-  }
-  const { result: { targetId } } = await send('Target.createTarget', { url: 'about:blank' });
-  const { result: { sessionId } } = await send('Target.attachToTarget', { targetId, flatten: true });
+  };
+  const { send, sessionId } = await connectCDP(wsUrl, onEvent);
   const S = sessionId;
 
   async function handlePaused(p) {
