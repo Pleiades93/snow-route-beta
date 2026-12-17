@@ -1227,10 +1227,6 @@
       "parts/head.html/#rmClose:active, #setClose:active"
     ],
     [
-      "parts/head.html/#crSearchIco",
-      "parts/head.html/.crPin"
-    ],
-    [
       "parts/head.html/#createBar.on",
       "parts/head.html/.csheet.on"
     ],
@@ -1404,11 +1400,7 @@
     ],
     [
       "parts/head.html/#selPop .selTxt",
-      "parts/head.html/.crStripTxt"
-    ],
-    [
-      "parts/head.html/#selPop .selTxt",
-      "parts/head.html/.m-togTxt"
+      "parts/head.html/.m-togTxt, .crStripTxt"
     ],
     [
       "parts/head.html/#selPop.hidden",
@@ -1459,22 +1451,6 @@
       "parts/head.html/.crPChip.sec"
     ],
     [
-      "parts/head.html/.crDot.primary",
-      "parts/head.html/.cvRow .dot-gold"
-    ],
-    [
-      "parts/head.html/.crDot.primary",
-      "parts/head.html/.srow.primary .dot"
-    ],
-    [
-      "parts/head.html/.crDot.sec",
-      "parts/head.html/.cvRow .dot-rose"
-    ],
-    [
-      "parts/head.html/.crPRow:last-child",
-      "parts/head.html/.crRow:last-child"
-    ],
-    [
       "parts/head.html/.crPSub",
       "parts/head.html/.crStripSub"
     ],
@@ -1487,40 +1463,12 @@
       "parts/head.html/body.snow-scene #snowCv ~ #routeMenu, body.snow-scene #snowCv ~ #setMenu"
     ],
     [
-      "parts/head.html/.crStripTxt",
-      "parts/head.html/.m-togTxt"
-    ],
-    [
       "parts/head.html/.csheet.on",
       "parts/head.html/.rmPane.on"
     ],
     [
-      "parts/head.html/.cvRow .cvNoteIco svg, .cvRow .cvNoteIco img, .cvRow .cvCamIco s~3d844f8aac569ec6",
-      "parts/head.html/.srow .nmNote svg, .srow .nmNote img"
-    ],
-    [
-      "parts/head.html/.cvRow .dot-done",
-      "parts/head.html/.m-switch.on"
-    ],
-    [
-      "parts/head.html/.cvRow .dot-done",
-      "parts/head.html/.srow.done .dot"
-    ],
-    [
-      "parts/head.html/.cvRow .dot-gold",
-      "parts/head.html/.srow.primary .dot"
-    ],
-    [
-      "parts/head.html/.m-navRow",
-      "parts/head.html/.m-togRow"
-    ],
-    [
       "parts/head.html/.m-statusLine .m-tick",
       "parts/head.html/.m-wnDot"
-    ],
-    [
-      "parts/head.html/.m-switch.on",
-      "parts/head.html/.srow.done .dot"
     ],
     [
       "parts/head.html/.modal.hidden",
@@ -2175,14 +2123,6 @@
       "parts/head.html/body.night #selStatus"
     ],
     [
-      "parts/head.html/body.night #filters",
-      "parts/head.html/body.night .gb-track"
-    ],
-    [
-      "parts/head.html/body.night #filters",
-      "parts/head.html/body.night .stBar"
-    ],
-    [
       "parts/head.html/body.night #gpsBtn.on",
       "parts/head.html/body.night .tabItem.rec"
     ],
@@ -2241,14 +2181,6 @@
     [
       "parts/head.html/body.night .cvHead .cvSub",
       "parts/head.html/body.night .statgrid .l"
-    ],
-    [
-      "parts/head.html/body.night .cvRow .dot-done",
-      "parts/head.html/body.night .srow.done .dot"
-    ],
-    [
-      "parts/head.html/body.night .gb-track",
-      "parts/head.html/body.night .stBar"
     ],
     [
       "parts/head.html/body.night .prow .sc-n",

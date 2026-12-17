@@ -9,6 +9,11 @@
   interpolation (linePtAt) through the engine host; five registry
   probes whose evidence files the Dec 16 cleanup deleted were
   retired (Andrew's ruling, 2026-12-17).
+- Garden campaign batch 2: seventeen duplicated CSS rule bodies
+  now ride grouped selectors - the state-dot colours, the night
+  track and night-mint faces, the note/camera icon box, the
+  settings row rules and the create pin and last-row rules.
+  No behaviour change.
 - Garden campaign batch 1: sixteen duplicated bodies now have one
   owner each - the engine's sign, crossing, marked-side and clip
   tests share helpers (signsAt, properCross, sideMarkedNear, one

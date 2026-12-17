@@ -6737,6 +6737,126 @@
     "parts/head.html": "dbb35ecd9a18eec18e5ecef8ce19456dcd0911db782739cd57efeb669a144b00"
    },
    "issued": "2026-12-17 garden campaign batch 01 r2"
+  },
+  {
+   "id": "garden-campaign-batch-02-2026-12-17",
+   "kind": "cut",
+   "surface": "parts/head.html CSS grouped selectors (garden campaign batch 2)",
+   "cut": "parts/head.html",
+   "changed": [
+    "parts/head.html"
+   ],
+   "rows": [
+    {
+     "behaviour": "A completed street row renders in its done state with its full done string; the dot's day mint now comes from the grouped .srow.done .dot, .cvRow .dot-done, .m-switch.on rule",
+     "case": "a completed street keeps its full done string in the status slot",
+     "check": "tests/browser/drive192.mjs",
+     "observes": "the Streets list after a street is marked done: the done row, its status text and its 9px dot rendered through the grouped mint rule, declarations identical to the separate rule it replaces"
+    },
+    {
+     "behaviour": "The note icon appears on exactly the street that carries note text, at the shared 14px icon box the grouped .srow .nmNote svg/img and .cvRow icon rule declares",
+     "case": "Save note writes through the same store, and the note icon appears on that street only",
+     "check": "tests/browser/drive192.mjs",
+     "observes": "the .nmNote host's display on the noted street versus an unnoted one after a save; the icon glyph sits in the grouped rule's 14px box"
+    },
+    {
+     "behaviour": "A saved clean's detail renders whole: head, sub-line with the long-form total time, and its street rows with their state dots (done mint, gold, rose) now wearing the grouped dot rules",
+     "case": "the sub-line ends with the total time in the long form, never a finish time",
+     "check": "tests/browser/drive258.mjs",
+     "observes": "the rendered clean detail in the Pace panel; its .cvRow dots take their colours from the grouped .cvRow .dot-done/.dot-gold/.dot-rose rules, declarations identical to the separate rules"
+    },
+    {
+     "behaviour": "The Settings Display and Sound pane renders its rows and its one switch: the toggle and nav rows share the grouped .m-togRow, .m-navRow layout rule and the switch's on mint rides the grouped day-mint rule",
+     "case": "no vibration row renders: one switch (Keep screen awake) and no Vibration label",
+     "check": "tests/browser/drive247.mjs",
+     "observes": "the rendered pane: one .m-switch, the Keep screen awake row present, no Vibration label; the rows lay out through the grouped row rule"
+    },
+    {
+     "behaviour": "At night the chrome flips to its dark faces: the grouped body.night rules (#26282d on #filters/.stBar/.gb-track, #9fd3ae on the done dots) carry the separate rules' declarations",
+     "case": "night mode: chrome flips to dark glass with bright icons",
+     "check": "tests/browser/drive125.mjs",
+     "observes": "the app under body.night: chrome surfaces computed from the grouped night rules, identical declarations to the separate rules they replace"
+    },
+    {
+     "behaviour": "The create preview lands with both picked streets and their count: rows render with their dots, pins and open last-row bottom, all from the grouped create rules",
+     "case": "Done lands in the shared preview (\"Review selection\") with both streets and the count",
+     "check": "tests/browser/drive150.mjs",
+     "observes": "the preview sheet after Done: two .crRow rows and the count text, rendered through the grouped create rules"
+    }
+   ],
+   "files": {
+    "parts/head.html": "221c500b982aab32cacb682ff737cef6a6dcff8aac55a608174ee670af1d7d8c"
+   },
+   "issued": "2026-12-17"
+  },
+  {
+   "id": "garden-campaign-batch-02-2026-12-17-r2",
+   "kind": "cut",
+   "surface": "parts/head.html CSS grouped selectors (garden campaign batch 2)",
+   "cut": "parts/head.html",
+   "changed": [
+    "parts/head.html"
+   ],
+   "rows": [
+    {
+     "behaviour": "A completed street row's dot wears the day mint from the grouped .srow.done .dot, .cvRow .dot-done, .m-switch.on rule",
+     "case": "a completed street keeps its full done string in the status slot",
+     "check": "tests/browser/drive192.mjs",
+     "observes": "S5 asserts the done dot's computed backgroundColor is rgb(6, 214, 160); mutation receipt garden-batch2-drive192-mint proves the read convicts a one-step colour change"
+    },
+    {
+     "behaviour": "A saved clean detail's done dots wear the same grouped day-mint rule in their .cvRow seat",
+     "case": "the detail rows done dots wear the mint from the grouped dot rule",
+     "check": "tests/browser/drive258.mjs",
+     "observes": "D6 asserts the detail's .dot-done computed backgroundColor is rgb(6, 214, 160); receipt garden-batch2-drive258-mint"
+    },
+    {
+     "behaviour": "An untouched primary street's dot wears the gold from the grouped .srow.primary .dot, .cvRow .dot-gold, .crDot.primary rule",
+     "case": "an untouched street reads an em dash; the Locate pill rides in the name row of every row; dots measure 9px",
+     "check": "tests/browser/drive192.mjs",
+     "observes": "S7 asserts the primary dot's computed backgroundColor is rgb(255, 194, 51); receipt garden-batch2-drive192-gold"
+    },
+    {
+     "behaviour": "The create preview's rows wear the grouped create rules: .crDot.primary gold, .crDot.sec rose, and the last row's open bottom from the grouped :last-child rule",
+     "case": "Done lands in the shared preview (\"Review selection\") with both streets and the count",
+     "check": "tests/browser/drive150.mjs",
+     "observes": "A8 asserts goldBg rgb(255, 194, 51), roseBg rgb(239, 71, 111) and lastBB 0px; receipts garden-batch2-drive150-gold, -rose, -lastchild"
+    },
+    {
+     "behaviour": "A create result row's pin sits in the flex seat the grouped #crSearchIco, .crPin rule declares",
+     "case": "search \"borde\" returns the fixture result (Bordeaux Drive, Vaughan)",
+     "check": "tests/browser/drive150.mjs",
+     "observes": "A2 asserts the result row's .crPin computed display is flex; receipt garden-batch2-drive150-pin"
+    },
+    {
+     "behaviour": "At night the grouped night rules carry their surfaces: #filters and .stBar wear #26282d (the grouped track rule, whose third seat is .gb-track) and a done dot wears the night mint #9fd3ae",
+     "case": "night mode: chrome flips to dark glass with bright icons",
+     "check": "tests/browser/drive125.mjs",
+     "observes": "S7 asserts filtersBg and stBarBg are rgb(38, 40, 45) and a .cvRow .dot-done probe reads rgb(159, 211, 174); receipts garden-batch2-drive125-nighttrack, -nightmint"
+    },
+    {
+     "behaviour": "The Settings pane's rows lay out through the grouped .m-togRow, .m-navRow rule, its text block takes the free width from the grouped .m-togTxt, .crStripTxt rule, and an on switch wears the grouped day mint",
+     "case": "the pane keeps its other rows (control)",
+     "check": "tests/browser/drive247.mjs",
+     "observes": "A2 asserts togDisplay flex, togTxtFlex 1 and an .m-switch.on probe's backgroundColor rgb(6, 214, 160); receipts garden-batch2-drive247-row, -txt, -mint"
+    },
+    {
+     "behaviour": "The note icon on a street row renders at the 14px box the grouped icon rule (street-row and clean-row svg/img seats) declares",
+     "case": "Save note writes through the same store, and the note icon appears on that street only",
+     "check": "tests/browser/drive192.mjs",
+     "observes": "S11 asserts the .nmNote icon's rendered width is 14; receipt garden-batch2-drive192-icon"
+    },
+    {
+     "behaviour": "The create strip's text block takes the free width from the grouped .m-togTxt, .crStripTxt rule in its strip seat",
+     "case": "the strip carrying the live counts",
+     "check": "tests/browser/drive156.mjs",
+     "observes": "B5 asserts the .crStripTxt computed flexGrow is 1; receipt garden-batch2-drive156-txt"
+    }
+   ],
+   "files": {
+    "parts/head.html": "221c500b982aab32cacb682ff737cef6a6dcff8aac55a608174ee670af1d7d8c"
+   },
+   "issued": "2026-12-17"
   }
  ]
 }

@@ -41,6 +41,7 @@ const D = await J(`(() => { const cv = $('cleanView'); const b = $('cvBackBtn');
     btnShown: !!b && getComputedStyle(b).display !== 'none',
     btnText: b ? b.textContent.replace(/\\s+/g, ' ').trim() : '',
     sub: cv.querySelector('.cvSub').textContent, ttl: cv.querySelector('.cvTtl').textContent,
+    dotDoneBg: (() => { const d = cv.querySelector('.cvRow .dot-done'); return d ? getComputedStyle(d).backgroundColor : ''; })(),
     wantTtl: fmtDate3(history[history.length - 1].at) }; })()`);
 ok('D1 the detail head carries no button of its own any more | ' + JSON.stringify(D), D.headBtn === false);
 ok('D2 the title-row button shows in the detail and reads as the Back button | ' + JSON.stringify(D),
@@ -49,6 +50,7 @@ ok('D3 the detail carries no meta block | ' + JSON.stringify(D), D.meta === fals
 ok('D4 the sub-line ends with the total time in the long form, never a finish time | ' + JSON.stringify(D),
   / · 34 streets · 3hr 16min$/.test(D.sub) && !D.sub.includes('finished'));
 ok('D5 the date beside it is unchanged | ' + JSON.stringify(D), D.ttl === D.wantTtl);
+ok('D6 the detail rows done dots wear the mint from the grouped dot rule | ' + JSON.stringify(D), D.dotDoneBg === 'rgb(6, 214, 160)');
 
 // ---------- geometry: insets, plane, box ----------
 const G = await J(`(() => { const panel = $('pacePanel'); const ttl = panel.querySelector('.sheetTitle'); const b = $('cvBackBtn');

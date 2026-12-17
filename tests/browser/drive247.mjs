@@ -17,10 +17,13 @@ await ev(`$('jobBtn').click(); true`);
 ok('A0b the Display and Sound pane opens', await poll(`$('setJobPane').classList.contains('on')`, 10000));
 const aExpr = `JSON.stringify({ switches: document.querySelectorAll('#setJobPane .m-switch').length,`
   + ` vibLabel: [...document.querySelectorAll('#setJobPane .m-togLbl')].some(e => e.textContent.indexOf('Vibration') >= 0),`
-  + ` awake: !!document.getElementById('swAwake'), chime: !!document.getElementById('chimeRow') })`;
+  + ` awake: !!document.getElementById('swAwake'), chime: !!document.getElementById('chimeRow'),`
+  + ` togDisplay: (document.querySelector('#setJobPane .m-togRow') ? getComputedStyle(document.querySelector('#setJobPane .m-togRow')).display : ''),`
+  + ` togTxtFlex: (document.querySelector('#setJobPane .m-togTxt') ? getComputedStyle(document.querySelector('#setJobPane .m-togTxt')).flexGrow : ''),`
+  + ` swOnBg: (() => { const p = document.createElement('button'); p.className = 'm-switch on'; document.body.appendChild(p); const v = getComputedStyle(p).backgroundColor; p.remove(); return v; })() })`;
 const a = JSON.parse(await ev(aExpr));
 ok('A1 no vibration row renders: one switch (Keep screen awake) and no Vibration label | ' + JSON.stringify(a), a.switches === 1 && a.vibLabel === false);
-ok('A2 the pane keeps its other rows (control) | ' + JSON.stringify(a), a.awake === true && a.chime === true);
+ok('A2 the pane keeps its other rows (control) | ' + JSON.stringify(a), a.awake === true && a.chime === true && a.togDisplay === 'flex' && a.togTxtFlex === '1' && a.swOnBg === 'rgb(6, 214, 160)');
 await ev(`$('setBack').click(); true`);
 
 // ---------- B: a persisted vib=true buzzes nothing while the switch is off ----------

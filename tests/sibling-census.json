@@ -16272,6 +16272,74 @@
    "issued": "2026-12-17 garden campaign batch 01"
   },
   {
+   "id": "garden-campaign-batch-02-2026-12-17",
+   "kind": "app",
+   "anchors": {
+    "elements": [
+     "filters",
+     "crSearchIco",
+     "crStrip",
+     "selPop"
+    ],
+    "functions": [],
+    "guards": []
+   },
+   "changed": [
+    "parts/head.html"
+   ],
+   "rows": [
+    {
+     "id": "theme:crSearchIco",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #crSearchIco has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "covered: #crSearchIco has no night rule before or after; its day rule now rides the grouped #crSearchIco, .crPin rule with the same declarations (display flex, flex none)."
+    },
+    {
+     "id": "theme:crStrip",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #crStrip has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "covered: #crStrip itself is untouched and has no night rule; its .crStripTxt child rule now rides the grouped .m-togTxt, .crStripTxt rule, same declarations."
+    },
+    {
+     "id": "theme:filters",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #filters has a day rule and a body.night rule",
+     "status": "covered",
+     "note": "covered: the day rule is untouched; the night face now comes from the one grouped body.night #filters, body.night .stBar, body.night .gb-track rule at the #filters seat, same #26282d declaration the three separate rules carried."
+    },
+    {
+     "id": "theme:selPop",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #selPop has a day rule and a body.night rule",
+     "status": "covered",
+     "note": "covered: no #selPop rule changed in this batch; its .selTxt rule is untouched (proof-pinned) - only its clone-pair partner changed identity when .m-togTxt and .crStripTxt grouped."
+    }
+   ],
+   "files": {
+    "parts/app1.js": "927daa904e87fc412ca94a28ec031d060afd2db9a7ace993ea79977e8a0825d1",
+    "parts/app2.js": "46ece0ac4f39ac62239f867cb38b6958f1bbc90f26079e9135560ef66aaf25b8",
+    "parts/app3.js": "109ee63954e96b45f4edccae0d8a38e426f36140bf949357cdf9dbbf472c13c5",
+    "parts/app4.js": "fad273a7256153ce3b60577c4acc13e86cdf506cb70d9f48bf319fa3cabf7021",
+    "parts/app5.js": "2e9b19ca712eb98330424b46c2cff69eb0c39ce43fe400d770debab8a680c65e",
+    "parts/brand-snow.js": "2a421c3d4ac2c47455dae4988a4d7aea0204638a51e8a52b19c088e7f26e6db9",
+    "parts/create-cache.js": "5ac2fa634dfde56fdc545ef5963c30247146bf38ec0b64e477560b6db87c6feb",
+    "parts/create-citydata.js": "492abf8d258aa32ca6627c6da40f45fe0b62316b6e6355c3b7896f1bb303c765",
+    "parts/create-fetch.js": "7c3688ffd0e8a83f88377548654d4c65c5e43c49fdf81c1945a208a161e65f7a",
+    "parts/create-packs.js": "e7b19fc6cfbd347a48f35075aa77c930e98b525a48db4fef29cfd41c9c08235a",
+    "parts/create-pick.js": "8f0e6858c542aae47fc9e41aaee80dc8c05ee319d442f3b33851c25ea46e0b21",
+    "parts/create-save.js": "f84ccb213df2c923a16a500603dc9b6b6e462058820f53c0a796bfbb2c731c99",
+    "parts/data.js": "b0ba66e297ee43e1caa4339ee607775ebf38cfeafd5c15bd8c0efcc0fae75545",
+    "parts/engine.js": "a3f41042c657683f2c6dc12200bf9e2fbba40905302a1dc7717f128f65308b1d",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "c9e3ea877e127c056ca0d5ec35098ed2acc9647b56ec842a92acb3eae6ef66eb",
+    "parts/head.html": "221c500b982aab32cacb682ff737cef6a6dcff8aac55a608174ee670af1d7d8c",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-12-17"
+  },
+  {
    "id": "ci-flake-fixes-2026-12-17",
    "kind": "machinery-exempt",
    "reason": "Test-only round: drive150's restore sequence hardened (the bare #rmChoose click after the app-timed restore reload now waits on the new page carrying the target; a starved window fails as INSUFFICIENT OBSERVATION) and its D1 listing read polls the listing itself; the browser harnesses launch with --enable-unsafe-swiftshader (Chromium 159+ gates software WebGL) and run.mjs gains a per-shard WebGL preflight that classifies a dead runner as infrastructure; no parts/ surface changes, so there are no anchors to enumerate.",

@@ -154,9 +154,14 @@ const S7 = JSON.parse(await ev(`(() => JSON.stringify({ night: document.body.cla
   // Beta 1.217 (Codex P2, PR #94): the sun wears its NIGHT artwork - the expected markup is themed before comparing
   // Beta 1.218: renderIcons mints ICONS.sun already themed, so the re-point above is a no-op safeguard; the compare stands
   listCol: getComputedStyle($('streetsBtn')).color, tabCol: getComputedStyle($('homeBtn')).color,
-  barBg: getComputedStyle($('tabBar')).backgroundColor, countCol: getComputedStyle($('count')).color }))()`));
+  barBg: getComputedStyle($('tabBar')).backgroundColor, countCol: getComputedStyle($('count')).color,
+  filtersBg: getComputedStyle($('filters')).backgroundColor,
+  stBarBg: (document.querySelector('.stBar') ? getComputedStyle(document.querySelector('.stBar')).backgroundColor : ''),
+  cvDotNight: (() => { const w = document.createElement('div'); w.className = 'cvRow'; const s = document.createElement('span'); s.className = 'dot dot-done'; w.appendChild(s); document.body.appendChild(w);
+    const v = getComputedStyle(s).backgroundColor; w.remove(); return v; })() }))()`));
 ok('S7 night mode: chrome flips to dark glass with bright icons | ' + JSON.stringify(S7),
-  S7.night === true && S7.listCol === 'rgb(242, 244, 248)' && S7.tabCol === 'rgb(221, 229, 236)' && S7.barBg === 'rgba(32, 33, 37, 0.94)' && S7.countCol === 'rgb(238, 244, 238)');
+  S7.night === true && S7.listCol === 'rgb(242, 244, 248)' && S7.tabCol === 'rgb(221, 229, 236)' && S7.barBg === 'rgba(32, 33, 37, 0.94)' && S7.countCol === 'rgb(238, 244, 238)'
+    && S7.filtersBg === 'rgb(38, 40, 45)' && S7.stBarBg === 'rgb(38, 40, 45)' && S7.cvDotNight === 'rgb(159, 211, 174)');
 const S7a = JSON.parse(await ev(`(() => { const l = map && map.getLayer('buildings-3d'); return JSON.stringify({ there: !!l, type: l && l.type, h: l && map.getPaintProperty('buildings-3d', 'fill-extrusion-height') }); })()`));
 ok('S7a the 3D buildings layer survives a basemap swap (Beta 1.90): a fill-extrusion on the buildings source-layer with the estimated-height ramp, still there after the theme flip rebuilt the style | ' + JSON.stringify(S7a),
   S7a.there && S7a.type === 'fill-extrusion' && JSON.stringify(S7a.h).includes('coalesce'));

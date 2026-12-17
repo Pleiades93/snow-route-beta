@@ -197,6 +197,16 @@ through GL_HOST (the engine surface grows to 16 names).
 No surface, element or behaviour changed. Map reviewed;
 no update needed beyond this note.
 
+GARDEN CAMPAIGN BATCH 2 (2026-12-17): clone burn-down -
+seventeen duplicated CSS rule bodies grouped into shared
+selectors (the state-dot colours across the street rows,
+clean rows and create dots, the night track colour on
+#filters/.stBar/.gb-track, the night-mint dots, the 14px
+note/camera icon box, the settings row and text rules, the
+create pin and last-row rules). No surface, element or
+behaviour changed. Map reviewed; no update needed beyond
+this note.
+
 GARDEN CAMPAIGN BATCH 1 (2026-12-17): clone burn-down -
 the engine's sign test, proper-crossing test and
 marked-side test each extracted to one shared helper

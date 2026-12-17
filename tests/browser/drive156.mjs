@@ -171,9 +171,9 @@ const restB = await poll(`getComputedStyle(document.getElementById('crPanel')).d
 const headB = await J(`(() => { const r = document.getElementById('crPanelHead').getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + 10) }; })()`);
 await pressAt(headB.x, headB.y);
 const stripB = await poll(`getComputedStyle(document.getElementById('crStrip')).display !== 'none' && getComputedStyle(document.getElementById('crPanel')).display === 'none' && document.getElementById('createSheet').style.height === '' && (typeof crMorph === 'undefined' || !crMorph)`, 12000);
-const stripTxt = await J(`({ t: document.getElementById('crStripTitle').textContent, s: document.getElementById('crStripSub').textContent })`);
+const stripTxt = await J(`({ t: document.getElementById('crStripTitle').textContent, s: document.getElementById('crStripSub').textContent, flex: getComputedStyle(document.querySelector('.crStripTxt')).flexGrow })`);
 ok('B5 TUCK-AWAY: with the sheet at rest (panel face shown, no morph in flight, inline height cleared), a tap on the panel head collapses the panel to the slim strip and lands at rest (strip shown, panel face gone, inline height cleared), the strip carrying the live counts ("7 roads picked" and the total metres) | rested before tap: ' + restB + ', collapsed: ' + stripB + ' | ' + JSON.stringify(stripTxt),
-  restB === true && stripB === true && stripTxt.t === '7 roads picked');
+  restB === true && stripB === true && stripTxt.t === '7 roads picked' && stripTxt.flex === '1');
 await ev2(`document.getElementById('crReviewBtn').click()`);
 const backB = await poll(`getComputedStyle(document.getElementById('crPanel')).display !== 'none' && getComputedStyle(document.getElementById('crStrip')).display === 'none' && document.getElementById('createSheet').style.height === '' && (typeof crMorph === 'undefined' || !crMorph)`, 12000);
 ok('B6 REVIEW RESTORES THE PANEL: the strip\'s Review button springs the full panel back and lands at rest (panel face shown, strip gone, no morph in flight, inline height cleared) | restored: ' + backB, backB === true);
