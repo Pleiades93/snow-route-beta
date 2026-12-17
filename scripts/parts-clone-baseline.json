@@ -147,10 +147,6 @@
       "parts/engine.js/<callback>/segLenM"
     ],
     [
-      "parts/app1.js/sliceLine/at",
-      "parts/engine.js/<callback>/splitBoundaryEnd/sub/at"
-    ],
-    [
       "parts/app1.js/zeroMarks/<callback>@86cbda80",
       "parts/create-pick.js/crAlongSorter/<callback>@86cbda80"
     ],

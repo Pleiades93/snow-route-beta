@@ -347,12 +347,17 @@ const tapLast = {};
   }
   return best;
 }
+/** @param {AnyPoint[]} pts @param {number[]} cum @param {number} d @returns {LatLng} */ function linePtAt(pts, cum, d) {
+  for (let i = 1; i < pts.length; i++) { if (d <= cum[i] || i === pts.length - 1) { const span = cum[i] - cum[i - 1] || 1; const t = Math.max(0,
+    Math.min(1, (d - cum[i - 1]) / span)); return [pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * t,
+    pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * t]; } }
+  return /** @type {LatLng} */ (pts[pts.length - 1]);
+}
 /** @param {LatLng[]} pts @param {number[]} cum @param {number} d0 @param {number} d1 @returns {LatLng[]} */ function sliceLine(pts, cum, d0, d1) {
   const out = [];
-  /** @type {(d: number) => LatLng} */ const at = d => { for (let i = 1; i < pts.length; i++) { if (d <= cum[i] || i === pts.length - 1) { const span = cum[i] - cum[i - 1] || 1; const t = Math.max(0, Math.min(1, (d - cum[i - 1]) / span)); return [pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * t, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * t]; } } return pts[pts.length - 1]; };
-  out.push(at(d0));
+  out.push(linePtAt(pts, cum, d0));
   for (let i = 0; i < pts.length; i++) if (cum[i] > d0 && cum[i] < d1) out.push(pts[i]);
-  out.push(at(d1));
+  out.push(linePtAt(pts, cum, d1));
   return out;
 }
 /** @param {LatLng[]} line @param {number[]} cum @param {number} total @param {number[]} cuts @returns {LatLng[][]} */ function finishJunctionCuts(line, cum, total, cuts) { // Beta 1.131 (maintainability programme N2): the ONE junction-cut finishing policy - sort the candidate cuts, merge cuts closer than 15 m into one, drop cuts within 12 m of either end, then slice the line at the surviving bounds. BOTH cutters finish through here: computeStretches (junctions = the route's own streets) and the create flow's sector cutter crStreetParts (junctions = the prepared extract). The junction SOURCES stay distinct by design; only this finishing policy is shared, with its exact inequalities and merge order - the pieces it returns are identical to the pre-1.131 duplicated blocks (identity proven in the 1.131 comparison harnesses).
@@ -890,7 +895,7 @@ window.addEventListener('pagehide', () => PERSIST.flush(true));
 
 // the engine's host: it reads nothing directly; everything arrives through this object (getters for rebound state)
 const GL_HOST = {
-  MLAT, MLNG, PRIMARIES, SPOT, STRETCH, ROADS, names, jDistM, ptSegM, isNight,
+  MLAT, MLNG, PRIMARIES, SPOT, STRETCH, ROADS, names, jDistM, ptSegM, linePtAt, isNight,
   get pieces() { return BOARD.state().pieces; }, // Arch-2: read through the board module, so the engine sees the current binding after any restore/reset
   get selSet() { return selSet; },
   get selStretch() { return selStretch; },

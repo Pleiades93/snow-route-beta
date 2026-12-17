@@ -73,6 +73,7 @@ function stretchesApi() {
     ${extractFn(app1, 'function stitchRuns(')}
     ${extractFn(app1, 'function projOnLine(').replace('function projOnLine(', 'function __projReal(')}
     function projOnLine(line, cum, p) { counter.n++; return __projReal(line, cum, p); }
+    ${extractFn(app1, 'function linePtAt(')}
     ${extractFn(app1, 'function sliceLine(')}
     ${extractFn(app1, 'function finishJunctionCuts(')}
     ${extractFn(app1, 'function computeStretches(')}

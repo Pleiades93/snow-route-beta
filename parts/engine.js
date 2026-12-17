@@ -1376,15 +1376,11 @@ function splitBoundaryEnd(pts, join, atStart, fadeM) { // -> { solid, fade }: cu
     if (dd < bestD) { bestD = dd; dJ = cum[i - 1] + Math.sqrt(L2) * t; }
   }
   if (dJ === null) return { solid: pts, fade: null };
-  const sub = /** @param {number} d0 @param {number} d1 */ (d0, d1) => { // the points between two along-distances, cut points interpolated (sliceLine's way)
+  const sub = /** @param {number} d0 @param {number} d1 */ (d0, d1) => { // the points between two along-distances, cut points interpolated (the host's linePtAt)
     if (d1 - d0 < 0.05) return null;
-    /** @type {(d: number) => AnyPoint} */
-    const at = d => { for (let i = 1; i < pts.length; i++) { if (d <= cum[i] || i === pts.length - 1) { const span = cum[i] - cum[i - 1] || 1; const t = Math.max(0,
-      Math.min(1, (d - cum[i - 1]) / span)); return [pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * t,
-      pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * t]; } } return pts[pts.length - 1]; };
-    const out = [at(d0)];
+    const out = /** @type {AnyPoint[]} */ ([H.linePtAt(pts, cum, d0)]);
     for (let i = 0; i < pts.length; i++) if (cum[i] > d0 && cum[i] < d1) out.push(pts[i]);
-    out.push(at(d1));
+    out.push(H.linePtAt(pts, cum, d1));
     return out.length > 1 ? out : null;
   };
   if (!atStart) return { solid: sub(0, Math.max(0, dJ - fm)), fade: sub(Math.max(0, dJ - fm), dJ) };

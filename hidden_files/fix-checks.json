@@ -4,16 +4,16 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "canonical_registry_sha256": "1aa6beab945113256a3382b2cdee08736c368e40333b34e4299b8253e9e57d91",
+  "canonical_registry_sha256": "7bd1b4932efa6ae72f6d215cab9b2d5733d68689855cd642eb1a4a8326eafb74",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
    "canonical": 2086,
-   "included": 2048,
-   "excluded_total": 38,
+   "included": 2053,
+   "excluded_total": 33,
    "excluded_by_reason": {
-    "target outside the repo tree": 23,
+    "target outside the repo tree": 18,
     "command references paths outside the repo tree": 11,
     "cron_job: no scheduler in CI": 4
    }
@@ -18307,6 +18307,51 @@
    "id": "drive257-spec-poll-insufficient",
    "pattern": "INSUFFICIENT OBSERVATION: the authored transition never landed in the computed style",
    "type": "grep_present"
+  },
+  {
+   "added": "2026-12-17",
+   "file": "parts/app1.js",
+   "fix": "Garden doorway round (2026-12-17; Andrew's order to do what was recommended on the blocked pair from the 2026-12-16 garden batch, PR #326): the clone pair parts/app1.js/sliceLine/at vs parts/engine.js/splitBoundaryEnd/sub/at was blocked because the engine copy sits inside the GLP closure and sliceLine was not on GL_HOST, so merging them needed a doorway. The two at bodies were proven character-identical (whitespace-normalized) before the merge. The shared interpolation now lives once in app1.js as linePtAt(pts, cum, d); sliceLine calls it directly, GL_HOST carries it (the engine surface grows 15 -> 16 names, pinned by selftest-engine-surface), and splitBoundaryEnd's sub calls H.linePtAt - the private engine copy is deleted. Behaviour proven unchanged: a 1,909-case equivalence sweep ran the old and new splitBoundaryEnd and sliceLine over synthetic lines (duplicate points, zero-length segments, off-line joins, fade lengths 15/10/0/negative/NaN/42.5) with byte-identical outputs; drive214's feather geometry and proof-topo-ends grade the painted result in CI. The wrappers stay distinct by design: sliceLine always returns the point list, the engine's sub keeps its <0.05 m null guard and length check.",
+   "fix_id": "garden-doorway-lineptat",
+   "id": "garden-doorway-lineptat-shared",
+   "pattern": "function linePtAt(pts, cum, d)",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-17",
+   "file": "parts/app1.js",
+   "fix": "Garden doorway round (2026-12-17; Andrew's order to do what was recommended on the blocked pair from the 2026-12-16 garden batch, PR #326): the clone pair parts/app1.js/sliceLine/at vs parts/engine.js/splitBoundaryEnd/sub/at was blocked because the engine copy sits inside the GLP closure and sliceLine was not on GL_HOST, so merging them needed a doorway. The two at bodies were proven character-identical (whitespace-normalized) before the merge. The shared interpolation now lives once in app1.js as linePtAt(pts, cum, d); sliceLine calls it directly, GL_HOST carries it (the engine surface grows 15 -> 16 names, pinned by selftest-engine-surface), and splitBoundaryEnd's sub calls H.linePtAt - the private engine copy is deleted. Behaviour proven unchanged: a 1,909-case equivalence sweep ran the old and new splitBoundaryEnd and sliceLine over synthetic lines (duplicate points, zero-length segments, off-line joins, fade lengths 15/10/0/negative/NaN/42.5) with byte-identical outputs; drive214's feather geometry and proof-topo-ends grade the painted result in CI. The wrappers stay distinct by design: sliceLine always returns the point list, the engine's sub keeps its <0.05 m null guard and length check.",
+   "fix_id": "garden-doorway-lineptat",
+   "id": "garden-doorway-lineptat-host",
+   "pattern": "ptSegM, linePtAt, isNight",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-17",
+   "file": "parts/engine.js",
+   "fix": "Garden doorway round (2026-12-17; Andrew's order to do what was recommended on the blocked pair from the 2026-12-16 garden batch, PR #326): the clone pair parts/app1.js/sliceLine/at vs parts/engine.js/splitBoundaryEnd/sub/at was blocked because the engine copy sits inside the GLP closure and sliceLine was not on GL_HOST, so merging them needed a doorway. The two at bodies were proven character-identical (whitespace-normalized) before the merge. The shared interpolation now lives once in app1.js as linePtAt(pts, cum, d); sliceLine calls it directly, GL_HOST carries it (the engine surface grows 15 -> 16 names, pinned by selftest-engine-surface), and splitBoundaryEnd's sub calls H.linePtAt - the private engine copy is deleted. Behaviour proven unchanged: a 1,909-case equivalence sweep ran the old and new splitBoundaryEnd and sliceLine over synthetic lines (duplicate points, zero-length segments, off-line joins, fade lengths 15/10/0/negative/NaN/42.5) with byte-identical outputs; drive214's feather geometry and proof-topo-ends grade the painted result in CI. The wrappers stay distinct by design: sliceLine always returns the point list, the engine's sub keeps its <0.05 m null guard and length check.",
+   "fix_id": "garden-doorway-lineptat",
+   "id": "garden-doorway-lineptat-engine-call",
+   "pattern": "H.linePtAt(pts, cum, d0)",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-17",
+   "file": "parts/engine.js",
+   "fix": "Garden doorway round (2026-12-17; Andrew's order to do what was recommended on the blocked pair from the 2026-12-16 garden batch, PR #326): the clone pair parts/app1.js/sliceLine/at vs parts/engine.js/splitBoundaryEnd/sub/at was blocked because the engine copy sits inside the GLP closure and sliceLine was not on GL_HOST, so merging them needed a doorway. The two at bodies were proven character-identical (whitespace-normalized) before the merge. The shared interpolation now lives once in app1.js as linePtAt(pts, cum, d); sliceLine calls it directly, GL_HOST carries it (the engine surface grows 15 -> 16 names, pinned by selftest-engine-surface), and splitBoundaryEnd's sub calls H.linePtAt - the private engine copy is deleted. Behaviour proven unchanged: a 1,909-case equivalence sweep ran the old and new splitBoundaryEnd and sliceLine over synthetic lines (duplicate points, zero-length segments, off-line joins, fade lengths 15/10/0/negative/NaN/42.5) with byte-identical outputs; drive214's feather geometry and proof-topo-ends grade the painted result in CI. The wrappers stay distinct by design: sliceLine always returns the point list, the engine's sub keeps its <0.05 m null guard and length check.",
+   "fix_id": "garden-doorway-lineptat",
+   "id": "garden-doorway-lineptat-engine-copy-gone",
+   "pattern": "const at = d => {",
+   "type": "grep_absent"
+  },
+  {
+   "added": "2026-12-17",
+   "file": "parts/app1.js",
+   "fix": "Garden doorway round (2026-12-17; Andrew's order to do what was recommended on the blocked pair from the 2026-12-16 garden batch, PR #326): the clone pair parts/app1.js/sliceLine/at vs parts/engine.js/splitBoundaryEnd/sub/at was blocked because the engine copy sits inside the GLP closure and sliceLine was not on GL_HOST, so merging them needed a doorway. The two at bodies were proven character-identical (whitespace-normalized) before the merge. The shared interpolation now lives once in app1.js as linePtAt(pts, cum, d); sliceLine calls it directly, GL_HOST carries it (the engine surface grows 15 -> 16 names, pinned by selftest-engine-surface), and splitBoundaryEnd's sub calls H.linePtAt - the private engine copy is deleted. Behaviour proven unchanged: a 1,909-case equivalence sweep ran the old and new splitBoundaryEnd and sliceLine over synthetic lines (duplicate points, zero-length segments, off-line joins, fade lengths 15/10/0/negative/NaN/42.5) with byte-identical outputs; drive214's feather geometry and proof-topo-ends grade the painted result in CI. The wrappers stay distinct by design: sliceLine always returns the point list, the engine's sub keeps its <0.05 m null guard and length check.",
+   "fix_id": "garden-doorway-lineptat",
+   "id": "garden-doorway-lineptat-app1-copy-gone",
+   "pattern": "const at = d => {",
+   "type": "grep_absent"
   }
  ]
 }

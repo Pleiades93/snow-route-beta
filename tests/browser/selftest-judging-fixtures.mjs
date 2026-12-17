@@ -33,6 +33,7 @@ const factory = new Function(`
   ${extractFn(app1, 'function segLenM(')}
   ${extractFn(app1, 'function stitchRuns(')}
   ${extractFn(app1, 'function projOnLine(')}
+  ${extractFn(app1, 'function linePtAt(')}
   ${extractFn(app1, 'function sliceLine(')}
   ${extractFn(app1, 'function finishJunctionCuts(')}
   ${extractFn(app1, 'function computeStretches(')}

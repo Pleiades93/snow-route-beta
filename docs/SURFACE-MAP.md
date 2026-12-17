@@ -189,6 +189,14 @@ clipOne's two wall-crossing copies extracted into one
 shared helper. No surface, element or behaviour changed.
 Map reviewed; no update needed beyond this note.
 
+GARDEN DOORWAY (2026-12-17): the blocked pair from the
+2026-12-16 batch - the boundary splitter's private
+interpolation copy deleted; its cuts and sliceLine's now
+run through one shared linePtAt, which the engine reads
+through GL_HOST (the engine surface grows to 16 names).
+No surface, element or behaviour changed. Map reviewed;
+no update needed beyond this note.
+
 S1 type-safety round (2026-11-27): parts/ changed by JSDoc
 annotation only - no surface, element or behaviour changed. Map
 reviewed against the change; no update needed.
