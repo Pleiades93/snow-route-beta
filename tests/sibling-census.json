@@ -16162,14 +16162,14 @@
      "kind": "caller",
      "source": "derived: call-site scan of parts/ - pathBadGreen() is called from bridgeStragglers in parts/engine.js",
      "status": "covered",
-     "note": "covered: pathBadGreen's only change is its marked-side test, now sideMarkedNear(g2, n2, t, J) - the helper body is the deleted callback verbatim. drive214 and the nv1152 stretch digest pin the outcome."
+     "note": "covered: pathBadGreen's only change is its marked-side test, now sideMarkedNear(g2, n2, t, J) - the helper body is the deleted callback verbatim. drive214's built board pins the outcome end-to-end."
     },
     {
      "id": "caller:pathBadGreen:parts/engine.js:joinInfo",
      "kind": "caller",
      "source": "derived: call-site scan of parts/ - pathBadGreen() is called from joinInfo in parts/engine.js",
      "status": "covered",
-     "note": "covered: same seat as the bridgeStragglers row - pathBadGreen's only change is the sideMarkedNear delegation, arguments in the deleted callback's own order; drive214 and selftest-nv1152 pin the geometry."
+     "note": "covered: same seat as the bridgeStragglers row - pathBadGreen's only change is the sideMarkedNear delegation, arguments in the deleted callback's own order; drive214's built board pins the geometry."
     },
     {
      "id": "caller:properCross:parts/engine.js:allowsJunctionRepair",
@@ -16197,7 +16197,7 @@
      "kind": "caller",
      "source": "derived: call-site scan of parts/ - sideMarkedNear() is called from cornerTouchSlices in parts/engine.js",
      "status": "covered",
-     "note": "covered: the helper's body is this site's deleted cuts.some callback verbatim; the call passes (gd, dn, t2, V) in the callback's own order. drive214 and the nv1152 digest pin the vetting outcome."
+     "note": "covered: the helper's body is this site's deleted cuts.some callback verbatim; the call passes (gd, dn, t2, V) in the callback's own order. drive214 and selftest-pr23-fixes pin the vetting outcome."
     },
     {
      "id": "caller:sideMarkedNear:parts/engine.js:flush",
