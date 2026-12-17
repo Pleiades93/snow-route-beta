@@ -200,8 +200,9 @@ ok('A1 picking the city enters create mode on the map (bar + pick sheet up, menu
 await ev(`document.getElementById('crSearchInput').value = 'borde'`);
 await ev(`crSearch()`); // Beta 1.227: the Search button is gone - crSearch() is the Enter path (cancel the debounce, run the typed query now)
 await poll(`document.querySelectorAll('#createResults .crResult').length === 1`, 15000);
-const A2 = await J(`({ n: document.querySelectorAll('#createResults .crResult').length, txt: (document.querySelector('#createResults .crResult') || {}).textContent || '' })`);
-ok('A2 search "borde" returns the fixture result (Bordeaux Drive, Vaughan)', A2.n === 1 && A2.txt.indexOf('Bordeaux Drive') >= 0);
+const A2 = await J(`(() => { const row = document.querySelector('#createResults .crResult'); const pin = row ? row.querySelector('.crPin') : null;
+  return { n: document.querySelectorAll('#createResults .crResult').length, txt: row ? row.textContent : '', pinD: pin ? getComputedStyle(pin).display : '' }; })()`);
+ok('A2 search "borde" returns the fixture result (Bordeaux Drive, Vaughan)', A2.n === 1 && A2.txt.indexOf('Bordeaux Drive') >= 0 && A2.pinD === 'flex');
 await ev(`document.querySelector('#createResults .crResult').click()`);
 await poll(`(() => { const c = map.getCenter(); return Math.abs(c.lat - 43.798972) < 0.004 && Math.abs(c.lng - (-79.574666)) < 0.004 && !map.isMoving(); })()`, 20000);
 await poll(`crPrepState === 'ready'`, 15000).catch(() => false);
@@ -233,8 +234,13 @@ const A7 = await J(`({ primaries: [...draft.primaries], chip: (() => { const row
     return row ? (row.querySelector('.crPChip') || {}).textContent || '' : ''; })() })`); // Beta 1.127 premise update: the flipped chip's PRIMARY text is the visible proof (the panel header has no primaries count)
 ok('A7 flipping Bordeaux to PRIMARY updates its panel chip (SECONDARY -> PRIMARY)', A7.primaries.length === 1 && A7.primaries[0] === 'Bordeaux Drive' && A7.chip === 'PRIMARY'); // Beta 1.127 premise update: chip text replaces the old header primaries count
 await ev(`document.getElementById('crDoneBtn').click()`);
-const A8 = await J(`({ stage: crStage, pv: document.getElementById('previewSheet').classList.contains('on'), bar: document.getElementById('createBar').classList.contains('on'), rows: document.querySelectorAll('#pvList .crRow').length, pvCount: document.getElementById('pvCount').textContent })`);
-ok('A8 Done lands in the shared preview ("Review selection") with both streets and the count', A8.stage === 'preview' && A8.pv && !A8.bar && A8.rows === 2 && A8.pvCount.indexOf('2 streets') === 0);
+const A8 = await J(`(() => { const rows = document.querySelectorAll('#pvList .crRow'); const last = rows[rows.length - 1];
+  return { stage: crStage, pv: document.getElementById('previewSheet').classList.contains('on'), bar: document.getElementById('createBar').classList.contains('on'), rows: rows.length,
+    pvCount: document.getElementById('pvCount').textContent, lastBB: last ? getComputedStyle(last).borderBottomWidth : '',
+    goldBg: (() => { const d = document.querySelector('#pvList .crDot.primary'); return d ? getComputedStyle(d).backgroundColor : ''; })(),
+    roseBg: (() => { const d = document.querySelector('#pvList .crDot.sec'); return d ? getComputedStyle(d).backgroundColor : ''; })() }; })()`);
+ok('A8 Done lands in the shared preview ("Review selection") with both streets and the count',
+  A8.stage === 'preview' && A8.pv && !A8.bar && A8.rows === 2 && A8.pvCount.indexOf('2 streets') === 0 && A8.lastBB === '0px' && A8.goldBg === 'rgb(255, 194, 51)' && A8.roseBg === 'rgb(239, 71, 111)');
 await ev(`document.getElementById('pvSaveBtn').click()`);
 await poll(`document.getElementById('rmNamePane').classList.contains('on')`, 10000);
 const A9 = await J(`({ name: document.getElementById('crNameInput').value, area: document.getElementById('crAreaInput').value, summary: document.getElementById('crNameSummary').textContent })`);

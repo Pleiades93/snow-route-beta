@@ -6592,6 +6592,305 @@
    "red": "selftest-pr23-fixes: FAIL S1 (own name first: crossing street still checked) and FAIL S2 (crossing street first) - 17 pass, 2 fail: with the marked test dead the scan never reaches the crossing loop, crosses stays false and the junction is wrongly skipped",
    "green": "selftest-pr23-fixes: 19 pass, 0 fail on the final check file and restored engine (engine.js sha256 verified identical to the pushed batch tree before and after the mutation)",
    "issued": "2026-12-17 garden campaign batch 01"
+  },
+  {
+   "id": "garden-batch2-drive192-mint",
+   "check": "tests/browser/drive192.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive192.mjs": "a80daa360c71dcf3744d9dbf59bf368709d49eba66b57028a6476b1178364202",
+    "parts/head.html": "221c500b982aab32cacb682ff737cef6a6dcff8aac55a608174ee670af1d7d8c"
+   },
+   "mutation": "grouped day-mint rule (.srow.done .dot, .cvRow .dot-done, .m-switch.on) background changed #06d6a0 -> #06d6a1 in parts/head.html; page rebuilt",
+   "red": "drive192 S5 FAIL: the done street's dot computed backgroundColor read rgb(6, 214, 161), not the asserted rgb(6, 214, 160)",
+   "green": "drive192 full run green at final bytes (54 cases; the one local false is the D-detents wandering-cell shape, CI-judged); S5 reads rgb(6, 214, 160)",
+   "issued": "2026-12-17 garden campaign batch 02"
+  },
+  {
+   "id": "garden-batch2-drive258-mint",
+   "check": "tests/browser/drive258.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive258.mjs": "01d4a7c37e52c6730501bd4b1885ba28af57bbb67d06ab2626b46d824b0b9a6f",
+    "parts/head.html": "221c500b982aab32cacb682ff737cef6a6dcff8aac55a608174ee670af1d7d8c"
+   },
+   "mutation": "grouped day-mint rule background changed #06d6a0 -> #06d6a1 in parts/head.html; page rebuilt",
+   "red": "drive258 D6 FAIL: the clean detail's dot-done computed backgroundColor read rgb(6, 214, 161)",
+   "green": "drive258 full run green at final bytes (15 cases, 0 false); D6 reads rgb(6, 214, 160)",
+   "issued": "2026-12-17 garden campaign batch 02"
+  },
+  {
+   "id": "garden-batch2-drive247-mint",
+   "check": "tests/browser/drive247.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive247.mjs": "cb8dacd8ad990bf6304fb0ce4b5fe12b4e5e13b1d44cb8edf07ab0184198ae55",
+    "parts/head.html": "221c500b982aab32cacb682ff737cef6a6dcff8aac55a608174ee670af1d7d8c"
+   },
+   "mutation": "grouped day-mint rule background changed #06d6a0 -> #06d6a1 in parts/head.html; page rebuilt",
+   "red": "drive247 A2 FAIL: the .m-switch.on probe's computed backgroundColor read rgb(6, 214, 161)",
+   "green": "drive247 full run green at final bytes (9 cases, 0 false); A2 probe reads rgb(6, 214, 160)",
+   "issued": "2026-12-17 garden campaign batch 02"
+  },
+  {
+   "id": "garden-batch2-drive125-nighttrack",
+   "check": "tests/browser/drive125.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive125.mjs": "a3bc3ede4c1ad61954d66bea4732055e5a04d17b4df6718145268bb0aaf5b52e",
+    "parts/head.html": "221c500b982aab32cacb682ff737cef6a6dcff8aac55a608174ee670af1d7d8c"
+   },
+   "mutation": "grouped night-track rule (body.night #filters, body.night .stBar, body.night .gb-track) background changed #26282d -> #26282e in parts/head.html; page rebuilt",
+   "red": "drive125 S7 night FAIL: #filters and .stBar computed backgroundColor read rgb(40, 40, 46), not rgb(38, 40, 45)",
+   "green": "drive125 full run green at final bytes (29 cases, 0 false); S7 reads rgb(38, 40, 45) at both seats",
+   "issued": "2026-12-17 garden campaign batch 02"
+  },
+  {
+   "id": "garden-batch2-drive125-nightmint",
+   "check": "tests/browser/drive125.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive125.mjs": "a3bc3ede4c1ad61954d66bea4732055e5a04d17b4df6718145268bb0aaf5b52e",
+    "parts/head.html": "221c500b982aab32cacb682ff737cef6a6dcff8aac55a608174ee670af1d7d8c"
+   },
+   "mutation": "grouped night-mint rule (body.night .srow.done .dot, body.night .cvRow .dot-done) background changed #9fd3ae -> #9fd3af in parts/head.html; page rebuilt",
+   "red": "drive125 S7 night FAIL: the .cvRow .dot-done probe computed backgroundColor read rgb(159, 211, 175), not rgb(159, 211, 174)",
+   "green": "drive125 full run green at final bytes (29 cases, 0 false); the probe reads rgb(159, 211, 174)",
+   "issued": "2026-12-17 garden campaign batch 02"
+  },
+  {
+   "id": "garden-batch2-drive192-gold",
+   "check": "tests/browser/drive192.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive192.mjs": "a80daa360c71dcf3744d9dbf59bf368709d49eba66b57028a6476b1178364202",
+    "parts/head.html": "221c500b982aab32cacb682ff737cef6a6dcff8aac55a608174ee670af1d7d8c"
+   },
+   "mutation": "grouped gold rule (.srow.primary .dot, .cvRow .dot-gold, .crDot.primary) background changed #ffc233 -> #ffc234 in parts/head.html; page rebuilt",
+   "red": "drive192 S7 FAIL: the untouched primary street's dot computed backgroundColor read rgb(255, 194, 52), not rgb(255, 194, 51)",
+   "green": "drive192 green at final bytes on the strengthened cases; S7 reads rgb(255, 194, 51)",
+   "issued": "2026-12-17 garden campaign batch 02"
+  },
+  {
+   "id": "garden-batch2-drive150-gold",
+   "check": "tests/browser/drive150.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive150.mjs": "f9396c363fb2c44b60f60b47bc4da0fdabb42c353ef64a7ef5f2a4badee87aba",
+    "parts/head.html": "221c500b982aab32cacb682ff737cef6a6dcff8aac55a608174ee670af1d7d8c"
+   },
+   "mutation": "grouped gold rule background changed #ffc233 -> #ffc234 in parts/head.html; page rebuilt",
+   "red": "drive150 A8 FAIL: the preview row's .crDot.primary computed backgroundColor read rgb(255, 194, 52)",
+   "green": "drive150 full run green at final bytes (38 cases, 0 false); A8 goldBg reads rgb(255, 194, 51)",
+   "issued": "2026-12-17 garden campaign batch 02"
+  },
+  {
+   "id": "garden-batch2-drive150-rose",
+   "check": "tests/browser/drive150.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive150.mjs": "f9396c363fb2c44b60f60b47bc4da0fdabb42c353ef64a7ef5f2a4badee87aba",
+    "parts/head.html": "221c500b982aab32cacb682ff737cef6a6dcff8aac55a608174ee670af1d7d8c"
+   },
+   "mutation": "grouped rose rule (.cvRow .dot-rose, .crDot.sec) background changed #ef476f -> #ef4770 in parts/head.html; page rebuilt",
+   "red": "drive150 A8 FAIL: the preview row's .crDot.sec computed backgroundColor read rgb(239, 71, 112), not rgb(239, 71, 111)",
+   "green": "drive150 full run green at final bytes (38 cases, 0 false); A8 roseBg reads rgb(239, 71, 111)",
+   "issued": "2026-12-17 garden campaign batch 02"
+  },
+  {
+   "id": "garden-batch2-drive150-lastchild",
+   "check": "tests/browser/drive150.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive150.mjs": "f9396c363fb2c44b60f60b47bc4da0fdabb42c353ef64a7ef5f2a4badee87aba",
+    "parts/head.html": "221c500b982aab32cacb682ff737cef6a6dcff8aac55a608174ee670af1d7d8c"
+   },
+   "mutation": "grouped last-child rule (.crRow:last-child, .crPRow:last-child) border-bottom changed from none to 2px solid #000 in parts/head.html; page rebuilt",
+   "red": "drive150 A8 FAIL: the last preview row's computed borderBottomWidth read 2px, not 0px",
+   "green": "drive150 full run green at final bytes (38 cases, 0 false); A8 lastBB reads 0px",
+   "issued": "2026-12-17 garden campaign batch 02"
+  },
+  {
+   "id": "garden-batch2-drive150-pin",
+   "check": "tests/browser/drive150.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive150.mjs": "f9396c363fb2c44b60f60b47bc4da0fdabb42c353ef64a7ef5f2a4badee87aba",
+    "parts/head.html": "221c500b982aab32cacb682ff737cef6a6dcff8aac55a608174ee670af1d7d8c"
+   },
+   "mutation": "grouped pin rule (#crSearchIco, .crPin) display changed flex -> block in parts/head.html; page rebuilt",
+   "red": "drive150 A2 FAIL: the result row's .crPin computed display read block, not flex",
+   "green": "drive150 full run green at final bytes (38 cases, 0 false); A2 pinD reads flex",
+   "issued": "2026-12-17 garden campaign batch 02"
+  },
+  {
+   "id": "garden-batch2-drive192-icon",
+   "check": "tests/browser/drive192.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive192.mjs": "a80daa360c71dcf3744d9dbf59bf368709d49eba66b57028a6476b1178364202",
+    "parts/head.html": "221c500b982aab32cacb682ff737cef6a6dcff8aac55a608174ee670af1d7d8c"
+   },
+   "mutation": "grouped icon rule (the .srow .nmNote and .cvRow icon svg/img rule) width changed 14px -> 15px in parts/head.html; page rebuilt",
+   "red": "drive192 S11 FAIL: the note icon's rendered width read 15, not 14",
+   "green": "drive192 green at final bytes on the strengthened cases; S11 icoW reads 14",
+   "issued": "2026-12-17 garden campaign batch 02"
+  },
+  {
+   "id": "garden-batch2-drive247-row",
+   "check": "tests/browser/drive247.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive247.mjs": "cb8dacd8ad990bf6304fb0ce4b5fe12b4e5e13b1d44cb8edf07ab0184198ae55",
+    "parts/head.html": "221c500b982aab32cacb682ff737cef6a6dcff8aac55a608174ee670af1d7d8c"
+   },
+   "mutation": "grouped row rule (.m-togRow, .m-navRow) display changed flex -> block in parts/head.html; page rebuilt",
+   "red": "drive247 A2 FAIL: the toggle row's computed display read block, not flex",
+   "green": "drive247 full run green at final bytes (9 cases, 0 false); A2 togDisplay reads flex",
+   "issued": "2026-12-17 garden campaign batch 02"
+  },
+  {
+   "id": "garden-batch2-drive247-txt",
+   "check": "tests/browser/drive247.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive247.mjs": "cb8dacd8ad990bf6304fb0ce4b5fe12b4e5e13b1d44cb8edf07ab0184198ae55",
+    "parts/head.html": "221c500b982aab32cacb682ff737cef6a6dcff8aac55a608174ee670af1d7d8c"
+   },
+   "mutation": "grouped text rule (.m-togTxt, .crStripTxt) flex changed 1 -> 0 in parts/head.html; page rebuilt",
+   "red": "drive247 A2 FAIL: the toggle text block's computed flexGrow read 0, not 1",
+   "green": "drive247 full run green at final bytes (9 cases, 0 false); A2 togTxtFlex reads 1",
+   "issued": "2026-12-17 garden campaign batch 02"
+  },
+  {
+   "id": "garden-batch2-drive156-txt",
+   "check": "tests/browser/drive156.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive156.mjs": "60f236d7c5ab3f8fac8e549a974d9fe9c5f11c7c3958a1904b7ace3199d5ae2b",
+    "parts/head.html": "221c500b982aab32cacb682ff737cef6a6dcff8aac55a608174ee670af1d7d8c"
+   },
+   "mutation": "grouped text rule (.m-togTxt, .crStripTxt) flex changed 1 -> 0 in parts/head.html; page rebuilt (drive156 loads the built index.html)",
+   "red": "drive156 B5 FAIL: the strip text block's computed flexGrow read 0, not 1",
+   "green": "drive156 green at final bytes on B5 (flex reads 1); the run's only local falses are the 158-B3/B4 frame-sampling shapes, CI-judged",
+   "issued": "2026-12-17 garden campaign batch 02"
+  },
+  {
+   "id": "garden-batch2-drive125-nighttrack-r2",
+   "check": "tests/browser/drive125.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive125.mjs": "6f48e3eb6b452efef0d4213cab81087ade60ac94c5f27be8114d62db63eac038",
+    "parts/head.html": "221c500b982aab32cacb682ff737cef6a6dcff8aac55a608174ee670af1d7d8c"
+   },
+   "mutation": "grouped night-track rule (body.night #filters, body.night .stBar, body.night .gb-track) background changed #26282d -> #26282e in parts/head.html; page rebuilt",
+   "red": "drive125 S7 night FAIL: #filters and .stBar computed backgroundColor read rgb(40, 40, 46), not rgb(38, 40, 45)",
+   "green": "drive125 full run green at final bytes (29 cases, 0 false); S7 reads rgb(38, 40, 45) at both seats. Re-pin after the PR-limits line wrap of the same check (whitespace only; the mutation observation is unchanged).",
+   "issued": "2026-12-17 garden campaign batch 02"
+  },
+  {
+   "id": "garden-batch2-drive125-nightmint-r2",
+   "check": "tests/browser/drive125.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive125.mjs": "6f48e3eb6b452efef0d4213cab81087ade60ac94c5f27be8114d62db63eac038",
+    "parts/head.html": "221c500b982aab32cacb682ff737cef6a6dcff8aac55a608174ee670af1d7d8c"
+   },
+   "mutation": "grouped night-mint rule (body.night .srow.done .dot, body.night .cvRow .dot-done) background changed #9fd3ae -> #9fd3af in parts/head.html; page rebuilt",
+   "red": "drive125 S7 night FAIL: the .cvRow .dot-done probe computed backgroundColor read rgb(159, 211, 175), not rgb(159, 211, 174)",
+   "green": "drive125 full run green at final bytes (29 cases, 0 false); the probe reads rgb(159, 211, 174). Re-pin after the PR-limits line wrap of the same check (whitespace only; the mutation observation is unchanged).",
+   "issued": "2026-12-17 garden campaign batch 02"
+  },
+  {
+   "id": "garden-batch2-drive192-mint-r2",
+   "check": "tests/browser/drive192.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive192.mjs": "0e8b22457838b9b3c40b1d0cd978a20d08e31a7c7a378ea1546257b8e0ec5907",
+    "parts/head.html": "221c500b982aab32cacb682ff737cef6a6dcff8aac55a608174ee670af1d7d8c"
+   },
+   "mutation": "grouped day-mint rule (.srow.done .dot, .cvRow .dot-done, .m-switch.on) background changed #06d6a0 -> #06d6a1 in parts/head.html; page rebuilt",
+   "red": "drive192 S5 FAIL: the done street's dot computed backgroundColor read rgb(6, 214, 161), not the asserted rgb(6, 214, 160)",
+   "green": "drive192 full run green at final bytes (54 cases, 0 false); S5 reads rgb(6, 214, 160). Re-pin after the PR-limits line wrap of the same check (whitespace only; the mutation observation is unchanged).",
+   "issued": "2026-12-17 garden campaign batch 02"
+  },
+  {
+   "id": "garden-batch2-drive192-gold-r2",
+   "check": "tests/browser/drive192.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive192.mjs": "0e8b22457838b9b3c40b1d0cd978a20d08e31a7c7a378ea1546257b8e0ec5907",
+    "parts/head.html": "221c500b982aab32cacb682ff737cef6a6dcff8aac55a608174ee670af1d7d8c"
+   },
+   "mutation": "grouped gold rule (.srow.primary .dot, .cvRow .dot-gold, .crDot.primary) background changed #ffc233 -> #ffc234 in parts/head.html; page rebuilt",
+   "red": "drive192 S7 FAIL: the untouched primary street's dot computed backgroundColor read rgb(255, 194, 52), not rgb(255, 194, 51)",
+   "green": "drive192 full run green at final bytes (54 cases, 0 false); S7 reads rgb(255, 194, 51). Re-pin after the PR-limits line wrap of the same check (whitespace only; the mutation observation is unchanged).",
+   "issued": "2026-12-17 garden campaign batch 02"
+  },
+  {
+   "id": "garden-batch2-drive192-icon-r2",
+   "check": "tests/browser/drive192.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive192.mjs": "0e8b22457838b9b3c40b1d0cd978a20d08e31a7c7a378ea1546257b8e0ec5907",
+    "parts/head.html": "221c500b982aab32cacb682ff737cef6a6dcff8aac55a608174ee670af1d7d8c"
+   },
+   "mutation": "grouped icon rule (the .srow .nmNote and .cvRow icon svg/img rule) width changed 14px -> 15px in parts/head.html; page rebuilt",
+   "red": "drive192 S11 FAIL: the note icon's rendered width read 15, not 14",
+   "green": "drive192 full run green at final bytes (54 cases, 0 false); S11 icoW reads 14. Re-pin after the PR-limits line wrap of the same check (whitespace only; the mutation observation is unchanged).",
+   "issued": "2026-12-17 garden campaign batch 02"
+  },
+  {
+   "id": "garden-batch2-drive150-gold-r2",
+   "check": "tests/browser/drive150.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive150.mjs": "7219f8843d340d523888674cebde79a7a0279262ab1af513ee054137900ebc86",
+    "parts/head.html": "221c500b982aab32cacb682ff737cef6a6dcff8aac55a608174ee670af1d7d8c"
+   },
+   "mutation": "grouped gold rule background changed #ffc233 -> #ffc234 in parts/head.html; page rebuilt",
+   "red": "drive150 A8 FAIL: the preview row's .crDot.primary computed backgroundColor read rgb(255, 194, 52)",
+   "green": "drive150 full run green at final bytes (38 cases, 0 false); A8 goldBg reads rgb(255, 194, 51). Re-pin after the PR-limits line wrap of the same check (whitespace only; the mutation observation is unchanged).",
+   "issued": "2026-12-17 garden campaign batch 02"
+  },
+  {
+   "id": "garden-batch2-drive150-rose-r2",
+   "check": "tests/browser/drive150.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive150.mjs": "7219f8843d340d523888674cebde79a7a0279262ab1af513ee054137900ebc86",
+    "parts/head.html": "221c500b982aab32cacb682ff737cef6a6dcff8aac55a608174ee670af1d7d8c"
+   },
+   "mutation": "grouped rose rule (.cvRow .dot-rose, .crDot.sec) background changed #ef476f -> #ef4770 in parts/head.html; page rebuilt",
+   "red": "drive150 A8 FAIL: the preview row's .crDot.sec computed backgroundColor read rgb(239, 71, 112), not rgb(239, 71, 111)",
+   "green": "drive150 full run green at final bytes (38 cases, 0 false); A8 roseBg reads rgb(239, 71, 111). Re-pin after the PR-limits line wrap of the same check (whitespace only; the mutation observation is unchanged).",
+   "issued": "2026-12-17 garden campaign batch 02"
+  },
+  {
+   "id": "garden-batch2-drive150-lastchild-r2",
+   "check": "tests/browser/drive150.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive150.mjs": "7219f8843d340d523888674cebde79a7a0279262ab1af513ee054137900ebc86",
+    "parts/head.html": "221c500b982aab32cacb682ff737cef6a6dcff8aac55a608174ee670af1d7d8c"
+   },
+   "mutation": "grouped last-child rule (.crRow:last-child, .crPRow:last-child) border-bottom changed from none to 2px solid #000 in parts/head.html; page rebuilt",
+   "red": "drive150 A8 FAIL: the last preview row's computed borderBottomWidth read 2px, not 0px",
+   "green": "drive150 full run green at final bytes (38 cases, 0 false); A8 lastBB reads 0px. Re-pin after the PR-limits line wrap of the same check (whitespace only; the mutation observation is unchanged).",
+   "issued": "2026-12-17 garden campaign batch 02"
+  },
+  {
+   "id": "garden-batch2-drive150-pin-r2",
+   "check": "tests/browser/drive150.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive150.mjs": "7219f8843d340d523888674cebde79a7a0279262ab1af513ee054137900ebc86",
+    "parts/head.html": "221c500b982aab32cacb682ff737cef6a6dcff8aac55a608174ee670af1d7d8c"
+   },
+   "mutation": "grouped pin rule (#crSearchIco, .crPin) display changed flex -> block in parts/head.html; page rebuilt",
+   "red": "drive150 A2 FAIL: the result row's .crPin computed display read block, not flex",
+   "green": "drive150 full run green at final bytes (38 cases, 0 false); A2 pinD reads flex. Re-pin after the PR-limits line wrap of the same check (whitespace only; the mutation observation is unchanged).",
+   "issued": "2026-12-17 garden campaign batch 02"
   }
  ]
 }

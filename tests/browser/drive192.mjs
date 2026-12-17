@@ -129,13 +129,14 @@ try {
 
   await ev(`(() => { markDone('Velmar', 'tap'); pieces['Mellings'][0] = (pieces['Mellings'][0] | 1); refreshAll(); renderStreets(); return true; })()`); await sleep(300);
   const s2 = await J(`(() => { const rowOf = n => [...document.querySelectorAll('.srow')].find(r => r.querySelector('.nm').textContent === n);
-    const rd = n => { const r = rowOf(n); const dot = r.querySelector('.dot'); return { cls: r.className, tm: r.querySelector('.tm').textContent, tmCls: r.querySelector('.tm').className, dotBg: getComputedStyle(dot).backgroundImage, dotW: dot.getBoundingClientRect().width,
+    const rd = n => { const r = rowOf(n); const dot = r.querySelector('.dot'); return { cls: r.className, tm: r.querySelector('.tm').textContent, tmCls: r.querySelector('.tm').className,
+      dotBg: getComputedStyle(dot).backgroundImage, dotBgC: getComputedStyle(dot).backgroundColor, dotW: dot.getBoundingClientRect().width,
       locInRow: !!r.querySelector('.nmrow .sloc'), noteIco: r.querySelector('.nmNote').style.display !== 'none' }; };
     return { v: rd('Velmar Drive'), m: rd('Mellings Drive'), a: rd('Astona Boulevard'), hero: $('stHero').textContent }; })()`);
-  ok('S5 a completed street keeps its full done string in the status slot | ' + s2.v.tm, /^done /.test(s2.v.tm) && s2.v.tmCls.includes('st-done') && s2.v.cls.includes('done'));
+  ok('S5 a completed street keeps its full done string in the status slot | ' + s2.v.tm, /^done /.test(s2.v.tm) && s2.v.tmCls.includes('st-done') && s2.v.cls.includes('done') && s2.v.dotBgC === 'rgb(6, 214, 160)');
   ok('S6 a half street reads "one side done" with the split-disc dot | ' + JSON.stringify(s2.m), s2.m.tm === 'one side done' && s2.m.cls.includes('half') && (s2.m.dotBg || '').includes('linear-gradient'));
   ok('S7 an untouched street reads an em dash; the Locate pill rides in the name row of every row; dots measure 9px | ' + JSON.stringify(s2.a),
-    s2.a.tm === '–' && s2.v.locInRow && s2.m.locInRow && s2.a.locInRow && Math.abs(s2.a.dotW - 9) <= 1.5);
+    s2.a.tm === '–' && s2.v.locInRow && s2.m.locInRow && s2.a.locInRow && Math.abs(s2.a.dotW - 9) <= 1.5 && s2.a.dotBgC === 'rgb(255, 194, 51)');
   ok('S8 the hero follows the marks (one street done, road cleared off zero) | ' + s2.hero, s2.hero.includes('1') && !s2.hero.includes('0.0 km of road cleared'));
   ok('S9 no note icons yet (no street carries note text) | ' + JSON.stringify({ v: s2.v.noteIco, m: s2.m.noteIco }), s2.v.noteIco === false && s2.m.noteIco === false);
 
@@ -148,9 +149,10 @@ try {
   await ev(`(() => { const ta = document.querySelector('.noteEd textarea'); ta.value = 'drive192 note'; ta.dispatchEvent(new Event('input', { bubbles: true })); document.querySelector('.noteEd .nedSave').click(); return true; })()`); await sleep(300);
   const e1 = await J(`(() => { const r = [...document.querySelectorAll('.srow')].find(x => x.querySelector('.nm').textContent === 'Velmar Drive');
     const r2 = [...document.querySelectorAll('.srow')].find(x => x.querySelector('.nm').textContent === 'Astona Boulevard');
-    return { saved: noteTextOf('Velmar'), ico: r.querySelector('.nmNote').style.display !== 'none', ico2: r2.querySelector('.nmNote').style.display !== 'none' }; })()`);
+    return { saved: noteTextOf('Velmar'), ico: r.querySelector('.nmNote').style.display !== 'none', ico2: r2.querySelector('.nmNote').style.display !== 'none',
+      icoW: (() => { const ic = r.querySelector('.nmNote svg, .nmNote img'); return ic ? Math.round(ic.getBoundingClientRect().width) : 0; })() }; })()`);
   ok('S11 Save note writes through the same store, and the note icon appears on that street only | ' + JSON.stringify(e1),
-    e1.saved === 'drive192 note' && e1.ico === true && e1.ico2 === false);
+    e1.saved === 'drive192 note' && e1.ico === true && e1.ico2 === false && e1.icoW === 14);
   await ev(`(() => { document.querySelector('.noteEd .nedDone').click(); return true; })()`); await sleep(300);
   ok('S12 Done closes the editor', await ev(`!document.querySelector('.noteEd') && NOTEEDIT.openFor === null`) === true);
 
