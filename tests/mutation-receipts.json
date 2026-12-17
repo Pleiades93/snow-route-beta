@@ -6566,6 +6566,32 @@
    "red": "FAIL GL_HOST carries linePtAt - engine-surface selftest: FAIL (16 frozen names), exit 1 (run 2026-12-17, retire-probes-doorway round, this tree)",
    "green": "engine-surface selftest: PASS (16 frozen names) on the retire-probes-doorway tree (run 2026-12-17)",
    "issued": "2026-12-17 garden-doorway (retire-probes-doorway completion)"
+  },
+  {
+   "id": "garden-batch1-pr23-selftest",
+   "check": "tests/browser/selftest-pr23-fixes.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/selftest-pr23-fixes.mjs": "88e0f4778dbe7bc534586eceb73583ae72c795e83b74a258698a578ef42e38e3",
+    "parts/engine.js": "a3f41042c657683f2c6dc12200bf9e2fbba40905302a1dc7717f128f65308b1d"
+   },
+   "mutation": "sideMarkedNear in parts/engine.js neutered to return false as its first statement (the garden batch 1 extraction moved the scan block's marked-side test onto this shared helper; the updated selftest extracts it and properCross into the eval scope alongside the verbatim block)",
+   "red": "selftest-pr23-fixes: FAIL S1 (own name first: crossing street still checked) and FAIL S2 (crossing street first) - 17 pass, 2 fail: with the marked test dead the scan never reaches the crossing loop, crosses stays false and the junction is wrongly skipped",
+   "green": "selftest-pr23-fixes: 19 pass, 0 fail on the restored tree (engine.js sha256 verified identical to the pushed batch tree before and after the mutation)",
+   "issued": "2026-12-17 garden campaign batch 01"
+  },
+  {
+   "id": "garden-batch1-pr23-selftest-r2",
+   "check": "tests/browser/selftest-pr23-fixes.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/selftest-pr23-fixes.mjs": "3aef93b585602cda721d318ea1653e20968e61d6f8008e1688c353377cdd3b54",
+    "parts/engine.js": "a3f41042c657683f2c6dc12200bf9e2fbba40905302a1dc7717f128f65308b1d"
+   },
+   "mutation": "sideMarkedNear in parts/engine.js neutered to return false as its first statement (the garden batch 1 extraction moved the scan block's marked-side test onto this shared helper; the updated selftest extracts it and properCross into the eval scope alongside the verbatim block). Re-issue of garden-batch1-pr23-selftest after a comment-only trim to the check file",
+   "red": "selftest-pr23-fixes: FAIL S1 (own name first: crossing street still checked) and FAIL S2 (crossing street first) - 17 pass, 2 fail: with the marked test dead the scan never reaches the crossing loop, crosses stays false and the junction is wrongly skipped",
+   "green": "selftest-pr23-fixes: 19 pass, 0 fail on the final check file and restored engine (engine.js sha256 verified identical to the pushed batch tree before and after the mutation)",
+   "issued": "2026-12-17 garden campaign batch 01"
   }
  ]
 }

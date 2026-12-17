@@ -4,7 +4,7 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "canonical_registry_sha256": "7bd1b4932efa6ae72f6d215cab9b2d5733d68689855cd642eb1a4a8326eafb74",
+  "canonical_registry_sha256": "94f1c693fd56c2b5d2f519735013961f3ce2c7e9a6966aa7bf121b8e6d63c428",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
@@ -3661,7 +3661,7 @@
    "file": "parts/head.html",
    "fix": "While booting, the root frame wears the SPLASH BLUE treatment (Beta 1.85; Beta 1.174: the icon's shaded gradient, re-pinned from the retired flat #2b4bf2): any first frame iOS paints before the splash covers must be that blue, never a light flash.",
    "id": "beta-splash-boot-root-blue",
-   "pattern": "html.boot, html.boot body { background: linear-gradient(135deg, #3d65ef, #1b2fb6); }",
+   "pattern": "html.boot, html.boot body, html.boot #map { background: linear-gradient(135deg, #3d65ef, #1b2fb6); }",
    "type": "grep_present"
   },
   {

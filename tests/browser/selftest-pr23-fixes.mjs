@@ -106,8 +106,10 @@ const ptSegM = (p, a, b) => {
 const topoSrc = eng.slice(eng.indexOf('const TOPO = {'), eng.indexOf('\n};', eng.indexOf('const TOPO = {')) + 3);
 const TOPO = new Function(topoSrc + '\nreturn TOPO;')();
 TOPO.seat('Crosser', [{ start: 0, end: 2 }]);
+// The block now calls the shared sideMarkedNear and properCross, so both are extracted into its scope too.
 const mkScan = names => new Function('H', 'GEO', 'CORRIDOR', 'n', 'TOPO',
   xyLine + '\n' + extractFn(eng, 'function segCross(') + '\n' + extractFn(eng, 'function lineHit(') +
+  '\n' + extractFn(eng, 'function sideMarkedNear(') + '\n' + extractFn(eng, 'function properCross(') +
   '\nreturn function scan(run, J, skip) {\n' + scanBlock + '\nreturn crosses;\n};')(
   { MLAT: 1, MLNG: 1, names, pieces: { Crosser: [1], Self: [3] }, jDistM, ptSegM },
   { Crosser: { cuts: [[0, 2]], stitched: [[0, 0], [1, 1], [2, 2]], off0: [[-6, -6], [6, 6]], off1: [[-6, -6], [6, 6]] } },
@@ -122,6 +124,7 @@ const JV = { V: [0, 0] };
     crosses === true && skip.size === 0); }
 { const far = new Function('H', 'GEO', 'CORRIDOR', 'n', 'TOPO',
     xyLine + '\n' + extractFn(eng, 'function segCross(') + '\n' + extractFn(eng, 'function lineHit(') +
+    '\n' + extractFn(eng, 'function sideMarkedNear(') + '\n' + extractFn(eng, 'function properCross(') +
     '\nreturn function scan(run, J, skip) {\n' + scanBlock + '\nreturn crosses;\n};')(
     { MLAT: 1, MLNG: 1, names: ['Self', 'Crosser'], pieces: { Crosser: [1], Self: [3] }, jDistM, ptSegM },
     { Crosser: { cuts: [[0, 2]], stitched: [[0, 0], [1, 1], [2, 2]], off0: [[40, 40], [50, 50]], off1: [[40, 40], [50, 50]] } },

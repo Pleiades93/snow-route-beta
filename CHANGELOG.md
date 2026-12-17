@@ -9,6 +9,11 @@
   interpolation (linePtAt) through the engine host; five registry
   probes whose evidence files the Dec 16 cleanup deleted were
   retired (Andrew's ruling, 2026-12-17).
+- Garden campaign batch 1: sixteen duplicated bodies now have one
+  owner each - the engine's sign, crossing, marked-side and clip
+  tests share helpers (signsAt, properCross, sideMarkedNear, one
+  clip axis factory), and seven CSS rule pairs ride grouped
+  selectors. No behaviour change.
 
 ## Beta 1.332 — 2026-12-10
 

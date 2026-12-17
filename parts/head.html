@@ -89,8 +89,7 @@
   html { min-height: min(100lvh, calc(100% + env(safe-area-inset-top))); } /* iOS gives a short document an undersized layout viewport; forcing the document screen-tall makes WebKit grant the full one */
   html.boot, html.android { min-height: 100lvh; } /* Android always, and boot while it lasts: the document claims the largest viewport height outright */
   body.night { background: #14171d; } /* Safari paints its strips with the frame colour, which follows the mode, so the app reads as one full screen */
-  html.boot, html.boot body { background: linear-gradient(135deg, #3d65ef, #1b2fb6); } /* while the splash is up the root frame is splash blue, so an early first frame can never flash light */
-  html.boot #map { background: linear-gradient(135deg, #3d65ef, #1b2fb6); } /* even the map's own frame is splash blue while booting, so its light day colour can never wash through */
+  html.boot, html.boot body, html.boot #map { background: linear-gradient(135deg, #3d65ef, #1b2fb6); } /* while the splash is up every boot frame is splash blue, so no early frame can flash light */
   html.boot body > *:not(#splash):not(#snowCv):not(#routeMenu):not(#brandLayer):not(#map):not(#crModal):not(#banner) { display: none !important; } /* boot is a state: app chrome does not exist in the paint until the splash lifts */
   /* MENU ANIMATION BASELINE: openings run --anim-dur on --ease-open; the blue menus close instantly, sheets close on --ease-sheet-close */
   :root { --anim-dur: 420ms; --ease-open: cubic-bezier(.22,.9,.28,1); --ease-close: cubic-bezier(.72,0,.1,.78); --ease-sheet-close: cubic-bezier(.42,0,.58,1); }
@@ -232,7 +231,6 @@
     color: #5a5f6a;
     margin-top: 3.75px;
     } /* Andrew's correction: KM/H sits directly below the number, perfectly centred - the number and unit are one centred stacked pair */
-  body.night #spdPill { background: var(--glass-night); color: #eef4ee; border-color: rgba(255,255,255,.16); }
   body.night #spdUnit { color: #ACBBF5; }
   #spdPill.hidden { display: none; }
   #tabBar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 1000; display: flex; background: var(--card); /* Beta 1.29 cohesion (Andrew): the bottom bar wears the SAME surface as the Streets/Pace sheets and the Settings pop-up, day and night - one menu family */ -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); padding: 4px 4px calc(3px + var(--sab)); box-shadow: 0 -8px 28px rgba(10,14,20,.30); } /* Beta 1.23 (Andrew, from his reference screenshot): the menu lives in a bottom tab bar now - dark frosted, icon + label per action */ /* Beta 1.192 (Andrew, from his side-by-side with a standard tab bar): the bar takes the standard iOS tab-bar height - content zone 56px -> 49px (bar padding 6/6 -> 4/3 here and item padding 4/2 -> 3/1 below; the 24px icons and 10px labels are untouched) - and the floaters that hug its top edge ride down the same 7px so their rendered gaps over the bar are unchanged (measured in the assembled page, before and after: #dock 16px, #spd 18px, #attrChip 10px - the rendered bar stands 2px over its design zone, the label's line box, which is why the rendered gaps read 2px under the constant differences): #dock 74 -> 67, #spd 76 -> 69, #attrChip 68 -> 61. The banners (236), #mapNote (240) and #toast (120) do NOT ride: the banners clear the whole bottom chrome stack, not the bar alone, and the toast is a screen-level placement that must also read over the full-screen menus */
@@ -297,7 +295,7 @@
     }
   body.night .runBtn { box-shadow: var(--shadow-float); } /* the lift is day-only: night Start keeps the float token exactly (the approved night sample left Start untouched) */
   #startBtn, #resetBtn { background: linear-gradient(135deg, #3d65ef, #1b2fb6); color: #fff; font-size: 21px; } /* Start and Finish share one rule: the swap changes only the word, so the two can never drift apart */
-  body.night #count { background: var(--glass-night); color: #eef4ee; border-color: rgba(255,255,255,.16); }
+  body.night #count, body.night #spdPill { background: var(--glass-night); color: #eef4ee; border-color: rgba(255,255,255,.16); }
   /* a meter: the translucent green wash fills as the route cleans, keeping the text readable over filled and unfilled parts */
   #countFill { position: absolute; left: 0; top: 0; bottom: 0; width: 100%; background: rgba(52,199,89,.42); box-shadow: inset -2px 0 0 #34c759; transform: scaleX(0); transform-origin: left center;
     transition: transform .7s var(--ease-open); }
@@ -434,7 +432,7 @@
   .cvRow .cvTm { font-size: 12px; color: var(--tm-c); white-space: nowrap; }
   .cvRow .cvNt { font-size: 12px; color: var(--nt-c); margin-top: 3px; }
   .cvDet { font-size: 13px; color: var(--ink); line-height: 1.55; padding: 6px 2px 2px; white-space: pre-wrap; }
-  .cvSec { font-weight: 800; font-size: 13px; color: var(--sec); padding: 12px 2px 4px; }
+  .cvSec, .psec { font-weight: 800; font-size: 13px; color: var(--sec); padding: 12px 2px 4px; }
   .cvDel { display: block; width: 100%; margin-top: 16px; min-height: 44px; border: none; background: transparent; color: #e63a2e; font-size: 15px; font-weight: 600; cursor: pointer; } /* the centred red text action */
   .cvDel.armed, .pvDel.armed { background: rgba(230,58,46,.12); border-radius: var(--rad-btn); font-weight: 800; } /* the armed second-tap state of the same text action */
   /* photo proof: the editor section (both seats), the archived grid and the full-screen preview */
@@ -463,7 +461,6 @@
   .sumRoute { font-size: 25px; font-weight: 800; color: var(--ink); margin-bottom: 2px; }
   .cvShare { display: block; width: 100%; margin-top: 18px; min-height: 48px; border: none; border-radius: var(--rad-btn);
     background: linear-gradient(135deg, #3d65ef, #1b2fb6); color: #fff; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
-  .psec { font-weight: 800; font-size: 13px; color: var(--sec); padding: 12px 2px 4px; }
   .prow { display: flex; justify-content: space-between; gap: 8px; padding: 7px 2px; font-size: 13.5px; border-bottom: 1px solid var(--hair); }
   .prow.histRow { cursor: pointer; }
   /* the saved-clean row's right span is its duration (.sc-t below) */
@@ -499,7 +496,6 @@
   body.night .srow .tm.st-done { color: #9fd3ae; }
   body.night .srow .tm.st-half { color: #ffc233; }
   body.night .srow .tm.st-todo { color: rgba(214,226,242,.45); }
-  .srow .nmNote { display: inline-flex; color: var(--link); flex-shrink: 0; }
   .srow .nmNote svg, .srow .nmNote img { width: 14px; height: 14px; display: block; } /* the img form fills the same box */
   body.night .srow .sbtn, body.night .srow .nmNote, body.night .noteEd .nedSave, body.night .statgrid .ic,
   body.night .gb-c, body.night .prow.histRow .sc-t, body.night #pacePanel .cvBack, body.night .cvRow .cvNoteIco, body.night .cvRow .cvCamIco { color: #8fa8ff; }
@@ -553,23 +549,21 @@
   body.night .cvRow .dot-done { background: #9fd3ae; }
   .cvRow .dot-gold { background: #ffc233; }
   .cvRow .dot-rose { background: #ef476f; }
-  .cvRow .cvNoteIco, .cvRow .cvCamIco { display: inline-flex; color: var(--link); flex-shrink: 0; }
+  .srow .nmNote, .cvRow .cvNoteIco, .cvRow .cvCamIco { display: inline-flex; color: var(--link); flex-shrink: 0; }
   .cvRow .cvNoteIco svg, .cvRow .cvNoteIco img, .cvRow .cvCamIco svg, .cvRow .cvCamIco img { width: 14px; height: 14px; display: block; } /* the img form fills the same box */
   .modal { position: fixed; top: var(--vvt, 0px); left: 0; right: 0; height: var(--vvh, 100dvh); z-index: 1200; background: rgba(10,12,16,.55); display: flex; align-items: center; justify-content: center; padding: 22px; }
   .modal.hidden { display: none; }
   .modal:not(.hidden) { animation: menuFade var(--anim-dur) var(--ease-open); }
-  .modal:not(.hidden) .card { animation: menuRise var(--anim-dur) var(--ease-open); }
-  #mapNote:not(.hidden) { animation: menuRise var(--anim-dur) var(--ease-open); }
+  .modal:not(.hidden) .card, #mapNote:not(.hidden) { animation: menuRise var(--anim-dur) var(--ease-open); }
   #selPop:not(.hidden) { animation: menuRiseC var(--anim-dur) var(--ease-open); } /* centred: its rise keyframes must carry the -50% X shift or the pop-up jumps sideways mid-animation */
   #selPop.leaving { animation: menuRiseCOut 180ms var(--ease-close) forwards; }
-  #mapNote.leaving { animation: menuRiseOut 180ms var(--ease-close) forwards; }
   .modal.leaving, #confirmPill.leaving, #selPop.leaving, #mapNote.leaving { pointer-events: none; } /* a leaving surface takes no taps: its controls die with the dismissal, not 180ms later */
   @keyframes menuRiseCOut { to { opacity: 0; transform: translateX(-50%) translateY(10px) scale(.97); } }
   @keyframes menuRiseC { from { opacity: 0; transform: translateX(-50%) translateY(10px) scale(.97); } }
   @keyframes menuFade { from { opacity: 0; } }
   @keyframes menuRise { from { opacity: 0; transform: translateY(10px) scale(.97); } } /* the entrances start at scale .97 (Andrew's pick from the motion samples); the rise, fade and duration are unchanged */
   .modal.leaving { animation: menuFadeOut 180ms var(--ease-close) forwards; }
-  .modal.leaving .card { animation: menuRiseOut 180ms var(--ease-close) forwards; }
+  #mapNote.leaving, .modal.leaving .card { animation: menuRiseOut 180ms var(--ease-close) forwards; }
   @keyframes menuFadeOut { to { opacity: 0; } }
   @keyframes menuRiseOut { to { opacity: 0; transform: translateY(10px) scale(.97); } } /* the exits mirror the entrances: same end pose, the close curve, 180ms */
   .modal .card { position: relative;
@@ -668,8 +662,7 @@
   /* the dockBtn class itself, only placed: its top rides the title's own offset, level with the title's top edge */
   #nightBtn { position: fixed; top: calc(var(--vvt, 0px) + 25px + var(--sat)); right: calc(12px + var(--sar)); z-index: 1000; margin: 0; display: grid; }
   .nbIco { grid-area: 1 / 1; display: grid; place-items: center; transition: opacity 250ms ease-in-out, filter 250ms ease-in-out, transform 250ms ease-in-out; } /* the two glyphs share the button's one cell */
-  .nbSun { opacity: 0; filter: blur(2px); transform: scale(.25); }
-  body.night .nbMoon { opacity: 0; filter: blur(2px); transform: scale(.25); }
+  .nbSun, body.night .nbMoon { opacity: 0; filter: blur(2px); transform: scale(.25); }
   body.night .nbSun { opacity: 1; filter: blur(0); transform: scale(1); }
 
   /* shown only while follow is suspended; z 1002 keeps it above #selPop, whose corner would steal its taps */
