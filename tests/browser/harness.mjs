@@ -47,11 +47,11 @@ function chromeArgs(profileDir, proxyArgs) {
   ];
 }
 // one browser bootstrap for the drives and the WebGL probe: a cold-start failure retries before anything is judged
-async function launchBrowser(profilePrefix, proxyArgs) {
+async function launchBrowser(profilePrefix, proxyArgs, profileBase = os.tmpdir()) {
   let proc = null, wsUrl = null, lastLaunchErr = null;
   for (let attempt = 1; attempt <= 3 && !wsUrl; attempt++) {
     // the profile lives under this process's TMPDIR, the runner's per-drive dir, never shared /tmp
-    proc = spawn(CHROME, chromeArgs(path.join(os.tmpdir(), profilePrefix + Date.now() + '-a' + attempt), proxyArgs), { stdio: ['ignore', 'pipe', 'pipe'] });
+    proc = spawn(CHROME, chromeArgs(path.join(profileBase, profilePrefix + Date.now() + '-a' + attempt), proxyArgs), { stdio: ['ignore', 'pipe', 'pipe'] });
     try {
       wsUrl = await new Promise((res, rej) => {
         let buf = ''; let settled = false;
@@ -94,8 +94,13 @@ export async function probeWebGL() {
   const proxyArgs = bridge
     ? ['--proxy-server=http://127.0.0.1:' + bridge.port, '--ignore-certificate-errors']
     : ['--no-proxy-server'];
-  const { proc, wsUrl } = await launchBrowser('glprobe-', proxyArgs);
+  // the probe owns its temp dir: every attempt's profile lives under it and is removed with it, failed launches included
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'glprobe-'));
+  let proc = null;
   try {
+    const launched = await launchBrowser('p-', proxyArgs, dir);
+    proc = launched.proc;
+    const wsUrl = launched.wsUrl;
     // the deadline bounds every wait below: a stalled socket or CDP reply must still resolve as infrastructure
     const work = (async () => {
       const { send, sessionId } = await connectCDP(wsUrl);
@@ -112,7 +117,8 @@ export async function probeWebGL() {
     const deadline = new Promise((_, rej) => setTimeout(() => rej(new Error('the WebGL probe passed its 30 s deadline without a verdict')), 30000));
     return await Promise.race([work, deadline]);
   } finally {
-    try { proc.kill('SIGKILL'); } catch (e) {}
+    if (proc) try { proc.kill('SIGKILL'); } catch (e) {}
+    try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e) {}
   }
 }
 const DIR = new URL('../../src/', import.meta.url).pathname;
