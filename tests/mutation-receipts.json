@@ -7316,6 +7316,18 @@
    "red": "proof-font-helpers FAILs (road-Noto preference and first-Noto picks)",
    "green": "proof-font-helpers: all pass at final bytes; neutering notoRoad or notoAny each fails exactly its own case",
    "issued": "2026-12-17"
+  },
+  {
+   "id": "garden-batch04-proof-font-helpers-r5",
+   "check": "tests/proof/proof-font-helpers.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-font-helpers.mjs": "5a5278f1580a35aeefc952fe0939aa5da1b582eb8c6f30fa31ec69332fccf240"
+   },
+   "mutation": "app2.js notoStack body replaced with return false",
+   "red": "proof-font-helpers FAILs (road-Noto preference and first-Noto picks)",
+   "green": "proof-font-helpers: all pass at final bytes; neutering notoRoad, notoAny or the plain road fallback each fails exactly its own case",
+   "issued": "2026-12-17"
   }
  ]
 }

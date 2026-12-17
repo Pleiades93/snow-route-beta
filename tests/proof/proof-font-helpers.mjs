@@ -57,12 +57,15 @@ check('pickFontFromStyle falls back to any Noto stack when no road layer carries
 check('crPoiFont skips non-Noto stacks in order',
   JSON.stringify(F.crPoiFont()) === JSON.stringify(['Noto Sans Bold']));
 
-layers = [L('road-label', 'symbol', ['Open Sans Regular'])];
+layers = [
+  L('water-name', 'symbol', ['Arial Regular']),
+  L('road-label', 'symbol', ['Open Sans Regular']),
+];
 fontSet = null; F.pickFontFromStyle();
 check('pickFontFromStyle falls back to the road stack when nothing carries Noto',
   JSON.stringify(fontSet) === JSON.stringify(['Open Sans Regular']));
 check('crPoiFont falls back to the first symbol stack when nothing carries Noto',
-  JSON.stringify(F.crPoiFont()) === JSON.stringify(['Open Sans Regular']));
+  JSON.stringify(F.crPoiFont()) === JSON.stringify(['Arial Regular']));
 
 layers = [L('road-line', 'line', ['Noto Sans Regular'])];
 check('crPoiFont returns its coded fallback when no symbol layer carries a font',
