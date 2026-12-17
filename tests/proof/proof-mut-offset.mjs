@@ -9,11 +9,12 @@ import { extractFn } from '../browser/extract-fn.mjs';
 const eng = readFileSync('parts/engine.js', 'utf8');
 const app1 = readFileSync('parts/app1.js', 'utf8');
 const offText = extractFn(eng, 'function offsetLine(');
+const xyLine = eng.split('\n').find(l => l.startsWith('const XYOf =')); // offsetLine maps through the shared XYOf
 const MLAT = Number(app1.match(/MLAT = (\d+)/)[1]);
 const MLNG = Number(app1.match(/MLNG = (\d+)/)[1]);
 
 const ctx = vm.createContext({ H: { MLAT, MLNG } });
-vm.runInContext(offText + '\nthis.__off = offsetLine;', ctx);
+vm.runInContext(xyLine + '\n' + offText + '\nthis.__off = offsetLine;', ctx);
 const offsetLine = ctx.__off;
 
 // Fixture in flat metres (x east, y north): a bend inside

@@ -116,6 +116,11 @@ const BOUNDARY_FADE_M = 15; // a boundary end's fade length, carried on each rec
 const DEAD_FADE_M = 10; // a dead end's fade length, likewise per-record
 /** @param {AnyPoint} p @param {AnyPoint} a @param {AnyPoint} b @returns {number} */
 function endsPtSeg(p, a, b) { return ptSegM(p, a, b); } // the end computations share app1's point-to-segment distance
+/** @param {RoadsMap} roads @returns {(n: string) => LatLng[][]} */
+function makeRunsOf(roads) { // one memoised stitchRuns reader per end computation
+  const cache = /** @type {Record<string,LatLng[][]>} */ ({});
+  return n => cache[n] || (cache[n] = stitchRuns(n, roads));
+}
 /** @param {string[]} routeNames @param {(n: string) => LatLng[][]} runsOf @param {string} n @param {LatLng} E @returns {boolean} */
 function endsJunction(routeNames, runsOf, n, E) { // another route street's vertex at the run end (<=2 m): the one junction test both end computations judge by
   for (const m of routeNames) { if (m === n) continue; for (const rl of runsOf(m)) for (const v of rl) if (Math.abs(v[0] - E[0]) < 0.00004 && Math.abs(v[1] - E[1]) < 0.00004 && distM(v, E) <= 2) return true; }
@@ -126,9 +131,7 @@ function computeBoundaryEnds(roads, allStreets) {
   const out = /** @type {Record<string,number[][]>} */ ({});
   if (!roads || !allStreets) return out;
   const routeNames = Object.keys(roads);
-  const runsCache = /** @type {Record<string,LatLng[][]>} */ ({});
-  /** @param {string} n @returns {LatLng[][]} */
-  const runsOf = n => runsCache[n] || (runsCache[n] = stitchRuns(n, roads));
+  const runsOf = makeRunsOf(roads);
   const ptSeg = endsPtSeg;
   /** @param {AnyPoint} a @param {AnyPoint} b @param {AnyPoint} c @param {AnyPoint} d @returns {LatLng|null} */
   const segX = (a, b, c, d) => { // the two segments' crossing point, or null (parallel/collinear included)
@@ -196,9 +199,7 @@ function computeDeadEnds(roads, allStreets) {
   if (!roads || !allStreets) return out;
   const routeNames = Object.keys(roads);
   const boundary = computeBoundaryEnds(roads, allStreets);
-  const runsCache = /** @type {Record<string,LatLng[][]>} */ ({});
-  /** @param {string} n @returns {LatLng[][]} */
-  const runsOf = n => runsCache[n] || (runsCache[n] = stitchRuns(n, roads));
+  const runsOf = makeRunsOf(roads);
   /** @param {number} v @returns {number} */
   const r6 = v => Math.round(v * 1e6) / 1e6;
   for (const n of routeNames) {

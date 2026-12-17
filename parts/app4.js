@@ -871,6 +871,10 @@ function packTileUrls(pk) { // one pack's tiles (its area z8-14 plus its z15 cor
   return urls;
 }
 /** @returns {string[]} */
+/** @param {string} u @returns {string} */
+function hrefOf(u) { try { return new URL(u).href; } catch (e) { return u; } } // URL-normalized form, or the string itself when it does not parse
+/** @returns {Promise<void>} */
+function swControlWait() { return new Promise(res => navigator.serviceWorker.addEventListener('controllerchange', res, { once: true })); } // resolves when the worker takes control of this page
 function preloadUrlList() { // the set: the union over every known pack, from pack data only, identical before any route is chosen
   const urls = /** @type {Set<string>} */ (new Set());
   const budgets = new Map(); // the budget travels in a Map keyed by the pack (the nesting is style > source > pack)
@@ -902,7 +906,7 @@ $('xPre').addEventListener('click', async ev => {
     if (!swOk) {
       try { await Promise.race([navigator.serviceWorker.ready, new Promise(res => setTimeout(res, 2500))]); } catch (e) {}
       if (('serviceWorker' in navigator) && !navigator.serviceWorker.controller) await Promise.race([
-        new Promise(res => navigator.serviceWorker.addEventListener('controllerchange', res, { once: true })),
+        swControlWait(),
         new Promise(res => setTimeout(res, 3000))]);
       swOk = ('serviceWorker' in navigator) && !!navigator.serviceWorker.controller;
     }
@@ -918,7 +922,7 @@ $('xPre').addEventListener('click', async ev => {
 const list = preloadUrlList();
     let pruneProven = false; // the prune runs only on a proven manifest: fresh store read succeeds, every route's tiles inside it
     try { const storedNow = await upGetAll();
-    if (storedNow) { const wantP = new Set(list.map(u => { try { return new URL(u).href; } catch (e) { return u; } })); pruneProven = Object.keys(storedNow).every(id => { const nv = normalizePack(storedNow[id],
+    if (storedNow) { const wantP = new Set(list.map(hrefOf)); pruneProven = Object.keys(storedNow).every(id => { const nv = normalizePack(storedNow[id],
       {}); if (!nv.ok) return false; nv.pack.id = id; for (const u of packTileUrls(nv.pack)) { let h = u; try { h = new URL(u).href; } catch (e) {} if (!wantP.has(h)) return false; } return true; }); } } catch (e) { pruneProven = false;
     }
     // the pack lives in its own cache ('snowroute-offline-v1'): served first, safe from browsing eviction
@@ -929,13 +933,11 @@ const list = preloadUrlList();
     if (packCache) { try { for (const req of await packCache.keys()) { let sz0 = storedSizes.get(req.url); if (sz0 === undefined) { try { const r0 = await packCache.match(req);
     if (r0) sz0 = (await r0.blob()).size; } catch (e) {} } if (sz0 !== undefined) { packSizes.set(req.url, sz0); packBytes += sz0; } } } catch (e) {} }
     // prune what the manifest no longer names: orphans' weighed bytes otherwise block later downloads
-    if (packCache && pruneProven) { const want = new Set(list.map(u => { try { return new URL(u).href; } catch (e) { return u; } }));
+    if (packCache && pruneProven) { const want = new Set(list.map(hrefOf));
     try { for (const req of await packCache.keys()) { if (!want.has(req.url)) { try { if (await packCache.delete(req.url)) { packBytes -= packSizes.get(req.url) || 0;
     packSizes.delete(req.url);
     } } catch (e) {} } } } catch (e) {} } // the prune runs only under the pruneProven gate computed above the manifest: an unproven registration read preserves the cache whole
     // a retry fetches only census-missing entries; a complete pack's press stays the full refresh
-    /** @param {string} u @returns {string} */
-    const hrefOf = u => { try { return new URL(u).href; } catch (e) { return u; } };
     const missing = list.filter(u => !packSizes.has(hrefOf(u)));
     const targets = missing.length ? missing : list;
     done = list.length - targets.length; // entries already held count toward the progress below from the start

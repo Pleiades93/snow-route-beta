@@ -195,24 +195,12 @@
       "parts/app4.js/countUnknownNames/setFor/<callback>@8e5771c4"
     ],
     [
-      "parts/app2.js/pickFontFromStyle/<callback>@403d7d11",
-      "parts/create-pick.js/crPoiFont/<callback>@403d7d11"
-    ],
-    [
-      "parts/app2.js/pickFontFromStyle/<callback>@fe5870a4",
-      "parts/create-pick.js/crPoiFont/<callback>@fe5870a4"
-    ],
-    [
       "parts/app2.js/renderStreets/<callback:forEach>/<callback>@c82abfe7",
       "parts/app2.js/renderStreets/<callback:forEach>/<callback>@c82abfe7#2"
     ],
     [
       "parts/app2.js/streetHalf/<callback>@f941f16d",
       "parts/app3.js/boardHasMarks/<callback:some>/<callback>@f941f16d"
-    ],
-    [
-      "parts/app3.js/<callback:onMapReady>#2/<callback>@88acd1ea",
-      "parts/app3.js/<callback:onMapReady>#2/<callback>@88acd1ea#2"
     ],
     [
       "parts/app3.js/<callback>@2cced803",
@@ -307,36 +295,8 @@
       "parts/app5.js/prefetchIntroTiles/<callback>@73477076"
     ],
     [
-      "parts/app4.js/<callback:addEventListener:click>#7/<callback>@076a7f70",
-      "parts/app5.js/<callback:then>#2/<callback>@076a7f70"
-    ],
-    [
       "parts/app4.js/<callback:addEventListener:click>#7/<callback>@f95dff62",
       "parts/app5.js/<callback:then>#2/<callback>@f95dff62"
-    ],
-    [
-      "parts/app4.js/<callback:addEventListener:click>#7/<callback>@f9ea6fde",
-      "parts/app4.js/<callback:addEventListener:click>#7/<callback>@f9ea6fde#2"
-    ],
-    [
-      "parts/app4.js/<callback:addEventListener:click>#7/<callback>@f9ea6fde",
-      "parts/app4.js/<callback:addEventListener:click>#7/hrefOf"
-    ],
-    [
-      "parts/app4.js/<callback:addEventListener:click>#7/<callback>@f9ea6fde",
-      "parts/app5.js/migratePack/<callback>@f9ea6fde"
-    ],
-    [
-      "parts/app4.js/<callback:addEventListener:click>#7/<callback>@f9ea6fde#2",
-      "parts/app4.js/<callback:addEventListener:click>#7/hrefOf"
-    ],
-    [
-      "parts/app4.js/<callback:addEventListener:click>#7/<callback>@f9ea6fde#2",
-      "parts/app5.js/migratePack/<callback>@f9ea6fde"
-    ],
-    [
-      "parts/app4.js/<callback:addEventListener:click>#7/hrefOf",
-      "parts/app5.js/migratePack/<callback>@f9ea6fde"
     ],
     [
       "parts/app4.js/<callback:addEventListener:click>#7/releasePack",
@@ -591,10 +551,6 @@
       "parts/brand-snow.js/snowLayer/ground"
     ],
     [
-      "parts/create-cache.js/crIdbPut/<callback>/<callback>@430b6476",
-      "parts/create-cache.js/crIdbPut/<callback>/<callback>@430b6476#2"
-    ],
-    [
       "parts/create-citydata.js/crPackResolveCity/<callback>/<callback>@b46c1b64",
       "parts/create-packs.js/upIdbOpen/<callback>/<callback>@b46c1b64"
     ],
@@ -609,10 +565,6 @@
     [
       "parts/create-packs.js/computeBoundaryEnds/r6",
       "parts/create-packs.js/computeDeadEnds/r6"
-    ],
-    [
-      "parts/create-packs.js/computeBoundaryEnds/runsOf",
-      "parts/create-packs.js/computeDeadEnds/runsOf"
     ],
     [
       "parts/create-packs.js/initUserPacks/<callback>@0104664c",
@@ -767,10 +719,6 @@
       "parts/engine.js/<callback>/GJ/<callback>@33767d65"
     ],
     [
-      "parts/engine.js/<callback>/XYOf",
-      "parts/engine.js/<callback>/offsetLine/<callback>@82eaa18f"
-    ],
-    [
       "parts/engine.js/<callback>/bridgeStragglers/<callback:filter>/<callback>@76163de7",
       "parts/engine.js/<callback>/buildJunctions/<callback:forEach>#2/<callback>@76163de7"
     ],
@@ -849,10 +797,6 @@
     [
       "parts/engine.js/<callback>/clipStrandEnds/<callback:forEach>/<callback:forEach>/<callback>@76163de7",
       "parts/engine.js/<callback>/lastResortConnect/<callback:map>/<callback>@76163de7"
-    ],
-    [
-      "parts/engine.js/<callback>/cornerTouchSlices/<callback:forEach>#2/<callback:forEach>/<callback:some>/<callback>@a5160600",
-      "parts/engine.js/<callback>/throughTouch/<callback:forEach>/<callback:forEach>/<callback:forEach>/<callback:some>/<callback>@a5160600"
     ],
     [
       "parts/engine.js/<callback>/fillCornerLinks/<callback>@76163de7",
@@ -1335,12 +1279,8 @@
       "parts/head.html/#setMenu#2"
     ],
     [
-      "parts/head.html/#routeMenu.notrans",
+      "parts/head.html/#routeMenu.notrans, html.theme-swap *:not(.nbIco), html.theme-sw~a24a7c7b5a5f3e9d",
       "parts/head.html/@media (prefers-reduced-motion: reduce)/.nbIco"
-    ],
-    [
-      "parts/head.html/#routeMenu.notrans",
-      "parts/head.html/html.theme-swap *:not(.nbIco), html.theme-swap *::before, html.theme-swap *::after"
     ],
     [
       "parts/head.html/#routeMenu:not(.tab) #rmClose",
@@ -1459,64 +1399,60 @@
       "parts/head.html/button.m-card:active"
     ],
     [
-      "parts/head.html/.sheet.dragging",
+      "parts/head.html/.sheet.dragging, body.kb .sheet",
       "parts/head.html/@media (prefers-reduced-motion: reduce)/#brandLayer, #brandLayer.bye"
     ],
     [
-      "parts/head.html/.sheet.dragging",
+      "parts/head.html/.sheet.dragging, body.kb .sheet",
       "parts/head.html/@media (prefers-reduced-motion: reduce)/#confirmBackdrop, #confirmBackdrop.on"
     ],
     [
-      "parts/head.html/.sheet.dragging",
+      "parts/head.html/.sheet.dragging, body.kb .sheet",
       "parts/head.html/@media (prefers-reduced-motion: reduce)/#countFill"
     ],
     [
-      "parts/head.html/.sheet.dragging",
+      "parts/head.html/.sheet.dragging, body.kb .sheet",
       "parts/head.html/@media (prefers-reduced-motion: reduce)/#crCityResults"
     ],
     [
-      "parts/head.html/.sheet.dragging",
+      "parts/head.html/.sheet.dragging, body.kb .sheet",
       "parts/head.html/@media (prefers-reduced-motion: reduce)/#createResults .crRowOut"
     ],
     [
-      "parts/head.html/.sheet.dragging",
+      "parts/head.html/.sheet.dragging, body.kb .sheet",
       "parts/head.html/@media (prefers-reduced-motion: reduce)/#filtersPill"
     ],
     [
-      "parts/head.html/.sheet.dragging",
+      "parts/head.html/.sheet.dragging, body.kb .sheet",
       "parts/head.html/@media (prefers-reduced-motion: reduce)/#rmCityListPane #crCityA~d439277f6cc933f5"
     ],
     [
-      "parts/head.html/.sheet.dragging",
+      "parts/head.html/.sheet.dragging, body.kb .sheet",
       "parts/head.html/@media (prefers-reduced-motion: reduce)/#routeMenu .rmPane .rout~11d66f67a9e8dcd7"
     ],
     [
-      "parts/head.html/.sheet.dragging",
+      "parts/head.html/.sheet.dragging, body.kb .sheet",
       "parts/head.html/@media (prefers-reduced-motion: reduce)/#routeMenu, #routeMenu.b~95ffa095b87b00f3"
     ],
     [
-      "parts/head.html/.sheet.dragging",
+      "parts/head.html/.sheet.dragging, body.kb .sheet",
       "parts/head.html/@media (prefers-reduced-motion: reduce)/#routeMenu.boot .rmPane,~64075701e3e99a2c"
     ],
     [
-      "parts/head.html/.sheet.dragging",
+      "parts/head.html/.sheet.dragging, body.kb .sheet",
       "parts/head.html/@media (prefers-reduced-motion: reduce)/#setMenu, #setMenu.open"
     ],
     [
-      "parts/head.html/.sheet.dragging",
+      "parts/head.html/.sheet.dragging, body.kb .sheet",
       "parts/head.html/@media (prefers-reduced-motion: reduce)/.m-switch, .m-switch::after"
     ],
     [
-      "parts/head.html/.sheet.dragging",
+      "parts/head.html/.sheet.dragging, body.kb .sheet",
       "parts/head.html/@media (prefers-reduced-motion: reduce)/.sheet, .sheet.open"
     ],
     [
-      "parts/head.html/.sheet.dragging",
+      "parts/head.html/.sheet.dragging, body.kb .sheet",
       "parts/head.html/@media (prefers-reduced-motion: reduce)/.tabItem, .dockBtn, .run~a111e2c3b90e6bdf"
-    ],
-    [
-      "parts/head.html/.sheet.dragging",
-      "parts/head.html/body.kb .sheet"
     ],
     [
       "parts/head.html/.tabItem.on",
@@ -1631,10 +1567,6 @@
       "parts/head.html/@media (prefers-reduced-motion: reduce)/.tabItem, .dockBtn, .run~a111e2c3b90e6bdf"
     ],
     [
-      "parts/head.html/@media (prefers-reduced-motion: reduce)/#brandLayer, #brandLayer.bye",
-      "parts/head.html/body.kb .sheet"
-    ],
-    [
       "parts/head.html/@media (prefers-reduced-motion: reduce)/#confirmBackdrop, #confirmBackdrop.on",
       "parts/head.html/@media (prefers-reduced-motion: reduce)/#countFill"
     ],
@@ -1681,10 +1613,6 @@
     [
       "parts/head.html/@media (prefers-reduced-motion: reduce)/#confirmBackdrop, #confirmBackdrop.on",
       "parts/head.html/@media (prefers-reduced-motion: reduce)/.tabItem, .dockBtn, .run~a111e2c3b90e6bdf"
-    ],
-    [
-      "parts/head.html/@media (prefers-reduced-motion: reduce)/#confirmBackdrop, #confirmBackdrop.on",
-      "parts/head.html/body.kb .sheet"
     ],
     [
       "parts/head.html/@media (prefers-reduced-motion: reduce)/#confirmPill:not(.hidden~234fa6c4a8955ddb",
@@ -1755,10 +1683,6 @@
       "parts/head.html/@media (prefers-reduced-motion: reduce)/.tabItem, .dockBtn, .run~a111e2c3b90e6bdf"
     ],
     [
-      "parts/head.html/@media (prefers-reduced-motion: reduce)/#countFill",
-      "parts/head.html/body.kb .sheet"
-    ],
-    [
       "parts/head.html/@media (prefers-reduced-motion: reduce)/#crCityResults",
       "parts/head.html/@media (prefers-reduced-motion: reduce)/#createResults .crRowOut"
     ],
@@ -1797,10 +1721,6 @@
     [
       "parts/head.html/@media (prefers-reduced-motion: reduce)/#crCityResults",
       "parts/head.html/@media (prefers-reduced-motion: reduce)/.tabItem, .dockBtn, .run~a111e2c3b90e6bdf"
-    ],
-    [
-      "parts/head.html/@media (prefers-reduced-motion: reduce)/#crCityResults",
-      "parts/head.html/body.kb .sheet"
     ],
     [
       "parts/head.html/@media (prefers-reduced-motion: reduce)/#crCityResults .crRowIn",
@@ -1875,10 +1795,6 @@
       "parts/head.html/@media (prefers-reduced-motion: reduce)/.tabItem, .dockBtn, .run~a111e2c3b90e6bdf"
     ],
     [
-      "parts/head.html/@media (prefers-reduced-motion: reduce)/#createResults .crRowOut",
-      "parts/head.html/body.kb .sheet"
-    ],
-    [
       "parts/head.html/@media (prefers-reduced-motion: reduce)/#createResults.crCardIn",
       "parts/head.html/@media (prefers-reduced-motion: reduce)/#selPop:not(.hidden), #s~38e584e43c3fc567"
     ],
@@ -1923,10 +1839,6 @@
       "parts/head.html/@media (prefers-reduced-motion: reduce)/.tabItem, .dockBtn, .run~a111e2c3b90e6bdf"
     ],
     [
-      "parts/head.html/@media (prefers-reduced-motion: reduce)/#filtersPill",
-      "parts/head.html/body.kb .sheet"
-    ],
-    [
       "parts/head.html/@media (prefers-reduced-motion: reduce)/#rmCityListPane #crCityA~d439277f6cc933f5",
       "parts/head.html/@media (prefers-reduced-motion: reduce)/#routeMenu .rmPane .rout~11d66f67a9e8dcd7"
     ],
@@ -1955,10 +1867,6 @@
       "parts/head.html/@media (prefers-reduced-motion: reduce)/.tabItem, .dockBtn, .run~a111e2c3b90e6bdf"
     ],
     [
-      "parts/head.html/@media (prefers-reduced-motion: reduce)/#rmCityListPane #crCityA~d439277f6cc933f5",
-      "parts/head.html/body.kb .sheet"
-    ],
-    [
       "parts/head.html/@media (prefers-reduced-motion: reduce)/#routeMenu .rmPane .rout~11d66f67a9e8dcd7",
       "parts/head.html/@media (prefers-reduced-motion: reduce)/#routeMenu, #routeMenu.b~95ffa095b87b00f3"
     ],
@@ -1983,10 +1891,6 @@
       "parts/head.html/@media (prefers-reduced-motion: reduce)/.tabItem, .dockBtn, .run~a111e2c3b90e6bdf"
     ],
     [
-      "parts/head.html/@media (prefers-reduced-motion: reduce)/#routeMenu .rmPane .rout~11d66f67a9e8dcd7",
-      "parts/head.html/body.kb .sheet"
-    ],
-    [
       "parts/head.html/@media (prefers-reduced-motion: reduce)/#routeMenu, #routeMenu.b~95ffa095b87b00f3",
       "parts/head.html/@media (prefers-reduced-motion: reduce)/#routeMenu.boot .rmPane,~64075701e3e99a2c"
     ],
@@ -2007,10 +1911,6 @@
       "parts/head.html/@media (prefers-reduced-motion: reduce)/.tabItem, .dockBtn, .run~a111e2c3b90e6bdf"
     ],
     [
-      "parts/head.html/@media (prefers-reduced-motion: reduce)/#routeMenu, #routeMenu.b~95ffa095b87b00f3",
-      "parts/head.html/body.kb .sheet"
-    ],
-    [
       "parts/head.html/@media (prefers-reduced-motion: reduce)/#routeMenu.boot .rmPane,~64075701e3e99a2c",
       "parts/head.html/@media (prefers-reduced-motion: reduce)/#setMenu, #setMenu.open"
     ],
@@ -2025,10 +1925,6 @@
     [
       "parts/head.html/@media (prefers-reduced-motion: reduce)/#routeMenu.boot .rmPane,~64075701e3e99a2c",
       "parts/head.html/@media (prefers-reduced-motion: reduce)/.tabItem, .dockBtn, .run~a111e2c3b90e6bdf"
-    ],
-    [
-      "parts/head.html/@media (prefers-reduced-motion: reduce)/#routeMenu.boot .rmPane,~64075701e3e99a2c",
-      "parts/head.html/body.kb .sheet"
     ],
     [
       "parts/head.html/@media (prefers-reduced-motion: reduce)/#selPop:not(.hidden), #s~38e584e43c3fc567",
@@ -2051,10 +1947,6 @@
       "parts/head.html/@media (prefers-reduced-motion: reduce)/.tabItem, .dockBtn, .run~a111e2c3b90e6bdf"
     ],
     [
-      "parts/head.html/@media (prefers-reduced-motion: reduce)/#setMenu, #setMenu.open",
-      "parts/head.html/body.kb .sheet"
-    ],
-    [
       "parts/head.html/@media (prefers-reduced-motion: reduce)/.m-switch, .m-switch::after",
       "parts/head.html/@media (prefers-reduced-motion: reduce)/.sheet, .sheet.open"
     ],
@@ -2063,36 +1955,12 @@
       "parts/head.html/@media (prefers-reduced-motion: reduce)/.tabItem, .dockBtn, .run~a111e2c3b90e6bdf"
     ],
     [
-      "parts/head.html/@media (prefers-reduced-motion: reduce)/.m-switch, .m-switch::after",
-      "parts/head.html/body.kb .sheet"
-    ],
-    [
       "parts/head.html/@media (prefers-reduced-motion: reduce)/.modal:not(.hidden) .car~575b540965c710fc",
       "parts/head.html/@media (prefers-reduced-motion: reduce)/.modal:not(.hidden), .modal.leaving"
     ],
     [
-      "parts/head.html/@media (prefers-reduced-motion: reduce)/.nbIco",
-      "parts/head.html/html.theme-swap *:not(.nbIco), html.theme-swap *::before, html.theme-swap *::after"
-    ],
-    [
       "parts/head.html/@media (prefers-reduced-motion: reduce)/.sheet, .sheet.open",
       "parts/head.html/@media (prefers-reduced-motion: reduce)/.tabItem, .dockBtn, .run~a111e2c3b90e6bdf"
-    ],
-    [
-      "parts/head.html/@media (prefers-reduced-motion: reduce)/.sheet, .sheet.open",
-      "parts/head.html/body.kb .sheet"
-    ],
-    [
-      "parts/head.html/@media (prefers-reduced-motion: reduce)/.tabItem, .dockBtn, .run~a111e2c3b90e6bdf",
-      "parts/head.html/body.kb .sheet"
-    ],
-    [
-      "parts/head.html/body.creating #dock, body.creating #tabBar, body.creating #hud, ~e6d264583f2da6c5",
-      "parts/head.html/html.boot body > *:not(#splash):not(#snowCv):not(#routeMenu):not~7c9e15943f220107"
-    ],
-    [
-      "parts/head.html/body.night",
-      "parts/head.html/body.night #map"
     ],
     [
       "parts/head.html/body.night #confirmPill .cfSub",

@@ -9,6 +9,16 @@
   interpolation (linePtAt) through the engine host; five registry
   probes whose evidence files the Dec 16 cleanup deleted were
   retired (Andrew's ruling, 2026-12-17).
+- Garden campaign batch 4: eighteen duplicated bodies now
+  have one owner each - the URL normalizer and the
+  service-worker wait share helpers in app4 (hrefOf,
+  swControlWait), the font symbol list and Noto test are
+  shared (fontSyms, notoStack), the run builder is one
+  factory (makeRunsOf), the engine's chain membership test
+  is shared (partnerMem) with offsetLine on the shared
+  XYOf, the cache put and the map press each settle through
+  one shared handler, and four CSS rules ride grouped
+  selectors. No behaviour change.
 - Garden campaign batch 3: twenty-two duplicated bodies now
   have one owner each - the engine's strand reversal and fade
   feature share helpers (revStrand, fadeFeat), the keyboard

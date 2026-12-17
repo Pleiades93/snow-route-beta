@@ -18,8 +18,10 @@ await send('Page.addScriptToEvaluateOnNewDocument', { source: `
   setInterval(() => {
     if (window.__theme234.length >= 4000) return;
     const tc = document.querySelector('meta[name="theme-color"]');
+    const hud = document.getElementById('hud');
     window.__theme234.push([tc ? tc.getAttribute('content') : null,
-      document.body ? document.body.classList.contains('night') : null]);
+      document.body ? document.body.classList.contains('night') : null,
+      hud ? getComputedStyle(hud).display : null]);
   }, 5);
 ` }, S);
 await send('Page.navigate', { url }, S);
@@ -41,6 +43,21 @@ ok('Leg A: the body carries the night class from its first observation',
   !!firstBody(a) && firstBody(a)[1] === true);
 ok('Leg A: the settled state is night (the boot tail confirms, never flips)',
   await ev("document.body.classList.contains('night') && document.querySelector('meta[name=\"theme-color\"]').getAttribute('content') === '#14171d'"));
+const firstHud = rows => rows.find(r => r[2] !== null);
+ok('Leg A: app chrome is display:none while the boot class holds (the grouped boot rule)',
+  !!firstHud(a) && firstHud(a)[2] === 'none');
+const nightCss = JSON.parse(await ev(`JSON.stringify({ body: getComputedStyle(document.body).backgroundColor,`
+  + ` map: getComputedStyle(document.getElementById('map')).backgroundColor, hud: getComputedStyle(document.getElementById('hud')).display })`));
+ok('Leg A: the settled chrome is displayed again after the boot lifts', nightCss.hud !== 'none');
+ok('Leg A: the night background paints body and map alike (the grouped night rule)',
+  nightCss.body === 'rgb(20, 23, 29)' && nightCss.map === 'rgb(20, 23, 29)');
+const swapCss = JSON.parse(await ev(`(() => { const rm = document.getElementById('routeMenu');`
+  + ` document.documentElement.classList.add('theme-swap'); const a = getComputedStyle(rm).transitionDuration;`
+  + ` document.documentElement.classList.remove('theme-swap'); rm.classList.add('notrans');`
+  + ` const b = getComputedStyle(rm).transitionDuration; rm.classList.remove('notrans');`
+  + ` return JSON.stringify({ a, b }); })()`));
+ok('Leg A: theme-swap and notrans both freeze the menu transition (the grouped freeze rule)',
+  swapCss.a === '0s' && swapCss.b === '0s');
 
 // ---- leg B: full open, automatic resolution ----
 await ev(`localStorage.setItem('theme234.mode', 'B');

@@ -1479,8 +1479,9 @@ onMapReady(() => { const c = map.getCanvas(); let press = /** @type {{x: number,
   // the press takes the camera (no 10 px toll); the re-centre button lights in the same instant
   c.addEventListener('pointerdown', /** @type {(e: any) => void} */ (e => { if (!press) { press = { x: e.clientX, y: e.clientY, id: e.pointerId }; if (watchId != null && !followPaused) { followPaused = true; syncCentreBtn(); } } }));
   window.addEventListener('pointermove', e => { if (press && e.pointerId === press.id && !followPaused && (Math.abs(e.clientX - press.x) > 10 || Math.abs(e.clientY - press.y) > 10)) { followPaused = true; syncCentreBtn(); } });
-  window.addEventListener('pointerup', e => { if (press && e.pointerId === press.id) press = null; });
-  window.addEventListener('pointercancel', e => { if (press && e.pointerId === press.id) press = null; });
+  const release = /** @type {(e: any) => void} */ (e => { if (press && e.pointerId === press.id) press = null; }); // up and cancel release the press the same way
+  window.addEventListener('pointerup', release);
+  window.addEventListener('pointercancel', release);
   c.addEventListener('wheel', () => { if (!followPaused) { followPaused = true; syncCentreBtn(); } }, { passive: true }); });
 // HEADING-UP (Andrew): whenever location is on and the camera follows, run or not, the map rotates
 

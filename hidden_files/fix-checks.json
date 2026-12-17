@@ -4,7 +4,7 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "canonical_registry_sha256": "ef7f9f725f5a001140265699eb83f7f2ebb84a94e2b8ea0b6a82e5ba81284ebc",
+  "canonical_registry_sha256": "a8b3c2527a6c16b8ce338f77e63245ac4281e810d5e066ddfe13905c664332f9",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
@@ -2675,9 +2675,9 @@
   {
    "added": "2026-11-03",
    "file": "parts/head.html",
-   "fix": "During boot the app chrome DOES NOT EXIST in the paint (Beta 1.86): html.boot hides every body child except splash/route menu/map \u2014 the splash is not a lid over a finished app; boot is a STATE, so no unsettled frame can contain chrome. Re-pinned 2026-11-16 (Monday prune): the 1.211 sweep re-run (E-01) added the #crModal/#toast exceptions to the boot hide rule; literal followed. Re-pinned in the popup-round2 round (Beta 1.296): the boot exemption passes from the deleted #toast to the shared #banner. Re-pinned in the snow-menus round (Beta 1.299): the snow canvas left #splash for body level, so the exemption list gains #snowCv.",
+   "fix": "During boot the app chrome DOES NOT EXIST in the paint (Beta 1.86): html.boot hides every body child except splash/route menu/map \u2014 the splash is not a lid over a finished app; boot is a STATE, so no unsettled frame can contain chrome. Re-pinned 2026-11-16 (Monday prune): the 1.211 sweep re-run (E-01) added the #crModal/#toast exceptions to the boot hide rule; literal followed. Re-pinned in the popup-round2 round (Beta 1.296): the boot exemption passes from the deleted #toast to the shared #banner. Re-pinned in the snow-menus round (Beta 1.299): the snow canvas left #splash for body level, so the exemption list gains #snowCv. Re-pinned in the garden campaign batch 4 round (2026-12-17): the boot hide rule is grouped with the body.creating hide list under the one declaration; literal followed.",
    "id": "beta-boot-chrome-absent",
-   "pattern": "html.boot body > *:not(#splash):not(#snowCv):not(#routeMenu):not(#brandLayer):not(#map):not(#crModal):not(#banner) { display: none !important; }",
+   "pattern": "html.boot body > *:not(#splash):not(#snowCv):not(#routeMenu):not(#brandLayer):not(#map):not(#crModal):not(#banner),\n  body.creating #dock, body.creating #tabBar, body.creating #hud, body.creating #nightBtn,\n  body.creating #centreBtn, body.creating #selPop, body.creating #chips, body.creating #mapNote { display: none !important; }",
    "type": "grep_present"
   },
   {
@@ -10419,7 +10419,7 @@
    "fix": "Beta 1.231 motion round. The theme-swap guard: while applyNight holds the theme-swap class on the root, every transition in the document is suppressed, so a day/night flip steps in one frame instead of animating colours across the screen.",
    "fix_id": "motion-1231",
    "id": "motion1231-theme-guard",
-   "pattern": "html.theme-swap *:not(.nbIco), html.theme-swap *::before, html.theme-swap *::after { transition: none !important; }",
+   "pattern": "#routeMenu.notrans, html.theme-swap *:not(.nbIco), html.theme-swap *::before, html.theme-swap *::after { transition: none !important; }",
    "type": "grep_present"
   },
   {

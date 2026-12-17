@@ -197,6 +197,21 @@ through GL_HOST (the engine surface grows to 16 names).
 No surface, element or behaviour changed. Map reviewed;
 no update needed beyond this note.
 
+GARDEN CAMPAIGN BATCH 4 (2026-12-17): clone burn-down -
+the URL normalizer and the service-worker controller wait
+each extracted to one shared helper in app4 (hrefOf,
+swControlWait), the basemap font symbol list and Noto test
+shared between the road labels and the create picker
+(fontSyms, notoStack), the run builder shared between the
+two end finders (makeRunsOf), the chain membership test
+shared in the engine (partnerMem, with offsetLine on the
+shared XYOf), one shared fail settle in the cache put and
+one shared press release on the map, and four CSS rules
+grouped (the night background, the sheet freeze, the menu
+notrans freeze, the boot/creating chrome hide). No surface,
+element or behaviour changed. Map reviewed; no update
+needed beyond this note.
+
 GARDEN CAMPAIGN BATCH 3 (2026-12-17): clone burn-down -
 the engine's strand reversal and fade feature each extracted
 to one shared helper (revStrand, fadeFeat), the keyboard
