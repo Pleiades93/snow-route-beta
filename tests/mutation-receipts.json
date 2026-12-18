@@ -8370,6 +8370,214 @@
    "red": "check B7 red; every other proof-1235 check green",
    "green": "mutation restored byte-identical (sha256 verified); proof-1235 passes 16/16 at final bytes",
    "issued": "2026-12-18 proof-modernisation"
+  },
+  {
+   "id": "pm-rmw-r1",
+   "check": "tests/proof/proof-rm-witnesses.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-rm-witnesses.mjs": "fbfefa8205068ff50af2e3a467482e5af81f4dc284c11a9ddac1d0dda2b23c39",
+    "parts/head.html": "e34927b124c8c53a5e1888ba54701525593aacecd2187e7ee1f61e1102b02107"
+   },
+   "mutation": "reduced-motion rule in parts/head.html deleted: .sheet, .sheet.open { transition: none; }",
+   "red": "exactly the (sheet) and (sheetOpen) cases red; every other case green (34 staged breaks convicted in the round, this family among them)",
+   "green": "mutation restored byte-identical (sha256 verified); proof-rm-witnesses passes 66/66 at final bytes",
+   "issued": "2026-12-18 proof-modernisation"
+  },
+  {
+   "id": "pm-rmw-r2",
+   "check": "tests/proof/proof-rm-witnesses.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-rm-witnesses.mjs": "fbfefa8205068ff50af2e3a467482e5af81f4dc284c11a9ddac1d0dda2b23c39",
+    "parts/head.html": "e34927b124c8c53a5e1888ba54701525593aacecd2187e7ee1f61e1102b02107"
+   },
+   "mutation": "press-feedback group in parts/head.html: the .srow selector dropped from the reduced-motion group",
+   "red": "exactly the (press srow) case red; every other case green",
+   "green": "mutation restored byte-identical (sha256 verified); proof-rm-witnesses passes 66/66 at final bytes",
+   "issued": "2026-12-18 proof-modernisation"
+  },
+  {
+   "id": "pm-rmw-r3",
+   "check": "tests/proof/proof-rm-witnesses.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-rm-witnesses.mjs": "fbfefa8205068ff50af2e3a467482e5af81f4dc284c11a9ddac1d0dda2b23c39",
+    "parts/head.html": "e34927b124c8c53a5e1888ba54701525593aacecd2187e7ee1f61e1102b02107"
+   },
+   "mutation": "reduced-motion banner rule in parts/head.html revalued: #banner.show opacity 1 -> 0.4",
+   "red": "exactly the banner end-state case red; every other case green",
+   "green": "mutation restored byte-identical (sha256 verified); proof-rm-witnesses passes 66/66 at final bytes",
+   "issued": "2026-12-18 proof-modernisation"
+  },
+  {
+   "id": "pm-rerun-css-r6",
+   "check": "tests/proof/proof-rerun-css-batch.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-rerun-css-batch.mjs": "9ee0c1f709bc05fdc8d24d1f6fa268b59bc2f2e39fd9b9248edad75618dd0f7c",
+    "parts/head.html": "e34927b124c8c53a5e1888ba54701525593aacecd2187e7ee1f61e1102b02107"
+   },
+   "mutation": "grouped rule in parts/head.html: the .routeDrop, .routeDrop.open, .routeDropIn and .routeDrop.open .routeDropIn selectors dropped",
+   "red": "exactly the drop, dropIn, dropOpen and dropInOpen E-02 cases red (0.335s closed, 0.42s open); every other E-02 case green",
+   "green": "mutation restored byte-identical (sha256 verified); proof-rerun-css-batch E-02 passes 17/17 at final bytes (the block-2 witnesses moved to proof-rm-witnesses in this round)",
+   "issued": "2026-12-18 proof-modernisation"
+  },
+  {
+   "id": "pm-lookup-r4",
+   "check": "tests/proof/proof-route-lookup.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-route-lookup.mjs": "e67eef4a8693e8e5b17e7938b099e3288c891e1086ce4d1a539b45e502081ffa",
+    "parts/app5.js": "575fd0a77ae38daefcab93a40cf069c3fb416d9b42dad407e474a1088c40a059"
+   },
+   "mutation": "askDeleteRoute lookup in parts/app5.js: ROUTE_PACKS.find(p => p.id === id) -> ROUTE_PACKS.find(() => true), scoped to askDeleteRoute",
+   "red": "L1 and L2 red (the ask opens for a missing id and names Route 5W); the rest green",
+   "green": "mutation restored byte-identical (sha256 verified); proof-route-lookup passes 6/6 at final bytes",
+   "issued": "2026-12-18 proof-modernisation"
+  },
+  {
+   "id": "pm-lookup-r5",
+   "check": "tests/proof/proof-route-lookup.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-route-lookup.mjs": "e67eef4a8693e8e5b17e7938b099e3288c891e1086ce4d1a539b45e502081ffa",
+    "parts/app5.js": "575fd0a77ae38daefcab93a40cf069c3fb416d9b42dad407e474a1088c40a059"
+   },
+   "mutation": "deleteRoute lookup in parts/app5.js: ROUTE_PACKS.findIndex(p => p.id === id) -> findIndex(() => true)",
+   "red": "L3 red (a missing id deletes Route 5W); L4 red behind it; the rest green",
+   "green": "mutation restored byte-identical (sha256 verified); proof-route-lookup passes 6/6 at final bytes",
+   "issued": "2026-12-18 proof-modernisation"
+  },
+  {
+   "id": "pm-lookup-r6",
+   "check": "tests/proof/proof-route-lookup.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-route-lookup.mjs": "e67eef4a8693e8e5b17e7938b099e3288c891e1086ce4d1a539b45e502081ffa",
+    "parts/app4.js": "0d4ce7a7f273fdc4be86313ad587786719fd2e81f6dc91bd4d263e7493d3bbc5"
+   },
+   "mutation": "RESTORE.plan shipped check in parts/app4.js: the SHIPPED_PACK_IDS.has(id) conjunct dropped",
+   "red": "R1 red (the backup-carried created route is skipped, its done state never lands); the rest green",
+   "green": "mutation restored byte-identical (sha256 verified); proof-route-lookup passes 6/6 at final bytes",
+   "issued": "2026-12-18 proof-modernisation"
+  },
+  {
+   "id": "pm-rerun-css-r7",
+   "check": "tests/proof/proof-rerun-css-batch.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-rerun-css-batch.mjs": "5da47eda9406b98f6601bc6f79e59197bd4c2d67394c3a3e17bda49e6b99fe58",
+    "parts/head.html": "e34927b124c8c53a5e1888ba54701525593aacecd2187e7ee1f61e1102b02107"
+   },
+   "mutation": "grouped rule in parts/head.html: the .routeDrop, .routeDrop.open, .routeDropIn and .routeDrop.open .routeDropIn selectors dropped",
+   "red": "exactly the drop, dropIn, dropOpen and dropInOpen E-02 cases red (0.335s closed, 0.42s open); every other E-02 case green",
+   "green": "mutation restored byte-identical (sha256 verified); proof-rerun-css-batch E-02 passes 17/17 at final bytes (the block-2 witnesses moved to proof-rm-witnesses in this round; bootstrap shared via tests/browser/proof-bootstrap.mjs)",
+   "issued": "2026-12-18 proof-modernisation"
+  },
+  {
+   "id": "pm-lookup-r7",
+   "check": "tests/proof/proof-route-lookup.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-route-lookup.mjs": "0519b59c1bbad354c4adb4fabd23fd119b77aa90e93608d8b80b0d19ccffb834",
+    "parts/app5.js": "575fd0a77ae38daefcab93a40cf069c3fb416d9b42dad407e474a1088c40a059"
+   },
+   "mutation": "askDeleteRoute lookup in parts/app5.js: ROUTE_PACKS.find(p => p.id === id) -> ROUTE_PACKS.find(() => true), scoped to askDeleteRoute",
+   "red": "L1 and L2 red (the ask opens for a missing id and names Route 5W); the rest green",
+   "green": "mutation restored byte-identical (sha256 verified); proof-route-lookup passes 6/6 at final bytes",
+   "issued": "2026-12-18 proof-modernisation"
+  },
+  {
+   "id": "pm-lookup-r8",
+   "check": "tests/proof/proof-route-lookup.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-route-lookup.mjs": "0519b59c1bbad354c4adb4fabd23fd119b77aa90e93608d8b80b0d19ccffb834",
+    "parts/app5.js": "575fd0a77ae38daefcab93a40cf069c3fb416d9b42dad407e474a1088c40a059"
+   },
+   "mutation": "deleteRoute lookup in parts/app5.js: ROUTE_PACKS.findIndex(p => p.id === id) -> findIndex(() => true)",
+   "red": "L3 red (a missing id deletes Route 5W); L4 red behind it; the rest green",
+   "green": "mutation restored byte-identical (sha256 verified); proof-route-lookup passes 6/6 at final bytes",
+   "issued": "2026-12-18 proof-modernisation"
+  },
+  {
+   "id": "pm-lookup-r9",
+   "check": "tests/proof/proof-route-lookup.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-route-lookup.mjs": "0519b59c1bbad354c4adb4fabd23fd119b77aa90e93608d8b80b0d19ccffb834",
+    "parts/app4.js": "0d4ce7a7f273fdc4be86313ad587786719fd2e81f6dc91bd4d263e7493d3bbc5"
+   },
+   "mutation": "RESTORE.plan shipped check in parts/app4.js: the SHIPPED_PACK_IDS.has(id) conjunct dropped",
+   "red": "R1 red (the backup-carried created route is skipped, its done state never lands); the rest green",
+   "green": "mutation restored byte-identical (sha256 verified); proof-route-lookup passes 6/6 at final bytes",
+   "issued": "2026-12-18 proof-modernisation"
+  },
+  {
+   "id": "pm-rmw-r4",
+   "check": "tests/proof/proof-rm-witnesses.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-rm-witnesses.mjs": "3dd619ca84bd73eb2a5dce44666e22810e61da6de7ff241d42b8b6883de85160",
+    "parts/head.html": "e34927b124c8c53a5e1888ba54701525593aacecd2187e7ee1f61e1102b02107"
+   },
+   "mutation": "reduced-motion rule in parts/head.html deleted: .sheet, .sheet.open { transition: none; }",
+   "red": "exactly the (sheet) and (sheetOpen) cases red; every other case green (34 staged breaks convicted in the round, this family among them)",
+   "green": "mutation restored byte-identical (sha256 verified); proof-rm-witnesses passes 66/66 at final bytes",
+   "issued": "2026-12-18 proof-modernisation"
+  },
+  {
+   "id": "pm-rmw-r5",
+   "check": "tests/proof/proof-rm-witnesses.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-rm-witnesses.mjs": "3dd619ca84bd73eb2a5dce44666e22810e61da6de7ff241d42b8b6883de85160",
+    "parts/head.html": "e34927b124c8c53a5e1888ba54701525593aacecd2187e7ee1f61e1102b02107"
+   },
+   "mutation": "press-feedback group in parts/head.html: the .srow selector dropped from the reduced-motion group",
+   "red": "exactly the (press srow) case red; every other case green",
+   "green": "mutation restored byte-identical (sha256 verified); proof-rm-witnesses passes 66/66 at final bytes",
+   "issued": "2026-12-18 proof-modernisation"
+  },
+  {
+   "id": "pm-rmw-r6",
+   "check": "tests/proof/proof-rm-witnesses.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-rm-witnesses.mjs": "3dd619ca84bd73eb2a5dce44666e22810e61da6de7ff241d42b8b6883de85160",
+    "parts/head.html": "e34927b124c8c53a5e1888ba54701525593aacecd2187e7ee1f61e1102b02107"
+   },
+   "mutation": "reduced-motion banner rule in parts/head.html revalued: #banner.show opacity 1 -> 0.4",
+   "red": "exactly the banner end-state case red; every other case green",
+   "green": "mutation restored byte-identical (sha256 verified); proof-rm-witnesses passes 66/66 at final bytes",
+   "issued": "2026-12-18 proof-modernisation"
+  },
+  {
+   "id": "pm-1298-r2",
+   "check": "tests/proof/proof-1298.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-1298.mjs": "e4409b6eca844fcd9a22e5a0bd6534b9faf945ef563fa2cfcfac9fa9cc79e4c7",
+    "parts/app1.js": "2f458ac0c4fe62d1c25576bb7a56351ed34de4d3efe8b460bb7b15ac11c3625a"
+   },
+   "mutation": "banner stay timer in parts/app1.js: b._rmT = setTimeout( -> b._rmT = setInterval(",
+   "red": "check 1 red (showBanner keeps the stay by timer under reduced motion); check 0 green",
+   "green": "mutation restored byte-identical (sha256 verified); proof-1298 passes 2/2 at final bytes",
+   "issued": "2026-12-18 proof-modernisation"
+  },
+  {
+   "id": "pm-1298-r3",
+   "check": "tests/proof/proof-1298.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-1298.mjs": "ec626d4e7adca7e005f9a148bdad84dbc1b84ae344c8274634b9d41eb0145e34",
+    "parts/app1.js": "2f458ac0c4fe62d1c25576bb7a56351ed34de4d3efe8b460bb7b15ac11c3625a"
+   },
+   "mutation": "banner stay timer in parts/app1.js: b._rmT = setTimeout( -> b._rmT = setInterval(",
+   "red": "check 1 red (showBanner keeps the stay by timer under reduced motion); check 0 green",
+   "green": "mutation restored byte-identical (sha256 verified); proof-1298 passes 2/2 at final bytes",
+   "issued": "2026-12-18 proof-modernisation"
   }
  ]
 }

@@ -4,7 +4,7 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "3fc83f61c6c8608e69f586063f74cadec36358d7bc82c09a4faf53a1a1a793d8",
+  "subset_sha256": "3059b35d6d4b0e2a2973442b8f922d76e9b7971b14fe1e447d3a4dc14dc62c9b",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
@@ -16854,8 +16854,8 @@
   },
   {
    "added": "2026-11-26",
-   "file": "tests/proof/proof-rerun-css-batch.mjs",
-   "fix": "Beta 1.298 (transitions-1298): reduced-motion coverage reaches the surfaces (FIX 12): the second RM block flattens sheets, modals, the confirm pair, the pop and note, press, the fill, the switch, the arrow, the splash dissolve and this round's new motions at matching specificity; proof-1298 pins the set. Superseded in part by proof-modernisation-2026-12-18: the verbatim rule text is no longer pinned; this probe now pins the E-02 rendered witness that guards the surfaces' rest state under emulated reduced motion.",
+   "file": "tests/proof/proof-rm-witnesses.mjs",
+   "fix": "Beta 1.298 (transitions-1298): reduced-motion coverage reaches the surfaces (FIX 12): the second RM block flattens sheets, modals, the confirm pair, the pop and note, press, the fill, the switch, the arrow, the splash dissolve and this round's new motions at matching specificity; proof-1298 pins the set. Superseded in part by proof-modernisation-2026-12-18: the verbatim rule text is no longer pinned; this probe now pins the E-02 rendered witness that guards the surfaces' rest state under emulated reduced motion. The witnesses moved to proof-rm-witnesses (gate-run on the CDP harness) in the same round, answering Codex P2 on PR #346: the guard now runs in CI.",
    "fix_id": "transitions-1298",
    "id": "transitions1298-rm-surfaces",
    "pattern": "E-02 transition duration is 0s (sheet)",

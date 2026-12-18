@@ -1,6 +1,6 @@
 // proof-1298.mjs - Beta 1.298.
 // The banner's stay is timer-kept under reduced motion;
-// the block's rules rest on E-02's rendered witnesses.
+// the block's rules rest on witness proof cases.
 import { readFileSync } from 'node:fs';
 
 const root = new URL('../../', import.meta.url);
