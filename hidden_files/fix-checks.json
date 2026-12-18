@@ -4,12 +4,12 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "9bd004dabe5ea7cdbec3d52510dff54931978e8c025024f93ac9ba9a9fbbe7d1",
+  "subset_sha256": "3fc83f61c6c8608e69f586063f74cadec36358d7bc82c09a4faf53a1a1a793d8",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "included": 2065
+   "included": 2069
   }
  },
  "checks": [
@@ -669,11 +669,11 @@
   },
   {
    "added": "2026-11-29",
-   "file": "parts/app4.js",
-   "fix": "Audit fixes Phase 2 (Data Guardian, Beta 1.312, 2026-11-29): #267 - RESTORE.plan skips a routes id it cannot know (not resident, not carried) into deadSkipped instead of refusing the whole file, so an excluded route raw slot can ride the backup.",
+   "file": "tests/proof/proof-1303.mjs",
+   "fix": "Audit fixes Phase 2 (Data Guardian, Beta 1.312, 2026-11-29): #267 - RESTORE.plan skips a routes id it cannot know (not resident, not carried) into deadSkipped instead of refusing the whole file, so an excluded route raw slot can ride the backup. Superseded in part by proof-modernisation-2026-12-18: the verbatim lookup line is no longer pinned; this probe now pins the executing proof-1303 case that grades the planner's skip-and-report behaviour for an unknown route id.",
    "fix_id": "audit-fixes-phase-2",
    "id": "audit-p2-267-plan-tolerance",
-   "pattern": "const pack = allPacks.find(p => p.id === id); if (!pack) { deadSkipped.push(id); continue; }",
+   "pattern": "an unknown v2 route is skipped into deadSkipped and never planned",
    "type": "grep_present"
   },
   {
@@ -16854,11 +16854,11 @@
   },
   {
    "added": "2026-11-26",
-   "file": "parts/head.html",
-   "fix": "Beta 1.298 (transitions-1298): reduced-motion coverage reaches the surfaces (FIX 12): the second RM block flattens sheets, modals, the confirm pair, the pop and note, press, the fill, the switch, the arrow, the splash dissolve and this round's new motions at matching specificity; proof-1298 pins the set.",
+   "file": "tests/proof/proof-rerun-css-batch.mjs",
+   "fix": "Beta 1.298 (transitions-1298): reduced-motion coverage reaches the surfaces (FIX 12): the second RM block flattens sheets, modals, the confirm pair, the pop and note, press, the fill, the switch, the arrow, the splash dissolve and this round's new motions at matching specificity; proof-1298 pins the set. Superseded in part by proof-modernisation-2026-12-18: the verbatim rule text is no longer pinned; this probe now pins the E-02 rendered witness that guards the surfaces' rest state under emulated reduced motion.",
    "fix_id": "transitions-1298",
    "id": "transitions1298-rm-surfaces",
-   "pattern": ".sheet, .sheet.open { transition: none; }",
+   "pattern": "E-02 transition duration is 0s (sheet)",
    "type": "grep_present"
   },
   {
@@ -18452,6 +18452,42 @@
    "fix_id": "registry-sync-decouple-2026-12-18",
    "id": "registry-sync-stamp-not-whole-file",
    "pattern": "\"canonical_registry_sha256\": sha256(registry_bytes)",
+   "type": "grep_absent"
+  },
+  {
+   "added": "2026-12-18",
+   "file": "tests/proof/proof-1298.mjs",
+   "fix": "proof-modernisation-2026-12-18: proof-1298's verbatim reduced-motion rule pins were replaced by the E-02 rendered witnesses in proof-rerun-css-batch. The pinned rule text returning to the proof means the wording lock crept back.",
+   "fix_id": "proof-modernisation-2026-12-18",
+   "id": "proof-modernisation-1298-no-verbatim",
+   "pattern": ".modal:not(.hidden),.modal.leaving { animation: none; }",
+   "type": "grep_absent"
+  },
+  {
+   "added": "2026-12-18",
+   "file": "tests/proof/proof-1271.mjs",
+   "fix": "proof-modernisation-2026-12-18: proof-1271's verbatim pack-lookup pins were replaced by executing behaviour checks (proof-route-lookup, proof-1303). The pinned lookup text returning to the proof means the wording lock crept back.",
+   "fix_id": "proof-modernisation-2026-12-18",
+   "id": "proof-modernisation-1271-no-verbatim",
+   "pattern": "ROUTE_PACKS.find(p => p.id === id); if (!pack) return;",
+   "type": "grep_absent"
+  },
+  {
+   "added": "2026-12-18",
+   "file": "tests/proof/proof-route-lookup.mjs",
+   "fix": "proof-modernisation-2026-12-18: the executing guard for the delete-path pack lookups - an unknown id must do nothing, a known id must name and remove exactly its own route, and a backup-carried created route restores from its own definition.",
+   "fix_id": "proof-modernisation-2026-12-18",
+   "id": "proof-modernisation-route-lookup",
+   "pattern": "L2 the ask names the route its id selects",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-18",
+   "file": "tests/proof/proof-1235.mjs",
+   "fix": "proof-modernisation-2026-12-18: proof-1235's verbatim render and failure-clear pins (B10/B11) were replaced by drive behaviour checks (drive153 D1/D2/D5, drive164 E3). The pinned statement text returning to the proof means the wording lock crept back.",
+   "fix_id": "proof-modernisation-2026-12-18",
+   "id": "proof-modernisation-1235-no-verbatim",
+   "pattern": "places.forEach((it, i) => b.appendChild(crCityResultRow(it, i)));",
    "type": "grep_absent"
   }
  ]

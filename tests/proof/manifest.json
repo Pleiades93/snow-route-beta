@@ -24,6 +24,10 @@
     {
       "file": "proof-1266.mjs",
       "reason": "Beta 1.270 (SYNC round): its subject - the 1.266 unified load-in (every name held for the whole window, the one re-place inside the hold, the joint reveal with its two backstops) - is retired by Andrew's synchronised-streaming decision of 2026-11-21, taken on his lived verdict on 1.266 (a nameless wait, then a pop). Its pins assert the hold cycle's presence, so they invert by the decision itself, not by a defect. The file stays on disk as the record of the 1.266 round, like proof-1261 before it; the streaming shape is pinned by proof-1270 and graded in the rendered page by drive219's rewritten lane."
+    },
+    {
+      "file": "proof-route-lookup.mjs",
+      "reason": "Needs playwright-core + a Chromium via maintainer-VM-only paths (PLAYWRIGHT_CORE / CHROME_BIN env); cannot run in CI, like proof-rerun-css-batch. Passes locally (6/6, 2026-12-18); CI cover: drive154 E2, drive185 I4."
     }
   ]
 }

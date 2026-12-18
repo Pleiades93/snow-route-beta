@@ -49,17 +49,13 @@ check('2b every row renders with its dropdown sibling; the builder and the deleg
 check('2c the in-row Delete is retired (no routeDel anywhere in app2 or the stylesheet rules)',
   !app2.includes('routeDel') && !head.includes('.routeDel {') && !head.includes('.routeRow:has(> .routeDel)'));
 check('2d the shipped-route Delete is WIRED, not just drawn (Codex P2, PR #167): the ask opens for every pack, deleteRoute refuses nothing but a missing pack, and a shipped deletion writes the tombstone the boot applies before the created-pack merge',
-  // issue #179: the pack-lookup pin is scoped to askDeleteRoute's own body -
-  // the identical line also stands in loadRoute, so the whole-file pin could
-  // pass on the wrong function.
-  app5.slice(app5.indexOf('function askDeleteRoute(id)')).includes('const pack = ROUTE_PACKS.find(p => p.id === id); if (!pack) return;') &&
-  app5.includes('const ix = ROUTE_PACKS.findIndex(p => p.id === id); if (ix < 0) return;') &&
+  // the three id lookups are behaviour-guarded (proof-route-lookup,
+  // proof-1303); the wiring below stays pinned.
   app5.includes("lsSet(SHIPPED_DELETED_KEY, JSON.stringify([...dead, id]))") &&
   packs.includes("const SHIPPED_DELETED_KEY = 'snowroute.v2.shippeddeleted';") &&
   packs.includes('if (shippedDead.includes(/** @type {string} */ (ROUTE_PACKS[i].id))) ROUTE_PACKS.splice(i, 1);') &&
   packs.indexOf('shippedDead.includes') < packs.indexOf('mergeUserPacks();') &&
   packs.includes('SHIPPED_PACK_IDS.has(id) || Object.prototype.hasOwnProperty.call(userPackCache, id)') &&
-  app4.includes('if (SHIPPED_PACK_IDS.has(id) && !ROUTE_PACKS.some(p => p.id === id)) { deadSkipped.push(id); continue; }') &&
   app4.includes("const dead5 = SHIPPED_PACK_IDS.has('5w') && !pack5; if (dead5) deadSkipped.push('5w');") &&
   // Beta 1.287 (issue #172): the finclean discharge moved inside the merge -
   // it fires per-pack from allPacks (which never holds a tombstoned route),
