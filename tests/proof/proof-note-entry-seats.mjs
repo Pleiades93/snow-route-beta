@@ -2,9 +2,9 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { extractFn } from '../browser/extract-fn.mjs';
 
-// noteEntry and setNoteText (app3) both hunt the
-// one note-kind entry in a street's notes list;
-// that hunt is isNoteEntry now.
+// A street holds one text entry among its flags:
+// two would split what the driver reads from
+// what they edit.
 
 // The discriminating shape is a street that
 // already HAS a note entry: the predicate decides

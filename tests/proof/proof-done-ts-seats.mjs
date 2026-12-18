@@ -2,11 +2,9 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { extractFn } from '../browser/extract-fn.mjs';
 
-// buildSnap (app3) and buildReport (app4) now read
-// their done-street timestamps through app1's
-// doneTsSorted.
-
-// dur (app3) filters through the same validTs.
+// Invalid completion stamps must not poison archive
+// or report timing: the parseable stamps alone,
+// sorted, are what both readers get.
 
 // doneTsSorted reads the app1 globals doneSet and
 // doneTimes at call time; the context seats fixture

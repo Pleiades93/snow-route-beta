@@ -2,12 +2,12 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { extractFn } from '../browser/extract-fn.mjs';
 
-// clipPieces and edgeRunSlices (engine) both ask
-// whether a junction is a same-road twin of
-// another through sameRoadAs(J).
+// One physical road can meet a junction as two
+// vertices; clipping both would cut the same
+// road twice.
 
-// The predicate it builds is sameRoad itself,
-// bound to J.
+// The dedupe question is asked per junction J:
+// sameRoadAs(J) is that question as a predicate.
 
 // The context stubs H.jDistM as Euclidean
 // distance: the fixtures exercise only sameRoad's

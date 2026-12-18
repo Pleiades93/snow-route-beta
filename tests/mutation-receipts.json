@@ -7885,11 +7885,11 @@
    "issued": "2026-12-18"
   },
   {
-   "id": "garden-batch11-validts-r1",
+   "id": "garden-batch11-validts-r2",
    "check": "tests/proof/proof-done-ts-seats.mjs",
    "kind": "mutation",
    "files": {
-    "tests/proof/proof-done-ts-seats.mjs": "910dd08dedad684adecffde1cd9135ea2ad81c350f6c20c67c58ed4697b343e6"
+    "tests/proof/proof-done-ts-seats.mjs": "e62984c48425dcd1d383ab03dccd5cdfdcddf2bc2d6f7e81c246e90d2b4f4d00"
    },
    "mutation": "validTs in parts/app1.js neutered to return true",
    "red": "proof-done-ts-seats failed 3 cases: validTs drops NaN, doneTsSorted returns only the parseable stamps, doneTsSorted sorts ascending",
@@ -7897,11 +7897,11 @@
    "issued": "2026-12-18 garden-batch11"
   },
   {
-   "id": "garden-batch11-donetssorted-r1",
+   "id": "garden-batch11-donetssorted-r2",
    "check": "tests/proof/proof-done-ts-seats.mjs",
    "kind": "mutation",
    "files": {
-    "tests/proof/proof-done-ts-seats.mjs": "910dd08dedad684adecffde1cd9135ea2ad81c350f6c20c67c58ed4697b343e6"
+    "tests/proof/proof-done-ts-seats.mjs": "e62984c48425dcd1d383ab03dccd5cdfdcddf2bc2d6f7e81c246e90d2b4f4d00"
    },
    "mutation": "doneTsSorted in parts/app1.js neutered to return []",
    "red": "proof-done-ts-seats failed 2 cases: returns only the parseable stamps, sorts ascending",
@@ -7909,11 +7909,11 @@
    "issued": "2026-12-18 garden-batch11"
   },
   {
-   "id": "garden-batch11-velwindow-r1",
+   "id": "garden-batch11-velwindow-r2",
    "check": "tests/proof/proof-vel-window-seats.mjs",
    "kind": "mutation",
    "files": {
-    "tests/proof/proof-vel-window-seats.mjs": "6454a78a65b9ec8b2989ad8fecea69d4ad2633ab7298d0d521f21edae61d3fd6"
+    "tests/proof/proof-vel-window-seats.mjs": "7fb01984a07c70216aea2f33857c548cd814d713bec540610352c62771d85457"
    },
    "mutation": "velWindowSample in parts/app1.js neutered to return the last sample",
    "red": "proof-vel-window-seats failed 3 of its 5 window-contract cases",
@@ -7921,11 +7921,11 @@
    "issued": "2026-12-18 garden-batch11"
   },
   {
-   "id": "garden-batch11-noteentry-r1",
+   "id": "garden-batch11-noteentry-r2",
    "check": "tests/proof/proof-note-entry-seats.mjs",
    "kind": "mutation",
    "files": {
-    "tests/proof/proof-note-entry-seats.mjs": "aabb2455adf2c4855ac5233b725c4ec584775dcb2933356def86b9366bcaaf04"
+    "tests/proof/proof-note-entry-seats.mjs": "7c3ef55bb884003a555bfe59c2ef774027a0a9bd5df30c1d1213b1ae0539ff35"
    },
    "mutation": "isNoteEntry in parts/app3.js neutered to return false",
    "red": "proof-note-entry-seats failed 3 cases: noteEntry finds the note entry among flags, setNoteText updates the existing entry in place, setNoteText with blank text removes the entry",
@@ -7933,11 +7933,11 @@
    "issued": "2026-12-18 garden-batch11"
   },
   {
-   "id": "garden-batch11-sameroad-r1",
+   "id": "garden-batch11-sameroad-r2",
    "check": "tests/proof/proof-same-road-seats.mjs",
    "kind": "mutation",
    "files": {
-    "tests/proof/proof-same-road-seats.mjs": "4ac42e6b376e4b633abca64509073b490b0dc76a2cbcd2840ea09da4d3c906d8"
+    "tests/proof/proof-same-road-seats.mjs": "8620db592abcaf29797153d46bab46ff067d2b4cb2d0b4658113db8fca4c3fd7"
    },
    "mutation": "sameRoadAs in parts/engine.js neutered to return a false predicate",
    "red": "proof-same-road-seats failed 1 case: a near, aligned twin reads as the same road",

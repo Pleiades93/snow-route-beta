@@ -326,8 +326,7 @@ function sameRoad(J1, J2) {
   if (H.jDistM(J1.V, J2.V) >= 2) return false;
   return Math.abs(J1.dB[0] * J2.dB[0] + J1.dB[1] * J2.dB[1]) > 0.95;
 }
-/** @param {EngineJunction} J @returns {(u: EngineJunction) => boolean} */
-function sameRoadAs(J) { return u => sameRoad(u, J); }
+/** @param {EngineJunction} J @returns {(u: EngineJunction) => boolean} */ function sameRoadAs(J) { return u => sameRoad(u, J); }
 /** @param {EngineClipPiece} pc @param {EngineJunction} J @param {number} R */
 function clipOne(pc, J, R) {
   const Vx = XYOf(J.V), L = R / Math.max(J.sin, 0.42) + 9;
@@ -1160,9 +1159,8 @@ function clipEndAtJunction(n, vi, pts, atStart, ownHalf) {
     if (corners.length < 2) return pts;
     /** @type {{ J: EngineJunction, ex: number, viB: number | null, bHalf: number } | null} */
     let worst = null;
-    entries.forEach(J => {
+    entries.forEach(J => { const isB = /** @type {(e: EngineVertex) => boolean} */ (e => e.n === J.B);
       if (tried.has(J.B)) return;
-      const isB = /** @type {(e: EngineVertex) => boolean} */ (e => e.n === J.B);
       const ge = grp.find(isB);
       corners.forEach(cp => { const ex = pokeExcess(cp, J.B, V); if (ex > 0.10 && (!worst || ex > worst.ex)) worst = { J, ex, viB: ge ? ge.vi : null, bHalf: nearestPaintM(cp, J.B).half }; });
       // ends at a spanning street land on the strip, blinding the corner test: test the edge line

@@ -2,12 +2,8 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { extractFn } from '../browser/extract-fn.mjs';
 
-// The sheet drag (app2) and the create panel drag
-// (create-pick) both read their release velocity
-// from one shared helper now.
-
-// velWindowSample returns the sample at the start
-// of the trailing ~130 ms window.
+// A flick's velocity reads the sample at the
+// window's start, not the newest sample.
 
 // Contract: the first sample inside the window,
 // or the first sample when none is inside.

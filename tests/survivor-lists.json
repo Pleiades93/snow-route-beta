@@ -7887,13 +7887,13 @@
      "behaviour": "an archived clean and the exported log still read the same done-street timestamps - buildSnap and buildReport now ride the shared doneTsSorted",
      "case": "doneTsSorted returns only the parseable stamps",
      "check": "tests/proof/proof-done-ts-seats.mjs",
-     "observes": "proof-done-ts-seats extracts doneTsSorted verbatim over fixture globals; the neuter (return []) reddened its parseable-stamps and sorts-ascending cases (receipt garden-batch11-donetssorted-r1)"
+     "observes": "proof-done-ts-seats extracts doneTsSorted verbatim over fixture globals; the neuter (return []) reddened its parseable-stamps and sorts-ascending cases (receipt garden-batch11-donetssorted-r2)"
     },
     {
      "behaviour": "a clean's duration still ignores unparseable street stamps - dur now filters through the shared validTs",
      "case": "validTs drops NaN (an unparseable stamp)",
      "check": "tests/proof/proof-done-ts-seats.mjs",
-     "observes": "the validTs neuter (return true) reddened proof-done-ts-seats' NaN case and both doneTsSorted fixture cases (receipt garden-batch11-validts-r1); proof-mut-pace carries validTs in its prelude"
+     "observes": "the validTs neuter (return true) reddened proof-done-ts-seats' NaN case and both doneTsSorted fixture cases (receipt garden-batch11-validts-r2); proof-mut-pace carries validTs in its prelude"
     },
     {
      "behaviour": "pack and layer lookups by id still land - glUnifyLabels' three finds and countUnknownNames' setFor find ride the shared idEq",
@@ -7905,7 +7905,7 @@
      "behaviour": "sheet and create-panel release velocity still reads the sample at the trailing window's start - both drags ride velWindowSample",
      "case": "a sample exactly at the window edge counts as inside",
      "check": "tests/proof/proof-vel-window-seats.mjs",
-     "observes": "proof-vel-window-seats pins velWindowSample's window contract and both seat statements; the neuter (last sample) reddened 3 cases (receipt garden-batch11-velwindow-r1)"
+     "observes": "proof-vel-window-seats pins velWindowSample's window contract and both seat statements; the neuter (last sample) reddened 3 cases (receipt garden-batch11-velwindow-r2)"
     },
     {
      "behaviour": "the junction end clip still finds the street's own group entries - clipEndAtJunction's find and filter share the local isB",
@@ -7917,13 +7917,13 @@
      "behaviour": "junction dedupe still treats near aligned twins as one road - clipPieces and edgeRunSlices ride sameRoadAs",
      "case": "a near, aligned twin reads as the same road",
      "check": "tests/proof/proof-same-road-seats.mjs",
-     "observes": "proof-same-road-seats pins sameRoadAs' contract over a stubbed H and both seat statements; the neuter (false predicate) reddened the twin case (receipt garden-batch11-sameroad-r1)"
+     "observes": "proof-same-road-seats pins sameRoadAs' contract over a stubbed H and both seat statements; the neuter (false predicate) reddened the twin case (receipt garden-batch11-sameroad-r2)"
     },
     {
      "behaviour": "a street's note entry is still found and updated in place - noteEntry and setNoteText hunt through isNoteEntry",
      "case": "setNoteText updates the existing entry in place",
      "check": "tests/proof/proof-note-entry-seats.mjs",
-     "observes": "proof-note-entry-seats composes noteEntry and setNoteText verbatim over a street with an existing note entry; the isNoteEntry neuter (return false) reddened 3 cases (receipt garden-batch11-noteentry-r1)"
+     "observes": "proof-note-entry-seats composes noteEntry and setNoteText verbatim over a street with an existing note entry; the isNoteEntry neuter (return false) reddened 3 cases (receipt garden-batch11-noteentry-r2)"
     },
     {
      "behaviour": "the mark-both-sides button and menu row buttons still grow to their rows - two flex:1 rules now share one grouped rule",
@@ -7933,12 +7933,12 @@
     }
    ],
    "files": {
-    "parts/app1.js": "81d62c34c1a4a43aa26db6dbccb092ebe3e8d564a65385e7fdf63a482008b68a",
+    "parts/app1.js": "3f8e42c028495996f7c72875182d17ec47da178cc005d14afd416c68994e8ba2",
     "parts/app2.js": "c664a9c1153f8b44235d6e29f879c15c452941cf5b3394ef772da03e84646137",
-    "parts/app3.js": "14f8bea5d99bf993a200f0dde18474257e294419fb5d69d179343e123f111cb4",
+    "parts/app3.js": "5801724c29512aa5246679831b6000122898eb8ffa1c33f39f69a51b18a8b305",
     "parts/app4.js": "01842283f3a073ad9db0936463040559b94af9a07161fc9961c719f2cbea53b6",
     "parts/create-pick.js": "38ed1c25e576a7358265606aaa7b32eda610de3333d1badbab5790d61dd46b6a",
-    "parts/engine.js": "b8c4155929f5afdc634d79062953f29b4515cb1d772f55a0c01ca86d4056d21b",
+    "parts/engine.js": "6c39dda1a1c4c9301f4230db4ffa00d09ad3481e3b8c5cbe314082d7d1a8cf86",
     "parts/head.html": "686b62b6699bc474c92d123bf9221eb32a9cc3b5e3c56e9e1e1e58cabe779d11"
    },
    "issued": "2026-12-18 garden-batch11"

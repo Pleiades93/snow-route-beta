@@ -209,7 +209,10 @@ clipEndAtJunction and the sameRoadAs factory in
 engine.js, and two flex:1 rules grouped in head.html
 (the proof-pinned #selBtn solo stands). No surface,
 element or behaviour changed. Map reviewed; no update
-needed beyond this note.
+needed beyond this note. A review pass then compacted
+the helper declarations (parts net +12 to +7) and
+re-voiced the new proofs' headers as rationales; the
+surfaces above are unchanged by it.
 
 GARDEN CAMPAIGN BATCH 10 (2026-12-18): clone burn-down -
 the empty callback () => {} shared as noop in app1 across

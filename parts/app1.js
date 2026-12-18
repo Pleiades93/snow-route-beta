@@ -7,9 +7,7 @@ const MLAT = 111320, MLNG = 80386;
 function cmpAsc(a, b) { return a - b; }
 /** @returns {void} */
 function noop() {}
-/** @param {number} t @returns {boolean} */
-function validTs(t) { return !isNaN(t); }
-/** @returns {number[]} */
+/** @param {number} t @returns {boolean} */ function validTs(t) { return !isNaN(t); }
 function doneTsSorted() { return [...doneSet].map(n => Date.parse(doneTimes[n])).filter(validTs).sort(cmpAsc); }
 /** @param {string} id @returns {(x: {id?: string}) => boolean} */
 function idEq(id) { return x => x.id === id; }

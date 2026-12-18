@@ -748,8 +748,7 @@ function checkStale() {
 
 // ===== NOTES (production model: notes[street] = [{k:'note', at, text} | {k: flag kind, at}]) =====
 const FLAGS = /** @type {Record<string,string>} */ ({ car: 'Car blocking', hazard: 'Hazard', missed: 'Missed spot', salt: 'Needs salt' });
-/** @param {NoteEntry} f @returns {boolean} */
-function isNoteEntry(f) { return f.k === 'note'; }
+/** @param {NoteEntry} f @returns {boolean} */ function isNoteEntry(f) { return f.k === 'note'; }
 /** @param {string} n @returns {NoteEntry|undefined} */
 function noteEntry(n) { return (Array.isArray(notes[n]) ? notes[n] : []).find(isNoteEntry); }
 /** @param {string} n @returns {string} */
