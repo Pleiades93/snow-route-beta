@@ -4,19 +4,12 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "canonical_registry_sha256": "97a97cd61f56e12255fe6f5571a648e84748c92ea18e27d7f88a09f9ee7c7374",
+  "subset_sha256": "9bd004dabe5ea7cdbec3d52510dff54931978e8c025024f93ac9ba9a9fbbe7d1",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "canonical": 2096,
-   "included": 2063,
-   "excluded_total": 33,
-   "excluded_by_reason": {
-    "target outside the repo tree": 18,
-    "command references paths outside the repo tree": 11,
-    "cron_job: no scheduler in CI": 4
-   }
+   "included": 2065
   }
  },
  "checks": [
@@ -18442,6 +18435,24 @@
    "id": "webgl-shared-cdp",
    "pattern": "async function connectCDP(wsUrl, onEvent = null) {",
    "type": "grep_present"
+  },
+  {
+   "added": "2026-12-18",
+   "file": "scripts/sync-fix-checks.py",
+   "fix": "The vendored registry's stamp keys on the subset it carries (subset_stamp over the included checks), never on the canonical file as a whole. If this probe fails, the stamp moved off the subset - restore subset keying in expected_files. Whole-file keying is the failure this closes: on 2026-12-18 a goal-side-only canonical edit (the style migration's delivery-block re-pins) moved the whole-file hash and closed every repo push until a re-sync rode along.",
+   "fix_id": "registry-sync-decouple-2026-12-18",
+   "id": "registry-sync-stamp-subset-keyed",
+   "pattern": "\"subset_sha256\": subset_stamp(included),",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-18",
+   "file": "scripts/sync-fix-checks.py",
+   "fix": "The whole-file canonical stamp must never come back: it made every canonical edit - including edits confined to probes the vendored subset excludes - stale the vendored copy and refuse every push repo-wide. If this probe fails, a change re-introduced whole-file keying in scripts/sync-fix-checks.py; restore the subset stamp (see registry-sync-stamp-subset-keyed).",
+   "fix_id": "registry-sync-decouple-2026-12-18",
+   "id": "registry-sync-stamp-not-whole-file",
+   "pattern": "\"canonical_registry_sha256\": sha256(registry_bytes)",
+   "type": "grep_absent"
   }
  ]
 }

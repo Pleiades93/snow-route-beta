@@ -177,8 +177,10 @@ inside the repo tree, selected mechanically by
 byte copy of the canonical runner; CI's `build-and-test` runs that
 subset as the Registry gate step. The vendored pair is GENERATED,
 never hand-edited: a push whose vendored files diverge from the
-canonical registry is refused (the registry sync gate), so a round
-that registers a probe in the canonical registry re-runs
+subset the canonical registry generates is refused (the registry
+sync gate; the vendored stamp keys on that subset alone, so a
+canonical edit the subset excludes needs no re-sync), so a round
+that registers a probe the subset includes re-runs
 `python3 scripts/sync-fix-checks.py` and pushes the regenerated
 files in the same round. Since /correct Phase 3 round (b), a push also runs the
 **receipts gate**: a check or judge file the push changes (proofs,

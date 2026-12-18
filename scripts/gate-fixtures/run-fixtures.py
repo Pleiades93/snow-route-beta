@@ -566,7 +566,7 @@ with tempfile.TemporaryDirectory() as td:
     # environment names the fixture registry plus this tree as the
     # canonical coordinates, so the vendored pair is generated from
     # the fixture registry itself.
-    def sync_tree(name):
+    def sync_tree(name, probes=None):
         env = push_tree2(t / name, parts={"a.js": "A", "b.js": "B"}, changelog="## Beta 1.0\n",
                          tracker="AB", index="shell Beta 1.0 AB")
         w(t / name / "scripts" / "sync-fix-checks.py",
@@ -576,6 +576,8 @@ with tempfile.TemporaryDirectory() as td:
         # maintainer machine - naming it broke this case in CI,
         # PR #197's first vendored head).
         w(t / name / "fixture-runner.py", "fixture runner\n")
+        if probes is not None:
+            w(t / name / "fixture-registry.json", json.dumps({"checks": probes}))
         env = {**env, "SNOW_FIX_CHECKS_REPO_ROOT": str(t / name),
                "SNOW_FIX_CHECKS_RUNNER": str(t / name / "fixture-runner.py")}
         proc = subprocess.run([PY, str(t / name / "scripts" / "sync-fix-checks.py"),
@@ -591,6 +593,27 @@ with tempfile.TemporaryDirectory() as td:
       (t / "syncstale" / "hidden_files" / "fix-checks.json").read_text() + "\n")
     check("push: a vendored registry diverging from the canonical registry refuses the push (registry sync gate)",
           run_push(t / "syncstale", ["index.html"], mode="push", env_extra=sync_stale), 1)
+    # Decoupling: an excluded-only canonical edit stays in sync;
+    # a subset probe change refuses until re-synced.
+    def sync_tree2(name):
+        w(t / "goal-side" / "projection.md", "DELIVERY ONE TWO\n")
+        return sync_tree(name, probes=[
+            {"id": "fixture-probe-a", "type": "grep_present",
+             "file": str(t / name / "parts" / "a.js"), "pattern": "A"},
+            {"id": "fixture-probe-excluded", "type": "grep_present",
+             "file": "goal-side/projection.md", "pattern": "ONE"}])
+    dec_env = sync_tree2("syncdecoupled")
+    dec_reg = json.loads((t / "syncdecoupled" / "fixture-registry.json").read_text())
+    dec_reg["checks"][1]["pattern"] = "TWO"
+    w(t / "syncdecoupled" / "fixture-registry.json", json.dumps(dec_reg))
+    check("push: an excluded-only canonical edit still pushes (registry sync gate decoupling)",
+          run_push(t / "syncdecoupled", ["index.html"], mode="push", env_extra=dec_env), 0)
+    stale2_env = sync_tree2("syncsubsetstale")
+    stale2_reg = json.loads((t / "syncsubsetstale" / "fixture-registry.json").read_text())
+    stale2_reg["checks"][0]["id"] = "fixture-probe-a-renamed"
+    w(t / "syncsubsetstale" / "fixture-registry.json", json.dumps(stale2_reg))
+    check("push: a subset probe changed without a re-sync refuses the push (registry sync gate)",
+          run_push(t / "syncsubsetstale", ["index.html"], mode="push", env_extra=stale2_env), 1)
 
 # ------------------------------------------------- mutation receipts
 with tempfile.TemporaryDirectory() as td:
@@ -2213,6 +2236,6 @@ check("examples: migratePack's self-gate text stands at callee and caller alike"
       + needle_in("parts/create-packs.js",
                   "window.__userPacksReady.then(() => { migratePack(); })"), 0)
 
-total = 209
+total = 211
 print(f"gate fixtures: {total - len(failures)} pass, {len(failures)} fail")
 sys.exit(1 if failures else 0)
