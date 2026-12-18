@@ -999,22 +999,19 @@ input, textarea { caret-color: currentColor; } /* the typing caret is always vis
   /* Beta 1.236: the results card's landing rests too - it simply appears, with its rows already in it */
 }
 @media (prefers-reduced-motion: reduce) { /* transitions round (FIX 12): the surfaces rest too, at matching specificity */
-  .sheet, .sheet.open { transition: none; }
   .modal:not(.hidden), .modal.leaving { animation: none; }
   .modal:not(.hidden) .card, .modal.leaving .card { animation: none; }
-  #confirmBackdrop, #confirmBackdrop.on { transition: none; }
   #confirmPill:not(.hidden), #confirmPill.leaving { animation: none; }
   #selPop:not(.hidden), #selPop.leaving, #mapNote:not(.hidden), #mapNote.leaving { animation: none; }
   #banner.show { animation: none; visibility: visible; opacity: 1; transform: none; } /* the banner rests in its end state; showBanner's timer keeps its stay */
-  #countFill { transition: none; }
-  .m-switch, .m-switch::after { transition: none; }
-  #rmCityListPane #crCityArrow, #rmCityListPane #crCityArrow.hide { transition: none; }
   #splash.go #splashBg { animation: none; opacity: 0; }
-  #filtersPill { transition: none; }
   .nbIco { transition: none !important; }
   #spdNum .subtleNew, #spdNum .subtleOld { animation: none !important; }
   #spdNum .subtleOld { display: none; }
-  .tabItem, .dockBtn, .runBtn, .sideChip .chipBtn, #selPop button, #filters button, .srow, .srow .sloc, .noteEd .nedSave, .noteEd .nedDone, #pacePad button, .cvHead button, .cvDel, .cvRow,
+  /* every surface and pressable rests under reduced motion: no transition survives this block */
+  .sheet, .sheet.open, #confirmBackdrop, #confirmBackdrop.on, #countFill, .m-switch, .m-switch::after,
+  #rmCityListPane #crCityArrow, #rmCityListPane #crCityArrow.hide, #filtersPill, .tabItem, .dockBtn, .runBtn, .sideChip .chipBtn, #selPop button, #filters button,
+  .srow, .srow .sloc, .noteEd .nedSave, .noteEd .nedDone, #pacePad button, .cvHead button, .cvDel, .cvRow,
   .prow.histRow, .rmBtn, button.m-card, #routeMenu .routeRow, .rmBack, .modal .row button, .routeDrop .dropLoad, .routeDrop .dropDel, #crExit, #crClear, .crResult, .crPrimary, .crGhost, .crDanger,
   .crChip, .crDel, #crClearAll, #crCityChange, #crReviewBtn, .crSbBtns button, .crPRow, #cancelStartBtn, #rmClose, #setClose, #crHintBtn { transition: none; }
 }

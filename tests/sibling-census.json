@@ -19136,6 +19136,133 @@
     "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
    },
    "issued": "2026-12-18 garden-batch14"
+  },
+  {
+   "id": "garden-batch16",
+   "kind": "app",
+   "anchors": {
+    "elements": [
+     "sheet",
+     "confirmBackdrop",
+     "countFill",
+     "filtersPill",
+     "crCityArrow",
+     "spdNum",
+     "tabItem",
+     "srow"
+    ],
+    "functions": [
+     "crCityFillRows",
+     "crCityBoxWipe",
+     "crRunCitySearch",
+     "crRunCityTypeahead"
+    ],
+    "guards": []
+   },
+   "changed": [
+    "parts/create-pick.js",
+    "parts/head.html"
+   ],
+   "rows": [
+    {
+     "id": "caller:crCityFillRows:parts/create-pick.js:crRunCityTypeahead",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - crCityFillRows() is called from crRunCityTypeahead in parts/create-pick.js",
+     "status": "covered",
+     "note": "covered: the type-ahead seat calls the shared fill with its gazetteer matches; drive150 types through the real input handler and picks the rendered row. Staging the seat with an empty list killed the drive with no result block while the final bytes pass 38/38 (receipt garden-batch16-pick-r2)."
+    },
+    {
+     "id": "caller:crCityFillRows:parts/create-pick.js:ctl",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - crCityFillRows() is called from ctl in parts/create-pick.js",
+     "status": "covered",
+     "note": "covered: the derivation names this seat after the search's abort-controller local; the seat is the fill call inside crRunCitySearch. drive153 D1/D4 and drive164 E3 read its renders; staging the helper with its fill dropped reddened E3 by name (receipt garden-batch16-pick-r1)."
+    },
+    {
+     "id": "caller:crRunCitySearch:parts/create-pick.js:crRunCityTypeahead",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - crRunCitySearch() is called from crRunCityTypeahead in parts/create-pick.js",
+     "status": "covered",
+     "note": "covered: the zero-match delegation from the type-ahead to the online search is untouched text and behaviour; drive164's settled-miss flow and drive153 D1 exercise it end to end at final bytes."
+    },
+    {
+     "id": "theme:confirmBackdrop",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #confirmBackdrop has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "covered: #confirmBackdrop has no body.night rule before or after - the reduced-motion override is theme-independent. proof-rm-witnesses' backdrop and backdropOn reads measure the computed duration under emulated reduced motion; the selector-drop staging reddened exactly those reads (receipt garden-batch16-rmw-r3)."
+    },
+    {
+     "id": "theme:countFill",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #countFill has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "covered: #countFill has no body.night rule before or after - the reduced-motion override is theme-independent. proof-rm-witnesses' countFill read measures the computed duration under emulated reduced motion; the selector-drop staging reddened exactly that read (receipt garden-batch16-rmw-r4)."
+    },
+    {
+     "id": "theme:crCityArrow",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #crCityArrow has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "covered: #crCityArrow has no body.night rule before or after - the reduced-motion override is theme-independent. proof-rm-witnesses' cityArrow and cityArrowHide reads measure the computed duration under emulated reduced motion; the selector-drop staging reddened exactly those reads (receipt garden-batch16-rmw-r6)."
+    },
+    {
+     "id": "theme:filtersPill",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #filtersPill has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "covered: #filtersPill has no body.night rule before or after - the reduced-motion override is theme-independent. proof-rm-witnesses' filtersPill read measures the computed duration under emulated reduced motion; the selector-drop staging reddened exactly that read (receipt garden-batch16-rmw-r7)."
+    },
+    {
+     "id": "theme:sheet",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #sheet has NO day rule and NO body.night rule",
+     "status": "covered",
+     "note": "covered: the .sheet family has no body.night variant of the reduced-motion override before or after - it is theme-independent. proof-rm-witnesses' sheet and sheetOpen reads measure the computed duration under emulated reduced motion; the selector-drop staging reddened exactly those reads (receipt garden-batch16-rmw-r2)."
+    },
+    {
+     "id": "theme:spdNum",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #spdNum has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "covered: no #spdNum rule changes in this batch - its reduced-motion seats (the subtleNew/subtleOld animation pair and the subtleOld display rule) stand byte-identical, and the display rule was surveyed and blocked with reason (every partner pinned or unconditional-context). No night variant exists before or after."
+    },
+    {
+     "id": "theme:srow",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #srow has NO day rule and NO body.night rule",
+     "status": "covered",
+     "note": "covered: the .srow family has no body.night variant of the reduced-motion override before or after - it is theme-independent. proof-rm-witnesses' press srow and sloc reads measure the computed duration under emulated reduced motion; the selector-drop staging reddened exactly those reads (receipt garden-batch16-rmw-r8)."
+    },
+    {
+     "id": "theme:tabItem",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #tabItem has NO day rule and NO body.night rule",
+     "status": "covered",
+     "note": "covered: the .tabItem family has no body.night variant of the reduced-motion override before or after - it is theme-independent. proof-rm-witnesses' press tabItem read measures the computed duration under emulated reduced motion; the body-neuter staging reddened it with the whole press family (receipt garden-batch16-rmw-r1)."
+    }
+   ],
+   "files": {
+    "parts/app1.js": "2f458ac0c4fe62d1c25576bb7a56351ed34de4d3efe8b460bb7b15ac11c3625a",
+    "parts/app2.js": "376431d13117b91f912ce7a498580d86d985673a86c59ba33e760d8dd83387b7",
+    "parts/app3.js": "5801724c29512aa5246679831b6000122898eb8ffa1c33f39f69a51b18a8b305",
+    "parts/app4.js": "0d4ce7a7f273fdc4be86313ad587786719fd2e81f6dc91bd4d263e7493d3bbc5",
+    "parts/app5.js": "575fd0a77ae38daefcab93a40cf069c3fb416d9b42dad407e474a1088c40a059",
+    "parts/brand-snow.js": "d7dcfb02c2c72c64cfcf85b1d49b0acd52a9a98f8ac956d4faa5969527cbc42e",
+    "parts/create-cache.js": "8d0e79fe4756db53410a9e1ba75e3a95265630b2a0c919b41fa1f5ec905e5f23",
+    "parts/create-citydata.js": "b674f7b1b2066d46ac79cdf20658d5ba71ec4b5e0616f0ef92853486080248e1",
+    "parts/create-fetch.js": "7c3688ffd0e8a83f88377548654d4c65c5e43c49fdf81c1945a208a161e65f7a",
+    "parts/create-packs.js": "d99afd341ce70f2d0585a595d825a91b36622c2d4aa51514acade472c03e69d8",
+    "parts/create-pick.js": "d895facb716eb25178d8d11bad72c5b474ed423423f44d2d4bf3b6b12513ff0c",
+    "parts/create-save.js": "f84ccb213df2c923a16a500603dc9b6b6e462058820f53c0a796bfbb2c731c99",
+    "parts/data.js": "b0ba66e297ee43e1caa4339ee607775ebf38cfeafd5c15bd8c0efcc0fae75545",
+    "parts/engine.js": "49d3952588fbb194fb44b1a3e7097e8ee2c4b24d5c3d0c9781fee2e4dd7e879b",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "c9e3ea877e127c056ca0d5ec35098ed2acc9647b56ec842a92acb3eae6ef66eb",
+    "parts/head.html": "21e26768d96b177588d9c7469bbf235e6509a7bb6c29d5f9b0fb6bc9663a814f",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-12-18"
   }
  ]
 }
