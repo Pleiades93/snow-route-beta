@@ -37,6 +37,8 @@ function crRenderHint() { // the one writer of the action button and the city ch
       }
   crRefreshSearch(); // every coverage landing renders this hint as it lands, so the open street search refreshes with it (guards at crRunSearch)
 }
+/** @param {LatLng[][]} parts @returns {number[]} */
+function crPartIdxs(parts) { return parts.map((_, i) => i); } // every sector index: the whole-road choice both sector seats spell out
 // ---- the DRAFT owner ---- every draft mutation and its following render live here; sector state is the same owner's
 const DRAFT = {
   /** @returns {void} */
@@ -84,7 +86,7 @@ const DRAFT = {
   /** @param {string} name @returns {number[]|null} */
   snapshotTrim(name) { const t = DRAFT.trimOf(name); return t ? t.slice() : null; }, // the session's entry snapshot: a copy of the trim in force, or null when the whole road stands
   /** @param {string} name @param {CrStreetRec} rec @returns {Set<number>} */
-  chosenSet(name, rec) { const sel = DRAFT.trimOf(name); return new Set(sel || rec.parts.map((_, i) => i)); }, // no entry = every sector chosen (the whole road)
+  chosenSet(name, rec) { const sel = DRAFT.trimOf(name); return new Set(sel || crPartIdxs(rec.parts)); }, // no entry = every sector chosen (the whole road)
   /** @param {string} name @param {CrStreetRec} rec @param {Set<number>} set @returns {void} */
   setChosen(name, rec, set) { // a full set stores as no entry: whole road stays the default, an untrimmed street carries no sector baggage
     draft.sectors = draft.sectors || {};
@@ -1944,7 +1946,7 @@ $('crClearAll').addEventListener('click', () => { // empty the picks at once, be
   crConfirm('Clear all ' + n + (n === 1 ? ' road?' : ' roads?'), 'Every road you picked will be taken off this route. The city stays loaded.', () => { DRAFT.clearAll(); }, { yes: 'Clear all', no: 'Cancel', danger: true });
 });
 $('crSbWhole').addEventListener('click',
-  () => { const s = crSectorSession.street; if (!s) return; const rec = crStreetParts(s); if (rec) crSetChosen(s, rec, new Set(rec.parts.map((_, i) => i))); renderDraft(); renderCrLists(); renderSectorBar(); });
+  () => { const s = crSectorSession.street; if (!s) return; const rec = crStreetParts(s); if (rec) crSetChosen(s, rec, new Set(crPartIdxs(rec.parts))); renderDraft(); renderCrLists(); renderSectorBar(); });
 // Entire road: every sector back on (the pick is stored as no entry again)
 $('crSbDone').addEventListener('click', () => crCloseSectors()); // Done: back to the panel
 $('crSbDeselect').addEventListener('click', () => crDeselectSectors()); // Deselect: the street leaves entirely through crRemoveStreet (the snapshot restore lives on the tap-away, crCancelSectors)

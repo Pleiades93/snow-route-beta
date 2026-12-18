@@ -155,14 +155,12 @@ const PACKMIG_CENSUS_KEY = 'snowroute.v5.packmigcensus'; // the partial-pack rec
 /** @type {Promise<any>} */
 let packWriteChain = Promise.resolve();
 /** @returns {Promise<() => void>} */
-async function takePackWriteTurn() { if (navigator.locks && navigator.locks.request) { let /** @type {(() => void)|undefined} */ release;
-const held = new Promise(res => { release = /** @type {() => void} */ (res); });
-/** @type {(() => void)|undefined} */
-let acquired;
-const acq = new Promise(res => { acquired = /** @type {() => void} */ (res); }); let lockFailed = false;
+async function takePackWriteTurn() { const deferred = /** @returns {{ held: Promise<void>, release: () => void }} */ () => { let /** @type {(() => void)|undefined} */ release;
+const held = new Promise(res => { release = /** @type {() => void} */ (res); }); return { held, release: /** @type {() => void} */ (release) }; };
+if (navigator.locks && navigator.locks.request) { const { held, release } = deferred(); const { held: acq, release: acquired } = deferred(); let lockFailed = false;
 const done = navigator.locks.request('snowroute-pack-write', async () => { (/** @type {() => void} */ (acquired))(); await held; });
 done.catch(() => { lockFailed = true; (/** @type {() => void} */ (acquired))(); }); await acq; if (!lockFailed) return /** @type {() => void} */ (release); }
-let /** @type {(() => void)|undefined} */ release; const held = new Promise(res => { release = /** @type {() => void} */ (res); });
+const { held, release } = deferred();
 const prev = packWriteChain; packWriteChain = prev.then(() => held); await prev; return /** @type {() => void} */ (release); } // the pack writers' turn: a Web Lock where offered, else the in-page chain; held for the whole run
 /** @param {string[]} list @returns {string} */
 function packMigFingerprint(list) { // the flag is a fingerprint of the manifest it certifies: a changed list means the full pass runs again
