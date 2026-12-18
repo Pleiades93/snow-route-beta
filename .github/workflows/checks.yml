@@ -383,6 +383,7 @@ jobs:
           node-version: '22'
       - name: Locate Chrome
         run: echo "CHROME_BIN=$(command -v google-chrome || command -v chromium || command -v chromium-browser)" >> "$GITHUB_ENV"
+      # Quarantine: tests/quarantine.json names the checks whose failures do not gate (flake rule); run.mjs enforces it.
       - name: Browser tests (deterministic drives, shard ${{ matrix.shard }})
         run: node tests/browser/run.mjs --shard ${{ matrix.shard }}
   browser-smoke:

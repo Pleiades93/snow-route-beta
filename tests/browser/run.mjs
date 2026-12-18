@@ -27,6 +27,25 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
+// Quarantine (flake rule): tests/quarantine.json names checks whose
+// failures print but do not gate, until their lift condition lands.
+const QUARANTINE_PATH = path.join(HERE, '..', 'quarantine.json');
+let quarantine = [];
+if (fs.existsSync(QUARANTINE_PATH)) {
+  try {
+    const parsed = JSON.parse(fs.readFileSync(QUARANTINE_PATH, 'utf8'));
+    if (!parsed || !Array.isArray(parsed.entries)) throw new Error('entries is not an array');
+    quarantine = parsed.entries;
+  } catch (e) {
+    console.error('run.mjs: tests/quarantine.json is malformed (' + String((e && e.message) || e).slice(0, 200) + '); refusing to run - fix or remove the file');
+    process.exit(2);
+  }
+}
+const quarantinedTokens = (drive) => {
+  const set = new Set();
+  for (const e of quarantine) if (e && e.drive === drive && Array.isArray(e.checks)) for (const t of e.checks) set.add(String(t));
+  return set;
+};
 // Test-suite restructure (2026-11-09): 73 -> 62 drives. Absorbed and
 // deleted: 65/66 (->118), 144 (->86), 122/134/139 (->135), 157/158 (->156),
 // 167 (->147), 179 (->178), 119 (->e2e-offline E24). Duplicate checks cut
@@ -190,12 +209,20 @@ for (const name of names) {
     continue;
   }
   const failed = R.checks.filter(c => c[1] !== true); // Beta 1.95 (deep audit SR-194-07): a check passes only on literal true - a truthy non-boolean (1, a string, an object) is a FAIL, so a drive cannot pass on a value it never actually verified
+  // Quarantine excuses only named failed checks - nothing else about the drive.
+  const qTokens = quarantinedTokens(name);
+  const isQuarantined = (n) => qTokens.has(String(n).split(' ')[0]);
+  const gatingFailed = failed.filter(([n]) => !isQuarantined(n));
+  const quarantinedFailed = failed.filter(([n]) => isQuarantined(n));
+  const quarantinedPassed = R.checks.filter(c => c[1] === true && isQuarantined(c[0]));
   const exc = Array.isArray(R.exceptions) ? R.exceptions.length : (R.exceptions ?? 0);
   const empty = R.checks.length === 0; // Beta 1.94 (deep audit SR-193-06): an empty checks array used to PASS - a drive that ran nothing proved nothing, and a harness break that swallowed a drive's checks would have shipped as green. Zero checks is a failure, named as such.
-  const pass = r.code === 0 && !empty && failed.length === 0 && exc === 0 && !R.fatal;
+  const pass = r.code === 0 && !empty && gatingFailed.length === 0 && exc === 0 && !R.fatal;
   if (!pass) allPass = false;
   console.log(`${name}: ${R.checks.length - failed.length}/${R.checks.length} checks, ${exc} exceptions - ${pass ? 'PASS' : 'FAIL'}` + (r.code !== 0 ? ` (child exit ${r.code})` : '') + (empty ? ' (no checks ran)' : '') + (R.fatal ? ` FATAL: ${String(R.fatal)}` : ''));
-  for (const [n] of failed) console.log(`  FAILED: ${n}`);
+  for (const [n] of gatingFailed) console.log(`  FAILED: ${n}`);
+  for (const [n] of quarantinedFailed) console.log(`  QUARANTINED-FAIL (not gating - tests/quarantine.json): ${n}`);
+  for (const [n] of quarantinedPassed) console.log(`  QUARANTINED-PASS: ${n}`);
   if (Array.isArray(R.exceptions)) for (const x of R.exceptions) console.log(`  EXC: ${x}`);
 }
 console.log(allPass ? 'BROWSER TESTS: PASS' : 'BROWSER TESTS: FAIL');

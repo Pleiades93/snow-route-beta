@@ -8630,6 +8630,32 @@
    "red": "check B7 red; every other proof-1235 check green",
    "green": "mutation restored byte-identical (sha256 verified); proof-1235 passes 16/16 at final bytes",
    "issued": "2026-12-18 proof-modernisation"
+  },
+  {
+   "id": "drive123-a8-quarantine-selftest",
+   "check": "tests/browser/selftest-runner.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/selftest-runner.mjs": "8cd2e5a6c1af9132f596e7d085d9c5b54acd1566a3bcef3aee6ab048e2e537f6",
+    "tests/browser/run.mjs": "e1bc8cd60a9c65d41c9cd8019eb598e982157ebb906339759894b57f5a1f7008"
+   },
+   "mutation": "In tests/browser/run.mjs, the quarantine consult's drive match was neutered (e.drive === drive became e.drive === drive + '-neutered'), so no quarantine entry can ever match and the reinstated mechanism is silently dead; then node tests/browser/selftest-runner.mjs was run.",
+   "red": "Exit 1: FAIL on exactly the three consult-dependent quarantine assertions ('a named failed check does not gate', 'the excused failure is printed as QUARANTINED', 'an unnamed failure in the same drive still gates'); RUNNER SELF-TEST: FAIL (3). The no-entry assertion still passed, as it must under a dead consult.",
+   "green": "Mutation reverted (run.mjs restored byte-identical, sha256 verified): exit 0, RUNNER SELF-TEST: PASS, all four quarantine assertions green.",
+   "issued": "2026-12-18 drive123-a8-quarantine"
+  },
+  {
+   "id": "drive123-a8-quarantine-checks-yml",
+   "check": ".github/workflows/checks.yml",
+   "kind": "mutation",
+   "files": {
+    ".github/workflows/checks.yml": "0fc4f3aae5852de62e871f9182a4b76bc1b6084b05d2823528c9958a90b33fd0",
+    "tests/browser/run.mjs": "e1bc8cd60a9c65d41c9cd8019eb598e982157ebb906339759894b57f5a1f7008"
+   },
+   "mutation": "The same run.mjs quarantine-consult neuter (e.drive === drive became e.drive === drive + '-neutered'), observed through the build-and-test job's selftest step command run exactly as checks.yml spells it: node tests/browser/selftest-runner.mjs. The workflow documents the quarantine at its Browser tests step; this is the step that proves the documented mechanism bites.",
+   "red": "Exit 1: the workflow's selftest step fails on the three consult-dependent quarantine assertions (RUNNER SELF-TEST: FAIL (3)) - the job would go red instead of passing a runner whose quarantine no longer bites.",
+   "green": "Mutation reverted (run.mjs restored byte-identical, sha256 verified): the step command exits 0, RUNNER SELF-TEST: PASS.",
+   "issued": "2026-12-18 drive123-a8-quarantine"
   }
  ]
 }
