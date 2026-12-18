@@ -19,6 +19,8 @@ return typeof raw === 'string' ? JSON.parse(raw) : {}; };
 await sleep(2500);
 ok('F0 app boots with the map active', await poll120(`typeof glOk !== 'undefined' && glOk === true`, 30000));
 await poll120(`!document.getElementById('splash')`, 20000);
+const f0b = await J(`({ ico: getComputedStyle($('bannerIco')).display, line: getComputedStyle($('bannerLine')).display, icoEmpty: $('bannerIco').innerHTML === '', lineEmpty: $('bannerLine').textContent === '' })`);
+ok('F1 an unloaded banner icon and an empty banner line take no box (the :empty rules)', !!f0b && f0b.icoEmpty === true && f0b.lineEmpty === true && f0b.ico === 'none' && f0b.line === 'none');
 const base = JSON.parse(await ev(`(() => { const part = STRETCH.Velmar.parts[0]; const mid = part[Math.floor(part.length / 2)]; return JSON.stringify({ lat: mid[0], lng: mid[1] }); })()`));
 await ev(`(() => { window.__wpCalls = 0; window.__wpOk = null; navigator.geolocation.watchPosition = (ok2) => { window.__wpCalls++; window.__wpOk = ok2; return 4242; }; 
 navigator.geolocation.clearWatch = () => {}; window.__feed = { on: false, lat: ${base.lat}, lng: ${base.lng} }; 

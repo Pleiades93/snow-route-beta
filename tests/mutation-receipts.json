@@ -7568,6 +7568,18 @@
    "red": "proof check 2 failed exactly: #crModal resting during html.boot should stay display:none, got block (checks 1, 3, 4 unaffected)",
    "green": "proof 4/4 PASS at final bytes; full proofs run 113/113",
    "issued": "2026-12-17 garden-batch07"
+  },
+  {
+   "id": "garden-batch07-drive225-r1",
+   "check": "tests/browser/drive225.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive225.mjs": "4a57326782a71480556d1358264975e036ebd1b3cb4087ad3dda6c21cccbeb4c"
+   },
+   "mutation": "the two :empty selectors (#bannerIco:empty, #bannerLine:empty) dropped from the grouped rule in parts/head.html",
+   "red": "drive225 F1 failed exactly (the unloaded icon computed flex, the empty line block); only F1 and the rig-local G6 geometry case failed",
+   "green": "drive225 F1 passes at final bytes; the drive matches a pristine-main control except the added case (G6 fails identically on pristine main on this rig; CI is its judge)",
+   "issued": "2026-12-17 garden-batch07"
   }
  ]
 }

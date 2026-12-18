@@ -7625,6 +7625,57 @@
     "parts/head.html": "9e4a742962131014368e6af9ee80f5fdface8200c9105683ce809e3c876f24bd"
    },
    "issued": "2026-12-17 garden-batch07"
+  },
+  {
+   "id": "garden-batch07-2026-12-17-r2",
+   "kind": "cut",
+   "surface": "garden campaign batch 7: the nine solo display:none rules in parts/head.html (the hidden family) grouped into one rule - r2 corrects the banner row to the observing case Codex's review required",
+   "cut": "the nine solo rules #mapNote.hidden, #spdPill.hidden, #selPop.hidden, #confirmPill.hidden, #photoView.pvOff, .modal.hidden, #centreBtn.hidden, #bannerIco:empty and #bannerLine:empty, replaced by the one grouped rule",
+   "changed": [
+    "parts/head.html"
+   ],
+   "rows": [
+    {
+     "behaviour": "a modal in its resting hidden state stays display:none, during html.boot included - the nine solo hidden rules in parts/head.html are now one grouped rule",
+     "case": "PASS: #crModal resting during html.boot stays display:none via .hidden",
+     "check": "tests/proof/proof-sweep-20261115-171048-e-01.mjs",
+     "observes": "the proof's own cascade over head.html computes #crModal's display in both states; neutering the grouped body to display:block reddened exactly its check 2 (receipt garden-batch07-proof-sweep-e01-r1)"
+    },
+    {
+     "behaviour": "the finish and summary modals still trade places on the real page - their .modal.hidden rule now rides the grouped rule",
+     "case": "S2 confirming Finish replaces it with the summary pop-up",
+     "check": "tests/browser/drive254.mjs",
+     "observes": "drive254 polls both modals' hidden states through the finish flow on the real page; a display failure in either direction stalls its polls and fails the case"
+    },
+    {
+     "behaviour": "hidden chrome stays out of the selection flow's way - the side chips and the pop-up behave as before with the display rules grouped",
+     "case": "M1 multi (same road) is the SAME card as a single (Beta 1.34): status line present with the set sides tally, note + whole-street buttons stay out",
+     "check": "tests/browser/drive128.mjs",
+     "observes": "under the grouped-body neuter the drive died at line 58, its side-chip click target gone from the broken flow; restored, its run matches a pristine-main control exactly (26/27, the M8 local-shell shape only)"
+    },
+    {
+     "behaviour": "the photo view leaves the screen when off - #photoView.pvOff now rides the grouped rule",
+     "case": "A10 the armed second tap deletes: preview closed and the ref is gone",
+     "check": "tests/browser/drive253.mjs",
+     "observes": "drive253 polls the preview's pvOff state as the delete lands, and its X tour (X1-X5) navigates out of the preview repeatedly; drives 254/255 exercise the same off/on lifecycle"
+    },
+    {
+     "behaviour": "the selection pop-up and the confirm pill keep their night faces - only their hidden display rules moved into the group",
+     "case": "C1 the street pop-up wears the same night black as the sheets",
+     "check": "tests/browser/drive245.mjs",
+     "observes": "drive245 reads both surfaces' computed background colours on the real page at night (C1, and C2 for the pill); the faces' own rules are untouched by the grouping"
+    },
+    {
+     "behaviour": "an empty banner line takes no box while the banner shows its wording - #bannerLine:empty now rides the grouped rule",
+     "case": "F1 an unloaded banner icon and an empty banner line take no box (the :empty rules)",
+     "check": "tests/browser/drive225.mjs",
+     "observes": "drive225's F1 reads both elements' computed display at boot while asserting they are empty; dropping the :empty selectors from the grouped rule reddened exactly F1 (receipt garden-batch07-drive225-r1)"
+    }
+   ],
+   "files": {
+    "parts/head.html": "9e4a742962131014368e6af9ee80f5fdface8200c9105683ce809e3c876f24bd"
+   },
+   "issued": "2026-12-17 garden-batch07"
   }
  ]
 }
