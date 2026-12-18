@@ -7532,6 +7532,30 @@
    "red": "proof-1233 A2a FAILS (38 pass, 1 fail); drive192 S11 also fails (Save writes nothing)",
    "green": "proof-1233 39/39 PASS and drive192 54/54 PASS at final bytes",
    "issued": "2026-12-17 garden-batch05"
+  },
+  {
+   "id": "garden-batch06-proof-trim-glow-path-pills-r1",
+   "check": "tests/proof/proof-trim-glow-path-pills.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-trim-glow-path-pills.mjs": "e9ac14c9abac6f7dc04b1c2b5d67860cada669e05418282bb18de018e13efb4b"
+   },
+   "mutation": "swapLatLng in parts/app1.js unswapped (returns [p[0], p[1]] instead of [p[1], p[0]])",
+   "red": "proof-trim-glow-path-pills: 45 pass, 3 fail - exactly the three S1 sector-glow coordinate cases",
+   "green": "proof-trim-glow-path-pills 48/48 PASS at final bytes (full proofs run 113/113)",
+   "issued": "2026-12-17 garden-batch06"
+  },
+  {
+   "id": "garden-batch06-proof-create-zoom-tapaway-r1",
+   "check": "tests/proof/proof-create-zoom-tapaway.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-create-zoom-tapaway.mjs": "9e64ca76ee3f233bdb7bbe1741284d73962707359ae234d61ae02a9229984ed6"
+   },
+   "mutation": "swapLatLng in parts/app1.js unswapped (returns [p[0], p[1]] instead of [p[1], p[0]])",
+   "red": "proof-create-zoom-tapaway: 26 pass, 1 fail - exactly the S2 sector tap case",
+   "green": "proof-create-zoom-tapaway 27/27 PASS at final bytes (full proofs run 113/113)",
+   "issued": "2026-12-17 garden-batch06"
   }
  ]
 }

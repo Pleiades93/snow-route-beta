@@ -70,6 +70,7 @@ function evalW(expr, z) {
 const M_PER_PX = z => (40075016.686 * Math.cos(43.81 * Math.PI / 180)) / (512 * Math.pow(2, z));
 
 const pick = readFileSync('parts/create-pick.js', 'utf8');
+const app1 = readFileSync('parts/app1.js', 'utf8');
 
 // ---------- S1: the road-curve family ----------
 // the family rides the basemap minor-road curve (crRoadW) via
@@ -128,7 +129,8 @@ check('S1: crDraftHit stays the constant 24 px tap target (no road curve)', /crD
 const sectorTapSrc = extractFn(pick, 'crSectorTap');
 const featDistMSrc = extractFn(pick, 'crFeatDistM');
 const featDistPxSrc = extractFn(pick, 'crFeatDistPx');
-check('S2: crSectorTap / crFeatDistM / crFeatDistPx extractable', !!(sectorTapSrc && featDistMSrc && featDistPxSrc));
+const swapSrc = extractFn(app1, 'swapLatLng');
+check('S2: crSectorTap / crFeatDistM / crFeatDistPx extractable', !!(sectorTapSrc && featDistMSrc && featDistPxSrc && swapSrc));
 if (sectorTapSrc && featDistMSrc && featDistPxSrc) {
   // A trim street along one east-west line: three parts ([lat, lng]).
   const parts = [
@@ -150,7 +152,7 @@ if (sectorTapSrc && featDistMSrc && featDistPxSrc) {
     },
   };
   vm.createContext(ctx);
-  vm.runInContext(featDistMSrc + '\n' + featDistPxSrc + '\n' + sectorTapSrc + '\nthis.crSectorTap = crSectorTap;', ctx);
+  vm.runInContext(featDistMSrc + '\n' + featDistPxSrc + '\n' + swapSrc + '\n' + sectorTapSrc + '\nthis.crSectorTap = crSectorTap;', ctx);
   // A tap ON part 1 (its midpoint) toggles it and answers true.
   toggles.length = 0;
   const onTap = ctx.crSectorTap({ lng: -79.5695, lat: 43.802 });

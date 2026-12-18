@@ -114,6 +114,8 @@ async function initUserPacks() { // migration + boot registration; never blocks 
 // ===== boundary ends ===== paint ends at the join, fading over the record's fadeM (15 m); junctions are never feathers
 const BOUNDARY_FADE_M = 15; // a boundary end's fade length, carried on each record (element 5): the length is per-record data
 const DEAD_FADE_M = 10; // a dead end's fade length, likewise per-record
+/** @param {number} v @returns {number} */
+const r6 = v => Math.round(v * 1e6) / 1e6; // end records carry six-decimal coordinates, rounded once here for both end kinds
 /** @param {AnyPoint} p @param {AnyPoint} a @param {AnyPoint} b @returns {number} */
 function endsPtSeg(p, a, b) { return ptSegM(p, a, b); } // the end computations share app1's point-to-segment distance
 /** @param {RoadsMap} roads @returns {(n: string) => LatLng[][]} */
@@ -181,8 +183,6 @@ function computeBoundaryEnds(roads, allStreets) {
         let joinBehind = minBehind; // the join is the street's furthest-back crossing near the end (its first centreline); the cluster bound excludes unrelated crossings
         for (const c of crossings) if (c.street === street0 && c.behind <= minBehind + 20 && c.behind > joinBehind) joinBehind = c.behind;
         const join = atD(atStart ? joinBehind : total - joinBehind);
-        /** @param {number} v @returns {number} */
-        const r6 = v => Math.round(v * 1e6) / 1e6;
         (out[n] = out[n] || []).push([r6(E[0]), r6(E[1]), r6(join[0]), r6(join[1]), BOUNDARY_FADE_M]); // element 5 is the fade length, per-record data the engine reads (older 4-element records default to 15 there)
       }
     }
@@ -197,8 +197,6 @@ function computeDeadEnds(roads, allStreets) {
   const routeNames = Object.keys(roads);
   const boundary = computeBoundaryEnds(roads, allStreets);
   const runsOf = makeRunsOf(roads);
-  /** @param {number} v @returns {number} */
-  const r6 = v => Math.round(v * 1e6) / 1e6;
   for (const n of routeNames) {
     const ownNames = Object.keys(allStreets).filter(m => m === n || m.startsWith(n + ' ') || n.startsWith(m + ' ')); // exact name first: a draft's full-name key IS a route name and must not be vetoed by route membership
     for (const line of runsOf(n)) {

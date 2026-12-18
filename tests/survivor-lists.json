@@ -7517,6 +7517,63 @@
     "parts/head.html": "050e58704f2fc3ac0da348ed1f710a1db7433a8f22bba6829d488d3ff84cd065"
    },
    "issued": "2026-12-17"
+  },
+  {
+   "id": "garden-batch06-2026-12-17",
+   "kind": "cut",
+   "surface": "garden campaign batch 6: one shared swapLatLng helper in app1 adopted at seven app-side sites, and one module-level r6 in create-packs shared by both end computations",
+   "cut": "the seven inline [p[1], p[0]] map copies and the second local r6 definition the batch replaced with the shared helpers",
+   "changed": [
+    "parts/app1.js",
+    "parts/app2.js",
+    "parts/create-packs.js",
+    "parts/create-pick.js"
+   ],
+   "rows": [
+    {
+     "behaviour": "the create glow for picked sectors is exactly the picked parts - syncCrGlow now routes its stitch through the shared swapLatLng in app1",
+     "case": "sectors [0,2] picked: glow is exactly parts 0 and 2",
+     "check": "tests/proof/proof-trim-glow-path-pills.mjs",
+     "observes": "the real syncCrGlow extracted with swapLatLng wired real from app1; unswapping the helper reddened exactly its three sector cases (receipt garden-batch06-proof-trim-glow-path-pills-r1)"
+    },
+    {
+     "behaviour": "a sector tap that misses the near test still toggles by the fallback part test - crSectorTap now routes its fallback swap through swapLatLng",
+     "case": "S2: a tap on a sector toggles it and answers true",
+     "check": "tests/proof/proof-create-zoom-tapaway.mjs",
+     "observes": "the real crSectorTap extracted with swapLatLng wired real from app1; unswapping the helper reddened exactly this case (receipt garden-batch06-proof-create-zoom-tapaway-r1)"
+    },
+    {
+     "behaviour": "boundary end records still carry the census coordinates at six-decimal rounding - computeBoundaryEnds now rounds through the one module-level r6",
+     "case": "A1 computeBoundaryEnds derives exactly the census fixture from the Vaughan extract: 7 records, each at its census end with its census join distance",
+     "check": "tests/browser/drive214.mjs",
+     "observes": "the real computeBoundaryEnds on the real page against the census fixture; coarsening r6 to three decimals reddened exactly A1, restored tree 26/26"
+    },
+    {
+     "behaviour": "dead-end records still derive at their shipped points - computeDeadEnds now rounds through the same module-level r6",
+     "case": "A3 in-page derivation from the Vaughan library reproduces the field: 7 boundary + 8 dead, dead streets exact, every derived dead end within 2 m of its shipped record",
+     "check": "tests/browser/drive220.mjs",
+     "observes": "the real computeDeadEnds derivation in-page against the shipped records, run locally at final bytes this batch; proof-1267 pins the function's shipped shape"
+    },
+    {
+     "behaviour": "reference layers still build on route load with correctly swapped coordinates - addReferenceLayers now routes through the shared swapLatLng",
+     "case": "G0c onStyleReady step bisect",
+     "check": "tests/browser/drive124.mjs",
+     "observes": "the bisect invokes addReferenceLayers on the real loaded page, every step ok, 7/7 at final bytes; the helper is mutation-proven in its two extracted seats"
+    },
+    {
+     "behaviour": "the create draft and its glow still render on the real page - renderDraft's two swaps now route through the shared swapLatLng",
+     "case": "P2-setup Greenpark carries a feather record at a street terminus",
+     "check": "tests/browser/drive251.mjs",
+     "observes": "the create draft and trim glow rendered on the real page through renderDraft and syncCrGlow, 19/19 at final bytes"
+    }
+   ],
+   "files": {
+    "parts/app1.js": "6bbec108657d5d4c06fc0221140a3bb5c8a15eb2bb4fa595e6511fbd604bd1f9",
+    "parts/app2.js": "c629978875e2dba1e94a936669eed1a30155288cbeac331114cbed5cf5e78a36",
+    "parts/create-packs.js": "d99afd341ce70f2d0585a595d825a91b36622c2d4aa51514acade472c03e69d8",
+    "parts/create-pick.js": "095ca13f4b0f5935621ba642c4a2a544d8fe2ae12117cb0ded4c8d0cd6b4e558"
+   },
+   "issued": "tests/survivor-lists.json"
   }
  ]
 }

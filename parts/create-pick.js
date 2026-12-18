@@ -216,9 +216,9 @@ function crSectorTap(lngLat) { // a tap toggles the sector under it (features fi
     // the fallback answers in pixels only inside the retry box's reach; the 75 m rule stays an absolute guard
     let bd = Infinity;
     const canPx = !!(map && typeof map.project === 'function');
-    for (let i = 0; i < rec.parts.length; i++) { const d = canPx ? crFeatDistPx(lngLat, rec.parts[i]) : crFeatDistM(lngLat, { type: 'LineString', coordinates: rec.parts[i].map(p => [p[1], p[0]]) }); if (d < bd) { bd = d; idx = i; } }
+    for (let i = 0; i < rec.parts.length; i++) { const d = canPx ? crFeatDistPx(lngLat, rec.parts[i]) : crFeatDistM(lngLat, { type: 'LineString', coordinates: swapLatLng(rec.parts[i]) }); if (d < bd) { bd = d; idx = i; } }
     if (idx >= 0 && bd > (canPx ? CR_TAP_BOXES[1] : 75)) idx = -1; // beyond the tap discipline's reach - not a sector tap
-    else if (idx >= 0 && canPx && crFeatDistM(lngLat, { type: 'LineString', coordinates: rec.parts[idx].map(p => [p[1], p[0]]) }) > 75) idx = -1; // the standing 75 m absolute guard
+    else if (idx >= 0 && canPx && crFeatDistM(lngLat, { type: 'LineString', coordinates: swapLatLng(rec.parts[idx]) }) > 75) idx = -1; // the standing 75 m absolute guard
   }
   if (idx >= 0) { crToggleSector(name, idx); return true; }
   return false;
@@ -1053,11 +1053,11 @@ function syncCrGlow() { // the glow's one writer: the session street's chosen se
     i < rec.parts.length;
     i++) { if (!set.has(i)) continue;
     const L = rec.parts[i];
-    if (L && L.length > 1) feats.push({ type: 'Feature', properties: { col }, geometry: { type: 'LineString', coordinates: L.map(p => [p[1], p[0]]) } });
+    if (L && L.length > 1) feats.push({ type: 'Feature', properties: { col }, geometry: { type: 'LineString', coordinates: swapLatLng(L) } });
     } }
     else { const g = crDraftGeom();
     const st = g && g[name];
-    if (st) { for (const run of st.runs) { const L = run.line; if (L && L.length > 1) feats.push({ type: 'Feature', properties: { col }, geometry: { type: 'LineString', coordinates: L.map(p => [p[1], p[0]]) } }); } } }
+    if (st) { for (const run of st.runs) { const L = run.line; if (L && L.length > 1) feats.push({ type: 'Feature', properties: { col }, geometry: { type: 'LineString', coordinates: swapLatLng(L) } }); } } }
   }
   if (window.GLP && window.GLP.seatCrGlow) window.GLP.seatCrGlow(map); // before any route loads, the seat installs on its own
   if (window.GLP && window.GLP.setCrGlow) window.GLP.setCrGlow({ type: 'FeatureCollection', features: crGlowStitchFeats(feats) });
@@ -1081,12 +1081,12 @@ function renderDraft() { // the draft renders from its own roads through its own
         i++) { const L = rec.parts[i];
         if (L && L.length > 1) feats.push({ type: 'Feature',
           properties: { name: n, primary, chosen: set.has(i) ? 1 : 0, active: crSectorSession.street === n ? 1 : 0, sector: i },
-          geometry: { type: 'LineString', coordinates: L.map(p => [p[1], p[0]]) } });
+          geometry: { type: 'LineString', coordinates: swapLatLng(L) } });
         } // active=1 only on the sector session's street: it alone paints vibrant; other chosen streets rest gentle-muted
       } else {
         const st = g[n];
         if (st) for (const run of st.runs) { const L = run.line;
-        if (L && L.length > 1) feats.push({ type: 'Feature', properties: { name: n, primary, chosen: 1, active: 0, sector: -1 }, geometry: { type: 'LineString', coordinates: L.map(p => [p[1], p[0]]) } });
+        if (L && L.length > 1) feats.push({ type: 'Feature', properties: { name: n, primary, chosen: 1, active: 0, sector: -1 }, geometry: { type: 'LineString', coordinates: swapLatLng(L) } });
         } // Beta 1.144 (C1): an untrimmed street draws all its runs - one feature per run, never a line bridging them
       }
     }
