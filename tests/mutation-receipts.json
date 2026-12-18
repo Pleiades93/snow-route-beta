@@ -8123,6 +8123,84 @@
    "red": "proof-trim-glow-path-pills failed exactly one case: no sector pick (whole street): glow covers all 4 parts (47 pass, 1 fail)",
    "green": "proof-trim-glow-path-pills passes at final bytes (48 pass, 0 fail)",
    "issued": "2026-12-18 garden-batch13"
+  },
+  {
+   "id": "garden-batch14-rerun-css-r1",
+   "check": "tests/proof/proof-rerun-css-batch.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-rerun-css-batch.mjs": "3999ac1420a3ee40b56d8ddc918a7ad8218dceeb308892809ead89d3b9495dea",
+    "parts/head.html": "e34927b124c8c53a5e1888ba54701525593aacecd2187e7ee1f61e1102b02107"
+   },
+   "mutation": "grouped rule body in parts/head.html: transition: none neutered to transition: opacity 9s",
+   "red": "exactly the nine new E-02 cases red, each reading 9s (brand, brandBye, city, paneRow, ddRow, drop, dropIn, dropOpen, dropInOpen); the media check and the seven pre-existing E-02 cases stayed green",
+   "green": "mutation restored byte-identical (sha256 verified); proof-rerun-css-batch's E-02 section passes 17/17 at final bytes",
+   "issued": "2026-12-18 garden-batch14"
+  },
+  {
+   "id": "garden-batch14-rerun-css-r2",
+   "check": "tests/proof/proof-rerun-css-batch.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-rerun-css-batch.mjs": "3999ac1420a3ee40b56d8ddc918a7ad8218dceeb308892809ead89d3b9495dea",
+    "parts/head.html": "e34927b124c8c53a5e1888ba54701525593aacecd2187e7ee1f61e1102b02107"
+   },
+   "mutation": "grouped rule in parts/head.html: the #brandLayer and #brandLayer.bye selectors dropped",
+   "red": "exactly the brand and brandBye E-02 cases red at the 0.3s base; every other E-02 case green",
+   "green": "mutation restored byte-identical (sha256 verified); proof-rerun-css-batch's E-02 section passes 17/17 at final bytes",
+   "issued": "2026-12-18 garden-batch14"
+  },
+  {
+   "id": "garden-batch14-rerun-css-r3",
+   "check": "tests/proof/proof-rerun-css-batch.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-rerun-css-batch.mjs": "3999ac1420a3ee40b56d8ddc918a7ad8218dceeb308892809ead89d3b9495dea",
+    "parts/head.html": "e34927b124c8c53a5e1888ba54701525593aacecd2187e7ee1f61e1102b02107"
+   },
+   "mutation": "grouped rule in parts/head.html: the #crCityResults selector dropped",
+   "red": "exactly the city E-02 case red at the 0.42s base; every other E-02 case green",
+   "green": "mutation restored byte-identical (sha256 verified); proof-rerun-css-batch's E-02 section passes 17/17 at final bytes",
+   "issued": "2026-12-18 garden-batch14"
+  },
+  {
+   "id": "garden-batch14-rerun-css-r4",
+   "check": "tests/proof/proof-rerun-css-batch.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-rerun-css-batch.mjs": "3999ac1420a3ee40b56d8ddc918a7ad8218dceeb308892809ead89d3b9495dea",
+    "parts/head.html": "e34927b124c8c53a5e1888ba54701525593aacecd2187e7ee1f61e1102b02107"
+   },
+   "mutation": "grouped rule in parts/head.html: the .routeDrop, .routeDrop.open, .routeDropIn and .routeDrop.open .routeDropIn selectors dropped",
+   "red": "exactly the drop, dropIn, dropOpen and dropInOpen E-02 cases red at their bases (0.335s closed, 0.42s open); every other E-02 case green",
+   "green": "mutation restored byte-identical (sha256 verified); proof-rerun-css-batch's E-02 section passes 17/17 at final bytes",
+   "issued": "2026-12-18 garden-batch14"
+  },
+  {
+   "id": "garden-batch14-rerun-css-r5",
+   "check": "tests/proof/proof-rerun-css-batch.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-rerun-css-batch.mjs": "3999ac1420a3ee40b56d8ddc918a7ad8218dceeb308892809ead89d3b9495dea",
+    "parts/head.html": "e34927b124c8c53a5e1888ba54701525593aacecd2187e7ee1f61e1102b02107"
+   },
+   "mutation": "grouped rule in parts/head.html: the #routeMenu .rmPane .routeRow selector dropped",
+   "red": "exactly the paneRow E-02 case red at the 0.15s, 0.28s, 0.28s base; every other E-02 case green",
+   "green": "mutation restored byte-identical (sha256 verified); proof-rerun-css-batch's E-02 section passes 17/17 at final bytes",
+   "issued": "2026-12-18 garden-batch14"
+  },
+  {
+   "id": "garden-batch14-rerun-css-r6",
+   "check": "tests/proof/proof-rerun-css-batch.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-rerun-css-batch.mjs": "3999ac1420a3ee40b56d8ddc918a7ad8218dceeb308892809ead89d3b9495dea",
+    "parts/head.html": "e34927b124c8c53a5e1888ba54701525593aacecd2187e7ee1f61e1102b02107"
+   },
+   "mutation": "grouped rule in parts/head.html: the #routeMenu .routeRow.ddOpen selector dropped",
+   "red": "exactly the ddRow E-02 case red at the 0.15s, 0.42s, 0.42s base (the witness row sits outside any pane, so the pane-row selector cannot mask the loss); every other E-02 case green",
+   "green": "mutation restored byte-identical (sha256 verified); proof-rerun-css-batch's E-02 section passes 17/17 at final bytes",
+   "issued": "2026-12-18 garden-batch14"
   }
  ]
 }
