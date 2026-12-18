@@ -79,11 +79,8 @@ check('B8: the merge stands under the service rows, deduped by normalized name, 
   && pick.includes('for (const loc of crCityLocalMatches(q)) { if (places.length >= 6) break; const lk = crCityGazKey(loc.address.city); if (!seen.has(lk)) { seen.add(lk); places.push(loc); } }'));
 check('B9: a local row carries the service\'s own shape, so the pick flow is unchanged', pick.includes("display_name: e[0] + ', Ontario, Canada',\n      category: 'boundary',\n      type: 'administrative'") &&
   pick.includes("address: { city: e[0], state: 'Ontario', country: 'Canada', country_code: 'ca' }"));
-// the render pin is scoped to crRunCitySearch's own body - a whole-file pin could pass on the type-ahead's identical call
-check('B10: the search answer renders through the one box swap (one render, rows built by the shared crCityResultRow)',
-  pick.slice(pick.indexOf('async function crRunCitySearch()')).includes('places.forEach((it, i) => b.appendChild(crCityResultRow(it, i)));')
-  && pick.includes("row.addEventListener('click', () => crPickCity(it));"));
-check('B11: a failed fetch still clears the box - no local fallback stands on a failure', pick.includes("} catch (e) { if (landError() && (timedOut || !(e && e.name === 'AbortError'))) { crCityBoxSwap(b => { b.innerHTML = ''; }); } }"));
+// The render and failure clear are graded by drives
+// (153 D1/D2/D5, 164 E3), not pinned here.
 
 
 console.log(`proof-1235: ${pass} passed, ${fail} failed`);

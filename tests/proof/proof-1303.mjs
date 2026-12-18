@@ -207,5 +207,14 @@ for (const backup of [
     !reads.some(key => key.startsWith('snowroute.5w.')));
 }
 
+// the planner's id lookup must discriminate: an unknown route is
+// skipped and reported, never planned under another pack's geometry.
+setup({});
+const unknownPlan = api.RESTORE.plan({ app: 'snowroute-backup', v: 2, routes: { '5w': { done: '["A"]' }, 'route-x': { done: '["A"]' } } });
+check('an unknown v2 route is skipped into deadSkipped and never planned',
+  !!unknownPlan && equal(unknownPlan.deadSkipped, ['route-x']) &&
+  Object.fromEntries(unknownPlan.entries)[rk.done] === '["A"]' &&
+  !unknownPlan.entries.some(([k]) => k.includes('route-x')));
+
 console.log(`proof-merge-restore-entries: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
