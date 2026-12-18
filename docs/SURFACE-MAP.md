@@ -219,7 +219,8 @@ the worker-control race shared as swControlWaitBounded
 in app4 (the preload wait, the boot warm wait), the
 settings Back landing shared as backToSetMain in app4
 (job, status, about), the route-menu Back landing
-shared as backToRmMain in app2 (both Back buttons),
+shared as backToRmMain in app2 (both Back buttons on
+one grouped registration),
 the cache-request url read shared as reqUrl in app4
 (packState, migratePack), and the zero fill shared as
 zeroNum in app1 (zeroMarks, clearedSides, clearStreet,

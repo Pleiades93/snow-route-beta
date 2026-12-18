@@ -32,8 +32,7 @@ check('the route landing shows the route main pane', rmLandings.length === 1 && 
 check('the job Back rides the settings landing', app4.includes("$('jobBack').addEventListener('click', backToSetMain);"));
 check('the status Back rides the settings landing', app4.includes("$('statusBack').addEventListener('click', backToSetMain);"));
 check('the about Back rides the settings landing', app5.includes("$('aboutBack').addEventListener('click', backToSetMain);"));
-check('the route Back rides the route landing', app2.includes("$('rmBack').addEventListener('click', backToRmMain);"));
-check('the second route Back rides the route landing', app2.includes("$('rmBack2').addEventListener('click', backToRmMain);"));
+check('both route Back buttons ride the route landing', app2.includes("['rmBack', 'rmBack2'].forEach(id => $(id).addEventListener('click', backToRmMain));"));
 
 console.log(fails ? `proof-back-landing-seats: ${fails} FAIL` : 'proof-back-landing-seats: PASS');
 process.exit(fails ? 1 : 0);

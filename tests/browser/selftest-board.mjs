@@ -29,7 +29,7 @@ const GEO = `
 const modStart = app1.indexOf('// ===== THE ROUTE BOARD MODULE');
 const modEnd = app1.indexOf('let routeLoaded = false', modStart);
 if (modStart < 0 || modEnd < 0) throw new Error('board module not found in parts/app1.js');
-const moduleCode = GEO + extractFn(app1, 'function sanitizePieceTimes(') + '\n' + extractFn(app1, 'function streetComplete(') + '\n' + app1.slice(modStart, modEnd);
+const moduleCode = GEO + extractFn(app1, 'function sanitizePieceTimes(') + '\n' + extractFn(app1, 'function streetComplete(') + '\n' + extractFn(app1, 'function zeroNum(') + '\n' + app1.slice(modStart, modEnd);
 
 function makeCtx(extra = '') {
   const ctx = vm.createContext({ console });

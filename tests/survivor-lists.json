@@ -7967,13 +7967,13 @@
      "behaviour": "the job, status and about Back buttons still land on the settings main pane - all three ride the shared backToSetMain handler",
      "case": "the settings landing shows the settings main pane",
      "check": "tests/proof/proof-back-landing-seats.mjs",
-     "observes": "proof-back-landing-seats extracts backToSetMain over a recording showSetPane; the neuter (show setJobPane) reddened exactly that case (receipt garden-batch12-backlandingset-r1)"
+     "observes": "proof-back-landing-seats extracts backToSetMain over a recording showSetPane; the neuter (show setJobPane) reddened exactly that case (receipt garden-batch12-backlandingset-r2)"
     },
     {
      "behaviour": "both route-menu Back buttons still land on the route main pane - both ride the shared backToRmMain handler",
      "case": "the route landing shows the route main pane",
      "check": "tests/proof/proof-back-landing-seats.mjs",
-     "observes": "proof-back-landing-seats extracts backToRmMain over a recording showRmPane; the neuter (show rmListPane) reddened exactly that case (receipt garden-batch12-backlandingrm-r1)"
+     "observes": "proof-back-landing-seats extracts backToRmMain over a recording showRmPane; the neuter (show rmListPane) reddened exactly that case (receipt garden-batch12-backlandingrm-r2)"
     },
     {
      "behaviour": "the pack censuses still compare cache keys as the requests' own urls - packState and migratePack read them through the shared reqUrl",
@@ -8002,7 +8002,7 @@
    ],
    "files": {
     "parts/app1.js": "2f458ac0c4fe62d1c25576bb7a56351ed34de4d3efe8b460bb7b15ac11c3625a",
-    "parts/app2.js": "58d4eba8e534ec821ddce1b5bc0ba7886321abd7c3de3a24250b6d18a42b9dbb",
+    "parts/app2.js": "376431d13117b91f912ce7a498580d86d985673a86c59ba33e760d8dd83387b7",
     "parts/app4.js": "0d4ce7a7f273fdc4be86313ad587786719fd2e81f6dc91bd4d263e7493d3bbc5",
     "parts/app5.js": "eeaeda78b4a018f634034d6508d995c8fa48367b48f11a2cad45289bc22255f5",
     "parts/brand-snow.js": "d7dcfb02c2c72c64cfcf85b1d49b0acd52a9a98f8ac956d4faa5969527cbc42e",

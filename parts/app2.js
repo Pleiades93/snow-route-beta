@@ -1119,8 +1119,7 @@ $('rmClose').addEventListener('click', closeRouteMenu);
 window.addEventListener('resize', () => { menuListFade($('crCityList')); menuListFade($('rmRoutes')); }); // a taller or shorter window changes what the list edges cover
 $('rmChoose').addEventListener('click', () => { renderRouteLists(); showRmPane('rmListPane'); });
 $('rmCreate').addEventListener('click', () => { crWarmCityLibrary(); showRmPane('rmCreatePane'); }); // this tap is the create gate for both entries: the catalogue starts downloading here
-$('rmBack').addEventListener('click', backToRmMain);
-$('rmBack2').addEventListener('click', backToRmMain);
+['rmBack', 'rmBack2'].forEach(id => $(id).addEventListener('click', backToRmMain));
 wireRouteRows($('rmRoutes'), id => {
   if ($('routeMenu').classList.contains('tab')) { closeRouteMenu(); if (!activeRoute || id !== activeRoute.id) loadRoute(id); }
   else if (window.__bootPickRoute) window.__bootPickRoute(id);

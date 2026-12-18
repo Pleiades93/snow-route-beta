@@ -18621,39 +18621,25 @@
    ],
    "rows": [
     {
-     "id": "caller:backToRmMain:parts/app2.js:rmBack2:click",
-     "kind": "caller",
-     "source": "derived: handler scan of parts/ - backToRmMain is registered by reference as the rmBack2 click handler in parts/app2.js; the event invokes it directly",
-     "status": "covered",
-     "note": "covered: the seat passes backToRmMain by reference; proof-back-landing-seats pins the seat and the rmMain landing contract (receipt garden-batch12-backlandingrm-r1)."
-    },
-    {
-     "id": "caller:backToRmMain:parts/app2.js:rmBack:click",
-     "kind": "caller",
-     "source": "derived: handler scan of parts/ - backToRmMain is registered by reference as the rmBack click handler in parts/app2.js; the event invokes it directly",
-     "status": "covered",
-     "note": "covered: the seat passes backToRmMain by reference; proof-back-landing-seats pins the seat and the rmMain landing contract (receipt garden-batch12-backlandingrm-r1)."
-    },
-    {
      "id": "caller:backToSetMain:parts/app4.js:jobBack:click",
      "kind": "caller",
      "source": "derived: handler scan of parts/ - backToSetMain is registered by reference as the jobBack click handler in parts/app4.js; the event invokes it directly",
      "status": "covered",
-     "note": "covered: the seat passes backToSetMain by reference; proof-back-landing-seats pins the seat and the setMainPane landing contract (receipt garden-batch12-backlandingset-r1)."
+     "note": "covered: the seat passes backToSetMain by reference; proof-back-landing-seats pins the seat and the setMainPane landing contract (receipt garden-batch12-backlandingset-r2)."
     },
     {
      "id": "caller:backToSetMain:parts/app4.js:statusBack:click",
      "kind": "caller",
      "source": "derived: handler scan of parts/ - backToSetMain is registered by reference as the statusBack click handler in parts/app4.js; the event invokes it directly",
      "status": "covered",
-     "note": "covered: the seat passes backToSetMain by reference; proof-back-landing-seats pins the seat and the setMainPane landing contract (receipt garden-batch12-backlandingset-r1)."
+     "note": "covered: the seat passes backToSetMain by reference; proof-back-landing-seats pins the seat and the setMainPane landing contract (receipt garden-batch12-backlandingset-r2)."
     },
     {
      "id": "caller:backToSetMain:parts/app5.js:aboutBack:click",
      "kind": "caller",
      "source": "derived: handler scan of parts/ - backToSetMain is registered by reference as the aboutBack click handler in parts/app5.js; the event invokes it directly",
      "status": "covered",
-     "note": "covered: the seat passes backToSetMain by reference; proof-back-landing-seats pins the seat and the setMainPane landing contract (receipt garden-batch12-backlandingset-r1)."
+     "note": "covered: the seat passes backToSetMain by reference; proof-back-landing-seats pins the seat and the setMainPane landing contract (receipt garden-batch12-backlandingset-r2)."
     },
     {
      "id": "caller:bootUpdateCheck:parts/create-save.js:arm",
@@ -18777,7 +18763,7 @@
    ],
    "files": {
     "parts/app1.js": "2f458ac0c4fe62d1c25576bb7a56351ed34de4d3efe8b460bb7b15ac11c3625a",
-    "parts/app2.js": "58d4eba8e534ec821ddce1b5bc0ba7886321abd7c3de3a24250b6d18a42b9dbb",
+    "parts/app2.js": "376431d13117b91f912ce7a498580d86d985673a86c59ba33e760d8dd83387b7",
     "parts/app3.js": "5801724c29512aa5246679831b6000122898eb8ffa1c33f39f69a51b18a8b305",
     "parts/app4.js": "0d4ce7a7f273fdc4be86313ad587786719fd2e81f6dc91bd4d263e7493d3bbc5",
     "parts/app5.js": "eeaeda78b4a018f634034d6508d995c8fa48367b48f11a2cad45289bc22255f5",
