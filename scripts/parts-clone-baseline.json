@@ -543,40 +543,20 @@
       "parts/engine.js/<callback>/buildLocalFragmentComponents/<callback>@1c05fac9"
     ],
     [
-      "parts/create-pick.js/<callback:addEventListener:input>/<callback>@e33454ee",
-      "parts/create-pick.js/crRunCitySearch/<callback>@e33454ee"
-    ],
-    [
-      "parts/create-pick.js/<callback:addEventListener:input>/<callback>@e33454ee",
-      "parts/create-pick.js/crRunCitySearch/<callback>@e33454ee#2"
-    ],
-    [
-      "parts/create-pick.js/<callback:addEventListener:input>/<callback>@e33454ee",
-      "parts/create-pick.js/crRunCityTypeahead/<callback>@e33454ee"
-    ],
-    [
       "parts/create-pick.js/chosenSet/<callback>@1c05fac9",
       "parts/engine.js/<callback>/buildLocalFragmentComponents/<callback>@1c05fac9"
+    ],
+    [
+      "parts/create-pick.js/crCityBoxWipe",
+      "parts/create-pick.js/crRunCitySearch/<callback>@e33454ee"
     ],
     [
       "parts/create-pick.js/crLineLen",
       "parts/engine.js/<callback>/segLenM"
     ],
     [
-      "parts/create-pick.js/crRunCitySearch/<callback:crCityBoxSwap>#2/<callback>@1ec3a4a0",
-      "parts/create-pick.js/crRunCityTypeahead/<callback:crCityBoxSwap>#2/<callback>@1ec3a4a0"
-    ],
-    [
-      "parts/create-pick.js/crRunCitySearch/<callback>@e33454ee",
-      "parts/create-pick.js/crRunCitySearch/<callback>@e33454ee#2"
-    ],
-    [
-      "parts/create-pick.js/crRunCitySearch/<callback>@e33454ee",
-      "parts/create-pick.js/crRunCityTypeahead/<callback>@e33454ee"
-    ],
-    [
-      "parts/create-pick.js/crRunCitySearch/<callback>@e33454ee#2",
-      "parts/create-pick.js/crRunCityTypeahead/<callback>@e33454ee"
+      "parts/create-pick.js/crRunCitySearch/<callback:crCityBoxSwap>/<callback>@1ec3a4a0",
+      "parts/create-pick.js/crRunCityTypeahead/<callback:crCityBoxSwap>/<callback>@1ec3a4a0"
     ],
     [
       "parts/create-pick.js/setChosen/<callback>@07176498",
@@ -771,36 +751,8 @@
       "parts/head.html/#createResults .crRowIn"
     ],
     [
-      "parts/head.html/#crClear.on",
-      "parts/head.html/#createBar.on"
-    ],
-    [
-      "parts/head.html/#crClear.on",
-      "parts/head.html/.csheet.on"
-    ],
-    [
-      "parts/head.html/#crClear.on",
-      "parts/head.html/.rmPane.on"
-    ],
-    [
       "parts/head.html/#crHintBtn:active",
       "parts/head.html/#rmClose:active, #setClose:active"
-    ],
-    [
-      "parts/head.html/#createBar.on",
-      "parts/head.html/.csheet.on"
-    ],
-    [
-      "parts/head.html/#createBar.on",
-      "parts/head.html/.rmPane.on"
-    ],
-    [
-      "parts/head.html/#createResults.on",
-      "parts/head.html/#xPreBar.on"
-    ],
-    [
-      "parts/head.html/#createResults.on",
-      "parts/head.html/body.storage-bad #warn"
     ],
     [
       "parts/head.html/#filters button.on",
@@ -875,10 +827,6 @@
       "parts/head.html/.m-togTxt, .crStripTxt"
     ],
     [
-      "parts/head.html/#xPreBar.on",
-      "parts/head.html/body.storage-bad #warn"
-    ],
-    [
       "parts/head.html/#xPreStat:empty",
       "parts/head.html/@media (prefers-reduced-motion: reduce)/#spdNum .subtleOld"
     ],
@@ -901,10 +849,6 @@
     [
       "parts/head.html/.crResult:active",
       "parts/head.html/body.snow-scene #snowCv ~ #routeMenu, body.snow-scene #snowCv ~ #setMenu"
-    ],
-    [
-      "parts/head.html/.csheet.on",
-      "parts/head.html/.rmPane.on"
     ],
     [
       "parts/head.html/.rmBtn.primary:active",

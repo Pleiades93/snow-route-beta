@@ -9,6 +9,14 @@
   interpolation (linePtAt) through the engine host; five registry
   probes whose evidence files the Dec 16 cleanup deleted were
   retired (Andrew's ruling, 2026-12-17).
+- Garden campaign batch 8: the .on display rules in
+  head.html are two grouped rules (the storage warning,
+  the export progress bar and the city results card
+  share display:block; the menu panes, the create bar,
+  its clear disc and the create sheets share
+  display:flex), and the city results clear in
+  create-pick is one shared helper (crCityBoxWipe).
+  No behaviour change.
 - Garden campaign batch 7: the nine solo display:none
   rules in head.html (the hidden family: the note card,
   the speed pill, the selection pop-up, the confirm
