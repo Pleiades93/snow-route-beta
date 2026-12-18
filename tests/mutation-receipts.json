@@ -8087,6 +8087,42 @@
    "red": "selftest-board failed six cases: zeroMarks empties every street and binding, and clearedSides is the zeroed stored shape, on all three board states (25 pass, 6 fail, exit 1)",
    "green": "selftest-board passes at final bytes (exit 0)",
    "issued": "2026-12-18 garden-batch12"
+  },
+  {
+   "id": "garden-batch13-mugreen-r1",
+   "check": "tests/proof/proof-mugreen-seats.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-mugreen-seats.mjs": "bbaa908c01d247f36c4a8a71df0333cde597f523a892e2344828aaa500388c17"
+   },
+   "mutation": "muGreen in parts/engine.js neutered to return #ff0000",
+   "red": "proof-mugreen-seats failed exactly the three family colour cases: bands, edges and fills paint in the muted green (3 FAIL); the centres, publish and seat cases stayed green",
+   "green": "proof-mugreen-seats passes at final bytes (exit 0)",
+   "issued": "2026-12-18 garden-batch13"
+  },
+  {
+   "id": "garden-batch13-partidx-r1",
+   "check": "tests/proof/proof-part-idx-seats.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-part-idx-seats.mjs": "f72fb956f22d247def8906747f247bf035391d7b6aad70bc586d3c0dbf5704ff"
+   },
+   "mutation": "crPartIdxs in parts/create-pick.js neutered to map every part to 0",
+   "red": "proof-part-idx-seats failed exactly two cases: the indexes run in order from zero, and no trim chooses every sector (2 FAIL)",
+   "green": "proof-part-idx-seats passes at final bytes (exit 0)",
+   "issued": "2026-12-18 garden-batch13"
+  },
+  {
+   "id": "garden-batch13-trimglow-r1",
+   "check": "tests/proof/proof-trim-glow-path-pills.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-trim-glow-path-pills.mjs": "7a6952c87c7cc1738737fab46923675f2423aec608e23947e5e7c3a65b3029a1"
+   },
+   "mutation": "crPartIdxs in parts/create-pick.js neutered to map every part to 0",
+   "red": "proof-trim-glow-path-pills failed exactly one case: no sector pick (whole street): glow covers all 4 parts (47 pass, 1 fail)",
+   "green": "proof-trim-glow-path-pills passes at final bytes (48 pass, 0 fail)",
+   "issued": "2026-12-18 garden-batch13"
   }
  ]
 }

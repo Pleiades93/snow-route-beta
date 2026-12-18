@@ -159,10 +159,6 @@
       "parts/create-packs.js/uniqueRouteId/<callback>@0104664c"
     ],
     [
-      "parts/app5.js/takePackWriteTurn/<callback>@984dac97",
-      "parts/app5.js/takePackWriteTurn/<callback>@984dac97#2"
-    ],
-    [
       "parts/create-citydata.js/crPackResolveCity/<callback>/<callback>@b46c1b64",
       "parts/create-packs.js/upIdbOpen/<callback>/<callback>@b46c1b64"
     ],
@@ -191,18 +187,6 @@
       "parts/create-packs.js/upIdbOpen/<callback>/<callback>@b46c1b64#2"
     ],
     [
-      "parts/create-pick.js/<callback:addEventListener:click>#14/<callback>@1c05fac9",
-      "parts/create-pick.js/chosenSet/<callback>@1c05fac9"
-    ],
-    [
-      "parts/create-pick.js/<callback:addEventListener:click>#14/<callback>@1c05fac9",
-      "parts/engine.js/<callback>/buildLocalFragmentComponents/<callback>@1c05fac9"
-    ],
-    [
-      "parts/create-pick.js/chosenSet/<callback>@1c05fac9",
-      "parts/engine.js/<callback>/buildLocalFragmentComponents/<callback>@1c05fac9"
-    ],
-    [
       "parts/create-pick.js/crCityBoxWipe",
       "parts/create-pick.js/crRunCitySearch/<callback>@e33454ee"
     ],
@@ -211,20 +195,12 @@
       "parts/engine.js/<callback>/segLenM"
     ],
     [
+      "parts/create-pick.js/crPartIdxs/<callback>@1c05fac9",
+      "parts/engine.js/<callback>/buildLocalFragmentComponents/<callback>@1c05fac9"
+    ],
+    [
       "parts/create-pick.js/crRunCitySearch/<callback:crCityBoxSwap>/<callback>@1ec3a4a0",
       "parts/create-pick.js/crRunCityTypeahead/<callback:crCityBoxSwap>/<callback>@1ec3a4a0"
-    ],
-    [
-      "parts/engine.js/<callback>/buildFamilies/<callback>@d9f88f5f",
-      "parts/engine.js/<callback>/buildFamilies/<callback>@d9f88f5f#2"
-    ],
-    [
-      "parts/engine.js/<callback>/buildFamilies/<callback>@d9f88f5f",
-      "parts/engine.js/<callback>/buildFamilies/<callback>@d9f88f5f#3"
-    ],
-    [
-      "parts/engine.js/<callback>/buildFamilies/<callback>@d9f88f5f#2",
-      "parts/engine.js/<callback>/buildFamilies/<callback>@d9f88f5f#3"
     ],
     [
       "parts/head.html/#brandLayer.away",

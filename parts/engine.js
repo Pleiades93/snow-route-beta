@@ -1503,10 +1503,10 @@ function buildFamilies() {
   PAINT.strands = { centres, bands, edges, fills };   // the merged strands publish into the model: buildSelFill reads the fills from it, not a module global
   const fc = /** @param {EngineStrand[]} list @param {(sl:EngineStrand)=>string} colFn */ (list, colFn) => ({
     type: 'FeatureCollection', features: list.map(sl => { const c = colFn(sl); return { type: 'Feature', properties: { col: c, colG: mute(c) }, geometry: { type: 'LineString', coordinates: GJ(sl.pts) } }; }) });
-  return { centres: fc(centres, sl => sl.key),
-    bands: fc(bands, () => MUGREEN),
-    edges: fc(edges, () => MUGREEN),
-    fills: fc(fills, () => MUGREEN),
+  const muGreen = () => MUGREEN; return { centres: fc(centres, sl => sl.key),
+    bands: fc(bands, muGreen),
+    edges: fc(edges, muGreen),
+    fills: fc(fills, muGreen),
     fades: { type: 'FeatureCollection', features: fadeSlices.map(fadeFeat) } };
   // the fade features bypass mergeStrands by design: each is its own short line, so progress spans exactly the fade zone
 }

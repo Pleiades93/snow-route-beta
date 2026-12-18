@@ -228,6 +228,18 @@ the create sorter fallback, the snow stubs). No
 surface, element or behaviour changed. Map reviewed;
 no update needed beyond this note.
 
+GARDEN CAMPAIGN BATCH 13 (2026-12-18): clone burn-down -
+the pack writers' turn deferred shared as one nested
+deferred in app5's takePackWriteTurn (the Web Lock
+branch's two gates and the chain fallback's gate), the
+muted family colour fn seated once as muGreen in
+engine.js buildFamilies (bands, edges, fills), and the
+sector index mapper shared as crPartIdxs in create-pick
+(chosenSet, the Entire road seat; the engine keeps its
+own copy behind the doorway). No surface, element or
+behaviour changed. Map reviewed; no update needed
+beyond this note.
+
 GARDEN CAMPAIGN BATCH 10 (2026-12-18): clone burn-down -
 the empty callback () => {} shared as noop in app1 across
 seven seats in app3, app4 and app5 (five promise catches

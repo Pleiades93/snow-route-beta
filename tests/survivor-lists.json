@@ -8009,6 +8009,55 @@
     "parts/create-pick.js": "35b09601f72bf58c4fa5de9fb2e995417a24fc72151ee6134c0ad91103432da7"
    },
    "issued": "2026-12-18 garden-batch12"
+  },
+  {
+   "id": "garden-batch13-2026-12-18",
+   "kind": "cut",
+   "surface": "garden batch 13: the nested deferred in app5.js takePackWriteTurn; muGreen in engine.js buildFamilies; crPartIdxs in create-pick.js",
+   "cut": "six pairs: the pack-turn deferred executor (1), the muted-green colour fn (3), the sector index mapper (2 net, one doorway residual stands)",
+   "changed": [
+    "parts/app5.js",
+    "parts/create-pick.js",
+    "parts/engine.js"
+   ],
+   "rows": [
+    {
+     "behaviour": "pack writers still take the turn one at a time - a delete waits while another writer holds the turn, both turn branches riding the one nested deferred",
+     "case": "delete waits while another writer holds the pack turn",
+     "check": "tests/proof/proof-pack-cache-c02.mjs",
+     "observes": "proof-pack-cache-c02 extracts takePackWriteTurn and runs the delete under a held turn; the neuter (held pre-resolved) reddened exactly that case; restored byte-identical and green"
+    },
+    {
+     "behaviour": "the pack migration still runs inside the turn - its census and refresh keep their order behind the shared deferred",
+     "case": "pack turn acquired before the registration refresh and the manifest build",
+     "check": "tests/proof/proof-pack-cache-c01.mjs",
+     "observes": "proof-pack-cache-c01 extracts migratePack with takePackWriteTurn and reads the op order at final bytes; the turn's blocking conviction is proof-pack-cache-c02's delete-waits case"
+    },
+    {
+     "behaviour": "bands, edges and fills still paint in the one muted green - all three families ride the shared muGreen",
+     "case": "bands paint in the muted green",
+     "check": "tests/proof/proof-mugreen-seats.mjs",
+     "observes": "proof-mugreen-seats runs buildFamilies over stubs and reads the assigned colours; the neuter (muGreen returns #ff0000) reddened exactly the three family colour cases (receipt garden-batch13-mugreen-r1)"
+    },
+    {
+     "behaviour": "a create street with no trim still chooses every sector - chosenSet and the Entire road seat build the set through the shared crPartIdxs",
+     "case": "no trim chooses every sector",
+     "check": "tests/proof/proof-part-idx-seats.mjs",
+     "observes": "proof-part-idx-seats executes crPartIdxs and chosenSet over fixtures and pins both seats; the neuter (every index maps to 0) reddened the in-order and whole-road cases (receipt garden-batch13-partidx-r1)"
+    },
+    {
+     "behaviour": "with no sector pick, the create glow still covers the whole street - syncCrGlow reads the chosen set through the same helper",
+     "case": "no sector pick (whole street): glow covers all 4 parts",
+     "check": "tests/proof/proof-trim-glow-path-pills.mjs",
+     "observes": "proof-trim-glow-path-pills runs syncCrGlow over the real DRAFT owner; the crPartIdxs neuter (every index maps to 0) reddened exactly this case (receipt garden-batch13-trimglow-r1)"
+    }
+   ],
+   "files": {
+    "parts/app5.js": "575fd0a77ae38daefcab93a40cf069c3fb416d9b42dad407e474a1088c40a059",
+    "parts/create-pick.js": "6007d6f7df09bee5d3070770be9781110dd7c6ab4a5a26f7cff55bbbebddade9",
+    "parts/engine.js": "49d3952588fbb194fb44b1a3e7097e8ee2c4b24d5c3d0c9781fee2e4dd7e879b"
+   },
+   "issued": "2026-12-18 garden-batch13"
   }
  ]
 }

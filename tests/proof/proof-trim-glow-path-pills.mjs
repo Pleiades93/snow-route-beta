@@ -106,10 +106,11 @@ console.log('S1 - trim glow covers the chosen sectors only');
   const sync = extractFn(createPick, 'syncCrGlow');
   const stitch = extractFn(createPick, 'crGlowStitchFeats');
   const chosen = extractFn(createPick, 'crChosenSet');
+  const idxs = extractFn(createPick, 'crPartIdxs');
   const swap = extractFn(app1, 'swapLatLng');
   const draftOwner = extractConst(createPick, 'DRAFT'); // Architecture #15: crChosenSet is a doorway onto the DRAFT owner - the run carries the owner itself
-  check('glow functions extractable', !!(sync && stitch && chosen && draftOwner && swap));
-  if (sync && stitch && chosen && draftOwner && swap) {
+  check('glow functions extractable', !!(sync && stitch && chosen && idxs && draftOwner && swap));
+  if (sync && stitch && chosen && idxs && draftOwner && swap) {
     // a four-sector street; each sector a distinct two-point line
     const parts = [0, 1, 2, 3].map(i => [[43.80 + i * 0.01, -79.55], [43.80 + i * 0.01 + 0.004, -79.54]]);
     const wholeRun = [[43.80, -79.55], [43.85, -79.53]];
@@ -131,6 +132,7 @@ console.log('S1 - trim glow covers the chosen sectors only');
     vm.runInContext(stitch, ctx);
     vm.runInContext(draftOwner, ctx);
     vm.runInContext(chosen, ctx);
+    vm.runInContext(idxs, ctx);
     vm.runInContext(swap, ctx);
     vm.runInContext(sync, ctx);
     const run = expr => vm.runInContext(expr, ctx);
