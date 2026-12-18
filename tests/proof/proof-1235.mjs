@@ -79,8 +79,8 @@ check('B8: the merge stands under the service rows, deduped by normalized name, 
   && pick.includes('for (const loc of crCityLocalMatches(q)) { if (places.length >= 6) break; const lk = crCityGazKey(loc.address.city); if (!seen.has(lk)) { seen.add(lk); places.push(loc); } }'));
 check('B9: a local row carries the service\'s own shape, so the pick flow is unchanged', pick.includes("display_name: e[0] + ', Ontario, Canada',\n      category: 'boundary',\n      type: 'administrative'") &&
   pick.includes("address: { city: e[0], state: 'Ontario', country: 'Canada', country_code: 'ca' }"));
-// the render and failure clear are behaviour-guarded by
-// drives (153 D1/D2/D5, 164 E3); the pins here are retired.
+// The render and failure clear are graded by drives
+// (153 D1/D2/D5, 164 E3), not pinned here.
 
 
 console.log(`proof-1235: ${pass} passed, ${fail} failed`);

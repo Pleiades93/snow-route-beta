@@ -8617,6 +8617,19 @@
    "red": "exactly the banner end-state case red; every other case green",
    "green": "mutation restored byte-identical (sha256 verified); proof-rm-witnesses passes 66/66 at final bytes",
    "issued": "2026-12-18 proof-modernisation"
+  },
+  {
+   "id": "pm-1235-r2",
+   "check": "tests/proof/proof-1235.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-1235.mjs": "69cda3ee53c010a4e9f95382112c21ffaec19d7c232c239b430eb43bb85d7315",
+    "parts/create-pick.js": "6007d6f7df09bee5d3070770be9781110dd7c6ab4a5a26f7cff55bbbebddade9"
+   },
+   "mutation": "city search request in parts/create-pick.js: featuretype=city -> featuretype=town in the nominatim URL",
+   "red": "check B7 red; every other proof-1235 check green",
+   "green": "mutation restored byte-identical (sha256 verified); proof-1235 passes 16/16 at final bytes",
+   "issued": "2026-12-18 proof-modernisation"
   }
  ]
 }
