@@ -165,7 +165,7 @@ console.log('S2 - multi-select side arrows follow the driver path');
     const ctx = { console };
     vm.createContext(ctx);
     vm.runInContext('const MLAT = 111320, MLNG = 80386; var STRETCH = {}; var selSet = []; var sel = null;', ctx);
-    for (const f of ['distM', 'stitchRuns', 'projOnLine', 'linePtAt', 'sliceLine', 'finishJunctionCuts', 'computeStretches'])
+    for (const f of ['distM', 'stitchRuns', 'projOnLine', 'linePtAt', 'sliceLine', 'cmpAsc', 'finishJunctionCuts', 'computeStretches'])
       vm.runInContext(extractFn(app1, f), ctx);
     vm.runInContext(dataJs, ctx);
     vm.runInContext('STRETCH = computeStretches(ROUTE_PACKS.find(p => p.id === "5w").roads)', ctx);

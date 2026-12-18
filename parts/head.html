@@ -650,7 +650,7 @@
   #bannerHead { display: block; font-size: 15px; line-height: 1.25; }
   #bannerLine { display: block; font-style: normal; font-size: 13px; line-height: 1.35; opacity: .72; margin-top: 1px; }
   #mapNote.hidden, #spdPill.hidden, #selPop.hidden, #confirmPill.hidden, #photoView.pvOff,
-  .modal.hidden, #centreBtn.hidden, #bannerIco:empty, #bannerLine:empty { display: none; }
+  .modal.hidden, #centreBtn.hidden, #bannerIco:empty, #bannerLine:empty, #brandLayer.off, #brandLayer.parked { display: none; }
   @keyframes bannerDrop { 0% { visibility: visible; transform: translateY(-130%); opacity: 0; } 55% { transform: translateY(3%); opacity: 1; }
     75% { transform: translateY(-1%); } 100% { visibility: visible; transform: translateY(0); opacity: 1; } }
   @keyframes bannerExit { from { visibility: visible; transform: translateY(0); opacity: 1; }
@@ -705,7 +705,6 @@ body.snow-scene #snowCv ~ #routeMenu, body.snow-scene #snowCv ~ #setMenu { backg
 #brandLayer.cut { display: none; } /* the brand layer is gone in the flip's own frame: no fade, no drift; .cut is never removed this session */
 #brandLayer.bye { opacity: 0; transition: opacity .3s var(--ease-close); }
 #brandLayer.away { opacity: 0; } /* title lives only on the main pane: showRmPane carries .away on the layer whenever any other pane is active */
-#brandLayer.off, #brandLayer.parked { display: none; }
 /* the boot panes fade in beneath the title; visibility rides the same delay, so an invisible pane takes no tap */
 #routeMenu.boot .rmPane { opacity: 0; visibility: hidden; } /* no lowering before the show: the arrival is the plain fade on the .show rule below */
 #routeMenu.boot.show .rmPane { opacity: 1; visibility: visible; transition: opacity .35s var(--ease-open), visibility 0s linear; } /* the doors menu's arrival: a .35s fade, no delay, no rise; the brand cuts away in the same moment */

@@ -13,7 +13,7 @@ const CLEAN = {
   /** @param {HistoryEntry} h @returns {{count: number, durMs: number, start: number}|null} */ dur(h) {
     const items = (h && h.items) || {};
     const ks = Object.keys(items).filter(n => STREETSET.has(n) && items[n]);
-    const ts = ks.map(n => Date.parse(/** @type {string} */ (items[n]))).filter(t => !isNaN(t)).sort((a, b) => a - b);
+    const ts = ks.map(n => Date.parse(/** @type {string} */ (items[n]))).filter(t => !isNaN(t)).sort(cmpAsc);
     if (!ts.length) return null;
     const stA = Date.parse(/** @type {string} */ (h.startedAt));
     const start = (!isNaN(stA) && stA <= ts[0]) ? stA : ts[0];
@@ -670,7 +670,7 @@ function geoFingerprint() {
 /** @returns {ArchiveSnap|null} */
 function buildSnap() {
   if (!doneSet.size && !Object.keys(notes).length) return null;
-  const ts = [...doneSet].map(n => Date.parse(doneTimes[n])).filter(t => !isNaN(t)).sort((a, b) => a - b);
+  const ts = [...doneSet].map(n => Date.parse(doneTimes[n])).filter(t => !isNaN(t)).sort(cmpAsc);
   // a stamp-less run still started: fall back to its start, or the archive loses startedAt
   const startMs = (runStart && ts.length && runStart <= ts[0]) ? runStart : (ts.length ? ts[0] : (runStart || null));
   // the counter is the distance source: RUNDIST.distance adopts before reading, null for an unseen run

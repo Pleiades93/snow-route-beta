@@ -197,6 +197,17 @@ through GL_HOST (the engine surface grows to 16 names).
 No surface, element or behaviour changed. Map reviewed;
 no update needed beyond this note.
 
+GARDEN CAMPAIGN BATCH 9 (2026-12-17): clone burn-down -
+the brand layer's .off/.parked display rule grouped into
+the shared display:none rule in head.html, the Settings
+menu's two close listeners sharing one closeSetMenu in
+app4, the last-resort repair's quadrant predicate seated
+once as inQuad in engine.js, and the ascending sort
+comparator shared as cmpAsc in app1 across eight seats in
+app1, app3, app4 and create-pick (the engine keeps its own
+copy behind the doorway). No surface, element or behaviour
+changed. Map reviewed; no update needed beyond this note.
+
 GARDEN CAMPAIGN BATCH 8 (2026-12-17): clone burn-down -
 the seven .on display rules in head.html grouped into
 two rules by value (display:block for the storage

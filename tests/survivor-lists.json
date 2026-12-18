@@ -7741,6 +7741,79 @@
     "parts/head.html": "80fee6f7a88e6073d897d3b98a309011aea0825e62d614f07e3ebec55c0b884e"
    },
    "issued": "2026-12-17 garden-batch08"
+  },
+  {
+   "id": "garden-batch09-2026-12-17",
+   "kind": "cut",
+   "surface": "garden batch 9: brandLayer .off/.parked grouped (head.html); closeSetMenu in app4.js; inQuad in engine.js; cmpAsc in app1.js across eight seats",
+   "cut": "one solo CSS rule deleted into a grouped rule; two listener callbacks, three predicate callbacks and eight sort comparators each replaced by one shared helper",
+   "changed": [
+    "parts/app1.js",
+    "parts/app3.js",
+    "parts/app4.js",
+    "parts/create-pick.js",
+    "parts/engine.js",
+    "parts/head.html"
+   ],
+   "rows": [
+    {
+     "behaviour": "the brand layer takes no box while it carries .off - its solo rule now rides the grouped display:none rule",
+     "case": "F9 the brand layer takes no box while it carries .off (the grouped none rule)",
+     "check": "tests/browser/drive225.mjs",
+     "observes": "drive225 forces .off onto the live #brandLayer and reads its computed display; dropping the .off/.parked selectors from the grouped rule reddened exactly F9 and F10 (receipt garden-batch09-drive225-r1)"
+    },
+    {
+     "behaviour": "the brand layer takes no box while it carries .parked - its solo rule now rides the grouped display:none rule",
+     "case": "F10 the brand layer takes no box while it carries .parked (the grouped none rule)",
+     "check": "tests/browser/drive225.mjs",
+     "observes": "drive225 forces .parked onto the live #brandLayer and reads its computed display; the same selector drop reddened exactly F9 and F10 (receipt garden-batch09-drive225-r1)"
+    },
+    {
+     "behaviour": "the Settings menu closes when its X is tapped - the listener now registers the shared closeSetMenu",
+     "case": "T3 Settings fires from all four corners and the centre (menu opens each time)",
+     "check": "tests/browser/drive196.mjs",
+     "observes": "drive196 taps setClose in its open sequence and reads the menu state after each tap; neutering closeSetMenu to a no-op reddened T3 (receipt garden-batch09-drive196-r1); restored, 16/16 green"
+    },
+    {
+     "behaviour": "a last-resort repair lands on the nearest band interior at the head - the quadrant predicate now seats once as inQuad in the loop",
+     "case": "lands on the nearest band interior at the ",
+     "check": "tests/proof/proof-1302.mjs",
+     "observes": "proof-1302 extracts lastResortConnect verbatim and runs its repair fixtures; neutering inQuad to always-false reddened exactly the head and tail band-interior cases (receipt garden-batch09-proof-1302-r1)"
+    },
+    {
+     "behaviour": "a last-resort repair lands on the nearest band interior at the tail - the quadrant predicate now seats once as inQuad in the loop",
+     "case": "lands on the nearest band interior at the ",
+     "check": "tests/proof/proof-1302.mjs",
+     "observes": "the same inQuad neuter reddened exactly the head and tail band-interior cases (receipt garden-batch09-proof-1302-r1)"
+    },
+    {
+     "behaviour": "junction cuts finish in ascending order before the 15 m merge - finishJunctionCuts now sorts through the shared cmpAsc",
+     "case": "F4 merge compares to last KEPT cut -> parts split at 30 and 59 only",
+     "check": "tests/browser/selftest-judging-fixtures.mjs",
+     "observes": "the selftest extracts finishJunctionCuts verbatim and judges its splits; reversing cmpAsc (return b - a) moved the splits and reddened F4/F4b (receipt garden-batch09-cmpasc-r1)"
+    },
+    {
+     "behaviour": "the stretch build is byte-identical in shape to the pre-extraction build - computeStretches now sorts through the shared cmpAsc",
+     "case": "NV2 parity: Route 5W stretches identical to the pre-fix implementation",
+     "check": "tests/browser/selftest-nv1152.mjs",
+     "observes": "the selftest digests computeStretches output for three grids; reversing cmpAsc changed all three digests (receipt garden-batch09-cmpasc-r1)"
+    },
+    {
+     "behaviour": "an oversize session-marker list is sanitized and capped in ascending order - loadRouteState now sorts through the shared cmpAsc",
+     "case": "control: an oversize session-marker list is sanitized and capped in the plan",
+     "check": "tests/proof/proof-1272.mjs",
+     "observes": "proof-1272 runs the restore plan over planted stores; reversing cmpAsc left the newest marker first instead of last and reddened exactly this control case (receipt garden-batch09-cmpasc-r1)"
+    }
+   ],
+   "files": {
+    "parts/app1.js": "eed92e84a1d6fd1eef18a260a6be43c39338daf3de5f15c9f48174dc9fe4eaca",
+    "parts/app3.js": "384ea21d99b20a973121c2a067c89142b7e59ac40aa43213d5ac78a7ac1f1e94",
+    "parts/app4.js": "b9e9b7f7f66b7e9e9bf4a6472b3bb2c85deaf1fff76b51a22a86fb4c739f48d1",
+    "parts/create-pick.js": "390416af72ee17c3c4cfc9357fafa4727021f9f78f192ed74fbeb62cf66bfda8",
+    "parts/engine.js": "8030d0c4246bc70623ee83e98e1fef9fd5897f487e03311e9de1076425753b43",
+    "parts/head.html": "7f2af8169aba73986b6c1c3f611cf7ebae5be46f6ad2d54c58264a693f67874e"
+   },
+   "issued": "2026-12-17 garden-batch09"
   }
  ]
 }

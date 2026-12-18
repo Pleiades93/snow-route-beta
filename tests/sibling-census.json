@@ -18121,6 +18121,80 @@
     "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
    },
    "issued": "2026-12-17 garden-batch08"
+  },
+  {
+   "id": "garden-batch09",
+   "kind": "app",
+   "anchors": {
+    "elements": [
+     "brandLayer"
+    ],
+    "functions": [
+     "cmpAsc",
+     "closeSetMenu",
+     "lastResortConnect"
+    ],
+    "guards": []
+   },
+   "changed": [
+    "parts/app1.js",
+    "parts/app3.js",
+    "parts/app4.js",
+    "parts/create-pick.js",
+    "parts/engine.js",
+    "parts/head.html"
+   ],
+   "rows": [
+    {
+     "id": "caller:closeSetMenu:parts/app4.js:setClose:click",
+     "kind": "caller",
+     "source": "derived: handler scan of parts/ - closeSetMenu is registered by reference as the setClose click handler in parts/app4.js; the event invokes it directly",
+     "status": "covered",
+     "note": "covered: drive196 taps setClose and reads the Settings open/close sequence (T3); neutering closeSetMenu to a no-op reddened exactly that sequence this batch (receipt garden-batch09-drive196-r1). The handler body is byte-identical to the two inline callbacks it replaced."
+    },
+    {
+     "id": "caller:closeSetMenu:parts/app4.js:updBtn:click",
+     "kind": "caller",
+     "source": "derived: handler scan of parts/ - closeSetMenu is registered by reference as the updBtn click handler in parts/app4.js; the event invokes it directly",
+     "status": "covered",
+     "note": "covered: the updBtn seat registers the same shared closeSetMenu by reference; drive161 and drive175 click updBtn and run their update-check flows through the closed menu in the battery, and the function's close behaviour is mutation-proven at the setClose seat this batch (receipt garden-batch09-drive196-r1). proof-1274's updBtn slice anchor is preserved verbatim."
+    },
+    {
+     "id": "caller:lastResortConnect:parts/engine.js:buildFamilies",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - lastResortConnect() is called from buildFamilies in parts/engine.js",
+     "status": "covered",
+     "note": "covered: proof-1302 extracts lastResortConnect verbatim and characterizes it end to end; this batch's only change inside it is the local inQuad seat for the thrice-repeated quadrant predicate, and neutering that predicate reddened exactly proof-1302's head/tail band-interior cases (receipt garden-batch09-proof-1302-r1). Every geometry build also runs it through buildFamilies (proofs 113/113)."
+    },
+    {
+     "id": "theme:brandLayer",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #brandLayer has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "covered: #brandLayer has no night face; only the .off/.parked display rule moved, into the grouped display:none rule whose other members were grouped in batch 7. drive225 F9/F10 force each class on the real element and read its computed display; dropping the two selectors from the group reddened exactly F9/F10 this batch (receipt garden-batch09-drive225-r1)."
+    }
+   ],
+   "files": {
+    "parts/app1.js": "eed92e84a1d6fd1eef18a260a6be43c39338daf3de5f15c9f48174dc9fe4eaca",
+    "parts/app2.js": "c629978875e2dba1e94a936669eed1a30155288cbeac331114cbed5cf5e78a36",
+    "parts/app3.js": "384ea21d99b20a973121c2a067c89142b7e59ac40aa43213d5ac78a7ac1f1e94",
+    "parts/app4.js": "b9e9b7f7f66b7e9e9bf4a6472b3bb2c85deaf1fff76b51a22a86fb4c739f48d1",
+    "parts/app5.js": "b3d519fce0a97378ccb19e7346cc7184374541d618f8acbe6ac3bb97d5f348b1",
+    "parts/brand-snow.js": "2a421c3d4ac2c47455dae4988a4d7aea0204638a51e8a52b19c088e7f26e6db9",
+    "parts/create-cache.js": "8d0e79fe4756db53410a9e1ba75e3a95265630b2a0c919b41fa1f5ec905e5f23",
+    "parts/create-citydata.js": "b674f7b1b2066d46ac79cdf20658d5ba71ec4b5e0616f0ef92853486080248e1",
+    "parts/create-fetch.js": "7c3688ffd0e8a83f88377548654d4c65c5e43c49fdf81c1945a208a161e65f7a",
+    "parts/create-packs.js": "d99afd341ce70f2d0585a595d825a91b36622c2d4aa51514acade472c03e69d8",
+    "parts/create-pick.js": "390416af72ee17c3c4cfc9357fafa4727021f9f78f192ed74fbeb62cf66bfda8",
+    "parts/create-save.js": "f84ccb213df2c923a16a500603dc9b6b6e462058820f53c0a796bfbb2c731c99",
+    "parts/data.js": "b0ba66e297ee43e1caa4339ee607775ebf38cfeafd5c15bd8c0efcc0fae75545",
+    "parts/engine.js": "8030d0c4246bc70623ee83e98e1fef9fd5897f487e03311e9de1076425753b43",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "c9e3ea877e127c056ca0d5ec35098ed2acc9647b56ec842a92acb3eae6ef66eb",
+    "parts/head.html": "7f2af8169aba73986b6c1c3f611cf7ebae5be46f6ad2d54c58264a693f67874e",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-12-17 garden-batch09"
   }
  ]
 }

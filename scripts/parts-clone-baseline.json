@@ -47,90 +47,6 @@
       "parts/engine.js/<callback>/mergeStrands/<callback>@73d5649a"
     ],
     [
-      "parts/app1.js/finishJunctionCuts/<callback>@07176498",
-      "parts/app1.js/loadRouteState/<callback>@07176498"
-    ],
-    [
-      "parts/app1.js/finishJunctionCuts/<callback>@07176498",
-      "parts/app1.js/nextSunBoundary/<callback>@07176498"
-    ],
-    [
-      "parts/app1.js/finishJunctionCuts/<callback>@07176498",
-      "parts/app3.js/buildSnap/<callback>@07176498"
-    ],
-    [
-      "parts/app1.js/finishJunctionCuts/<callback>@07176498",
-      "parts/app3.js/dur/<callback>@07176498"
-    ],
-    [
-      "parts/app1.js/finishJunctionCuts/<callback>@07176498",
-      "parts/app4.js/buildReport/<callback>@07176498"
-    ],
-    [
-      "parts/app1.js/finishJunctionCuts/<callback>@07176498",
-      "parts/app4.js/plan/pushField/<callback>@07176498"
-    ],
-    [
-      "parts/app1.js/finishJunctionCuts/<callback>@07176498",
-      "parts/create-pick.js/setChosen/<callback>@07176498"
-    ],
-    [
-      "parts/app1.js/finishJunctionCuts/<callback>@07176498",
-      "parts/engine.js/<callback>/assignTiers/<callback>@07176498"
-    ],
-    [
-      "parts/app1.js/loadRouteState/<callback>@07176498",
-      "parts/app1.js/nextSunBoundary/<callback>@07176498"
-    ],
-    [
-      "parts/app1.js/loadRouteState/<callback>@07176498",
-      "parts/app3.js/buildSnap/<callback>@07176498"
-    ],
-    [
-      "parts/app1.js/loadRouteState/<callback>@07176498",
-      "parts/app3.js/dur/<callback>@07176498"
-    ],
-    [
-      "parts/app1.js/loadRouteState/<callback>@07176498",
-      "parts/app4.js/buildReport/<callback>@07176498"
-    ],
-    [
-      "parts/app1.js/loadRouteState/<callback>@07176498",
-      "parts/app4.js/plan/pushField/<callback>@07176498"
-    ],
-    [
-      "parts/app1.js/loadRouteState/<callback>@07176498",
-      "parts/create-pick.js/setChosen/<callback>@07176498"
-    ],
-    [
-      "parts/app1.js/loadRouteState/<callback>@07176498",
-      "parts/engine.js/<callback>/assignTiers/<callback>@07176498"
-    ],
-    [
-      "parts/app1.js/nextSunBoundary/<callback>@07176498",
-      "parts/app3.js/buildSnap/<callback>@07176498"
-    ],
-    [
-      "parts/app1.js/nextSunBoundary/<callback>@07176498",
-      "parts/app3.js/dur/<callback>@07176498"
-    ],
-    [
-      "parts/app1.js/nextSunBoundary/<callback>@07176498",
-      "parts/app4.js/buildReport/<callback>@07176498"
-    ],
-    [
-      "parts/app1.js/nextSunBoundary/<callback>@07176498",
-      "parts/app4.js/plan/pushField/<callback>@07176498"
-    ],
-    [
-      "parts/app1.js/nextSunBoundary/<callback>@07176498",
-      "parts/create-pick.js/setChosen/<callback>@07176498"
-    ],
-    [
-      "parts/app1.js/nextSunBoundary/<callback>@07176498",
-      "parts/engine.js/<callback>/assignTiers/<callback>@07176498"
-    ],
-    [
       "parts/app1.js/segLenM",
       "parts/create-pick.js/crLineLen"
     ],
@@ -171,26 +87,6 @@
       "parts/app3.js/<callback>@2cced803#2"
     ],
     [
-      "parts/app3.js/buildSnap/<callback>@07176498",
-      "parts/app3.js/dur/<callback>@07176498"
-    ],
-    [
-      "parts/app3.js/buildSnap/<callback>@07176498",
-      "parts/app4.js/buildReport/<callback>@07176498"
-    ],
-    [
-      "parts/app3.js/buildSnap/<callback>@07176498",
-      "parts/app4.js/plan/pushField/<callback>@07176498"
-    ],
-    [
-      "parts/app3.js/buildSnap/<callback>@07176498",
-      "parts/create-pick.js/setChosen/<callback>@07176498"
-    ],
-    [
-      "parts/app3.js/buildSnap/<callback>@07176498",
-      "parts/engine.js/<callback>/assignTiers/<callback>@07176498"
-    ],
-    [
       "parts/app3.js/buildSnap/<callback>@7fe40360",
       "parts/app3.js/dur/<callback>@7fe40360"
     ],
@@ -205,22 +101,6 @@
     [
       "parts/app3.js/count/<callback>@01eaaca4",
       "parts/app3.js/detail/<callback>@01eaaca4"
-    ],
-    [
-      "parts/app3.js/dur/<callback>@07176498",
-      "parts/app4.js/buildReport/<callback>@07176498"
-    ],
-    [
-      "parts/app3.js/dur/<callback>@07176498",
-      "parts/app4.js/plan/pushField/<callback>@07176498"
-    ],
-    [
-      "parts/app3.js/dur/<callback>@07176498",
-      "parts/create-pick.js/setChosen/<callback>@07176498"
-    ],
-    [
-      "parts/app3.js/dur/<callback>@07176498",
-      "parts/engine.js/<callback>/assignTiers/<callback>@07176498"
     ],
     [
       "parts/app3.js/dur/<callback>@7fe40360",
@@ -291,10 +171,6 @@
       "parts/app4.js/renderIcons/<callback>@24f541c8"
     ],
     [
-      "parts/app4.js/<callback>@6ffa52db",
-      "parts/app4.js/<callback>@6ffa52db#2"
-    ],
-    [
       "parts/app4.js/<callback>@bd0f258c",
       "parts/app4.js/<callback>@bd0f258c#2"
     ],
@@ -305,18 +181,6 @@
     [
       "parts/app4.js/<callback>@bd0f258c#2",
       "parts/app5.js/<callback>@bd0f258c"
-    ],
-    [
-      "parts/app4.js/buildReport/<callback>@07176498",
-      "parts/app4.js/plan/pushField/<callback>@07176498"
-    ],
-    [
-      "parts/app4.js/buildReport/<callback>@07176498",
-      "parts/create-pick.js/setChosen/<callback>@07176498"
-    ],
-    [
-      "parts/app4.js/buildReport/<callback>@07176498",
-      "parts/engine.js/<callback>/assignTiers/<callback>@07176498"
     ],
     [
       "parts/app4.js/doRestore/<callback>@73477076",
@@ -397,14 +261,6 @@
     [
       "parts/app4.js/plan/finishPlan/<callback>@0104664c#2",
       "parts/create-packs.js/uniqueRouteId/<callback>@0104664c"
-    ],
-    [
-      "parts/app4.js/plan/pushField/<callback>@07176498",
-      "parts/create-pick.js/setChosen/<callback>@07176498"
-    ],
-    [
-      "parts/app4.js/plan/pushField/<callback>@07176498",
-      "parts/engine.js/<callback>/assignTiers/<callback>@07176498"
     ],
     [
       "parts/app5.js/<callback:then>#2/<callback>@73477076",
@@ -559,10 +415,6 @@
       "parts/create-pick.js/crRunCityTypeahead/<callback:crCityBoxSwap>/<callback>@1ec3a4a0"
     ],
     [
-      "parts/create-pick.js/setChosen/<callback>@07176498",
-      "parts/engine.js/<callback>/assignTiers/<callback>@07176498"
-    ],
-    [
       "parts/engine.js/<callback>/bridgeStragglers/<callback:filter>/<callback>@76163de7",
       "parts/engine.js/<callback>/buildJunctions/<callback:forEach>#2/<callback>@76163de7"
     ],
@@ -663,20 +515,8 @@
       "parts/engine.js/<callback>/lastResortConnect/<callback:map>/<callback>@76163de7"
     ],
     [
-      "parts/engine.js/<callback>/lastResortConnect/<callback:filter>#2/<callback>@00449ce0",
-      "parts/engine.js/<callback>/lastResortConnect/<callback:some>#2/<callback>@00449ce0"
-    ],
-    [
-      "parts/engine.js/<callback>/lastResortConnect/<callback:filter>#2/<callback>@00449ce0",
-      "parts/engine.js/<callback>/lastResortConnect/<callback:some>/<callback:some>/<callback>@00449ce0"
-    ],
-    [
       "parts/engine.js/<callback>/lastResortConnect/<callback:filter>/<callback>@76163de7",
       "parts/engine.js/<callback>/lastResortConnect/<callback:map>/<callback>@76163de7"
-    ],
-    [
-      "parts/engine.js/<callback>/lastResortConnect/<callback:some>#2/<callback>@00449ce0",
-      "parts/engine.js/<callback>/lastResortConnect/<callback:some>/<callback:some>/<callback>@00449ce0"
     ],
     [
       "parts/head.html/#brandLayer.away",
@@ -696,11 +536,7 @@
     ],
     [
       "parts/head.html/#brandLayer.cut",
-      "parts/head.html/#brandLayer.off, #brandLayer.parked"
-    ],
-    [
-      "parts/head.html/#brandLayer.cut",
-      "parts/head.html/#mapNote.hidden, #spdPill.hidden, #selPop.hidden, #confirmPill.h~ae041e4737292a37"
+      "parts/head.html/#mapNote.hidden, #spdPill.hidden, #selPop.hidden, #confirmPill.h~ef1576bdbc9a541b"
     ],
     [
       "parts/head.html/#brandLayer.cut",
@@ -716,26 +552,6 @@
     ],
     [
       "parts/head.html/#brandLayer.cut",
-      "parts/head.html/@media (prefers-reduced-motion: reduce)/#spdNum .subtleOld"
-    ],
-    [
-      "parts/head.html/#brandLayer.off, #brandLayer.parked",
-      "parts/head.html/#mapNote.hidden, #spdPill.hidden, #selPop.hidden, #confirmPill.h~ae041e4737292a37"
-    ],
-    [
-      "parts/head.html/#brandLayer.off, #brandLayer.parked",
-      "parts/head.html/#rmCityListPane #crCityArrow.gone"
-    ],
-    [
-      "parts/head.html/#brandLayer.off, #brandLayer.parked",
-      "parts/head.html/#routeMenu:not(.tab) #rmClose"
-    ],
-    [
-      "parts/head.html/#brandLayer.off, #brandLayer.parked",
-      "parts/head.html/#xPreStat:empty"
-    ],
-    [
-      "parts/head.html/#brandLayer.off, #brandLayer.parked",
       "parts/head.html/@media (prefers-reduced-motion: reduce)/#spdNum .subtleOld"
     ],
     [
@@ -759,19 +575,19 @@
       "parts/head.html/body.night #crSearchInput"
     ],
     [
-      "parts/head.html/#mapNote.hidden, #spdPill.hidden, #selPop.hidden, #confirmPill.h~ae041e4737292a37",
+      "parts/head.html/#mapNote.hidden, #spdPill.hidden, #selPop.hidden, #confirmPill.h~ef1576bdbc9a541b",
       "parts/head.html/#rmCityListPane #crCityArrow.gone"
     ],
     [
-      "parts/head.html/#mapNote.hidden, #spdPill.hidden, #selPop.hidden, #confirmPill.h~ae041e4737292a37",
+      "parts/head.html/#mapNote.hidden, #spdPill.hidden, #selPop.hidden, #confirmPill.h~ef1576bdbc9a541b",
       "parts/head.html/#routeMenu:not(.tab) #rmClose"
     ],
     [
-      "parts/head.html/#mapNote.hidden, #spdPill.hidden, #selPop.hidden, #confirmPill.h~ae041e4737292a37",
+      "parts/head.html/#mapNote.hidden, #spdPill.hidden, #selPop.hidden, #confirmPill.h~ef1576bdbc9a541b",
       "parts/head.html/#xPreStat:empty"
     ],
     [
-      "parts/head.html/#mapNote.hidden, #spdPill.hidden, #selPop.hidden, #confirmPill.h~ae041e4737292a37",
+      "parts/head.html/#mapNote.hidden, #spdPill.hidden, #selPop.hidden, #confirmPill.h~ef1576bdbc9a541b",
       "parts/head.html/@media (prefers-reduced-motion: reduce)/#spdNum .subtleOld"
     ],
     [

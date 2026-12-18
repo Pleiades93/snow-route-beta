@@ -3,6 +3,8 @@
 /** @type {(id: string) => AppElement} */ const $ = id => document.getElementById(id);
 const MLAT = 111320, MLNG = 80386;
 /** @type {() => number} */ const vvHeight = () => (window.visualViewport ? window.visualViewport.height : window.innerHeight); // visible-screen height (shrinks when the phone keyboard opens)
+/** @param {number} a @param {number} b @returns {number} */
+function cmpAsc(a, b) { return a - b; }
 const YELLOW = '#ffc233', RED = '#ef476f', GREEN = '#06d6a0';
 const PRIMARIES = new Set(); // the pack's primary streets: filled per load by buildGeometry from pack.primaries (values live in the pack)
 /** @type {RoutePack["spot"]} */
@@ -363,7 +365,7 @@ function swapLatLng(pts) { return pts.map(p => [p[1], p[0]]); }
   return out;
 }
 /** @param {LatLng[]} line @param {number[]} cum @param {number} total @param {number[]} cuts @returns {LatLng[][]} */ function finishJunctionCuts(line, cum, total, cuts) { // Beta 1.131 (maintainability programme N2): the ONE junction-cut finishing policy - sort the candidate cuts, merge cuts closer than 15 m into one, drop cuts within 12 m of either end, then slice the line at the surviving bounds. BOTH cutters finish through here: computeStretches (junctions = the route's own streets) and the create flow's sector cutter crStreetParts (junctions = the prepared extract). The junction SOURCES stay distinct by design; only this finishing policy is shared, with its exact inequalities and merge order - the pieces it returns are identical to the pre-1.131 duplicated blocks (identity proven in the 1.131 comparison harnesses).
-  cuts.sort((a, b) => a - b);
+  cuts.sort(cmpAsc);
   const merged = [];
   for (const c of cuts) { if (merged.length && c - merged[merged.length - 1] < 15) continue; merged.push(c); }
   const inner = merged.filter(c => c >= 12 && c <= total - 12);
@@ -710,7 +712,7 @@ runStart = 0;
 try { const s = lsGet(LS.start); runStart = (typeof s === 'string' && /^\d+$/.test(s) && isFinite(+s) && +s >= 946684800000 && +s <= 4102444800000) ? +s : 0; } catch (e) { runStart = 0; }
 trail = parseJ(lsGet(LS.trail), []);
 trailSessions = parseJ(lsGet(LS.sess), []); // each clean's epoch-second start (for cleans that recorded points): the session identity exports split cleans by
-trailSessions = Array.isArray(trailSessions) ? [...new Set(trailSessions.filter(t => Number.isFinite(t) && t >= 946684800 && t <= 4102444800))].sort((a, b) => a - b) : [];
+trailSessions = Array.isArray(trailSessions) ? [...new Set(trailSessions.filter(t => Number.isFinite(t) && t >= 946684800 && t <= 4102444800))].sort(cmpAsc) : [];
 if (trailSessions.length > TRAIL_MAX) trailSessions = trailSessions.slice(trailSessions.length - TRAIL_MAX); // no cap for session markers (one per clean start): load bounds them at the trail's cap, newest kept
 // Trail (production): [lat, lng, epochSeconds] triples; out-of-range or impossible points are dropped at load (SEC-9a bounds).
 trail = Array.isArray(trail) ? trail.filter(p => Array.isArray(p) &&
@@ -796,7 +798,13 @@ let themeOverride = /** @type {boolean | null} */ (null), themeOverrideUntil = 0
 /** @param {number} ms @returns {boolean} */ function autoNightAt(ms) { const p = themePos(), st = sunTimes(ms, p[0], p[1]); if (!st) return false; if (st.rise != null && st.set != null) return ms >= st.set || ms < st.rise; if (st.rise == null && st.set == null) return st.polar === 'night'; // issue #180: a polar day is day and a polar night is night - the missing pair alone used to read as day either way
   if (st.set != null) return ms >= st.set; // one boundary only: the sun set without rising today (it was up from before) - night from the set on
   return ms < st.rise; } // the sun rises without setting today - night until the rise
-/** @param {number} ms @returns {number} */ function nextSunBoundary(ms) { const p = themePos(), out = []; for (let d = 0; d <= 1; d++) { const st = sunTimes(ms + d * 86400000, p[0], p[1]); if (st) { if (st.rise != null) out.push(st.rise); if (st.set != null) out.push(st.set); } } const nx = out.filter(t => t > ms).sort((a, b) => a - b)[0]; return nx || ms + 12 * 3600000; }
+/** @param {number} ms @returns {number} */
+function nextSunBoundary(ms) {
+  const p = themePos(), out = [];
+  for (let d = 0; d <= 1; d++) { const st = sunTimes(ms + d * 86400000, p[0], p[1]); if (st) { if (st.rise != null) out.push(st.rise); if (st.set != null) out.push(st.set); } }
+  const nx = out.filter(t => t > ms).sort(cmpAsc)[0];
+  return nx || ms + 12 * 3600000;
+}
 /** @returns {boolean} */ function isNight() { return themeOverride !== null ? themeOverride : autoNightAt(Date.now()); }
 /** @returns {void} */ function clearThemeOverride() { themeOverride = null; themeOverrideUntil = 0; lsDel(LS.night); lsDel(LS.nightExp); }
 /** @param {boolean} night @returns {void} */ function setThemeOverride(night) { themeOverride = night; themeOverrideUntil = nextSunBoundary(Date.now());
