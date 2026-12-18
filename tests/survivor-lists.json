@@ -7814,6 +7814,59 @@
     "parts/head.html": "7f2af8169aba73986b6c1c3f611cf7ebae5be46f6ad2d54c58264a693f67874e"
    },
    "issued": "2026-12-17 garden-batch09"
+  },
+  {
+   "id": "garden-batch10-2026-12-18",
+   "kind": "cut",
+   "surface": "garden batch 10: noop in app1.js across seven seats in app3/app4/app5; endName in engine.js across seven seats",
+   "cut": "seven inline () => {} callbacks and seven .map(e => e.n) callbacks each replaced by one shared declaration; the eighth () => {} seat (the service-worker update catch) left byte-exact under its proof-1274 pin",
+   "changed": [
+    "parts/app1.js",
+    "parts/app3.js",
+    "parts/app4.js",
+    "parts/app5.js",
+    "parts/engine.js"
+   ],
+   "rows": [
+    {
+     "behaviour": "a last-resort repair still lands on the nearest band interior - the name sets inside lastResortConnect now ride the shared endName",
+     "case": "lands on the nearest band interior at the ",
+     "check": "tests/proof/proof-1302.mjs",
+     "observes": "proof-1302 extracts lastResortConnect verbatim; the endName neuter (return '') reddened it and five sibling engine proofs (receipt garden-batch10-endname-r1)"
+    },
+    {
+     "behaviour": "the junction derivation from the topology index is unchanged - buildJunctions and junctionPairs name sets now ride the shared endName",
+     "case": "JUNC derived from TOPO",
+     "check": "tests/proof/proof-topo-vertices.mjs",
+     "observes": "proof-topo-vertices builds the real geometry and compares JUNC against an independent index; the same endName neuter reddened it (receipt garden-batch10-endname-r1)"
+    },
+    {
+     "behaviour": "a rejected fire-and-forget promise at the converted seats stays swallowed - the compass permission, restore chain, storage persist, sprite warm and tile prefetch catches now ride the shared noop",
+     "case": "as a catch handler noop swallows a rejection and resolves undefined",
+     "check": "tests/proof/proof-noop-seats.mjs",
+     "observes": "proof-noop-seats extracts the real noop from app1 and runs it as a catch handler over a rejected promise; the throwing neuter reddened this and the three sibling contract cases (receipt garden-batch10-noop-r1)"
+    },
+    {
+     "behaviour": "the preload and migration release holders are safe to call before the real release is assigned - both placeholders are now the shared noop",
+     "case": "as a release placeholder noop is safe to call before the real release is assigned",
+     "check": "tests/proof/proof-noop-seats.mjs",
+     "observes": "proof-noop-seats calls the placeholder before assignment and the real release after; the throwing neuter reddened this case (receipt garden-batch10-noop-r1)"
+    },
+    {
+     "behaviour": "the service-worker update catch was NOT converted - it keeps its inline empty callback, pinned verbatim by proof-1274",
+     "case": "the pinned update catch keeps its inline body (proof-1274)",
+     "check": "tests/proof/proof-noop-seats.mjs",
+     "observes": "proof-noop-seats asserts the seat text survives byte-exact beside the seven converted seats; proof-1274's own has() pin on the same line also stands, and the registry ran 2063/2063 with no re-pins"
+    }
+   ],
+   "files": {
+    "parts/app1.js": "95496a6cce883d9cf9a3aec5fa148cd9f67ece244cea0378e23939a4dd615f75",
+    "parts/app3.js": "87bf794e71ecabf0165c69ebadde12e8bd21d870a6fb1afa44c95f4377dab56e",
+    "parts/app4.js": "d74739c6f5a58a79cddcab2688c8f15f711bdba57f7626cf120f948c7c07664f",
+    "parts/app5.js": "1b323d0211502febeb03b73e5215288dade20048f5c8e3ebaaa0ce7b4aa45fab",
+    "parts/engine.js": "58b7bcd5c1a817386a7ffe13d0ce418ea088471918b208689ca561e764a7b12c"
+   },
+   "issued": "2026-12-18 garden-batch10"
   }
  ]
 }

@@ -1627,7 +1627,7 @@ function startCompass() {
   const gen = compassGen;
   const listen = () => { if (gen !== compassGen) return; compassOn = true;
     window.addEventListener('deviceorientationabsolute', /** @type {(e: any) => void} */ (compassHandler), true); window.addEventListener('deviceorientation', /** @type {(e: any) => void} */ (compassHandler), true); };
-  if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') DeviceOrientationEvent.requestPermission().then(r => { if (r === 'granted') listen(); }).catch(() => {});
+  if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') DeviceOrientationEvent.requestPermission().then(r => { if (r === 'granted') listen(); }).catch(noop);
   else listen();
 }
 /** @returns {void} */

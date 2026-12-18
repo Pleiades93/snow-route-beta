@@ -7760,6 +7760,90 @@
    "red": "parked-only drop: drive225 F10 failed exactly while F9 stayed green; off-only drop: F9 failed exactly while F10 stayed green. Under the r1 fixture the parked-only drop left F10 green, masked by the .off the boot leaves on the layer",
    "green": "drive225 F0-F10 pass at final bytes; only G6 fails, the recorded rig-local geometry shape that fails identically on pristine main on this rig (CI is its judge)",
    "issued": "2026-12-18 garden-batch09 finisher"
+  },
+  {
+   "id": "garden-batch10-endname-1302-r1",
+   "check": "tests/proof/proof-1302.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-1302.mjs": "490be30a7e3e49f8aef41a3c95a6b7fc22f7a5a94ca03c7f375090ff4ae9afec"
+   },
+   "mutation": "endName in parts/engine.js neutered to return ''",
+   "red": "proof-1302 failed under the neuter (full proof set 107/113; the failing six were proof-1302, proof-topo-vertices, proof-green-half-road, proof-leftside-removal-b05, proof-mergestrands-score, proof-sweep-20261112-114949-b-07)",
+   "green": "proof-1302 passes at final bytes (9 passed, 0 failed; full set 114/114)",
+   "issued": "2026-12-18 garden-batch10"
+  },
+  {
+   "id": "garden-batch10-endname-topo-r1",
+   "check": "tests/proof/proof-topo-vertices.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-topo-vertices.mjs": "1f1f50f317d532369841ba0d6e7206bcce9428646fe1829205a0b45f8956429d"
+   },
+   "mutation": "endName in parts/engine.js neutered to return ''",
+   "red": "proof-topo-vertices failed under the neuter (full proof set 107/113, same six-proof red set)",
+   "green": "proof-topo-vertices passes at final bytes (11 passed, 0 failed; full set 114/114)",
+   "issued": "2026-12-18 garden-batch10"
+  },
+  {
+   "id": "garden-batch10-noop-r1",
+   "check": "tests/proof/proof-noop-seats.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-noop-seats.mjs": "5afc295b9294fcb723c34d93c27a4768aab3f6e37bbc37178f0ff7be075e8486"
+   },
+   "mutation": "noop in parts/app1.js neutered to throw on every call",
+   "red": "proof-noop-seats failed exactly its 4 behavioural contract cases (no-argument call, call with arguments, catch-handler swallow, release-placeholder safety); the 8 seat/pin text cases stayed green by design",
+   "green": "proof-noop-seats passes 12/12 at final bytes",
+   "issued": "2026-12-18 garden-batch10"
+  },
+  {
+   "id": "garden-batch10-prelude-c01-r1",
+   "check": "tests/proof/proof-pack-cache-c01.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/proof/proof-pack-cache-c01.mjs": "bf190e774a91de0814f5ee2f1c4c042e5a0be22d02fa1db99c9d41eeeae36c90"
+   },
+   "mutation": "proof-pack-cache-c01's sandbox at its pre-batch form, run against parts/app4.js carrying the shared noop seat (let releasePack = noop)",
+   "red": "ReferenceError: noop is not defined at the extracted xPre handler (observed this session; the registry probe pack-cache-proofs-run failed on it first)",
+   "green": "proof-pack-cache-c01 passes at final bytes with noop stubbed in its sandbox to its contract; registry 2063/2063",
+   "issued": "2026-12-18 garden-batch10"
+  },
+  {
+   "id": "garden-batch10-prelude-1302-r1",
+   "check": "tests/proof/proof-1302.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/proof/proof-1302.mjs": "490be30a7e3e49f8aef41a3c95a6b7fc22f7a5a94ca03c7f375090ff4ae9afec"
+   },
+   "mutation": "proof-1302's extraction list at its pre-batch form, run against parts/engine.js carrying the shared endName helper",
+   "red": "ReferenceError: endName is not defined (observed this session on the first full proof run)",
+   "green": "proof-1302 passes at final bytes with endName in its extraction list (full set 114/114)",
+   "issued": "2026-12-18 garden-batch10"
+  },
+  {
+   "id": "garden-batch10-prelude-topo-r1",
+   "check": "tests/proof/proof-topo-vertices.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/proof/proof-topo-vertices.mjs": "1f1f50f317d532369841ba0d6e7206bcce9428646fe1829205a0b45f8956429d"
+   },
+   "mutation": "proof-topo-vertices' prelude at its pre-batch form, run against parts/engine.js carrying the shared endName helper",
+   "red": "ReferenceError: endName is not defined (observed this session on the first full proof run)",
+   "green": "proof-topo-vertices passes at final bytes with endName in its prelude (full set 114/114)",
+   "issued": "2026-12-18 garden-batch10"
+  },
+  {
+   "id": "garden-batch10-noop-r2",
+   "check": "tests/proof/proof-noop-seats.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-noop-seats.mjs": "cd4921032cd897881de5ad38cd5faeea96c16249147871f6ff54c43ccfbd85a0"
+   },
+   "mutation": "noop in parts/app1.js neutered to throw on every call",
+   "red": "proof-noop-seats failed exactly its 4 behavioural contract cases (no-argument call, call with arguments, catch-handler swallow, release-placeholder safety); the 8 seat/pin text cases stayed green by design",
+   "green": "proof-noop-seats passes 12/12 at final bytes (r2 re-pins the file after its header comment was trimmed for the limits judge; the mutation observation is unchanged)",
+   "issued": "2026-12-18 garden-batch10"
   }
  ]
 }

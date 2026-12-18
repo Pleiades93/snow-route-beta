@@ -813,7 +813,7 @@ function doRestore() {
   try { parsed = JSON.parse($('xText').value); } catch (e) { zipRestorePhotos = null; return; }
   const photos = zipRestorePhotos; zipRestorePhotos = null; // the package's photos belong to THIS restore only - a later paste can never inherit them
   restoreInFlight = true;
-  Promise.resolve(restoreBackup(parsed, photos)).catch(() => {}).finally(() => { restoreInFlight = false; }); // restoreBackup reports its own refusals; this catch is belt-and-braces so the flag can never wedge the door
+  Promise.resolve(restoreBackup(parsed, photos)).catch(noop).finally(() => { restoreInFlight = false; }); // restoreBackup reports its own refusals; this catch is belt-and-braces so the flag can never wedge the door
 }
 $('xImp').addEventListener('click', () => doRestore());
 
@@ -897,7 +897,7 @@ function preloadUrlList() { // the set: the union over every known pack, from pa
 $('xPre').addEventListener('click', async ev => {
   if (!tapGuard('xPre', ev)) return;
   if (preloadRunning) { return; }
-  preloadRunning = true; syncWake(); let releasePack = () => {}; // the download holds its own wake want from this flip until the exits below clear it
+  preloadRunning = true; syncWake(); let releasePack = noop; // the download holds its own wake want from this flip until the exits below clear it
   const st = $('xPreStat'); st.textContent = 'Preparing map list…';
   // files save via the worker as they pass through: no controlling worker, no saves - confirm control first
   if (location.protocol !== 'file:') {
