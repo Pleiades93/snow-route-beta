@@ -591,6 +591,33 @@ with tempfile.TemporaryDirectory() as td:
       (t / "syncstale" / "hidden_files" / "fix-checks.json").read_text() + "\n")
     check("push: a vendored registry diverging from the canonical registry refuses the push (registry sync gate)",
           run_push(t / "syncstale", ["index.html"], mode="push", env_extra=sync_stale), 1)
+    # Decoupling: an excluded-only canonical edit stays in sync;
+    # a subset probe change refuses until re-synced.
+    def sync_tree2(name):
+        env = sync_tree(name)
+        w(t / "goal-side" / "projection.md", "DELIVERY ONE TWO\n")
+        w(t / name / "fixture-registry.json", json.dumps({"checks": [
+            {"id": "fixture-probe-a", "type": "grep_present",
+             "file": str(t / name / "parts" / "a.js"), "pattern": "A"},
+            {"id": "fixture-probe-excluded", "type": "grep_present",
+             "file": "goal-side/projection.md", "pattern": "ONE"}]}))
+        proc = subprocess.run([PY, str(t / name / "scripts" / "sync-fix-checks.py"),
+                               str(t / name)], capture_output=True, text=True,
+                              timeout=120, env={**os.environ, **env})
+        assert proc.returncode == 0, proc.stdout + proc.stderr
+        return env
+    dec_env = sync_tree2("syncdecoupled")
+    dec_reg = json.loads((t / "syncdecoupled" / "fixture-registry.json").read_text())
+    dec_reg["checks"][1]["pattern"] = "TWO"
+    w(t / "syncdecoupled" / "fixture-registry.json", json.dumps(dec_reg))
+    check("push: an excluded-only canonical edit still pushes (registry sync gate decoupling)",
+          run_push(t / "syncdecoupled", ["index.html"], mode="push", env_extra=dec_env), 0)
+    stale2_env = sync_tree2("syncsubsetstale")
+    stale2_reg = json.loads((t / "syncsubsetstale" / "fixture-registry.json").read_text())
+    stale2_reg["checks"][0]["id"] = "fixture-probe-a-renamed"
+    w(t / "syncsubsetstale" / "fixture-registry.json", json.dumps(stale2_reg))
+    check("push: a subset probe changed without a re-sync refuses the push (registry sync gate)",
+          run_push(t / "syncsubsetstale", ["index.html"], mode="push", env_extra=stale2_env), 1)
 
 # ------------------------------------------------- mutation receipts
 with tempfile.TemporaryDirectory() as td:
@@ -2213,6 +2240,6 @@ check("examples: migratePack's self-gate text stands at callee and caller alike"
       + needle_in("parts/create-packs.js",
                   "window.__userPacksReady.then(() => { migratePack(); })"), 0)
 
-total = 209
+total = 211
 print(f"gate fixtures: {total - len(failures)} pass, {len(failures)} fail")
 sys.exit(1 if failures else 0)

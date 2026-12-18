@@ -7844,6 +7844,32 @@
    "red": "proof-noop-seats failed exactly its 4 behavioural contract cases (no-argument call, call with arguments, catch-handler swallow, release-placeholder safety); the 8 seat/pin text cases stayed green by design",
    "green": "proof-noop-seats passes 12/12 at final bytes (r2 re-pins the file after its header comment was trimmed for the limits judge; the mutation observation is unchanged)",
    "issued": "2026-12-18 garden-batch10"
+  },
+  {
+   "id": "registry-sync-decouple-fixtures-r1",
+   "check": "scripts/gate-fixtures/run-fixtures.py",
+   "kind": "mutation",
+   "files": {
+    "scripts/gate-fixtures/run-fixtures.py": "08f79cfd3e3b58ae2809f79c375b6d34a248132d86c64699bc28d7439120a747",
+    "scripts/sync-fix-checks.py": "210a5b6926c9215fba63c6c7a00e1b82147b299fe830bdaba4ffeff235cd53ac"
+   },
+   "mutation": "scripts/sync-fix-checks.py restored to the pre-round whole-file stamp keying (canonical_registry_sha256 over the whole canonical registry file)",
+   "red": "gate-fixtures suite: 'push: an excluded-only canonical edit still pushes (registry sync gate decoupling)' got exit 1, want 0 - 210 pass, 1 fail (round scratch fixtures-red.log)",
+   "green": "gate-fixtures suite at final bytes: 211 pass, 0 fail (round scratch fixtures-green.log)",
+   "issued": "2026-12-18"
+  },
+  {
+   "id": "registry-sync-decouple-fixtures-r2",
+   "check": "scripts/gate-fixtures/run-fixtures.py",
+   "kind": "mutation",
+   "files": {
+    "scripts/gate-fixtures/run-fixtures.py": "f7956b2e11622e30d105b3adce9c573260e68b6379d255b15fde88a9345fccc8",
+    "scripts/sync-fix-checks.py": "210a5b6926c9215fba63c6c7a00e1b82147b299fe830bdaba4ffeff235cd53ac"
+   },
+   "mutation": "scripts/sync-fix-checks.py restored to the pre-round whole-file stamp keying (canonical_registry_sha256 over the whole canonical registry file)",
+   "red": "gate-fixtures suite at final bytes with the mutated judge: 'push: an excluded-only canonical edit still pushes (registry sync gate decoupling)' got exit 1, want 0 - 210 pass, 1 fail (round scratch fixtures-red2.log)",
+   "green": "gate-fixtures suite at final bytes: 211 pass, 0 fail (round scratch fixtures-green2.log)",
+   "issued": "2026-12-18"
   }
  ]
 }
