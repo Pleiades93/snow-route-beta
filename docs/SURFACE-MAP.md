@@ -214,6 +214,19 @@ the helper declarations (parts net +12 to +7) and
 re-voiced the new proofs' headers as rationales; the
 surfaces above are unchanged by it.
 
+GARDEN CAMPAIGN BATCH 12 (2026-12-18): clone burn-down -
+the worker-control race shared as swControlWaitBounded
+in app4 (the preload wait, the boot warm wait), the
+settings Back landing shared as backToSetMain in app4
+(job, status, about), the route-menu Back landing
+shared as backToRmMain in app2 (both Back buttons),
+the cache-request url read shared as reqUrl in app4
+(packState, migratePack), and the zero fill shared as
+zeroNum in app1 (zeroMarks, clearedSides, clearStreet,
+the create sorter fallback, the snow stubs). No
+surface, element or behaviour changed. Map reviewed;
+no update needed beyond this note.
+
 GARDEN CAMPAIGN BATCH 10 (2026-12-18): clone burn-down -
 the empty callback () => {} shared as noop in app1 across
 seven seats in app3, app4 and app5 (five promise catches

@@ -2,7 +2,7 @@
    into a bank, then melt and cycle. */
 (function snowLayer() {
   var cvS = document.getElementById('snowCv');
-  var handle = /** @type {any} */ ({ cycle: 16, running: function () { return false; }, amount: function () { return 0; }, ground: function () { return 0; }, flakes: /** @returns {any[]} */ function () { return []; } });
+  var handle = /** @type {any} */ ({ cycle: 16, running: function () { return false; }, amount: zeroNum, ground: zeroNum, flakes: /** @returns {any[]} */ function () { return []; } });
   window.__snow = handle;
   if (!cvS) return;
   if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;

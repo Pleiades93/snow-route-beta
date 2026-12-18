@@ -1,7 +1,9 @@
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
+import { extractFn } from '../browser/extract-fn.mjs';
 
-const src = readFileSync('parts/brand-snow.js', 'utf8');
+const app1 = readFileSync('parts/app1.js', 'utf8');
+const src = extractFn(app1, 'function zeroNum(') + '\n' + readFileSync('parts/brand-snow.js', 'utf8');
 
 let failed = 0;
 function check(name, cond) {
@@ -94,6 +96,7 @@ const r1 = runSnow({ mainCtxNull: true });
 check('does not throw when #snowCv getContext("2d") returns null', r1.threw === null);
 check('concatenated code after snowLayer still executes', r1.windowObj.__afterConcat === true);
 check('window.__snow fallback handle is present and reports not running', Boolean(r1.windowObj.__snow) && r1.windowObj.__snow.running() === false);
+check('the fallback handle reports no snow settled or falling', Boolean(r1.windowObj.__snow) && r1.windowObj.__snow.amount() === 0 && r1.windowObj.__snow.ground() === 0);
 check('body.snow-scene is not added when snow cannot initialize', !r1.classes.has('snow-scene'));
 
 // 2. Offscreen sprite canvas getContext('2d') returns null
