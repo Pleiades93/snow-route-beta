@@ -9,6 +9,12 @@
   interpolation (linePtAt) through the engine host; five registry
   probes whose evidence files the Dec 16 cleanup deleted were
   retired (Andrew's ruling, 2026-12-17).
+- Garden campaign batch 7: the nine solo display:none
+  rules in head.html (the hidden family: the note card,
+  the speed pill, the selection pop-up, the confirm
+  pill, the photo view, the modals, the re-centre
+  button and the banner's icon and line) are one
+  grouped rule. No behaviour change.
 - Garden campaign batch 6: the coordinate swap is one
   shared helper in app1 (swapLatLng) for the reference
   layers and the create tap, glow and draft paths, and

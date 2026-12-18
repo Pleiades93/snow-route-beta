@@ -17911,6 +17911,114 @@
     "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
    },
    "issued": "tests/sibling-census.json"
+  },
+  {
+   "id": "garden-batch07",
+   "kind": "app",
+   "anchors": {
+    "elements": [
+     "mapNote",
+     "spdPill",
+     "selPop",
+     "confirmPill",
+     "photoView",
+     "modal",
+     "centreBtn",
+     "bannerIco",
+     "bannerLine"
+    ],
+    "functions": [],
+    "guards": []
+   },
+   "changed": [
+    "parts/head.html"
+   ],
+   "rows": [
+    {
+     "id": "theme:bannerIco",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #bannerIco has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "covered: only the :empty display rule moved into the grouped rule; the flex base and the icon faces are untouched, and display is theme-neutral. The banner family is exercised on the real page by the banner drives (drive162/185/225 read #bannerLine and the banner's states)."
+    },
+    {
+     "id": "theme:bannerLine",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #bannerLine has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "covered: only the :empty display rule moved into the grouped rule; its block base (font, opacity) is untouched and display is theme-neutral. drive162/185/225 exercise the banner line on the real page."
+    },
+    {
+     "id": "theme:centreBtn",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #centreBtn has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "covered: only the .hidden display rule moved into the grouped rule; #centreBtn has no theme face of its own in the sheet and display is theme-neutral. The boot/creating !important chrome rule above it is untouched."
+    },
+    {
+     "id": "theme:confirmPill",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #confirmPill has a day rule and a body.night rule",
+     "status": "covered",
+     "note": "covered: the day base and the body.night face (shared with #selPop) are untouched; only the .hidden display rule moved into the grouped rule. drive245 reads #confirmPill's computed day and night faces on the real page."
+    },
+    {
+     "id": "theme:mapNote",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #mapNote has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "covered: #mapNote has no body.night rule (per the derive) and its day rules are untouched; only the .hidden display rule moved into the grouped rule, and display is theme-neutral. The grouped body is mutation-proven this batch (receipt garden-batch07-proof-sweep-e01-r1)."
+    },
+    {
+     "id": "theme:modal",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #modal has NO day rule and NO body.night rule",
+     "status": "covered",
+     "note": "covered: .modal has no day/night face split; only the .hidden display rule moved into the grouped rule. proof-sweep-20261115-171048-e-01 computes the modal's display in its open and resting states and reddened exactly on this batch's neuter (receipt garden-batch07-proof-sweep-e01-r1)."
+    },
+    {
+     "id": "theme:photoView",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #photoView has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "covered: #photoView has no body.night rule and its base is untouched; only the .pvOff display rule moved into the grouped rule. drives 253/254/255 exercise the photo view's off/on lifecycle on the real page."
+    },
+    {
+     "id": "theme:selPop",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #selPop has a day rule and a body.night rule",
+     "status": "covered",
+     "note": "covered: the day base and the body.night face are untouched; only the .hidden display rule moved into the grouped rule. drive245 reads #selPop's computed day and night faces on the real page; drive128's pop-up metrics match pristine main at final bytes."
+    },
+    {
+     "id": "theme:spdPill",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #spdPill has a day rule and a body.night rule",
+     "status": "covered",
+     "note": "covered: the body.night glass face is untouched; only the .hidden display rule moved into the grouped rule, and display is theme-neutral. The pill's show/hide lifecycle is exercised across the drive battery."
+    }
+   ],
+   "files": {
+    "parts/app1.js": "6bbec108657d5d4c06fc0221140a3bb5c8a15eb2bb4fa595e6511fbd604bd1f9",
+    "parts/app2.js": "c629978875e2dba1e94a936669eed1a30155288cbeac331114cbed5cf5e78a36",
+    "parts/app3.js": "57e2e559b600ba467f4fbad180ca4eb5d4287ed32df6425a12b74c8b2b4ec7c7",
+    "parts/app4.js": "0ef988207966a434a41ae79aafbe062c902360951f1365cad2fe6eab7663fb6a",
+    "parts/app5.js": "b3d519fce0a97378ccb19e7346cc7184374541d618f8acbe6ac3bb97d5f348b1",
+    "parts/brand-snow.js": "2a421c3d4ac2c47455dae4988a4d7aea0204638a51e8a52b19c088e7f26e6db9",
+    "parts/create-cache.js": "8d0e79fe4756db53410a9e1ba75e3a95265630b2a0c919b41fa1f5ec905e5f23",
+    "parts/create-citydata.js": "b674f7b1b2066d46ac79cdf20658d5ba71ec4b5e0616f0ef92853486080248e1",
+    "parts/create-fetch.js": "7c3688ffd0e8a83f88377548654d4c65c5e43c49fdf81c1945a208a161e65f7a",
+    "parts/create-packs.js": "d99afd341ce70f2d0585a595d825a91b36622c2d4aa51514acade472c03e69d8",
+    "parts/create-pick.js": "095ca13f4b0f5935621ba642c4a2a544d8fe2ae12117cb0ded4c8d0cd6b4e558",
+    "parts/create-save.js": "f84ccb213df2c923a16a500603dc9b6b6e462058820f53c0a796bfbb2c731c99",
+    "parts/data.js": "b0ba66e297ee43e1caa4339ee607775ebf38cfeafd5c15bd8c0efcc0fae75545",
+    "parts/engine.js": "56e7ad61a19c938e7f3306ae50351b30be1f9db08554293f341f741f3dee5a26",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "c9e3ea877e127c056ca0d5ec35098ed2acc9647b56ec842a92acb3eae6ef66eb",
+    "parts/head.html": "9e4a742962131014368e6af9ee80f5fdface8200c9105683ce809e3c876f24bd",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-12-17 garden-batch07"
   }
  ]
 }

@@ -7556,6 +7556,18 @@
    "red": "proof-create-zoom-tapaway: 26 pass, 1 fail - exactly the S2 sector tap case",
    "green": "proof-create-zoom-tapaway 27/27 PASS at final bytes (full proofs run 113/113)",
    "issued": "2026-12-17 garden-batch06"
+  },
+  {
+   "id": "garden-batch07-proof-sweep-e01-r1",
+   "check": "tests/proof/proof-sweep-20261115-171048-e-01.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-sweep-20261115-171048-e-01.mjs": "78417d79f62ec48644fb84ed172fabb85184ba5e58ee26a83f5497b07d244d76"
+   },
+   "mutation": "the grouped hidden-family rule in parts/head.html (nine selectors, one display:none body) neutered to display:block",
+   "red": "proof check 2 failed exactly: #crModal resting during html.boot should stay display:none, got block (checks 1, 3, 4 unaffected)",
+   "green": "proof 4/4 PASS at final bytes; full proofs run 113/113",
+   "issued": "2026-12-17 garden-batch07"
   }
  ]
 }

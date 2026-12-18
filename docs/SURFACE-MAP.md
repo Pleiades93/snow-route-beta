@@ -197,6 +197,13 @@ through GL_HOST (the engine surface grows to 16 names).
 No surface, element or behaviour changed. Map reviewed;
 no update needed beyond this note.
 
+GARDEN CAMPAIGN BATCH 7 (2026-12-17): clone burn-down -
+the nine solo display:none rules in head.html (the
+hidden family) grouped into one rule seated after the
+banner line's base rule. No surface, element or
+behaviour changed. Map reviewed; no update needed
+beyond this note.
+
 GARDEN CAMPAIGN BATCH 6 (2026-12-17): clone burn-down -
 the coordinate swap extracted to one shared helper in
 app1 (swapLatLng), adopted by the reference layers in
