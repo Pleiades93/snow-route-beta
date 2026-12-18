@@ -4,7 +4,7 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "3059b35d6d4b0e2a2973442b8f922d76e9b7971b14fe1e447d3a4dc14dc62c9b",
+  "subset_sha256": "d20b11142cfc31b57a1309eb57db9be2c8c3905d5ef41a931ca97c83a1676a75",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
@@ -18460,7 +18460,7 @@
    "fix": "proof-modernisation-2026-12-18: proof-1298's verbatim reduced-motion rule pins were replaced by the E-02 rendered witnesses in proof-rerun-css-batch. The pinned rule text returning to the proof means the wording lock crept back.",
    "fix_id": "proof-modernisation-2026-12-18",
    "id": "proof-modernisation-1298-no-verbatim",
-   "pattern": ".modal:not(.hidden),.modal.leaving { animation: none; }",
+   "pattern": ".modal:not(.hidden), .modal.leaving { animation: none; }",
    "type": "grep_absent"
   },
   {
