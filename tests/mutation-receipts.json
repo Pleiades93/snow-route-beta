@@ -8578,6 +8578,45 @@
    "red": "check 1 red (showBanner keeps the stay by timer under reduced motion); check 0 green",
    "green": "mutation restored byte-identical (sha256 verified); proof-1298 passes 2/2 at final bytes",
    "issued": "2026-12-18 proof-modernisation"
+  },
+  {
+   "id": "pm-rmw-r7",
+   "check": "tests/proof/proof-rm-witnesses.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-rm-witnesses.mjs": "31c93ce9c7fad755d8e325d6caaff97c80f19e469229e1e5ddaf801ab83b7d70",
+    "parts/head.html": "e34927b124c8c53a5e1888ba54701525593aacecd2187e7ee1f61e1102b02107"
+   },
+   "mutation": "reduced-motion rule in parts/head.html deleted: .sheet, .sheet.open { transition: none; }",
+   "red": "exactly the (sheet) and (sheetOpen) cases red; every other case green (34 staged breaks convicted in the round, this family among them)",
+   "green": "mutation restored byte-identical (sha256 verified); proof-rm-witnesses passes 66/66 at final bytes",
+   "issued": "2026-12-18 proof-modernisation"
+  },
+  {
+   "id": "pm-rmw-r8",
+   "check": "tests/proof/proof-rm-witnesses.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-rm-witnesses.mjs": "31c93ce9c7fad755d8e325d6caaff97c80f19e469229e1e5ddaf801ab83b7d70",
+    "parts/head.html": "e34927b124c8c53a5e1888ba54701525593aacecd2187e7ee1f61e1102b02107"
+   },
+   "mutation": "press-feedback group in parts/head.html: the .srow selector dropped from the reduced-motion group",
+   "red": "exactly the (press srow) case red; every other case green",
+   "green": "mutation restored byte-identical (sha256 verified); proof-rm-witnesses passes 66/66 at final bytes",
+   "issued": "2026-12-18 proof-modernisation"
+  },
+  {
+   "id": "pm-rmw-r9",
+   "check": "tests/proof/proof-rm-witnesses.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-rm-witnesses.mjs": "31c93ce9c7fad755d8e325d6caaff97c80f19e469229e1e5ddaf801ab83b7d70",
+    "parts/head.html": "e34927b124c8c53a5e1888ba54701525593aacecd2187e7ee1f61e1102b02107"
+   },
+   "mutation": "reduced-motion banner rule in parts/head.html revalued: #banner.show opacity 1 -> 0.4",
+   "red": "exactly the banner end-state case red; every other case green",
+   "green": "mutation restored byte-identical (sha256 verified); proof-rm-witnesses passes 66/66 at final bytes",
+   "issued": "2026-12-18 proof-modernisation"
   }
  ]
 }

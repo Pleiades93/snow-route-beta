@@ -13,8 +13,7 @@ function ok(name, cond, detail) {
 }
 const zero = v => v.split(',').every(x => x.trim() === '0s');
 
-// Case names keep the E-02 form: the witnesses were built in
-// proof-rerun-css-batch's E-02 section and moved here unchanged.
+// E-02 names stay: the registry probe and receipts key on them.
 const collectRm = () => {
       const dur = el => getComputedStyle(el).transitionDuration;
       const anim = el => getComputedStyle(el).animationName;
