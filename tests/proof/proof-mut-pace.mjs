@@ -8,6 +8,7 @@ import { extractFn } from '../browser/extract-fn.mjs';
 
 const src = readFileSync('parts/app3.js', 'utf8');
 const cmpText = extractFn(readFileSync('parts/app1.js', 'utf8'), 'function cmpAsc(');
+const validText = extractFn(readFileSync('parts/app1.js', 'utf8'), 'function validTs(');
 const objText = extractFn(src, 'const CLEAN = {');
 const paceText = extractFn(src, 'function fmtPaceKm(');
 const rateText = extractFn(src, 'function workRateMh(');
@@ -21,7 +22,7 @@ const ctx = vm.createContext({
   STRETCH: {},
   segLenM: () => 0,
 });
-vm.runInContext(cmpText + '\n' + objText + '\n' + paceText + '\n' + rateText
+vm.runInContext(cmpText + '\n' + validText + '\n' + objText + '\n' + paceText + '\n' + rateText
   + '\n' + fmtText
   + '\nthis.__CLEAN = CLEAN; this.__rate = workRateMh;'
   + '\nthis.__fmt = fmtRate;', ctx);

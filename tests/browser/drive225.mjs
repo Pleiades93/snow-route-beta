@@ -38,6 +38,9 @@ ok('F7 the create clear disc is display:flex only in its .on state (the grouped 
 ok('F8 a create sheet is display:flex only in its .on state (the grouped flex rule)', dg.csheet.off === 'none' && dg.csheet.on === 'flex');
 ok('F9 the brand layer takes no box while it carries .off (the grouped none rule)', dg.brand.off === 'none');
 ok('F10 the brand layer takes no box while it carries .parked (the grouped none rule)', dg.brand.parked === 'none');
+const fx = await J(`({ all: getComputedStyle($('selAllBtn')).flexGrow, row: getComputedStyle(document.querySelector('.m-btnRow .rmBtn')).flexGrow })`);
+ok('F11 the mark-both-sides button grows to its row (the grouped flex rule)', fx.all === '1');
+ok('F12 a menu row button grows to its row (the grouped flex rule)', fx.row === '1');
 const base = JSON.parse(await ev(`(() => { const part = STRETCH.Velmar.parts[0]; const mid = part[Math.floor(part.length / 2)]; return JSON.stringify({ lat: mid[0], lng: mid[1] }); })()`));
 await ev(`(() => { window.__wpCalls = 0; window.__wpOk = null; navigator.geolocation.watchPosition = (ok2) => { window.__wpCalls++; window.__wpOk = ok2; return 4242; }; 
 navigator.geolocation.clearWatch = () => {}; window.__feed = { on: false, lat: ${base.lat}, lng: ${base.lng} }; 

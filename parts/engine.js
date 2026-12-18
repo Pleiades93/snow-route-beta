@@ -326,6 +326,8 @@ function sameRoad(J1, J2) {
   if (H.jDistM(J1.V, J2.V) >= 2) return false;
   return Math.abs(J1.dB[0] * J2.dB[0] + J1.dB[1] * J2.dB[1]) > 0.95;
 }
+/** @param {EngineJunction} J @returns {(u: EngineJunction) => boolean} */
+function sameRoadAs(J) { return u => sameRoad(u, J); }
 /** @param {EngineClipPiece} pc @param {EngineJunction} J @param {number} R */
 function clipOne(pc, J, R) {
   const Vx = XYOf(J.V), L = R / Math.max(J.sin, 0.42) + 9;
@@ -382,7 +384,7 @@ function clipPieces(piecesIn, A, R = CORRIDOR, skip = null) {
   /** @type {EngineJunction[]} */
   const seenCluster = [];
   for (const J of JUNC[A]) {
-    if (seenCluster.some(u => sameRoad(u, J))) continue;   // one clip per physical road at a point: double vertices AND name-change twins
+    if (seenCluster.some(sameRoadAs(J))) continue;   // one clip per physical road at a point: double vertices AND name-change twins
     seenCluster.push(J);
     if (skip && [...skip].some(u => (u.B === J.B && H.jDistM(u.V, J.V) < 2) || sameRoad(u, J))) continue;
     if (J.sin <= 0.42) continue;   // near-parallel traces run together (overlaps) - not crossings
@@ -410,7 +412,7 @@ function edgeRunSlices(n, side, marked) {
     const seenJ = [];
     for (const J of JUNC[n]) {
       if (J.sin <= 0.42) continue;
-      if (seenJ.some(u => sameRoad(u, J))) continue;   // name-change twins share one verdict (frame + through + skip)
+      if (seenJ.some(sameRoadAs(J))) continue;   // name-change twins share one verdict (frame + through + skip)
       seenJ.push(J);
       if (!run.pts.some(pt => H.jDistM(pt, J.V) < CORRIDOR + 5)) continue;   // the run does not reach this junction
       // a through needs marks on both arms: an ending run gets the kerb clip + bridge instead
@@ -1160,12 +1162,13 @@ function clipEndAtJunction(n, vi, pts, atStart, ownHalf) {
     let worst = null;
     entries.forEach(J => {
       if (tried.has(J.B)) return;
-      const ge = grp.find(e => e.n === J.B);
+      const isB = /** @type {(e: EngineVertex) => boolean} */ (e => e.n === J.B);
+      const ge = grp.find(isB);
       corners.forEach(cp => { const ex = pokeExcess(cp, J.B, V); if (ex > 0.10 && (!worst || ex > worst.ex)) worst = { J, ex, viB: ge ? ge.vi : null, bHalf: nearestPaintM(cp, J.B).half }; });
       // ends at a spanning street land on the strip, blinding the corner test: test the edge line
       if (ge) {
         const bst = GEO[J.B].stitched;
-        const spans = (grp.filter(e => e.n === J.B)).some(e => TOPO.interior(J.B, e.vi, bst.length)); // a run-end vertex does not span the junction: the street terminates there, even resuming elsewhere
+        const spans = (grp.filter(isB)).some(e => TOPO.interior(J.B, e.vi, bst.length)); // a run-end vertex does not span the junction: the street terminates there, even resuming elsewhere
         if (spans) {
           // a trace can overshoot and pick the wrong edge: judge every anchor's cap line, deepest wins
           let exL = -1;

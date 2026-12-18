@@ -7,6 +7,14 @@ const MLAT = 111320, MLNG = 80386;
 function cmpAsc(a, b) { return a - b; }
 /** @returns {void} */
 function noop() {}
+/** @param {number} t @returns {boolean} */
+function validTs(t) { return !isNaN(t); }
+/** @returns {number[]} */
+function doneTsSorted() { return [...doneSet].map(n => Date.parse(doneTimes[n])).filter(validTs).sort(cmpAsc); }
+/** @param {string} id @returns {(x: {id?: string}) => boolean} */
+function idEq(id) { return x => x.id === id; }
+/** @param {{t: number, y: number}[]} samples @param {number} now @returns {{t: number, y: number}} */
+function velWindowSample(samples, now) { return samples.find(s => now - s.t <= 130) || samples[0]; }
 const YELLOW = '#ffc233', RED = '#ef476f', GREEN = '#06d6a0';
 const PRIMARIES = new Set(); // the pack's primary streets: filled per load by buildGeometry from pack.primaries (values live in the pack)
 /** @type {RoutePack["spot"]} */

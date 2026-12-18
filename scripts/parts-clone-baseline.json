@@ -67,20 +67,8 @@
       "parts/create-pick.js/crAlongSorter/<callback>@86cbda80"
     ],
     [
-      "parts/app2.js/<callback>#2/makeSheetDraggable/<callback>/<callback>@8a870b04",
-      "parts/create-pick.js/<callback>/<callback>/<callback>@8a870b04"
-    ],
-    [
       "parts/app2.js/<callback>@e344627e",
       "parts/app2.js/<callback>@e344627e#2"
-    ],
-    [
-      "parts/app2.js/glUnifyLabels/<callback>@1c32a67f",
-      "parts/app2.js/glUnifyLabels/<callback>@1c32a67f#2"
-    ],
-    [
-      "parts/app2.js/glUnifyLabels/<callback>@8e5771c4",
-      "parts/app4.js/countUnknownNames/setFor/<callback>@8e5771c4"
     ],
     [
       "parts/app2.js/streetHalf/<callback>@f941f16d",
@@ -91,28 +79,8 @@
       "parts/app3.js/<callback>@2cced803#2"
     ],
     [
-      "parts/app3.js/buildSnap/<callback>@7fe40360",
-      "parts/app3.js/dur/<callback>@7fe40360"
-    ],
-    [
-      "parts/app3.js/buildSnap/<callback>@7fe40360",
-      "parts/app4.js/buildReport/<callback>@7fe40360"
-    ],
-    [
-      "parts/app3.js/buildSnap/<callback>@a6328fc8",
-      "parts/app4.js/buildReport/<callback>@a6328fc8"
-    ],
-    [
       "parts/app3.js/count/<callback>@01eaaca4",
       "parts/app3.js/detail/<callback>@01eaaca4"
-    ],
-    [
-      "parts/app3.js/dur/<callback>@7fe40360",
-      "parts/app4.js/buildReport/<callback>@7fe40360"
-    ],
-    [
-      "parts/app3.js/noteEntry/<callback>@bdf039f6",
-      "parts/app3.js/setNoteText/<callback>@bdf039f6"
     ],
     [
       "parts/app4.js/<callback:addEventListener:click>#7/<callback>@f95dff62",
@@ -319,14 +287,6 @@
       "parts/engine.js/<callback>/buildFamilies/<callback>@d9f88f5f#3"
     ],
     [
-      "parts/engine.js/<callback>/clipEndAtJunction/<callback:forEach>/<callback>@1e84cf51",
-      "parts/engine.js/<callback>/clipEndAtJunction/<callback:forEach>/<callback>@1e84cf51#2"
-    ],
-    [
-      "parts/engine.js/<callback>/clipPieces/<callback>@f4878edd",
-      "parts/engine.js/<callback>/edgeRunSlices/flush/<callback>@f4878edd"
-    ],
-    [
       "parts/head.html/#brandLayer.away",
       "parts/head.html/@keyframes menuFade/from"
     ],
@@ -435,16 +395,8 @@
       "parts/head.html/#selNote svg"
     ],
     [
-      "parts/head.html/#selPop .selActs #selAllBtn",
+      "parts/head.html/#selPop .selActs #selAllBtn, .m-btnRow .rmBtn",
       "parts/head.html/#selPop .selActs #selBtn"
-    ],
-    [
-      "parts/head.html/#selPop .selActs #selAllBtn",
-      "parts/head.html/.m-btnRow .rmBtn"
-    ],
-    [
-      "parts/head.html/#selPop .selActs #selBtn",
-      "parts/head.html/.m-btnRow .rmBtn"
     ],
     [
       "parts/head.html/#selPop .selTxt",

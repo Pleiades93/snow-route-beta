@@ -136,13 +136,13 @@ function glUnifyLabels({ m, stack, routeData }) { // BASEMAP LABEL UNIFICATION: 
       const cloneId = baseId + '-route';
       if (m.getLayer(cloneId)) { try { m.removeLayer(cloneId); } catch (e2) {} } // rebuilt below in the handover state, gone in every other
       if (handover) {
-        const specL = (/** @type {any[]} */ ((spec.layers || []))).find(x => x.id === baseId);
+        const specL = (/** @type {any[]} */ ((spec.layers || []))).find(idEq(baseId));
         if (specL) {
           const clone = JSON.parse(JSON.stringify(specL));
           clone.id = cloneId; clone.minzoom = ROUTE_LABEL_ZOOM; clone.maxzoom = 24;
           const baseF0 = specL.filter ? convF(specL.filter) : null;
           clone.filter = baseF0 ? ['all', baseF0, routeF] : routeF;
-          const live = /** @type {any[]} */ (m.getStyle().layers); const at = live.findIndex(x => x.id === baseId);
+          const live = /** @type {any[]} */ (m.getStyle().layers); const at = live.findIndex(idEq(baseId));
           const beforeId = at >= 0 && live[at + 1] ? live[at + 1].id : undefined; // the clone seats right after its base, so a remove-and-rebuild restores the same layer order
           try { m.addLayer(clone, beforeId); } catch (e2) {}
         }
@@ -178,7 +178,7 @@ function glUnifyLabels({ m, stack, routeData }) { // BASEMAP LABEL UNIFICATION: 
         setL(L.id, 'symbol-spacing', 250); // Andrew re-picked 250 on 2026-11-24: names repeat sooner when zoomed in.
         if (isBase) {
           // the target follows the handover state: creating or titles off lifts the exclusion (every street named)
-          const specL = (/** @type {any[]} */ ((spec.layers || []))).find(x => x.id === id);
+          const specL = (/** @type {any[]} */ ((spec.layers || []))).find(idEq(id));
           const baseF = specL && specL.filter ? convF(specL.filter) : null;
           const exclF = ['!', ['in', ['get', 'name'], ['literal', ROUTE_TILE_NAMES]]];
           const targetF = handover ? (baseF ? ['all', baseF, exclF] : exclF) : baseF;
@@ -997,7 +997,7 @@ const SHEETS = (() => { // the sheet lifecycle owner: opening, detents, gesture 
       let v = 0;
       if (panelMoved && samples.length > 1) {
         const now = performance.now();
-        const s0 = samples.find(s => now - s.t <= 130) || samples[0];
+        const s0 = velWindowSample(samples, now);
         const dt = now - s0.t;
         if (dt >= 30) v = (s0.y - lastY) / dt;
       }

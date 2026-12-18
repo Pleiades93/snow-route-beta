@@ -13,7 +13,7 @@ const CLEAN = {
   /** @param {HistoryEntry} h @returns {{count: number, durMs: number, start: number}|null} */ dur(h) {
     const items = (h && h.items) || {};
     const ks = Object.keys(items).filter(n => STREETSET.has(n) && items[n]);
-    const ts = ks.map(n => Date.parse(/** @type {string} */ (items[n]))).filter(t => !isNaN(t)).sort(cmpAsc);
+    const ts = ks.map(n => Date.parse(/** @type {string} */ (items[n]))).filter(validTs).sort(cmpAsc);
     if (!ts.length) return null;
     const stA = Date.parse(/** @type {string} */ (h.startedAt));
     const start = (!isNaN(stA) && stA <= ts[0]) ? stA : ts[0];
@@ -670,7 +670,7 @@ function geoFingerprint() {
 /** @returns {ArchiveSnap|null} */
 function buildSnap() {
   if (!doneSet.size && !Object.keys(notes).length) return null;
-  const ts = [...doneSet].map(n => Date.parse(doneTimes[n])).filter(t => !isNaN(t)).sort(cmpAsc);
+  const ts = doneTsSorted();
   // a stamp-less run still started: fall back to its start, or the archive loses startedAt
   const startMs = (runStart && ts.length && runStart <= ts[0]) ? runStart : (ts.length ? ts[0] : (runStart || null));
   // the counter is the distance source: RUNDIST.distance adopts before reading, null for an unseen run
@@ -748,15 +748,17 @@ function checkStale() {
 
 // ===== NOTES (production model: notes[street] = [{k:'note', at, text} | {k: flag kind, at}]) =====
 const FLAGS = /** @type {Record<string,string>} */ ({ car: 'Car blocking', hazard: 'Hazard', missed: 'Missed spot', salt: 'Needs salt' });
+/** @param {NoteEntry} f @returns {boolean} */
+function isNoteEntry(f) { return f.k === 'note'; }
 /** @param {string} n @returns {NoteEntry|undefined} */
-function noteEntry(n) { return (Array.isArray(notes[n]) ? notes[n] : []).find(f => f.k === 'note'); }
+function noteEntry(n) { return (Array.isArray(notes[n]) ? notes[n] : []).find(isNoteEntry); }
 /** @param {string} n @returns {string} */
 function noteTextOf(n) { const e = noteEntry(n); return e && typeof e.text === 'string' ? e.text : ''; }
 /** @param {string} n @param {string} txt @returns {StorageOutcome} */
 function setNoteText(n, txt) {
   const t = (txt || '').trim();
   const arr = Array.isArray(notes[n]) ? notes[n].slice() : [];
-  const i = arr.findIndex(f => f.k === 'note');
+  const i = arr.findIndex(isNoteEntry);
   if (!t) { if (i >= 0) arr.splice(i, 1); }
   else if (i >= 0) { arr[i] = Object.assign({}, arr[i], { text: t, at: new Date().toISOString() }); }
   else arr.push({ k: 'note', at: new Date().toISOString(), text: t });

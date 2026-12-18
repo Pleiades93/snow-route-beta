@@ -7883,6 +7883,126 @@
    "red": "gate-fixtures suite at final bytes with the mutated judge: 'push: an excluded-only canonical edit still pushes (registry sync gate decoupling)' got exit 1, want 0 - 210 pass, 1 fail (round scratch fixtures-red3.log)",
    "green": "gate-fixtures suite at final bytes: 211 pass, 0 fail (round scratch fixtures-green3.log); registry runner at final bytes 2065/2065",
    "issued": "2026-12-18"
+  },
+  {
+   "id": "garden-batch11-validts-r1",
+   "check": "tests/proof/proof-done-ts-seats.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-done-ts-seats.mjs": "910dd08dedad684adecffde1cd9135ea2ad81c350f6c20c67c58ed4697b343e6"
+   },
+   "mutation": "validTs in parts/app1.js neutered to return true",
+   "red": "proof-done-ts-seats failed 3 cases: validTs drops NaN, doneTsSorted returns only the parseable stamps, doneTsSorted sorts ascending",
+   "green": "proof-done-ts-seats passes 9/9 at final bytes (full proof set 118/118)",
+   "issued": "2026-12-18 garden-batch11"
+  },
+  {
+   "id": "garden-batch11-donetssorted-r1",
+   "check": "tests/proof/proof-done-ts-seats.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-done-ts-seats.mjs": "910dd08dedad684adecffde1cd9135ea2ad81c350f6c20c67c58ed4697b343e6"
+   },
+   "mutation": "doneTsSorted in parts/app1.js neutered to return []",
+   "red": "proof-done-ts-seats failed 2 cases: returns only the parseable stamps, sorts ascending",
+   "green": "proof-done-ts-seats passes 9/9 at final bytes (full proof set 118/118)",
+   "issued": "2026-12-18 garden-batch11"
+  },
+  {
+   "id": "garden-batch11-velwindow-r1",
+   "check": "tests/proof/proof-vel-window-seats.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-vel-window-seats.mjs": "6454a78a65b9ec8b2989ad8fecea69d4ad2633ab7298d0d521f21edae61d3fd6"
+   },
+   "mutation": "velWindowSample in parts/app1.js neutered to return the last sample",
+   "red": "proof-vel-window-seats failed 3 of its 5 window-contract cases",
+   "green": "proof-vel-window-seats passes 7/7 at final bytes",
+   "issued": "2026-12-18 garden-batch11"
+  },
+  {
+   "id": "garden-batch11-noteentry-r1",
+   "check": "tests/proof/proof-note-entry-seats.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-note-entry-seats.mjs": "aabb2455adf2c4855ac5233b725c4ec584775dcb2933356def86b9366bcaaf04"
+   },
+   "mutation": "isNoteEntry in parts/app3.js neutered to return false",
+   "red": "proof-note-entry-seats failed 3 cases: noteEntry finds the note entry among flags, setNoteText updates the existing entry in place, setNoteText with blank text removes the entry",
+   "green": "proof-note-entry-seats passes 5/5 at final bytes",
+   "issued": "2026-12-18 garden-batch11"
+  },
+  {
+   "id": "garden-batch11-sameroad-r1",
+   "check": "tests/proof/proof-same-road-seats.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-same-road-seats.mjs": "4ac42e6b376e4b633abca64509073b490b0dc76a2cbcd2840ea09da4d3c906d8"
+   },
+   "mutation": "sameRoadAs in parts/engine.js neutered to return a false predicate",
+   "red": "proof-same-road-seats failed 1 case: a near, aligned twin reads as the same road",
+   "green": "proof-same-road-seats passes 6/6 at final bytes",
+   "issued": "2026-12-18 garden-batch11"
+  },
+  {
+   "id": "garden-batch11-ideq-1272-r1",
+   "check": "tests/proof/proof-1272.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-1272.mjs": "5a49c1977a1594a0fb88bd0f492b9c491ebf6b49bdc6c32780463c8d30864fd4"
+   },
+   "mutation": "idEq in parts/app1.js neutered to return a false predicate",
+   "red": "proof-1272 failed its two countUnknownNames control cases (no unknown names counted; an unknown street name is counted once), 42 passed / 2 failed",
+   "green": "proof-1272 passes 44/44 at final bytes",
+   "issued": "2026-12-18 garden-batch11"
+  },
+  {
+   "id": "garden-batch11-flex225-r1",
+   "check": "tests/browser/drive225.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive225.mjs": "7861a8488e55eb0b7912827f6170806071c8303f1eeeb3b5dc0a776e2e09f2f4"
+   },
+   "mutation": "the grouped flex rule in parts/head.html (#selPop .selActs #selAllBtn, .m-btnRow .rmBtn) neutered to flex: none",
+   "red": "drive225 F11 and F12 failed on the local rig; F9/F10 and the other F cases stayed green",
+   "green": "drive225 F11/F12 pass on the local rig at final bytes; the drive's full verdict is CI-judged (its G6 is a recorded rig-local shape)",
+   "issued": "2026-12-18 garden-batch11"
+  },
+  {
+   "id": "garden-batch11-prelude-1272-r1",
+   "check": "tests/proof/proof-1272.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/proof/proof-1272.mjs": "5a49c1977a1594a0fb88bd0f492b9c491ebf6b49bdc6c32780463c8d30864fd4"
+   },
+   "mutation": "proof-1272's extraction list at its pre-batch form, run against parts/app4.js carrying the shared idEq seat in countUnknownNames",
+   "red": "ReferenceError: idEq is not defined at the extracted countUnknownNames (observed this session on the first full proof run)",
+   "green": "proof-1272 passes 44/44 at final bytes with idEq in its extraction list",
+   "issued": "2026-12-18 garden-batch11"
+  },
+  {
+   "id": "garden-batch11-prelude-mutpace-r1",
+   "check": "tests/proof/proof-mut-pace.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/proof/proof-mut-pace.mjs": "0bce9b033ffed7a81153e97b337f55e3d1d4a5e876fcb23cf0ccbe6e1a196084"
+   },
+   "mutation": "proof-mut-pace's extraction set at its pre-batch form, run against parts/app3.js whose dur filters through validTs",
+   "red": "ReferenceError: validTs is not defined at the extracted CLEAN object (observed this session on the first full proof run)",
+   "green": "proof-mut-pace passes at final bytes with validTs in its extraction prelude (full proof set 118/118)",
+   "issued": "2026-12-18 garden-batch11"
+  },
+  {
+   "id": "garden-batch11-prelude-round112-r1",
+   "check": "tests/browser/selftest-round112.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/selftest-round112.mjs": "da14c529f6ec23cef50fcbd273081266d85fcda75bed65487a662c38453868ac"
+   },
+   "mutation": "selftest-round112's verbatim setNoteText extraction at its pre-batch form, run against parts/app3.js whose setNoteText hunts through isNoteEntry",
+   "red": "ReferenceError: isNoteEntry is not defined (observed this session on the selftest run)",
+   "green": "selftest-round112 passes 17/17 at final bytes with isNoteEntry composed into the extraction",
+   "issued": "2026-12-18 garden-batch11"
   }
  ]
 }
