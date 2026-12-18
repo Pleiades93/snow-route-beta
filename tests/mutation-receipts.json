@@ -8003,6 +8003,90 @@
    "red": "ReferenceError: isNoteEntry is not defined (observed this session on the selftest run)",
    "green": "selftest-round112 passes 17/17 at final bytes with isNoteEntry composed into the extraction",
    "issued": "2026-12-18 garden-batch11"
+  },
+  {
+   "id": "garden-batch12-swcontrol-r1",
+   "check": "tests/proof/proof-sw-control-seats.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-sw-control-seats.mjs": "f54642f175c7575e32c402da3311382d62e275bd2db68cd68f78c497d5e46dcb"
+   },
+   "mutation": "swControlWaitBounded in parts/app4.js neutered to return Promise.resolve()",
+   "red": "proof-sw-control-seats failed: the bound was never armed at 3000 ms and the control case could not settle (exit 1)",
+   "green": "proof-sw-control-seats passes at final bytes (full proof set 122/122)",
+   "issued": "2026-12-18 garden-batch12"
+  },
+  {
+   "id": "garden-batch12-backlandingset-r2",
+   "check": "tests/proof/proof-back-landing-seats.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-back-landing-seats.mjs": "a15ab6f99e024840c7a85d3cad0e7963f017ecee36e960b7484b32d2e34c787e"
+   },
+   "mutation": "backToSetMain in parts/app4.js neutered to show the setJobPane pane",
+   "red": "proof-back-landing-seats failed exactly one case: the settings landing shows the settings main pane",
+   "green": "proof-back-landing-seats passes at final bytes (full proof set 122/122)",
+   "issued": "2026-12-18 garden-batch12"
+  },
+  {
+   "id": "garden-batch12-backlandingrm-r2",
+   "check": "tests/proof/proof-back-landing-seats.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-back-landing-seats.mjs": "a15ab6f99e024840c7a85d3cad0e7963f017ecee36e960b7484b32d2e34c787e"
+   },
+   "mutation": "backToRmMain in parts/app2.js neutered to show the rmListPane pane",
+   "red": "proof-back-landing-seats failed exactly one case: the route landing shows the route main pane",
+   "green": "proof-back-landing-seats passes at final bytes (full proof set 122/122)",
+   "issued": "2026-12-18 garden-batch12"
+  },
+  {
+   "id": "garden-batch12-requrl-r1",
+   "check": "tests/proof/proof-req-url-seats.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-req-url-seats.mjs": "77274c55d21310e97808d744cc4948fbf0b4264d8880a1ecec0e6174666b2f58"
+   },
+   "mutation": "reqUrl in parts/app4.js neutered to return an empty string",
+   "red": "proof-req-url-seats failed two cases: a request reads as its url; other properties on the request do not leak in",
+   "green": "proof-req-url-seats passes at final bytes (full proof set 122/122)",
+   "issued": "2026-12-18 garden-batch12"
+  },
+  {
+   "id": "garden-batch12-zeronum-r1",
+   "check": "tests/proof/proof-zero-num-seats.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-zero-num-seats.mjs": "8aff57505ce342ca05f09877a8bb0ea0d3a58174ac5963f2e23d7d52d1ed6a30"
+   },
+   "mutation": "zeroNum in parts/app1.js neutered to return 1",
+   "red": "proof-zero-num-seats failed six cases across the fill, zeroMarks, clearedSides, clearStreet and the sorter fallback",
+   "green": "proof-zero-num-seats passes at final bytes (full proof set 122/122)",
+   "issued": "2026-12-18 garden-batch12"
+  },
+  {
+   "id": "garden-batch12-snowstub-r1",
+   "check": "tests/proof/proof-sweep-20261115-071313-c-06.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-sweep-20261115-071313-c-06.mjs": "6a761ac98a8878b5b39181b8e6971d64199362084d83827476c477c3a56e4dfd"
+   },
+   "mutation": "zeroNum in parts/app1.js neutered to return 1",
+   "red": "proof-sweep-20261115-071313-c-06 failed exactly one case: the fallback handle reports no snow settled or falling",
+   "green": "proof-sweep-20261115-071313-c-06 passes 7/7 at final bytes (full proof set 122/122)",
+   "issued": "2026-12-18 garden-batch12"
+  },
+  {
+   "id": "garden-batch12-boardzero-r1",
+   "check": "tests/browser/selftest-board.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/selftest-board.mjs": "5b1e47165a0ea946efec69bf7e440b07151e07da5a7ce454fd5dd1ab82bcbc02"
+   },
+   "mutation": "zeroNum in parts/app1.js neutered to return 1",
+   "red": "selftest-board failed six cases: zeroMarks empties every street and binding, and clearedSides is the zeroed stored shape, on all three board states (25 pass, 6 fail, exit 1)",
+   "green": "selftest-board passes at final bytes (exit 0)",
+   "issued": "2026-12-18 garden-batch12"
   }
  ]
 }

@@ -873,7 +873,9 @@ function packTileUrls(pk) { // one pack's tiles (its area z8-14 plus its z15 cor
 /** @returns {string[]} */
 /** @param {string} u @returns {string} */
 function hrefOf(u) { try { return new URL(u).href; } catch (e) { return u; } } // URL-normalized form, or the string itself when it does not parse
+/** @param {{url: string}} r @returns {string} */ function reqUrl(r) { return r.url; }
 function swControlWait() { return new Promise(res => navigator.serviceWorker.addEventListener('controllerchange', res, { once: true })); } // resolves when the worker takes control of this page
+function swControlWaitBounded() { return Promise.race([swControlWait(), new Promise(res => setTimeout(res, 3000))]); } // the control wait with its 3 s bound, for waiters that cannot hang
 function preloadUrlList() { // the set: the union over every known pack, from pack data only, identical before any route is chosen
   const urls = /** @type {Set<string>} */ (new Set());
   const budgets = new Map(); // the budget travels in a Map keyed by the pack (the nesting is style > source > pack)
@@ -904,9 +906,7 @@ $('xPre').addEventListener('click', async ev => {
     let swOk = ('serviceWorker' in navigator) && !!navigator.serviceWorker.controller;
     if (!swOk) {
       try { await Promise.race([navigator.serviceWorker.ready, new Promise(res => setTimeout(res, 2500))]); } catch (e) {}
-      if (('serviceWorker' in navigator) && !navigator.serviceWorker.controller) await Promise.race([
-        swControlWait(),
-        new Promise(res => setTimeout(res, 3000))]);
+      if (('serviceWorker' in navigator) && !navigator.serviceWorker.controller) await swControlWaitBounded();
       swOk = ('serviceWorker' in navigator) && !!navigator.serviceWorker.controller;
     }
     if (!swOk) { st.textContent = 'Offline maps NOT saved: the part of the app that saves them is not running' + (window.__swErr ? ' (' + window.__swErr + ')' : '') + '. The live map is unaffected.';
@@ -1146,6 +1146,7 @@ const SET_PANES = ['setMainPane', 'setStatusPane', 'setJobPane', 'setChimePane',
 // Backup landing re-renders the debug switch from the runtime flag; main landing refreshes the last-backup line
 /** @param {string} id */
 function showSetPane(id) { for (const p of SET_PANES) $(p).classList.toggle('on', p === id); if (id === 'setMainPane') renderBakAge(); if (id === 'setBackupPane') renderSwitch($('swFixLog'), fixLogIsEnabled()); }
+/** @returns {void} */ function backToSetMain() { showSetPane('setMainPane'); }
 /** @returns {void} */
 function closeSetMenu() { $('setMenu').classList.remove('open'); }
 $('setClose').addEventListener('click', closeSetMenu);
@@ -1223,7 +1224,7 @@ if (VIB_UI_ON) $('swVib').addEventListener('click', () => { const prevVib = sett
 $('chimeRow').addEventListener('click', () => { renderChime(); showSetPane('setChimePane'); });
 function openJobPane() { renderJob(); showSetPane('setJobPane'); } // the job pane's one opening: the settings row and the chime pane's Back land alike
 $('jobBtn').addEventListener('click', openJobPane);
-$('jobBack').addEventListener('click', () => showSetPane('setMainPane'));
+$('jobBack').addEventListener('click', backToSetMain);
 
 // ---- Done chime: WebAudio-synthesized sounds (no files) ----
 const CHIME_SOUNDS = /** @type {Record<string,{name:string,desc:string}>} */ ({
@@ -1302,7 +1303,7 @@ async function packState() { // how much of the manifest is in the pack cache (r
     if ('caches' in window) {
       const oc = await caches.open('snowroute-offline-v1');
       const reqs = await oc.keys();
-      const have = new Set(reqs.map(r => r.url));
+      const have = new Set(reqs.map(reqUrl));
       haveSet = have;
       cached = 0;
       for (const u of list) { let href = u; try { href = new URL(u).href; } catch (e) {} if (have.has(href)) cached++; }
@@ -1367,7 +1368,7 @@ async function renderStatus(resetStat) {
   else setHealth('stIcoGps', 'stValGps', 'idle', 'not started yet');
 }
 $('stBtn').addEventListener('click', landOnStatus);
-$('statusBack').addEventListener('click', () => showSetPane('setMainPane'));
+$('statusBack').addEventListener('click', backToSetMain);
 $('stDel').addEventListener('click', async ev => {
   if (!tapGuard('stDel', ev)) return;
   if (preloadRunning) { return; }

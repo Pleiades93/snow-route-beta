@@ -7,6 +7,7 @@ const MLAT = 111320, MLNG = 80386;
 function cmpAsc(a, b) { return a - b; }
 /** @returns {void} */
 function noop() {}
+/** @returns {number} */ function zeroNum() { return 0; }
 /** @param {number} t @returns {boolean} */ function validTs(t) { return !isNaN(t); }
 function doneTsSorted() { return [...doneSet].map(n => Date.parse(doneTimes[n])).filter(validTs).sort(cmpAsc); }
 /** @param {string} id @returns {(x: {id?: string}) => boolean} */
@@ -611,7 +612,7 @@ const BOARD = {
   },
   // the in-place empty (Clear, Finish): the pieces object is KEPT, only its per-street arrays replaced
   /** @returns {void} */ zeroMarks() {
-    for (const n of STREETNAMES) { pieces[n] = STRETCH[n].parts.map(() => 0); pieceTimes[n] = {}; }
+    for (const n of STREETNAMES) { pieces[n] = STRETCH[n].parts.map(zeroNum); pieceTimes[n] = {}; }
     doneSet = new Set(); doneTimes = {}; doneVia = {}; coveredIdx = {};
   },
   // the rebind empty (unload): all six bindings replaced, identity dropped - unlike zeroMarks' in-place empty
@@ -628,7 +629,7 @@ const BOARD = {
   /** @returns {*} */ clearedSides() { // finishRun's transaction input: the zeroed sides maps a committed finish writes as the cleared authority
     /** @type {PiecesMap} */
     const p = {}, t = /** @type {PieceTimesMap} */ ({});
-    for (const n of STREETNAMES) { p[n] = STRETCH[n].parts.map(() => 0); t[n] = {}; }
+    for (const n of STREETNAMES) { p[n] = STRETCH[n].parts.map(zeroNum); t[n] = {}; }
     return { p, t };
   },
   /** @param {string} name @param {number} idx @param {number} side @param {boolean} on @returns {{completed: (string|null), uncompleted: boolean}} */ setSide(name, idx, side, on) { // Beta 1.274 (programme #1): applyPiece's mutation under the module's roof - the piece write with NO rendering and NO feedback; the completion flip and the un-completion are REPORTED and the caller fires the feedback, so the observable order is the old one exactly
@@ -655,7 +656,7 @@ const BOARD = {
     return { flipped: !wasComplete };
   },
   /** @param {string} name @returns {void} */ clearStreet(name) { // markUndone's mutation: the street zeroed whole, its completion record dropped
-    pieces[name] = STRETCH[name].parts.map(() => 0);
+    pieces[name] = STRETCH[name].parts.map(zeroNum);
     pieceTimes[name] = STRETCH[name].parts.map(/** @returns {PieceTimePair} */ () => [null, null]);
     doneSet.delete(name); delete doneTimes[name]; delete doneVia[name];
   },

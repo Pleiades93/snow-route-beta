@@ -1478,7 +1478,7 @@ function crAlongSorter(name) { // a crossing's sort key: projection on the stree
   const ways = (crCov && crCov.byName && crCov.byName[name]) || [];
   let n = 0, mx = 0, my = 0;
   for (const w of ways) for (const p of w.pts) { mx += p[1]; my += p[0]; n++; }
-  if (!n) return () => 0;
+  if (!n) return zeroNum;
   mx /= n; my /= n;
   const kx = 111320 * Math.cos(my * Math.PI / 180), ky = 110540; // degree-to-metre scales at the street's own latitude, so the axis is the ground's, not the grid's
   let sxx = 0, syy = 0, sxy = 0;

@@ -7942,6 +7942,73 @@
     "parts/head.html": "686b62b6699bc474c92d123bf9221eb32a9cc3b5e3c56e9e1e1e58cabe779d11"
    },
    "issued": "2026-12-18 garden-batch11"
+  },
+  {
+   "id": "garden-batch12-2026-12-18",
+   "kind": "cut",
+   "surface": "garden batch 12: swControlWaitBounded and reqUrl in app4.js; backToSetMain in app4.js; backToRmMain in app2.js; zeroNum in app1.js; the snow stub pair in brand-snow.js",
+   "cut": "fifteen pairs: the sw-control race (1), the setMainPane landing (3), the rmMain landing (1), the request-url reader (3), the zero fill (6), the snow stubs (1)",
+   "changed": [
+    "parts/app1.js",
+    "parts/app2.js",
+    "parts/app4.js",
+    "parts/app5.js",
+    "parts/brand-snow.js",
+    "parts/create-pick.js"
+   ],
+   "rows": [
+    {
+     "behaviour": "the preload and boot-warm waits for worker control still settle at the same 3 s bound - both waits ride the shared swControlWaitBounded race",
+     "case": "the bound settles the race when control never lands",
+     "check": "tests/proof/proof-sw-control-seats.mjs",
+     "observes": "proof-sw-control-seats extracts the race over a stubbed control wait and a captured timer; the neuter (return Promise.resolve()) left the bound unarmed and the proof failed (receipt garden-batch12-swcontrol-r1)"
+    },
+    {
+     "behaviour": "the job, status and about Back buttons still land on the settings main pane - all three ride the shared backToSetMain handler",
+     "case": "the settings landing shows the settings main pane",
+     "check": "tests/proof/proof-back-landing-seats.mjs",
+     "observes": "proof-back-landing-seats extracts backToSetMain over a recording showSetPane; the neuter (show setJobPane) reddened exactly that case (receipt garden-batch12-backlandingset-r2)"
+    },
+    {
+     "behaviour": "both route-menu Back buttons still land on the route main pane - both ride the shared backToRmMain handler",
+     "case": "the route landing shows the route main pane",
+     "check": "tests/proof/proof-back-landing-seats.mjs",
+     "observes": "proof-back-landing-seats extracts backToRmMain over a recording showRmPane; the neuter (show rmListPane) reddened exactly that case (receipt garden-batch12-backlandingrm-r2)"
+    },
+    {
+     "behaviour": "the pack censuses still compare cache keys as the requests' own urls - packState and migratePack read them through the shared reqUrl",
+     "case": "a request reads as its url",
+     "check": "tests/proof/proof-req-url-seats.mjs",
+     "observes": "proof-req-url-seats extracts reqUrl over fixture requests; the neuter (return an empty string) reddened the two url contract cases (receipt garden-batch12-requrl-r1)"
+    },
+    {
+     "behaviour": "clearing still empties the board to zeros - zeroMarks, clearedSides and clearStreet fill through the shared zeroNum",
+     "case": "zeroMarks fills every part with zero",
+     "check": "tests/proof/proof-zero-num-seats.mjs",
+     "observes": "proof-zero-num-seats composes the three BOARD methods over fixture streets; the zeroNum neuter (return 1) reddened six cases across the fill and the three methods (receipt garden-batch12-zeronum-r1)"
+    },
+    {
+     "behaviour": "a create street with no coverage still sorts by zero - crAlongSorter's fallback returns the shared zeroNum",
+     "case": "a street with no coverage sorts by the shared zero",
+     "check": "tests/proof/proof-zero-num-seats.mjs",
+     "observes": "proof-zero-num-seats extracts crAlongSorter over a null coverage fixture; the zeroNum neuter (return 1) made the returned sorter yield 1 and the case failed (receipt garden-batch12-zeronum-r1)"
+    },
+    {
+     "behaviour": "the pre-boot snow handle still reports no snow settled or falling - its amount and ground stubs ride the shared zeroNum",
+     "case": "the fallback handle reports no snow settled or falling",
+     "check": "tests/proof/proof-sweep-20261115-071313-c-06.mjs",
+     "observes": "proof-sweep-20261115-071313-c-06 reads the fallback handle on a scene that cannot initialize; the zeroNum neuter (return 1) reddened exactly that case (receipt garden-batch12-snowstub-r1)"
+    }
+   ],
+   "files": {
+    "parts/app1.js": "2f458ac0c4fe62d1c25576bb7a56351ed34de4d3efe8b460bb7b15ac11c3625a",
+    "parts/app2.js": "376431d13117b91f912ce7a498580d86d985673a86c59ba33e760d8dd83387b7",
+    "parts/app4.js": "0d4ce7a7f273fdc4be86313ad587786719fd2e81f6dc91bd4d263e7493d3bbc5",
+    "parts/app5.js": "eeaeda78b4a018f634034d6508d995c8fa48367b48f11a2cad45289bc22255f5",
+    "parts/brand-snow.js": "d7dcfb02c2c72c64cfcf85b1d49b0acd52a9a98f8ac956d4faa5969527cbc42e",
+    "parts/create-pick.js": "35b09601f72bf58c4fa5de9fb2e995417a24fc72151ee6134c0ad91103432da7"
+   },
+   "issued": "2026-12-18 garden-batch12"
   }
  ]
 }

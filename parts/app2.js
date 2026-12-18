@@ -1107,6 +1107,7 @@ function showRmPane(id) { // the one pane choke point; the title hides off the m
   menuListFade($('crCityList')); menuListFade($('rmRoutes'));
   const __away = id !== 'rmMain'; const __bl = $('brandLayer'); if (__bl) __bl.classList.toggle('away', __away);
 }
+/** @returns {void} */ function backToRmMain() { showRmPane('rmMain'); }
 // showing the menu warms the catalogue (Create lives behind it): the download is nearly done by the list tap
 /** @returns {void} */
 function openRouteMenu() { crWarmCityLibrary(); const rm = $('routeMenu'); closeSheets(); showRmPane('rmMain'); rm.classList.add('tab'); renderRouteLists(); rm.classList.add('open'); }
@@ -1118,8 +1119,7 @@ $('rmClose').addEventListener('click', closeRouteMenu);
 window.addEventListener('resize', () => { menuListFade($('crCityList')); menuListFade($('rmRoutes')); }); // a taller or shorter window changes what the list edges cover
 $('rmChoose').addEventListener('click', () => { renderRouteLists(); showRmPane('rmListPane'); });
 $('rmCreate').addEventListener('click', () => { crWarmCityLibrary(); showRmPane('rmCreatePane'); }); // this tap is the create gate for both entries: the catalogue starts downloading here
-$('rmBack').addEventListener('click', () => showRmPane('rmMain'));
-$('rmBack2').addEventListener('click', () => showRmPane('rmMain'));
+['rmBack', 'rmBack2'].forEach(id => $(id).addEventListener('click', backToRmMain));
 wireRouteRows($('rmRoutes'), id => {
   if ($('routeMenu').classList.contains('tab')) { closeRouteMenu(); if (!activeRoute || id !== activeRoute.id) loadRoute(id); }
   else if (window.__bootPickRoute) window.__bootPickRoute(id);

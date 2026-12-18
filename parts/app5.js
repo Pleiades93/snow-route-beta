@@ -16,7 +16,7 @@ function renderAbout() {
   } // exactly one version block: the current release's items directly under the header, no older-version subheads (1.114)
 }
 $('aboutBtn').addEventListener('click', () => { renderAbout(); showSetPane('setAboutPane'); });
-$('aboutBack').addEventListener('click', () => showSetPane('setMainPane'));
+$('aboutBack').addEventListener('click', backToSetMain);
 
 // Only WebKit emits these gesture events.
 /** @param {{target: AppElement|null, preventDefault: () => void}} e */
@@ -139,9 +139,7 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.ready.then(async () => {
     try {
       // 'ready' can resolve before page control; a fetch in that gap caches nothing - wait for control
-      if (!navigator.serviceWorker.controller) await Promise.race([
-        swControlWait(),
-        new Promise(res => setTimeout(res, 3000))]);
+      if (!navigator.serviceWorker.controller) await swControlWaitBounded();
       // both styles are embedded in the page (pmstyles.js): a first install is offline-ready by construction
       window.__warm = 'embedded';
       // pre-warm the other theme's sprites: a flip's only network fetch, so the first flip never waits
@@ -205,7 +203,7 @@ async function migratePack() { let migRelease = noop; // the move, honestly: onl
       const cen = parseJ(lsGet(PACKMIG_CENSUS_KEY), null);
       if (cen && cen.fp === fp && cen.n < list.length) {
         try {
-          const ocR = await caches.open('snowroute-offline-v1'); const rk = await ocR.keys(); const rUrls = rk.map(r => r.url);
+          const ocR = await caches.open('snowroute-offline-v1'); const rk = await ocR.keys(); const rUrls = rk.map(reqUrl);
           if (rk.length === cen.n && cen.set === packCensusFingerprint(rUrls)) {
             const have = new Set(rUrls); const tcR = await caches.open('snowroute-tiles-v1'); let healable = false;
             for (const u of list) { let h = u; try { h = new URL(u).href; } catch (e) {} if (!have.has(h) && (await tcR.match(u))) { healable = true; break; } }
@@ -241,7 +239,7 @@ async function migratePack() { let migRelease = noop; // the move, honestly: onl
       try {
         const fk = await oc.keys();
         if (fk.length >= list.length) lsDel(PACKMIG_CENSUS_KEY);
-        else if (!unweighed) lsSet(PACKMIG_CENSUS_KEY, JSON.stringify({ fp, set: packCensusFingerprint(fk.map(r => r.url)), n: fk.length, bytes: migBytes }))
+        else if (!unweighed) lsSet(PACKMIG_CENSUS_KEY, JSON.stringify({ fp, set: packCensusFingerprint(fk.map(reqUrl)), n: fk.length, bytes: migBytes }))
           /* write-safe: a missing census skips the recognition shortcut; the full check still runs */;
       } catch (e) {}
     }
