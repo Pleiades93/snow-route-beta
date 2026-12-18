@@ -7676,6 +7676,71 @@
     "parts/head.html": "9e4a742962131014368e6af9ee80f5fdface8200c9105683ce809e3c876f24bd"
    },
    "issued": "2026-12-17 garden-batch07"
+  },
+  {
+   "id": "garden-batch08-2026-12-17",
+   "kind": "cut",
+   "surface": "garden campaign batch 8: two .on display families in parts/head.html grouped into two rules, and the city results clear in parts/create-pick.js extracted as crCityBoxWipe",
+   "cut": "three solo display:block rules and four solo display:flex rules in head.html each replaced by one grouped rule; three identical box-clear callbacks in create-pick.js replaced by the shared crCityBoxWipe",
+   "changed": [
+    "parts/create-pick.js",
+    "parts/head.html"
+   ],
+   "rows": [
+    {
+     "behaviour": "the storage warning shows as a block only while the body carries storage-bad - its solo rule now rides the grouped display:block rule",
+     "case": "F2 the storage warning is display:block only while the body carries storage-bad (the grouped block rule)",
+     "check": "tests/browser/drive225.mjs",
+     "observes": "drive225 toggles body.storage-bad on the real page and reads #warn's computed display in both states; neutering the grouped block body to display:flex reddened exactly F2-F4 (receipt garden-batch08-drive225-r1)"
+    },
+    {
+     "behaviour": "the export progress bar shows as a block only in its .on state - its solo rule now rides the grouped display:block rule",
+     "case": "F3 the export progress bar is display:block only in its .on state (the grouped block rule)",
+     "check": "tests/browser/drive225.mjs",
+     "observes": "drive225 toggles .on and reads #xPreBar's computed display in both states; the same grouped-body neuter reddened exactly F2-F4 (receipt garden-batch08-drive225-r1)"
+    },
+    {
+     "behaviour": "the city results card shows as a block only in its .on state - its solo rule now rides the grouped display:block rule",
+     "case": "F4 the city results card is display:block only in its .on state (the grouped block rule)",
+     "check": "tests/browser/drive225.mjs",
+     "observes": "drive225 toggles .on and reads #createResults' computed display in both states; the same grouped-body neuter reddened exactly F2-F4 (receipt garden-batch08-drive225-r1)"
+    },
+    {
+     "behaviour": "a menu pane shows as flex only in its .on state - its solo rule now rides the grouped display:flex rule",
+     "case": "F5 a menu pane is display:flex only in its .on state (the grouped flex rule)",
+     "check": "tests/browser/drive225.mjs",
+     "observes": "drive225 toggles .on on a live .rmPane element and reads its computed display in both states; neutering the grouped flex body to display:block reddened exactly F5-F8 (receipt garden-batch08-drive225-r2)"
+    },
+    {
+     "behaviour": "the create bar shows as flex only in its .on state - its solo rule now rides the grouped display:flex rule",
+     "case": "F6 the create bar is display:flex only in its .on state (the grouped flex rule)",
+     "check": "tests/browser/drive225.mjs",
+     "observes": "drive225 toggles .on and reads #createBar's computed display in both states; the same grouped-body neuter reddened exactly F5-F8 (receipt garden-batch08-drive225-r2)"
+    },
+    {
+     "behaviour": "the create clear disc shows as flex only in its .on state - its solo rule now rides the grouped display:flex rule, seated last in the group",
+     "case": "F7 the create clear disc is display:flex only in its .on state (the grouped flex rule)",
+     "check": "tests/browser/drive225.mjs",
+     "observes": "drive225 toggles .on and reads #crClear's computed display in both states; the same grouped-body neuter reddened exactly F5-F8 (receipt garden-batch08-drive225-r2)"
+    },
+    {
+     "behaviour": "a create sheet shows as flex only in its .on state - its solo rule now rides the grouped display:flex rule",
+     "case": "F8 a create sheet is display:flex only in its .on state (the grouped flex rule)",
+     "check": "tests/browser/drive225.mjs",
+     "observes": "drive225 toggles .on on a live .csheet element and reads its computed display in both states; the same grouped-body neuter reddened exactly F5-F8 (receipt garden-batch08-drive225-r2)"
+    },
+    {
+     "behaviour": "clearing the city search field empties the results box at once - the clear at the input handler (and at the search and type-ahead short-query seats) is now the one shared crCityBoxWipe",
+     "case": "E1b DA-12: clearing through the input handler aborts IMMEDIATELY - a response landing in the debounce window renders NOTHING",
+     "check": "tests/browser/drive164.mjs",
+     "observes": "drive164 renders rows, clears through the input handler and counts the box's children; neutering crCityBoxWipe to a no-op left 3 children standing and reddened E1 and E1b exactly; restored, 21/21 green"
+    }
+   ],
+   "files": {
+    "parts/create-pick.js": "029387a3fb09dbe14f39ae88424d5c6185116d4fbdb700f69c1bac711f2c9a80",
+    "parts/head.html": "80fee6f7a88e6073d897d3b98a309011aea0825e62d614f07e3ebec55c0b884e"
+   },
+   "issued": "2026-12-17 garden-batch08"
   }
  ]
 }

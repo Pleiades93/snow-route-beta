@@ -197,6 +197,16 @@ through GL_HOST (the engine surface grows to 16 names).
 No surface, element or behaviour changed. Map reviewed;
 no update needed beyond this note.
 
+GARDEN CAMPAIGN BATCH 8 (2026-12-17): clone burn-down -
+the seven .on display rules in head.html grouped into
+two rules by value (display:block for the storage
+warning, the export progress bar and the city results
+card; display:flex for the menu panes, the create bar,
+its clear disc and the create sheets), and the city
+results clear in create-pick extracted as one shared
+helper. No surface, element or behaviour changed. Map
+reviewed; no update needed beyond this note.
+
 GARDEN CAMPAIGN BATCH 7 (2026-12-17): clone burn-down -
 the nine solo display:none rules in head.html (the
 hidden family) grouped into one rule seated after the

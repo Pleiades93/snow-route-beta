@@ -485,6 +485,8 @@ function crCityBoxSwap(build) { // results animate between contents: freeze, swa
   box.style.height = target + 'px';
   setTimeout(() => { if (tok === crCityBoxTok) box.style.height = ''; }, 480);
 }
+/** @param {HTMLElement} b @returns {void} */
+function crCityBoxWipe(b) { b.innerHTML = ''; } // the results box clear, one shape for every clear path that can share it
 // skeleton rows pulse while the search flies: the wait is shown, never a blank pane
 /** @returns {void} */
 function crCityShowSkeletons() { crCityBoxSwap(b => { b.innerHTML = ''; for (let i = 0; i < 3; i++) { const d = document.createElement('div'); d.className = 'crSkel'; b.appendChild(d); } }); }
@@ -929,7 +931,7 @@ function crCityResultRow(it, i) { // one city result row, shared by the type-ahe
 /** @returns {void} */
 function crRunCityTypeahead() { // typing answers from the gazetteer; the online search fires only on a settled zero-match word
   const q = $('crCityInput').value.trim();
-  if (q.length < 3) { crCityBoxSwap(b => { b.innerHTML = ''; }); return; } // the input event already invalidated through the owner; this seat only clears
+  if (q.length < 3) { crCityBoxSwap(crCityBoxWipe); return; } // the input event already invalidated through the owner; this seat only clears
   const places = crCityLocalMatches(q);
   if (!places.length) { crRunCitySearch(); return; } // zero bundled matches: the settled word goes to the service on its own
   crCityBoxSwap(b => {
@@ -941,7 +943,7 @@ function crRunCityTypeahead() { // typing answers from the gazetteer; the online
 async function crRunCitySearch() {
   const input = $('crCityInput'), settledText = input.value;
   const q = settledText.trim();
-  if (q.length < 3) { crResetCitySearch(); crCityBoxSwap(b => { b.innerHTML = ''; }); return; } // a cleared query invalidates like every change (bump + abort via crResetCitySearch); the clear leaves through animation
+  if (q.length < 3) { crResetCitySearch(); crCityBoxSwap(crCityBoxWipe); return; } // a cleared query invalidates like every change (bump + abort via crResetCitySearch); the clear leaves through animation
   const seq = ++crCitySeq, session = crSession, landError = landIfCurrent(seq, crCitySearchSeqCurrent), landSearch = landIfCurrent({ seq, session }, token => crCitySearchCurrent(token.seq, token.session));
   const landRequest = landIfCurrent(settledText, text => landSearch() && input.value === text);
   if (crCityCtl) { try { crCityCtl.abort(); } catch (e) {} }
@@ -1315,7 +1317,7 @@ $('rmCityListBack').addEventListener('click', () => showRmPane('rmCreatePane'));
 $('crDoorManual').addEventListener('click', () => { askDiscard(() => { draft = newDraft(); crOpenCityPane('doors'); }); }); // opening the pane starts a fresh draft, so a live draft asks first (askDiscard no-ops on an empty draft)
 $('crCityInput').addEventListener('input', () => { // every input change invalidates at the event (bump + abort): no late answer renders into a moved-past field
   crResetCitySearch(); // the invalidation runs through crResetCitySearch, the one owner; the seat's own remaining work is the re-arm below
-  if ($('crCityInput').value.trim().length < 3) { crCityBoxSwap(b => { b.innerHTML = ''; }); return; } // the clear animates like every other results change
+  if ($('crCityInput').value.trim().length < 3) { crCityBoxSwap(crCityBoxWipe); return; } // the clear animates like every other results change
   const landTypeahead = landIfCurrent(crCitySeq, crCitySearchSeqCurrent); // a search starting first bumps the sequence and the type-ahead stands down
   crCityTimer = setTimeout(() => { crCityTimer = null; landTypeahead(crRunCityTypeahead); }, 500); // the 500 ms debounce is the settle point: only a settled word can reach the service
 });

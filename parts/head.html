@@ -138,7 +138,6 @@
     }
   body.night #stats { color: #9fb4c8; text-shadow: 0 0 6px rgba(0,0,0,.85), 0 0 3px rgba(0,0,0,.85); }
   #warn { display: none; background: #c22f24; color: #fff; font-size: 12px; font-weight: 700; text-align: center; padding: 5px 4px; border-radius: 9px; margin-bottom: 6px; }
-  body.storage-bad #warn { display: block; }
   /* part of the header, not a floating card: it grows the menu only while a street is selected */
   #selPop .selTop { display: flex; align-items: center; gap: 10px; } /* title row: text block at left, note button at right end, centred on the block */
   #selPop .selTxt { flex: 1; min-width: 0; } /* the text block takes the row's free width, so the name ellipsizes against the note button, never under it */
@@ -580,7 +579,6 @@
   #xPreStat:empty { display: none; } /* an empty status line takes no box, so the section label below keeps the same air in every state */
   /* the offline-download progress bar: shown only while a download runs; the track is translucent white for the blue pane */
   #xPreBar { display: none; height: 6px; border-radius: 3px; background: rgba(255,255,255,.25); width: 100%; overflow: hidden; }
-  #xPreBar.on { display: block; }
   #xPreFill { height: 100%; width: 0%; background: #2ecc71; border-radius: 3px; }
   #setMenu { position: fixed; inset: 0; z-index: 10000; background: linear-gradient(135deg, #3d65ef, #1b2fb6); display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
     padding: calc(88px + max(env(safe-area-inset-top, 0px), env(safe-area-inset-bottom, 0px))) 24px calc(88px + max(env(safe-area-inset-top, 0px), env(safe-area-inset-bottom, 0px)));
@@ -716,7 +714,6 @@ body.snow-scene #snowCv ~ #routeMenu, body.snow-scene #snowCv ~ #setMenu { backg
 #rmClose, #setClose { position: fixed; left: 50%; bottom: calc(26px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 2; width: 44px; height: 44px; border: none; background: none; color: #fff; font-size: 30px; font-weight: 800; text-shadow: 0 1px 8px rgba(8,12,40,.45); line-height: 1; padding: 0; display: flex; align-items: center; justify-content: center; cursor: pointer; } /* Beta 1.80 (Andrew, picked from six rendered options A-F): a BARE white X at bottom centre - no circle, no frosting (the translucent circle was 1.79's). The 44px box stays as the invisible touch target; the soft shadow keeps the glyph readable on the blue. Sweep re-run E-05: fixed, not absolute - inside the scrolling menus an absolute X rode the content up across the pane on short screens (measured: a 34px scroll moved it exactly 34px); fixed parks it at the screen's bottom, and the menus are full-screen so the resting spot is unchanged */
 #routeMenu:not(.tab) #rmClose { display: none; } /* the X exists only in tab mode - at boot there is nowhere to go back to */
 .rmPane { width: min(342px, 92vw); display: none; flex-direction: column; gap: 12px; }
-.rmPane.on { display: flex; }
 #rmCreatePane { padding-top: 6px; } /* 6px balances the pane around its pill pair: the pair drops 3px onto the boot pair's centre-line */
 /* the pill inherits the app's one font stack: as a bare button it computed the UA stack instead */
 .rmBtn { appearance: none; -webkit-appearance: none; font-family: inherit; border: none; background: rgba(255,255,255,.18); box-shadow: 0 2px 8px rgba(10,16,60,.25); color: #fff; font-size: 19px; font-weight: 650; height: 58px; padding: 0 20px; border-radius: 14px; text-align: center; cursor: pointer; } /* Beta 1.158 (Andrew, from the landing-height examples page's route-menu mock - he directed its pill treatment into ALL the blue menus: the text centred, the stronger white outline around the pill, the tinted faded fill, and "Choose route is solid and Create new route is not - that's a good effect"): THE one pill definition for both blue menus (#routeMenu and #setMenu share this chrome; no per-menu copies). The default is the mock's SECONDARY - tinted fill rgba(255,255,255,.16), the outline as an inset ring (1.5px, white at .75), text centred - and .primary below is the mock's SOLID. Fill, ring, radius (14px) and ink are the mock's own values (its .menu-btn / .menu-btn.secondary); the app's 19px menu type and 18px vertical padding stay (the mock's 17px was its 360px stage's scale). Through 1.157: 1px border at .45 white, fill .14, radius 16, text LEFT. drive180's PILL checks measure the centring and the two fills on the boot menu. Beta 1.222 (Andrew, soft-fill pick from the blue-menu sample): the inset RING RETIRES on the default pill - it wears the soft fill rgba(255,255,255,.18) with a soft drop shadow (0 2px 8px rgba(10,16,60,.25)) and no outline; .quiet keeps its quieter delta (fill .10, shadow at .18); .primary's SOLID white is unchanged - his locked carve-out. drive180's PILL checks re-pin to the soft fill in this round. Beta 1.233 (Andrew): the pill height is pinned at exactly 58px - the 18px vertical padding retired into the height - and the same 58 lands on .quiet, .bkBtn and the list rows below: every blue-menu pill, no exceptions. */
@@ -786,7 +783,6 @@ body.snow-scene #snowCv ~ #routeMenu, body.snow-scene #snowCv ~ #setMenu { backg
 /* the row sits lower by half its height: a fixed 25px, named once here, added to bar and hint tops */
 :root { --cr-shift: 25px; }
 #createBar { position: fixed; top: calc(10px + var(--cr-shift) + env(safe-area-inset-top, 0px)); left: 10px; right: 10px; z-index: 5000; display: none; gap: 10px; align-items: stretch; }
-#createBar.on { display: flex; }
 /* the create sheet surfaces wear the app's theme tokens, not hardcoded whites that stayed bright at night */
 /* one search bar with a round back pill; glyphs are Glyph Neue via renderIcons; the results card hangs below it */
 /* at night, bar and back pill wear the token black (the rim rule at .dockBtn); glyphs flip with the theme */
@@ -814,11 +810,10 @@ body.night #crSearchInput { color: #fff; }
 body.night #crSearchInput::placeholder { color: rgba(255,255,255,.75); }
 #crSearchInput::-webkit-search-decoration, #crSearchInput::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; } /* the bar's own clear disc is the only clear - the OS one never doubles it */
 #crClear { display: none; flex: none; border: none; background: transparent; padding: 0; cursor: pointer; align-items: center; justify-content: center; }
-#crClear.on { display: flex; }
 .crClrIco { width: 24px; height: 24px; display: block; }
 #createResults { position: fixed; top: calc(72px + var(--cr-shift) + env(safe-area-inset-top, 0px)); left: 10px; right: 10px; z-index: 5000; background: #fff; border-radius: 18px; box-shadow: 0 12px 28px rgba(15,23,64,.20); overflow: hidden; display: none; max-height: calc(var(--vvh, 100dvh) * .34); overflow-x: hidden; overflow-y: auto; } /* Beta 1.234: the box gains a height cap and its own vertical scroll - through 1.233 it never held more than a handful of network rows, but the on-device crossings list (Beta 1.234) can run to dozens of rows and they must scroll inside the card, never spill down the screen. Short lists are untouched: the cap binds only when the content outgrows it. Beta 1.236 (Andrew, Option B from his results-box sample): the cap is a PROPORTION now - 34% of the visible viewport height (the sample's 290px on an 844px screen, about six rows) - where through 1.235 it ran to 16px above the viewport bottom, which put its lower rows behind the create sheet at the screen's foot, where they could be scrolled to but never seen or tapped. At the proportion the box's bottom edge stops far above that sheet at phone heights and the last row of a full 40-row list reads fully inside the box at the scroll's end. */
 body.night #createResults { background: var(--card); box-shadow: 0 12px 28px rgba(0,0,0,.5); } /* the --card token itself: no rim, no recipe shadow; the card's own shadow stands */
-#createResults.on { display: block; }
+body.storage-bad #warn, #xPreBar.on, #createResults.on { display: block; }
 @keyframes crCardIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 #createResults.crCardIn { animation: crCardIn 160ms ease-out; } /* the card lands with content already in it on a fresh populate; a typing continuation never re-hangs this class */
 .crResult { display: flex; align-items: center; gap: 11px; width: 100%; text-align: left; border: none; border-top: 1px solid #e7e9ee; background: transparent; padding: 11px 16px; font-size: 15.5px; color: #14181f; cursor: pointer; }
@@ -856,7 +851,7 @@ body.night .crResult:first-child:active, body.night .crResult:first-child { back
   max-height: 54vh;
   flex-direction: column;
   }
-.csheet.on { display: flex; }
+.rmPane.on, #createBar.on, .csheet.on, #crClear.on { display: flex; }
 .csheetTitle { font-size: 20px; font-weight: 750; color: var(--ink); }
 .csheetSub { font-size: 14px; color: var(--ink-dim); margin-top: 2px; }
 .crCount { font-size: 15px; font-weight: 700; color: var(--ink); margin: 8px 0 4px; }

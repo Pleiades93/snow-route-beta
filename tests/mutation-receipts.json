@@ -7580,6 +7580,30 @@
    "red": "drive225 F1 failed exactly (the unloaded icon computed flex, the empty line block); only F1 and the rig-local G6 geometry case failed",
    "green": "drive225 F1 passes at final bytes; the drive matches a pristine-main control except the added case (G6 fails identically on pristine main on this rig; CI is its judge)",
    "issued": "2026-12-17 garden-batch07"
+  },
+  {
+   "id": "garden-batch08-drive225-r1",
+   "check": "tests/browser/drive225.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive225.mjs": "3c6bb1e18a2a7f46050f8a33b360ea6129d5ef14715c4bda81b5892bee072572"
+   },
+   "mutation": "the grouped display:block rule in parts/head.html (body.storage-bad #warn, #xPreBar.on, #createResults.on) neutered to display:flex",
+   "red": "drive225 F2, F3 and F4 failed exactly (each member computed flex in its on state); F5-F8 stayed green",
+   "green": "drive225 F0-F8 pass at final bytes; only G6 fails, the recorded rig-local geometry shape that fails identically on pristine main on this rig (CI is its judge)",
+   "issued": "2026-12-17 garden-batch08"
+  },
+  {
+   "id": "garden-batch08-drive225-r2",
+   "check": "tests/browser/drive225.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive225.mjs": "3c6bb1e18a2a7f46050f8a33b360ea6129d5ef14715c4bda81b5892bee072572"
+   },
+   "mutation": "the grouped display:flex rule in parts/head.html (.rmPane.on, #createBar.on, .csheet.on, #crClear.on) neutered to display:block",
+   "red": "drive225 F5, F6, F7 and F8 failed exactly (each member computed block in its on state); F2-F4 stayed green",
+   "green": "drive225 F0-F8 pass at final bytes; only G6 fails, the recorded rig-local geometry shape that fails identically on pristine main on this rig (CI is its judge)",
+   "issued": "2026-12-17 garden-batch08"
   }
  ]
 }
