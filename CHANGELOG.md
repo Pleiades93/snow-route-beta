@@ -9,6 +9,11 @@
   interpolation (linePtAt) through the engine host; five registry
   probes whose evidence files the Dec 16 cleanup deleted were
   retired (Andrew's ruling, 2026-12-17).
+- Garden campaign batch 6: the coordinate swap is one
+  shared helper in app1 (swapLatLng) for the reference
+  layers and the create tap, glow and draft paths, and
+  the end computations in create-packs share one
+  module-level rounding (r6). No behaviour change.
 - Garden campaign batch 5: fourteen duplicated bodies now
   have one owner each - the cleared-board test is one
   helper in app1 (boardIsClear), the note editor's blur and

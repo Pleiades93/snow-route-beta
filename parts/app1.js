@@ -353,6 +353,8 @@ const tapLast = {};
     pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * t]; } }
   return /** @type {LatLng} */ (pts[pts.length - 1]);
 }
+/** @param {AnyPoint[]} pts @returns {AnyPoint[]} */ // the one app-side swap; the engine keeps its own GJ
+function swapLatLng(pts) { return pts.map(p => [p[1], p[0]]); }
 /** @param {LatLng[]} pts @param {number[]} cum @param {number} d0 @param {number} d1 @returns {LatLng[]} */ function sliceLine(pts, cum, d0, d1) {
   const out = [];
   out.push(linePtAt(pts, cum, d0));

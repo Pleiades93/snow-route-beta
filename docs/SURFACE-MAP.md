@@ -197,6 +197,16 @@ through GL_HOST (the engine surface grows to 16 names).
 No surface, element or behaviour changed. Map reviewed;
 no update needed beyond this note.
 
+GARDEN CAMPAIGN BATCH 6 (2026-12-17): clone burn-down -
+the coordinate swap extracted to one shared helper in
+app1 (swapLatLng), adopted by the reference layers in
+app2 and by the sector tap, the glow sync and the draft
+renderer in create-pick (the engine keeps its own copy
+behind the doorway), and the six-decimal rounding shared
+as one module-level r6 in create-packs by both end
+computations. No surface, element or behaviour changed.
+Map reviewed; no update needed beyond this note.
+
 GARDEN CAMPAIGN BATCH 5 (2026-12-17): clone burn-down -
 the cleared-board test extracted to one shared helper in
 app1 (boardIsClear), the note editor's blur and Save button

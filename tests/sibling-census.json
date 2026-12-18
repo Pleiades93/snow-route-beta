@@ -17689,6 +17689,228 @@
     "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
    },
    "issued": "2026-12-17 garden-batch05"
+  },
+  {
+   "id": "garden-batch06",
+   "kind": "app",
+   "anchors": {
+    "elements": [],
+    "functions": [
+     "swapLatLng",
+     "r6",
+     "addReferenceLayers",
+     "crSectorTap",
+     "syncCrGlow",
+     "renderDraft",
+     "computeBoundaryEnds",
+     "computeDeadEnds"
+    ],
+    "guards": []
+   },
+   "changed": [
+    "parts/app1.js",
+    "parts/app2.js",
+    "parts/create-packs.js",
+    "parts/create-pick.js"
+   ],
+   "rows": [
+    {
+     "id": "caller:addReferenceLayers:parts/app5.js:loadRoute",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - addReferenceLayers() is called from loadRoute in parts/app5.js",
+     "status": "covered",
+     "note": "covered: loadRoute is untouched; addReferenceLayers changed only in routing its swap through the shared swapLatLng. drive124 boots through loadRoute and its 'ref' case invokes addReferenceLayers on the real page, 7/7 at final bytes."
+    },
+    {
+     "id": "caller:computeBoundaryEnds:parts/create-packs.js:computeDeadEnds",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - computeBoundaryEnds() is called from computeDeadEnds in parts/create-packs.js",
+     "status": "covered",
+     "note": "covered: computeDeadEnds is unchanged except its rounding now comes from the shared r6; it still derives its boundary ends from computeBoundaryEnds. drive214 grades both end kinds on the real page, 26/26 at final bytes, and the r6 neuter reddened its A1 ends case."
+    },
+    {
+     "id": "caller:computeBoundaryEnds:parts/create-save.js:crSaveBtn:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - computeBoundaryEnds() is called from crSaveBtn:click in parts/create-save.js",
+     "status": "covered",
+     "note": "covered: the save path is untouched; computeBoundaryEnds changed only in taking its rounding from the shared r6. drive214 A1 derives the census fixture through the real function and matched the census records exactly at final bytes (the r6 neuter reddened it)."
+    },
+    {
+     "id": "caller:computeDeadEnds:parts/create-save.js:crSaveBtn:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - computeDeadEnds() is called from crSaveBtn:click in parts/create-save.js",
+     "status": "covered",
+     "note": "covered: the save path is untouched; computeDeadEnds changed only in taking its rounding from the shared r6. drive214 grades the dead-end records on the real page, 26/26 at final bytes; proof-1267 pins the function's shipped shape."
+    },
+    {
+     "id": "caller:crSectorTap:parts/create-pick.js:map:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - crSectorTap() is called from map:click in parts/create-pick.js",
+     "status": "covered",
+     "note": "covered: the map click wiring is untouched; crSectorTap changed only in routing its fallback swap through swapLatLng. proof-create-zoom-tapaway S2 runs the real crSectorTap (receipt garden-batch06-proof-create-zoom-tapaway-r1)."
+    },
+    {
+     "id": "caller:r6:parts/create-packs.js:out",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - r6() is called from out in parts/create-packs.js",
+     "status": "covered",
+     "note": "covered: the boundary-end records' rounding now comes from the one module-level r6, body-identical to the local it replaced; drive214 A1 derives the census fixture's ends through the real computeBoundaryEnds on the real page, and coarsening r6 to three decimals reddened exactly A1 (drive214 26/26 at final bytes)."
+    },
+    {
+     "id": "caller:r6:parts/create-packs.js:t",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - r6() is called from t in parts/create-packs.js",
+     "status": "covered",
+     "note": "covered: the dead-end records' rounding now comes from the one module-level r6, body-identical to the local it replaced; drive214 grades the records the real computeDeadEnds writes on the real page and passes 26/26 at final bytes, and proof-1267 pins the function's shipped shape."
+    },
+    {
+     "id": "caller:renderDraft:parts/create-pick.js:crCancelSectors",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderDraft() is called from crCancelSectors in parts/create-pick.js",
+     "status": "covered",
+     "note": "covered: crCancelSectors is untouched; renderDraft changed only in routing its two swaps through the shared swapLatLng. drive251 renders the create draft and glow on the real page, 19/19 at final bytes; the helper is mutation-proven in its extracted seats."
+    },
+    {
+     "id": "caller:renderDraft:parts/create-pick.js:crCloseSectors",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderDraft() is called from crCloseSectors in parts/create-pick.js",
+     "status": "covered",
+     "note": "covered: crCloseSectors is untouched; renderDraft changed only in routing its two swaps through the shared swapLatLng. drive251 renders the create draft and glow on the real page, 19/19 at final bytes; the helper is mutation-proven in its extracted seats."
+    },
+    {
+     "id": "caller:renderDraft:parts/create-pick.js:crOpenSectors",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderDraft() is called from crOpenSectors in parts/create-pick.js",
+     "status": "covered",
+     "note": "covered: crOpenSectors is untouched; renderDraft changed only in routing its two swaps through the shared swapLatLng. drive251 renders the create draft and glow on the real page, 19/19 at final bytes; the helper is mutation-proven in its extracted seats."
+    },
+    {
+     "id": "caller:renderDraft:parts/create-pick.js:crSbWhole:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderDraft() is called from crSbWhole:click in parts/create-pick.js",
+     "status": "covered",
+     "note": "covered: the whole-street button wiring is untouched; renderDraft changed only in routing its two swaps through the shared swapLatLng. drive251 renders the create draft and glow on the real page, 19/19 at final bytes; the helper is mutation-proven in its extracted seats."
+    },
+    {
+     "id": "caller:renderDraft:parts/create-pick.js:crToggleSector",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderDraft() is called from crToggleSector in parts/create-pick.js",
+     "status": "covered",
+     "note": "covered: crToggleSector is untouched; renderDraft changed only in routing its two swaps through the shared swapLatLng. drive251 renders the create draft and glow on the real page, 19/19 at final bytes; the helper is mutation-proven in its extracted seats."
+    },
+    {
+     "id": "caller:renderDraft:parts/create-pick.js:exitCreate",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderDraft() is called from exitCreate in parts/create-pick.js",
+     "status": "covered",
+     "note": "covered: exitCreate is untouched; renderDraft changed only in routing its two swaps through the shared swapLatLng. drive251 renders the create draft and glow on the real page, 19/19 at final bytes; the helper is mutation-proven in its extracted seats."
+    },
+    {
+     "id": "caller:renderDraft:parts/create-pick.js:map:styledata",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderDraft() is called from map:styledata in parts/create-pick.js",
+     "status": "covered",
+     "note": "covered: the styledata wiring is untouched; renderDraft changed only in routing its two swaps through the shared swapLatLng. drive251 renders the create draft and glow on the real page, 19/19 at final bytes; the helper is mutation-proven in its extracted seats."
+    },
+    {
+     "id": "caller:renderDraft:parts/create-pick.js:setCreateStage",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderDraft() is called from setCreateStage in parts/create-pick.js",
+     "status": "covered",
+     "note": "covered: setCreateStage is untouched; renderDraft changed only in routing its two swaps through the shared swapLatLng. drive251 renders the create draft and glow on the real page, 19/19 at final bytes; the helper is mutation-proven in its extracted seats."
+    },
+    {
+     "id": "caller:renderDraft:parts/create-pick.js:top-level",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderDraft() is called from top-level in parts/create-pick.js",
+     "status": "covered",
+     "note": "covered: the top-level call is untouched; renderDraft changed only in routing its two swaps through the shared swapLatLng. drive251 renders the create draft and glow on the real page, 19/19 at final bytes; the helper is mutation-proven in its extracted seats."
+    },
+    {
+     "id": "caller:swapLatLng:parts/app2.js:addReferenceLayers",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - swapLatLng() is called from addReferenceLayers in parts/app2.js",
+     "status": "covered",
+     "note": "covered: addReferenceLayers now builds its reference features through the shared swapLatLng, whose body is byte-identical to the inline map it replaced; the same helper is mutation-proven in its two extracted seats (receipts garden-batch06-proof-trim-glow-path-pills-r1 and garden-batch06-proof-create-zoom-tapaway-r1). drive124's 'ref' case invokes addReferenceLayers on the real page and passes 7/7 at final bytes."
+    },
+    {
+     "id": "caller:swapLatLng:parts/create-pick.js:crSectorTap",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - swapLatLng() is called from crSectorTap in parts/create-pick.js",
+     "status": "covered",
+     "note": "covered: crSectorTap's fallback part test now routes through the shared swapLatLng; proof-create-zoom-tapaway S2 extracts the real crSectorTap with swapLatLng wired real, and unswapping the helper reddened exactly its tap case (receipt garden-batch06-proof-create-zoom-tapaway-r1)."
+    },
+    {
+     "id": "caller:swapLatLng:parts/create-pick.js:renderDraft",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - swapLatLng() is called from renderDraft in parts/create-pick.js",
+     "status": "covered",
+     "note": "covered: renderDraft's draft and glow lines now route through the shared swapLatLng, byte-identical to the two inline maps it replaced; the helper is mutation-proven in its extracted seats (receipts garden-batch06-proof-trim-glow-path-pills-r1, garden-batch06-proof-create-zoom-tapaway-r1). drive251 runs the create draft and glow on the real page and passes 19/19 at final bytes."
+    },
+    {
+     "id": "caller:swapLatLng:parts/create-pick.js:syncCrGlow",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - swapLatLng() is called from syncCrGlow in parts/create-pick.js",
+     "status": "covered",
+     "note": "covered: syncCrGlow now feeds its stitch through the shared swapLatLng; proof-trim-glow-path-pills S1 extracts the real syncCrGlow with swapLatLng wired real, and unswapping the helper reddened exactly its three sector-glow cases (receipt garden-batch06-proof-trim-glow-path-pills-r1)."
+    },
+    {
+     "id": "caller:syncCrGlow:parts/create-pick.js:crCloseSectors",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - syncCrGlow() is called from crCloseSectors in parts/create-pick.js",
+     "status": "covered",
+     "note": "covered: crCloseSectors is untouched; syncCrGlow changed only in routing its swap through swapLatLng. proof-trim-glow-path-pills S1 extracts the real syncCrGlow and its sector cases reddened under the helper neuter (receipt garden-batch06-proof-trim-glow-path-pills-r1)."
+    },
+    {
+     "id": "caller:syncCrGlow:parts/create-pick.js:crSetBackdrop",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - syncCrGlow() is called from crSetBackdrop in parts/create-pick.js",
+     "status": "covered",
+     "note": "covered: crSetBackdrop is untouched; syncCrGlow changed only in routing its swap through swapLatLng. proof-trim-glow-path-pills S1 extracts the real syncCrGlow and its sector cases reddened under the helper neuter (receipt garden-batch06-proof-trim-glow-path-pills-r1)."
+    },
+    {
+     "id": "caller:syncCrGlow:parts/create-pick.js:renderDraft",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - syncCrGlow() is called from renderDraft in parts/create-pick.js",
+     "status": "covered",
+     "note": "covered: renderDraft's glow sync is unchanged in shape; syncCrGlow changed only in routing its swap through swapLatLng. proof-trim-glow-path-pills S1 extracts the real syncCrGlow and its sector cases reddened under the helper neuter (receipt garden-batch06-proof-trim-glow-path-pills-r1)."
+    },
+    {
+     "id": "gesture:parts/create-pick.js:map:click",
+     "kind": "gesture",
+     "source": "derived: handler scan - the map click handler in parts/create-pick.js touches crSectorTap without dismissing it",
+     "status": "covered",
+     "note": "covered: the create map click still lands sectors through crSectorTap; proof-create-zoom-tapaway S2's tap case passes at final bytes and reddened under the swapLatLng neuter (receipt garden-batch06-proof-create-zoom-tapaway-r1)."
+    },
+    {
+     "id": "gesture:parts/create-pick.js:map:styledata",
+     "kind": "gesture",
+     "source": "derived: handler scan - the map styledata handler in parts/create-pick.js touches renderDraft without dismissing it",
+     "status": "covered",
+     "note": "covered: the styledata re-render still lands through renderDraft, whose swaps now route through the shared swapLatLng; drive251 passes 19/19 at final bytes on the real page."
+    }
+   ],
+   "files": {
+    "parts/app1.js": "6bbec108657d5d4c06fc0221140a3bb5c8a15eb2bb4fa595e6511fbd604bd1f9",
+    "parts/app2.js": "c629978875e2dba1e94a936669eed1a30155288cbeac331114cbed5cf5e78a36",
+    "parts/app3.js": "57e2e559b600ba467f4fbad180ca4eb5d4287ed32df6425a12b74c8b2b4ec7c7",
+    "parts/app4.js": "0ef988207966a434a41ae79aafbe062c902360951f1365cad2fe6eab7663fb6a",
+    "parts/app5.js": "b3d519fce0a97378ccb19e7346cc7184374541d618f8acbe6ac3bb97d5f348b1",
+    "parts/brand-snow.js": "2a421c3d4ac2c47455dae4988a4d7aea0204638a51e8a52b19c088e7f26e6db9",
+    "parts/create-cache.js": "8d0e79fe4756db53410a9e1ba75e3a95265630b2a0c919b41fa1f5ec905e5f23",
+    "parts/create-citydata.js": "b674f7b1b2066d46ac79cdf20658d5ba71ec4b5e0616f0ef92853486080248e1",
+    "parts/create-fetch.js": "7c3688ffd0e8a83f88377548654d4c65c5e43c49fdf81c1945a208a161e65f7a",
+    "parts/create-packs.js": "d99afd341ce70f2d0585a595d825a91b36622c2d4aa51514acade472c03e69d8",
+    "parts/create-pick.js": "095ca13f4b0f5935621ba642c4a2a544d8fe2ae12117cb0ded4c8d0cd6b4e558",
+    "parts/create-save.js": "f84ccb213df2c923a16a500603dc9b6b6e462058820f53c0a796bfbb2c731c99",
+    "parts/data.js": "b0ba66e297ee43e1caa4339ee607775ebf38cfeafd5c15bd8c0efcc0fae75545",
+    "parts/engine.js": "56e7ad61a19c938e7f3306ae50351b30be1f9db08554293f341f741f3dee5a26",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "c9e3ea877e127c056ca0d5ec35098ed2acc9647b56ec842a92acb3eae6ef66eb",
+    "parts/head.html": "050e58704f2fc3ac0da348ed1f710a1db7433a8f22bba6829d488d3ff84cd065",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "tests/sibling-census.json"
   }
  ]
 }

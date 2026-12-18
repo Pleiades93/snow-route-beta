@@ -139,6 +139,10 @@
       "parts/engine.js/<callback>/segLenM"
     ],
     [
+      "parts/app1.js/swapLatLng/<callback>@33767d65",
+      "parts/engine.js/<callback>/GJ/<callback>@33767d65"
+    ],
+    [
       "parts/app1.js/zeroMarks/<callback>@86cbda80",
       "parts/create-pick.js/crAlongSorter/<callback>@86cbda80"
     ],
@@ -149,34 +153,6 @@
     [
       "parts/app2.js/<callback>@e344627e",
       "parts/app2.js/<callback>@e344627e#2"
-    ],
-    [
-      "parts/app2.js/addReferenceLayers/<callback>@33767d65",
-      "parts/create-pick.js/crSectorTap/<callback>@33767d65"
-    ],
-    [
-      "parts/app2.js/addReferenceLayers/<callback>@33767d65",
-      "parts/create-pick.js/crSectorTap/<callback>@33767d65#2"
-    ],
-    [
-      "parts/app2.js/addReferenceLayers/<callback>@33767d65",
-      "parts/create-pick.js/renderDraft/<callback>@33767d65"
-    ],
-    [
-      "parts/app2.js/addReferenceLayers/<callback>@33767d65",
-      "parts/create-pick.js/renderDraft/<callback>@33767d65#2"
-    ],
-    [
-      "parts/app2.js/addReferenceLayers/<callback>@33767d65",
-      "parts/create-pick.js/syncCrGlow/<callback>@33767d65"
-    ],
-    [
-      "parts/app2.js/addReferenceLayers/<callback>@33767d65",
-      "parts/create-pick.js/syncCrGlow/<callback>@33767d65#2"
-    ],
-    [
-      "parts/app2.js/addReferenceLayers/<callback>@33767d65",
-      "parts/engine.js/<callback>/GJ/<callback>@33767d65"
     ],
     [
       "parts/app2.js/glUnifyLabels/<callback>@1c32a67f",
@@ -543,10 +519,6 @@
       "parts/create-fetch.js/crOverpassFetch/armStall/<callback>@59040031"
     ],
     [
-      "parts/create-packs.js/computeBoundaryEnds/r6",
-      "parts/create-packs.js/computeDeadEnds/r6"
-    ],
-    [
       "parts/create-packs.js/initUserPacks/<callback>@0104664c",
       "parts/create-packs.js/mergeUserPacks/<callback>@0104664c"
     ],
@@ -607,92 +579,8 @@
       "parts/create-pick.js/crRunCityTypeahead/<callback>@e33454ee"
     ],
     [
-      "parts/create-pick.js/crSectorTap/<callback>@33767d65",
-      "parts/create-pick.js/crSectorTap/<callback>@33767d65#2"
-    ],
-    [
-      "parts/create-pick.js/crSectorTap/<callback>@33767d65",
-      "parts/create-pick.js/renderDraft/<callback>@33767d65"
-    ],
-    [
-      "parts/create-pick.js/crSectorTap/<callback>@33767d65",
-      "parts/create-pick.js/renderDraft/<callback>@33767d65#2"
-    ],
-    [
-      "parts/create-pick.js/crSectorTap/<callback>@33767d65",
-      "parts/create-pick.js/syncCrGlow/<callback>@33767d65"
-    ],
-    [
-      "parts/create-pick.js/crSectorTap/<callback>@33767d65",
-      "parts/create-pick.js/syncCrGlow/<callback>@33767d65#2"
-    ],
-    [
-      "parts/create-pick.js/crSectorTap/<callback>@33767d65",
-      "parts/engine.js/<callback>/GJ/<callback>@33767d65"
-    ],
-    [
-      "parts/create-pick.js/crSectorTap/<callback>@33767d65#2",
-      "parts/create-pick.js/renderDraft/<callback>@33767d65"
-    ],
-    [
-      "parts/create-pick.js/crSectorTap/<callback>@33767d65#2",
-      "parts/create-pick.js/renderDraft/<callback>@33767d65#2"
-    ],
-    [
-      "parts/create-pick.js/crSectorTap/<callback>@33767d65#2",
-      "parts/create-pick.js/syncCrGlow/<callback>@33767d65"
-    ],
-    [
-      "parts/create-pick.js/crSectorTap/<callback>@33767d65#2",
-      "parts/create-pick.js/syncCrGlow/<callback>@33767d65#2"
-    ],
-    [
-      "parts/create-pick.js/crSectorTap/<callback>@33767d65#2",
-      "parts/engine.js/<callback>/GJ/<callback>@33767d65"
-    ],
-    [
-      "parts/create-pick.js/renderDraft/<callback>@33767d65",
-      "parts/create-pick.js/renderDraft/<callback>@33767d65#2"
-    ],
-    [
-      "parts/create-pick.js/renderDraft/<callback>@33767d65",
-      "parts/create-pick.js/syncCrGlow/<callback>@33767d65"
-    ],
-    [
-      "parts/create-pick.js/renderDraft/<callback>@33767d65",
-      "parts/create-pick.js/syncCrGlow/<callback>@33767d65#2"
-    ],
-    [
-      "parts/create-pick.js/renderDraft/<callback>@33767d65",
-      "parts/engine.js/<callback>/GJ/<callback>@33767d65"
-    ],
-    [
-      "parts/create-pick.js/renderDraft/<callback>@33767d65#2",
-      "parts/create-pick.js/syncCrGlow/<callback>@33767d65"
-    ],
-    [
-      "parts/create-pick.js/renderDraft/<callback>@33767d65#2",
-      "parts/create-pick.js/syncCrGlow/<callback>@33767d65#2"
-    ],
-    [
-      "parts/create-pick.js/renderDraft/<callback>@33767d65#2",
-      "parts/engine.js/<callback>/GJ/<callback>@33767d65"
-    ],
-    [
       "parts/create-pick.js/setChosen/<callback>@07176498",
       "parts/engine.js/<callback>/assignTiers/<callback>@07176498"
-    ],
-    [
-      "parts/create-pick.js/syncCrGlow/<callback>@33767d65",
-      "parts/create-pick.js/syncCrGlow/<callback>@33767d65#2"
-    ],
-    [
-      "parts/create-pick.js/syncCrGlow/<callback>@33767d65",
-      "parts/engine.js/<callback>/GJ/<callback>@33767d65"
-    ],
-    [
-      "parts/create-pick.js/syncCrGlow/<callback>@33767d65#2",
-      "parts/engine.js/<callback>/GJ/<callback>@33767d65"
     ],
     [
       "parts/engine.js/<callback>/bridgeStragglers/<callback:filter>/<callback>@76163de7",
