@@ -929,11 +929,12 @@ function lastResortConnect(edges, bands) {
         const LF = buildLocalFragmentComponents(edges, bands, V, fragCache);
         const myFrag = LF.frags.findIndex(f => f.ci === E.ci && (coordKey(f.pts[0]) === coordKey(E.pt) || coordKey(f.pts[f.pts.length - 1]) === coordKey(E.pt)));
         for (const q of quads) {
-          partners = nearChains.filter(nc => nc.ci !== E.ci && nc.pn.some(pt => inQ(signs(pt), q)));
-          if (myFrag >= 0 && partners.some(nc => LF.frags.some((f, fi) => f.ci === nc.ci && LF.comp[fi] === LF.comp[myFrag] && f.pts.some(pt => inQ(signs(pt), q))))) { satisfied = true; break; }
+          const inQuad = /** @param {AnyPoint} pt */ pt => inQ(signs(pt), q);
+          partners = nearChains.filter(nc => nc.ci !== E.ci && nc.pn.some(inQuad));
+          if (myFrag >= 0 && partners.some(nc => LF.frags.some((f, fi) => f.ci === nc.ci && LF.comp[fi] === LF.comp[myFrag] && f.pts.some(inQuad)))) { satisfied = true; break; }
           // its own chain, another fragment, carrying the other street -
           // paint that is continuous through the corner within one chain
-          if (myFrag >= 0 && LF.frags.some((f, fi) => fi !== myFrag && LF.comp[fi] === LF.comp[myFrag] && list[f.ci].mem.some(m => m.n === (E.meta.n === A ? B : A)) && f.pts.some(pt => inQ(signs(pt), q)))) { satisfied = true; break; }
+          if (myFrag >= 0 && LF.frags.some((f, fi) => fi !== myFrag && LF.comp[fi] === LF.comp[myFrag] && list[f.ci].mem.some(m => m.n === (E.meta.n === A ? B : A)) && f.pts.some(inQuad))) { satisfied = true; break; }
         }
         if (satisfied || !partners.length) continue;
 

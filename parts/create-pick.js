@@ -89,7 +89,7 @@ const DRAFT = {
   setChosen(name, rec, set) { // a full set stores as no entry: whole road stays the default, an untrimmed street carries no sector baggage
     draft.sectors = draft.sectors || {};
     if (set.size >= rec.parts.length) delete draft.sectors[name];
-    else draft.sectors[name] = [...set].sort((a, b) => a - b);
+    else draft.sectors[name] = [...set].sort(cmpAsc);
   },
   /** @param {string} name @returns {void} */
   dropTrim(name) { if (draft.sectors) delete draft.sectors[name]; }, // a trim leaves with its street (the removal) or with an abandoned restore point (the sector session's cancel, no-snapshot arm)

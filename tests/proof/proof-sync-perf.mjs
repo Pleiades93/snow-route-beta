@@ -52,6 +52,7 @@ const factory = new Function(`
   ${extract(app1, 'function projOnLine(')}
   ${extract(app1, 'function linePtAt(')}
   ${extract(app1, 'function sliceLine(')}
+  ${extract(app1, 'function cmpAsc(')}
   ${extract(app1, 'function finishJunctionCuts(')}
   ${extract(app1, 'function computeStretches(')}
   ${extract(app1, 'function computeRouteBox(')}

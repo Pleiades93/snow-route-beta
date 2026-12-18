@@ -5,7 +5,7 @@ function fmtStamp(iso) { const d = /** @type {any} */ (new Date(iso)); return is
 function buildReport() {
   /** @param {Record<string,string>} m @returns {(a: string, b: string) => number} */
   const byTime = /** @type {(m: Record<string, any>) => (a: string, b: string) => number} */ (m => (a, b) => String(m[a] || '').localeCompare(String(m[b] || '')));
-  const ts = [...doneSet].map(n => Date.parse(doneTimes[n])).filter(t => !isNaN(t)).sort((a, b) => a - b);
+  const ts = [...doneSet].map(n => Date.parse(doneTimes[n])).filter(t => !isNaN(t)).sort(cmpAsc);
   const L = ['Snow Route: snow log', 'Exported: ' + fmtStamp(new Date().toISOString()), 'Completed: ' + doneSet.size + ' of ' + STREETNAMES.length]; // the total derives from the route's street list
   if (ts.length) {
     const startMs = (runStart && runStart <= ts[0]) ? runStart : ts[0]; // one start for the whole log: the real clean start when recorded, the first completion only as fallback
@@ -626,7 +626,7 @@ const RESTORE = {
           v = JSON.stringify(Object.keys(pv).filter(nm => pv[nm] && (nameSet || STREETSET).has(nm))); // legacy done-set was a street->time map; migrate like the loader, filtered against the TARGET route's names
         } else if (shape === 'arr' ? !Array.isArray(pv) : !(pv && typeof pv === 'object' && !Array.isArray(pv))) { return false; }
         if (field === 'sess' && Array.isArray(pv) && pv.length > TRAIL_MAX) { // the caps enforced in validation (the stored value is the capped one); history stores whole, markers keep newest
-          const cs = [...new Set(pv.map(x => Number(x)).filter(x => Number.isFinite(x)))].sort((a, b) => a - b); v = JSON.stringify(cs.slice(Math.max(0, cs.length - TRAIL_MAX)));
+          const cs = [...new Set(pv.map(x => Number(x)).filter(x => Number.isFinite(x)))].sort(cmpAsc); v = JSON.stringify(cs.slice(Math.max(0, cs.length - TRAIL_MAX)));
         }
       }
       entries.push([targetKey, v]); return true;
@@ -1146,7 +1146,9 @@ const SET_PANES = ['setMainPane', 'setStatusPane', 'setJobPane', 'setChimePane',
 // Backup landing re-renders the debug switch from the runtime flag; main landing refreshes the last-backup line
 /** @param {string} id */
 function showSetPane(id) { for (const p of SET_PANES) $(p).classList.toggle('on', p === id); if (id === 'setMainPane') renderBakAge(); if (id === 'setBackupPane') renderSwitch($('swFixLog'), fixLogIsEnabled()); }
-$('setClose').addEventListener('click', () => $('setMenu').classList.remove('open'));
+/** @returns {void} */
+function closeSetMenu() { $('setMenu').classList.remove('open'); }
+$('setClose').addEventListener('click', closeSetMenu);
 $('setBack').addEventListener('click', () => { const onBackup = $('setBackupPane').classList.contains('on'); if (onBackup && xMode === 'text') showX('restore'); else if (onBackup && xMode === 'restore') showX('menu'); else showSetPane('setMainPane'); }); // Beta 1.89: one Back walks the backup tree up a level at a time; from the backup menu it lands on the settings main pane. Beta 1.170 (Carbon fix round Phase 2, C-06): the xMode walk belongs to the BACKUP pane alone - through 1.169 it ran wherever Back was pressed, so with xMode left at 'text'/'restore' by an earlier Backup visit, Back on any other Settings pane reset the hidden Backup view instead of returning to the main pane.
 $('exportBtn').addEventListener('click', ev => { if (!tapGuard('exportBtn', ev)) return; openExport(); });
 function noteExported() { // the 'Last backup' stamp rides the export record as one added field, stamped only at a successful hand-off
@@ -1186,7 +1188,7 @@ async function shareRecovery(viaFallback) {
   if (navigator.share) { try { await navigator.share({ text: b }); backupHandedOff('shared'); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
   dl(new Blob([b], { type: 'application/json' }), 'snowroute-recovery.json'); backupHandedOff('downloaded');
 }
-$('updBtn').addEventListener('click', () => $('setMenu').classList.remove('open')); // the menu steps aside for the update check: its result reads in the System Health version row
+$('updBtn').addEventListener('click', closeSetMenu); // the menu steps aside for the update check: its result reads in the System Health version row
 
 // ===== SETTINGS PANES ===== six panes on the blue takeover; the behaviour settings themselves live in app1
 function bakAgeText() { // the Backup button's second line, from the export stamp (LS.exp's exportedAt, written by noteExported at every successful hand-off)

@@ -7604,6 +7604,162 @@
    "red": "drive225 F5, F6, F7 and F8 failed exactly (each member computed block in its on state); F2-F4 stayed green",
    "green": "drive225 F0-F8 pass at final bytes; only G6 fails, the recorded rig-local geometry shape that fails identically on pristine main on this rig (CI is its judge)",
    "issued": "2026-12-17 garden-batch08"
+  },
+  {
+   "id": "garden-batch09-drive225-r1",
+   "check": "tests/browser/drive225.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive225.mjs": "d19485950ccbae266f147ee7d146631d9e0ac9bbcc4a2671760f36719a3c69da"
+   },
+   "mutation": "the #brandLayer.off and #brandLayer.parked selectors dropped from the grouped display:none rule in parts/head.html",
+   "red": "drive225 F9 and F10 failed exactly (the brand layer computed flex under both classes); F1-F8 stayed green; G6 also failed, its recorded rig-local shape",
+   "green": "drive225 F0-F10 pass at final bytes; only G6 fails, the recorded rig-local geometry shape that fails identically on pristine main on this rig (CI is its judge)",
+   "issued": "2026-12-17 garden-batch09"
+  },
+  {
+   "id": "garden-batch09-drive196-r1",
+   "check": "tests/browser/drive196.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive196.mjs": "092c0ff56f661cf29d103ce77344b05871a4c5187781b5626c61c1e6d23abf1d"
+   },
+   "mutation": "closeSetMenu in parts/app4.js neutered to a no-op",
+   "red": "drive196 T3 failed: the Settings sequence read the menu open at all ten reads, the close never landed; T4 and T5 cascaded from the stuck-open menu (13/16 checks)",
+   "green": "drive196 16/16 checks at final bytes",
+   "issued": "2026-12-17 garden-batch09"
+  },
+  {
+   "id": "garden-batch09-proof-1302-r1",
+   "check": "tests/proof/proof-1302.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-1302.mjs": "7396cf6a7fd2993bc6a6ccef84d0d36f03475d48b127479b965e099f8e26dce4"
+   },
+   "mutation": "the inQuad predicate in engine.js lastResortConnect neutered to always-false",
+   "red": "proof-1302 failed exactly its head and tail band-interior landing cases (7 passed, 2 failed)",
+   "green": "proof-1302 passes at final bytes (full set: proofs 113/113)",
+   "issued": "2026-12-17 garden-batch09"
+  },
+  {
+   "id": "garden-batch09-proof-1272-r1",
+   "check": "tests/proof/proof-1272.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-1272.mjs": "a688cc5de7353026ffb155f43c68627e335cbdf738edc4857f0fdd4ff2253506"
+   },
+   "mutation": "cmpAsc in parts/app1.js reversed (return b - a)",
+   "red": "proof-1272 failed exactly its session-marker control case (the capped list came back newest-first: first 1762007999)",
+   "green": "proof-1272 passes at final bytes (full set: proofs 113/113)",
+   "issued": "2026-12-17 garden-batch09"
+  },
+  {
+   "id": "garden-batch09-trim-glow-r1",
+   "check": "tests/proof/proof-trim-glow-path-pills.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-trim-glow-path-pills.mjs": "5249762414bfb880a5b07dc1bcd8971ccec35878bddd5d42e5abe9801bf1bfa2"
+   },
+   "mutation": "cmpAsc in parts/app1.js reversed (return b - a)",
+   "red": "proof-trim-glow-path-pills crashed in its glow-path section (exit 1): the reversed cuts left a stretch part undefined where the section reads part ends",
+   "green": "proof-trim-glow-path-pills passes at final bytes (full set: proofs 113/113)",
+   "issued": "2026-12-17 garden-batch09"
+  },
+  {
+   "id": "garden-batch09-judging-fixtures-r1",
+   "check": "tests/browser/selftest-judging-fixtures.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/selftest-judging-fixtures.mjs": "b38f1972bda48c1942c55570a5e4186d37af8c3f9e39bca77fc5a2c54c0a24a4"
+   },
+   "mutation": "cmpAsc in parts/app1.js reversed (return b - a)",
+   "red": "selftest-judging-fixtures failed F4 and F4b: the kept-cut splits moved off 30 m and 59 m",
+   "green": "selftest-judging-fixtures passes at final bytes",
+   "issued": "2026-12-17 garden-batch09"
+  },
+  {
+   "id": "garden-batch09-nv1152-r1",
+   "check": "tests/browser/selftest-nv1152.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/selftest-nv1152.mjs": "dff475aefba1f14d999397908c3e75345b82fd7e3fba1647034875c152fa9705"
+   },
+   "mutation": "cmpAsc in parts/app1.js reversed (return b - a)",
+   "red": "selftest-nv1152 failed all three NV2 parity digests (Route 5W, junction grid, dense work grid): 17 passed, 3 failed",
+   "green": "selftest-nv1152 passes at final bytes",
+   "issued": "2026-12-17 garden-batch09"
+  },
+  {
+   "id": "garden-batch09-proof-anchors-r1",
+   "check": "tests/proof/proof-anchors.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/proof/proof-anchors.mjs": "ac863e8bfda10a765ffb4cc2fb9ca7ac7ebd23524c59f0c63ac0e546296e226d"
+   },
+   "mutation": "the tree mid-batch: parts carried the shared cmpAsc helper (garden batch 9) while this check's extraction prelude did not yet carry it",
+   "red": "failed with ReferenceError: cmpAsc is not defined in the batch's first full proof run (107/113)",
+   "green": "proof-anchors passes at final bytes with cmpAsc in its prelude (full set: proofs 113/113)",
+   "issued": "2026-12-17 garden-batch09"
+  },
+  {
+   "id": "garden-batch09-proof-topo-ends-r1",
+   "check": "tests/proof/proof-topo-ends.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/proof/proof-topo-ends.mjs": "473fc81b7c62599b743cb06bd9f2bdb85dac2015f1d23407603317b1d8bbdfe7"
+   },
+   "mutation": "the tree mid-batch: parts carried the shared cmpAsc helper (garden batch 9) while this check's extraction prelude did not yet carry it",
+   "red": "failed with ReferenceError: cmpAsc is not defined in the batch's first full proof run (107/113)",
+   "green": "proof-topo-ends passes at final bytes with cmpAsc in its prelude (full set: proofs 113/113)",
+   "issued": "2026-12-17 garden-batch09"
+  },
+  {
+   "id": "garden-batch09-proof-sync-perf-r1",
+   "check": "tests/proof/proof-sync-perf.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/proof/proof-sync-perf.mjs": "bc88b06894fea1021b9d2d7d61cffb1bfc55441924845b064ee3d635dce0c042"
+   },
+   "mutation": "the tree mid-batch: parts carried the shared cmpAsc helper (garden batch 9) while this check's extraction prelude did not yet carry it",
+   "red": "failed with ReferenceError: cmpAsc is not defined in the batch's first full proof run (107/113)",
+   "green": "proof-sync-perf passes at final bytes with cmpAsc in its prelude (full set: proofs 113/113)",
+   "issued": "2026-12-17 garden-batch09"
+  },
+  {
+   "id": "garden-batch09-proof-mut-pace-r1",
+   "check": "tests/proof/proof-mut-pace.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/proof/proof-mut-pace.mjs": "5f721e1734efc8f20062166563c33969d835bab1793495dfdb73a0e3f81ad356"
+   },
+   "mutation": "the tree mid-batch: parts carried the shared cmpAsc helper (garden batch 9) while this check's extraction prelude did not yet carry it",
+   "red": "failed with ReferenceError: cmpAsc is not defined in the batch's first full proof run (107/113)",
+   "green": "proof-mut-pace passes at final bytes with cmpAsc in its sandbox (full set: proofs 113/113)",
+   "issued": "2026-12-17 garden-batch09"
+  },
+  {
+   "id": "garden-batch09-pack-expect-r1",
+   "check": "tests/browser/pack-expect.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/pack-expect.mjs": "57f38cc566dae7091d107f23eeb6599debc89a0ee1018b199c962ebfeeab3797"
+   },
+   "mutation": "pack-expect's extraction prelude at its pre-batch form, run against parts carrying the shared cmpAsc helper",
+   "red": "ReferenceError: cmpAsc is not defined (observed this session with the prelude line removed)",
+   "green": "pack-expect exits 0 at final bytes with cmpAsc in its prelude",
+   "issued": "2026-12-17 garden-batch09"
+  },
+  {
+   "id": "garden-batch09-drive225-r2",
+   "check": "tests/browser/drive225.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive225.mjs": "17353de5a4d4d8058a3c0dde105c92f24c1edc3bf2fc10b9f6c6b43f7ad7a1c1"
+   },
+   "mutation": "the #brandLayer.parked selector alone dropped from the grouped display:none rule in parts/head.html, then the #brandLayer.off selector alone dropped; each break staged separately and restored byte-identical",
+   "red": "parked-only drop: drive225 F10 failed exactly while F9 stayed green; off-only drop: F9 failed exactly while F10 stayed green. Under the r1 fixture the parked-only drop left F10 green, masked by the .off the boot leaves on the layer",
+   "green": "drive225 F0-F10 pass at final bytes; only G6 fails, the recorded rig-local geometry shape that fails identically on pristine main on this rig (CI is its judge)",
+   "issued": "2026-12-18 garden-batch09 finisher"
   }
  ]
 }

@@ -23,8 +23,12 @@ const f0b = await J(`({ ico: getComputedStyle($('bannerIco')).display, line: get
 ok('F1 an unloaded banner icon and an empty banner line take no box (the :empty rules)', !!f0b && f0b.icoEmpty === true && f0b.lineEmpty === true && f0b.ico === 'none' && f0b.line === 'none');
 const dg = await J(`(() => { const disp = el => el ? getComputedStyle(el).display : 'missing';
 const pair = (el, cls, host) => { const out = { off: disp(el) }; (host || el).classList.add(cls); out.on = disp(el); (host || el).classList.remove(cls); return out; };
+const brand = (() => { const el = $('brandLayer'); const out = {}; const saved = el.className;
+el.classList.remove('off', 'parked', 'cut');
+for (const cls of ['off', 'parked']) { el.classList.add(cls); out[cls] = disp(el); el.classList.remove(cls); }
+el.className = saved; return out; })();
 return { warn: pair($('warn'), 'storage-bad', document.body), xPreBar: pair($('xPreBar'), 'on'), createResults: pair($('createResults'), 'on'),
-rmPane: pair(document.querySelector('.rmPane'), 'on'), createBar: pair($('createBar'), 'on'), crClear: pair($('crClear'), 'on'), csheet: pair(document.querySelector('.csheet'), 'on') }; })()`);
+rmPane: pair(document.querySelector('.rmPane'), 'on'), createBar: pair($('createBar'), 'on'), crClear: pair($('crClear'), 'on'), csheet: pair(document.querySelector('.csheet'), 'on'), brand }; })()`);
 ok('F2 the storage warning is display:block only while the body carries storage-bad (the grouped block rule)', dg.warn.off === 'none' && dg.warn.on === 'block');
 ok('F3 the export progress bar is display:block only in its .on state (the grouped block rule)', dg.xPreBar.off === 'none' && dg.xPreBar.on === 'block');
 ok('F4 the city results card is display:block only in its .on state (the grouped block rule)', dg.createResults.off === 'none' && dg.createResults.on === 'block');
@@ -32,6 +36,8 @@ ok('F5 a menu pane is display:flex only in its .on state (the grouped flex rule)
 ok('F6 the create bar is display:flex only in its .on state (the grouped flex rule)', dg.createBar.off === 'none' && dg.createBar.on === 'flex');
 ok('F7 the create clear disc is display:flex only in its .on state (the grouped flex rule)', dg.crClear.off === 'none' && dg.crClear.on === 'flex');
 ok('F8 a create sheet is display:flex only in its .on state (the grouped flex rule)', dg.csheet.off === 'none' && dg.csheet.on === 'flex');
+ok('F9 the brand layer takes no box while it carries .off (the grouped none rule)', dg.brand.off === 'none');
+ok('F10 the brand layer takes no box while it carries .parked (the grouped none rule)', dg.brand.parked === 'none');
 const base = JSON.parse(await ev(`(() => { const part = STRETCH.Velmar.parts[0]; const mid = part[Math.floor(part.length / 2)]; return JSON.stringify({ lat: mid[0], lng: mid[1] }); })()`));
 await ev(`(() => { window.__wpCalls = 0; window.__wpOk = null; navigator.geolocation.watchPosition = (ok2) => { window.__wpCalls++; window.__wpOk = ok2; return 4242; }; 
 navigator.geolocation.clearWatch = () => {}; window.__feed = { on: false, lat: ${base.lat}, lng: ${base.lng} }; 
