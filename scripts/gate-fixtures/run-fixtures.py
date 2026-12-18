@@ -566,7 +566,7 @@ with tempfile.TemporaryDirectory() as td:
     # environment names the fixture registry plus this tree as the
     # canonical coordinates, so the vendored pair is generated from
     # the fixture registry itself.
-    def sync_tree(name):
+    def sync_tree(name, probes=None):
         env = push_tree2(t / name, parts={"a.js": "A", "b.js": "B"}, changelog="## Beta 1.0\n",
                          tracker="AB", index="shell Beta 1.0 AB")
         w(t / name / "scripts" / "sync-fix-checks.py",
@@ -576,6 +576,8 @@ with tempfile.TemporaryDirectory() as td:
         # maintainer machine - naming it broke this case in CI,
         # PR #197's first vendored head).
         w(t / name / "fixture-runner.py", "fixture runner\n")
+        if probes is not None:
+            w(t / name / "fixture-registry.json", json.dumps({"checks": probes}))
         env = {**env, "SNOW_FIX_CHECKS_REPO_ROOT": str(t / name),
                "SNOW_FIX_CHECKS_RUNNER": str(t / name / "fixture-runner.py")}
         proc = subprocess.run([PY, str(t / name / "scripts" / "sync-fix-checks.py"),
@@ -594,18 +596,12 @@ with tempfile.TemporaryDirectory() as td:
     # Decoupling: an excluded-only canonical edit stays in sync;
     # a subset probe change refuses until re-synced.
     def sync_tree2(name):
-        env = sync_tree(name)
         w(t / "goal-side" / "projection.md", "DELIVERY ONE TWO\n")
-        w(t / name / "fixture-registry.json", json.dumps({"checks": [
+        return sync_tree(name, probes=[
             {"id": "fixture-probe-a", "type": "grep_present",
              "file": str(t / name / "parts" / "a.js"), "pattern": "A"},
             {"id": "fixture-probe-excluded", "type": "grep_present",
-             "file": "goal-side/projection.md", "pattern": "ONE"}]}))
-        proc = subprocess.run([PY, str(t / name / "scripts" / "sync-fix-checks.py"),
-                               str(t / name)], capture_output=True, text=True,
-                              timeout=120, env={**os.environ, **env})
-        assert proc.returncode == 0, proc.stdout + proc.stderr
-        return env
+             "file": "goal-side/projection.md", "pattern": "ONE"}])
     dec_env = sync_tree2("syncdecoupled")
     dec_reg = json.loads((t / "syncdecoupled" / "fixture-registry.json").read_text())
     dec_reg["checks"][1]["pattern"] = "TWO"

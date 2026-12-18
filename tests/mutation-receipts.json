@@ -7870,6 +7870,19 @@
    "red": "gate-fixtures suite at final bytes with the mutated judge: 'push: an excluded-only canonical edit still pushes (registry sync gate decoupling)' got exit 1, want 0 - 210 pass, 1 fail (round scratch fixtures-red2.log)",
    "green": "gate-fixtures suite at final bytes: 211 pass, 0 fail (round scratch fixtures-green2.log)",
    "issued": "2026-12-18"
+  },
+  {
+   "id": "registry-sync-decouple-fixtures-r3",
+   "check": "scripts/gate-fixtures/run-fixtures.py",
+   "kind": "mutation",
+   "files": {
+    "scripts/gate-fixtures/run-fixtures.py": "b5475a0327ccef85977038fe78ce034a94a440af431a5d325e4e409e4a677267",
+    "scripts/sync-fix-checks.py": "d2178b8de7c617bf66ae14f847b52f41c1d9ff0c2841ec9a8a655b3e3cf12528"
+   },
+   "mutation": "scripts/sync-fix-checks.py restored to the pre-round whole-file stamp keying (canonical_registry_sha256 over the whole canonical registry file)",
+   "red": "gate-fixtures suite at final bytes with the mutated judge: 'push: an excluded-only canonical edit still pushes (registry sync gate decoupling)' got exit 1, want 0 - 210 pass, 1 fail (round scratch fixtures-red3.log)",
+   "green": "gate-fixtures suite at final bytes: 211 pass, 0 fail (round scratch fixtures-green3.log); registry runner at final bytes 2065/2065",
+   "issued": "2026-12-18"
   }
  ]
 }
