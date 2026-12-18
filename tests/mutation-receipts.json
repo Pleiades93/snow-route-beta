@@ -7748,6 +7748,18 @@
    "red": "ReferenceError: cmpAsc is not defined (observed this session with the prelude line removed)",
    "green": "pack-expect exits 0 at final bytes with cmpAsc in its prelude",
    "issued": "2026-12-17 garden-batch09"
+  },
+  {
+   "id": "garden-batch09-drive225-r2",
+   "check": "tests/browser/drive225.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive225.mjs": "17353de5a4d4d8058a3c0dde105c92f24c1edc3bf2fc10b9f6c6b43f7ad7a1c1"
+   },
+   "mutation": "the #brandLayer.parked selector alone dropped from the grouped display:none rule in parts/head.html, then the #brandLayer.off selector alone dropped; each break staged separately and restored byte-identical",
+   "red": "parked-only drop: drive225 F10 failed exactly while F9 stayed green; off-only drop: F9 failed exactly while F10 stayed green. Under the r1 fixture the parked-only drop left F10 green, masked by the .off the boot leaves on the layer",
+   "green": "drive225 F0-F10 pass at final bytes; only G6 fails, the recorded rig-local geometry shape that fails identically on pristine main on this rig (CI is its judge)",
+   "issued": "2026-12-18 garden-batch09 finisher"
   }
  ]
 }
