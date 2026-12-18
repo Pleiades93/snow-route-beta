@@ -5,7 +5,7 @@ function fmtStamp(iso) { const d = /** @type {any} */ (new Date(iso)); return is
 function buildReport() {
   /** @param {Record<string,string>} m @returns {(a: string, b: string) => number} */
   const byTime = /** @type {(m: Record<string, any>) => (a: string, b: string) => number} */ (m => (a, b) => String(m[a] || '').localeCompare(String(m[b] || '')));
-  const ts = [...doneSet].map(n => Date.parse(doneTimes[n])).filter(t => !isNaN(t)).sort(cmpAsc);
+  const ts = doneTsSorted();
   const L = ['Snow Route: snow log', 'Exported: ' + fmtStamp(new Date().toISOString()), 'Completed: ' + doneSet.size + ' of ' + STREETNAMES.length]; // the total derives from the route's street list
   if (ts.length) {
     const startMs = (runStart && runStart <= ts[0]) ? runStart : ts[0]; // one start for the whole log: the real clean start when recorded, the first completion only as fallback
@@ -289,7 +289,7 @@ function clearTrailAll() { // the clearing stays as a callable piece (guard, sto
 function countUnknownNames(parsed, packs = ROUTE_PACKS) { // unknown-name count: from the RAW backup, each name once, judged per route against its own pack's streets
   const bad = new Set();
   /** @param {string} id @returns {Set<string>} */
-  const setFor = id => { const p = packs.find(x => x.id === id); return p ? new Set(Object.keys(p.roads || {})) : new Set(); }; // use the definition that will govern the destination, including newly added routes
+  const setFor = id => { const p = packs.find(idEq(id)); return p ? new Set(Object.keys(p.roads || {})) : new Set(); }; // use the definition that will govern the destination, including newly added routes
   /** @param {any} data @param {Set<string>} set */
   const scanData = (data, set) => {
     /** @param {any} n */

@@ -33,7 +33,8 @@ const t = (name, cond) => { if (cond) pass++; else { fail++; console.log('FAIL',
 // same one round 112 pinned: the rebuild flush returns setNoteText's
 // .ok, never the truthy outcome object.
 {
-  const setNoteText = extract(app3, 'function setNoteText(n, txt) {', 'function flagText', 'setNoteText');
+  const isNoteEntry = extract(app3, 'function isNoteEntry(f) {', 'function noteEntry', 'isNoteEntry');
+  const setNoteText = isNoteEntry + extract(app3, 'function setNoteText(n, txt) {', 'function flagText', 'setNoteText');
   const ownerSrc = extract(app2, 'const NOTEEDIT = {', '\n};', 'NOTEEDIT owner') + '\n};';
   const declLine = lineOf(app2, 'let noteFlushed = false', 'noteFlushed declaration');
   const flushLine = lineOf(app2, 'NOTEEDIT.flushRebuild(draft, draftFor)', 'note flush line');

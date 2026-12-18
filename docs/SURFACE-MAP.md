@@ -197,6 +197,23 @@ through GL_HOST (the engine surface grows to 16 names).
 No surface, element or behaviour changed. Map reviewed;
 no update needed beyond this note.
 
+GARDEN CAMPAIGN BATCH 11 (2026-12-18): clone burn-down -
+the done-timestamp chain shared as doneTsSorted plus
+validTs in app1 (buildSnap, buildReport, dur), the id
+predicate shared as idEq in app1 (glUnifyLabels,
+countUnknownNames), the drag velocity window read
+shared as velWindowSample in app1 (sheet drag, create
+panel drag), the note-entry hunt shared as isNoteEntry
+in app3, the junction predicate isB local to
+clipEndAtJunction and the sameRoadAs factory in
+engine.js, and two flex:1 rules grouped in head.html
+(the proof-pinned #selBtn solo stands). No surface,
+element or behaviour changed. Map reviewed; no update
+needed beyond this note. A review pass then compacted
+the helper declarations (parts net +12 to +7) and
+re-voiced the new proofs' headers as rationales; the
+surfaces above are unchanged by it.
+
 GARDEN CAMPAIGN BATCH 10 (2026-12-18): clone burn-down -
 the empty callback () => {} shared as noop in app1 across
 seven seats in app3, app4 and app5 (five promise catches
