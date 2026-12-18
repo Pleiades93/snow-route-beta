@@ -228,6 +228,18 @@ the create sorter fallback, the snow stubs). No
 surface, element or behaviour changed. Map reviewed;
 no update needed beyond this note.
 
+REDUCED-MOTION REFORMAT (2026-12-18): the first
+prefers-reduced-motion block in head.html, written as
+one 2,334-char line, spread into the one-rule-per-line
+layout the rest of the sheet uses - the parsed rule
+set is byte-identical before and after (12 rules, same
+selectors, declarations and order), so the clone
+pairs inside it are reachable by the garden batches
+at last. Six over-limit comments were trimmed to
+their reason under the limits judge. No surface,
+element or behaviour changed. Map reviewed; no update
+needed beyond this note.
+
 GARDEN CAMPAIGN BATCH 13 (2026-12-18): clone burn-down -
 the pack writers' turn deferred shared as one nested
 deferred in app5's takePackWriteTurn (the Web Lock

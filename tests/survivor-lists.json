@@ -8058,6 +8058,18 @@
     "parts/engine.js": "49d3952588fbb194fb44b1a3e7097e8ee2c4b24d5c3d0c9781fee2e4dd7e879b"
    },
    "issued": "2026-12-18 garden-batch13"
+  },
+  {
+   "id": "reduced-motion-reformat-2026-12-18",
+   "kind": "no-cut",
+   "reason": "Reformat only: the first prefers-reduced-motion block in parts/head.html was spread one rule per line; the parsed rule set is byte-identical before and after (diff zero) - nothing removed, ported or restructured.",
+   "changed": [
+    "parts/head.html"
+   ],
+   "files": {
+    "parts/head.html": "ae92eebb3492a41a0b1985775533d57660c8e5bfc60e044aec40293ddf05cb66"
+   },
+   "issued": "2026-12-18 reduced-motion-reformat"
   }
  ]
 }
