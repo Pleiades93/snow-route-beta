@@ -176,6 +176,7 @@ const sandbox = {
   toast: () => {},
   renderStatus: () => {},
   syncWake: () => {}, // #176: the handler syncs the wake want at its running flips; the wake gate itself is app3's, judged by drive123 A8e
+  noop: () => {}, // app1's shared empty callback, stubbed to its contract: it does nothing by definition
   __harness: harness
 };
 sandbox.window = sandbox;

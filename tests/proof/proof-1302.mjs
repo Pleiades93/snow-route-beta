@@ -26,7 +26,7 @@ const context = vm.createContext({
 });
 const run = vm.runInContext([
   ...['XYOf', 'coordKey'].map(name => engine.match(new RegExp('^const ' + name + ' = [^;]+;', 'm'))[0]),
-  ...['segCross', 'lineHit', 'junctionPairFrame', 'properCross', 'buildLocalFragmentComponents', 'findLocalRepairCandidates', 'allowsJunctionRepair', 'lastResortConnect'].map(name => extractFn(engine, 'function ' + name + '(')),
+  ...['segCross', 'lineHit', 'junctionPairFrame', 'properCross', 'buildLocalFragmentComponents', 'findLocalRepairCandidates', 'allowsJunctionRepair', 'lastResortConnect', 'endName'].map(name => extractFn(engine, 'function ' + name + '(')),
   extractFn(app1, 'function ptSegM('), 'H.ptSegM = ptSegM;', 'lastResortConnect;',
 ].join('\n'), context);
 let pass = 0, fail = 0;

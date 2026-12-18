@@ -133,7 +133,7 @@ async function bootUpdateCheck() { // fired by the picker arm once the reveal se
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js').catch(/** @type {(e: any) => void} */ (e => { window.__swErr = (e && e.name) || 'error'; })); // a refused registration records why: the preload refuses to run without the worker and can say why
   // ask to exempt this origin's data from eviction; the answer is recorded and surfaced by the Status row
-  if (navigator.storage && navigator.storage.persist) { try { navigator.storage.persist().then(v => { storagePersist = (v === true); }).catch(() => {}); } catch (e) {} }
+  if (navigator.storage && navigator.storage.persist) { try { navigator.storage.persist().then(v => { storagePersist = (v === true); }).catch(noop); } catch (e) {} }
   // a first boot is not worker-controlled and caches nothing: once controlled, warm both style files through the worker
   window.__warm = 'pending';
   navigator.serviceWorker.ready.then(async () => {
@@ -147,7 +147,7 @@ if ('serviceWorker' in navigator) {
       // pre-warm the other theme's sprites: a flip's only network fetch, so the first flip never waits
       try { const otherKey = isNight() ? 'day' : 'night';
       const oSpr = GL_STYLES[otherKey] && (Array.isArray(GL_STYLES[otherKey].sprite) ? GL_STYLES[otherKey].sprite[0].url : GL_STYLES[otherKey].sprite);
-      if (oSpr) { window.__spriteWarm = otherKey; for (const suf of ['.json', '.png', '@2x.json', '@2x.png']) fetch(oSpr + suf).catch(() => {}); } } catch (e) {}
+      if (oSpr) { window.__spriteWarm = otherKey; for (const suf of ['.json', '.png', '@2x.json', '@2x.png']) fetch(oSpr + suf).catch(noop); } } catch (e) {}
     } catch (e) { window.__warm = 'error:' + (e && e.message || e); }
   }).catch(() => { window.__warm = 'no-worker'; });
 }
@@ -189,7 +189,7 @@ function anyPreloadRecord() { // ever downloaded under any route? Every route's 
   return ROUTE_PACKS.some(p => !!parseJ(lsGet(routeKeys(/** @type {string} */ (p.id)).pre), null));
 }
 /** @returns {Promise<any>} */
-async function migratePack() { let migRelease = () => {}; // the move, honestly: only manifest entries migrate, strays are pruned, and the flag sets only after verification
+async function migratePack() { let migRelease = noop; // the move, honestly: only manifest entries migrate, strays are pruned, and the flag sets only after verification
   try {
     migRelease = await takePackWriteTurn(); if (!('caches' in window)) return { ok: false, why: 'nocache' };
     const list = preloadUrlList();
@@ -392,7 +392,7 @@ function prefetchIntroTiles(b, zoom) { // the ruled prefetch: a user-initiated f
       const last = 2 ** z - 1;
       for (let x = Math.max(0, west - 1); x <= Math.min(last, east + 1); x++) { // one-tile ring: the 45-degree seat sees past the flat fit
         for (let y = Math.max(0, north - 1); y <= Math.min(last, south + 1); y++) {
-          for (const tpl of src.tiles) fetch(tpl.replace('{z}', z).replace('{x}', x).replace('{y}', y)).catch(() => {});
+          for (const tpl of src.tiles) fetch(tpl.replace('{z}', z).replace('{x}', x).replace('{y}', y)).catch(noop);
         }
       }
     }

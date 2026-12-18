@@ -18195,6 +18195,170 @@
     "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
    },
    "issued": "2026-12-17 garden-batch09"
+  },
+  {
+   "id": "garden-batch10",
+   "kind": "app",
+   "anchors": {
+    "elements": [],
+    "functions": [
+     "noop",
+     "endName",
+     "startCompass",
+     "doRestore",
+     "migratePack",
+     "prefetchIntroTiles",
+     "buildJunctions",
+     "junctionPairs",
+     "bridgeStragglers",
+     "lastResortConnect",
+     "clipStrandEnds",
+     "fillCornerLinks"
+    ],
+    "guards": []
+   },
+   "changed": [
+    "parts/app1.js",
+    "parts/app3.js",
+    "parts/app4.js",
+    "parts/app5.js",
+    "parts/engine.js"
+   ],
+   "rows": [
+    {
+     "id": "caller:bridgeStragglers:parts/engine.js:buildFamilies",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - bridgeStragglers() is called from buildFamilies in parts/engine.js",
+     "status": "covered",
+     "note": "covered: the host's only change is .map(e => e.n) -> .map(endName), body-identical; the endName neuter (return '') reddened proof-topo-vertices and five sibling engine proofs this batch (receipt garden-batch10-endname-r1), and the full battery drives buildFamilies on every route build."
+    },
+    {
+     "id": "caller:buildJunctions:parts/engine.js:bridgeStragglers",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - buildJunctions() is called from bridgeStragglers in parts/engine.js",
+     "status": "covered",
+     "note": "covered: same endName substitution inside buildJunctions; the neuter reddened proof-1302 and proof-topo-vertices (receipt garden-batch10-endname-r1)."
+    },
+    {
+     "id": "caller:buildJunctions:parts/engine.js:clipEndAtJunction",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - buildJunctions() is called from clipEndAtJunction in parts/engine.js",
+     "status": "covered",
+     "note": "covered: same endName substitution inside buildJunctions; the neuter reddened proof-1302 and proof-topo-vertices (receipt garden-batch10-endname-r1)."
+    },
+    {
+     "id": "caller:buildJunctions:parts/engine.js:clipPieces",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - buildJunctions() is called from clipPieces in parts/engine.js",
+     "status": "covered",
+     "note": "covered: same endName substitution inside buildJunctions; the neuter reddened proof-1302 and proof-topo-vertices (receipt garden-batch10-endname-r1)."
+    },
+    {
+     "id": "caller:buildJunctions:parts/engine.js:flush",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - buildJunctions() is called from flush in parts/engine.js",
+     "status": "covered",
+     "note": "covered: same endName substitution inside buildJunctions; the neuter reddened proof-1302 and proof-topo-vertices (receipt garden-batch10-endname-r1)."
+    },
+    {
+     "id": "caller:buildJunctions:parts/engine.js:lastResortConnect",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - buildJunctions() is called from lastResortConnect in parts/engine.js",
+     "status": "covered",
+     "note": "covered: same endName substitution inside buildJunctions; proof-1302 characterizes lastResortConnect and reddened under the neuter (receipt garden-batch10-endname-r1)."
+    },
+    {
+     "id": "caller:clipStrandEnds:parts/engine.js:buildFamilies",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - clipStrandEnds() is called from buildFamilies in parts/engine.js",
+     "status": "covered",
+     "note": "covered: the host's only change is .map(e => e.n) -> .map(endName), body-identical; the neuter reddened proof-1302, proof-mergestrands-score and proof-leftside-removal-b05 among others (receipt garden-batch10-endname-r1)."
+    },
+    {
+     "id": "caller:doRestore:parts/app4.js:xFile:change",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - doRestore() is called from xFile:change in parts/app4.js",
+     "status": "covered",
+     "note": "covered: doRestore's only change is .catch(() => {}) -> .catch(noop); proof-noop-seats pins the catch contract and this seat (receipt garden-batch10-noop-r1); the restore drives judge the full flow in the battery."
+    },
+    {
+     "id": "caller:doRestore:parts/app4.js:xImp:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - doRestore() is called from xImp:click in parts/app4.js",
+     "status": "covered",
+     "note": "covered: same noop catch seat inside doRestore; proof-noop-seats pins the catch contract and this seat (receipt garden-batch10-noop-r1); the restore drives judge the full flow in the battery."
+    },
+    {
+     "id": "caller:fillCornerLinks:parts/engine.js:buildFamilies",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - fillCornerLinks() is called from buildFamilies in parts/engine.js",
+     "status": "covered",
+     "note": "covered: the host's only change is .map(e => e.n) -> .map(endName), body-identical; the neuter reddened the six engine proofs (receipt garden-batch10-endname-r1)."
+    },
+    {
+     "id": "caller:junctionPairs:parts/engine.js:buildFamilies",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - junctionPairs() is called from buildFamilies in parts/engine.js",
+     "status": "covered",
+     "note": "covered: the host's only change is .map(e => e.n) -> .map(endName), body-identical; the neuter reddened proof-topo-vertices among others (receipt garden-batch10-endname-r1)."
+    },
+    {
+     "id": "caller:junctionPairs:parts/engine.js:throughOK",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - junctionPairs() is called from throughOK in parts/engine.js",
+     "status": "covered",
+     "note": "covered: same endName substitution inside junctionPairs; the neuter reddened proof-topo-vertices (receipt garden-batch10-endname-r1)."
+    },
+    {
+     "id": "caller:lastResortConnect:parts/engine.js:buildFamilies",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - lastResortConnect() is called from buildFamilies in parts/engine.js",
+     "status": "covered",
+     "note": "covered: two .map(e => e.n) seats inside lastResortConnect now ride endName; proof-1302 is this function's characterization and reddened exactly under the neuter (receipt garden-batch10-endname-r1)."
+    },
+    {
+     "id": "caller:migratePack:parts/create-packs.js:top-level",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - migratePack() is called from top-level in parts/create-packs.js",
+     "status": "covered",
+     "note": "covered: migRelease's placeholder initializer is now the shared noop; proof-noop-seats pins the placeholder contract and this seat (receipt garden-batch10-noop-r1); offline-e2e runs the migration in the battery."
+    },
+    {
+     "id": "caller:prefetchIntroTiles:parts/app5.js:introToRoute",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - prefetchIntroTiles() is called from introToRoute in parts/app5.js",
+     "status": "covered",
+     "note": "covered: the tile fetch catch now rides noop; proof-noop-seats pins the seat and the catch contract (receipt garden-batch10-noop-r1)."
+    },
+    {
+     "id": "caller:startCompass:parts/app3.js:startGps",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - startCompass() is called from startGps in parts/app3.js",
+     "status": "covered",
+     "note": "covered: the permission-request catch now rides noop; proof-noop-seats pins the seat and the catch contract (receipt garden-batch10-noop-r1)."
+    }
+   ],
+   "files": {
+    "parts/app1.js": "95496a6cce883d9cf9a3aec5fa148cd9f67ece244cea0378e23939a4dd615f75",
+    "parts/app2.js": "c629978875e2dba1e94a936669eed1a30155288cbeac331114cbed5cf5e78a36",
+    "parts/app3.js": "87bf794e71ecabf0165c69ebadde12e8bd21d870a6fb1afa44c95f4377dab56e",
+    "parts/app4.js": "d74739c6f5a58a79cddcab2688c8f15f711bdba57f7626cf120f948c7c07664f",
+    "parts/app5.js": "1b323d0211502febeb03b73e5215288dade20048f5c8e3ebaaa0ce7b4aa45fab",
+    "parts/brand-snow.js": "2a421c3d4ac2c47455dae4988a4d7aea0204638a51e8a52b19c088e7f26e6db9",
+    "parts/create-cache.js": "8d0e79fe4756db53410a9e1ba75e3a95265630b2a0c919b41fa1f5ec905e5f23",
+    "parts/create-citydata.js": "b674f7b1b2066d46ac79cdf20658d5ba71ec4b5e0616f0ef92853486080248e1",
+    "parts/create-fetch.js": "7c3688ffd0e8a83f88377548654d4c65c5e43c49fdf81c1945a208a161e65f7a",
+    "parts/create-packs.js": "d99afd341ce70f2d0585a595d825a91b36622c2d4aa51514acade472c03e69d8",
+    "parts/create-pick.js": "390416af72ee17c3c4cfc9357fafa4727021f9f78f192ed74fbeb62cf66bfda8",
+    "parts/create-save.js": "f84ccb213df2c923a16a500603dc9b6b6e462058820f53c0a796bfbb2c731c99",
+    "parts/data.js": "b0ba66e297ee43e1caa4339ee607775ebf38cfeafd5c15bd8c0efcc0fae75545",
+    "parts/engine.js": "58b7bcd5c1a817386a7ffe13d0ce418ea088471918b208689ca561e764a7b12c",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "c9e3ea877e127c056ca0d5ec35098ed2acc9647b56ec842a92acb3eae6ef66eb",
+    "parts/head.html": "7f2af8169aba73986b6c1c3f611cf7ebae5be46f6ad2d54c58264a693f67874e",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-12-18 garden-batch10"
   }
  ]
 }

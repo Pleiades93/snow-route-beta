@@ -94,6 +94,7 @@ const line = starts => engine.split('\n').find(l => l.startsWith(starts));
 const prelude = [
   line('const XYOf ='), line('const GJ ='), line('const WIDTH_K ='), line('const coordKey ='),
   extractFn(engine, 'function segLenM('),
+  extractFn(engine, 'function endName('),
   extractFn(engine, 'function offsetLine('),
   'const GEO = {};', topoSrc, 'const LEFTBIT = {};',
   'const labelFeatures = [];', 'const labelPointFeatures = [];',

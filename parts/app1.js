@@ -5,6 +5,8 @@ const MLAT = 111320, MLNG = 80386;
 /** @type {() => number} */ const vvHeight = () => (window.visualViewport ? window.visualViewport.height : window.innerHeight); // visible-screen height (shrinks when the phone keyboard opens)
 /** @param {number} a @param {number} b @returns {number} */
 function cmpAsc(a, b) { return a - b; }
+/** @returns {void} */
+function noop() {}
 const YELLOW = '#ffc233', RED = '#ef476f', GREEN = '#06d6a0';
 const PRIMARIES = new Set(); // the pack's primary streets: filled per load by buildGeometry from pack.primaries (values live in the pack)
 /** @type {RoutePack["spot"]} */

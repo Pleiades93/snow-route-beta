@@ -197,6 +197,16 @@ through GL_HOST (the engine surface grows to 16 names).
 No surface, element or behaviour changed. Map reviewed;
 no update needed beyond this note.
 
+GARDEN CAMPAIGN BATCH 10 (2026-12-18): clone burn-down -
+the empty callback () => {} shared as noop in app1 across
+seven seats in app3, app4 and app5 (five promise catches
+and the preload/migration release placeholders; the
+service-worker update catch keeps its inline body under
+proof-1274's pin), and the engine's .map(e => e.n) name
+extraction shared as endName in engine.js across seven
+seats. No surface, element or behaviour changed. Map
+reviewed; no update needed beyond this note.
+
 GARDEN CAMPAIGN BATCH 9 (2026-12-17): clone burn-down -
 the brand layer's .off/.parked display rule grouped into
 the shared display:none rule in head.html, the Settings

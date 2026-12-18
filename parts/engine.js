@@ -40,6 +40,8 @@ const signsAt = (Vx, nA, nB, pt) => { const w = XYOf(pt); return [Math.sign((w[0
 function partnerMem(/** @type {{n2: string, side2: number}} */ pr, /** @type {{mem: EngineMember[]}} */ o) { return o.mem.some(m => m.n === pr.n2 && m.side === pr.side2); }
 /** @param {AnyPoint[]} pts */
 function segLenM(pts) { let L = 0; for (let i = 1; i < pts.length; i++) L += H.jDistM(pts[i - 1], pts[i]); return L; }
+/** @param {EngineEnd} e @returns {string} */
+function endName(e) { return e.n; }
 /** @type {(pts: AnyPoint[]) => AnyPoint[]} */
 const GJ = pts => pts.map(p => [p[1], p[0]]);   // [lat,lng] -> [lng,lat]
 // offset a [lat,lng] polyline by `m` metres (positive = left of travel), in the app's flat-metre space
@@ -258,7 +260,7 @@ function buildJunctions() {
     return [dx / m, dy / m];
   };
   Object.values(at).forEach(list => {
-    if (new Set(list.map(e => e.n)).size < 2) return;
+    if (new Set(list.map(endName)).size < 2) return;
     list.forEach(A => list.forEach(B => {
       if (A.n === B.n) return;
       const dA = dirAt(A.n, A.vi), dB = dirAt(B.n, B.vi);
@@ -531,7 +533,7 @@ function junctionPairs() {
     (pairs[kb] = pairs[kb] || []).push({ n2: A.n, vi2: A.vi, side2: A.side, corner });
   };
   Object.values(at).forEach(list => {
-    if (new Set(list.map(e => e.n)).size < 2) return;
+    if (new Set(list.map(endName)).size < 2) return;
     /** @type {(EngineEnd & {pt:AnyPoint})[]} */
     const cand = [];
     list.forEach(({ n, vi }) => {
@@ -686,7 +688,7 @@ function bridgeStragglers(chains, pairs) {
   /** @type {(pts: AnyPoint[]) => number} */
   const pathLen = pts => { let L = 0; for (let i = 0; i + 1 < pts.length; i++) L += H.jDistM(pts[i], pts[i + 1]); return L; };
   const verts = Object.values(TOPO.verts())
-    .filter(list => new Set(list.map(e => e.n)).size >= 2)
+    .filter(list => new Set(list.map(endName)).size >= 2)
     .map(list => GEO[list[0].n].stitched[list[0].vi]);
   for (let iter = 0; iter < 120; iter++) {
     let merged = false;
@@ -890,8 +892,8 @@ function allowsJunctionRepair(seg, cand, endCi, V, edges) {
 /** @param {EngineStrand[]} edges @param {EngineStrand[]} bands */
 function lastResortConnect(edges, bands) {
   if (!JUNC) buildJunctions();
-  const jList = Object.values(TOPO.verts()).filter(l => new Set(l.map(e => e.n)).size >= 2)
-    .map(l => ({ V: GEO[l[0].n].stitched[l[0].vi], streets: [...new Set(l.map(e => e.n))] }));
+  const jList = Object.values(TOPO.verts()).filter(l => new Set(l.map(endName)).size >= 2)
+    .map(l => ({ V: GEO[l[0].n].stitched[l[0].vi], streets: [...new Set(l.map(endName))] }));
 
   const fragCache = new Map();
   for (let round = 0; round < 60; round++) {
@@ -1234,7 +1236,7 @@ function clipStrandEnds(strands, half, guideFor, skipEnd) {
       const E = atStart ? sl.pts[0] : sl.pts[sl.pts.length - 1];
       if (!E) return;
       const grp = TOPO.at(coordKey(E));
-      if (new Set(grp.map(e => e.n)).size < 2) return;
+      if (new Set(grp.map(endName)).size < 2) return;
       const A = atStart ? sl.mem[0].n : sl.mem[sl.mem.length - 1].n;
       const ent = grp.find(e => e.n === A);
       if (!ent) return;
@@ -1316,7 +1318,7 @@ function fillCornerLinks(fills) {
   // the corner wrap: where a side turns a corner into another's, a connector strand joins them at their intersection
   const verts = [];
   const svm = TOPO.verts();
-  for (const k in svm) { const g = svm[k]; if (new Set(g.map(e => e.n)).size >= 2) verts.push(GEO[g[0].n].stitched[g[0].vi]); }
+  for (const k in svm) { const g = svm[k]; if (new Set(g.map(endName)).size >= 2) verts.push(GEO[g[0].n].stitched[g[0].vi]); }
   if (!verts.length) return;
   /** @type {{E:AnyPoint,Exy:AnyPoint,dir:AnyPoint,mem:EngineMember}[]} */
   const ends = [];
