@@ -8070,6 +8070,99 @@
     "parts/head.html": "ae92eebb3492a41a0b1985775533d57660c8e5bfc60e044aec40293ddf05cb66"
    },
    "issued": "2026-12-18 reduced-motion-reformat"
+  },
+  {
+   "id": "garden-batch14-2026-12-18",
+   "kind": "cut",
+   "surface": "the first prefers-reduced-motion block's transition overrides (parts/head.html)",
+   "cut": "three solo transition:none rules (brand layer, route-row/dropdown group, city results) grouped into one shared rule at the last member's seat; every other rule in the block untouched",
+   "changed": [
+    "parts/head.html"
+   ],
+   "rows": [
+    {
+     "behaviour": "the brand layer's fade rests under reduced motion, at rest and in its bye face",
+     "case": "E-02 transition duration is 0s (brand)",
+     "check": "tests/proof/proof-rerun-css-batch.mjs",
+     "observes": "the E-02 brand read measures #brandLayer's computed duration under emulated reduced motion; dropping its selectors reddened the brand and brandBye reads at the 0.3s base (receipt garden-batch14-rerun-css-r2)"
+    },
+    {
+     "behaviour": "the brand layer's fade-out face rests under reduced motion too",
+     "case": "E-02 transition duration is 0s (brandBye)",
+     "check": "tests/proof/proof-rerun-css-batch.mjs",
+     "observes": "the E-02 brandBye read measures #brandLayer with the bye class under emulated reduced motion; the brand selector drop reddened it at the 0.3s base (receipt garden-batch14-rerun-css-r2)"
+    },
+    {
+     "behaviour": "the city results' height glide rests under reduced motion",
+     "case": "E-02 transition duration is 0s (city)",
+     "check": "tests/proof/proof-rerun-css-batch.mjs",
+     "observes": "the E-02 city read measures #crCityResults' computed transitionDuration under emulated reduced motion; dropping its selector reddened exactly that read at the 0.42s base (receipt garden-batch14-rerun-css-r3)"
+    },
+    {
+     "behaviour": "pane route rows' corner morph rests under reduced motion",
+     "case": "E-02 transition duration is 0s (paneRow)",
+     "check": "tests/proof/proof-rerun-css-batch.mjs",
+     "observes": "the E-02 paneRow read measures a route row inside a pane under emulated reduced motion; dropping the pane-row selector reddened exactly that read at the 0.15s/0.28s base (receipt garden-batch14-rerun-css-r5)"
+    },
+    {
+     "behaviour": "an open dropdown row's corner morph rests under reduced motion",
+     "case": "E-02 transition duration is 0s (ddRow)",
+     "check": "tests/proof/proof-rerun-css-batch.mjs",
+     "observes": "the E-02 ddRow read measures a ddOpen row seated outside any pane, so the plain pane-row selector cannot mask the ddOpen selector's loss; dropping it reddened exactly that read (receipt garden-batch14-rerun-css-r6)"
+    },
+    {
+     "behaviour": "the route dropdown's growth rests under reduced motion while closed",
+     "case": "E-02 transition duration is 0s (drop)",
+     "check": "tests/proof/proof-rerun-css-batch.mjs",
+     "observes": "the E-02 drop read measures .routeDrop's computed transitionDuration under emulated reduced motion; dropping the dropdown family reddened it at the 0.335s base (receipt garden-batch14-rerun-css-r4)"
+    },
+    {
+     "behaviour": "the dropdown's inner slide rests under reduced motion while closed",
+     "case": "E-02 transition duration is 0s (dropIn)",
+     "check": "tests/proof/proof-rerun-css-batch.mjs",
+     "observes": "the E-02 dropIn read measures .routeDropIn's computed transitionDuration under emulated reduced motion; dropping the dropdown family reddened it at the 0.335s base (receipt garden-batch14-rerun-css-r4)"
+    },
+    {
+     "behaviour": "the route dropdown's growth rests under reduced motion while open",
+     "case": "E-02 transition duration is 0s (dropOpen)",
+     "check": "tests/proof/proof-rerun-css-batch.mjs",
+     "observes": "the E-02 dropOpen read measures .routeDrop.open's computed transitionDuration under emulated reduced motion; dropping the dropdown family reddened it at the 0.42s open base (receipt garden-batch14-rerun-css-r4)"
+    },
+    {
+     "behaviour": "the dropdown's inner slide rests under reduced motion while open",
+     "case": "E-02 transition duration is 0s (dropInOpen)",
+     "check": "tests/proof/proof-rerun-css-batch.mjs",
+     "observes": "the E-02 dropInOpen read measures .routeDrop.open .routeDropIn's computed duration under emulated reduced motion; dropping the dropdown family reddened it at the 0.42s open base (receipt garden-batch14-rerun-css-r4)"
+    },
+    {
+     "behaviour": "the pinned menu rules in the block (routeMenu states, boot panes, Settings menu) stand byte-exact and still rest under reduced motion",
+     "case": "E-02: reduced motion must zero the menu transitions",
+     "check": "tests/proof/proof-rerun-css-batch.mjs",
+     "observes": "the three registry-pinned rule texts were not touched (registry run 2065/2065, css-e02 probes among them) and the pre-existing E-02 reads of their rendered durations still pass at 0s"
+    },
+    {
+     "behaviour": "the skeleton rows' reduced-motion rest stands byte-exact",
+     "case": "3g: the motion rests under reduced-motion settings",
+     "check": "tests/proof/proof-1229.mjs",
+     "observes": "proof-1229 check 3g pins the .crSkel reduced-motion rule text; the rule was not touched and the proof passes at final bytes"
+    },
+    {
+     "behaviour": "the create rows' reduced-motion rests (entering rows, leaving rows) stand byte-exact",
+     "case": "a leaving row is removed just past its fade, and reduced motion removes at once",
+     "check": "tests/proof/proof-1234.mjs",
+     "observes": "proof-1234 check N4 pins both reduced-motion rule texts verbatim; neither rule was touched and the proof passes at final bytes"
+    },
+    {
+     "behaviour": "the results card's reduced-motion rest stands byte-exact",
+     "case": "C2: the card landing rests under reduced motion",
+     "check": "tests/proof/proof-1236.mjs",
+     "observes": "proof-1236 check C2 pins the crCardIn reduced-motion rule text; the rule was not touched and the proof passes at final bytes"
+    }
+   ],
+   "files": {
+    "parts/head.html": "e34927b124c8c53a5e1888ba54701525593aacecd2187e7ee1f61e1102b02107"
+   },
+   "issued": "2026-12-18 garden-batch14"
   }
  ]
 }

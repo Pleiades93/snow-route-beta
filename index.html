@@ -2,7 +2,7 @@
 <html lang="en" class="boot chromeheld">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha384-IcKeZeGkfORHaqx3zK6hKi3ip5eTaeSoB6mP7lqpFwDepXYXD6deB5B+M1QkrdsE' 'sha384-vX+XMuxImllW/v0K+HsCHi5CvIcWu1Edr6eXdYIn8IL4fnzC1UTwMb5cFSLsZHJm' https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js; style-src-elem 'sha384-xaQz6blhlEngCWKNSulHYj/GQrJek6uG2usH4Q6TeaAMj3eJzeVCM4/xMYQxVJ0U' https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css; style-src-attr 'unsafe-inline'; img-src 'self' data: blob: https://tiles.basemaps.cartocdn.com https://protomaps.github.io; connect-src 'self' https://tiles.basemaps.cartocdn.com https://protomaps.github.io https://nominatim.openstreetmap.org https://overpass-api.de https://overpass.kumi.systems; worker-src blob: 'self'; child-src blob: 'self'; font-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha384-IcKeZeGkfORHaqx3zK6hKi3ip5eTaeSoB6mP7lqpFwDepXYXD6deB5B+M1QkrdsE' 'sha384-vX+XMuxImllW/v0K+HsCHi5CvIcWu1Edr6eXdYIn8IL4fnzC1UTwMb5cFSLsZHJm' https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js; style-src-elem 'sha384-Eqi8qzdjNf7xCZEaV4lDBio334E563FOkqyfvhTZGBOZbTYQhtVVUEtoppNkwOmJ' https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css; style-src-attr 'unsafe-inline'; img-src 'self' data: blob: https://tiles.basemaps.cartocdn.com https://protomaps.github.io; connect-src 'self' https://tiles.basemaps.cartocdn.com https://protomaps.github.io https://nominatim.openstreetmap.org https://overpass-api.de https://overpass.kumi.systems; worker-src blob: 'self'; child-src blob: 'self'; font-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -934,13 +934,12 @@ input, textarea { caret-color: currentColor; } /* the typing caret is always vis
   #routeMenu, #routeMenu.boot, #routeMenu.open, #routeMenu.bye { transition: none; }
   /* Beta 1.163: children static from the first frame; state selectors ride along, as a media query adds no specificity */
   #routeMenu.boot .rmPane, #routeMenu.boot.show .rmPane { transition: none; }
-  #brandLayer, #brandLayer.bye { transition: none; }
   /* Beta 1.153: boot panes appear (the arm() FLIP is skipped); the title pick fade is likewise instant (1.155) */
   #setMenu, #setMenu.open { transition: none; }
   /* sweep re-run E-02: Settings menu has the same shape as #routeMenu - its .open rule (1,1,0) beat the bare-id form */
-  #routeMenu .rmPane .routeRow, #routeMenu .routeRow.ddOpen, .routeDrop, .routeDrop.open, .routeDropIn, .routeDrop.open .routeDropIn { transition: none; }
-  /* Beta 1.273: the dropdown's growth, slide and corner morph rest - the card simply appears (E-02: matching specificity) */
-  #crCityResults { transition: none; }
+  /* the brand fade, the rows' corner morph, the dropdown's growth and slide, and the city results' glide rest too */
+  #brandLayer, #brandLayer.bye, #routeMenu .rmPane .routeRow, #routeMenu .routeRow.ddOpen,
+  .routeDrop, .routeDrop.open, .routeDropIn, .routeDrop.open .routeDropIn, #crCityResults { transition: none; }
   .crSkel { animation: none; opacity: .6; }
   #crCityResults .crRowIn { animation: none; }
   /* Beta 1.229: the city-search motion rests under reduced motion, like the rest of the menu system */

@@ -110,6 +110,38 @@ try {
       const allZero = String(m[k]).split(',').every(s => s.trim() === '0s');
       ok(`E-02 transition duration is 0s (${k})`, allZero, `${k} = ${m[k]}`);
     }
+    // The block's other transition overrides had no rendered
+    // witness; each is measured here in its selector's state.
+    const m2 = await page.evaluate(() => {
+      const dur = el => getComputedStyle(el).transitionDuration;
+      const out = {};
+      const brand = document.getElementById('brandLayer');
+      out.brand = dur(brand);
+      brand.classList.add('bye'); out.brandBye = dur(brand); brand.classList.remove('bye');
+      out.city = dur(document.getElementById('crCityResults'));
+      const list = document.getElementById('rmRoutes');
+      const row = routeRowShell('div', 'Witness Row', 'Innisfil');
+      list.appendChild(row); out.paneRow = dur(row);
+      const dd = routeRowShell('div', 'Witness DD', 'Innisfil');
+      dd.classList.add('ddOpen');
+      document.getElementById('routeMenu').appendChild(dd); out.ddRow = dur(dd);
+      const drop = document.createElement('div'); drop.className = 'routeDrop';
+      const dropIn = document.createElement('div'); dropIn.className = 'routeDropIn';
+      drop.appendChild(dropIn); list.appendChild(drop);
+      out.drop = dur(drop); out.dropIn = dur(dropIn);
+      drop.classList.add('open'); out.dropOpen = dur(drop); out.dropInOpen = dur(dropIn);
+      return out;
+    });
+    const zero = v => String(v).split(',').every(s => s.trim() === '0s');
+    ok('E-02 transition duration is 0s (brand)', zero(m2.brand), `brand = ${m2.brand}`);
+    ok('E-02 transition duration is 0s (brandBye)', zero(m2.brandBye), `brandBye = ${m2.brandBye}`);
+    ok('E-02 transition duration is 0s (city)', zero(m2.city), `city = ${m2.city}`);
+    ok('E-02 transition duration is 0s (paneRow)', zero(m2.paneRow), `paneRow = ${m2.paneRow}`);
+    ok('E-02 transition duration is 0s (ddRow)', zero(m2.ddRow), `ddRow = ${m2.ddRow}`);
+    ok('E-02 transition duration is 0s (drop)', zero(m2.drop), `drop = ${m2.drop}`);
+    ok('E-02 transition duration is 0s (dropIn)', zero(m2.dropIn), `dropIn = ${m2.dropIn}`);
+    ok('E-02 transition duration is 0s (dropOpen)', zero(m2.dropOpen), `dropOpen = ${m2.dropOpen}`);
+    ok('E-02 transition duration is 0s (dropInOpen)', zero(m2.dropInOpen), `dropInOpen = ${m2.dropInOpen}`);
     await ctx.close();
   }
 

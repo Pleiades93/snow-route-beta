@@ -252,6 +252,16 @@ own copy behind the doorway). No surface, element or
 behaviour changed. Map reviewed; no update needed
 beyond this note.
 
+GARDEN CAMPAIGN BATCH 14 (2026-12-18): clone burn-down -
+the first reduced-motion block's three unpinned
+transition:none rules (the brand layer, the route-row
+and dropdown group, the city results) grouped into one
+shared rule; the registry- and proof-pinned rules in
+the block stand byte-exact, and proof-rerun-css-batch
+gained rendered witnesses for the grouped overrides.
+No surface, element or behaviour changed. Map
+reviewed; no update needed beyond this note.
+
 GARDEN CAMPAIGN BATCH 10 (2026-12-18): clone burn-down -
 the empty callback () => {} shared as noop in app1 across
 seven seats in app3, app4 and app5 (five promise catches
