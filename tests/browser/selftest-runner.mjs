@@ -123,8 +123,7 @@ try {
     try { fs.unlinkSync(path.join(HERE, 'fixture-startup.mjs')); } catch {}
     try { fs.rmSync(flakyDir, { recursive: true, force: true }); } catch {}
   }
-  // Quarantine (flake rule, reinstated 2026-12-18): an unnamed A8e failure
-  // gates; an entry naming it excuses exactly that check, no more.
+  // Quarantine excuses named failures only; unrelated failures still gate.
   const quarPath = path.join(HERE, '..', 'quarantine.json');
   const quarBackup = fs.existsSync(quarPath) ? fs.readFileSync(quarPath, 'utf8') : null;
   const quarDrives = {

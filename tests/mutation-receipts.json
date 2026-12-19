@@ -8656,6 +8656,19 @@
    "red": "Exit 1: the workflow's selftest step fails on the three consult-dependent quarantine assertions (RUNNER SELF-TEST: FAIL (3)) - the job would go red instead of passing a runner whose quarantine no longer bites.",
    "green": "Mutation reverted (run.mjs restored byte-identical, sha256 verified): the step command exits 0, RUNNER SELF-TEST: PASS.",
    "issued": "2026-12-18 drive123-a8-quarantine"
+  },
+  {
+   "id": "drive123-a8-quarantine-selftest-r2",
+   "check": "tests/browser/selftest-runner.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/selftest-runner.mjs": "4b457ca3fa1aaa0b3eba7a4d7d4a3080991bc1dd02070d76b7f3b440d8297095",
+    "tests/browser/run.mjs": "e1bc8cd60a9c65d41c9cd8019eb598e982157ebb906339759894b57f5a1f7008"
+   },
+   "mutation": "Re-observation at the post-review bytes (r1's observation, re-made after Codex's P1 moved the reinstatement history out of the selftest's comment and into CHANGELOG): in tests/browser/run.mjs, the quarantine consult's drive match was neutered (e.drive === drive became e.drive === drive + '-neutered'), then node tests/browser/selftest-runner.mjs was run.",
+   "red": "Exit 1: FAIL on exactly the three consult-dependent quarantine assertions ('a named failed check does not gate', 'the excused failure is printed as QUARANTINED', 'an unnamed failure in the same drive still gates'); RUNNER SELF-TEST: FAIL (3).",
+   "green": "Mutation reverted (run.mjs restored byte-identical, sha256 verified): exit 0, RUNNER SELF-TEST: PASS at the final bytes.",
+   "issued": "2026-12-18 drive123-a8-quarantine r2"
   }
  ]
 }
