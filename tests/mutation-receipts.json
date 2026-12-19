@@ -8632,6 +8632,149 @@
    "issued": "2026-12-18 proof-modernisation"
   },
   {
+   "id": "garden-batch16-rmw-r1",
+   "check": "tests/proof/proof-rm-witnesses.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-rm-witnesses.mjs": "31c93ce9c7fad755d8e325d6caaff97c80f19e469229e1e5ddaf801ab83b7d70",
+    "parts/head.html": "21e26768d96b177588d9c7469bbf235e6509a7bb6c29d5f9b0fb6bc9663a814f"
+   },
+   "mutation": "grouped transition rule body in parts/head.html neutered: transition: none -> transition: opacity 9s",
+   "red": "exactly the 49 transition witnesses red, each reading 9s (sheet, sheetOpen, backdrop, backdropOn, countFill, mSwitch, mSwitchAfter, cityArrow, cityArrowHide, filtersPill and the 39 press reads); the 17 remaining checks stayed green",
+   "green": "mutation restored byte-identical (sha256 verified); proof-rm-witnesses passes 66/66 at final bytes",
+   "issued": "2026-12-18 garden-batch16"
+  },
+  {
+   "id": "garden-batch16-rmw-r2",
+   "check": "tests/proof/proof-rm-witnesses.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-rm-witnesses.mjs": "31c93ce9c7fad755d8e325d6caaff97c80f19e469229e1e5ddaf801ab83b7d70",
+    "parts/head.html": "21e26768d96b177588d9c7469bbf235e6509a7bb6c29d5f9b0fb6bc9663a814f"
+   },
+   "mutation": "grouped rule in parts/head.html: the .sheet and .sheet.open selectors dropped",
+   "red": "exactly the (sheet) and (sheetOpen) reads red at the 0.42s base; 64/66 checks passed",
+   "green": "mutation restored byte-identical (sha256 verified); proof-rm-witnesses passes 66/66 at final bytes",
+   "issued": "2026-12-18 garden-batch16"
+  },
+  {
+   "id": "garden-batch16-rmw-r3",
+   "check": "tests/proof/proof-rm-witnesses.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-rm-witnesses.mjs": "31c93ce9c7fad755d8e325d6caaff97c80f19e469229e1e5ddaf801ab83b7d70",
+    "parts/head.html": "21e26768d96b177588d9c7469bbf235e6509a7bb6c29d5f9b0fb6bc9663a814f"
+   },
+   "mutation": "grouped rule in parts/head.html: the #confirmBackdrop selectors dropped",
+   "red": "exactly the (backdrop) and (backdropOn) reads red at the 0.42s base; 64/66 checks passed",
+   "green": "mutation restored byte-identical (sha256 verified); proof-rm-witnesses passes 66/66 at final bytes",
+   "issued": "2026-12-18 garden-batch16"
+  },
+  {
+   "id": "garden-batch16-rmw-r4",
+   "check": "tests/proof/proof-rm-witnesses.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-rm-witnesses.mjs": "31c93ce9c7fad755d8e325d6caaff97c80f19e469229e1e5ddaf801ab83b7d70",
+    "parts/head.html": "21e26768d96b177588d9c7469bbf235e6509a7bb6c29d5f9b0fb6bc9663a814f"
+   },
+   "mutation": "grouped rule in parts/head.html: the #countFill selector dropped",
+   "red": "exactly the (countFill) read red at the 0.7s base; 65/66 checks passed",
+   "green": "mutation restored byte-identical (sha256 verified); proof-rm-witnesses passes 66/66 at final bytes",
+   "issued": "2026-12-18 garden-batch16"
+  },
+  {
+   "id": "garden-batch16-rmw-r5",
+   "check": "tests/proof/proof-rm-witnesses.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-rm-witnesses.mjs": "31c93ce9c7fad755d8e325d6caaff97c80f19e469229e1e5ddaf801ab83b7d70",
+    "parts/head.html": "21e26768d96b177588d9c7469bbf235e6509a7bb6c29d5f9b0fb6bc9663a814f"
+   },
+   "mutation": "grouped rule in parts/head.html: the .m-switch selectors dropped",
+   "red": "exactly the (mSwitch) and (mSwitchAfter) reads red at the 0.18s base; 64/66 checks passed",
+   "green": "mutation restored byte-identical (sha256 verified); proof-rm-witnesses passes 66/66 at final bytes",
+   "issued": "2026-12-18 garden-batch16"
+  },
+  {
+   "id": "garden-batch16-rmw-r6",
+   "check": "tests/proof/proof-rm-witnesses.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-rm-witnesses.mjs": "31c93ce9c7fad755d8e325d6caaff97c80f19e469229e1e5ddaf801ab83b7d70",
+    "parts/head.html": "21e26768d96b177588d9c7469bbf235e6509a7bb6c29d5f9b0fb6bc9663a814f"
+   },
+   "mutation": "grouped rule in parts/head.html: the #crCityArrow selectors dropped",
+   "red": "exactly the (cityArrow) and (cityArrowHide) reads red at the 0.18s base; 64/66 checks passed",
+   "green": "mutation restored byte-identical (sha256 verified); proof-rm-witnesses passes 66/66 at final bytes",
+   "issued": "2026-12-18 garden-batch16"
+  },
+  {
+   "id": "garden-batch16-rmw-r7",
+   "check": "tests/proof/proof-rm-witnesses.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-rm-witnesses.mjs": "31c93ce9c7fad755d8e325d6caaff97c80f19e469229e1e5ddaf801ab83b7d70",
+    "parts/head.html": "21e26768d96b177588d9c7469bbf235e6509a7bb6c29d5f9b0fb6bc9663a814f"
+   },
+   "mutation": "grouped rule in parts/head.html: the #filtersPill selector dropped",
+   "red": "exactly the (filtersPill) read red at the 0.25s base; 65/66 checks passed",
+   "green": "mutation restored byte-identical (sha256 verified); proof-rm-witnesses passes 66/66 at final bytes",
+   "issued": "2026-12-18 garden-batch16"
+  },
+  {
+   "id": "garden-batch16-rmw-r8",
+   "check": "tests/proof/proof-rm-witnesses.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-rm-witnesses.mjs": "31c93ce9c7fad755d8e325d6caaff97c80f19e469229e1e5ddaf801ab83b7d70",
+    "parts/head.html": "21e26768d96b177588d9c7469bbf235e6509a7bb6c29d5f9b0fb6bc9663a814f"
+   },
+   "mutation": "grouped rule in parts/head.html: the .srow press selectors dropped",
+   "red": "exactly the (press srow) and (press sloc) reads red at the 0.15s base; 64/66 checks passed",
+   "green": "mutation restored byte-identical (sha256 verified); proof-rm-witnesses passes 66/66 at final bytes",
+   "issued": "2026-12-18 garden-batch16"
+  },
+  {
+   "id": "garden-batch16-pick-r1",
+   "check": "tests/browser/drive164.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive164.mjs": "06abffb770bf4a9f6cf000a54f4c6649da45890336087bb9958df92a67591a6c",
+    "parts/create-pick.js": "d895facb716eb25178d8d11bad72c5b474ed423423f44d2d4bf3b6b12513ff0c"
+   },
+   "mutation": "crCityFillRows in parts/create-pick.js: the row fill dropped, the wipe kept",
+   "red": "drive164 E3 red by name (a normal city search renders no row); drive153 died with no result block under the same staging (its render poll starves, the masked shape) while pristine bytes pass it 15/15",
+   "green": "mutation restored byte-identical (sha256 verified); drive164 and drive153 pass at final bytes",
+   "issued": "2026-12-18 garden-batch16"
+  },
+  {
+   "id": "garden-batch16-pick-r2",
+   "check": "tests/browser/drive150.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive150.mjs": "e604b8044f1bcabfd71535d364408c6cb7579b04432456e5dd6bda98102f6712",
+    "parts/create-pick.js": "d895facb716eb25178d8d11bad72c5b474ed423423f44d2d4bf3b6b12513ff0c"
+   },
+   "mutation": "crRunCityTypeahead's fill seat in parts/create-pick.js staged with an empty list",
+   "red": "drive150 died with no result block (the suggestion row never renders and its pick flow starves)",
+   "green": "mutation restored byte-identical (sha256 verified); drive150 passes 38/38 at final bytes",
+   "issued": "2026-12-18 garden-batch16"
+  },
+  {
+   "id": "garden-batch16-pick-r3",
+   "check": "tests/browser/drive153.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive153.mjs": "46048b4e95d63e1932d25c5487b75a936a4c3f9d99fe5475fa26b6404a30f8ac",
+    "parts/create-pick.js": "d895facb716eb25178d8d11bad72c5b474ed423423f44d2d4bf3b6b12513ff0c"
+   },
+   "mutation": "crRunCitySearch's failed-search catch in parts/create-pick.js staged with its clear neutralised (empty callback)",
+   "red": "drive153 D5 red by name: the skeleton rows stay standing after the failed search",
+   "green": "mutation restored byte-identical (sha256 verified); drive153 passes 15/15 at final bytes",
+   "issued": "2026-12-18 garden-batch16"
+  },
+  {
    "id": "drive123-a8-quarantine-selftest",
    "check": "tests/browser/selftest-runner.mjs",
    "kind": "mutation",

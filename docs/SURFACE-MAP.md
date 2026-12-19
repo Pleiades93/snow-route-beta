@@ -262,6 +262,20 @@ gained rendered witnesses for the grouped overrides.
 No surface, element or behaviour changed. Map
 reviewed; no update needed beyond this note.
 
+GARDEN CAMPAIGN BATCH 16 (2026-12-18): clone burn-down -
+the second reduced-motion block's seven unpinned
+transition:none rules (the sheets, the confirm backdrop,
+the count fill, the settings switch, the city list
+arrow, the filters pill and the press group) grouped
+into one shared rule; the block's animation and display
+rules stand byte-exact, and proof-rm-witnesses' rendered
+reads guard the grouped overrides. In create-pick, the
+city results fill is shared as crCityFillRows across
+the type-ahead and the online search, and the failed
+search's clear rides crCityBoxWipe. No surface,
+element or behaviour changed. Map reviewed; no update
+needed beyond this note.
+
 GARDEN CAMPAIGN BATCH 10 (2026-12-18): clone burn-down -
 the empty callback () => {} shared as noop in app1 across
 seven seats in app3, app4 and app5 (five promise catches

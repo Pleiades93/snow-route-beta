@@ -8163,6 +8163,347 @@
     "parts/head.html": "e34927b124c8c53a5e1888ba54701525593aacecd2187e7ee1f61e1102b02107"
    },
    "issued": "2026-12-18 garden-batch14"
+  },
+  {
+   "id": "garden-batch16-2026-12-18",
+   "kind": "cut",
+   "surface": "the second reduced-motion block's transition overrides (parts/head.html) and the city results fill/clear seats (parts/create-pick.js)",
+   "cut": "seven solo transition:none rules in the second reduced-motion block grouped into one shared rule; the city fill callbacks ride one shared crCityFillRows and the failed-search catch rides crCityBoxWipe",
+   "changed": [
+    "parts/create-pick.js",
+    "parts/head.html"
+   ],
+   "rows": [
+    {
+     "behaviour": "the sheets' slide rests under reduced motion",
+     "case": "E-02 transition duration is 0s (sheet)",
+     "check": "tests/proof/proof-rm-witnesses.mjs",
+     "observes": "the sheet read measures computed duration under emulated reduced motion; dropping sheet selectors dropped from the group reddened exactly its reads at the 0.42s base (receipt garden-batch16-rmw-r2)"
+    },
+    {
+     "behaviour": "an open sheet's slide rests under reduced motion too",
+     "case": "E-02 transition duration is 0s (sheetOpen)",
+     "check": "tests/proof/proof-rm-witnesses.mjs",
+     "observes": "the sheetOpen read measures computed duration under emulated reduced motion; dropping sheet selectors dropped from the group reddened exactly its reads at the 0.42s base (receipt garden-batch16-rmw-r2)"
+    },
+    {
+     "behaviour": "the confirm backdrop's fade rests under reduced motion",
+     "case": "E-02 transition duration is 0s (backdrop)",
+     "check": "tests/proof/proof-rm-witnesses.mjs",
+     "observes": "the backdrop read measures computed duration under emulated reduced motion; dropping backdrop selectors dropped from the group reddened exactly its reads at the 0.42s base (receipt garden-batch16-rmw-r3)"
+    },
+    {
+     "behaviour": "the confirm backdrop's on face rests under reduced motion too",
+     "case": "E-02 transition duration is 0s (backdropOn)",
+     "check": "tests/proof/proof-rm-witnesses.mjs",
+     "observes": "the backdropOn read measures computed duration under emulated reduced motion; dropping backdrop selectors dropped from the group reddened exactly its reads at the 0.42s base (receipt garden-batch16-rmw-r3)"
+    },
+    {
+     "behaviour": "the run count fill's growth rests under reduced motion",
+     "case": "E-02 transition duration is 0s (countFill)",
+     "check": "tests/proof/proof-rm-witnesses.mjs",
+     "observes": "the countFill read measures computed duration under emulated reduced motion; dropping countFill selectors dropped from the group reddened exactly its reads at the 0.7s base (receipt garden-batch16-rmw-r4)"
+    },
+    {
+     "behaviour": "the settings switch's slide rests under reduced motion",
+     "case": "E-02 transition duration is 0s (mSwitch)",
+     "check": "tests/proof/proof-rm-witnesses.mjs",
+     "observes": "the mSwitch read measures computed duration under emulated reduced motion; dropping m-switch selectors dropped from the group reddened exactly its reads at the 0.18s base (receipt garden-batch16-rmw-r5)"
+    },
+    {
+     "behaviour": "the settings switch knob's slide rests under reduced motion",
+     "case": "E-02 transition duration is 0s (mSwitchAfter)",
+     "check": "tests/proof/proof-rm-witnesses.mjs",
+     "observes": "the mSwitchAfter read measures computed duration under emulated reduced motion; dropping m-switch selectors dropped from the group reddened exactly its reads at the 0.18s base (receipt garden-batch16-rmw-r5)"
+    },
+    {
+     "behaviour": "the city list arrow's slide rests under reduced motion",
+     "case": "E-02 transition duration is 0s (cityArrow)",
+     "check": "tests/proof/proof-rm-witnesses.mjs",
+     "observes": "the cityArrow read measures computed duration under emulated reduced motion; dropping cityArrow selectors dropped from the group reddened exactly its reads at the 0.18s base (receipt garden-batch16-rmw-r6)"
+    },
+    {
+     "behaviour": "the city list arrow's hide face rests under reduced motion too",
+     "case": "E-02 transition duration is 0s (cityArrowHide)",
+     "check": "tests/proof/proof-rm-witnesses.mjs",
+     "observes": "the cityArrowHide read measures computed duration under emulated reduced motion; dropping cityArrow selectors dropped from the group reddened exactly its reads at the 0.18s base (receipt garden-batch16-rmw-r6)"
+    },
+    {
+     "behaviour": "the filters pill's slide rests under reduced motion",
+     "case": "E-02 transition duration is 0s (filtersPill)",
+     "check": "tests/proof/proof-rm-witnesses.mjs",
+     "observes": "the filtersPill read measures computed duration under emulated reduced motion; dropping filtersPill selectors dropped from the group reddened exactly its reads at the 0.25s base (receipt garden-batch16-rmw-r7)"
+    },
+    {
+     "behaviour": "the tabItem pressable's press transition rests under reduced motion",
+     "case": "E-02 transition duration is 0s (press tabItem)",
+     "check": "tests/proof/proof-rm-witnesses.mjs",
+     "observes": "proof-rm-witnesses' press tabItem read reads the computed duration under emulated reduced motion; the body neuter reddened the whole press family at 9s (receipt garden-batch16-rmw-r1)"
+    },
+    {
+     "behaviour": "the dockBtn pressable's press transition rests under reduced motion",
+     "case": "E-02 transition duration is 0s (press dockBtn)",
+     "check": "tests/proof/proof-rm-witnesses.mjs",
+     "observes": "proof-rm-witnesses' press dockBtn read reads the computed duration under emulated reduced motion; the body neuter reddened the whole press family at 9s (receipt garden-batch16-rmw-r1)"
+    },
+    {
+     "behaviour": "the runBtn pressable's press transition rests under reduced motion",
+     "case": "E-02 transition duration is 0s (press runBtn)",
+     "check": "tests/proof/proof-rm-witnesses.mjs",
+     "observes": "proof-rm-witnesses' press runBtn read reads the computed duration under emulated reduced motion; the body neuter reddened the whole press family at 9s (receipt garden-batch16-rmw-r1)"
+    },
+    {
+     "behaviour": "the chipBtn pressable's press transition rests under reduced motion",
+     "case": "E-02 transition duration is 0s (press chipBtn)",
+     "check": "tests/proof/proof-rm-witnesses.mjs",
+     "observes": "proof-rm-witnesses' press chipBtn read reads the computed duration under emulated reduced motion; the body neuter reddened the whole press family at 9s (receipt garden-batch16-rmw-r1)"
+    },
+    {
+     "behaviour": "the selPopBtn pressable's press transition rests under reduced motion",
+     "case": "E-02 transition duration is 0s (press selPopBtn)",
+     "check": "tests/proof/proof-rm-witnesses.mjs",
+     "observes": "proof-rm-witnesses' press selPopBtn read reads the computed duration under emulated reduced motion; the body neuter reddened the whole press family at 9s (receipt garden-batch16-rmw-r1)"
+    },
+    {
+     "behaviour": "the filtersBtn pressable's press transition rests under reduced motion",
+     "case": "E-02 transition duration is 0s (press filtersBtn)",
+     "check": "tests/proof/proof-rm-witnesses.mjs",
+     "observes": "proof-rm-witnesses' press filtersBtn read reads the computed duration under emulated reduced motion; the body neuter reddened the whole press family at 9s (receipt garden-batch16-rmw-r1)"
+    },
+    {
+     "behaviour": "the srow pressable's press transition rests under reduced motion",
+     "case": "E-02 transition duration is 0s (press srow)",
+     "check": "tests/proof/proof-rm-witnesses.mjs",
+     "observes": "proof-rm-witnesses' press srow read reads the computed duration under emulated reduced motion; the srow drop reddened exactly the srow and sloc reads at the 0.15s base (receipt garden-batch16-rmw-r8)"
+    },
+    {
+     "behaviour": "the sloc pressable's press transition rests under reduced motion",
+     "case": "E-02 transition duration is 0s (press sloc)",
+     "check": "tests/proof/proof-rm-witnesses.mjs",
+     "observes": "proof-rm-witnesses' press sloc read reads the computed duration under emulated reduced motion; the srow drop reddened exactly the srow and sloc reads at the 0.15s base (receipt garden-batch16-rmw-r8)"
+    },
+    {
+     "behaviour": "the nedSave pressable's press transition rests under reduced motion",
+     "case": "E-02 transition duration is 0s (press nedSave)",
+     "check": "tests/proof/proof-rm-witnesses.mjs",
+     "observes": "proof-rm-witnesses' press nedSave read reads the computed duration under emulated reduced motion; the body neuter reddened the whole press family at 9s (receipt garden-batch16-rmw-r1)"
+    },
+    {
+     "behaviour": "the nedDone pressable's press transition rests under reduced motion",
+     "case": "E-02 transition duration is 0s (press nedDone)",
+     "check": "tests/proof/proof-rm-witnesses.mjs",
+     "observes": "proof-rm-witnesses' press nedDone read reads the computed duration under emulated reduced motion; the body neuter reddened the whole press family at 9s (receipt garden-batch16-rmw-r1)"
+    },
+    {
+     "behaviour": "the pacePadBtn pressable's press transition rests under reduced motion",
+     "case": "E-02 transition duration is 0s (press pacePadBtn)",
+     "check": "tests/proof/proof-rm-witnesses.mjs",
+     "observes": "proof-rm-witnesses' press pacePadBtn read reads the computed duration under emulated reduced motion; the body neuter reddened the whole press family at 9s (receipt garden-batch16-rmw-r1)"
+    },
+    {
+     "behaviour": "the cvHeadBtn pressable's press transition rests under reduced motion",
+     "case": "E-02 transition duration is 0s (press cvHeadBtn)",
+     "check": "tests/proof/proof-rm-witnesses.mjs",
+     "observes": "proof-rm-witnesses' press cvHeadBtn read reads the computed duration under emulated reduced motion; the body neuter reddened the whole press family at 9s (receipt garden-batch16-rmw-r1)"
+    },
+    {
+     "behaviour": "the cvDel pressable's press transition rests under reduced motion",
+     "case": "E-02 transition duration is 0s (press cvDel)",
+     "check": "tests/proof/proof-rm-witnesses.mjs",
+     "observes": "proof-rm-witnesses' press cvDel read reads the computed duration under emulated reduced motion; the body neuter reddened the whole press family at 9s (receipt garden-batch16-rmw-r1)"
+    },
+    {
+     "behaviour": "the cvRow pressable's press transition rests under reduced motion",
+     "case": "E-02 transition duration is 0s (press cvRow)",
+     "check": "tests/proof/proof-rm-witnesses.mjs",
+     "observes": "proof-rm-witnesses' press cvRow read reads the computed duration under emulated reduced motion; the body neuter reddened the whole press family at 9s (receipt garden-batch16-rmw-r1)"
+    },
+    {
+     "behaviour": "the histRow pressable's press transition rests under reduced motion",
+     "case": "E-02 transition duration is 0s (press histRow)",
+     "check": "tests/proof/proof-rm-witnesses.mjs",
+     "observes": "proof-rm-witnesses' press histRow read reads the computed duration under emulated reduced motion; the body neuter reddened the whole press family at 9s (receipt garden-batch16-rmw-r1)"
+    },
+    {
+     "behaviour": "the rmBtn pressable's press transition rests under reduced motion",
+     "case": "E-02 transition duration is 0s (press rmBtn)",
+     "check": "tests/proof/proof-rm-witnesses.mjs",
+     "observes": "proof-rm-witnesses' press rmBtn read reads the computed duration under emulated reduced motion; the body neuter reddened the whole press family at 9s (receipt garden-batch16-rmw-r1)"
+    },
+    {
+     "behaviour": "the mCard pressable's press transition rests under reduced motion",
+     "case": "E-02 transition duration is 0s (press mCard)",
+     "check": "tests/proof/proof-rm-witnesses.mjs",
+     "observes": "proof-rm-witnesses' press mCard read reads the computed duration under emulated reduced motion; the body neuter reddened the whole press family at 9s (receipt garden-batch16-rmw-r1)"
+    },
+    {
+     "behaviour": "the rmRouteRow pressable's press transition rests under reduced motion",
+     "case": "E-02 transition duration is 0s (press rmRouteRow)",
+     "check": "tests/proof/proof-rm-witnesses.mjs",
+     "observes": "proof-rm-witnesses' press rmRouteRow read reads the computed duration under emulated reduced motion; the body neuter reddened the whole press family at 9s (receipt garden-batch16-rmw-r1)"
+    },
+    {
+     "behaviour": "the rmBack pressable's press transition rests under reduced motion",
+     "case": "E-02 transition duration is 0s (press rmBack)",
+     "check": "tests/proof/proof-rm-witnesses.mjs",
+     "observes": "proof-rm-witnesses' press rmBack read reads the computed duration under emulated reduced motion; the body neuter reddened the whole press family at 9s (receipt garden-batch16-rmw-r1)"
+    },
+    {
+     "behaviour": "the modalRowBtn pressable's press transition rests under reduced motion",
+     "case": "E-02 transition duration is 0s (press modalRowBtn)",
+     "check": "tests/proof/proof-rm-witnesses.mjs",
+     "observes": "proof-rm-witnesses' press modalRowBtn read reads the computed duration under emulated reduced motion; the body neuter reddened the whole press family at 9s (receipt garden-batch16-rmw-r1)"
+    },
+    {
+     "behaviour": "the dropLoad pressable's press transition rests under reduced motion",
+     "case": "E-02 transition duration is 0s (press dropLoad)",
+     "check": "tests/proof/proof-rm-witnesses.mjs",
+     "observes": "proof-rm-witnesses' press dropLoad read reads the computed duration under emulated reduced motion; the body neuter reddened the whole press family at 9s (receipt garden-batch16-rmw-r1)"
+    },
+    {
+     "behaviour": "the dropDel pressable's press transition rests under reduced motion",
+     "case": "E-02 transition duration is 0s (press dropDel)",
+     "check": "tests/proof/proof-rm-witnesses.mjs",
+     "observes": "proof-rm-witnesses' press dropDel read reads the computed duration under emulated reduced motion; the body neuter reddened the whole press family at 9s (receipt garden-batch16-rmw-r1)"
+    },
+    {
+     "behaviour": "the crExit pressable's press transition rests under reduced motion",
+     "case": "E-02 transition duration is 0s (press crExit)",
+     "check": "tests/proof/proof-rm-witnesses.mjs",
+     "observes": "proof-rm-witnesses' press crExit read reads the computed duration under emulated reduced motion; the body neuter reddened the whole press family at 9s (receipt garden-batch16-rmw-r1)"
+    },
+    {
+     "behaviour": "the crClear pressable's press transition rests under reduced motion",
+     "case": "E-02 transition duration is 0s (press crClear)",
+     "check": "tests/proof/proof-rm-witnesses.mjs",
+     "observes": "proof-rm-witnesses' press crClear read reads the computed duration under emulated reduced motion; the body neuter reddened the whole press family at 9s (receipt garden-batch16-rmw-r1)"
+    },
+    {
+     "behaviour": "the crResult pressable's press transition rests under reduced motion",
+     "case": "E-02 transition duration is 0s (press crResult)",
+     "check": "tests/proof/proof-rm-witnesses.mjs",
+     "observes": "proof-rm-witnesses' press crResult read reads the computed duration under emulated reduced motion; the body neuter reddened the whole press family at 9s (receipt garden-batch16-rmw-r1)"
+    },
+    {
+     "behaviour": "the crPrimary pressable's press transition rests under reduced motion",
+     "case": "E-02 transition duration is 0s (press crPrimary)",
+     "check": "tests/proof/proof-rm-witnesses.mjs",
+     "observes": "proof-rm-witnesses' press crPrimary read reads the computed duration under emulated reduced motion; the body neuter reddened the whole press family at 9s (receipt garden-batch16-rmw-r1)"
+    },
+    {
+     "behaviour": "the crGhost pressable's press transition rests under reduced motion",
+     "case": "E-02 transition duration is 0s (press crGhost)",
+     "check": "tests/proof/proof-rm-witnesses.mjs",
+     "observes": "proof-rm-witnesses' press crGhost read reads the computed duration under emulated reduced motion; the body neuter reddened the whole press family at 9s (receipt garden-batch16-rmw-r1)"
+    },
+    {
+     "behaviour": "the crDanger pressable's press transition rests under reduced motion",
+     "case": "E-02 transition duration is 0s (press crDanger)",
+     "check": "tests/proof/proof-rm-witnesses.mjs",
+     "observes": "proof-rm-witnesses' press crDanger read reads the computed duration under emulated reduced motion; the body neuter reddened the whole press family at 9s (receipt garden-batch16-rmw-r1)"
+    },
+    {
+     "behaviour": "the crChip pressable's press transition rests under reduced motion",
+     "case": "E-02 transition duration is 0s (press crChip)",
+     "check": "tests/proof/proof-rm-witnesses.mjs",
+     "observes": "proof-rm-witnesses' press crChip read reads the computed duration under emulated reduced motion; the body neuter reddened the whole press family at 9s (receipt garden-batch16-rmw-r1)"
+    },
+    {
+     "behaviour": "the crDel pressable's press transition rests under reduced motion",
+     "case": "E-02 transition duration is 0s (press crDel)",
+     "check": "tests/proof/proof-rm-witnesses.mjs",
+     "observes": "proof-rm-witnesses' press crDel read reads the computed duration under emulated reduced motion; the body neuter reddened the whole press family at 9s (receipt garden-batch16-rmw-r1)"
+    },
+    {
+     "behaviour": "the crClearAll pressable's press transition rests under reduced motion",
+     "case": "E-02 transition duration is 0s (press crClearAll)",
+     "check": "tests/proof/proof-rm-witnesses.mjs",
+     "observes": "proof-rm-witnesses' press crClearAll read reads the computed duration under emulated reduced motion; the body neuter reddened the whole press family at 9s (receipt garden-batch16-rmw-r1)"
+    },
+    {
+     "behaviour": "the crCityChange pressable's press transition rests under reduced motion",
+     "case": "E-02 transition duration is 0s (press crCityChange)",
+     "check": "tests/proof/proof-rm-witnesses.mjs",
+     "observes": "proof-rm-witnesses' press crCityChange read reads the computed duration under emulated reduced motion; the body neuter reddened the whole press family at 9s (receipt garden-batch16-rmw-r1)"
+    },
+    {
+     "behaviour": "the crReviewBtn pressable's press transition rests under reduced motion",
+     "case": "E-02 transition duration is 0s (press crReviewBtn)",
+     "check": "tests/proof/proof-rm-witnesses.mjs",
+     "observes": "proof-rm-witnesses' press crReviewBtn read reads the computed duration under emulated reduced motion; the body neuter reddened the whole press family at 9s (receipt garden-batch16-rmw-r1)"
+    },
+    {
+     "behaviour": "the crSbBtn pressable's press transition rests under reduced motion",
+     "case": "E-02 transition duration is 0s (press crSbBtn)",
+     "check": "tests/proof/proof-rm-witnesses.mjs",
+     "observes": "proof-rm-witnesses' press crSbBtn read reads the computed duration under emulated reduced motion; the body neuter reddened the whole press family at 9s (receipt garden-batch16-rmw-r1)"
+    },
+    {
+     "behaviour": "the crPRow pressable's press transition rests under reduced motion",
+     "case": "E-02 transition duration is 0s (press crPRow)",
+     "check": "tests/proof/proof-rm-witnesses.mjs",
+     "observes": "proof-rm-witnesses' press crPRow read reads the computed duration under emulated reduced motion; the body neuter reddened the whole press family at 9s (receipt garden-batch16-rmw-r1)"
+    },
+    {
+     "behaviour": "the cancelStartBtn pressable's press transition rests under reduced motion",
+     "case": "E-02 transition duration is 0s (press cancelStartBtn)",
+     "check": "tests/proof/proof-rm-witnesses.mjs",
+     "observes": "proof-rm-witnesses' press cancelStartBtn read reads the computed duration under emulated reduced motion; the body neuter reddened the whole press family at 9s (receipt garden-batch16-rmw-r1)"
+    },
+    {
+     "behaviour": "the rmClose pressable's press transition rests under reduced motion",
+     "case": "E-02 transition duration is 0s (press rmClose)",
+     "check": "tests/proof/proof-rm-witnesses.mjs",
+     "observes": "proof-rm-witnesses' press rmClose read reads the computed duration under emulated reduced motion; the body neuter reddened the whole press family at 9s (receipt garden-batch16-rmw-r1)"
+    },
+    {
+     "behaviour": "the setClose pressable's press transition rests under reduced motion",
+     "case": "E-02 transition duration is 0s (press setClose)",
+     "check": "tests/proof/proof-rm-witnesses.mjs",
+     "observes": "proof-rm-witnesses' press setClose read reads the computed duration under emulated reduced motion; the body neuter reddened the whole press family at 9s (receipt garden-batch16-rmw-r1)"
+    },
+    {
+     "behaviour": "the crHintBtn pressable's press transition rests under reduced motion",
+     "case": "E-02 transition duration is 0s (press crHintBtn)",
+     "check": "tests/proof/proof-rm-witnesses.mjs",
+     "observes": "proof-rm-witnesses' press crHintBtn read reads the computed duration under emulated reduced motion; the body neuter reddened the whole press family at 9s (receipt garden-batch16-rmw-r1)"
+    },
+    {
+     "behaviour": "a settled online city search renders its rows into the results box through the shared fill",
+     "case": "D1 MANUAL DOOR SEARCH",
+     "check": "tests/browser/drive153.mjs",
+     "observes": "drive153 D1 reads the rendered selectable row for the service-shaped answer; staging the helper without its fill killed the drive's result block while the final bytes pass (receipt garden-batch16-pick-r1)"
+    },
+    {
+     "behaviour": "an empty city search answer says so in the pane, under the shared fill",
+     "case": "D4 HONEST EMPTY",
+     "check": "tests/browser/drive153.mjs",
+     "observes": "drive153 D4 reads the No city matched line after an empty answer; the seat's note block is untouched text riding the shared fill call (receipt garden-batch16-pick-r1)"
+    },
+    {
+     "behaviour": "a failed city search clears the results box through the shared wipe, never leaving skeletons standing",
+     "case": "D5 HONEST FAILURE",
+     "check": "tests/browser/drive153.mjs",
+     "observes": "drive153 D5 reads the box after a failed request: no rows and no false empty line; neutralising the catch's clear reddened exactly D5 (receipt garden-batch16-pick-r3)"
+    },
+    {
+     "behaviour": "a normal city search still renders its row through the shared fill",
+     "case": "E3 guard: a normal city search still renders its row",
+     "check": "tests/browser/drive164.mjs",
+     "observes": "drive164 E3 reads the rendered row after a hand-resolved search; staging the helper without its fill reddened exactly E3 (receipt garden-batch16-pick-r1)"
+    },
+    {
+     "behaviour": "typing a city name renders the on-device suggestions through the shared fill",
+     "case": "A0c the city suggestions list populated places only",
+     "check": "tests/browser/drive150.mjs",
+     "observes": "drive150 A0c reads exactly one Vaughan suggestion row after typing via the input handler; the empty-list type-ahead staging killed the drive while final bytes pass 38/38 (receipt garden-batch16-pick-r2)"
+    }
+   ],
+   "files": {
+    "parts/create-pick.js": "d895facb716eb25178d8d11bad72c5b474ed423423f44d2d4bf3b6b12513ff0c",
+    "parts/head.html": "21e26768d96b177588d9c7469bbf235e6509a7bb6c29d5f9b0fb6bc9663a814f"
+   },
+   "issued": "2026-12-18"
   }
  ]
 }

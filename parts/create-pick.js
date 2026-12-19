@@ -489,6 +489,8 @@ function crCityBoxSwap(build) { // results animate between contents: freeze, swa
 }
 /** @param {HTMLElement} b @returns {void} */
 function crCityBoxWipe(b) { b.innerHTML = ''; } // the results box clear, one shape for every clear path that can share it
+/** @param {HTMLElement} b @param {any[]} places @returns {void} */
+function crCityFillRows(b, places) { b.innerHTML = ''; places.forEach((it, i) => b.appendChild(crCityResultRow(it, i))); } // the results fill: one wipe-and-rows shape for the type-ahead and the search
 // skeleton rows pulse while the search flies: the wait is shown, never a blank pane
 /** @returns {void} */
 function crCityShowSkeletons() { crCityBoxSwap(b => { b.innerHTML = ''; for (let i = 0; i < 3; i++) { const d = document.createElement('div'); d.className = 'crSkel'; b.appendChild(d); } }); }
@@ -936,10 +938,7 @@ function crRunCityTypeahead() { // typing answers from the gazetteer; the online
   if (q.length < 3) { crCityBoxSwap(crCityBoxWipe); return; } // the input event already invalidated through the owner; this seat only clears
   const places = crCityLocalMatches(q);
   if (!places.length) { crRunCitySearch(); return; } // zero bundled matches: the settled word goes to the service on its own
-  crCityBoxSwap(b => {
-    b.innerHTML = '';
-    places.forEach((it, i) => b.appendChild(crCityResultRow(it, i)));
-  });
+  crCityBoxSwap(b => { crCityFillRows(b, places); });
 }
 /** @returns {Promise<void>} */
 async function crRunCitySearch() {
@@ -971,13 +970,12 @@ async function crRunCitySearch() {
     const seen = new Set(places.map(it => crCityGazKey(crCityNameOf(it)))); // the gazetteer fills only names the service did not return: a city the service named is never suggested twice
     for (const loc of crCityLocalMatches(q)) { if (places.length >= 6) break; const lk = crCityGazKey(loc.address.city); if (!seen.has(lk)) { seen.add(lk); places.push(loc); } }
     crCityBoxSwap(b => {
-      b.innerHTML = '';
-      places.forEach((it, i) => b.appendChild(crCityResultRow(it, i)));
+      crCityFillRows(b, places);
       // an empty answer SAYS so in the pane: rendering nothing reads as a dead app
       if (!places.length) { const d = document.createElement('div'); d.className = 'rmNote'; d.textContent = 'No city matched that search. Check the spelling, or go Back and pick from the list.'; b.appendChild(d); }
     });
   // a failed search resolves through the animation: the skeletons leave by the glide, never a pop, never stuck
-  } catch (e) { if (landError() && (timedOut || !(e && e.name === 'AbortError'))) { crCityBoxSwap(b => { b.innerHTML = ''; }); } }
+  } catch (e) { if (landError() && (timedOut || !(e && e.name === 'AbortError'))) { crCityBoxSwap(crCityBoxWipe); } }
   finally { if (searchTo) clearTimeout(searchTo); }
 }
 
