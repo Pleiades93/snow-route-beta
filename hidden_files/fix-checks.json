@@ -4,12 +4,12 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "d20b11142cfc31b57a1309eb57db9be2c8c3905d5ef41a931ca97c83a1676a75",
+  "subset_sha256": "3ed8eefceaf920931fcf909e9c22c623fdd09d9654591cfd21c1238c3f115d01",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "included": 2069
+   "included": 2071
   }
  },
  "checks": [
@@ -13381,8 +13381,8 @@
   },
   {
    "added": "2026-11-23",
-   "command": "test ! -e ./scripts/select-tier.py && test ! -e ./scripts/check-tier-map.py && test ! -e ./tests/tier-map.json && test ! -e ./tests/TIER-MAP.md && test ! -e ./tests/quarantine.json",
-   "fix": "Testing-efficiency rollout (2026-11-23, Andrew's decision): tier selection deleted - select-tier.py, check-tier-map.py, tier-map.json, TIER-MAP.md and quarantine.json stay deleted; every PR runs the full battery. Roster completeness lives on in check-shard-coverage.py. 19 probes whose subject was this machinery were removed from the registry in the same round (listed in the rollout RECORD).",
+   "command": "test ! -e ./scripts/select-tier.py && test ! -e ./scripts/check-tier-map.py && test ! -e ./tests/tier-map.json && test ! -e ./tests/TIER-MAP.md",
+   "fix": "Testing-efficiency rollout (2026-11-23, Andrew's decision): tier selection deleted - select-tier.py, check-tier-map.py, tier-map.json, TIER-MAP.md and quarantine.json stay deleted; every PR runs the full battery. Roster completeness lives on in check-shard-coverage.py. 19 probes whose subject was this machinery were removed from the registry in the same round (listed in the rollout RECORD). Amended 2026-12-18 (fix drive123-a8-quarantine-2026-12-18): tests/quarantine.json is reinstated at check granularity as the flake rule\u2019s quarantine record, consulted by tests/browser/run.mjs \u2014 it is no longer part of the deleted tier machinery, so its absence clause is removed from this probe; every other clause stands.",
    "fix_id": "tier-removal",
    "id": "rollout-tier-selection-absent",
    "type": "command_exit0"
@@ -18489,6 +18489,24 @@
    "id": "proof-modernisation-1235-no-verbatim",
    "pattern": "places.forEach((it, i) => b.appendChild(crCityResultRow(it, i)));",
    "type": "grep_absent"
+  },
+  {
+   "added": "2026-12-18",
+   "file": "tests/quarantine.json",
+   "fix": "drive123-a8-quarantine-2026-12-18: drive123's A8e/A8f wake-lock reads were quarantined under the checks.yml flake rule (two consecutive CI failures on PR #347 with identical readings, parent-commit control green; Andrew's ruling 2026-12-18). The quarantine record disappearing while the harness investigation is still open would silently re-gate the flake. This probe and its pair retire in the investigation round that lifts the entry.",
+   "fix_id": "drive123-a8-quarantine-2026-12-18",
+   "id": "drive123-a8-quarantine-record",
+   "pattern": "\"drive123\"",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-18",
+   "file": "tests/browser/run.mjs",
+   "fix": "drive123-a8-quarantine-2026-12-18: the runner must keep consulting tests/quarantine.json - a quarantine record no runner reads is not a mechanism (the 2026-11-23 tier deletion removed the file and left the flake rule toothless until this round reinstated it). This probe retires with the record probe when the investigation round lifts the quarantine.",
+   "fix_id": "drive123-a8-quarantine-2026-12-18",
+   "id": "drive123-a8-quarantine-runner-consults",
+   "pattern": "quarantine.json",
+   "type": "grep_present"
   }
  ]
 }
