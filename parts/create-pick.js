@@ -1788,7 +1788,7 @@ function shortStreetName(osm) { // the app's short-name convention (the sandbox'
   return s && s !== osm ? s : osm;
 }
 /** @param {LatLng[]} pts @returns {number} */
-function crLineLen(pts) { let s = 0; for (let i = 1; i < pts.length; i++) s += distM(pts[i - 1], pts[i]); return s; }
+function crLineLen(pts) { return segLenM(pts); } // doorway: create lengths ride app1's segLenM, the one plain-distM segment sum
 /** @param {LatLng[][]} ways @returns {{ segments: LatLng[][], line: LatLng[], exact: boolean }[]} */
 function chainWays(ways) { // the stitch: greedy endpoint chaining at 1.5 m into runs; a bridged run stores as its stitched line
   const pool = ways.map(w => w.slice());

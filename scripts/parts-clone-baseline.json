@@ -23,16 +23,8 @@
       "parts/app4.js/mergeRestoreBoard/<callback>@bbb2cc57"
     ],
     [
-      "parts/app1.js/dpMedian/<callback>@73d5649a",
-      "parts/engine.js/<callback>/mergeStrands/<callback>@73d5649a"
-    ],
-    [
       "parts/app1.js/noop",
       "parts/app5.js/bootUpdateCheck/<callback>@73477076"
-    ],
-    [
-      "parts/app1.js/segLenM",
-      "parts/create-pick.js/crLineLen"
     ],
     [
       "parts/app1.js/segLenM",
@@ -73,10 +65,6 @@
     [
       "parts/create-packs.js/upIdbOpen/<callback>/<callback>@b46c1b64",
       "parts/create-packs.js/upIdbOpen/<callback>/<callback>@b46c1b64#2"
-    ],
-    [
-      "parts/create-pick.js/crLineLen",
-      "parts/engine.js/<callback>/segLenM"
     ],
     [
       "parts/create-pick.js/crPartIdxs/<callback>@1c05fac9",

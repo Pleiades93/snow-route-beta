@@ -8595,6 +8595,59 @@
     "parts/create-packs.js": "81ad3971e766afb4722493f146d855a2f2b4537044f9b7132e05f9588f447099"
    },
    "issued": "2026-12-18 garden-batch17"
+  },
+  {
+   "id": "garden-batch18-2026-12-18",
+   "kind": "cut",
+   "surface": "the create-flow segment length (parts/create-pick.js) and the device profile's median (parts/app1.js)",
+   "cut": "crLineLen's cloned distM sum replaced by a doorway onto app1's segLenM (the name and every call site stay); dpMedian's inline sort comparator replaced by app1's shared cmpAsc; proof-dp-median added",
+   "changed": [
+    "parts/app1.js",
+    "parts/create-pick.js"
+   ],
+   "rows": [
+    {
+     "behaviour": "create bills a picked street's runs at their true lengths and the loaded route tracks the same total",
+     "case": "A4 DA-02: the loaded route tracks BOTH runs - its total equals what create billed (pre-1.144 it tracked only the first run)",
+     "check": "tests/browser/drive165.mjs",
+     "observes": "the drive picks sectors 0+2 of a synthetic 3-sector street, saves and loads the route, and compares the tracked total with create's bill; staging crLineLen's doorway to zero reddened this case and B1, restored 15/15"
+    },
+    {
+     "behaviour": "contiguous picked sectors form exactly one run and bill exactly what they track",
+     "case": "B1 contiguous sectors 0+1 form exactly ONE run and bill/track identically (one part: the filtered roads hold no cross street to cut at - the run is a single stretch, as on 1.143)",
+     "check": "tests/browser/drive165.mjs",
+     "observes": "the drive picks sectors 0+1 and compares the billed and tracked lengths; the staged doorway-to-zero reddened it alongside A4"
+    },
+    {
+     "behaviour": "the shipped 5W pack derives with the same roads, metres and stretches as before",
+     "case": "E1 the shipped 5W pack derives exactly as before: 34 roads, 17,676 m, 87 stretches, Velmar 1,686 m",
+     "check": "tests/browser/drive165.mjs",
+     "observes": "the drive derives the shipped pack through the create pipeline, whose chainWays and crResolve paths ride crLineLen, and reads the totals back"
+    },
+    {
+     "behaviour": "the device profile's median of an even sample set is the upper middle value",
+     "case": "an even set medians to the upper middle value",
+     "check": "tests/proof/proof-dp-median.mjs",
+     "observes": "the proof extracts the real dpMedian and cmpAsc from app1 and runs them; flipping cmpAsc to descending reddened exactly this case, and an inline descending sort staged in dpMedian reddened it too"
+    },
+    {
+     "behaviour": "the median sorts samples by numeric value, float frame times included",
+     "case": "float frame times median by value, not by text",
+     "check": "tests/proof/proof-dp-median.mjs",
+     "observes": "the proof feeds unsorted float frame times through the extracted dpMedian and reads the middle value back"
+    },
+    {
+     "behaviour": "an empty sample set medians to 0, so a sample-less grade invents no time",
+     "case": "an empty sample set medians to 0",
+     "check": "tests/proof/proof-dp-median.mjs",
+     "observes": "the proof calls the extracted dpMedian with no samples and reads 0 back"
+    }
+   ],
+   "files": {
+    "parts/app1.js": "6376c1e373093642ee162a91d5b98ef08d4fa43faf1d4efc03fac64c7f7b8859",
+    "parts/create-pick.js": "743de2b6f89613fdf49340cee6bd94e428a1a96abde3fa7e0b46f996f704b935"
+   },
+   "issued": "2026-12-18"
   }
  ]
 }
