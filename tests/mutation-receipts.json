@@ -8927,6 +8927,45 @@
    "red": "proof-dp-median exited 1: the even-set case failed",
    "green": "proof-dp-median exits 0, all 8 cases pass at final bytes",
    "issued": "2026-12-18 garden-batch18"
+  },
+  {
+   "id": "proof-modernisation-2-rmw-r1",
+   "check": "tests/proof/proof-rm-witnesses.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-rm-witnesses.mjs": "06692122e414dfb26e45e37fef4fe69f228a4cadd4d202aabed3c4cce98c85c8",
+    "parts/head.html": "21e26768d96b177588d9c7469bbf235e6509a7bb6c29d5f9b0fb6bc9663a814f"
+   },
+   "mutation": "15 staged breaks in parts/head.html against the 12 new block-1 witnesses (convict-p2.py): each pinned RM rule deleted, then revalued (transition:none -> opacity 9s; animation:none -> witnessSpin 9s; crSkel also opacity .6 -> 1)",
+   "red": "every break reddened exactly its expected case set: del-T1 {menuBoot,menuOpen,menuBye}, val-T1 {menu,menuBoot,menuOpen,menuBye}, del-T2 {menuPaneShow}, val-T2 {menuPane,menuPaneShow}, del-T3 {setMenuOpen}, val-T3 {setMenu,setMenuOpen}, del/val A3 {crRowIn}, del/val T5 {crRowOut}, del/val A4 {crCardIn}, del + both revalues {crSkel}",
+   "green": "all restores sha256-verified; proof-rm-witnesses passes 78/78 at final bytes",
+   "issued": "2026-12-18 proof-modernisation-2"
+  },
+  {
+   "id": "proof-modernisation-2-1234-r1",
+   "check": "tests/proof/proof-1234.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-1234.mjs": "278c237d626d9e75582f92ab77ffdde9c348da8f1f85880c0e17bc76c389bc25",
+    "parts/head.html": "21e26768d96b177588d9c7469bbf235e6509a7bb6c29d5f9b0fb6bc9663a814f"
+   },
+   "mutation": "base rule in parts/head.html: #createResults .crRowIn { animation: crRowIn 260ms var(--ease-open) both; } -> 261ms (convict-surviving.py)",
+   "red": "check N1 red; every other proof-1234 check green (32 pass, 1 fail)",
+   "green": "mutation restored byte-identical (sha256 verified); proof-1234 passes 33/33 at final bytes",
+   "issued": "2026-12-18 proof-modernisation-2"
+  },
+  {
+   "id": "proof-modernisation-2-1236-r1",
+   "check": "tests/proof/proof-1236.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-1236.mjs": "379383808445579e2c3c5c67107d8951fa27045a68df212b92f3840ab011f823",
+    "parts/head.html": "21e26768d96b177588d9c7469bbf235e6509a7bb6c29d5f9b0fb6bc9663a814f"
+   },
+   "mutation": "base rule in parts/head.html: #createResults.crCardIn { animation: crCardIn 160ms ease-out; } -> 161ms (convict-surviving.py)",
+   "red": "check C1 red; every other proof-1236 check green (22 pass, 1 fail)",
+   "green": "mutation restored byte-identical (sha256 verified); proof-1236 passes 23/23 at final bytes",
+   "issued": "2026-12-18 proof-modernisation-2"
   }
  ]
 }

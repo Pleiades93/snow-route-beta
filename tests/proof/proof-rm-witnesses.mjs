@@ -1,4 +1,4 @@
-// Proof — reduced-motion witnesses: the second block's
+// Proof — reduced-motion witnesses: both blocks'
 // surfaces rest under emulated reduced motion, read as
 // computed styles in assembled page.
 import { launchDrive } from '../browser/harness.mjs';
@@ -87,6 +87,26 @@ const collectRm = () => {
       };
       out.press = {};
       for (const [k, f] of Object.entries(press)) out.press[k] = dur(f());
+      // The first block's menu and create-results seats rest
+      // too; these reads are their only guard.
+      const rmMenu = document.getElementById('routeMenu');
+      const pane1 = rmMenu.querySelector('.rmPane');
+      rmMenu.classList.remove('open', 'bye', 'show'); rmMenu.classList.add('boot');
+      out.menuPane = dur(pane1);
+      rmMenu.classList.add('show'); out.menuPaneShow = dur(pane1); rmMenu.classList.remove('show');
+      out.menuBoot = dur(rmMenu);
+      rmMenu.classList.remove('boot'); out.menu = dur(rmMenu);
+      rmMenu.classList.add('open'); out.menuOpen = dur(rmMenu); rmMenu.classList.remove('open');
+      rmMenu.classList.add('bye'); out.menuBye = dur(rmMenu); rmMenu.classList.remove('bye');
+      rmMenu.classList.add('boot');
+      const smMenu = document.getElementById('setMenu');
+      out.setMenu = dur(smMenu); smMenu.classList.add('open'); out.setMenuOpen = dur(smMenu); smMenu.classList.remove('open');
+      const crBox = document.getElementById('createResults');
+      const rowIn = synth('<div class="crRowIn"></div>'); crBox.appendChild(rowIn); out.crRowIn = anim(rowIn); rowIn.remove();
+      const rowOut = synth('<div class="crRowOut"></div>'); crBox.appendChild(rowOut); out.crRowOut = dur(rowOut); rowOut.remove();
+      crBox.classList.add('crCardIn'); out.crCardIn = anim(crBox); crBox.classList.remove('crCardIn');
+      const skel = synth('<div class="crSkel"></div>');
+      out.crSkel = { anim: anim(skel), op: getComputedStyle(skel).opacity }; skel.remove();
       return out;
     };
 
@@ -167,6 +187,18 @@ try {
       ok('E-02 transition duration is 0s (press rmClose)', zero(m3.press.rmClose), `rmClose = ${m3.press.rmClose}`);
       ok('E-02 transition duration is 0s (press setClose)', zero(m3.press.setClose), `setClose = ${m3.press.setClose}`);
       ok('E-02 transition duration is 0s (press crHintBtn)', zero(m3.press.crHintBtn), `crHintBtn = ${m3.press.crHintBtn}`);
+      ok('E-02 transition duration is 0s (menu)', zero(m3.menu), `menu = ${m3.menu}`);
+      ok('E-02 transition duration is 0s (menuBoot)', zero(m3.menuBoot), `menuBoot = ${m3.menuBoot}`);
+      ok('E-02 transition duration is 0s (menuOpen)', zero(m3.menuOpen), `menuOpen = ${m3.menuOpen}`);
+      ok('E-02 transition duration is 0s (menuBye)', zero(m3.menuBye), `menuBye = ${m3.menuBye}`);
+      ok('E-02 transition duration is 0s (menuPane)', zero(m3.menuPane), `menuPane = ${m3.menuPane}`);
+      ok('E-02 transition duration is 0s (menuPaneShow)', zero(m3.menuPaneShow), `menuPaneShow = ${m3.menuPaneShow}`);
+      ok('E-02 transition duration is 0s (setMenu)', zero(m3.setMenu), `setMenu = ${m3.setMenu}`);
+      ok('E-02 transition duration is 0s (setMenuOpen)', zero(m3.setMenuOpen), `setMenuOpen = ${m3.setMenuOpen}`);
+      ok('E-02 animation rests (crRowIn)', m3.crRowIn === 'none', `crRowIn = ${m3.crRowIn}`);
+      ok('E-02 transition duration is 0s (crRowOut)', zero(m3.crRowOut), `crRowOut = ${m3.crRowOut}`);
+      ok('E-02 animation rests (crCardIn)', m3.crCardIn === 'none', `crCardIn = ${m3.crCardIn}`);
+      ok('E-02 skeleton rests in its end state (crSkel)', m3.crSkel.anim === 'none' && m3.crSkel.op === '0.6', JSON.stringify(m3.crSkel));
   }
 } finally {
   proc.kill('SIGKILL');

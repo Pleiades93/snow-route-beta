@@ -60,7 +60,6 @@ check('3d: the swap helper + skeleton shower exist and the search shows skeleton
   pick.includes('function crCityBoxSwap(build)') && pick.includes('function crCityShowSkeletons()') && pick.includes('crCityShowSkeletons();'));
 check('3e: the results land staggered at ~55ms per row', pick.includes("(i * 55) + 'ms'"));
 check('3f: the debounce stands (500ms)', pick.includes('}, 500);'));
-check('3g: the motion rests under reduced-motion settings', head.includes('.crSkel { animation: none; opacity: .6; }'));
 
 // ---------- 4: the stall watchdog ----------
 check('4a: the stall bound is a CR_TIMING seam beside the fetch budgets', fetchJs.includes('stallMs: 180000'));
