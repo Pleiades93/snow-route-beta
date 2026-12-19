@@ -181,7 +181,8 @@ const DP = { platform: DP_PLATFORM,
   samples: /** @type {number[]} */ ([]) };
 // the constructor's ratio: on Android the applied tier's, everywhere else the literal 2
 /** @returns {number} */ function dpPixelRatio() { return DP_ANDROID ? DP_TIERS[DP.tier].pr : 2; }
-/** @param {number[]} a @returns {number} */ function dpMedian(a) { if (!a.length) return 0; const s = a.slice().sort((x, y) => x - y); return s[Math.floor(s.length / 2)]; }
+/** @param {number[]} a @returns {number} */
+function dpMedian(a) { if (!a.length) return 0; const s = a.slice().sort(cmpAsc); return s[Math.floor(s.length / 2)]; }
 /** @param {number} ms @returns {number} */ function dpGradeOf(ms) { return ms <= 26 ? 0 : (ms <= 45 ? 1 : 2); } // median work-frame ms -> tier: full holds ~38fps+ through real render work; past 45ms the full-quality canvas is the strain the Pixel showed
 /** @param {number} t @returns {void} */ function dpWriteStore(t) { if (DP.stored === t) return; try { if (lsSet(LS_GLOBAL.dp, JSON.stringify({ t, at: Date.now() }))) DP.stored = t; } catch (e) { /* the hint is a cache of a measurement - a failed write costs nothing, the next evaluation rewrites it */ } } // Beta 1.254 (N-02): DP.stored advances ONLY on a successful write - through 1.253 it was set before lsSet ran, and lsSet reports failure by returning false rather than throwing, so one failed write marked the tier stored forever and suppressed every retry the catch comment promised
 // the judgment: the fresh median of first draws grades the session; the hint only chose the starting tier

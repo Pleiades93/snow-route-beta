@@ -8855,6 +8855,78 @@
    "red": "exactly one named case red per staging: L2 (ask names the route), L4 (known id deletes exactly its own route), L5 (pick loads its route; activeRoute null), S1 (two '5w' entries: shipped + override), S2 (stored pack registered twice, count 2); all other cases stayed green each time",
    "green": "every staging restored byte-identical (sha256 verified against the merged tree); proof-route-lookup passes 9/9 at final bytes",
    "issued": "2026-12-18 garden-batch17"
+  },
+  {
+   "id": "garden-batch18-dp-median-r1",
+   "check": "tests/proof/proof-dp-median.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-dp-median.mjs": "7ba2ce1b6b84c7790c9fd5013df93de8b9fba57f029cd4400735e1cb1e48592b"
+   },
+   "mutation": "cmpAsc in parts/app1.js flipped to return b - a (descending sort)",
+   "red": "proof-dp-median exited 1: the even-set case failed (upper middle read as the lower middle); odd sets cannot see direction, by the median's symmetry",
+   "green": "proof-dp-median exits 0, all 8 cases pass at final bytes",
+   "issued": "2026-12-18 garden-batch18"
+  },
+  {
+   "id": "garden-batch18-dp-median-r2",
+   "check": "tests/proof/proof-dp-median.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-dp-median.mjs": "7ba2ce1b6b84c7790c9fd5013df93de8b9fba57f029cd4400735e1cb1e48592b"
+   },
+   "mutation": "dpMedian in parts/app1.js staged with an inline descending sort (a, b) => b - a, bypassing cmpAsc",
+   "red": "proof-dp-median exited 1: the even-set case failed",
+   "green": "proof-dp-median exits 0, all 8 cases pass at final bytes",
+   "issued": "2026-12-18 garden-batch18"
+  },
+  {
+   "id": "garden-batch18-drive165-r1",
+   "check": "tests/browser/drive165.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive165.mjs": "1e59c3be040931a86aa6e24e5c77b7f006749af95e68f50d2c8d65ddfb734a20"
+   },
+   "mutation": "crLineLen's doorway in parts/create-pick.js staged to return 0 instead of segLenM(pts)",
+   "red": "drive165 read A4 (loaded total equals create's bill) and B1 (contiguous sectors bill/track identically) false out of 15 checks",
+   "green": "drive165 reads 15/15 checks true at final bytes",
+   "issued": "2026-12-18 garden-batch18"
+  },
+  {
+   "id": "garden-batch18-dp-median-r3",
+   "check": "tests/proof/proof-dp-median.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-dp-median.mjs": "5945800cf2c37f11e4ddb550622dc71f6c33fbd01d622ebd5ef34bbd450333b3"
+   },
+   "mutation": "dpMedian's comparator removed in parts/app1.js - a.slice().sort() with no comparator (the Codex P1 shape on PR #350)",
+   "red": "proof-dp-median exited 1: the float case failed - text sorting reads [2.5, 12.1, 45.2] as [12.1, 2.5, 45.2], median 2.5 not 12.1",
+   "green": "proof-dp-median exits 0, all 8 cases pass at final bytes",
+   "issued": "2026-12-18 garden-batch18"
+  },
+  {
+   "id": "garden-batch18-dp-median-r4",
+   "check": "tests/proof/proof-dp-median.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-dp-median.mjs": "5945800cf2c37f11e4ddb550622dc71f6c33fbd01d622ebd5ef34bbd450333b3"
+   },
+   "mutation": "cmpAsc in parts/app1.js flipped to return b - a (descending sort)",
+   "red": "proof-dp-median exited 1: the even-set case failed (upper middle read as the lower middle); odd sets cannot see direction, by the median's symmetry",
+   "green": "proof-dp-median exits 0, all 8 cases pass at final bytes",
+   "issued": "2026-12-18 garden-batch18"
+  },
+  {
+   "id": "garden-batch18-dp-median-r5",
+   "check": "tests/proof/proof-dp-median.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-dp-median.mjs": "5945800cf2c37f11e4ddb550622dc71f6c33fbd01d622ebd5ef34bbd450333b3"
+   },
+   "mutation": "dpMedian in parts/app1.js staged with an inline descending sort (a, b) => b - a, bypassing cmpAsc",
+   "red": "proof-dp-median exited 1: the even-set case failed",
+   "green": "proof-dp-median exits 0, all 8 cases pass at final bytes",
+   "issued": "2026-12-18 garden-batch18"
   }
  ]
 }

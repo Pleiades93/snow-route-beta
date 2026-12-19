@@ -19441,6 +19441,145 @@
     "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
    },
    "issued": "2026-12-18 garden-batch17"
+  },
+  {
+   "id": "garden-batch18",
+   "kind": "app",
+   "anchors": {
+    "elements": [],
+    "functions": [
+     "segLenM",
+     "crLineLen",
+     "dpMedian",
+     "cmpAsc"
+    ],
+    "guards": []
+   },
+   "changed": [
+    "parts/app1.js",
+    "parts/create-pick.js"
+   ],
+   "rows": [
+    {
+     "id": "caller:crLineLen:parts/create-citydata.js:crResolve",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - crLineLen() is called from crResolve in parts/create-citydata.js",
+     "status": "covered",
+     "note": "covered: the sort still calls crLineLen by name, byte-untouched; the name now delegates to segLenM and drive165's derivation case (E1) reads the same pack totals at final bytes."
+    },
+    {
+     "id": "caller:crLineLen:parts/create-pick.js:chainWays",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - crLineLen() is called from chainWays in parts/create-pick.js",
+     "status": "covered",
+     "note": "covered: the seed-lens line is byte-untouched, still pinned by proof-1245 and the registry's longroad1245 probes; its lengths now arrive through the crLineLen doorway, graded by drive165's create seam."
+    },
+    {
+     "id": "caller:crLineLen:parts/create-pick.js:crChosenLenM",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - crLineLen() is called from crChosenLenM in parts/create-pick.js",
+     "status": "covered",
+     "note": "covered: call site byte-untouched; drive165 bills through this sum - staging the doorway to zero reddened its A4 and B1 cases, restored 15/15."
+    },
+    {
+     "id": "caller:crLineLen:parts/create-pick.js:crStreetChosenM",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - crLineLen() is called from crStreetChosenM in parts/create-pick.js",
+     "status": "covered",
+     "note": "covered: drive165's A2 evaluates crStreetChosenM directly on the seeded street and its A4/B1 cases carry the same sums; the staged zero reddened both."
+    },
+    {
+     "id": "caller:dpMedian:parts/app1.js:dpBootGrade",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - dpMedian() is called from dpBootGrade in parts/app1.js",
+     "status": "covered",
+     "note": "covered: the call site is byte-untouched and proof-1230 still pins its text; the function it calls is graded by proof-dp-median's extracted cases, staged both ways."
+    },
+    {
+     "id": "caller:dpMedian:parts/app1.js:dpEvaluate",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - dpMedian() is called from dpEvaluate in parts/app1.js",
+     "status": "covered",
+     "note": "covered: the call site is byte-untouched and proof-1230 still pins its text; the function it calls is graded by proof-dp-median's extracted cases, staged both ways."
+    },
+    {
+     "id": "caller:segLenM:parts/app1.js:liveWorkM",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - segLenM() is called from liveWorkM in parts/app1.js",
+     "status": "na",
+     "note": "segLenM's own body is byte-untouched this round; the round only added it a caller (crLineLen's doorway). This caller's path is unchanged."
+    },
+    {
+     "id": "caller:segLenM:parts/app1.js:workDoneM",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - segLenM() is called from workDoneM in parts/app1.js",
+     "status": "na",
+     "note": "segLenM's own body is byte-untouched this round; the round only added it a caller (crLineLen's doorway). This caller's path is unchanged."
+    },
+    {
+     "id": "caller:segLenM:parts/app3.js:buildSnap",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - segLenM() is called from buildSnap in parts/app3.js",
+     "status": "na",
+     "note": "segLenM's own body is byte-untouched this round; the round only added it a caller (crLineLen's doorway). This caller's path is unchanged."
+    },
+    {
+     "id": "caller:segLenM:parts/app3.js:top-level",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - segLenM() is called from top-level in parts/app3.js",
+     "status": "na",
+     "note": "segLenM's own body is byte-untouched this round; the round only added it a caller (crLineLen's doorway). This caller's path is unchanged."
+    },
+    {
+     "id": "caller:segLenM:parts/create-pick.js:crLineLen",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - segLenM() is called from crLineLen in parts/create-pick.js",
+     "status": "covered",
+     "note": "covered: the round's new edge - crLineLen delegates to segLenM here; drive165 convicted the delegation by staging (doorway to zero reddened A4/B1; restored 15/15)."
+    },
+    {
+     "id": "caller:segLenM:parts/engine.js:buildEngineGeometry",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - segLenM() is called from buildEngineGeometry in parts/engine.js",
+     "status": "na",
+     "note": "this is the engine closure's own segLenM (junction-adjusted H.jDistM), a different function sharing the name; untouched - the clone baseline's 'segLenM metrics' exemption records the split."
+    },
+    {
+     "id": "caller:segLenM:parts/engine.js:dx",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - segLenM() is called from dx in parts/engine.js",
+     "status": "na",
+     "note": "this is the engine closure's own segLenM (junction-adjusted H.jDistM), a different function sharing the name; untouched - the clone baseline's 'segLenM metrics' exemption records the split."
+    },
+    {
+     "id": "caller:segLenM:parts/engine.js:stitched",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - segLenM() is called from stitched in parts/engine.js",
+     "status": "na",
+     "note": "this is the engine closure's own segLenM (junction-adjusted H.jDistM), a different function sharing the name; untouched - the clone baseline's 'segLenM metrics' exemption records the split."
+    }
+   ],
+   "files": {
+    "parts/app1.js": "6376c1e373093642ee162a91d5b98ef08d4fa43faf1d4efc03fac64c7f7b8859",
+    "parts/app2.js": "376431d13117b91f912ce7a498580d86d985673a86c59ba33e760d8dd83387b7",
+    "parts/app3.js": "5801724c29512aa5246679831b6000122898eb8ffa1c33f39f69a51b18a8b305",
+    "parts/app4.js": "8660979f022e4abf629cae03ec04ea74b302a9e06375147c1563cbda5ae768ad",
+    "parts/app5.js": "2f44b49c3d0bb5c6fe56a3c16bcfe6398b0862e97ef67f8b8bf05472cff7e5fa",
+    "parts/brand-snow.js": "d7dcfb02c2c72c64cfcf85b1d49b0acd52a9a98f8ac956d4faa5969527cbc42e",
+    "parts/create-cache.js": "8d0e79fe4756db53410a9e1ba75e3a95265630b2a0c919b41fa1f5ec905e5f23",
+    "parts/create-citydata.js": "b674f7b1b2066d46ac79cdf20658d5ba71ec4b5e0616f0ef92853486080248e1",
+    "parts/create-fetch.js": "7c3688ffd0e8a83f88377548654d4c65c5e43c49fdf81c1945a208a161e65f7a",
+    "parts/create-packs.js": "81ad3971e766afb4722493f146d855a2f2b4537044f9b7132e05f9588f447099",
+    "parts/create-pick.js": "743de2b6f89613fdf49340cee6bd94e428a1a96abde3fa7e0b46f996f704b935",
+    "parts/create-save.js": "f84ccb213df2c923a16a500603dc9b6b6e462058820f53c0a796bfbb2c731c99",
+    "parts/data.js": "b0ba66e297ee43e1caa4339ee607775ebf38cfeafd5c15bd8c0efcc0fae75545",
+    "parts/engine.js": "49d3952588fbb194fb44b1a3e7097e8ee2c4b24d5c3d0c9781fee2e4dd7e879b",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "c9e3ea877e127c056ca0d5ec35098ed2acc9647b56ec842a92acb3eae6ef66eb",
+    "parts/head.html": "21e26768d96b177588d9c7469bbf235e6509a7bb6c29d5f9b0fb6bc9663a814f",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-12-18"
   }
  ]
 }

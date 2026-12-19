@@ -289,6 +289,21 @@ the seats no check discriminated. No surface, element
 or behaviour changed. Map reviewed; no update needed
 beyond this note.
 
+GARDEN CAMPAIGN BATCH 18 (2026-12-18): clone burn-down -
+the last unsurveyed leftovers. create-pick's crLineLen
+retires its cloned segment sum onto app1's segLenM as a
+doorway (the name and every call site stay, including
+the registry-pinned seed-lens line), and dpMedian's
+inline sort comparator rides app1's shared cmpAsc;
+proof-dp-median joins the proof roster for the median
+seat, which no executing check covered. The survey also
+closed the display:none family's ten internal pairs and
+the remaining small JS pairs as blocked (verbatim pins,
+the segLenM exemption, doorway residuals) - recorded in
+the garden state. No surface, element or behaviour
+changed. Map reviewed; no update needed beyond this
+note.
+
 GARDEN CAMPAIGN BATCH 10 (2026-12-18): clone burn-down -
 the empty callback () => {} shared as noop in app1 across
 seven seats in app3, app4 and app5 (five promise catches
