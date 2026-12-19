@@ -19580,6 +19580,105 @@
     "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
    },
    "issued": "2026-12-18"
+  },
+  {
+   "id": "garden-batch19",
+   "kind": "app",
+   "anchors": {
+    "elements": [
+     "brandLayer",
+     "crCityResults",
+     "createResults",
+     "routeMenu",
+     "setMenu",
+     "routeDrop",
+     "routeRow"
+    ],
+    "functions": [],
+    "guards": []
+   },
+   "changed": [
+    "parts/head.html"
+   ],
+   "rows": [
+    {
+     "id": "gesture:parts/create-pick.js:document:pointerdown",
+     "kind": "gesture",
+     "source": "derived: handler scan - the document pointerdown handler in parts/create-pick.js touches createResults without dismissing it",
+     "status": "covered",
+     "note": "covered: the batch changed only stylesheet rule grouping in parts/head.html; the handler is byte-untouched and the createResults seats it touches are witnessed resting under reduced motion by proof-rm-witnesses (crRowIn, crRowOut, crCardIn), each convicted by member-drop staging at the folded bytes (receipt garden-batch19-rmw-r1)."
+    },
+    {
+     "id": "theme:brandLayer",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #brandLayer has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "covered: #brandLayer has no body.night rule before or after - the reduced-motion override is theme-independent, and the folded rule carries both faces (#brandLayer, #brandLayer.bye). proof-rm-witnesses' brand and brandBye reads measure the computed duration under emulated reduced motion; dropping the T4 selectors from the folded rule reddened exactly those reads."
+    },
+    {
+     "id": "theme:crCityResults",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #crCityResults has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "covered: #crCityResults has no body.night rule before or after - the reduced-motion override is theme-independent. proof-rm-witnesses' city read (transition) and crCityRowIn read (animation) measure it under emulated reduced motion; the member-drop stagings reddened exactly those reads."
+    },
+    {
+     "id": "theme:createResults",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #createResults has a day rule and a body.night rule",
+     "status": "covered",
+     "note": "covered: #createResults keeps its day and body.night rules byte-untouched; only its reduced-motion seats moved (crRowIn and crCardIn into the folded animation rule, crRowOut into the folded transition rule), and the media-gated rest is theme-independent. proof-rm-witnesses' crRowIn, crRowOut and crCardIn reads measure them under emulated reduced motion; member drops reddened exactly those reads."
+    },
+    {
+     "id": "theme:routeDrop",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #routeDrop has NO day rule and NO body.night rule",
+     "status": "covered",
+     "note": "covered: .routeDrop is class-selected (no id day/night rules) before and after; its reduced-motion seats ride the folded transition rule and are theme-independent. proof-rm-witnesses' drop, dropIn, dropOpen and dropInOpen reads measure the computed duration under emulated reduced motion; dropping the T4 selectors reddened exactly those reads."
+    },
+    {
+     "id": "theme:routeMenu",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #routeMenu has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "covered: #routeMenu has no body.night rule before or after - the reduced-motion override is theme-independent, and the folded rule carries every state face (bare, boot, open, bye, and the boot panes). proof-rm-witnesses' menu, menuBoot, menuOpen, menuBye, menuPane and menuPaneShow reads measure them under emulated reduced motion; member drops reddened exactly those reads."
+    },
+    {
+     "id": "theme:routeRow",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #routeRow has NO day rule and NO body.night rule",
+     "status": "covered",
+     "note": "covered: .routeRow is class-selected (no id day/night rules) before and after; its reduced-motion seats ride the folded transition rule at their original specificity and are theme-independent. proof-rm-witnesses' paneRow and ddRow reads measure the computed duration under emulated reduced motion; dropping the T4 selectors reddened exactly those reads."
+    },
+    {
+     "id": "theme:setMenu",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #setMenu has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "covered: #setMenu has no body.night rule before or after - the reduced-motion override is theme-independent, and the folded rule carries both faces (#setMenu, #setMenu.open). proof-rm-witnesses' setMenu and setMenuOpen reads measure the computed duration under emulated reduced motion; dropping the T3 selectors reddened exactly those reads."
+    }
+   ],
+   "files": {
+    "parts/app1.js": "6376c1e373093642ee162a91d5b98ef08d4fa43faf1d4efc03fac64c7f7b8859",
+    "parts/app2.js": "376431d13117b91f912ce7a498580d86d985673a86c59ba33e760d8dd83387b7",
+    "parts/app3.js": "5801724c29512aa5246679831b6000122898eb8ffa1c33f39f69a51b18a8b305",
+    "parts/app4.js": "8660979f022e4abf629cae03ec04ea74b302a9e06375147c1563cbda5ae768ad",
+    "parts/app5.js": "2f44b49c3d0bb5c6fe56a3c16bcfe6398b0862e97ef67f8b8bf05472cff7e5fa",
+    "parts/brand-snow.js": "d7dcfb02c2c72c64cfcf85b1d49b0acd52a9a98f8ac956d4faa5969527cbc42e",
+    "parts/create-cache.js": "8d0e79fe4756db53410a9e1ba75e3a95265630b2a0c919b41fa1f5ec905e5f23",
+    "parts/create-citydata.js": "b674f7b1b2066d46ac79cdf20658d5ba71ec4b5e0616f0ef92853486080248e1",
+    "parts/create-fetch.js": "7c3688ffd0e8a83f88377548654d4c65c5e43c49fdf81c1945a208a161e65f7a",
+    "parts/create-packs.js": "81ad3971e766afb4722493f146d855a2f2b4537044f9b7132e05f9588f447099",
+    "parts/create-pick.js": "743de2b6f89613fdf49340cee6bd94e428a1a96abde3fa7e0b46f996f704b935",
+    "parts/create-save.js": "f84ccb213df2c923a16a500603dc9b6b6e462058820f53c0a796bfbb2c731c99",
+    "parts/data.js": "b0ba66e297ee43e1caa4339ee607775ebf38cfeafd5c15bd8c0efcc0fae75545",
+    "parts/engine.js": "49d3952588fbb194fb44b1a3e7097e8ee2c4b24d5c3d0c9781fee2e4dd7e879b",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "c9e3ea877e127c056ca0d5ec35098ed2acc9647b56ec842a92acb3eae6ef66eb",
+    "parts/head.html": "479b2b1f58b8c1c785c5381751aa94360a2692603fe71f261f3b67211d13a684",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-12-19"
   }
  ]
 }

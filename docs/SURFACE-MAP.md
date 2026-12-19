@@ -304,6 +304,25 @@ the garden state. No surface, element or behaviour
 changed. Map reviewed; no update needed beyond this
 note.
 
+GARDEN CAMPAIGN BATCH 19 (2026-12-19): clone burn-down -
+the reduced-motion families fold into two shared rules
+in the second block: the six transition seats (the
+routes menu and its panes, the settings menu, the brand
+layer, the route rows and dropdown, the city results,
+the create rows' exit) join the sheet group's rule, and
+the seven animation seats (the modals and their cards,
+the confirm pill, the selection pop, the map note, the
+city and create rows, the create card) share one rule.
+The first block keeps only the splash icon and skeleton
+rules, whose bodies are unique. Proof-modernisation
+pass 2 freed the seats by replacing the verbatim pins
+in proof-1234, proof-1236 and proof-1229 and the
+registry's css-e02 probes with rendered witnesses in
+proof-rm-witnesses, which also gains ten cases for the
+seats that had no gate-run guard. No surface, element
+or behaviour changed. Map reviewed; no update needed
+beyond this note.
+
 GARDEN CAMPAIGN BATCH 10 (2026-12-18): clone burn-down -
 the empty callback () => {} shared as noop in app1 across
 seven seats in app3, app4 and app5 (five promise catches
