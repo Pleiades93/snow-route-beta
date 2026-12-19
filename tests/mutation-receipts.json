@@ -9116,6 +9116,19 @@
    "red": "the step's command fails (the selftest dies on the object shape, TypeError in the family filter)",
    "green": "mutation restored byte-identical; the step's command passes 9/9 on the de-duplicated bytes",
    "issued": "2026-12-19 testing-audit-fixes"
+  },
+  {
+   "id": "testing-audit-2026-12-19-checks-yml-step-r3",
+   "check": ".github/workflows/checks.yml",
+   "kind": "mutation",
+   "files": {
+    ".github/workflows/checks.yml": "15babdae9e0b48f804c693dc825f0777da75aee5dbaf3984962849e46f0f9571",
+    "tests/browser/harness-create.mjs": "6bd37341f6d419cb7327bc143072ec21beab51584445559edabdac278d5ab1b0"
+   },
+   "mutation": "harness-create object-shape revert, observed through the workflow's Create rig self-test step command (node tests/browser/selftest-create-rig.mjs); re-issued after the Codex comment fix removed the history parenthetical from the workflow's quarantine note",
+   "red": "the step's command fails (TypeError: l.indexOf is not a function in the family filter)",
+   "green": "mutation restored byte-identical (sha256 verified); the step's command passes (CREATE-RIG SELF-TEST: PASS)",
+   "issued": "2026-12-19 testing-audit-fixes"
   }
  ]
 }
