@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Test machinery: the flake rule's quarantine is reinstated at
+  check granularity — tests/quarantine.json names the excused
+  checks and the drive runner consults it. drive123's A8e/A8f
+  wake-lock reads are quarantined after two consecutive CI
+  failures (Andrew's ruling, 2026-12-18), pending the harness
+  investigation round. No behaviour change.
 - push.py: the sw.js pair can ship again — a basename-only sw.js
   entry resolves to the root copy while the pair is byte-identical,
   and either side alone now refuses (the pair ships together).

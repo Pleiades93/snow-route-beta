@@ -123,6 +123,32 @@ try {
     try { fs.unlinkSync(path.join(HERE, 'fixture-startup.mjs')); } catch {}
     try { fs.rmSync(flakyDir, { recursive: true, force: true }); } catch {}
   }
+  // Quarantine excuses named failures only; unrelated failures still gate.
+  const quarPath = path.join(HERE, '..', 'quarantine.json');
+  const quarBackup = fs.existsSync(quarPath) ? fs.readFileSync(quarPath, 'utf8') : null;
+  const quarDrives = {
+    'fixture-quar': BLOCK([['A8e wake lock held mid-flight', false], ['A9 an unrelated check', true]], 0),
+    'fixture-quar2': BLOCK([['A8e wake lock held mid-flight', false], ['B1 an unrelated check', false]], 0),
+  };
+  try {
+    for (const [n, src] of Object.entries(quarDrives)) fs.writeFileSync(path.join(HERE, n + '.mjs'), src + '\n');
+    const runQuar = (n) => spawnSync(process.execPath, [path.join(HERE, 'run.mjs'), n], { cwd: HERE, env: { ...process.env, RUNNER_TIMEOUT_MS: '2500' }, encoding: 'utf8', timeout: 60000 });
+    const before = runQuar('fixture-quar');
+    check('quarantine: an A8e failure gates when no entry names the drive', before.status === 1 && /fixture-quar:.*FAIL/.test(before.stdout || ''));
+    const rec = quarBackup ? JSON.parse(quarBackup) : { about: 'selftest', entries: [] };
+    rec.entries = [...(rec.entries || []),
+      { drive: 'fixture-quar', checks: ['A8e'] },
+      { drive: 'fixture-quar2', checks: ['A8e'] }];
+    fs.writeFileSync(quarPath, JSON.stringify(rec, null, 1) + '\n');
+    const excused = runQuar('fixture-quar');
+    check('quarantine: a named failed check does not gate', excused.status === 0 && /fixture-quar:.*PASS/.test(excused.stdout || ''));
+    check('quarantine: the excused failure is printed as QUARANTINED', /QUARANTINED-FAIL.*A8e wake lock held mid-flight/.test(excused.stdout || ''));
+    const mixed = runQuar('fixture-quar2');
+    check('quarantine: an unnamed failure in the same drive still gates', mixed.status === 1 && /FAILED: B1 an unrelated check/.test(mixed.stdout || '') && /QUARANTINED-FAIL.*A8e/.test(mixed.stdout || ''));
+  } finally {
+    if (quarBackup === null) { try { fs.unlinkSync(quarPath); } catch {} } else fs.writeFileSync(quarPath, quarBackup);
+    for (const n of Object.keys(quarDrives)) { try { fs.unlinkSync(path.join(HERE, n + '.mjs')); } catch {} }
+  }
   // a shard run on a dead browser classifies as infrastructure: exit 3, zero drives run
   const pre = spawnSync(process.execPath, [path.join(HERE, 'run.mjs'), '--shard', '1'], { cwd: HERE, env: { ...process.env, CHROME_BIN: '/bin/false', RUNNER_TIMEOUT_MS: '2500' }, encoding: 'utf8', timeout: 120000 });
   check('preflight: a dead runner exits 3 (infrastructure, not a drive verdict)', pre.status === 3);
