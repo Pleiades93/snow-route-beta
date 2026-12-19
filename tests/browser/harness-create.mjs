@@ -42,13 +42,10 @@ import fs from 'node:fs';
 import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
-import { RESULT_BEGIN, RESULT_END } from './harness.mjs';
+import { printResultBlock as printSharedBlock, launchWithRetry } from './harness.mjs';
 
-export function printResultBlock(R, pretty = false) {
-  console.log(RESULT_BEGIN);
-  console.log(pretty ? JSON.stringify(R, null, 1) : JSON.stringify(R));
-  console.log(RESULT_END);
-}
+// The create family prints compact by default; the shared printer does the rest.
+export function printResultBlock(R, pretty = false) { printSharedBlock(R, pretty); }
 
 export const sleep = ms => new Promise(r => setTimeout(r, ms));
 export const CHROME = process.env.CHROME_BIN || (fs.existsSync('/opt/meta-chromium/chrome') ? '/opt/meta-chromium/chrome' : 'google-chrome');
@@ -88,28 +85,11 @@ async function passthroughFulfil(sessionId, p, H) {
 const liveProcs = new Set();
 process.on('exit', () => { for (const p of liveProcs) { try { p.kill('SIGKILL'); } catch (e) {} } });
 async function launchCreateBrowser(profile, disableFeatures, extraFlags, devtoolsErrorWithBuf) {
-  let proc = null, wsUrl = null, lastErr = null;
-  for (let attempt = 1; attempt <= 3 && !wsUrl; attempt++) {
+  const { proc, wsUrl } = await launchWithRetry(attempt => {
     const dir = profile && attempt > 1 ? profile + '-a' + attempt : profile;
-    proc = spawn(CHROME, ['--headless=new', '--no-sandbox', '--disable-gpu', '--enable-unsafe-swiftshader', '--hide-scrollbars', '--no-proxy-server',
+    return spawn(CHROME, ['--headless=new', '--no-sandbox', '--disable-gpu', '--enable-unsafe-swiftshader', '--hide-scrollbars', '--no-proxy-server',
       '--remote-debugging-port=0', '--disable-features=' + disableFeatures, '--user-data-dir=' + dir, ...extraFlags, '--window-size=420,900', 'about:blank'], { stdio: ['ignore', 'pipe', 'pipe'] });
-    try {
-      wsUrl = await new Promise((res, rej) => {
-        let buf = ''; let settled = false;
-        const to = setTimeout(() => { if (!settled) { settled = true; rej(new Error(devtoolsErrorWithBuf ? 'no devtools url: ' + buf.slice(0, 500) : 'no devtools url')); } }, 25000);
-        proc.stderr.on('data', d => { buf += d; const m = buf.match(/DevTools listening on (ws:\/\/\S+)/); if (m && !settled) { settled = true; clearTimeout(to); res(m[1]); } });
-        proc.on('exit', (code, sig) => { if (!settled) { settled = true; clearTimeout(to);
-          rej(new Error('chrome exited before devtools (code ' + code + ', signal ' + sig + ')' + (devtoolsErrorWithBuf ? ': ' + buf.slice(0, 500) : ''))); } });
-      });
-    } catch (e) {
-      lastErr = e;
-      console.error('CHROME LAUNCH attempt ' + attempt + ' of 3 failed: ' + String((e && e.message) || e).slice(0, 220));
-      try { proc.kill('SIGKILL'); } catch (e2) {}
-      proc = null;
-      if (attempt < 3) await sleep(300);
-    }
-  }
-  if (!wsUrl) throw lastErr || new Error('chrome launch failed after 3 attempts');
+  }, devtoolsErrorWithBuf);
   liveProcs.add(proc);
   proc.on('exit', () => liveProcs.delete(proc));
   return { proc, wsUrl };

@@ -9090,6 +9090,32 @@
    "red": "run.mjs: drive175 FAIL - no result block (exit 0)",
    "green": "mutation restored byte-identical (sha256 verified); drive175's local reds vary by run in the network-timing families (W6/W10 one run, P1/P2 the next) - the pristine-main control reproduces the P1/P2 run exactly (4/6, identical readings); a rig shape, CI is the authority",
    "issued": "2026-12-19 testing-audit-fixes"
+  },
+  {
+   "id": "testing-audit-2026-12-19-create-rig-shape-r2",
+   "check": "tests/browser/selftest-create-rig.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/selftest-create-rig.mjs": "3f57f66bf8d7c7d0df0703a05df68962ac0d78d6804ee0aefe64af2e13001577",
+    "tests/browser/harness-create.mjs": "6bd37341f6d419cb7327bc143072ec21beab51584445559edabdac278d5ab1b0"
+   },
+   "mutation": "harness-create.mjs's non-autoAttach exception push reverted to the pre-round object shape, re-staged after the Codex de-duplication fix (shared launch core and printer) changed the file's bytes",
+   "red": "the rig's family exception filter throws TypeError: l.indexOf is not a function and the selftest dies non-zero, exactly as on the pre-fix bytes",
+   "green": "mutation restored byte-identical (sha256 verified); CREATE-RIG SELF-TEST: PASS (9/9) on the de-duplicated bytes, and the runner selftest plus drives 114 and 121 pass through the shared launch core and printer",
+   "issued": "2026-12-19 testing-audit-fixes"
+  },
+  {
+   "id": "testing-audit-2026-12-19-checks-yml-step-r2",
+   "check": ".github/workflows/checks.yml",
+   "kind": "mutation",
+   "files": {
+    ".github/workflows/checks.yml": "f517b2774202c256ab3817f62231844e7650faec0a8f7b6779762f6ea92b2e8a",
+    "tests/browser/harness-create.mjs": "6bd37341f6d419cb7327bc143072ec21beab51584445559edabdac278d5ab1b0"
+   },
+   "mutation": "the same harness-create object-shape revert on the post-fix bytes, observed through the workflow's Create rig self-test step command run exactly as checks.yml spells it: node tests/browser/selftest-create-rig.mjs",
+   "red": "the step's command fails (the selftest dies on the object shape, TypeError in the family filter)",
+   "green": "mutation restored byte-identical; the step's command passes 9/9 on the de-duplicated bytes",
+   "issued": "2026-12-19 testing-audit-fixes"
   }
  ]
 }
