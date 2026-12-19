@@ -22,6 +22,13 @@ import http from 'node:http';
 import https from 'node:https';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
+import { RESULT_BEGIN, RESULT_END } from './harness.mjs';
+
+function printResultBlock(R, pretty = true) {
+  console.log(RESULT_BEGIN);
+  console.log(pretty ? JSON.stringify(R, null, 1) : JSON.stringify(R));
+  console.log(RESULT_END);
+}
 
 const CHROME = process.env.CHROME_BIN || (fs.existsSync('/opt/meta-chromium/chrome') ? '/opt/meta-chromium/chrome' : 'google-chrome');
 const DIR = new URL('../../src/', import.meta.url).pathname;
@@ -152,4 +159,4 @@ async function closeBrowser(b) {
 const until = async (fn, ms) => { const t0 = Date.now(); while (Date.now() - t0 < (ms || 20000)) { const v = await fn(); if (v && !(typeof v === 'object' && 'error' in v)) return v; await sleep(400); } return false; };
 const waitBoot = async (ev, ms) => !!(await until(async () => await ev(`!!document.getElementById('ver')`), ms || 25000));
 
-export { sleep, launch, closeBrowser, until, waitBoot, allExceptions, FIX };
+export { sleep, launch, closeBrowser, until, waitBoot, allExceptions, FIX, printResultBlock };

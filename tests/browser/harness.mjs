@@ -240,7 +240,15 @@ export async function launchDrive({ patterns = PATTERNS_DEFAULT, page = process.
   const poll = async (expr, ms) => { const t0 = Date.now(); while (Date.now() - t0 < (ms || 30000)) { let v = false; try { v = await ev(expr); } catch (e) { v = false; } if (v === true) return true; await sleep(300); } return false; };
   return { proc, send, S, evaluate, ev, shot, poll, consoleLog, sleep, url: 'file://' + DIR + '/' + page };
 }
-export function finish(R, proc) { console.log(JSON.stringify(R, null, 1)); proc.kill('SIGKILL'); process.exit(0); }
+export const RESULT_BEGIN = '__SNOW_RESULT_BEGIN__';
+export const RESULT_END = '__SNOW_RESULT_END__';
+// run.mjs finds the block between these markers, never by brace hunting.
+export function printResultBlock(R, pretty = true) {
+  console.log(RESULT_BEGIN);
+  console.log(pretty ? JSON.stringify(R, null, 1) : JSON.stringify(R));
+  console.log(RESULT_END);
+}
+export function finish(R, proc) { printResultBlock(R); proc.kill('SIGKILL'); process.exit(0); }
 
 // Scenario layer (Improvement Tranche 4 / T3, 2026-11-08): named helpers
 // over the five mechanical ev()/poll() patterns - tap by id/selector,

@@ -1,4 +1,4 @@
-import { launchDrive, bootThrough } from './harness.mjs';
+import { launchDrive, bootThrough, printResultBlock } from './harness.mjs';
 import { PACK5W } from './pack-expect.mjs'; // premise derivation (Tranche 4 / T2, 2026-11-08): expectations about the shipped world derive from source - see pack-expect.mjs
 const { proc, ev, consoleLog, sleep, poll } = await launchDrive();
 await bootThrough(ev, poll); // Beta 1.76: boots end at the route menu now - click through to a loaded route
@@ -82,7 +82,7 @@ try {
   R.fatal = String(e && e.message || e);
 }
 R.exceptions = consoleLog.filter(c => c.type === 'EXCEPTION').map(c => String((c.args && c.args[0]) || c.text || '').slice(0, 220));
-console.log(JSON.stringify(R, null, 1));
+printResultBlock(R);
 // Explicit exit: open CDP/Chrome handles otherwise keep the process alive
 // after results print (drive113 lesson, 2026-10-28).
 process.exit(0);

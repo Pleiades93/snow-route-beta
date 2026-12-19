@@ -47,15 +47,17 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const BLOCK = (checks, exceptions) => `console.log(JSON.stringify({ checks: ${JSON.stringify(checks)}, exceptions: ${exceptions} }));`;
+const BLOCK = (checks, exceptions) => `console.log('__SNOW_RESULT_BEGIN__'); console.log(JSON.stringify({ checks: ${JSON.stringify(checks)}, exceptions: ${exceptions} })); console.log('__SNOW_RESULT_END__');`;
 const FIXTURES = {
   'fixture-ok': BLOCK([['a', true], ['b', true]], 0),
   'fixture-lie': BLOCK([['a', true]], 0) + '\nprocess.exit(3);',
   'fixture-fail': BLOCK([['a', true], ['b', false]], 0),
   'fixture-exc': BLOCK([['a', true]], 2),
   'fixture-noblock': `console.log('just noise, no result block');`,
+  'fixture-nomarker': `console.log(JSON.stringify({ checks: [['a', true]], exceptions: 0 }));`,
+  'fixture-junk-after': BLOCK([['a', true]], 0) + `\nconsole.log('{"trailing": "a log line, not the block"}');`,
   'fixture-empty': BLOCK([], 0),
-  'fixture-fatal': `console.log(JSON.stringify({ checks: [['a', true], ['b', true]], exceptions: 0, fatal: 'fixture mid-scenario boom' }));`,
+  'fixture-fatal': `console.log('__SNOW_RESULT_BEGIN__'); console.log(JSON.stringify({ checks: [['a', true], ['b', true]], exceptions: 0, fatal: 'fixture mid-scenario boom' })); console.log('__SNOW_RESULT_END__');`,
   'fixture-hang': `setInterval(() => {}, 1000);`,
   'fixture-truthy': BLOCK([['a', 1], ['b', true]], 0),
   'fixture-throw': [
@@ -67,7 +69,7 @@ const FIXTURES = {
     'finish(R, proc);',
   ].join('\n'),
 };
-const EXPECT_PASS = { 'fixture-ok': true };
+const EXPECT_PASS = { 'fixture-ok': true, 'fixture-junk-after': true };
 
 let failures = 0;
 const check = (name, cond) => { console.log(`${cond ? 'PASS' : 'FAIL'} ${name}`); if (!cond) failures++; };
@@ -123,28 +125,54 @@ try {
     try { fs.unlinkSync(path.join(HERE, 'fixture-startup.mjs')); } catch {}
     try { fs.rmSync(flakyDir, { recursive: true, force: true }); } catch {}
   }
-  // Quarantine excuses named failures only; unrelated failures still gate.
+  // Quarantine excuses exact full names only: a same-prefix sibling still gates, a bare token does not.
   const quarPath = path.join(HERE, '..', 'quarantine.json');
   const quarBackup = fs.existsSync(quarPath) ? fs.readFileSync(quarPath, 'utf8') : null;
+  const HELD = 'A8e wake lock requested and HELD while the download runs';
+  const IDLE = 'A8e no wake lock is requested while no download runs';
   const quarDrives = {
-    'fixture-quar': BLOCK([['A8e wake lock held mid-flight', false], ['A9 an unrelated check', true]], 0),
-    'fixture-quar2': BLOCK([['A8e wake lock held mid-flight', false], ['B1 an unrelated check', false]], 0),
+    'fixture-quar': BLOCK([[HELD + ' | held observed mid-flight: false', false], ['A9 an unrelated check', true]], 0),
+    'fixture-quar2': BLOCK([[HELD + ' | held observed mid-flight: false', false], [IDLE + ' | reqs 3', false]], 0),
+    'fixture-quar3': BLOCK([[HELD + ' | held observed mid-flight: true', true]], 0),
+    'fixture-quar4': BLOCK([[HELD + ' | held observed mid-flight: false', false]], 0),
+    'fixture-create-tail': [
+      "import { finishCreate } from './harness-create.mjs';",
+      "const R = { checks: [['C1 a create-family check', false]], exceptions: 0 };",
+      'finishCreate(R, { kill() {} }, null);',
+    ].join('\n'),
   };
   try {
     for (const [n, src] of Object.entries(quarDrives)) fs.writeFileSync(path.join(HERE, n + '.mjs'), src + '\n');
     const runQuar = (n) => spawnSync(process.execPath, [path.join(HERE, 'run.mjs'), n], { cwd: HERE, env: { ...process.env, RUNNER_TIMEOUT_MS: '2500' }, encoding: 'utf8', timeout: 60000 });
     const before = runQuar('fixture-quar');
-    check('quarantine: an A8e failure gates when no entry names the drive', before.status === 1 && /fixture-quar:.*FAIL/.test(before.stdout || ''));
+    check('quarantine: a failure gates when no entry names the drive', before.status === 1 && /fixture-quar:.*FAIL/.test(before.stdout || ''));
     const rec = quarBackup ? JSON.parse(quarBackup) : { about: 'selftest', entries: [] };
     rec.entries = [...(rec.entries || []),
-      { drive: 'fixture-quar', checks: ['A8e'] },
-      { drive: 'fixture-quar2', checks: ['A8e'] }];
+      { drive: 'fixture-quar', checks: [HELD] },
+      { drive: 'fixture-quar2', checks: [HELD] },
+      { drive: 'fixture-quar3', checks: [HELD] },
+      { drive: 'fixture-quar4', checks: ['A8e'] },
+      { drive: 'fixture-create-tail', checks: ['C1 a create-family check'] }];
     fs.writeFileSync(quarPath, JSON.stringify(rec, null, 1) + '\n');
     const excused = runQuar('fixture-quar');
     check('quarantine: a named failed check does not gate', excused.status === 0 && /fixture-quar:.*PASS/.test(excused.stdout || ''));
-    check('quarantine: the excused failure is printed as QUARANTINED', /QUARANTINED-FAIL.*A8e wake lock held mid-flight/.test(excused.stdout || ''));
+    check('quarantine: the excused failure is printed as QUARANTINED', /QUARANTINED-FAIL.*A8e wake lock requested and HELD/.test(excused.stdout || ''));
     const mixed = runQuar('fixture-quar2');
-    check('quarantine: an unnamed failure in the same drive still gates', mixed.status === 1 && /FAILED: B1 an unrelated check/.test(mixed.stdout || '') && /QUARANTINED-FAIL.*A8e/.test(mixed.stdout || ''));
+    check('quarantine: a same-prefix sibling failure still gates', mixed.status === 1 &&
+      new RegExp('FAILED: ' + IDLE.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).test(mixed.stdout || '') &&
+      /QUARANTINED-FAIL.*A8e wake lock requested and HELD/.test(mixed.stdout || ''));
+    const passed = runQuar('fixture-quar3');
+    check('quarantine: a named passing check prints QUARANTINED-PASS', passed.status === 0 && /QUARANTINED-PASS.*A8e wake lock requested and HELD/.test(passed.stdout || ''));
+    const token = runQuar('fixture-quar4');
+    check('quarantine: a bare token entry no longer excuses the check', token.status === 1 && /FAILED: A8e wake lock requested and HELD/.test(token.stdout || ''));
+    const standalone = spawnSync(process.execPath, [path.join(HERE, 'fixture-create-tail.mjs')], { cwd: HERE, encoding: 'utf8', timeout: 60000 });
+    check('create tail: finishCreate exits 0 even with a failed check (the runner contract)', standalone.status === 0 && /__SNOW_RESULT_BEGIN__/.test(standalone.stdout || ''));
+    const createTail = runQuar('fixture-create-tail');
+    check('create tail: a quarantined-only failure still passes under the runner', createTail.status === 0 &&
+      /fixture-create-tail:.*PASS/.test(createTail.stdout || '') && /QUARANTINED-FAIL.*C1 a create-family check/.test(createTail.stdout || ''));
+    fs.writeFileSync(quarPath, '{malformed json');
+    const malformed = runQuar('fixture-quar');
+    check('quarantine: a malformed record refuses the run', malformed.status === 2 && /malformed/.test(malformed.stderr || ''));
   } finally {
     if (quarBackup === null) { try { fs.unlinkSync(quarPath); } catch {} } else fs.writeFileSync(quarPath, quarBackup);
     for (const n of Object.keys(quarDrives)) { try { fs.unlinkSync(path.join(HERE, n + '.mjs')); } catch {} }
@@ -154,6 +182,13 @@ try {
   check('preflight: a dead runner exits 3 (infrastructure, not a drive verdict)', pre.status === 3);
   check('preflight: the classification is printed', /SHARD PREFLIGHT: INSUFFICIENT OBSERVATION \(infrastructure\)/.test(pre.stdout || '') && /BROWSER TESTS: INSUFFICIENT OBSERVATION/.test(pre.stdout || ''));
   check('preflight: no drive ran', !/^DRIVE_TIME /m.test(pre.stdout || ''));
+  // A drive whose per-drive temp dir cannot be created still runs, and the fallback is announced.
+  const blockedHome = fs.mkdtempSync(path.join('/tmp/', 'selftest-home-'));
+  fs.writeFileSync(path.join(blockedHome, '.cache'), 'a file, not a directory');
+  const tmpWarn = spawnSync(process.execPath, [path.join(HERE, 'run.mjs'), 'fixture-ok'], { cwd: HERE, env: { ...process.env, HOME: blockedHome, RUNNER_TIMEOUT_MS: '2500' }, encoding: 'utf8', timeout: 60000 });
+  check('temp fallback: the drive still runs and passes', tmpWarn.status === 0 && /fixture-ok:.*PASS/.test(tmpWarn.stdout || ''));
+  check('temp fallback: the warning names the drive and the fallback', /WARNING fixture-ok: per-drive temp dir failed/.test(tmpWarn.stderr || '') && /falls back to the shared temp dir/.test(tmpWarn.stderr || ''));
+  try { fs.rmSync(blockedHome, { recursive: true, force: true }); } catch {}
   // One combined run: a single bad drive must fail the whole suite.
   const all = spawnSync(process.execPath, [path.join(HERE, 'run.mjs'), ...Object.keys(FIXTURES)], { cwd: HERE, env: { ...process.env, RUNNER_TIMEOUT_MS: '2500' }, encoding: 'utf8', timeout: 120000 });
   check('combined run: exit 1 when any drive fails', all.status === 1);

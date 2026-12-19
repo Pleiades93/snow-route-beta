@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import { launchDrive, bootThrough } from './harness.mjs';
+import { launchDrive, bootThrough, printResultBlock } from './harness.mjs';
 const { proc, send, S, ev, consoleLog, sleep, poll } = await launchDrive({ logDomain: true });
 // (the Beta 1.76 route pick happens after the stamped-page reload below - this drive navigates away from the harness page first)
 const R = { checks: [] };
@@ -58,7 +58,7 @@ try {
   R.fatal = String(e && e.message || e);
 }
 R.exceptions = consoleLog.filter(c => c.type === 'EXCEPTION').map(c => String((c.args && c.args[0]) || c.text || '').slice(0, 220));
-console.log(JSON.stringify(R, null, 1));
+printResultBlock(R);
 // Explicit exit: open CDP/Chrome handles otherwise keep the process alive.
 try { fs.rmSync(TMP_PAGE, { force: true }); } catch (e) {}
 process.exit(0);

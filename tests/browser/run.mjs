@@ -41,11 +41,13 @@ if (fs.existsSync(QUARANTINE_PATH)) {
     process.exit(2);
   }
 }
-const quarantinedTokens = (drive) => {
+const quarantinedNames = (drive) => {
   const set = new Set();
   for (const e of quarantine) if (e && e.drive === drive && Array.isArray(e.checks)) for (const t of e.checks) set.add(String(t));
   return set;
 };
+// Quarantine matching is exact equality on the name proper, before the " | " reading.
+const checkName = (n) => String(n).split(' | ')[0];
 // Test-suite restructure (2026-11-09): 73 -> 62 drives. Absorbed and
 // deleted: 65/66 (->118), 144 (->86), 122/134/139 (->135), 157/158 (->156),
 // 167 (->147), 179 (->178), 119 (->e2e-offline E24). Duplicate checks cut
@@ -157,7 +159,9 @@ const DRIVE_TMP_BASE = path.join(os.homedir(), '.cache', 'sdt'); // SHORT on pur
 function runOne(name) {
   return new Promise(resolve => {
     let driveTmp = null;
-    try { fs.mkdirSync(DRIVE_TMP_BASE, { recursive: true }); driveTmp = fs.mkdtempSync(path.join(DRIVE_TMP_BASE, 'd')); } catch (e) {}
+    try { fs.mkdirSync(DRIVE_TMP_BASE, { recursive: true }); driveTmp = fs.mkdtempSync(path.join(DRIVE_TMP_BASE, 'd')); } catch (e) {
+      console.error(`run.mjs: WARNING ${name}: per-drive temp dir failed (${String((e && e.message) || e).slice(0, 120)}); the drive falls back to the shared temp dir`);
+    }
     const env = driveTmp ? { ...process.env, TMPDIR: driveTmp } : process.env;
     const p = spawn(process.execPath, [path.join(HERE, name + '.mjs')], { cwd: HERE, env, detached: true });
     liveGroups.add(p);
@@ -173,12 +177,16 @@ function runOne(name) {
   });
 }
 
+// The block sits between the harnesses' marker lines; noise around it cannot break parsing.
+const RESULT_BEGIN = '__SNOW_RESULT_BEGIN__';
+const RESULT_END = '__SNOW_RESULT_END__';
 function parseResults(out) {
-  const t = out.trim();
-  const i = t.lastIndexOf('\n{');
-  const start = i >= 0 ? i + 1 : (t.startsWith('{') ? 0 : -1);
-  if (start < 0) return null;
-  try { return JSON.parse(t.slice(start)); } catch { return null; }
+  const b = out.lastIndexOf(RESULT_BEGIN);
+  if (b < 0) return null;
+  const rest = out.slice(b + RESULT_BEGIN.length);
+  const e = rest.indexOf(RESULT_END);
+  if (e < 0) return null;
+  try { return JSON.parse(rest.slice(0, e).trim()); } catch { return null; }
 }
 
 let allPass = true;
@@ -210,8 +218,8 @@ for (const name of names) {
   }
   const failed = R.checks.filter(c => c[1] !== true); // Beta 1.95 (deep audit SR-194-07): a check passes only on literal true - a truthy non-boolean (1, a string, an object) is a FAIL, so a drive cannot pass on a value it never actually verified
   // Quarantine excuses only named failed checks - nothing else about the drive.
-  const qTokens = quarantinedTokens(name);
-  const isQuarantined = (n) => qTokens.has(String(n).split(' ')[0]);
+  const qNames = quarantinedNames(name);
+  const isQuarantined = (n) => qNames.has(checkName(n));
   const gatingFailed = failed.filter(([n]) => !isQuarantined(n));
   const quarantinedFailed = failed.filter(([n]) => isQuarantined(n));
   const quarantinedPassed = R.checks.filter(c => c[1] === true && isQuarantined(c[0]));

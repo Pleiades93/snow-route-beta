@@ -42,6 +42,13 @@ import fs from 'node:fs';
 import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
+import { RESULT_BEGIN, RESULT_END } from './harness.mjs';
+
+export function printResultBlock(R, pretty = false) {
+  console.log(RESULT_BEGIN);
+  console.log(pretty ? JSON.stringify(R, null, 1) : JSON.stringify(R));
+  console.log(RESULT_END);
+}
 
 export const sleep = ms => new Promise(r => setTimeout(r, ms));
 export const CHROME = process.env.CHROME_BIN || (fs.existsSync('/opt/meta-chromium/chrome') ? '/opt/meta-chromium/chrome' : 'google-chrome');
@@ -77,6 +84,37 @@ async function passthroughFulfil(sessionId, p, H) {
   } catch (e) { console.error('[harness fetch-fail] ' + p.request.url + ' :: ' + ((e && e.message) || e)); try { await H.send('Fetch.failRequest', { requestId: p.requestId, errorReason: 'Failed' }, sessionId); } catch (e2) {} } // testing-efficiency rollout (2026-11-23): log the failed fulfil like harness.mjs - it was swallowed silently
 }
 
+// Launch discipline shared with harness.mjs: retries, early-exit rejection, exit-hook cleanup.
+const liveProcs = new Set();
+process.on('exit', () => { for (const p of liveProcs) { try { p.kill('SIGKILL'); } catch (e) {} } });
+async function launchCreateBrowser(profile, disableFeatures, extraFlags, devtoolsErrorWithBuf) {
+  let proc = null, wsUrl = null, lastErr = null;
+  for (let attempt = 1; attempt <= 3 && !wsUrl; attempt++) {
+    const dir = profile && attempt > 1 ? profile + '-a' + attempt : profile;
+    proc = spawn(CHROME, ['--headless=new', '--no-sandbox', '--disable-gpu', '--enable-unsafe-swiftshader', '--hide-scrollbars', '--no-proxy-server',
+      '--remote-debugging-port=0', '--disable-features=' + disableFeatures, '--user-data-dir=' + dir, ...extraFlags, '--window-size=420,900', 'about:blank'], { stdio: ['ignore', 'pipe', 'pipe'] });
+    try {
+      wsUrl = await new Promise((res, rej) => {
+        let buf = ''; let settled = false;
+        const to = setTimeout(() => { if (!settled) { settled = true; rej(new Error(devtoolsErrorWithBuf ? 'no devtools url: ' + buf.slice(0, 500) : 'no devtools url')); } }, 25000);
+        proc.stderr.on('data', d => { buf += d; const m = buf.match(/DevTools listening on (ws:\/\/\S+)/); if (m && !settled) { settled = true; clearTimeout(to); res(m[1]); } });
+        proc.on('exit', (code, sig) => { if (!settled) { settled = true; clearTimeout(to);
+          rej(new Error('chrome exited before devtools (code ' + code + ', signal ' + sig + ')' + (devtoolsErrorWithBuf ? ': ' + buf.slice(0, 500) : ''))); } });
+      });
+    } catch (e) {
+      lastErr = e;
+      console.error('CHROME LAUNCH attempt ' + attempt + ' of 3 failed: ' + String((e && e.message) || e).slice(0, 220));
+      try { proc.kill('SIGKILL'); } catch (e2) {}
+      proc = null;
+      if (attempt < 3) await sleep(300);
+    }
+  }
+  if (!wsUrl) throw lastErr || new Error('chrome launch failed after 3 attempts');
+  liveProcs.add(proc);
+  proc.on('exit', () => liveProcs.delete(proc));
+  return { proc, wsUrl };
+}
+
 export async function startCreateRig({ profile, fulfil = null, jsonMode = 'coded', autoAttach = true, evaluateMode = 'throw', disableFeatures = 'LocalNetworkAccessChecks', extraFlags = [], devtoolsErrorWithBuf = false, onPaused = null } = {}) {
   // Beta 1.272 (Codex P2, PR #168): a caller's profile NAME is honoured, its
   // directory is not - the profile is rebased under this process's TMPDIR,
@@ -84,9 +122,7 @@ export async function startCreateRig({ profile, fulfil = null, jsonMode = 'coded
   // drive close). Profiles never sit in shared /tmp again, so no cleanup
   // sweep of shared directories is needed or wanted.
   if (profile) profile = path.join(os.tmpdir(), path.basename(profile));
-  const proc = spawn(CHROME, ['--headless=new', '--no-sandbox', '--disable-gpu', '--enable-unsafe-swiftshader', '--hide-scrollbars', '--no-proxy-server',
-    '--remote-debugging-port=0', '--disable-features=' + disableFeatures, '--user-data-dir=' + profile, ...extraFlags, '--window-size=420,900', 'about:blank'], { stdio: ['ignore', 'pipe', 'pipe'] });
-  const wsUrl = await new Promise((res, rej) => { let buf = ''; proc.stderr.on('data', d => { buf += d; const m = buf.match(/DevTools listening on (ws:\/\/\S+)/); if (m) res(m[1]); }); setTimeout(() => rej(new Error(devtoolsErrorWithBuf ? 'no devtools url: ' + buf.slice(0, 500) : 'no devtools url')), 25000); });
+  const { proc, wsUrl } = await launchCreateBrowser(profile, disableFeatures, extraFlags, devtoolsErrorWithBuf);
   const ws = new WebSocket(wsUrl);
   await new Promise(r => ws.addEventListener('open', r, { once: true }));
   let nextId = 1; const pending = new Map(); const consoleLog = []; const sessions = new Set();
@@ -119,10 +155,10 @@ export async function startCreateRig({ profile, fulfil = null, jsonMode = 'coded
       const msg = JSON.parse(ev.data);
       if (msg.id && pending.has(msg.id)) { pending.get(msg.id)(msg); pending.delete(msg.id); }
       else if (msg.method === 'Runtime.consoleAPICalled') {
-        consoleLog.push({ type: msg.params.type, text: (msg.params.args || []).map(a => a.value !== undefined ? String(a.value) : (a.description || a.type)).join(' ') });
+        consoleLog.push(msg.params.type + ': ' + (msg.params.args || []).map(a => a.value !== undefined ? String(a.value) : (a.description || a.type)).join(' '));
       } else if (msg.method === 'Runtime.exceptionThrown') {
         const d = msg.params.exceptionDetails;
-        consoleLog.push({ type: 'EXCEPTION', text: (d.exception && d.exception.description) || d.text });
+        consoleLog.push('EXCEPTION: ' + ((d.exception && d.exception.description) || d.text));
       } else if (msg.method === 'Fetch.requestPaused') {
         if (onPaused) onPaused(msg.params, { send, sessionId: PAGE_S });
       }
@@ -172,7 +208,7 @@ export async function startCreateRig({ profile, fulfil = null, jsonMode = 'coded
 // (155-158 pretty, 151/153/154/159 compact). R.exceptions is set by
 // the drive from consoleLog before calling this, exactly as before.
 export function finishCreate(R, proc, server, { pretty = false } = {}) {
-  console.log(pretty ? JSON.stringify(R, null, 1) : JSON.stringify(R));
+  printResultBlock(R, pretty);
   try { proc.kill('SIGKILL'); } catch (e) {}
   if (server) server.close();
   process.exit(0);

@@ -4,12 +4,12 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "0f1393a5f19a9235c0ecef9b5016d91b47b8be9cd7f3239f76931373b9e89074",
+  "subset_sha256": "6f549ec81ee43fc2d73c72454d7484bb5b9045e2a411cb2562cecc33a39adb9e",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "included": 2076
+   "included": 2088
   }
  },
  "checks": [
@@ -2289,6 +2289,9 @@
   },
   {
    "added": "2026-11-07",
+   "also_fix_ids": [
+    "route-menu-scroll-repin-2026-12-17"
+   ],
    "file": "parts/head.html",
    "fix": "The route menu SCROLLS (Beta 1.137): a route list taller than the screen must scroll \u2014 overflow-y:auto on #routeMenu is the whole fix and its regression is a menu that clips routes. Re-pinned in the garden campaign batch 5 round (2026-12-17): the scroll rule is grouped with #setMenu under the one declaration; literal followed.",
    "id": "beta-1137-route-menu-scroll",
@@ -2667,6 +2670,9 @@
   },
   {
    "added": "2026-11-03",
+   "also_fix_ids": [
+    "garden-batch4-boot-chrome-repin"
+   ],
    "file": "parts/head.html",
    "fix": "During boot the app chrome DOES NOT EXIST in the paint (Beta 1.86): html.boot hides every body child except splash/route menu/map \u2014 the splash is not a lid over a finished app; boot is a STATE, so no unsettled frame can contain chrome. Re-pinned 2026-11-16 (Monday prune): the 1.211 sweep re-run (E-01) added the #crModal/#toast exceptions to the boot hide rule; literal followed. Re-pinned in the popup-round2 round (Beta 1.296): the boot exemption passes from the deleted #toast to the shared #banner. Re-pinned in the snow-menus round (Beta 1.299): the snow canvas left #splash for body level, so the exemption list gains #snowCv. Re-pinned in the garden campaign batch 4 round (2026-12-17): the boot hide rule is grouped with the body.creating hide list under the one declaration; literal followed.",
    "id": "beta-boot-chrome-absent",
@@ -3651,6 +3657,9 @@
   },
   {
    "added": "2026-11-03",
+   "also_fix_ids": [
+    "garden-batch1-boot-probe-repin"
+   ],
    "file": "parts/head.html",
    "fix": "While booting, the root frame wears the SPLASH BLUE treatment (Beta 1.85; Beta 1.174: the icon's shaded gradient, re-pinned from the retired flat #2b4bf2): any first frame iOS paints before the splash covers must be that blue, never a light flash.",
    "id": "beta-splash-boot-root-blue",
@@ -8897,6 +8906,9 @@
   },
   {
    "added": "2026-11-17",
+   "also_fix_ids": [
+    "upd-done-repin-2026-12-17"
+   ],
    "file": "parts/app4.js",
    "fix": "Beta 1.221 GATE FIX (Codex P2, PR #98): the Update check's outcome toasts were cut (Andrew's keep-list), leaving updState changing invisibly in the System Health pane while the button lives in About - a manual check appeared to do nothing. Every non-avail outcome now lands on the result surface: updDone() switches to the System Health pane and renders the version row fresh (renderStatus(true)). Regression: drive161 T6. Re-pinned in the garden campaign batch 5 round (2026-12-17): updDone is now an alias of the shared landOnStatus the Status row also calls; the landing behaviour is unchanged, literal followed.",
    "fix_id": "update-check-landing",
@@ -10408,6 +10420,9 @@
   },
   {
    "added": "2026-11-18",
+   "also_fix_ids": [
+    "garden-batch4-theme-guard-repin"
+   ],
    "file": "parts/head.html",
    "fix": "Beta 1.231 motion round. The theme-swap guard: while applyNight holds the theme-swap class on the root, every transition in the document is suppressed, so a day/night flip steps in one frame instead of animating colours across the screen.",
    "fix_id": "motion-1231",
@@ -18493,19 +18508,19 @@
   {
    "added": "2026-12-18",
    "file": "tests/quarantine.json",
-   "fix": "drive123-a8-quarantine-2026-12-18: drive123's A8e/A8f wake-lock reads were quarantined under the checks.yml flake rule (two consecutive CI failures on PR #347 with identical readings, parent-commit control green; Andrew's ruling 2026-12-18). The quarantine record disappearing while the harness investigation is still open would silently re-gate the flake. This probe and its pair retire in the investigation round that lifts the entry.",
+   "fix": "drive123-a8-quarantine-2026-12-18: drive123's A8e/A8f wake-lock reads were quarantined under the checks.yml flake rule (two consecutive CI failures on PR #347 with identical readings, parent-commit control green; Andrew's ruling 2026-12-18). The quarantine record disappearing while the harness investigation is still open would silently re-gate the flake. This probe and its pair retire in the investigation round that lifts the entry. Amended 2026-12-19 (fix testing-audit-fixes-2026-12-19): the record names the excused checks by their full exact names (the failing runs hit the held and released A8e checks and the A8f check; the idle A8e check passed and is not excused), and this probe pins the held check's full name.",
    "fix_id": "drive123-a8-quarantine-2026-12-18",
    "id": "drive123-a8-quarantine-record",
-   "pattern": "\"drive123\"",
+   "pattern": "\"A8e wake lock requested and HELD while the download runs\"",
    "type": "grep_present"
   },
   {
    "added": "2026-12-18",
    "file": "tests/browser/run.mjs",
-   "fix": "drive123-a8-quarantine-2026-12-18: the runner must keep consulting tests/quarantine.json - a quarantine record no runner reads is not a mechanism (the 2026-11-23 tier deletion removed the file and left the flake rule toothless until this round reinstated it). This probe retires with the record probe when the investigation round lifts the quarantine.",
+   "fix": "drive123-a8-quarantine-2026-12-18: the runner must keep consulting tests/quarantine.json - a quarantine record no runner reads is not a mechanism (the 2026-11-23 tier deletion removed the file and left the flake rule toothless until this round reinstated it). This probe retires with the record probe when the investigation round lifts the quarantine. Amended 2026-12-19 (fix testing-audit-fixes-2026-12-19): the consult is now quarantinedNames, matching full check names exactly; this probe pins that function's presence.",
    "fix_id": "drive123-a8-quarantine-2026-12-18",
    "id": "drive123-a8-quarantine-runner-consults",
-   "pattern": "quarantine.json",
+   "pattern": "quarantinedNames",
    "type": "grep_present"
   },
   {
@@ -18552,6 +18567,114 @@
    "id": "proof-modernisation-2-rm-witnesses",
    "pattern": "E-02 animation rests (crRowIn)",
    "type": "grep_present"
+  },
+  {
+   "added": "2026-12-19",
+   "file": "tests/browser/run.mjs",
+   "fix": "testing-audit-fixes-2026-12-19: run.mjs matches quarantine entries against the check name proper (the text before the \" | \" reading). If this split disappears, exact matching is gone and prefix excusal can return.",
+   "fix_id": "testing-audit-fixes-2026-12-19",
+   "id": "audit-quarantine-name-proper-split",
+   "pattern": "split(' | ')[0]",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-19",
+   "file": "tests/browser/run.mjs",
+   "fix": "testing-audit-fixes-2026-12-19: the old first-token quarantine match (which excused four drive123 checks for a two-token entry) must never return to run.mjs.",
+   "fix_id": "testing-audit-fixes-2026-12-19",
+   "id": "audit-quarantine-token-match-absent",
+   "pattern": "split(' ')[0]",
+   "type": "grep_absent"
+  },
+  {
+   "added": "2026-12-19",
+   "file": "tests/browser/run.mjs",
+   "fix": "testing-audit-fixes-2026-12-19: run.mjs parses drive results between the result-block markers, not by brace hunting; the marker literal must stay in the parser.",
+   "fix_id": "testing-audit-fixes-2026-12-19",
+   "id": "audit-result-marker-runner",
+   "pattern": "__SNOW_RESULT_BEGIN__",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-19",
+   "file": "tests/browser/harness.mjs",
+   "fix": "testing-audit-fixes-2026-12-19: harness.mjs owns the result-block markers and printResultBlock; if the literal leaves, every drive tail stops producing parseable blocks.",
+   "fix_id": "testing-audit-fixes-2026-12-19",
+   "id": "audit-result-marker-harness",
+   "pattern": "__SNOW_RESULT_BEGIN__",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-19",
+   "file": "tests/browser/harness-create.mjs",
+   "fix": "testing-audit-fixes-2026-12-19: the create harness prints its result block through printResultBlock (markers included); a return to a bare JSON print would fail every create drive as no-result-block.",
+   "fix_id": "testing-audit-fixes-2026-12-19",
+   "id": "audit-result-marker-create",
+   "pattern": "printResultBlock",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-19",
+   "file": "tests/browser/run.mjs",
+   "fix": "testing-audit-fixes-2026-12-19: when a per-drive temp dir cannot be created, run.mjs warns loudly instead of silently sharing /tmp; the warning text is the pin.",
+   "fix_id": "testing-audit-fixes-2026-12-19",
+   "id": "audit-runner-tmpdir-warning",
+   "pattern": "falls back to the shared temp dir",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-19",
+   "file": ".github/workflows/checks.yml",
+   "fix": "testing-audit-fixes-2026-12-19: the registry gate installs a pinned Pillow (13.0.0, the version the unpinned install resolved to that day); an unpinned install lets an upstream release redden the gate with no repo change.",
+   "fix_id": "testing-audit-fixes-2026-12-19",
+   "id": "audit-ci-pillow-pinned",
+   "pattern": "pillow==13.0.0",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-19",
+   "file": ".github/workflows/checks.yml",
+   "fix": "testing-audit-fixes-2026-12-19: the ESLint step runs the lockfile-installed eslint from scripts/node_modules, like every other toolchain consumer.",
+   "fix_id": "testing-audit-fixes-2026-12-19",
+   "id": "audit-ci-eslint-local",
+   "pattern": "scripts/node_modules/.bin/eslint",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-19",
+   "file": ".github/workflows/checks.yml",
+   "fix": "testing-audit-fixes-2026-12-19: the npm exec --package eslint fetch bypassed the lockfile pinning standard and must not return to checks.yml.",
+   "fix_id": "testing-audit-fixes-2026-12-19",
+   "id": "audit-ci-eslint-npm-exec-absent",
+   "pattern": "--package=eslint@",
+   "type": "grep_absent"
+  },
+  {
+   "added": "2026-12-19",
+   "file": "scripts/package.json",
+   "fix": "testing-audit-fixes-2026-12-19: eslint is a pinned devDependency in scripts/package.json (9.39.1, the version the old npm exec step fetched); the lockfile decides what runs.",
+   "fix_id": "testing-audit-fixes-2026-12-19",
+   "id": "audit-eslint-devdep",
+   "pattern": "\"eslint\": \"9.39.1\"",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-19",
+   "file": "tests/browser/harness-create.mjs",
+   "fix": "testing-audit-fixes-2026-12-19: the create harness launches through launchCreateBrowser (three attempts, early-exit rejection, exit-hook cleanup) at parity with harness.mjs.",
+   "fix_id": "testing-audit-fixes-2026-12-19",
+   "id": "audit-create-launch-retry",
+   "pattern": "launchCreateBrowser",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-19",
+   "file": "tests/browser/harness-create.mjs",
+   "fix": "testing-audit-fixes-2026-12-19: the create harness consoleLog carries strings only, in both attach modes; an object push would crash the family exception filter (proven by mutation in the round record).",
+   "fix_id": "testing-audit-fixes-2026-12-19",
+   "id": "audit-create-consolelog-no-objects",
+   "pattern": "consoleLog.push({",
+   "type": "grep_absent"
   }
  ]
 }
