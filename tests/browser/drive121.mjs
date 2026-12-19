@@ -1,4 +1,4 @@
-import { sleep, launch, closeBrowser, until, waitBoot, allExceptions, FIX } from './harness-http.mjs';
+import { sleep, launch, closeBrowser, until, waitBoot, allExceptions, FIX, printResultBlock } from './harness-http.mjs';
 const R = { checks: [] };
 const ok = (name, cond) => R.checks.push([name, cond === true]);
 const okS = (n, v) => ok(n, v === true);
@@ -126,5 +126,5 @@ ok('S4d a no-addition restore writes nothing: the resident trail and markers sta
 await closeBrowser(b);
 
 R.exceptions = allExceptions;
-console.log(JSON.stringify(R, null, 1));
+printResultBlock(R);
 process.exit(0);

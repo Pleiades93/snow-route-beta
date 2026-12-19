@@ -1,4 +1,4 @@
-import { launchDrive, PATTERNS_PROTOMAPS, bootThrough } from './harness.mjs';
+import { launchDrive, PATTERNS_PROTOMAPS, bootThrough, printResultBlock } from './harness.mjs';
 let failTiles = false;   // when true, GL map-host requests are failed on purpose (total-basemap-outage simulation) - the harness consults it via failWhen
 const { proc, ev, consoleLog, sleep, poll } = await launchDrive({ patterns: PATTERNS_PROTOMAPS, failWhen: u => failTiles && (u.includes('tiles.basemaps.cartocdn.com') || u.includes('protomaps.github.io')) });
 await bootThrough(ev, poll); // Beta 1.76: boots end at the route menu now - click through to a loaded route
@@ -70,7 +70,7 @@ try {
   R.fatal = String(e && e.message || e);
 }
 R.exceptions = consoleLog.filter(c => c.type === 'EXCEPTION').map(c => String((c.args && c.args[0]) || c.text || '').slice(0, 220));
-console.log(JSON.stringify(R, null, 1));
+printResultBlock(R);
 // Explicit exit: open CDP/Chrome handles otherwise keep the process alive
 // after results print (drive113 lesson, 2026-10-28).
 process.exit(0);

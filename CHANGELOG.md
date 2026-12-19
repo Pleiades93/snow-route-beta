@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- Test machinery (testing-audit fix round, 2026-12-19): the
+  quarantine matches full check names exactly - drive123's entry
+  names the three checks the PR #347 failures hit (the held and
+  released wake-lock reads and the A8f press), and the idle A8e
+  check gates again. Drive results travel between explicit
+  markers, a failed per-drive temp dir warns instead of silently
+  sharing /tmp, the create harness gains the main harness's
+  launch retry and exit-hook cleanup with one console-log shape
+  in both modes, and CI installs are pinned (Pillow 13.0.0;
+  ESLint from the scripts lockfile). No behaviour change.
 - Test machinery: the flake rule's quarantine is reinstated at
   check granularity — tests/quarantine.json names the excused
   checks and the drive runner consults it. drive123's A8e/A8f

@@ -14,7 +14,7 @@ import http from 'node:http';
 import https from 'node:https';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
-import { startCreateRig, sleep } from './harness-create.mjs';
+import { startCreateRig, sleep, printResultBlock } from './harness-create.mjs';
 
 const DIR = new URL('../../src/', import.meta.url).pathname;
 const PAGE = process.argv[2];
@@ -140,7 +140,7 @@ await send('Page.navigate', { url: 'file://' + path.join(FIX, 'bootstrap.html') 
 const R = { checks: [] };
 const ok = (name, cond) => R.checks.push([name, cond === true]);
 const ev = async (code) => evaluate(code);
-const exc = () => consoleLog.filter(c => c.type === 'EXCEPTION').length;
+const exc = () => consoleLog.filter(l => l.indexOf('EXCEPTION') === 0).length;
 const okS = (n, v) => ok(n, v === true);   // strict: an evaluate {error} object must never read as a pass
 const waitBoot = async () => { for (let i = 0; i < 25; i++) { try { if (await ev(`!!document.getElementById('ver')`)) return true; } catch (e) {} await sleep(400); } return false; };
 const until = async (fn, ms) => { const t0 = Date.now(); while (Date.now() - t0 < (ms || 20000)) { const v = await fn(); if (v && !(typeof v === 'object' && 'error' in v)) return v; await sleep(400); } return false; };
@@ -183,8 +183,8 @@ await ev(`togglePiece('Velmar', 0, 0); true`); await sleep(500);
 } catch (e) {
   R.fatal = String(e && e.message || e);
 }
-R.exceptions = consoleLog.filter(c => c.type === 'EXCEPTION').map(c => String((c.args && c.args[0]) || c.text || '').slice(0, 220));
-console.log(JSON.stringify(R, null, 1));
+R.exceptions = consoleLog.filter(l => l.indexOf('EXCEPTION') === 0).map(l => l.slice(0, 220));
+printResultBlock(R, true);
 try { appServer.close(); mirrorServer.close(); } catch (e) {}
 try { fs.rmSync(FIX, { recursive: true, force: true }); } catch (e) {}
 // Explicit exit: open CDP/Chrome handles otherwise keep the process alive.

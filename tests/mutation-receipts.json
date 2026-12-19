@@ -8979,6 +8979,156 @@
    "red": "every staging reddened exactly its expected set: pre-fold del-T4/val-T4 the nine T4 reads, del-A2/val-A2 crCityRowIn only; post-fold drops reddened exactly their seats (T1 3, T2 1, T3 1, T4 9, T5 1, sheet 2, A7 2, A6 2, A1 2, A5 4, A2 1, A3 1, A4 1), del/val-anim all 13 animation reads, val-trans all 67 duration reads except nbIco (own !important rule)",
    "green": "proof-rm-witnesses 88/88 at the folded bytes; every restore hash-verified",
    "issued": "2026-12-19"
+  },
+  {
+   "id": "testing-audit-2026-12-19-runner-neuter",
+   "check": "tests/browser/selftest-runner.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/selftest-runner.mjs": "6bd83ca5964a40b29859e379e6c96ba5b5bf5840ef08bb4b02e65cdb6507c17d",
+    "tests/browser/run.mjs": "7762fe1e9bb1209735b17c198bdd7d38d30026ecdfe4093fd10c1e6859f4310b"
+   },
+   "mutation": "run.mjs's quarantine consult neutered at final bytes (const qNames = quarantinedNames(name) replaced with const qNames = new Set()), selftest-runner run with CHROME_BIN set",
+   "red": "exactly 5 assertions FAIL: quarantine named-failed does not gate, QUARANTINED print, same-prefix sibling gates, QUARANTINED-PASS, create-tail quarantined-only pass; RUNNER SELF-TEST: FAIL (5)",
+   "green": "neuter restored byte-identical (run.mjs sha256 verified against the pre-staging copy); RUNNER SELF-TEST: PASS at final bytes",
+   "issued": "2026-12-19 testing-audit-fixes"
+  },
+  {
+   "id": "testing-audit-2026-12-19-create-rig-shape",
+   "check": "tests/browser/selftest-create-rig.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/selftest-create-rig.mjs": "3f57f66bf8d7c7d0df0703a05df68962ac0d78d6804ee0aefe64af2e13001577",
+    "tests/browser/harness-create.mjs": "7c374a9505f2a780d66ec4a20e69d04ccde1be708aa2aa0bcb792d1503d7e7f3"
+   },
+   "mutation": "harness-create.mjs's non-autoAttach exception push reverted to the pre-round object shape (consoleLog.push({ type: 'EXCEPTION', text: ... }))",
+   "red": "the rig's family exception filter throws TypeError: l.indexOf is not a function and the selftest dies non-zero - the object shape is unobservable to the string filter the drives share",
+   "green": "mutation restored byte-identical; CREATE-RIG SELF-TEST: PASS (9/9 - both attach modes observe a staged timer-thrown exception through the family filter, launch retry, dead-browser fast rejection, exit-hook orphan cleanup)",
+   "issued": "2026-12-19 testing-audit-fixes"
+  },
+  {
+   "id": "testing-audit-2026-12-19-checks-yml-step",
+   "check": ".github/workflows/checks.yml",
+   "kind": "mutation",
+   "files": {
+    ".github/workflows/checks.yml": "f517b2774202c256ab3817f62231844e7650faec0a8f7b6779762f6ea92b2e8a",
+    "tests/browser/harness-create.mjs": "7c374a9505f2a780d66ec4a20e69d04ccde1be708aa2aa0bcb792d1503d7e7f3"
+   },
+   "mutation": "the same harness-create object-shape revert, observed through the workflow's new Create rig self-test step command run exactly as checks.yml spells it: node tests/browser/selftest-create-rig.mjs",
+   "red": "the step's command fails (the selftest dies on the object shape, TypeError in the family filter)",
+   "green": "mutation restored byte-identical; the step's command passes 9/9; the workflow's ESLint step also run as spelled (scripts/node_modules/.bin/eslint over parts, scripts, tests) and green; the Pillow pin pillow==13.0.0 verified as PyPI's current release, the version the unpinned install resolved to",
+   "issued": "2026-12-19 testing-audit-fixes"
+  },
+  {
+   "id": "testing-audit-2026-12-19-drive114-tail",
+   "check": "tests/browser/drive114.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive114.mjs": "68303c3946f4da826fe9859fcafad04e1515e81b6f02cc23f44b01c75f4a13e9"
+   },
+   "mutation": "drive114's result tail reverted to the pre-round shape (printResultBlock(R) replaced with a bare console.log(JSON.stringify(R, null, 1)) - no result-block markers), run under tests/browser/run.mjs",
+   "red": "run.mjs: drive114 FAIL - no result block (exit 0)",
+   "green": "mutation restored byte-identical (sha256 verified); run.mjs drive114 PASS 23/23",
+   "issued": "2026-12-19 testing-audit-fixes"
+  },
+  {
+   "id": "testing-audit-2026-12-19-drive116-tail",
+   "check": "tests/browser/drive116.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive116.mjs": "1af32fd57be2d50de8a736142b3640bb2bf70c070045c8842a77c762b22899d9"
+   },
+   "mutation": "drive116's result tail reverted to the pre-round shape (printResultBlock(R) replaced with a bare console.log(JSON.stringify(R, null, 1)) - no result-block markers), run under tests/browser/run.mjs",
+   "red": "run.mjs: drive116 FAIL - no result block (exit 0)",
+   "green": "mutation restored byte-identical (sha256 verified); run.mjs drive116 PASS 11/11",
+   "issued": "2026-12-19 testing-audit-fixes"
+  },
+  {
+   "id": "testing-audit-2026-12-19-drive121-tail",
+   "check": "tests/browser/drive121.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive121.mjs": "8d9c6f414ab1b8b74acba9d121ca963e2dc048bbe59fddd7cd88f08666c3fa7c"
+   },
+   "mutation": "drive121's result tail reverted to the pre-round shape (printResultBlock(R) replaced with a bare console.log(JSON.stringify(R, null, 1)) - no result-block markers), run under tests/browser/run.mjs",
+   "red": "run.mjs: drive121 FAIL - no result block (exit 0)",
+   "green": "mutation restored byte-identical (sha256 verified); run.mjs drive121 PASS 18/18",
+   "issued": "2026-12-19 testing-audit-fixes"
+  },
+  {
+   "id": "testing-audit-2026-12-19-drive115-tail",
+   "check": "tests/browser/drive115.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive115.mjs": "e257dacb09743e4bf2324775ddc21da9873056291b001e5a50014e0f5bd3cc75"
+   },
+   "mutation": "drive115's result tail reverted to the pre-round shape (printResultBlock(R) replaced with a bare console.log(JSON.stringify(R, null, 1)) - no result-block markers), run under tests/browser/run.mjs",
+   "red": "run.mjs: drive115 FAIL - no result block (exit 0)",
+   "green": "mutation restored byte-identical (sha256 verified); drive115 under run.mjs reports its checks with only B3 red on this rig - and the pristine-main control at ac5802eb (assembled worktree) fails B3 identically, 17/18 in both trees; a pre-existing rig shape, CI is the authority",
+   "issued": "2026-12-19 testing-audit-fixes"
+  },
+  {
+   "id": "testing-audit-2026-12-19-drive117-tail",
+   "check": "tests/browser/drive117.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive117.mjs": "074c44bed033afcc6cd9f2318818a397c2bb956b62b5350dbb91b4f0c6b887b3"
+   },
+   "mutation": "drive117's result tail reverted to the pre-round shape (printResultBlock(R, true) replaced with a bare console.log(JSON.stringify(R, null, 1)) - no result-block markers), run under tests/browser/run.mjs; the drive's exception-filter conversion is convicted separately by the create-rig receipt (object-shape mutation)",
+   "red": "run.mjs: drive117 FAIL - no result block (exit 0)",
+   "green": "mutation restored byte-identical (sha256 verified); drive117 under run.mjs reports its checks with only W10 red on this rig - the pristine-main control fails W6 and W10 both (the recorded SW-handoff timing family); CI is the authority",
+   "issued": "2026-12-19 testing-audit-fixes"
+  },
+  {
+   "id": "testing-audit-2026-12-19-drive175-tail",
+   "check": "tests/browser/drive175.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive175.mjs": "cb3be69b3b494cb1fb747d263eecfa052dfaa41cba21f708028bdfedba55583c"
+   },
+   "mutation": "drive175's result tail reverted to the pre-round shape (printResultBlock(R, true) replaced with a bare console.log(JSON.stringify(R, null, 1)) - no result-block markers), run under tests/browser/run.mjs; the drive's exceptions conversion is convicted separately by the create-rig receipt (object-shape mutation)",
+   "red": "run.mjs: drive175 FAIL - no result block (exit 0)",
+   "green": "mutation restored byte-identical (sha256 verified); drive175's local reds vary by run in the network-timing families (W6/W10 one run, P1/P2 the next) - the pristine-main control reproduces the P1/P2 run exactly (4/6, identical readings); a rig shape, CI is the authority",
+   "issued": "2026-12-19 testing-audit-fixes"
+  },
+  {
+   "id": "testing-audit-2026-12-19-create-rig-shape-r2",
+   "check": "tests/browser/selftest-create-rig.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/selftest-create-rig.mjs": "3f57f66bf8d7c7d0df0703a05df68962ac0d78d6804ee0aefe64af2e13001577",
+    "tests/browser/harness-create.mjs": "6bd37341f6d419cb7327bc143072ec21beab51584445559edabdac278d5ab1b0"
+   },
+   "mutation": "harness-create.mjs's non-autoAttach exception push reverted to the pre-round object shape, re-staged after the Codex de-duplication fix (shared launch core and printer) changed the file's bytes",
+   "red": "the rig's family exception filter throws TypeError: l.indexOf is not a function and the selftest dies non-zero, exactly as on the pre-fix bytes",
+   "green": "mutation restored byte-identical (sha256 verified); CREATE-RIG SELF-TEST: PASS (9/9) on the de-duplicated bytes, and the runner selftest plus drives 114 and 121 pass through the shared launch core and printer",
+   "issued": "2026-12-19 testing-audit-fixes"
+  },
+  {
+   "id": "testing-audit-2026-12-19-checks-yml-step-r2",
+   "check": ".github/workflows/checks.yml",
+   "kind": "mutation",
+   "files": {
+    ".github/workflows/checks.yml": "f517b2774202c256ab3817f62231844e7650faec0a8f7b6779762f6ea92b2e8a",
+    "tests/browser/harness-create.mjs": "6bd37341f6d419cb7327bc143072ec21beab51584445559edabdac278d5ab1b0"
+   },
+   "mutation": "the same harness-create object-shape revert on the post-fix bytes, observed through the workflow's Create rig self-test step command run exactly as checks.yml spells it: node tests/browser/selftest-create-rig.mjs",
+   "red": "the step's command fails (the selftest dies on the object shape, TypeError in the family filter)",
+   "green": "mutation restored byte-identical; the step's command passes 9/9 on the de-duplicated bytes",
+   "issued": "2026-12-19 testing-audit-fixes"
+  },
+  {
+   "id": "testing-audit-2026-12-19-checks-yml-step-r3",
+   "check": ".github/workflows/checks.yml",
+   "kind": "mutation",
+   "files": {
+    ".github/workflows/checks.yml": "15babdae9e0b48f804c693dc825f0777da75aee5dbaf3984962849e46f0f9571",
+    "tests/browser/harness-create.mjs": "6bd37341f6d419cb7327bc143072ec21beab51584445559edabdac278d5ab1b0"
+   },
+   "mutation": "harness-create object-shape revert, observed through the workflow's Create rig self-test step command (node tests/browser/selftest-create-rig.mjs); re-issued after the Codex comment fix removed the history parenthetical from the workflow's quarantine note",
+   "red": "the step's command fails (TypeError: l.indexOf is not a function in the family filter)",
+   "green": "mutation restored byte-identical (sha256 verified); the step's command passes (CREATE-RIG SELF-TEST: PASS)",
+   "issued": "2026-12-19 testing-audit-fixes"
   }
  ]
 }

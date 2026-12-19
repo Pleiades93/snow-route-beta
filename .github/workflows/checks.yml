@@ -254,7 +254,7 @@ jobs:
         run: python3 scripts/sync-guidelines.py --check
       - name: Registry gate (repo-pinned fix-checks subset, issue #178)
         run: |
-          python3 -m pip install --quiet pillow
+          python3 -m pip install --quiet pillow==13.0.0
           python3 scripts/sync-fix-checks.py --check-internal .
           python3 scripts/run_fix_checks.py .
       - name: Share the built page (one build of record per run)
@@ -284,7 +284,7 @@ jobs:
       - name: Boundary scanner fixtures (G-B gate)
         run: node tests/boundary-fixtures.cjs
       - name: ESLint (standard JS rules beside the bespoke scanners)
-        run: npm exec --yes --package=eslint@9.39.1 -- eslint 'parts/*.js' '{scripts,tests}/**/*.{js,cjs,mjs}'
+        run: scripts/node_modules/.bin/eslint 'parts/*.js' '{scripts,tests}/**/*.{js,cjs,mjs}'
       - name: Basemap style parity (parts/pmstyles.js is generated - regeneration must be byte-identical)
         working-directory: scripts
         run: |
@@ -298,6 +298,8 @@ jobs:
         run: node tests/browser/selftest-cleanup.mjs
       - name: "Scenario-layer fixtures (Tranche 4 gate)"
         run: node tests/browser/selftest-scenario.mjs
+      - name: "Create-rig self-test (console shape, launch retry, exit hook)"
+        run: node tests/browser/selftest-create-rig.mjs
       - name: Trail segmentation fixtures (test-change gate)
         run: node tests/browser/selftest-trail-segments.mjs
       - name: Storage-outcome contract fixtures (Phase 3 gate)
@@ -383,7 +385,7 @@ jobs:
           node-version: '22'
       - name: Locate Chrome
         run: echo "CHROME_BIN=$(command -v google-chrome || command -v chromium || command -v chromium-browser)" >> "$GITHUB_ENV"
-      # Quarantine: tests/quarantine.json names the checks whose failures do not gate (flake rule); run.mjs enforces it.
+      # Quarantine: tests/quarantine.json names checks whose failures do not gate; run.mjs enforces it.
       - name: Browser tests (deterministic drives, shard ${{ matrix.shard }})
         run: node tests/browser/run.mjs --shard ${{ matrix.shard }}
   browser-smoke:

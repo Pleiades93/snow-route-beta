@@ -46,20 +46,22 @@ function chromeArgs(profileDir, proxyArgs) {
     '--window-size=420,900', 'about:blank'
   ];
 }
-// one browser bootstrap for the drives and the WebGL probe: a cold-start failure retries before anything is judged
-async function launchBrowser(profilePrefix, proxyArgs, profileBase = os.tmpdir()) {
+// The launch handshake both harnesses share: wait for the DevTools line, reject early on exit.
+function waitForDevtools(proc, withBuf) {
+  return new Promise((res, rej) => {
+    let buf = ''; let settled = false;
+    const to = setTimeout(() => { if (!settled) { settled = true; rej(new Error(withBuf ? 'no devtools url: ' + buf.slice(0, 500) : 'no devtools url')); } }, 25000);
+    proc.stderr.on('data', d => { buf += d; const m = buf.match(/DevTools listening on (ws:\S+)/); if (m && !settled) { settled = true; clearTimeout(to); res(m[1]); } });
+    proc.on('exit', (code, sig) => { if (!settled) { settled = true; clearTimeout(to); rej(new Error('chrome exited before devtools (code ' + code + ', signal ' + sig + ')' + (withBuf ? ': ' + buf.slice(0, 500) : ''))); } });
+  });
+}
+
+// The retry loop both harnesses share: three attempts, a failed browser killed before the next.
+export async function launchWithRetry(spawnAttempt, withBuf = true) {
   let proc = null, wsUrl = null, lastLaunchErr = null;
   for (let attempt = 1; attempt <= 3 && !wsUrl; attempt++) {
-    // the profile lives under this process's TMPDIR, the runner's per-drive dir, never shared /tmp
-    proc = spawn(CHROME, chromeArgs(path.join(profileBase, profilePrefix + Date.now() + '-a' + attempt), proxyArgs), { stdio: ['ignore', 'pipe', 'pipe'] });
-    try {
-      wsUrl = await new Promise((res, rej) => {
-        let buf = ''; let settled = false;
-        const to = setTimeout(() => { if (!settled) { settled = true; rej(new Error('no devtools url: ' + buf.slice(0, 500))); } }, 25000);
-        proc.stderr.on('data', d => { buf += d; const m = buf.match(/DevTools listening on (ws:\S+)/); if (m && !settled) { settled = true; clearTimeout(to); res(m[1]); } });
-        proc.on('exit', (code, sig) => { if (!settled) { settled = true; clearTimeout(to); rej(new Error('chrome exited before devtools (code ' + code + ', signal ' + sig + '): ' + buf.slice(0, 500))); } });
-      });
-    } catch (e) {
+    proc = spawnAttempt(attempt);
+    try { wsUrl = await waitForDevtools(proc, withBuf); } catch (e) {
       lastLaunchErr = e;
       console.error('CHROME LAUNCH attempt ' + attempt + ' of 3 failed: ' + String((e && e.message) || e).slice(0, 220));
       try { proc.kill('SIGKILL'); } catch (e2) {}
@@ -69,6 +71,12 @@ async function launchBrowser(profilePrefix, proxyArgs, profileBase = os.tmpdir()
   }
   if (!wsUrl) throw lastLaunchErr || new Error('chrome launch failed after 3 attempts');
   return { proc, wsUrl };
+}
+
+// one browser bootstrap for the drives and the WebGL probe: a cold-start failure retries before anything is judged
+async function launchBrowser(profilePrefix, proxyArgs, profileBase = os.tmpdir()) {
+  // the profile lives under this process's TMPDIR, the runner's per-drive dir, never shared /tmp
+  return launchWithRetry(attempt => spawn(CHROME, chromeArgs(path.join(profileBase, profilePrefix + Date.now() + '-a' + attempt), proxyArgs), { stdio: ['ignore', 'pipe', 'pipe'] }));
 }
 
 // one CDP client for the drives and the WebGL probe: socket, request transport, target session
@@ -240,7 +248,15 @@ export async function launchDrive({ patterns = PATTERNS_DEFAULT, page = process.
   const poll = async (expr, ms) => { const t0 = Date.now(); while (Date.now() - t0 < (ms || 30000)) { let v = false; try { v = await ev(expr); } catch (e) { v = false; } if (v === true) return true; await sleep(300); } return false; };
   return { proc, send, S, evaluate, ev, shot, poll, consoleLog, sleep, url: 'file://' + DIR + '/' + page };
 }
-export function finish(R, proc) { console.log(JSON.stringify(R, null, 1)); proc.kill('SIGKILL'); process.exit(0); }
+export const RESULT_BEGIN = '__SNOW_RESULT_BEGIN__';
+export const RESULT_END = '__SNOW_RESULT_END__';
+// run.mjs finds the block between these markers, never by brace hunting.
+export function printResultBlock(R, pretty = true) {
+  console.log(RESULT_BEGIN);
+  console.log(pretty ? JSON.stringify(R, null, 1) : JSON.stringify(R));
+  console.log(RESULT_END);
+}
+export function finish(R, proc) { printResultBlock(R); proc.kill('SIGKILL'); process.exit(0); }
 
 // Scenario layer (Improvement Tranche 4 / T3, 2026-11-08): named helpers
 // over the five mechanical ev()/poll() patterns - tap by id/selector,
