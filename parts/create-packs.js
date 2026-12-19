@@ -95,7 +95,7 @@ async function initUserPacks() { // migration + boot registration; never blocks 
       upStoreComplete = true;
       userPackCache = { ...stored };
       // fill-only: a legacy-registered id keeps the legacy copy (an older build's post-downgrade write is the newer copy)
-      for (const id of Object.keys(stored)) { if (ROUTE_PACKS.some(p => p.id === id)) continue; const v = normalizePack(stored[id], {}); if (!v.ok) continue; v.pack.id = id; ROUTE_PACKS.push(v.pack); result.fromStore++; }
+      for (const id of Object.keys(stored)) { if (ROUTE_PACKS.some(idEq(id))) continue; const v = normalizePack(stored[id], {}); if (!v.ok) continue; v.pack.id = id; ROUTE_PACKS.push(v.pack); result.fromStore++; }
     }
     if (legacy) {
       userPackCache = { ...userPackCache, ...legacy };
@@ -323,7 +323,7 @@ function mergeUserPacks() { // boot: shipped + created packs; a created pack win
     const v = normalizePack(rec[id], {});
     if (!v.ok) continue; // a created pack that no longer validates is skipped, never half-loaded; its record and slot stay on the device untouched
     v.pack.id = id;
-    const ix = ROUTE_PACKS.findIndex(p => p.id === id);
+    const ix = ROUTE_PACKS.findIndex(idEq(id));
     if (ix >= 0) ROUTE_PACKS[ix] = v.pack; else ROUTE_PACKS.push(v.pack);
   }
 }
@@ -338,7 +338,7 @@ function uniqueRouteId(name) { // a slug from the name, uniqueness-checked again
   let base = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 32) || 'route';
   let id = base, i = 2;
   // shipped ids stay reserved even when tombstoned: a created one taking one would be misread as shipped
-  while (ROUTE_PACKS.some(p => p.id === id) || SHIPPED_PACK_IDS.has(id) || Object.prototype.hasOwnProperty.call(userPackCache, id)) { id = base + '-' + i; i++; }
+  while (ROUTE_PACKS.some(idEq(id)) || SHIPPED_PACK_IDS.has(id) || Object.prototype.hasOwnProperty.call(userPackCache, id)) { id = base + '-' + i; i++; }
   return id;
 }
 function nextRouteNameGuess() { let mx = 1; for (const p of ROUTE_PACKS) { const m = /^Route (\d+)$/.exec(p.name || ''); if (m) mx = Math.max(mx, +m[1] + 1); } return 'Route ' + Math.max(mx, ROUTE_PACKS.length + 1); }

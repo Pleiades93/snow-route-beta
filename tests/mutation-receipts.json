@@ -8812,6 +8812,49 @@
    "red": "Exit 1: FAIL on exactly the three consult-dependent quarantine assertions ('a named failed check does not gate', 'the excused failure is printed as QUARANTINED', 'an unnamed failure in the same drive still gates'); RUNNER SELF-TEST: FAIL (3).",
    "green": "Mutation reverted (run.mjs restored byte-identical, sha256 verified): exit 0, RUNNER SELF-TEST: PASS at the final bytes.",
    "issued": "2026-12-18 drive123-a8-quarantine r2"
+  },
+  {
+   "id": "garden-batch17-pr23-r1",
+   "check": "tests/browser/selftest-pr23-fixes.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/selftest-pr23-fixes.mjs": "d8a6cb5a029864f79653502395c77b06dcdc1008d8f300a1b31f77f4e4b032e0",
+    "parts/create-packs.js": "81ad3971e766afb4722493f146d855a2f2b4537044f9b7132e05f9588f447099",
+    "parts/app1.js": "2f458ac0c4fe62d1c25576bb7a56351ed34de4d3efe8b460bb7b15ac11c3625a"
+   },
+   "mutation": "uniqueRouteId's merged seat staged as idEq('zzz') in parts/create-packs.js, so its ROUTE_PACKS collision test can never fire",
+   "red": "R2 'shipped-id collision still suffixes' and R3 'shipped + cache collisions walk to -3' failed (17 pass, 2 fail): a colliding name was re-minted unsuffixed",
+   "green": "staging restored byte-identical (sha256 verified); selftest-pr23-fixes passes 19/19 at final bytes, with the real idEq extracted into the isolated eval",
+   "issued": "2026-12-18 garden-batch17"
+  },
+  {
+   "id": "garden-batch17-proof1303-r1",
+   "check": "tests/proof/proof-1303.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-1303.mjs": "d879f6b8394d847d465a055765aadda1ac72700b47a2509a4885acb42f2b5371",
+    "parts/app4.js": "8660979f022e4abf629cae03ec04ea74b302a9e06375147c1563cbda5ae768ad",
+    "parts/app1.js": "2f458ac0c4fe62d1c25576bb7a56351ed34de4d3efe8b460bb7b15ac11c3625a"
+   },
+   "mutation": "the planner's two merged seats staged in turn as idEq('zzz') in parts/app4.js: the finishPlan find and the finishPlan some",
+   "red": "each staging reddened exactly the same two named cases: 'an unknown v2 route is skipped into deadSkipped and never planned' and 'v2: tombstoned 5W is skipped while unrelated theme restores' (28 passed, 2 failed each time)",
+   "green": "both stagings restored byte-identical (sha256 verified); proof-1303 passes 30/30 at final bytes, with idEq in its extraction prelude",
+   "issued": "2026-12-18 garden-batch17"
+  },
+  {
+   "id": "garden-batch17-route-lookup-r1",
+   "check": "tests/proof/proof-route-lookup.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-route-lookup.mjs": "fe4e714d01ac3f5c76c6865dfa6dcc46d9b87fe096e968cf4668d9cc76ea0616",
+    "parts/app4.js": "8660979f022e4abf629cae03ec04ea74b302a9e06375147c1563cbda5ae768ad",
+    "parts/app5.js": "2f44b49c3d0bb5c6fe56a3c16bcfe6398b0862e97ef67f8b8bf05472cff7e5fa",
+    "parts/create-packs.js": "81ad3971e766afb4722493f146d855a2f2b4537044f9b7132e05f9588f447099"
+   },
+   "mutation": "each merged pack-lookup seat staged in turn as idEq('zzz') in the built page: askDeleteRoute find (app5), deleteRoute findIndex (app5), loadRoute find (app5), mergeUserPacks findIndex (create-packs), initUserPacks some (create-packs)",
+   "red": "exactly one named case red per staging: L2 (ask names the route), L4 (known id deletes exactly its own route), L5 (pick loads its route; activeRoute null), S1 (two '5w' entries: shipped + override), S2 (stored pack registered twice, count 2); all other cases stayed green each time",
+   "green": "every staging restored byte-identical (sha256 verified against the merged tree); proof-route-lookup passes 9/9 at final bytes",
+   "issued": "2026-12-18 garden-batch17"
   }
  ]
 }

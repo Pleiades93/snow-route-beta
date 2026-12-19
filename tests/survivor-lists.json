@@ -8504,6 +8504,97 @@
     "parts/head.html": "21e26768d96b177588d9c7469bbf235e6509a7bb6c29d5f9b0fb6bc9663a814f"
    },
    "issued": "2026-12-18"
+  },
+  {
+   "id": "garden-batch17-2026-12-18",
+   "kind": "cut",
+   "surface": "the pack-id lookups: the restore planner (parts/app4.js), the route pick and delete seats (parts/app5.js), and the pack registration seats (parts/create-packs.js)",
+   "cut": "eight inline p => p.id === id predicates (app4 x2, app5 x3, create-packs x3) replaced by the shared idEq factory (app1); proof-1303 and selftest-pr23-fixes gained idEq preludes; proof-route-lookup gained L5, S1, S2",
+   "changed": [
+    "parts/app4.js",
+    "parts/app5.js",
+    "parts/create-packs.js"
+   ],
+   "rows": [
+    {
+     "behaviour": "the delete ask ignores an unknown id",
+     "case": "L1 an unknown id opens no delete ask",
+     "check": "tests/proof/proof-route-lookup.mjs",
+     "observes": "the proof calls askDeleteRoute with an unregistered id in the real page and reads the confirm modal staying hidden; the seat's staging reddened L2, its paired case, not this one"
+    },
+    {
+     "behaviour": "the delete ask names the route its id selects",
+     "case": "L2 the ask names the route its id selects",
+     "check": "tests/proof/proof-route-lookup.mjs",
+     "observes": "the ask for route-b titles itself 'Delete Route B?'; staging the askDeleteRoute seat with a wrong id reddened exactly this case (receipt garden-batch17-route-lookup-r1)"
+    },
+    {
+     "behaviour": "a delete with an unknown id removes nothing",
+     "case": "L3 an unknown id deletes nothing",
+     "check": "tests/proof/proof-route-lookup.mjs",
+     "observes": "the registered id set is byte-identical before and after deleteRoute('witness-missing') in the real page"
+    },
+    {
+     "behaviour": "a delete removes exactly its own route",
+     "case": "L4 a known id deletes exactly its own route",
+     "check": "tests/proof/proof-route-lookup.mjs",
+     "observes": "deleteRoute('route-b') leaves route-a and 5w registered; staging the deleteRoute seat with a wrong id reddened exactly this case (receipt garden-batch17-route-lookup-r1)"
+    },
+    {
+     "behaviour": "a pick loads exactly the route its id selects",
+     "case": "L5 a pick loads exactly the route its id selects",
+     "check": "tests/proof/proof-route-lookup.mjs",
+     "observes": "loadRoute('route-a') leaves activeRoute.id === 'route-a'; staging the loadRoute seat with a wrong id reddened exactly this case, with activeRoute null (receipt garden-batch17-route-lookup-r1)"
+    },
+    {
+     "behaviour": "a created route restores from its carried definition",
+     "case": "R1 a created route restores from its carried definition",
+     "check": "tests/proof/proof-route-lookup.mjs",
+     "observes": "a v2 backup carrying route-x's definition registers it and applies its done list, through the planner's find over the merged packs"
+    },
+    {
+     "behaviour": "an unknown v2 route is skipped into deadSkipped and never planned",
+     "case": "an unknown v2 route is skipped into deadSkipped and never planned",
+     "check": "tests/proof/proof-1303.mjs",
+     "observes": "proof-1303 executes the real plan() in a sandbox; staging the planner find seat with a wrong id reddened exactly this case (receipt garden-batch17-proof1303-r1)"
+    },
+    {
+     "behaviour": "a tombstoned shipped route is skipped while the rest of the backup restores",
+     "case": "tombstoned 5W is skipped while unrelated theme restores",
+     "check": "tests/proof/proof-1303.mjs",
+     "observes": "proof-1303 executes the real plan(); staging the planner some seat with a wrong id reddened exactly this case - the resident shipped route was wrongly dead-skipped at the first gate (receipt garden-batch17-proof1303-r1)"
+    },
+    {
+     "behaviour": "a created pack wins its id collision with a shipped pack, exactly once",
+     "case": "S1 a created pack wins its id collision with a shipped pack, exactly once",
+     "check": "tests/proof/proof-route-lookup.mjs",
+     "observes": "a legacy '5w' record replaces the shipped entry in place - exactly one '5w' stands, with the created pack's name; staging the seat with a wrong id left two '5w' entries (receipt garden-batch17-route-lookup-r1)"
+    },
+    {
+     "behaviour": "a stored pack already registered from legacy is not registered twice",
+     "case": "S2 a stored pack already registered from legacy is not registered twice",
+     "check": "tests/proof/proof-route-lookup.mjs",
+     "observes": "route-a stands in both the legacy record and the packs store and is registered exactly once after the boot read; staging the seat with a wrong id made the count 2 (receipt garden-batch17-route-lookup-r1)"
+    },
+    {
+     "behaviour": "a minted route id that collides with a registered pack is suffixed",
+     "case": "R2 shipped-id collision still suffixes",
+     "check": "tests/browser/selftest-pr23-fixes.mjs",
+     "observes": "uniqueRouteId('My Route') with my-route registered returns 'my-route-2'; staging its seat with a wrong id reddened exactly this case and R3 (receipt garden-batch17-pr23-r1)"
+    },
+    {
+     "behaviour": "stacked id collisions walk to the next free suffix",
+     "case": "R3 shipped + cache collisions walk to -3",
+     "check": "tests/browser/selftest-pr23-fixes.mjs",
+     "observes": "with my-route registered and my-route-2 cache-held, uniqueRouteId returns 'my-route-3'; the same staging reddened this case (receipt garden-batch17-pr23-r1)"
+    }
+   ],
+   "files": {
+    "parts/app4.js": "8660979f022e4abf629cae03ec04ea74b302a9e06375147c1563cbda5ae768ad",
+    "parts/app5.js": "2f44b49c3d0bb5c6fe56a3c16bcfe6398b0862e97ef67f8b8bf05472cff7e5fa",
+    "parts/create-packs.js": "81ad3971e766afb4722493f146d855a2f2b4537044f9b7132e05f9588f447099"
+   },
+   "issued": "2026-12-18 garden-batch17"
   }
  ]
 }

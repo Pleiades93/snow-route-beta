@@ -420,7 +420,7 @@ function resetSwitchSession() { // the reset a switch runs: everything naming th
 /** @param {string} id @returns {void} */
 function loadRoute(id) {
   liftChromeHold(); // a pick is the splash reveal: the held chrome stands from here
-  const pack = /** @type {IdentifiedRoutePack|undefined} */ (ROUTE_PACKS.find(p => p.id === id)); if (!pack) return;
+  const pack = /** @type {IdentifiedRoutePack|undefined} */ (ROUTE_PACKS.find(idEq(id))); if (!pack) return;
   if (routeLoaded && activeRoute && activeRoute.id === id) return; // picking the route already loaded changes nothing (the Routes tab handler guards this too)
   loadInGen++; // every effective pick starts a new generation: a pending intro flight from an earlier pick retires on it
   hideConfirm(); // a switch clears any pending confirmation: its question belongs to the route asked over, never the new one
@@ -476,7 +476,7 @@ function unloadRouteToBoot() { // route deleted while active: return to the boot
 }
 /** @param {string} id @returns {Promise<void>} */
 async function deleteRoute(id) { // order is the safety: definition first, verified (failure touches nothing); then unregister, wipe, picker, re-render
-  const ix = ROUTE_PACKS.findIndex(p => p.id === id); if (ix < 0) return;
+  const ix = ROUTE_PACKS.findIndex(idEq(id)); if (ix < 0) return;
   const pack = ROUTE_PACKS[ix];
   if (SHIPPED_PACK_IDS.has(id)) { // the shipped step (1): the tombstone write, verified before anything is wiped, on the same storage-outcome contract
     const dead = readShippedDeleted(); // strict: a tombstone record that cannot be read is never rewritten blind
@@ -501,6 +501,6 @@ async function deleteRoute(id) { // order is the safety: definition first, verif
 }
 /** @param {string} id @returns {void} */
 function askDeleteRoute(id) { // Delete on a row: the shared confirm asks with the deletion labels, for EVERY route, shipped included
-  const pack = ROUTE_PACKS.find(p => p.id === id); if (!pack) return;
+  const pack = ROUTE_PACKS.find(idEq(id)); if (!pack) return;
   crConfirm('Delete ' + pack.name + '?', 'The route and everything saved for it on this phone (progress, notes, history) will be removed. This can’t be undone.', () => deleteRoute(id), { yes: 'Delete', no: 'Cancel', danger: true });
 }

@@ -11,6 +11,7 @@
 // rollout, 2026-11-23) - the fix's subject no longer exists to regress.
 import { readFileSync } from 'node:fs';
 import { extractFn } from './extract-fn.mjs';
+const app1 = readFileSync(new URL('../../parts/app1.js', import.meta.url), 'utf8');
 const app3 = readFileSync(new URL('../../parts/app3.js', import.meta.url), 'utf8');
 const packs = readFileSync(new URL('../../parts/create-packs.js', import.meta.url), 'utf8');
 const eng = readFileSync(new URL('../../parts/engine.js', import.meta.url), 'utf8');
@@ -72,7 +73,7 @@ t('H4 ordinary headings unchanged', headDelta(350, 10) === 20 && headDelta(10, 3
 // must be handed the set or the extraction throws ReferenceError, as CI's
 // build-and-test showed on the fix's first head
 const mkUnique = (routePacks, cache, shipped) => new Function('ROUTE_PACKS', 'userPackCache', 'SHIPPED_PACK_IDS',
-  extractFn(packs, 'function uniqueRouteId(') + '\nreturn uniqueRouteId;')(routePacks, cache, shipped || new Set(['5w']));
+  extractFn(app1, 'function idEq(') + '\n' + extractFn(packs, 'function uniqueRouteId(') + '\nreturn uniqueRouteId;')(routePacks, cache, shipped || new Set(['5w']));
 t('R1 cache-held id is not re-minted', mkUnique([], { 'my-route': {} })('My Route') === 'my-route-2');
 t('R2 shipped-id collision still suffixes', mkUnique([{ id: 'my-route' }], {})('My Route') === 'my-route-2');
 t('R3 shipped + cache collisions walk to -3', mkUnique([{ id: 'my-route' }], { 'my-route-2': {} })('My Route') === 'my-route-3');

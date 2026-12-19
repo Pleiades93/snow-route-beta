@@ -652,9 +652,9 @@ const RESTORE = {
     const finishPlan = () => {
       if (parsed.v === 2) {
         for (const id of Object.keys(parsed.routes)) {
-          if (SHIPPED_PACK_IDS.has(id) && !ROUTE_PACKS.some(p => p.id === id)) { deadSkipped.push(id); continue; } // a shipped route deleted on this phone: its backup data is skipped
+          if (SHIPPED_PACK_IDS.has(id) && !ROUTE_PACKS.some(idEq(id))) { deadSkipped.push(id); continue; } // a shipped route deleted on this phone: its backup data is skipped
           // use the destination definition for name filtering and snapshot validation
-          const pack = allPacks.find(p => p.id === id); if (!pack) { deadSkipped.push(id); continue; } // a route this restore cannot know: its data is skipped and reported, never a whole-file refusal
+          const pack = allPacks.find(idEq(id)); if (!pack) { deadSkipped.push(id); continue; } // a route this restore cannot know: its data is skipped and reported, never a whole-file refusal
           const data = parsed.routes[id]; if (!data || typeof data !== 'object' || Array.isArray(data)) { return null; }
           const rk = routeKeys(id);
           const pg = packGeometry(pack); // this route's own geometry, for its name filter and snapshot validation below

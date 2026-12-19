@@ -1,6 +1,8 @@
 // Proof — route lookup: the delete ask, the delete and the
 // planner must each select exactly their own route.
 
+// Boot registration must seat each id exactly once.
+
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadChromium, chromiumExe, serveRepo } from '../browser/proof-bootstrap.mjs';
@@ -77,7 +79,33 @@ try {
     done: localStorage.getItem(routeKeys('route-x').done),
   })).catch(() => ({ registered: false, done: null }));
   ok('R1 a created route restores from its carried definition', r1.registered === true && r1.done === '["Alpha Street"]', JSON.stringify(r1));
+
+  const l5 = await page.evaluate(() => {
+    loadRoute('route-a');
+    return activeRoute && activeRoute.id;
+  });
+  ok('L5 a pick loads exactly the route its id selects', l5 === 'route-a', String(l5));
   await ctx.close();
+
+  const ctx2 = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const page2 = await ctx2.newPage();
+  await page2.goto(PAGE_URL, { waitUntil: 'load' });
+  await page2.evaluate(({ o, a }) => {
+    localStorage.setItem('snowroute.v2.userpacks', JSON.stringify({ '5w': o, 'route-a': a }));
+  }, { o: PACK('Override Five', 'Gamma Street'), a: PACK('Route A', 'Alpha Street') });
+  await page2.evaluate(async (a) => {
+    const db = await new Promise((res, rej) => { const rq = indexedDB.open('snowroute-userdata', 2); rq.onsuccess = () => res(rq.result); rq.onerror = () => rej(rq.error); });
+    await new Promise((res, rej) => { const tx = db.transaction('packs', 'readwrite'); tx.oncomplete = res; tx.onerror = () => rej(tx.error); tx.objectStore('packs').put({ ...a, id: 'route-a' }); });
+    db.close();
+  }, PACK('Route A', 'Alpha Street'));
+  await page2.reload({ waitUntil: 'load' });
+  await page2.evaluate(() => window.__userPacksReady);
+  await page2.waitForTimeout(400);
+  const s1 = await page2.evaluate(() => ROUTE_PACKS.filter(p => p.id === '5w').map(p => p.name));
+  ok('S1 a created pack wins its id collision with a shipped pack, exactly once', s1.length === 1 && s1[0] === 'Override Five', JSON.stringify(s1));
+  const s2 = await page2.evaluate(() => ROUTE_PACKS.filter(p => p.id === 'route-a').length);
+  ok('S2 a stored pack already registered from legacy is not registered twice', s2 === 1, String(s2));
+  await ctx2.close();
 } finally {
   await browser.close();
   server.close();

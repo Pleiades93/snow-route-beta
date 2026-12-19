@@ -59,106 +59,6 @@
       "parts/app4.js/renderIcons/<callback>@24f541c8"
     ],
     [
-      "parts/app4.js/plan/finishPlan/<callback>@0104664c",
-      "parts/app4.js/plan/finishPlan/<callback>@0104664c#2"
-    ],
-    [
-      "parts/app4.js/plan/finishPlan/<callback>@0104664c",
-      "parts/app5.js/askDeleteRoute/<callback>@0104664c"
-    ],
-    [
-      "parts/app4.js/plan/finishPlan/<callback>@0104664c",
-      "parts/app5.js/deleteRoute/<callback>@0104664c"
-    ],
-    [
-      "parts/app4.js/plan/finishPlan/<callback>@0104664c",
-      "parts/app5.js/loadRoute/<callback>@0104664c"
-    ],
-    [
-      "parts/app4.js/plan/finishPlan/<callback>@0104664c",
-      "parts/create-packs.js/initUserPacks/<callback>@0104664c"
-    ],
-    [
-      "parts/app4.js/plan/finishPlan/<callback>@0104664c",
-      "parts/create-packs.js/mergeUserPacks/<callback>@0104664c"
-    ],
-    [
-      "parts/app4.js/plan/finishPlan/<callback>@0104664c",
-      "parts/create-packs.js/uniqueRouteId/<callback>@0104664c"
-    ],
-    [
-      "parts/app4.js/plan/finishPlan/<callback>@0104664c#2",
-      "parts/app5.js/askDeleteRoute/<callback>@0104664c"
-    ],
-    [
-      "parts/app4.js/plan/finishPlan/<callback>@0104664c#2",
-      "parts/app5.js/deleteRoute/<callback>@0104664c"
-    ],
-    [
-      "parts/app4.js/plan/finishPlan/<callback>@0104664c#2",
-      "parts/app5.js/loadRoute/<callback>@0104664c"
-    ],
-    [
-      "parts/app4.js/plan/finishPlan/<callback>@0104664c#2",
-      "parts/create-packs.js/initUserPacks/<callback>@0104664c"
-    ],
-    [
-      "parts/app4.js/plan/finishPlan/<callback>@0104664c#2",
-      "parts/create-packs.js/mergeUserPacks/<callback>@0104664c"
-    ],
-    [
-      "parts/app4.js/plan/finishPlan/<callback>@0104664c#2",
-      "parts/create-packs.js/uniqueRouteId/<callback>@0104664c"
-    ],
-    [
-      "parts/app5.js/askDeleteRoute/<callback>@0104664c",
-      "parts/app5.js/deleteRoute/<callback>@0104664c"
-    ],
-    [
-      "parts/app5.js/askDeleteRoute/<callback>@0104664c",
-      "parts/app5.js/loadRoute/<callback>@0104664c"
-    ],
-    [
-      "parts/app5.js/askDeleteRoute/<callback>@0104664c",
-      "parts/create-packs.js/initUserPacks/<callback>@0104664c"
-    ],
-    [
-      "parts/app5.js/askDeleteRoute/<callback>@0104664c",
-      "parts/create-packs.js/mergeUserPacks/<callback>@0104664c"
-    ],
-    [
-      "parts/app5.js/askDeleteRoute/<callback>@0104664c",
-      "parts/create-packs.js/uniqueRouteId/<callback>@0104664c"
-    ],
-    [
-      "parts/app5.js/deleteRoute/<callback>@0104664c",
-      "parts/app5.js/loadRoute/<callback>@0104664c"
-    ],
-    [
-      "parts/app5.js/deleteRoute/<callback>@0104664c",
-      "parts/create-packs.js/initUserPacks/<callback>@0104664c"
-    ],
-    [
-      "parts/app5.js/deleteRoute/<callback>@0104664c",
-      "parts/create-packs.js/mergeUserPacks/<callback>@0104664c"
-    ],
-    [
-      "parts/app5.js/deleteRoute/<callback>@0104664c",
-      "parts/create-packs.js/uniqueRouteId/<callback>@0104664c"
-    ],
-    [
-      "parts/app5.js/loadRoute/<callback>@0104664c",
-      "parts/create-packs.js/initUserPacks/<callback>@0104664c"
-    ],
-    [
-      "parts/app5.js/loadRoute/<callback>@0104664c",
-      "parts/create-packs.js/mergeUserPacks/<callback>@0104664c"
-    ],
-    [
-      "parts/app5.js/loadRoute/<callback>@0104664c",
-      "parts/create-packs.js/uniqueRouteId/<callback>@0104664c"
-    ],
-    [
       "parts/create-citydata.js/crPackResolveCity/<callback>/<callback>@b46c1b64",
       "parts/create-packs.js/upIdbOpen/<callback>/<callback>@b46c1b64"
     ],
@@ -169,18 +69,6 @@
     [
       "parts/create-fetch.js/crOverpassFetch/<callback>@59040031",
       "parts/create-fetch.js/crOverpassFetch/armStall/<callback>@59040031"
-    ],
-    [
-      "parts/create-packs.js/initUserPacks/<callback>@0104664c",
-      "parts/create-packs.js/mergeUserPacks/<callback>@0104664c"
-    ],
-    [
-      "parts/create-packs.js/initUserPacks/<callback>@0104664c",
-      "parts/create-packs.js/uniqueRouteId/<callback>@0104664c"
-    ],
-    [
-      "parts/create-packs.js/mergeUserPacks/<callback>@0104664c",
-      "parts/create-packs.js/uniqueRouteId/<callback>@0104664c"
     ],
     [
       "parts/create-packs.js/upIdbOpen/<callback>/<callback>@b46c1b64",

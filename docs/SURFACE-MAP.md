@@ -276,6 +276,19 @@ search's clear rides crCityBoxWipe. No surface,
 element or behaviour changed. Map reviewed; no update
 needed beyond this note.
 
+GARDEN CAMPAIGN BATCH 17 (2026-12-18): clone burn-down -
+the pack predicate p => p.id === id shared as the
+existing idEq factory in app1 across its eight seats:
+the restore planner's two lookups (app4), the route
+pick, delete ask and delete (app5), and the pack
+registration seats - the legacy merge, the store read's
+dedupe and the route-id mint (create-packs). The
+cluster's executing guard is proof-route-lookup, which
+gains a pick case and two boot-registration cases for
+the seats no check discriminated. No surface, element
+or behaviour changed. Map reviewed; no update needed
+beyond this note.
+
 GARDEN CAMPAIGN BATCH 10 (2026-12-18): clone burn-down -
 the empty callback () => {} shared as noop in app1 across
 seven seats in app3, app4 and app5 (five promise catches

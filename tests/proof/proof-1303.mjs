@@ -9,7 +9,7 @@ const app1 = read('app1.js');
 const app4 = read('app4.js');
 const declaration = name => app1.match(new RegExp('^const ' + name + ' = [^;]+;', 'm'))[0];
 const source = [
-  ...['routeKeys', 'parseJ', 'trailWindow', 'slotKeys', 'sanitizePieceTimes'].map(name => extractFn(app1, 'function ' + name + '(')),
+  ...['routeKeys', 'parseJ', 'trailWindow', 'slotKeys', 'sanitizePieceTimes', 'idEq'].map(name => extractFn(app1, 'function ' + name + '(')),
   ...['ROUTE_FIELDS', 'LEGACY_KEYS', 'LS_GLOBAL', 'SETTINGS_KEY', 'TRAIL_WINDOW_S'].map(declaration),
   extractFn(read('create-packs.js'), 'function upCanon('),
   // the merge region: the hoisted helpers, the four sections and the host are contiguous in app4
