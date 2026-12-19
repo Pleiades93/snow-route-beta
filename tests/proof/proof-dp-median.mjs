@@ -26,7 +26,7 @@ check('a single sample medians to itself', dpMedian([5]) === 5);
 check('an odd unsorted set medians to its middle value', dpMedian([3, 1, 2]) === 2);
 check('an even set medians to the upper middle value', dpMedian([4, 1, 3, 2]) === 3);
 check('duplicate samples median to the repeated value', dpMedian([10, 10, 10]) === 10);
-check('float frame times median by value, not by text', dpMedian([26.5, 45.2, 12.1]) === 26.5);
+check('float frame times median by value, not by text', dpMedian([2.5, 12.1, 45.2]) === 12.1);
 check('mixed-sign samples median by value', dpMedian([-5, 10, 0]) === 0);
 
 const probe = [3, 1, 2];
