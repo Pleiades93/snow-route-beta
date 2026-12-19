@@ -73,7 +73,6 @@ check('B2: the old run-to-the-foot cap is gone', !head.includes('max-height: cal
 
 // ---------- C: the synced populate ----------
 check('C1: the card landing exists - 160ms, fade plus a 4px settle, on the class the renderer hangs', head.includes('@keyframes crCardIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }') && head.includes('#createResults.crCardIn { animation: crCardIn 160ms ease-out; }'));
-check('C2: the card landing rests under reduced motion', head.includes('#createResults.crCardIn { animation: none; }'));
 check('C3: the renderer hangs the card landing on fresh populates only, restarted through a reflow after the rows seat',
   renderBody.includes("if (fresh) { box.classList.remove('crCardIn'); void box.offsetWidth; box.classList.add('crCardIn'); }") && renderBody.includes('place(st.el);') &&
   renderBody.indexOf("box.classList.add('crCardIn')") > renderBody.indexOf('place(st.el);'));

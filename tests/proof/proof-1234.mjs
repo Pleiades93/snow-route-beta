@@ -82,7 +82,7 @@ check('N3: the render is a keyed diff - survivors keep their nodes (the row-stat
 check('N4: a leaving row is removed just past its fade, and reduced motion removes at once', pick.includes('}, 190);') &&
   // issue #179: the reduced-motion read is scoped to crRenderRows - the
   // intersection pulse reads the same media query and must not carry it.
-  pick.slice(pick.indexOf('function crRenderRows('), pick.indexOf('function crSharesStreet(')).includes("matchMedia('(prefers-reduced-motion: reduce)').matches") && head.includes('#createResults .crRowIn { animation: none; }') && head.includes('#createResults .crRowOut { transition: none; }'));
+  pick.slice(pick.indexOf('function crRenderRows('), pick.indexOf('function crSharesStreet(')).includes("matchMedia('(prefers-reduced-motion: reduce)').matches"));
 check('N5: the hint row carries its own quiet style in both themes', head.includes('.crHintRow { padding: 11px 16px; font-size: 15.5px; color: rgba(20,24,31,.55); }') && head.includes('body.night .crHintRow { color: rgba(242,244,248,.55); }'));
 
 // ---------- F: fix round 1 (PR #114, Codex P2s 4618470453 + 4618470463) ----------

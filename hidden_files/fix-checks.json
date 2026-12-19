@@ -4,12 +4,12 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "3ed8eefceaf920931fcf909e9c22c623fdd09d9654591cfd21c1238c3f115d01",
+  "subset_sha256": "0f1393a5f19a9235c0ecef9b5016d91b47b8be9cd7f3239f76931373b9e89074",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "included": 2071
+   "included": 2076
   }
  },
  "checks": [
@@ -6774,29 +6774,29 @@
   },
   {
    "added": "2026-11-15",
-   "file": "parts/head.html",
-   "fix": "CSS batch (PR #76, merge ec82d62e4ee30bb6a5fbdfbf0f7f849cf62d7e4e; rollback: revert the merge -> 5fcc6499). Five LOW findings from the 2026-11-15 Carbon sweep re-run (sweep-20261115-171048), assessed REAL/PARTLY REAL in the rerun-candidates assessment, all in parts/head.html, maintenance with no Beta bump (page still reads Beta 1.205, live-verified byte-identical). E-02: the prefers-reduced-motion block's selectors lost on specificity to the .boot/.open/.bye/.boot.show state rules (a media query adds none), so both full-screen menus still animated for reduced-motion users; the state selectors now ride inside the media block. E-03: #selPop painted over #centreBtn's left ~44px at 390 wide and stole its taps, and both right-side buttons omitted var(--sat); the buttons ride --sat and #centreBtn sits at z-index 1002 above the popup. E-04: .routeMeta's 54px clearance was sized for the chevron, so centred names ran under the ~114px Delete zone and an unclamped name spilled out of the 68px row; Delete rows give the meta 122px right clearance (:has), the name clamps at two lines, the area at one with max-width 100% (the max-width was a Codex P2 catch in this PR's own gate: centred flex children otherwise size to the meta's full width and the ellipsis never engages). E-05: #rmClose/#setClose/#setVer were absolute inside the scrolling menus and rode the content on short screens; they are fixed now, same resting spot. E-06: #selPop button (1,0,1) beat #selNote (1,0,0), squeezing the note icon into a 16px content box, and .selActs' min-content floor overflowed the card, pushing Clear off its edge; the note rule is re-scoped #selPop #selNote and the row is tightened until it fits. A second gate catch (drive128 M7b, APP): the restored 40px note height broke the Beta 1.34 one-size card invariant by 4px in the single-section state; .selActs now reserves min-height 40px in both states. Proof: tests/proof/proof-rerun-css-batch.mjs measures each failure property in the rendered app (8/36 baseline on unmodified main with the assessment's own numbers; 42/42 with the fixes, the last two checks being the gate catches demonstrated both ways). Gate: checks run 43749861586 SUCCESS (drive128 18/18 name-checked in shard 8), Codex zero findings on the final head, live page byte-identical to the merged build.",
+   "file": "tests/proof/proof-rm-witnesses.mjs",
+   "fix": "CSS batch (PR #76, merge ec82d62e4ee30bb6a5fbdfbf0f7f849cf62d7e4e; rollback: revert the merge -> 5fcc6499). Five LOW findings from the 2026-11-15 Carbon sweep re-run (sweep-20261115-171048), assessed REAL/PARTLY REAL in the rerun-candidates assessment, all in parts/head.html, maintenance with no Beta bump (page still reads Beta 1.205, live-verified byte-identical). E-02: the prefers-reduced-motion block's selectors lost on specificity to the .boot/.open/.bye/.boot.show state rules (a media query adds none), so both full-screen menus still animated for reduced-motion users; the state selectors now ride inside the media block. E-03: #selPop painted over #centreBtn's left ~44px at 390 wide and stole its taps, and both right-side buttons omitted var(--sat); the buttons ride --sat and #centreBtn sits at z-index 1002 above the popup. E-04: .routeMeta's 54px clearance was sized for the chevron, so centred names ran under the ~114px Delete zone and an unclamped name spilled out of the 68px row; Delete rows give the meta 122px right clearance (:has), the name clamps at two lines, the area at one with max-width 100% (the max-width was a Codex P2 catch in this PR's own gate: centred flex children otherwise size to the meta's full width and the ellipsis never engages). E-05: #rmClose/#setClose/#setVer were absolute inside the scrolling menus and rode the content on short screens; they are fixed now, same resting spot. E-06: #selPop button (1,0,1) beat #selNote (1,0,0), squeezing the note icon into a 16px content box, and .selActs' min-content floor overflowed the card, pushing Clear off its edge; the note rule is re-scoped #selPop #selNote and the row is tightened until it fits. A second gate catch (drive128 M7b, APP): the restored 40px note height broke the Beta 1.34 one-size card invariant by 4px in the single-section state; .selActs now reserves min-height 40px in both states. Proof: tests/proof/proof-rerun-css-batch.mjs measures each failure property in the rendered app (8/36 baseline on unmodified main with the assessment's own numbers; 42/42 with the fixes, the last two checks being the gate catches demonstrated both ways). Gate: checks run 43749861586 SUCCESS (drive128 18/18 name-checked in shard 8), Codex zero findings on the final head, live page byte-identical to the merged build. Superseded in part by proof-modernisation-2-2026-12-18: the verbatim rule text is no longer pinned; this probe now pins the E-02 rendered witness in proof-rm-witnesses (gate-run on the CDP harness) that guards the seat's rest state under emulated reduced motion.",
    "fix_id": "rerun-css-batch",
    "id": "css-e02-reduced-motion-menu-states",
-   "pattern": "#routeMenu, #routeMenu.boot, #routeMenu.open, #routeMenu.bye { transition: none; }",
+   "pattern": "E-02 transition duration is 0s (menuBoot)",
    "type": "grep_present"
   },
   {
    "added": "2026-11-15",
-   "file": "parts/head.html",
-   "fix": "CSS batch (PR #76, merge ec82d62e4ee30bb6a5fbdfbf0f7f849cf62d7e4e; rollback: revert the merge -> 5fcc6499). Five LOW findings from the 2026-11-15 Carbon sweep re-run (sweep-20261115-171048), assessed REAL/PARTLY REAL in the rerun-candidates assessment, all in parts/head.html, maintenance with no Beta bump (page still reads Beta 1.205, live-verified byte-identical). E-02: the prefers-reduced-motion block's selectors lost on specificity to the .boot/.open/.bye/.boot.show state rules (a media query adds none), so both full-screen menus still animated for reduced-motion users; the state selectors now ride inside the media block. E-03: #selPop painted over #centreBtn's left ~44px at 390 wide and stole its taps, and both right-side buttons omitted var(--sat); the buttons ride --sat and #centreBtn sits at z-index 1002 above the popup. E-04: .routeMeta's 54px clearance was sized for the chevron, so centred names ran under the ~114px Delete zone and an unclamped name spilled out of the 68px row; Delete rows give the meta 122px right clearance (:has), the name clamps at two lines, the area at one with max-width 100% (the max-width was a Codex P2 catch in this PR's own gate: centred flex children otherwise size to the meta's full width and the ellipsis never engages). E-05: #rmClose/#setClose/#setVer were absolute inside the scrolling menus and rode the content on short screens; they are fixed now, same resting spot. E-06: #selPop button (1,0,1) beat #selNote (1,0,0), squeezing the note icon into a 16px content box, and .selActs' min-content floor overflowed the card, pushing Clear off its edge; the note rule is re-scoped #selPop #selNote and the row is tightened until it fits. A second gate catch (drive128 M7b, APP): the restored 40px note height broke the Beta 1.34 one-size card invariant by 4px in the single-section state; .selActs now reserves min-height 40px in both states. Proof: tests/proof/proof-rerun-css-batch.mjs measures each failure property in the rendered app (8/36 baseline on unmodified main with the assessment's own numbers; 42/42 with the fixes, the last two checks being the gate catches demonstrated both ways). Gate: checks run 43749861586 SUCCESS (drive128 18/18 name-checked in shard 8), Codex zero findings on the final head, live page byte-identical to the merged build.",
+   "file": "tests/proof/proof-rm-witnesses.mjs",
+   "fix": "CSS batch (PR #76, merge ec82d62e4ee30bb6a5fbdfbf0f7f849cf62d7e4e; rollback: revert the merge -> 5fcc6499). Five LOW findings from the 2026-11-15 Carbon sweep re-run (sweep-20261115-171048), assessed REAL/PARTLY REAL in the rerun-candidates assessment, all in parts/head.html, maintenance with no Beta bump (page still reads Beta 1.205, live-verified byte-identical). E-02: the prefers-reduced-motion block's selectors lost on specificity to the .boot/.open/.bye/.boot.show state rules (a media query adds none), so both full-screen menus still animated for reduced-motion users; the state selectors now ride inside the media block. E-03: #selPop painted over #centreBtn's left ~44px at 390 wide and stole its taps, and both right-side buttons omitted var(--sat); the buttons ride --sat and #centreBtn sits at z-index 1002 above the popup. E-04: .routeMeta's 54px clearance was sized for the chevron, so centred names ran under the ~114px Delete zone and an unclamped name spilled out of the 68px row; Delete rows give the meta 122px right clearance (:has), the name clamps at two lines, the area at one with max-width 100% (the max-width was a Codex P2 catch in this PR's own gate: centred flex children otherwise size to the meta's full width and the ellipsis never engages). E-05: #rmClose/#setClose/#setVer were absolute inside the scrolling menus and rode the content on short screens; they are fixed now, same resting spot. E-06: #selPop button (1,0,1) beat #selNote (1,0,0), squeezing the note icon into a 16px content box, and .selActs' min-content floor overflowed the card, pushing Clear off its edge; the note rule is re-scoped #selPop #selNote and the row is tightened until it fits. A second gate catch (drive128 M7b, APP): the restored 40px note height broke the Beta 1.34 one-size card invariant by 4px in the single-section state; .selActs now reserves min-height 40px in both states. Proof: tests/proof/proof-rerun-css-batch.mjs measures each failure property in the rendered app (8/36 baseline on unmodified main with the assessment's own numbers; 42/42 with the fixes, the last two checks being the gate catches demonstrated both ways). Gate: checks run 43749861586 SUCCESS (drive128 18/18 name-checked in shard 8), Codex zero findings on the final head, live page byte-identical to the merged build. Superseded in part by proof-modernisation-2-2026-12-18: the verbatim rule text is no longer pinned; this probe now pins the E-02 rendered witness in proof-rm-witnesses (gate-run on the CDP harness) that guards the seat's rest state under emulated reduced motion.",
    "fix_id": "rerun-css-batch",
    "id": "css-e02-reduced-motion-pane-show",
-   "pattern": "#routeMenu.boot .rmPane, #routeMenu.boot.show .rmPane { transition: none; }",
+   "pattern": "E-02 transition duration is 0s (menuPane)",
    "type": "grep_present"
   },
   {
    "added": "2026-11-15",
-   "file": "parts/head.html",
-   "fix": "CSS batch (PR #76, merge ec82d62e4ee30bb6a5fbdfbf0f7f849cf62d7e4e; rollback: revert the merge -> 5fcc6499). Five LOW findings from the 2026-11-15 Carbon sweep re-run (sweep-20261115-171048), assessed REAL/PARTLY REAL in the rerun-candidates assessment, all in parts/head.html, maintenance with no Beta bump (page still reads Beta 1.205, live-verified byte-identical). E-02: the prefers-reduced-motion block's selectors lost on specificity to the .boot/.open/.bye/.boot.show state rules (a media query adds none), so both full-screen menus still animated for reduced-motion users; the state selectors now ride inside the media block. E-03: #selPop painted over #centreBtn's left ~44px at 390 wide and stole its taps, and both right-side buttons omitted var(--sat); the buttons ride --sat and #centreBtn sits at z-index 1002 above the popup. E-04: .routeMeta's 54px clearance was sized for the chevron, so centred names ran under the ~114px Delete zone and an unclamped name spilled out of the 68px row; Delete rows give the meta 122px right clearance (:has), the name clamps at two lines, the area at one with max-width 100% (the max-width was a Codex P2 catch in this PR's own gate: centred flex children otherwise size to the meta's full width and the ellipsis never engages). E-05: #rmClose/#setClose/#setVer were absolute inside the scrolling menus and rode the content on short screens; they are fixed now, same resting spot. E-06: #selPop button (1,0,1) beat #selNote (1,0,0), squeezing the note icon into a 16px content box, and .selActs' min-content floor overflowed the card, pushing Clear off its edge; the note rule is re-scoped #selPop #selNote and the row is tightened until it fits. A second gate catch (drive128 M7b, APP): the restored 40px note height broke the Beta 1.34 one-size card invariant by 4px in the single-section state; .selActs now reserves min-height 40px in both states. Proof: tests/proof/proof-rerun-css-batch.mjs measures each failure property in the rendered app (8/36 baseline on unmodified main with the assessment's own numbers; 42/42 with the fixes, the last two checks being the gate catches demonstrated both ways). Gate: checks run 43749861586 SUCCESS (drive128 18/18 name-checked in shard 8), Codex zero findings on the final head, live page byte-identical to the merged build.",
+   "file": "tests/proof/proof-rm-witnesses.mjs",
+   "fix": "CSS batch (PR #76, merge ec82d62e4ee30bb6a5fbdfbf0f7f849cf62d7e4e; rollback: revert the merge -> 5fcc6499). Five LOW findings from the 2026-11-15 Carbon sweep re-run (sweep-20261115-171048), assessed REAL/PARTLY REAL in the rerun-candidates assessment, all in parts/head.html, maintenance with no Beta bump (page still reads Beta 1.205, live-verified byte-identical). E-02: the prefers-reduced-motion block's selectors lost on specificity to the .boot/.open/.bye/.boot.show state rules (a media query adds none), so both full-screen menus still animated for reduced-motion users; the state selectors now ride inside the media block. E-03: #selPop painted over #centreBtn's left ~44px at 390 wide and stole its taps, and both right-side buttons omitted var(--sat); the buttons ride --sat and #centreBtn sits at z-index 1002 above the popup. E-04: .routeMeta's 54px clearance was sized for the chevron, so centred names ran under the ~114px Delete zone and an unclamped name spilled out of the 68px row; Delete rows give the meta 122px right clearance (:has), the name clamps at two lines, the area at one with max-width 100% (the max-width was a Codex P2 catch in this PR's own gate: centred flex children otherwise size to the meta's full width and the ellipsis never engages). E-05: #rmClose/#setClose/#setVer were absolute inside the scrolling menus and rode the content on short screens; they are fixed now, same resting spot. E-06: #selPop button (1,0,1) beat #selNote (1,0,0), squeezing the note icon into a 16px content box, and .selActs' min-content floor overflowed the card, pushing Clear off its edge; the note rule is re-scoped #selPop #selNote and the row is tightened until it fits. A second gate catch (drive128 M7b, APP): the restored 40px note height broke the Beta 1.34 one-size card invariant by 4px in the single-section state; .selActs now reserves min-height 40px in both states. Proof: tests/proof/proof-rerun-css-batch.mjs measures each failure property in the rendered app (8/36 baseline on unmodified main with the assessment's own numbers; 42/42 with the fixes, the last two checks being the gate catches demonstrated both ways). Gate: checks run 43749861586 SUCCESS (drive128 18/18 name-checked in shard 8), Codex zero findings on the final head, live page byte-identical to the merged build. Superseded in part by proof-modernisation-2-2026-12-18: the verbatim rule text is no longer pinned; this probe now pins the E-02 rendered witness in proof-rm-witnesses (gate-run on the CDP harness) that guards the seat's rest state under emulated reduced motion.",
    "fix_id": "rerun-css-batch",
    "id": "css-e02-reduced-motion-setmenu",
-   "pattern": "#setMenu, #setMenu.open { transition: none; }",
+   "pattern": "E-02 transition duration is 0s (setMenu)",
    "type": "grep_present"
   },
   {
@@ -18506,6 +18506,51 @@
    "fix_id": "drive123-a8-quarantine-2026-12-18",
    "id": "drive123-a8-quarantine-runner-consults",
    "pattern": "quarantine.json",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-18",
+   "file": "tests/proof/proof-1234.mjs",
+   "fix": "proof-modernisation-2-2026-12-18: proof-1234 N4's verbatim reduced-motion seat pins were replaced by the E-02 rendered witnesses in proof-rm-witnesses (crRowIn, crRowOut). The pinned rule text returning to the proof means the wording lock crept back.",
+   "fix_id": "proof-modernisation-2-2026-12-18",
+   "id": "proof-modernisation-2-1234-crrowin-no-verbatim",
+   "pattern": "#createResults .crRowIn { animation: none; }",
+   "type": "grep_absent"
+  },
+  {
+   "added": "2026-12-18",
+   "file": "tests/proof/proof-1234.mjs",
+   "fix": "proof-modernisation-2-2026-12-18: proof-1234 N4's verbatim reduced-motion seat pins were replaced by the E-02 rendered witnesses in proof-rm-witnesses (crRowIn, crRowOut). The pinned rule text returning to the proof means the wording lock crept back.",
+   "fix_id": "proof-modernisation-2-2026-12-18",
+   "id": "proof-modernisation-2-1234-crrowout-no-verbatim",
+   "pattern": "#createResults .crRowOut { transition: none; }",
+   "type": "grep_absent"
+  },
+  {
+   "added": "2026-12-18",
+   "file": "tests/proof/proof-1236.mjs",
+   "fix": "proof-modernisation-2-2026-12-18: proof-1236 C2's verbatim reduced-motion seat pin was replaced by the E-02 rendered witness in proof-rm-witnesses (crCardIn). The pinned rule text returning to the proof means the wording lock crept back.",
+   "fix_id": "proof-modernisation-2-2026-12-18",
+   "id": "proof-modernisation-2-1236-crcardin-no-verbatim",
+   "pattern": "#createResults.crCardIn { animation: none; }",
+   "type": "grep_absent"
+  },
+  {
+   "added": "2026-12-18",
+   "file": "tests/proof/proof-1229.mjs",
+   "fix": "proof-modernisation-2-2026-12-18: proof-1229 3g's verbatim reduced-motion seat pin was replaced by the E-02 rendered witness in proof-rm-witnesses (crSkel). The pinned rule text returning to the proof means the wording lock crept back.",
+   "fix_id": "proof-modernisation-2-2026-12-18",
+   "id": "proof-modernisation-2-1229-crskel-no-verbatim",
+   "pattern": ".crSkel { animation: none; opacity: .6; }",
+   "type": "grep_absent"
+  },
+  {
+   "added": "2026-12-18",
+   "file": "tests/proof/proof-rm-witnesses.mjs",
+   "fix": "proof-modernisation-2-2026-12-18: the rendered guard for the first block's create-results and skeleton reduced-motion seats - entering rows carry no animation, leaving rows carry no transition, the card landing rests, and skeleton rows rest at their end-state opacity, all read as computed styles under emulated reduced motion.",
+   "fix_id": "proof-modernisation-2-2026-12-18",
+   "id": "proof-modernisation-2-rm-witnesses",
+   "pattern": "E-02 animation rests (crRowIn)",
    "type": "grep_present"
   }
  ]
