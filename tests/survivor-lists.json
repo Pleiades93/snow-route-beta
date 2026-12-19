@@ -8648,6 +8648,117 @@
     "parts/create-pick.js": "743de2b6f89613fdf49340cee6bd94e428a1a96abde3fa7e0b46f996f704b935"
    },
    "issued": "2026-12-18"
+  },
+  {
+   "id": "garden-batch19-2026-12-19",
+   "kind": "cut",
+   "surface": "both reduced-motion blocks' transition and animation overrides (parts/head.html)",
+   "cut": "the six block-1 transition seats and seven animation seats across both blocks folded into two shared rules in the second block; ten new witnesses added to proof-rm-witnesses",
+   "changed": [
+    "parts/head.html"
+   ],
+   "rows": [
+    {
+     "behaviour": "the routes menu rests under reduced motion in every state face",
+     "case": "E-02 transition duration is 0s (menuBoot)",
+     "check": "tests/proof/proof-rm-witnesses.mjs",
+     "observes": "the menu reads measure #routeMenu duration under emulated reduced motion (boot, bare, open, bye); dropping T1 reddened exactly 3; the rule revalue reddened all 67 duration reads (receipt garden-batch19-rmw-r1)"
+    },
+    {
+     "behaviour": "the boot panes rest under reduced motion, shown and hidden",
+     "case": "E-02 transition duration is 0s (menuPane)",
+     "check": "tests/proof/proof-rm-witnesses.mjs",
+     "observes": "the menuPane/menuPaneShow reads measure pane duration under emulated reduced motion; dropping the T2 selectors from the folded rule reddened exactly menuPaneShow (receipt garden-batch19-rmw-r1)"
+    },
+    {
+     "behaviour": "the settings menu rests under reduced motion, closed and open",
+     "case": "E-02 transition duration is 0s (setMenu)",
+     "check": "tests/proof/proof-rm-witnesses.mjs",
+     "observes": "the setMenu/setMenuOpen reads measure duration under emulated reduced motion; dropping the T3 selectors from the folded rule reddened exactly setMenuOpen (receipt garden-batch19-rmw-r1)"
+    },
+    {
+     "behaviour": "the brand layer fade rests under reduced motion, at rest and in its bye face",
+     "case": "E-02 transition duration is 0s (brand)",
+     "check": "tests/proof/proof-rm-witnesses.mjs",
+     "observes": "the brand/brandBye reads measure #brandLayer duration under emulated reduced motion; dropping the T4 selectors from the folded rule reddened exactly the nine T4 reads (receipt garden-batch19-rmw-r1)"
+    },
+    {
+     "behaviour": "the pane route rows rest under reduced motion, including the open dropdown row",
+     "case": "E-02 transition duration is 0s (paneRow)",
+     "check": "tests/proof/proof-rm-witnesses.mjs",
+     "observes": "the paneRow/ddRow reads measure real routeRowShell rows in the menu under emulated reduced motion; dropping the T4 selectors reddened exactly those reads among the nine (receipt garden-batch19-rmw-r1)"
+    },
+    {
+     "behaviour": "the route dropdown and its inner slide rest under reduced motion",
+     "case": "E-02 transition duration is 0s (drop)",
+     "check": "tests/proof/proof-rm-witnesses.mjs",
+     "observes": "the drop/dropIn/dropOpen/dropInOpen reads measure duration under emulated reduced motion; dropping the T4 selectors reddened exactly those reads among the nine (receipt garden-batch19-rmw-r1)"
+    },
+    {
+     "behaviour": "the city results glide rests under reduced motion",
+     "case": "E-02 transition duration is 0s (city)",
+     "check": "tests/proof/proof-rm-witnesses.mjs",
+     "observes": "the city read measures #crCityResults duration under emulated reduced motion; dropping the T4 selectors from the folded rule reddened it among the nine (receipt garden-batch19-rmw-r1)"
+    },
+    {
+     "behaviour": "a narrowed-away create row is removed at once under reduced motion",
+     "case": "E-02 transition duration is 0s (crRowOut)",
+     "check": "tests/proof/proof-rm-witnesses.mjs",
+     "observes": "the crRowOut read measures a synthetic row duration under emulated reduced motion; dropping the T5 selector from the folded rule reddened exactly it (receipt garden-batch19-rmw-r1)"
+    },
+    {
+     "behaviour": "the sheets rest under reduced motion (the folded transition rule host seat)",
+     "case": "E-02 transition duration is 0s (sheet)",
+     "check": "tests/proof/proof-rm-witnesses.mjs",
+     "observes": "the sheet/sheetOpen reads measure duration under emulated reduced motion; dropping the sheet selectors reddened exactly those reads; the whole-rule revalue reddened all 67 duration reads (receipt garden-batch19-rmw-r1)"
+    },
+    {
+     "behaviour": "the modals rest under reduced motion, arriving and leaving",
+     "case": "E-02 animation rests (modal)",
+     "check": "tests/proof/proof-rm-witnesses.mjs",
+     "observes": "the modal/modalLeaving reads measure animation-name under emulated reduced motion; dropping A7 reddened exactly those; deleting the folded rule reddened all 13 animation reads (receipt garden-batch19-rmw-r1)"
+    },
+    {
+     "behaviour": "the modal cards rest under reduced motion, arriving and leaving",
+     "case": "E-02 animation rests (modalCard)",
+     "check": "tests/proof/proof-rm-witnesses.mjs",
+     "observes": "the modalCard/modalCardLeaving reads measure animation-name under emulated reduced motion; dropping the A6 selectors from the folded rule reddened exactly those reads (receipt garden-batch19-rmw-r1)"
+    },
+    {
+     "behaviour": "the confirm pill rests under reduced motion, arriving and leaving",
+     "case": "E-02 animation rests (pill)",
+     "check": "tests/proof/proof-rm-witnesses.mjs",
+     "observes": "the pill/pillLeaving reads measure animation-name under emulated reduced motion; dropping the A1 selectors from the folded rule reddened exactly those reads (receipt garden-batch19-rmw-r1)"
+    },
+    {
+     "behaviour": "the selection pop and the map note rest under reduced motion, arriving and leaving",
+     "case": "E-02 animation rests (selPop)",
+     "check": "tests/proof/proof-rm-witnesses.mjs",
+     "observes": "the selPop/selPopLeaving/mapNote/mapNoteLeaving reads measure animation-name under emulated reduced motion; dropping the A5 selectors reddened exactly those reads (receipt garden-batch19-rmw-r1)"
+    },
+    {
+     "behaviour": "the city result rows rest under reduced motion",
+     "case": "E-02 animation rests (crCityRowIn)",
+     "check": "tests/proof/proof-rm-witnesses.mjs",
+     "observes": "the crCityRowIn read measures a synthetic row in #crCityResults under emulated reduced motion; solo delete/revalue reddened exactly it pre-fold, the A2 drop exactly it post-fold (receipt garden-batch19-rmw-r1)"
+    },
+    {
+     "behaviour": "the create result rows rest under reduced motion",
+     "case": "E-02 animation rests (crRowIn)",
+     "check": "tests/proof/proof-rm-witnesses.mjs",
+     "observes": "the crRowIn read measures a synthetic row in #createResults under emulated reduced motion; dropping the A3 selector from the folded rule reddened exactly it (receipt garden-batch19-rmw-r1)"
+    },
+    {
+     "behaviour": "the create results card rests under reduced motion",
+     "case": "E-02 animation rests (crCardIn)",
+     "check": "tests/proof/proof-rm-witnesses.mjs",
+     "observes": "the crCardIn read measures #createResults with the crCardIn class under emulated reduced motion; dropping the A4 selector from the folded rule reddened exactly it (receipt garden-batch19-rmw-r1)"
+    }
+   ],
+   "files": {
+    "parts/head.html": "479b2b1f58b8c1c785c5381751aa94360a2692603fe71f261f3b67211d13a684"
+   },
+   "issued": "2026-12-19"
   }
  ]
 }

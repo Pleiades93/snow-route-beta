@@ -8966,6 +8966,19 @@
    "red": "check C1 red; every other proof-1236 check green (22 pass, 1 fail)",
    "green": "mutation restored byte-identical (sha256 verified); proof-1236 passes 23/23 at final bytes",
    "issued": "2026-12-18 proof-modernisation-2"
+  },
+  {
+   "id": "garden-batch19-rmw-r1",
+   "check": "tests/proof/proof-rm-witnesses.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-rm-witnesses.mjs": "f8389517fcf96d97769c92f7d2be172f4a03182a657ad35e47d13893a92e0a70",
+    "parts/head.html": "479b2b1f58b8c1c785c5381751aa94360a2692603fe71f261f3b67211d13a684"
+   },
+   "mutation": "batch 19 fold staging (convict-b19-prep.py + convict-b19-fold.py): pre-fold, the T4 grouped rule and A2 solo rule deleted then revalued against the 10 new witnesses; post-fold, member drops on both folded rules (T1,T2,T3,T4,T5,T6-sheet,A7,A6,A1,A5,A2,A3,A4), whole animation rule deleted then revalued, whole transition rule revalued",
+   "red": "every staging reddened exactly its expected set: pre-fold del-T4/val-T4 the nine T4 reads, del-A2/val-A2 crCityRowIn only; post-fold drops reddened exactly their seats (T1 3, T2 1, T3 1, T4 9, T5 1, sheet 2, A7 2, A6 2, A1 2, A5 4, A2 1, A3 1, A4 1), del/val-anim all 13 animation reads, val-trans all 67 duration reads except nbIco (own !important rule)",
+   "green": "proof-rm-witnesses 88/88 at the folded bytes; every restore hash-verified",
+   "issued": "2026-12-19"
   }
  ]
 }

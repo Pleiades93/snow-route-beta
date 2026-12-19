@@ -980,35 +980,24 @@ input, textarea { caret-color: currentColor; } /* the typing caret is always vis
 #routeMenu.notrans, html.theme-swap *:not(.nbIco), html.theme-swap *::before, html.theme-swap *::after { transition: none !important; }
 @media (prefers-reduced-motion: reduce) {
   #splashIcon { animation: none; opacity: 1; }
-  #routeMenu, #routeMenu.boot, #routeMenu.open, #routeMenu.bye { transition: none; }
-  /* Beta 1.163: children static from the first frame; state selectors ride along, as a media query adds no specificity */
-  #routeMenu.boot .rmPane, #routeMenu.boot.show .rmPane { transition: none; }
-  /* Beta 1.153: boot panes appear (the arm() FLIP is skipped); the title pick fade is likewise instant (1.155) */
-  #setMenu, #setMenu.open { transition: none; }
-  /* sweep re-run E-02: Settings menu has the same shape as #routeMenu - its .open rule (1,1,0) beat the bare-id form */
-  /* the brand fade, the rows' corner morph, the dropdown's growth and slide, and the city results' glide rest too */
-  #brandLayer, #brandLayer.bye, #routeMenu .rmPane .routeRow, #routeMenu .routeRow.ddOpen,
-  .routeDrop, .routeDrop.open, .routeDropIn, .routeDrop.open .routeDropIn, #crCityResults { transition: none; }
   .crSkel { animation: none; opacity: .6; }
-  #crCityResults .crRowIn { animation: none; }
-  /* Beta 1.229: the city-search motion rests under reduced motion, like the rest of the menu system */
-  #createResults .crRowIn { animation: none; }
-  #createResults .crRowOut { transition: none; }
-  /* Beta 1.234: rows rest; a narrowed-away row is removed at once - crRenderRows reads this media query for removal timer */
-  #createResults.crCardIn { animation: none; }
-  /* Beta 1.236: the results card's landing rests too - it simply appears, with its rows already in it */
 }
 @media (prefers-reduced-motion: reduce) { /* transitions round (FIX 12): the surfaces rest too, at matching specificity */
-  .modal:not(.hidden), .modal.leaving { animation: none; }
-  .modal:not(.hidden) .card, .modal.leaving .card { animation: none; }
-  #confirmPill:not(.hidden), #confirmPill.leaving { animation: none; }
-  #selPop:not(.hidden), #selPop.leaving, #mapNote:not(.hidden), #mapNote.leaving { animation: none; }
+  /* the modals, the confirm pill, the pop and note, and the create rows and card rest too */
+  .modal:not(.hidden), .modal.leaving, .modal:not(.hidden) .card, .modal.leaving .card,
+  #confirmPill:not(.hidden), #confirmPill.leaving, #selPop:not(.hidden), #selPop.leaving,
+  #mapNote:not(.hidden), #mapNote.leaving, #crCityResults .crRowIn, #createResults .crRowIn,
+  #createResults.crCardIn { animation: none; }
   #banner.show { animation: none; visibility: visible; opacity: 1; transform: none; } /* the banner rests in its end state; showBanner's timer keeps its stay */
   #splash.go #splashBg { animation: none; opacity: 0; }
   .nbIco { transition: none !important; }
   #spdNum .subtleNew, #spdNum .subtleOld { animation: none !important; }
   #spdNum .subtleOld { display: none; }
   /* every surface and pressable rests under reduced motion: no transition survives this block */
+  #routeMenu, #routeMenu.boot, #routeMenu.open, #routeMenu.bye, #routeMenu.boot .rmPane,
+  #routeMenu.boot.show .rmPane, #setMenu, #setMenu.open, #brandLayer, #brandLayer.bye,
+  #routeMenu .rmPane .routeRow, #routeMenu .routeRow.ddOpen, .routeDrop, .routeDrop.open,
+  .routeDropIn, .routeDrop.open .routeDropIn, #crCityResults, #createResults .crRowOut,
   .sheet, .sheet.open, #confirmBackdrop, #confirmBackdrop.on, #countFill, .m-switch, .m-switch::after,
   #rmCityListPane #crCityArrow, #rmCityListPane #crCityArrow.hide, #filtersPill, .tabItem, .dockBtn, .runBtn, .sideChip .chipBtn, #selPop button, #filters button,
   .srow, .srow .sloc, .noteEd .nedSave, .noteEd .nedDone, #pacePad button, .cvHead button, .cvDel, .cvRow,

@@ -107,6 +107,26 @@ const collectRm = () => {
       crBox.classList.add('crCardIn'); out.crCardIn = anim(crBox); crBox.classList.remove('crCardIn');
       const skel = synth('<div class="crSkel"></div>');
       out.crSkel = { anim: anim(skel), op: getComputedStyle(skel).opacity }; skel.remove();
+      const brand = document.getElementById('brandLayer');
+      out.brand = dur(brand);
+      brand.classList.add('bye'); out.brandBye = dur(brand); brand.classList.remove('bye');
+      out.city = dur(document.getElementById('crCityResults'));
+      const host = document.getElementById('rmRoutes');
+      const paneRow = routeRowShell('div', 'Probe', null, {});
+      host.appendChild(paneRow); out.paneRow = dur(paneRow);
+      const ddRow = routeRowShell('div', 'Probe', null, {});
+      ddRow.classList.add('ddOpen'); rmMenu.appendChild(ddRow); out.ddRow = dur(ddRow);
+      ddRow.remove(); paneRow.remove();
+      const drop = document.createElement('div'); drop.className = 'routeDrop';
+      const dropIn = document.createElement('div'); dropIn.className = 'routeDropIn';
+      drop.appendChild(dropIn); host.appendChild(drop);
+      out.drop = dur(drop); out.dropIn = dur(dropIn);
+      drop.classList.add('open');
+      out.dropOpen = dur(drop); out.dropInOpen = dur(dropIn);
+      drop.remove();
+      const cityRow = document.createElement('div'); cityRow.className = 'crRowIn';
+      document.getElementById('crCityResults').appendChild(cityRow);
+      out.crCityRowIn = anim(cityRow); cityRow.remove();
       return out;
     };
 
@@ -199,6 +219,16 @@ try {
       ok('E-02 transition duration is 0s (crRowOut)', zero(m3.crRowOut), `crRowOut = ${m3.crRowOut}`);
       ok('E-02 animation rests (crCardIn)', m3.crCardIn === 'none', `crCardIn = ${m3.crCardIn}`);
       ok('E-02 skeleton rests in its end state (crSkel)', m3.crSkel.anim === 'none' && m3.crSkel.op === '0.6', JSON.stringify(m3.crSkel));
+      ok('E-02 transition duration is 0s (brand)', zero(m3.brand), `brand = ${m3.brand}`);
+      ok('E-02 transition duration is 0s (brandBye)', zero(m3.brandBye), `brandBye = ${m3.brandBye}`);
+      ok('E-02 transition duration is 0s (city)', zero(m3.city), `city = ${m3.city}`);
+      ok('E-02 transition duration is 0s (paneRow)', zero(m3.paneRow), `paneRow = ${m3.paneRow}`);
+      ok('E-02 transition duration is 0s (ddRow)', zero(m3.ddRow), `ddRow = ${m3.ddRow}`);
+      ok('E-02 transition duration is 0s (drop)', zero(m3.drop), `drop = ${m3.drop}`);
+      ok('E-02 transition duration is 0s (dropIn)', zero(m3.dropIn), `dropIn = ${m3.dropIn}`);
+      ok('E-02 transition duration is 0s (dropOpen)', zero(m3.dropOpen), `dropOpen = ${m3.dropOpen}`);
+      ok('E-02 transition duration is 0s (dropInOpen)', zero(m3.dropInOpen), `dropInOpen = ${m3.dropInOpen}`);
+      ok('E-02 animation rests (crCityRowIn)', m3.crCityRowIn === 'none', `crCityRowIn = ${m3.crCityRowIn}`);
   }
 } finally {
   proc.kill('SIGKILL');
