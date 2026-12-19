@@ -9129,6 +9129,19 @@
    "red": "the step's command fails (TypeError: l.indexOf is not a function in the family filter)",
    "green": "mutation restored byte-identical (sha256 verified); the step's command passes (CREATE-RIG SELF-TEST: PASS)",
    "issued": "2026-12-19 testing-audit-fixes"
+  },
+  {
+   "id": "checks-yml-header-2026-12-19-blocks",
+   "check": ".github/workflows/checks.yml",
+   "kind": "mutation",
+   "files": {
+    ".github/workflows/checks.yml": "2570416be82a4acc5bc8c5f8fd6c76a5ac2066b57d983b805940915beeaab7fb",
+    "scripts/check-pr-limits.py": "7ed49057ff70f4594857fe98e5885ecc9d0ec09454651b683c512f44c69af299"
+   },
+   "mutation": "blank line between the rewritten header's blocks 3 and 4 deleted in a scratch worktree, merging them into one 32-word comment span; observed through scripts/check-pr-limits.py run against the round head as base",
+   "red": "pr-limits FAIL: .github/workflows/checks.yml:10: touched comment of 32 words (limit 20)",
+   "green": "mutation worktree removed unmerged; the unmutated round head passes pr-limits (PASS, 1 commit judged) and its parsed YAML structure is identical to the base tree's",
+   "issued": "2026-12-19 checks-yml-header"
   }
  ]
 }
