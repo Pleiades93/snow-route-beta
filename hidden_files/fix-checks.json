@@ -4,7 +4,7 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "6f549ec81ee43fc2d73c72454d7484bb5b9045e2a411cb2562cecc33a39adb9e",
+  "subset_sha256": "c257d2739fa527258affed97c491b6ec568b6ebacb7aafe62696054b0ba22d52",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
@@ -18507,24 +18507,6 @@
   },
   {
    "added": "2026-12-18",
-   "file": "tests/quarantine.json",
-   "fix": "drive123-a8-quarantine-2026-12-18: drive123's A8e/A8f wake-lock reads were quarantined under the checks.yml flake rule (two consecutive CI failures on PR #347 with identical readings, parent-commit control green; Andrew's ruling 2026-12-18). The quarantine record disappearing while the harness investigation is still open would silently re-gate the flake. This probe and its pair retire in the investigation round that lifts the entry. Amended 2026-12-19 (fix testing-audit-fixes-2026-12-19): the record names the excused checks by their full exact names (the failing runs hit the held and released A8e checks and the A8f check; the idle A8e check passed and is not excused), and this probe pins the held check's full name.",
-   "fix_id": "drive123-a8-quarantine-2026-12-18",
-   "id": "drive123-a8-quarantine-record",
-   "pattern": "\"A8e wake lock requested and HELD while the download runs\"",
-   "type": "grep_present"
-  },
-  {
-   "added": "2026-12-18",
-   "file": "tests/browser/run.mjs",
-   "fix": "drive123-a8-quarantine-2026-12-18: the runner must keep consulting tests/quarantine.json - a quarantine record no runner reads is not a mechanism (the 2026-11-23 tier deletion removed the file and left the flake rule toothless until this round reinstated it). This probe retires with the record probe when the investigation round lifts the quarantine. Amended 2026-12-19 (fix testing-audit-fixes-2026-12-19): the consult is now quarantinedNames, matching full check names exactly; this probe pins that function's presence.",
-   "fix_id": "drive123-a8-quarantine-2026-12-18",
-   "id": "drive123-a8-quarantine-runner-consults",
-   "pattern": "quarantinedNames",
-   "type": "grep_present"
-  },
-  {
-   "added": "2026-12-18",
    "file": "tests/proof/proof-1234.mjs",
    "fix": "proof-modernisation-2-2026-12-18: proof-1234 N4's verbatim reduced-motion seat pins were replaced by the E-02 rendered witnesses in proof-rm-witnesses (crRowIn, crRowOut). The pinned rule text returning to the proof means the wording lock crept back.",
    "fix_id": "proof-modernisation-2-2026-12-18",
@@ -18675,6 +18657,24 @@
    "id": "audit-create-consolelog-no-objects",
    "pattern": "consoleLog.push({",
    "type": "grep_absent"
+  },
+  {
+   "added": "2026-12-20",
+   "file": "tests/browser/drive123.mjs",
+   "fix": "drive123-a8-harness-fix-2026-12-20: the investigation convicted the app's 400 ms double-tap guard, not the wake lock. On a fast runner A8d's retry episode plus the drive's preamble can land A8e's click inside the guard window after A8d's click; the press is refused silently, no job runs (CI readings total:0, reqs:0, stat = A8d's leftover line), and the pack A8e's preamble deleted stays empty, so A8f's reload boot takes migratePack's full pass, whose size-map rewrite (lsDel + packSizesSave from a census that cannot contain the seeded keys) makes A8f's press weigh all 3 seeded entries. The drive now waits the guard out on the app's own clock before A8e's click and waits for pack-write-lock quiescence before A8f's seed. Check names and assertions unchanged. Proven by staged probes (fresh tapGuard stamp reproduces the exact CI readings on the unfixed sequence; the pack-deleted reload reproduces blob 3) and by the fixed drive passing both stagings. The quarantine entry is removed and the two quarantine probes retire in this same round.",
+   "fix_id": "drive123-a8-harness-fix-2026-12-20",
+   "id": "drive123-a8e-tapguard-wait",
+   "pattern": "tapLast.xPre ?? -1e4",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-20",
+   "file": "tests/browser/drive123.mjs",
+   "fix": "drive123-a8-harness-fix-2026-12-20: the investigation convicted the app's 400 ms double-tap guard, not the wake lock. On a fast runner A8d's retry episode plus the drive's preamble can land A8e's click inside the guard window after A8d's click; the press is refused silently, no job runs (CI readings total:0, reqs:0, stat = A8d's leftover line), and the pack A8e's preamble deleted stays empty, so A8f's reload boot takes migratePack's full pass, whose size-map rewrite (lsDel + packSizesSave from a census that cannot contain the seeded keys) makes A8f's press weigh all 3 seeded entries. The drive now waits the guard out on the app's own clock before A8e's click and waits for pack-write-lock quiescence before A8f's seed. Check names and assertions unchanged. Proven by staged probes (fresh tapGuard stamp reproduces the exact CI readings on the unfixed sequence; the pack-deleted reload reproduces blob 3) and by the fixed drive passing both stagings. The quarantine entry is removed and the two quarantine probes retire in this same round.",
+   "fix_id": "drive123-a8-harness-fix-2026-12-20",
+   "id": "drive123-a8f-migration-quiet-wait",
+   "pattern": "migQuiet",
+   "type": "grep_present"
   }
  ]
 }

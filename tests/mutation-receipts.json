@@ -9303,6 +9303,18 @@
    "red": "pre-round bytes: bootRoute burns 70.5s through every dead poll window, then throws a raw page exception dump from the null rmChoose click, naming no readiness",
    "green": "this round's bytes: bootRoute throws after 20.2s with the named readiness error; create-rig self-test PASS and drives 151 (10/10) and 260 (4/4) pass at final bytes",
    "issued": "2026-12-19 post-round-followups"
+  },
+  {
+   "id": "drive123-a8-harness-fix",
+   "check": "tests/browser/drive123.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive123.mjs": "2ed2acdd443d2a9f98574e6abe951309389da75013caba4efbe0b743c3c9d44c"
+   },
+   "mutation": "Two staged hazards against the fixed drive, each first observed red on the unfixed sequence: (1) tapLast.xPre refreshed to performance.now() immediately before A8e's click - the state a fast A8d retry leaves, where the app's 400 ms double-tap guard refuses A8e's press silently (probe-t1b ARM-A unfixed; scratch drive123-stage1.mjs fixed). (2) Pack cache deleted immediately before A8f's reload - the swallowed-press aftermath, where boot migratePack's full pass rewrites the size map under A8f's seed (probe-t2 SWALLOWED unfixed; scratch drive123-stage2.mjs fixed).",
+   "red": "Unfixed: (1) A8e held observed mid-flight: false, final total:0, wake reqs:0 rels:0 - the exact CI readings of run 50373431360; (2) A8f blob calls 3 with the pack-write lock held at seed time",
+   "green": "Fixed drive under both stagings: A8e held observed mid-flight: true, total:897, reqs:1, rels:1; A8f blob calls 1 - 19/19 PASS",
+   "issued": "2026-12-20 drive123-a8-harness-investigation"
   }
  ]
 }

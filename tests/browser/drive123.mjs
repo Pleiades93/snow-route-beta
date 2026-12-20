@@ -140,6 +140,7 @@ await ev(`(async () => { await caches.delete('snowroute-offline-v1'); return tru
 await ev(`(() => { window.__wake = { reqs: 0, rels: 0, held: false }; Object.defineProperty(navigator, 'wakeLock', { configurable: true, value: { request: async () => { window.__wake.reqs++; window.__wake.held = true; const lk = { released: false, __fn: null, addEventListener: (t, fn) => { lk.__fn = fn; }, release: () => { if (lk.released) return; lk.released = true; window.__wake.rels++; window.__wake.held = false; if (lk.__fn) lk.__fn(); } }; return lk; } } }); return true; })()`);
 const wakeIdle = JSON.parse(await ev(`(() => JSON.stringify(window.__wake))()`));
 ok('A8e no wake lock is requested while no download runs | ' + JSON.stringify(wakeIdle), wakeIdle.reqs === 0 && wakeIdle.held === false);
+await poll(`performance.now() - (tapLast.xPre ?? -1e4) >= 450`, 10000); // wait out the app's 400 ms double-tap guard first: A8d's fast retry can land this click inside it, refused silently
 await ev(`(() => { window.__preSeen = []; window.fetch = (u) => { window.__preSeen.push(String(u)); return new Promise(res => setTimeout(() => res(new Response('{}', { status: 200 })), 15)); }; $('xPre').click(); return true; })()`);
 let heldMid = false;
 for (let i = 0; i < 60 && !heldMid; i++) { heldMid = await ev(`window.__wake && window.__wake.held === true && preloadRunning === true`); if (!heldMid) await sleep(100); }
@@ -154,6 +155,12 @@ ok('A8e wake lock released when the download ended, and the empty-pack press fet
 await ev(`(() => { window.__a8fMark = 1; location.reload(); return true; })()`); // a fresh page: no prior press can still be running
 await poll120(`typeof window.__a8fMark === 'undefined' && typeof preloadRunning !== 'undefined' && !!window.__userPacksReady`, 60000); await ev(`window.__userPacksReady`);
 await loadRoutePolled(ev, sleep, 500);
+let migQuiet = 0; // migration rewrites the size map while it runs; seed only once the pack-write lock has stayed free for a second
+for (let i = 0; i < 150 && migQuiet < 5; i++) {
+  const migHeld = await ev(`(async () => { if (!navigator.locks) return false; const q = await navigator.locks.query(); return q.held.concat(q.pending).some(h => h.name === 'snowroute-pack-write'); })()`);
+  migQuiet = migHeld ? 0 : migQuiet + 1;
+  if (migQuiet < 5) await sleep(200);
+}
 await ev(`(async () => { await caches.delete('snowroute-offline-v1'); const list = preloadUrlList(); const c = await caches.open('snowroute-offline-v1');
   for (const i of [0, 1, 2]) await c.put(list[i], new Response('x'.repeat(64))); const map = {}; map[list[0]] = 64; map[list[1]] = 64;
   localStorage.setItem('snowroute.v5.packsizes', JSON.stringify(map)); window.__blobCalls = 0; window.__origBlob = Response.prototype.blob;
