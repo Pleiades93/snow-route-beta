@@ -9279,6 +9279,30 @@
    "red": "drive260 FAILs 2/4 under run.mjs: P2 reads status 200 / ok true on all three pack paths, and P4 dies on a JSON parse error instead of 'pack HTTP 404'",
    "green": "mutation restored byte-identical; drive260 passes 4/4 under run.mjs at final bytes",
    "issued": "2026-12-19 post-round-followups"
+  },
+  {
+   "id": "post-round-followups-2026-12-19-drive260-real-404-r3",
+   "check": "tests/browser/drive260.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive260.mjs": "4a73f13131ed713bb93e00827cb52b47233836d388a027bb213575684f6bc5ac"
+   },
+   "mutation": "the same 404-to-200 packs-route flip as the r1/r2 receipts, re-issued at final bytes after the PR #356 Codex dedupe fix (the generic branch now delegates to harness-create's exported passthroughFulfil); the packs branch the mutation flips is unchanged",
+   "red": "drive260 FAILs 2/4 under run.mjs: P2 reads status 200 / ok true on all three pack paths, and P4 dies on a JSON parse error instead of 'pack HTTP 404'",
+   "green": "mutation restored byte-identical; drive260 passes 4/4 under run.mjs at final bytes, with the create-rig self-test passing on the same harness bytes",
+   "issued": "2026-12-19 post-round-followups"
+  },
+  {
+   "id": "post-round-followups-2026-12-19-bootroute-fail-fast-r2",
+   "check": "tests/browser/harness-create.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/harness-create.mjs": "6b6e8945d692c3119f22deb41438350ebc980f29eb4421bc8378615462aad0e9"
+   },
+   "mutation": "the r1 receipt's about:blank bootRoute staging, re-issued at final bytes after the PR #356 Codex fix exported passthroughFulfil from this file; bootRoute's own lines are unchanged from the r1 evidence",
+   "red": "pre-round bytes: bootRoute burns 70.5s through every dead poll window, then throws a raw page exception dump from the null rmChoose click, naming no readiness",
+   "green": "this round's bytes: bootRoute throws after 20.2s with the named readiness error; create-rig self-test PASS and drives 151 (10/10) and 260 (4/4) pass at final bytes",
+   "issued": "2026-12-19 post-round-followups"
   }
  ]
 }

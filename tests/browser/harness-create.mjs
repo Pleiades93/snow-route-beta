@@ -73,7 +73,7 @@ export async function serveRepo(REPO) {
 
 // The generic passthrough fulfil (verbatim in 156/157/158): fulfil
 // through Node fetch, fail the request on error.
-async function passthroughFulfil(sessionId, p, H) {
+export async function passthroughFulfil(sessionId, p, H) {
   try {
     const r = await fetch(p.request.url, { headers: { 'user-agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)' } });
     const buf = Buffer.from(await r.arrayBuffer());

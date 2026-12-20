@@ -1,6 +1,6 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { startCreateRig, serveRepo, makeResults, finishCreate } from './harness-create.mjs';
+import { startCreateRig, serveRepo, makeResults, finishCreate, passthroughFulfil } from './harness-create.mjs';
 
 // drive260: real-404 pack handling (F3).
 
@@ -18,14 +18,8 @@ async function fulfil(sessionId, p, H) {
   const json = (obj, code) => H.json(sessionId, p, obj, code);
   try {
     if (new URL(url).pathname.indexOf('/packs/') >= 0) { wire.push(url); return await json('nf', 404); }
-    const r = await fetch(url, { headers: { 'user-agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)' } });
-    const buf = Buffer.from(await r.arrayBuffer());
-    await H.send('Fetch.fulfillRequest', {
-      requestId: p.requestId, responseCode: r.status,
-      responseHeaders: [{ name: 'Content-Type', value: r.headers.get('content-type') || 'application/octet-stream' }, { name: 'Access-Control-Allow-Origin', value: '*' }],
-      body: buf.toString('base64')
-    }, sessionId);
-  } catch (e) { console.error('[harness fetch-fail] ' + url + ' :: ' + ((e && e.message) || e)); try { await H.send('Fetch.failRequest', { requestId: p.requestId, errorReason: 'Failed' }, sessionId); } catch (e2) {} }
+  } catch (e) { console.error('[harness fetch-fail] ' + url + ' :: ' + ((e && e.message) || e)); try { await H.send('Fetch.failRequest', { requestId: p.requestId, errorReason: 'Failed' }, sessionId); } catch (e2) {} return; }
+  return passthroughFulfil(sessionId, p, H);
 }
 const rig = await startCreateRig({ profile: '/tmp/d260profile-' + Date.now(), fulfil, jsonMode: 'coded' });
 const { proc, send, PAGE_S, ev2, consoleLog, bootRoute, sleep } = rig;
