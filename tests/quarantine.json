@@ -1,18 +1,4 @@
 {
  "about": "Quarantine record for the checks.yml FLAKE RULE: run.mjs excuses only the named checks' failures (printed QUARANTINED); all other failure shapes still gate. Entries lift in the round that meets lifts_when.",
- "entries": [
-  {
-   "drive": "drive123",
-   "checks": [
-    "A8e wake lock requested and HELD while the download runs",
-    "A8e wake lock released when the download ended, and the empty-pack press fetched the full manifest",
-    "A8f a press weighs only cache entries missing from the size map"
-   ],
-   "quarantined": "2026-12-18",
-   "reason": "Shard 7 failed twice on PR #347 with identical readings: all 897 files download, but the wake lock is never observed held mid-flight (reqs 0), and the A8f press weighed 3 entries instead of the 1 missing a size.",
-   "evidence": "Same shape sighted in the batch-11 and batch-14 rounds; main's checks on the parent commit were green the same morning; the batch diff has no path to that code. FLAKE class; Andrew's ruling, 2026-12-18.",
-   "lifts_when": "The drive123 A8 harness investigation round lands its fix and the named checks pass in CI with this entry removed.",
-   "investigation": "beta1/work/drive123-a8-harness-investigation-2026-12-18/QUEUED.md"
-  }
- ]
+ "entries": []
 }
