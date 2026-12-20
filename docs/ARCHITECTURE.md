@@ -30,10 +30,15 @@ it into the `#ver` label and the What's New entry at assembly time —
 no part carries the number as a hand-written literal. Generated files
 are never hand-edited.
 
-Boot flow (Beta 1.76): the splash brand animates in, and at the readiness
-gate (map engine up and a first tile landed, with a time failsafe) it
-slides away to reveal a route menu on the same blue screen — Choose a
-route, or Create new route (a placeholder). The map boots to a plain
+At startup, the original blue screen and snowfall continue behind
+the plow. After 1.25 seconds the inline SVG draws the outline.
+The original 168 px artwork fades in as the outline fades away.
+The plow then fades in place before the route menu opens at the
+existing 2.7 second floor. Reduced motion keeps the static plow and
+the 1.9 second floor. Neither animation events nor map tiles gate
+access to Choose a route or Create new route.
+
+The map boots to a plain
 area view with no route painted; picking a route runs `loadRoute(id)`,
 which loads that route's stored state (migrating pre-1.76 data into its
 slot on first load), paints it, frames it, and resumes an in-progress
@@ -63,7 +68,7 @@ Cancel after a reload). GPS is device state and is not switched.
 
 | Part | Responsibility |
 |------|----------------|
-| `head.html` | Markup and CSS: tab bar, dock, sheets, the route and settings full-screen menus, chips, toasts, splash. Design tokens as CSS variables; day/night via `body.night`. The splash icon is a placeholder token in this part — `scripts/assemble.py` inlines the exact bytes of `icon-512.png` at assembly time (Beta 1.133), so the part carries no 281 KB base64 line. The `#ver` label likewise carries the assembler's version placeholder token, stamped from the CHANGELOG top at assembly time (Arch-1). |
+| `head.html` | Markup, CSS and plow outline. The assembler embeds `splash-artwork-512.png` and stamps the `#ver` label from the changelog. |
 | `data.js` | Route packs only: `ROUTE_PACKS` — per pack, metadata (name, area, the primaries list (stored in the pack's `primaries` field), label anchors, tile spellings, offline area) + street geometry + reference features. Route 5W's coordinates are verbatim production data. |
 | `app1.js` | Core: constants (Metro palette), storage keys and guarded storage, stitch/cut geometry (87 stretches, 174 sides on 5W), state, the double-tap guard. Arch-2: the route board module (`BOARD`, with `validateSnap`) — the one owner of the board state (`pieces`, `pieceTimes`, `doneSet`, `doneTimes`, `doneVia`, `coveredIdx`): emptying, snapshot capture/restore, serialisation, load repair and the reject-semantics snapshot validation live here; the other parts call the module instead of reassigning the bindings or rebuilding the snapshot shape. Beta 1.117: the geometry builders are pure functions of a pack (`computeStretches`, `computeRouteBox`); `buildGeometry(pack)` refills the live geometry containers per load. Beta 1.272 (programme #2): the history repository (`HIST`) — the one owner of the history store: load (the double parse + indexed sanitize pass), the private raw/view snapshot and its A-05 merge, serialisation, save, append, delete, the identified-finish rollback and unload; the other parts call the repository instead of writing the history binding or rebuilding the merge themselves. |
 | `engine.js` | The paint engine (namespace `GLP`): builds GeoJSON families (centres, side bands/edges, selection, labels, route POI) from app state and syncs them to GL sources. Full rebuild + signature cache on state change. Beta 1.117: its geometry is built by `buildEngineGeometry()` from the host's current data — empty at eval, rebuilt per load via `GLP.rebuildRoute()`. |

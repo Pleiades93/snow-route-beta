@@ -19679,6 +19679,90 @@
     "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
    },
    "issued": "2026-12-19"
+  },
+  {
+   "id": "logo-draw-1333",
+   "kind": "app",
+   "anchors": {
+    "elements": [
+     "splashDraw",
+     "splashIcon",
+     "brandBlock",
+     "brandLayer",
+     "routeMenu",
+     "snowCv"
+    ],
+    "functions": []
+   },
+   "changed": [
+    "parts/head.html",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "id": "theme:brandBlock",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #brandBlock has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "The theme-independent fade runs on the existing block. drive180 CUT2 samples position and fading opacity."
+    },
+    {
+     "id": "theme:brandLayer",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #brandLayer has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "Both themes use the existing display cut. drive180 CUT3 and BRAND1 through BRAND5 check the layer stays gone."
+    },
+    {
+     "id": "theme:routeMenu",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #routeMenu has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "No menu style change. drive180 S7, S8 and SOLO check the reveal and button positions."
+    },
+    {
+     "id": "theme:snowCv",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #snowCv has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "Snow stays on the same canvas in both themes. drive180 SNOW4 and SNOW5 observe continuity."
+    },
+    {
+     "id": "theme:splashDraw",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #splashDraw has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "The outline shares the same blue field in either theme. drive180 SEQ1 and SEQ2 sample the blade path. drive132 S6 checks reduced motion."
+    },
+    {
+     "id": "theme:splashIcon",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #splashIcon has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "The same transparent art holds in both themes. drive180 ICONSIZE, CENTRE and NOTILE1 observe the original box and bitmap."
+    }
+   ],
+   "files": {
+    "parts/app1.js": "6376c1e373093642ee162a91d5b98ef08d4fa43faf1d4efc03fac64c7f7b8859",
+    "parts/app2.js": "376431d13117b91f912ce7a498580d86d985673a86c59ba33e760d8dd83387b7",
+    "parts/app3.js": "5801724c29512aa5246679831b6000122898eb8ffa1c33f39f69a51b18a8b305",
+    "parts/app4.js": "8660979f022e4abf629cae03ec04ea74b302a9e06375147c1563cbda5ae768ad",
+    "parts/app5.js": "2f44b49c3d0bb5c6fe56a3c16bcfe6398b0862e97ef67f8b8bf05472cff7e5fa",
+    "parts/brand-snow.js": "d7dcfb02c2c72c64cfcf85b1d49b0acd52a9a98f8ac956d4faa5969527cbc42e",
+    "parts/create-cache.js": "8d0e79fe4756db53410a9e1ba75e3a95265630b2a0c919b41fa1f5ec905e5f23",
+    "parts/create-citydata.js": "b674f7b1b2066d46ac79cdf20658d5ba71ec4b5e0616f0ef92853486080248e1",
+    "parts/create-fetch.js": "7c3688ffd0e8a83f88377548654d4c65c5e43c49fdf81c1945a208a161e65f7a",
+    "parts/create-packs.js": "81ad3971e766afb4722493f146d855a2f2b4537044f9b7132e05f9588f447099",
+    "parts/create-pick.js": "743de2b6f89613fdf49340cee6bd94e428a1a96abde3fa7e0b46f996f704b935",
+    "parts/create-save.js": "f84ccb213df2c923a16a500603dc9b6b6e462058820f53c0a796bfbb2c731c99",
+    "parts/data.js": "b0ba66e297ee43e1caa4339ee607775ebf38cfeafd5c15bd8c0efcc0fae75545",
+    "parts/engine.js": "49d3952588fbb194fb44b1a3e7097e8ee2c4b24d5c3d0c9781fee2e4dd7e879b",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "8a6420bdd724b12fe0d12acbc62f2c22df9f17bc2a7e9878e21a01c2addce6d4",
+    "parts/head.html": "d679ceddf6d5be00423114167eebc663667a8656064df4b99651b82f1f775c64",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-12-20 before first push"
   }
  ]
 }

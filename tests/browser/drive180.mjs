@@ -803,7 +803,7 @@ await ev(`(() => {
   window.__splashFrom = null;
   var R2 = function (n) { return Math.round(n * 100) / 100; };
   var step = function () {
-    var ti = document.getElementById('splashIcon'); // Beta 1.180: the icon is the sole brand subject (see header)
+    var ti = document.getElementById('splashIcon');
     var rm = document.getElementById('routeMenu');
     if (ti) {
       if (!ti.__mark) ti.__mark = 'same-node';
@@ -840,6 +840,18 @@ await ev(`(() => {
         }
       } catch (e) { snArr = []; snCx = -1; }
       window.__splashTrace.push({ t: Math.round(performance.now()), x: R2(r.left), y: R2(r.top), w: R2(r.width), h: R2(r.height), cx: R2(r.left + r.width / 2), cy: R2(r.top + r.height / 2), parent: ti.parentElement ? ti.parentElement.id : '', mark: ti.__mark || '', vis: vis, op: R2(op), painted: vis && op >= 0.99, shown: rm ? rm.classList.contains('show') : false, rmOp: rcs ? rcs.opacity : '', rmVis: rcs ? rcs.visibility : '', rmTx: rcs ? rcs.transform : '', paneOp: pane ? getComputedStyle(pane).opacity : '', btnH: btn ? R2(btn.getBoundingClientRect().height) : -1, ix: ir ? R2(ir.left) : -1, iy: ir ? R2(ir.top) : -1, iw: ir ? R2(ir.width) : -1, ih: ir ? R2(ir.height) : -1, iop: R2(iop), ipar: ic && ic.parentElement ? ic.parentElement.id : '', bx: br2 ? R2(br2.left) : -1, by: br2 ? R2(br2.top) : -1, bw: br2 ? R2(br2.width) : -1, bh: br2 ? R2(br2.height) : -1, bcx: br2 ? R2(br2.left + br2.width / 2) : -1, bop: R2(bop), tp: !!document.getElementById('splashTitle'), vw: window.innerWidth, vh: window.innerHeight, sn: snArr, snCx: snCx });
+      var frame = window.__splashTrace[window.__splashTrace.length - 1];
+      var svg = document.getElementById('splashDraw');
+      var blade = svg && svg.querySelector('path');
+      if (blade) {
+        var ink = getComputedStyle(blade);
+        var bounds = svg.getBoundingClientRect();
+        frame.aligned = Math.abs(bounds.left - r.left) < 1 && Math.abs(bounds.top - r.top) < 1 &&
+          Math.abs(bounds.width - r.width) < 1 && Math.abs(bounds.height - r.height) < 1;
+        frame.offset = parseFloat(ink.strokeDashoffset);
+        frame.stroke = bounds.width && ink.stroke !== 'none' && ink.visibility === 'visible' ?
+          R2(bop * parseFloat(getComputedStyle(svg).opacity) * parseFloat(ink.opacity)) : 0;
+      }
     }
     if (performance.now() < 14000 && !window.__splashTraceStop) requestAnimationFrame(step);
     else window.__splashTraceDone = true;
@@ -932,29 +944,32 @@ ok('CENTRE the hold icon is DEAD CENTRE in the splash viewport (Beta 1.180): its
   !!hold && Math.abs(hold.cx - hold.vw / 2) <= 2 && Math.abs(hold.cy - hold.vh / 2) <= 2);
 ok('CUT0 NO TRANSITION (Beta 1.178): no transform transition ever runs on #brandBlock - the trace hooks for transitionstart/transitionend on the block never fired (from ' + JSON.stringify(fromBox) + ', to ' + JSON.stringify(toBox) + '); the 1.162-1.177 FLIP is gone, so there is no flight to start or end',
   fromBox === null && toBox === null);
-ok('S2 ONE icon lives in ONE brand block through both scenes: the icon parent NEVER changes across all ' + trace.length + ' samples (Beta 1.180: the only child of #brandBlock from the first frame to the settle - no reparent, no swap) | icon parents seen: ' + JSON.stringify(iparents) + ', end mark ' + (lastS ? lastS.mark : 'none'),
+ok('S2 ONE icon remains in the same brand block throughout the draw, fill and exit',
   trace.length > 10 && iparents.length === 1 && iparents[0] === 'brandBlock' && !!lastS && lastS.mark === 'same-node');
 const paintedPost = post.filter(sv => sv.painted).length;
-ok('CUT1 THE CUT (Beta 1.178, brand subject re-pinned at 1.180): the icon IS painted in the hold (last hold sample painted: ' + !!(hold && hold.painted) + ', and NO sample in the whole trace ever finds a #splashTitle: ' + trace.every(sv => sv.tp === false) + ') and in NO frame after the flip - ' + paintedPost + ' painted icon samples among ' + post.length + ' post-flip samples; the icon does not travel into the menu, ride a parent ramp, or reappear - it is simply gone from the flip frame on',
-  !!hold && hold.painted === true && post.length > 0 && paintedPost === 0 && trace.every(sv => sv.tp === false));
-const fadeI = post.filter(sv => sv.iop > 0.01 && sv.iop < 0.99).length;
-ok('CUT2 NO FADE (Beta 1.178): no post-flip sample shows the icon at partial opacity - icon fade frames: ' + fadeI + ' (an opacity fade-out in place of the cut would pass through such frames on its way down; the display cut passes through none)',
-  post.length > 0 && fadeI === 0);
+const solid = pre.filter(s => s.painted && s.stroke === 0);
+const exit = solid.length ? pre.filter(s => s.t > solid[solid.length - 1].t) : [];
+ok('CUT1 Only the original artwork holds before the fade. No title or logo survives the menu handover',
+  solid.length > 0 && post.length > 0 && paintedPost === 0 && post.every(s => s.stroke === 0 && s.iop <= .01) && trace.every(s => !s.tp));
+ok('CUT2 The plow fades in place before the menu appears',
+  exit.some(s => s.iop > .01 && s.iop < .99) && exit[exit.length - 1].iop < .25 &&
+  exit.every(s => s.stroke === 0 && Math.abs(s.cx - s.vw / 2) <= 2 && Math.abs(s.cy - s.vh / 2) <= 2));
 const sizeDev = (hold && pre.length) ? Math.max(...pre.map(sv => Math.max(Math.abs(sv.h - hold.h), Math.abs(sv.w - hold.w)))) : 999;
 ok('ICONSIZE the artwork NEVER changes size during the splash and wears the ARTWORK box (re-pinned for the artwork-only splash - measured basis: the shipped splash asset splash-artwork-512.png is 512x512px (Beta 1.213: the professional pack\'s transparent foreground, square - the 1.191 asset was 512x423, aspect 423/512, height 138.8px at this width), so at the tile-era 168px display width its height is 168 x 512/512 = 168px; the 168x168 square was the TILE box in the tile era - the tile is still gone, the artwork itself is square now): box ' + (hold ? hold.w : -1) + 'x' + (hold ? hold.h : -1) + 'px at the hold, worst deviation ' + sizeDev.toFixed(1) + 'px across ' + pre.length + ' hold samples',
   !!hold && sizeDev <= 2 && Math.abs(hold.w - 168) <= 2 && Math.abs(hold.h - 168) <= 2);
 ok('S7 the menu buttons arrive: at settle the main pane is fully opaque with the Choose button at full height | ' + JSON.stringify({ paneOp: lastS ? lastS.paneOp : 'none', btnH: lastS ? lastS.btnH : -1 }),
   !!lastS && lastS.paneOp === '1' && lastS.btnH > 30);
-ok('S8 the boot gate flips at the Beta 1.160 floor (flip at ' + (flipIdx >= 0 ? trace[flipIdx].t : -1) + 'ms on the page clock; arm() holds a 2700ms splash floor on the animated path - the flip lands after the icon fade-in and the hold (Beta 1.180: the icon 1.25s fade is the only entrance left; the title and its 1.5s slide are retired), so it cannot precede 2400ms on this clock - and the 6000ms escape still caps a stalled boot well under the 12000ms ceiling)',
-  flipIdx >= 0 && trace[flipIdx].t >= 2400 && trace[flipIdx].t < 12000);
+ok('S8 The menu still waits for the 2700ms intro floor | flip ' + (post[0]?.t ?? -1) + 'ms',
+  flipIdx >= 0 && post[0].t >= 2690 && post[0].t < 12000);
 const darkSamples = trace.filter(s => s.t <= 1200);
-const darkWorstI = darkSamples.reduce((m, s) => Math.max(m, s.iop), 0);
-ok('SEQ1 DARK WINDOW (Beta 1.160, Option 3; brand subject re-pinned at 1.180): before 1.2s the icon is NOT painted - ' + darkSamples.length + ' trace samples at t <= 1200ms (first at ' + (trace.length ? trace[0].t : -1) + 'ms), worst icon effective opacity ' + darkWorstI.toFixed(3) + ' (must stay <= .05; the launch still is plain blue to match - the icon sits out the iOS handoff from both sides; there is no title left to keep dark)',
-  darkSamples.length >= 5 && darkWorstI <= 0.05);
+ok('SEQ1 DARK WINDOW Neither outline nor colour paints during the first 1.2s | samples ' + darkSamples.length,
+  darkSamples.length >= 5 && darkSamples.every(s => s.iop <= .05 && s.stroke <= .05));
+const drawing = pre.filter(s => s.stroke > .1 && s.iop === 0 && s.offset > 0 && s.offset < 1);
 const flipT2 = flipIdx >= 0 ? trace[flipIdx].t : -1;
-const iconIn = trace.filter(s => s.t >= 1700 && flipT2 > 0 && s.t < flipT2 && s.iop >= 0.99);
-ok('SEQ2 the icon is FULLY IN after its 1.25s fade and before the flip (Beta 1.163: the 1.161 form restored - the fade is the icon\'s OWN again (splashIconIn, .35s from 1.25s, complete at 1.6s), as Andrew directed; Beta 1.162 judged the block\'s shared arrival here for one release): ' + iconIn.length + ' trace samples in [1700ms, flip) with icon effective opacity >= .99' + (iconIn.length ? ' (first at ' + iconIn[0].t + 'ms)' : ''),
-  iconIn.length >= 1);
+ok('SEQ2 The aligned blade draws progressively before the original artwork fills it | samples ' + drawing.length,
+  darkSamples.some(s => s.offset === 1) && drawing.length >= 2 && drawing.every((s, i) => s.aligned && (!i || s.offset <= drawing[i - 1].offset)) &&
+  drawing[0].offset > drawing[drawing.length - 1].offset &&
+  solid.some(s => s.t > drawing[drawing.length - 1].t && s.t >= 1700));
 const holdIn = trace.filter(s => s.t >= 2300 && flipT2 > 0 && s.t < flipT2 && s.iop >= 0.99 && Math.abs(s.cx - s.vw / 2) <= 2 && Math.abs(s.cy - s.vh / 2) <= 2);
 ok('HOLD1 the icon is fully in AND still dead centre through the hold before the flip (Beta 1.180: replaces SEQ3, whose subject - the settled title slide - no longer exists): ' + holdIn.length + ' trace samples in [2300ms, flip) with icon effective opacity >= .99 and rendered centre within 2px of the viewport centre' + (holdIn.length ? ' (first at ' + holdIn[0].t + 'ms)' : ''),
   holdIn.length >= 1);

@@ -8759,6 +8759,71 @@
     "parts/head.html": "479b2b1f58b8c1c785c5381751aa94360a2692603fe71f261f3b67211d13a684"
    },
    "issued": "2026-12-19"
+  },
+  {
+   "id": "logo-draw-1333",
+   "kind": "cut",
+   "surface": "Splash entrance and handover to route selection",
+   "cut": "Replace the plain entrance and abrupt visual exit with an outline, the original artwork and an in-place fade. Keep the existing menu timer and final layer removal.",
+   "changed": [
+    "parts/head.html",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "behaviour": "The first frame keeps the blue gradient and empty logo box",
+     "case": "S1 splash is the first thing",
+     "check": "tests/browser/drive132.mjs",
+     "observes": "Gradient, icon opacity and viewport offsets on reload"
+    },
+    {
+     "behaviour": "Reduced motion keeps the original still plow",
+     "case": "S6 Reduced motion",
+     "check": "tests/browser/drive132.mjs",
+     "observes": "Rendered width, opacity, hidden SVG and absence of animations"
+    },
+    {
+     "behaviour": "The logo remains centred at 168 px",
+     "case": "ICONSIZE the artwork NEVER changes size",
+     "check": "tests/browser/drive180.mjs",
+     "observes": "Rendered dimensions across sampled frames"
+    },
+    {
+     "behaviour": "No tile behind the original art",
+     "case": "NOTILE2 NO TILE PAINT",
+     "check": "tests/browser/drive180.mjs",
+     "observes": "Transparent regions in hold screenshots"
+    },
+    {
+     "behaviour": "Snow continues through the handover",
+     "case": "SNOW5 NO TWITCH",
+     "check": "tests/browser/drive180.mjs",
+     "observes": "Snow pixel centroid on the same canvas"
+    },
+    {
+     "behaviour": "The route menu retains the intro floor",
+     "case": "S8 The menu still waits",
+     "check": "tests/browser/drive180.mjs",
+     "observes": "First animation frame with menu shown"
+    },
+    {
+     "behaviour": "The buttons stand alone",
+     "case": "SOLO the two pills",
+     "check": "tests/browser/drive180.mjs",
+     "observes": "Bounds and menu position"
+    },
+    {
+     "behaviour": "The brand stays hidden on return",
+     "case": "BRAND3",
+     "check": "tests/browser/drive180.mjs",
+     "observes": "Effective opacity after returning to the main pane"
+    }
+   ],
+   "files": {
+    "parts/head.html": "d679ceddf6d5be00423114167eebc663667a8656064df4b99651b82f1f775c64",
+    "parts/whatsnew.js": "8a6420bdd724b12fe0d12acbc62f2c22df9f17bc2a7e9878e21a01c2addce6d4"
+   },
+   "issued": "2026-12-20 before first push"
   }
  ]
 }
