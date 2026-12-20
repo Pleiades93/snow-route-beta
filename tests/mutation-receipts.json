@@ -9219,6 +9219,90 @@
    "red": "drive224 FAILs 15/18 under run.mjs: 'M1 a writing merge reloads' fails (the converted __bootAt poll times out) and two M13 checks fail on the un-reloaded page",
    "green": "mutation restored byte-identical and re-assembled; drive224 passes 18/18 under run.mjs at final bytes (four clean passes this round)",
    "issued": "2026-12-19 combined-audit-fixes"
+  },
+  {
+   "id": "post-round-followups-2026-12-19-drive151-fetch-fail-log",
+   "check": "tests/browser/drive151.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive151.mjs": "eb0c26c290d52dcdff0850d93532a1e60b20d400172eb914f7e3147a88d4da40"
+   },
+   "mutation": "egress forced through a dead proxy (NODE_USE_ENV_PROXY=1, proxies at 127.0.0.1:9, localhost exempt) so every CDN fulfil in drive151's generic branch throws; the staged run was made on pre-round bytes (the catch without the log line) and on this round's bytes",
+   "red": "pre-round bytes: the run prints ZERO [harness fetch-fail] lines - the failed maplibre/jspdf fulfils are swallowed whole and the drive dies unnamed at boot (no result block)",
+   "green": "this round's bytes: the run prints [harness fetch-fail] lines naming each failed CDN fetch (maplibre css/js, jspdf) before the boot failure; with normal egress drive151 passes 10/10 under run.mjs",
+   "issued": "2026-12-19 post-round-followups"
+  },
+  {
+   "id": "post-round-followups-2026-12-19-bootroute-fail-fast",
+   "check": "tests/browser/harness-create.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/harness-create.mjs": "bba0956f5314bf8bca2bf2c31adba1375b4dafb6e8ada1401464b945fb836e61"
+   },
+   "mutation": "bootRoute() called on a create rig with no page loaded (about:blank), observed on pre-round harness-create bytes (unchecked polls, extracted from HEAD into a scratch rig) and on this round's bytes (ready() throws)",
+   "red": "pre-round bytes: bootRoute burns 70.5s through every dead poll window, then throws a raw page exception dump from the null rmChoose click, naming no readiness",
+   "green": "this round's bytes: bootRoute throws after 20.2s with 'bootRoute: readiness \"version element\" not met within 20000ms'; the create family passes under run.mjs (151 10/10, 153 15/15, 154 22/22, 155 7/7, 159 5/5, 189 9/9, 191 7/7, 205 7/7, 206 8/8, 200 29/29 with an extended local timeout)",
+   "issued": "2026-12-19 post-round-followups"
+  },
+  {
+   "id": "post-round-followups-2026-12-19-drive260-real-404",
+   "check": "tests/browser/drive260.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive260.mjs": "9a488b97586e8a6955140e8682cba563f36ebca61fa94b7ce7b4f3c58e67345b"
+   },
+   "mutation": "drive260's packs route flipped from json('nf', 404) to json('nf', 200) - the always200 shape drive151's rig produces",
+   "red": "drive260 FAILs 2/4 under run.mjs: P2 reads status 200 / ok true on all three pack paths, and P4 dies on a JSON parse error instead of 'pack HTTP 404'",
+   "green": "mutation restored byte-identical (sha256 verified against the final-bytes copy); drive260 passes 4/4 under run.mjs",
+   "issued": "2026-12-19 post-round-followups"
+  },
+  {
+   "id": "post-round-followups-2026-12-19-e2e-signal-restore",
+   "check": "tests/browser/e2e-offline.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/e2e-offline.mjs": "e2f7d4efa7d77ccc17abd21a7f4a0441bb082f68a52b1bc1e89dfff93f5bdc1f"
+   },
+   "mutation": "sw.js and index.html staged into a mutated state during a live e2e-offline run, then SIGTERM sent to the process; run on pre-round bytes (no signal handlers) and on this round's bytes",
+   "red": "pre-round bytes: the process dies on SIGTERM (exit 143) and both files are LEFT MUTATED (sha256 mismatch against the pre-run hashes)",
+   "green": "this round's bytes: same staging and SIGTERM - exit 143 with both files RESTORED byte-identical (sha256 verified)",
+   "issued": "2026-12-19 post-round-followups"
+  },
+  {
+   "id": "post-round-followups-2026-12-19-drive260-real-404-r2",
+   "check": "tests/browser/drive260.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive260.mjs": "0fb3648ccce8ed19bbe060d051ff38a3f1a73f9e929ee444871da135d7d92ca3"
+   },
+   "mutation": "the same 404-to-200 packs-route flip as the r1 receipt, re-issued at final bytes after a one-line wrap for the 240-char limit (the r1 receipt pins the pre-wrap bytes)",
+   "red": "drive260 FAILs 2/4 under run.mjs: P2 reads status 200 / ok true on all three pack paths, and P4 dies on a JSON parse error instead of 'pack HTTP 404'",
+   "green": "mutation restored byte-identical; drive260 passes 4/4 under run.mjs at final bytes",
+   "issued": "2026-12-19 post-round-followups"
+  },
+  {
+   "id": "post-round-followups-2026-12-19-drive260-real-404-r3",
+   "check": "tests/browser/drive260.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive260.mjs": "4a73f13131ed713bb93e00827cb52b47233836d388a027bb213575684f6bc5ac"
+   },
+   "mutation": "the same 404-to-200 packs-route flip as the r1/r2 receipts, re-issued at final bytes after the PR #356 Codex dedupe fix (the generic branch now delegates to harness-create's exported passthroughFulfil); the packs branch the mutation flips is unchanged",
+   "red": "drive260 FAILs 2/4 under run.mjs: P2 reads status 200 / ok true on all three pack paths, and P4 dies on a JSON parse error instead of 'pack HTTP 404'",
+   "green": "mutation restored byte-identical; drive260 passes 4/4 under run.mjs at final bytes, with the create-rig self-test passing on the same harness bytes",
+   "issued": "2026-12-19 post-round-followups"
+  },
+  {
+   "id": "post-round-followups-2026-12-19-bootroute-fail-fast-r2",
+   "check": "tests/browser/harness-create.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/harness-create.mjs": "6b6e8945d692c3119f22deb41438350ebc980f29eb4421bc8378615462aad0e9"
+   },
+   "mutation": "the r1 receipt's about:blank bootRoute staging, re-issued at final bytes after the PR #356 Codex fix exported passthroughFulfil from this file; bootRoute's own lines are unchanged from the r1 evidence",
+   "red": "pre-round bytes: bootRoute burns 70.5s through every dead poll window, then throws a raw page exception dump from the null rmChoose click, naming no readiness",
+   "green": "this round's bytes: bootRoute throws after 20.2s with the named readiness error; create-rig self-test PASS and drives 151 (10/10) and 260 (4/4) pass at final bytes",
+   "issued": "2026-12-19 post-round-followups"
   }
  ]
 }
