@@ -79,7 +79,7 @@ record counts against the union.
 | Cache | Role |
 |---|---|
 | `snowroute-offline-v1` | The downloaded pack — exactly the set above, or the multi-route union when created routes are present. Served FIRST for map data; never evicted by browsing. |
-| `snowroute-tiles-v1` | Ordinary browsing tile cache. FIFO eviction at **MAX_TILES = 3000** entries. |
+| `snowroute-tiles-v1` | Ordinary browsing tile cache. FIFO eviction at **MAX_TILES = 3000** entries; only `.mvt` tile entries are counted and evicted - glyph and sprite entries never are (evicting them breaks tile parsing; Beta 1.285). |
 | `snowroute-shell-v1` | The app shell (page + integrity-checked library files). |
 
 ## The migration flag

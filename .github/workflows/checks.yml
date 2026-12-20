@@ -157,7 +157,7 @@ jobs:
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5 (node24 runtime; issue #180 - the v4 pins declare node20)
       - name: Set up Python
-        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: '3.12'
       - name: Set up Node (one setup for the build check and the type check)
@@ -257,7 +257,7 @@ jobs:
         # committed copy (the same bytes, parity-proven) rather than paying
         # a download per shard - the report measured that saving at <30 s
         # and it is not worth a per-shard failure mode.
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: built-page
           path: index.html

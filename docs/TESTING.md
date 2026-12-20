@@ -1,6 +1,6 @@
 # Testing
 
-## Commands (run in CI on every push)
+## Commands (run in CI; pushes to main run the smoke set only)
 
 ```
 python3 scripts/build-pages.py --check   # generated files match source; parity + SRI integrity + CSP stamp
@@ -534,7 +534,7 @@ but is intentionally not in CI:
 - GPS/coverage drives and the remaining historical regression drives.
 
 CI therefore does **not** cover animation or fine geometry beyond
-`drive158`'s animated-sheet profile; the rest are verified locally per
+`drive156`'s animated-sheet profile; the rest are verified locally per
 release and, for layout, on device. GPS and coverage
 LOGIC (fix validation, suggestion thresholds, parallel-street isolation)
 is covered in CI by `drive118`; real-world GPS reception on the route
@@ -687,7 +687,7 @@ locally, first:
    string. `scripts/premise-lint.py` compares a change's removed string
    literals against the drives and flags every drive still asserting
    one; run it against the branch diff before pushing (DEVELOPMENT_RULES
-   §1 step 7; CI also runs it, advisory, on pull requests). A flagged
+   §1 step 7; CI also runs it, blocking (--strict), on pull requests). A flagged
    premise is updated in the same change or recorded as a known expiry
    in the flake log — the Beta 1.132 label rename expired three drives
    silently, and this step exists so that class of surprise cannot

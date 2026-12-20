@@ -1,5 +1,5 @@
 import { launchDrive, finish, bootThrough, tapById } from './harness.mjs';
-const { proc, send, S, ev, poll, sleep } = await launchDrive();
+const { proc, send, S, ev, poll, sleep, consoleLog } = await launchDrive();
 await bootThrough(ev, poll);
 
 // drive257: sheet exits. Tap-away and gentle releases
@@ -320,4 +320,5 @@ ok('E an editor-raised sheet dragged below the close threshold exits FROM THE RE
   raised.h > 700 && raised.ed === 'Velmar' && eFrozen < 260 && erec.length > 3 && Math.abs(erec[0].h - eFrozen) <= 14 && eEd === null
   && erec[erec.length - 1].open === false);
 
-finish(R, proc, 'drive257');
+R.exceptions = consoleLog.filter(c => c.type === 'EXCEPTION').map(c => String(c.text || '').slice(0, 200));
+finish(R, proc);

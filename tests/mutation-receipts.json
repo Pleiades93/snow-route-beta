@@ -9142,6 +9142,83 @@
    "red": "pr-limits FAIL: .github/workflows/checks.yml:10: touched comment of 32 words (limit 20)",
    "green": "mutation worktree removed unmerged; the unmutated round head passes pr-limits (PASS, 1 commit judged) and its parsed YAML structure is identical to the base tree's",
    "issued": "2026-12-19 checks-yml-header"
+  },
+  {
+   "id": "combined-audit-fixes-2026-12-19-drive257-exceptions",
+   "check": "tests/browser/drive257.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive257.mjs": "5bda3058f60696043c0d1cafeb6c20c0af70ed0bcecf435f572fc7c0ce13a88e"
+   },
+   "mutation": "an uncaught page exception staged in drive257 after boot (setTimeout throw, 'STAGED-EXC-257'); on the pre-round drive257 (no consoleLog destructure, no R.exceptions, finish called with an ignored third argument) the same staging reported '0 exceptions - PASS'",
+   "red": "on this round's fixed bytes the staged run FAILs under run.mjs: '17/17 checks, 1 exceptions - FAIL', with 'EXC: Error: STAGED-EXC-257' printed",
+   "green": "staging removed; drive257 passes clean under run.mjs: '17/17 checks, 0 exceptions - PASS'",
+   "issued": "2026-12-19 combined-audit-fixes"
+  },
+  {
+   "id": "combined-audit-fixes-2026-12-19-drive259-gap1",
+   "check": "tests/browser/drive259.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive259.mjs": "84b6dd18e8a3e9ebce64b1477dad156f596ce61c0caba68f4e7bba387ecfe99a",
+    "parts/app3.js": "5801724c29512aa5246679831b6000122898eb8ffa1c33f39f69a51b18a8b305"
+   },
+   "mutation": "the short-route arm of the archive condition in parts/app3.js broken (doneSet.size > 0 -> doneSet.size > 99), parts re-assembled",
+   "red": "drive259 FAILs 2/5 under run.mjs: A1, A2 and A3 fail and history stays at 0 entries - the fully-done two-street clean archives nothing",
+   "green": "mutation restored byte-identical and re-assembled; drive259 passes 5/5 under run.mjs",
+   "issued": "2026-12-19 combined-audit-fixes"
+  },
+  {
+   "id": "combined-audit-fixes-2026-12-19-drive224-reload-poll",
+   "check": "tests/browser/drive224.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive224.mjs": "220ac58170f2ae1ff49494853388dcd77941aa57fa57f3ba3b4eafc1692bef1d",
+    "parts/app4.js": "8660979f022e4abf629cae03ec04ea74b302a9e06375147c1563cbda5ae768ad"
+   },
+   "mutation": "the restore reload in parts/app4.js replaced with a no-op setTimeout, parts re-assembled",
+   "red": "drive224 FAILs 15/18 under run.mjs: 'M1 a writing merge reloads' fails (the converted __bootAt poll times out) and two M13 checks fail on the un-reloaded page",
+   "green": "mutation restored byte-identical and re-assembled; drive224 passes 18/18 under run.mjs (three clean passes this round)",
+   "issued": "2026-12-19 combined-audit-fixes"
+  },
+  {
+   "id": "combined-audit-fixes-2026-12-19-checks-yml-step",
+   "check": ".github/workflows/checks.yml",
+   "kind": "mutation",
+   "files": {
+    ".github/workflows/checks.yml": "617b40ef170e732a342d703c8ff07589772f229f5fed7918d2a7fb21a0727820",
+    "tests/browser/harness-create.mjs": "6bd37341f6d419cb7327bc143072ec21beab51584445559edabdac278d5ab1b0"
+   },
+   "mutation": "harness-create.mjs's non-autoAttach exception push reverted to the object shape, observed through the workflow's Create rig self-test step command (node tests/browser/selftest-create-rig.mjs); re-issued on this round's pin-bumped checks.yml bytes (setup-python v6, upload-artifact v6)",
+   "red": "the step's command fails (TypeError: l.indexOf is not a function in the family filter)",
+   "green": "mutation restored byte-identical (sha256 verified); the step's command passes (CREATE-RIG SELF-TEST: PASS)",
+   "issued": "2026-12-19 combined-audit-fixes"
+  },
+  {
+   "id": "combined-audit-fixes-2026-12-19-drive259-gap1-r2",
+   "check": "tests/browser/drive259.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive259.mjs": "ab553f251f7da468b8a04258edc48017b323099d0f68d7d18d34ea495fc25a88",
+    "parts/app3.js": "5801724c29512aa5246679831b6000122898eb8ffa1c33f39f69a51b18a8b305"
+   },
+   "mutation": "the short-route arm of the archive condition in parts/app3.js broken (doneSet.size > 0 -> doneSet.size > 99), parts re-assembled; re-issued at final bytes after a header-comment trim (the r1 receipt pins the pre-trim bytes)",
+   "red": "drive259 FAILs 2/5 under run.mjs: A1, A2 and A3 fail and history stays at 0 entries - the fully-done two-street clean archives nothing",
+   "green": "mutation restored byte-identical and re-assembled; drive259 passes 5/5 under run.mjs at final bytes",
+   "issued": "2026-12-19 combined-audit-fixes"
+  },
+  {
+   "id": "combined-audit-fixes-2026-12-19-drive224-reload-poll-r2",
+   "check": "tests/browser/drive224.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive224.mjs": "7f81971bba32be00bed9fb4f3541bde862506afd571ab4e9d5348b4466b75c22",
+    "parts/app4.js": "8660979f022e4abf629cae03ec04ea74b302a9e06375147c1563cbda5ae768ad"
+   },
+   "mutation": "the restore reload in parts/app4.js replaced with a no-op setTimeout, parts re-assembled; re-issued at final bytes after an inline-comment trim (the r1 receipt pins the pre-trim bytes)",
+   "red": "drive224 FAILs 15/18 under run.mjs: 'M1 a writing merge reloads' fails (the converted __bootAt poll times out) and two M13 checks fail on the un-reloaded page",
+   "green": "mutation restored byte-identical and re-assembled; drive224 passes 18/18 under run.mjs at final bytes (four clean passes this round)",
+   "issued": "2026-12-19 combined-audit-fixes"
   }
  ]
 }
