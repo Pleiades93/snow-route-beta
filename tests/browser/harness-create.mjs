@@ -116,6 +116,8 @@ export async function startCreateRig({ profile, fulfil = null, jsonMode = 'coded
       ? send('Fetch.fulfillRequest', { requestId: p.requestId, responseCode: 200, responseHeaders: [{ name: 'Content-Type', value: 'application/json' }, { name: 'Access-Control-Allow-Origin', value: '*' }], body: Buffer.from(JSON.stringify(obj)).toString('base64') }, sessionId)
       : send('Fetch.fulfillRequest', { requestId: p.requestId, responseCode: code || 200, responseHeaders: [{ name: 'Content-Type', value: 'application/json' }, { name: 'Access-Control-Allow-Origin', value: '*' }], body: Buffer.from(typeof obj === 'string' ? obj : JSON.stringify(obj)).toString('base64') }, sessionId)
   };
+  // Real-404 pack handling is graded by drive260 (coded rig);
+  // drive151's always200 variant stays as the header records.
   const fulfilFn = fulfil || passthroughFulfil;
   if (autoAttach) {
     ws.addEventListener('message', async ev => {
@@ -171,14 +173,15 @@ export async function startCreateRig({ profile, fulfil = null, jsonMode = 'coded
   // The family's shared boot (151, 153-158 verbatim): boot -> route
   // menu -> pick Route 5W -> loaded, splash gone.
   const bootRoute = async () => {
-    await poll(`!!document.getElementById('ver')`, 20000);
-    await poll(`!!window.__bootAt`, 30000); // the boot stamp, not the element: rmChoose is rendered before its click handler is wired - clicking in that gap is a silent no-op and the route rows never render (drive150's boot polls the same stamp before clicking; the note is drive151's)
-    await poll(`!!document.getElementById('rmChoose')`, 20000);
+    const ready = async (expr, ms, name) => { if (!await poll(expr, ms)) throw new Error('bootRoute: readiness "' + name + '" not met within ' + ms + 'ms (poll: ' + expr + ')'); };
+    await ready(`!!document.getElementById('ver')`, 20000, 'version element');
+    await ready(`!!window.__bootAt`, 30000, 'app booted (__bootAt)'); // the boot stamp, not the element: rmChoose renders before its click handler is wired
+    await ready(`!!document.getElementById('rmChoose')`, 20000, 'route chooser');
     await ev2(`document.getElementById('rmChoose').click()`);
-    await poll(`!!document.querySelector('#rmRoutes .routeRow')`, 20000);
+    await ready(`!!document.querySelector('#rmRoutes .routeRow')`, 20000, 'route rows');
     await ev2(`(() => { const r = document.querySelector('#rmRoutes .routeRow'); if (r) { r.click(); const b = r.nextElementSibling && r.nextElementSibling.querySelector('.dropLoad'); if (b) b.click(); } return true; })()`);
-    await poll(`typeof routeLoaded !== 'undefined' && routeLoaded === true`, 30000);
-    await poll(`!document.getElementById('splash')`, 10000);
+    await ready(`typeof routeLoaded !== 'undefined' && routeLoaded === true`, 30000, 'route loaded (routeLoaded)');
+    await ready(`!document.getElementById('splash')`, 10000, 'splash removed');
   };
   return { proc, ws, send, S, PAGE_S, evaluate, ev, ev2, poll, J, shot, bootRoute, consoleLog, sessions, sleep };
 }

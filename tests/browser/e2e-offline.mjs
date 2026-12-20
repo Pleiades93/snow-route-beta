@@ -44,6 +44,17 @@ async function fulfil(sessionId, p) {
     await send('Fetch.fulfillRequest', { requestId: p.requestId, responseCode: r.status, responseHeaders: [{ name: 'Content-Type', value: ct }, { name: 'Access-Control-Allow-Origin', value: '*' }], body: buf.toString('base64') }, sessionId);
   } catch (e) { noteTile(url, true); await send('Fetch.failRequest', { requestId: p.requestId, errorReason: 'Failed' }, sessionId); }
 }
+// Signal restore (F2): E11/E25 rewrite sw.js and index.html in
+// place; a caught signal restores both files before exit.
+const SW_FILE = new URL('../../sw.js', import.meta.url);
+const IDX_FILE = new URL('../../index.html', import.meta.url);
+const SW_ORIG = fs.readFileSync(SW_FILE, 'utf8');
+const IDX_ORIG = fs.readFileSync(IDX_FILE, 'utf8');
+const restoreRepoFiles = () => {
+  try { if (fs.readFileSync(SW_FILE, 'utf8') !== SW_ORIG) fs.writeFileSync(SW_FILE, SW_ORIG); } catch (e) {}
+  try { if (fs.readFileSync(IDX_FILE, 'utf8') !== IDX_ORIG) fs.writeFileSync(IDX_FILE, IDX_ORIG); } catch (e) {}
+};
+for (const [sig, code] of [['SIGINT', 130], ['SIGTERM', 143]]) process.on(sig, () => { restoreRepoFiles(); process.exit(code); });
 async function launchBrowser() {
   // Browser STARTUP gets the harness's bounded retry: a cold
   // runner's first launch can die with no DevTools URL while
