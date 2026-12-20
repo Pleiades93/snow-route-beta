@@ -658,14 +658,27 @@
 /* ===== SPLASH ===== the brand arrives and holds while the map loads behind it, then dissolves into the app */
 #splash { position: fixed; inset: 0; height: 100vh; height: 100lvh; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; touch-action: none; }
 #splashBg { position: absolute; inset: -70px 0; background: linear-gradient(135deg, #3d65ef, #1b2fb6); } /* overshoots the screen 70px top and bottom, so no sliver of the app shows while the screen size settles */
-/* no will-change here: nothing transforms the icon. The title's slide starts at 1s, after the still-to-live handover */
-/* present from the first frame but not painted: the stills are blue, so nothing vanishes or doubles at the handover */
-/* the fade lives on the icon, not the block; its box exists from the frame, so hold geometry never moves */
+/* Keep the original entrance as the fallback for browsers without SVG dashes. */
 #splashIcon { position: relative; flex: none; width: 168px; height: auto; opacity: 0; animation: splashIconIn .35s ease 1.25s forwards; }
-/* the artwork alone, no tile: 168px wide at its own aspect, centred where the tile's centre was */
-@keyframes splashIconIn { from { opacity: 0; } to { opacity: 1; } } /* the fade lives on the icon, not the brand: one there would override the flip's fade-out and pin icon visible */
-/* the live first frame must match the launch still; the icon is inlined, so no fetch race precedes first paint */
-/* one block in #brandLayer: one column, one layer, nothing to mirror, nothing fading separately */
+@keyframes splashIconIn { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (stroke-dashoffset: 1) {
+    /* Leave the plain blue handover and the 2.7s menu timer alone. */
+    #brandBlock { position: relative; animation: splashIconIn .26s ease-in-out 2.42s reverse forwards; }
+    #splashIcon { animation-delay: 1.76s; }
+    #splashDraw { display: block; position: absolute; inset: 0; width: 100%; height: 100%; animation: splashIconIn .26s ease-in-out 1.79s reverse forwards; }
+    #splashDraw path { stroke-dasharray: 1 1; animation: plowTrace .41s cubic-bezier(.33,0,.25,1) var(--draw-at, 1.25s) both; }
+    #splashDraw .cab { --draw-at: 1.33s; }
+    #splashDraw .glass { --draw-at: 1.41s; }
+    #splashDraw .trim { --draw-at: 1.47s; }
+    #splashDraw .bank { --draw-at: 1.53s; }
+    @keyframes plowTrace {
+      from { stroke-dashoffset: 1; opacity: 0; }
+      12% { stroke-dashoffset: .94; opacity: 1; }
+      to { stroke-dashoffset: 0; opacity: 1; }
+    }
+  }
+}
 #splash.go #splashBg { animation: splashBgOut .7s linear forwards; }
 #routeMenu.bye { opacity: 0 !important; transition: opacity .3s var(--ease-close); } /* on a boot pick the menu fades while the splash dissolves; the menu stays parked below the screen */
 @keyframes splashBgOut { 0%, 82% { opacity: 1; } 100% { opacity: 0; } }
@@ -1009,7 +1022,32 @@ input, textarea { caret-color: currentColor; } /* the typing caret is always vis
 <body>
 <div id="splash"><div id="splashBg"></div></div>
 <canvas id="snowCv" aria-hidden="true"></canvas>
-<div id="brandLayer"><div id="brandBlock"><img id="splashIcon" src="data:image/png;base64,@@SPLASH_ARTWORK_512_B64@@" alt=""></div></div>
+<div id="brandLayer"><div id="brandBlock">
+<img id="splashIcon" src="data:image/png;base64,@@SPLASH_ARTWORK_512_B64@@" alt="">
+<svg id="splashDraw" display="none" aria-hidden="true" focusable="false" viewBox="0 0 512 512" fill="none" stroke="white" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+  <path pathLength="1" d="M68 419Q91 344 67 319Q54 292 77 292H435Q458 292 445 319Q421 344 446 419"/>
+  <path pathLength="1" stroke="#bdeaff" d="M77 414Q91 357 81 326Q76 314 86 314H426Q436 314 431 326Q421 357 436 417"/>
+  <g class="cab">
+    <path pathLength="1" d="M102 291V264Q102 234 128 228L135 155Q139 116 171 116H341Q373 116 377 155L384 228Q410 234 410 264V291"/>
+    <path pathLength="1" d="M129 228Q135 216 151 216H361Q377 216 383 228"/>
+  </g>
+  <g class="glass">
+    <path pathLength="1" d="M165 213Q147 213 151 194L159 156Q162 139 178 139H332Q349 139 352 156L359 194Q362 213 345 213Z"/>
+    <path pathLength="1" d="M108 159H110Q128 159 128 176V204Q128 221 110 221H108Q90 221 90 204V176Q90 159 108 159Z"/>
+    <path pathLength="1" d="M404 159H402Q384 159 384 176V204Q384 221 402 221H404Q422 221 422 204V176Q422 159 404 159Z"/>
+  </g>
+  <g class="trim" stroke-width="5">
+    <path pathLength="1" d="M119 279V266Q119 255 130 255H153Q161 255 164 265L168 279Z"/>
+    <path pathLength="1" d="M393 279V266Q393 255 382 255H359Q351 255 348 265L344 279Z"/>
+    <path pathLength="1" d="M188 244H322M195 272H315" stroke="#bdeaff"/>
+    <path pathLength="1" d="M195 86H209A13 13 0 0 1 209 112H195A13 13 0 0 1 195 86ZM249 86H263A13 13 0 0 1 263 112H249A13 13 0 0 1 249 86ZM302 86H316A13 13 0 0 1 316 112H302A13 13 0 0 1 302 86Z"/>
+  </g>
+  <g class="bank">
+    <path pathLength="1" d="M5 482Q20 436 67 419Q99 405 151 427Q200 377 254 406Q346 326 423 419Q483 411 507 479"/>
+    <path pathLength="1" stroke="#bdeaff" d="M49 501Q151 440 232 470Q259 480 283 464Q405 393 503 476"/>
+  </g>
+</svg>
+</div></div>
 <div id="routeMenu" class="boot"><button id="rmClose">✕</button><div class="rmPane on" id="rmMain"><button class="rmBtn primary" id="rmChoose">Choose a route</button><button class="rmBtn" id="rmCreate">Create new route</button></div><div class="rmPane" id="rmListPane"><div class="rmTitle">Choose a route</div><div class="routeList" id="rmRoutes"></div><button class="rmBack" id="rmBack">&#8592; Back</button></div><div class="rmPane" id="rmCreatePane"><div class="rmTitle">Create new route</div><button class="rmBtn primary" id="crDoorList">Select from list</button><button class="rmBtn" id="crDoorManual">Manual search</button><button class="rmBack" id="rmBack2">&#8592; Back</button></div><div class="rmPane" id="rmCityListPane"><div class="rmTitle">Select City</div><div id="crCityList"></div><div id="crCityArrow" class="gone" aria-hidden="true"><span>&#8250;</span></div><button class="rmBack" id="rmCityListBack">&#8592; Back</button></div><div class="rmPane" id="rmCityPane"><div class="rmTitle">What city are you cleaning in?</div><input class="rmInput" id="crCityInput" type="text" maxlength="60" autocomplete="off" placeholder="Start typing a city"><div id="crCityResults"></div><button class="rmBack" id="crCityBack">&#8592; Back</button></div>
 <div class="rmPane" id="rmNamePane"><div class="rmTitle">Name your route</div><div class="rmLbl">Route name</div><input class="rmInput" id="crNameInput" type="text" maxlength="60" autocomplete="off"><div class="rmLbl">Area</div>
 <input class="rmInput" id="crAreaInput" type="text" maxlength="60" autocomplete="off" placeholder="e.g. Vaughan"><div class="rmNote" id="crNameSummary"></div><button class="rmBtn" id="crSaveBtn">Save route</button>

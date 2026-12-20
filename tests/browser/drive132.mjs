@@ -1,5 +1,5 @@
 import { launchDrive, finish, bootThrough, tapById, tapSelector, expectStrict, waitTrue, waitAbsent } from './harness.mjs';
-const { proc, ev, consoleLog, sleep, poll: poll120, poll } = await launchDrive();
+const { proc, send, S, ev, consoleLog, sleep, poll: poll120, poll } = await launchDrive();
 await bootThrough(ev, poll); // Beta 1.76: boots end at the route menu now - click through to a loaded route
 
 
@@ -22,7 +22,7 @@ let seen = null;
 for (let i = 0; i < 40 && !seen; i++) { const v = await ev(`(() => { const sp = document.getElementById('splash'); const bg = document.getElementById('splashBg'); const ti = document.getElementById('splashTitle'); const ic = document.getElementById('splashIcon'); const ir = ic ? ic.getBoundingClientRect() : null; return sp ? JSON.stringify({ bg: bg ? getComputedStyle(bg).backgroundColor : '', bgi: bg ? getComputedStyle(bg).backgroundImage : '', titlePresent: !!ti, iconDx: ir ? Math.round((ir.left + ir.width / 2 - window.innerWidth / 2) * 100) / 100 : 999, iconDy: ir ? Math.round((ir.top + ir.height / 2 - window.innerHeight / 2) * 100) / 100 : 999, iconOp: (() => { let o = 1, n = ic; while (n && n.nodeType === 1) { o *= parseFloat(getComputedStyle(n).opacity); if (n === document.documentElement) break; n = n.parentElement; } return Math.round(o * 1000) / 1000; })(), sb: (document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]') || {}).content || '', tc: (document.querySelector('meta[name="theme-color"]') || {}).content || '' }) : ''; })()`); if (v) seen = JSON.parse(v); else await sleep(100); }
 ok('S1 splash is the first thing on screen (splash blue, NO #splashTitle element, the icon NOT yet painted, '
   + 'and the icon box already dead centre - Beta 1.180: the title is removed, so the first frame is blue + snow alone; '
-  + 'the icon fades in on its OWN at 1.25s (Beta 1.160/1.163 choreography), and its rendered centre is measured '
+  + 'the outline starts at 1.25s, and the artwork centre is measured '
   + 'against the viewport centre here - offsets ' + (seen ? seen.iconDx : 'n/a') + 'px x, ' + (seen ? seen.iconDy : 'n/a')
   + 'px y, tolerance 1.5px; the theme-color meta already carries the resolved theme, never the retired static splash blue) | '
   + JSON.stringify(seen),
@@ -47,6 +47,20 @@ ok('S5 the heavy boot starts under the intro, not after it (startup round: the t
   + 'and bootMap follows in the same turn, so the arm-to-tail gap lands under the old 700ms breath floor; '
   + 'a boot that waited for the icon animation end plus its breath, or fell to the 2600ms fallback timer, fails) | gap '
   + gateGap + 'ms', gateGap >= 0 && gateGap < 700);
+
+// Return to startup with motion disabled and observe the actual logo before the menu opens.
+await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] }, S);
+await ev('location.reload(); true');
+const still = await waitTrue(poll, `(() => {
+  const icon = document.getElementById('splashIcon');
+  const draw = document.getElementById('splashDraw');
+  const block = document.getElementById('brandBlock');
+  return !!icon && !!draw && !!block && icon.getBoundingClientRect().width === 168 &&
+    getComputedStyle(icon).opacity === '1' && getComputedStyle(draw).display === 'none' &&
+    getComputedStyle(block).opacity === '1' && block.getAnimations({ subtree: true }).length === 0;
+})()`, 4500);
+ok('S6 Reduced motion shows a static plow and hands off to the menu',
+  still && await waitTrue(poll, `document.getElementById('routeMenu')?.classList.contains('show') === true`, 4500));
 
 R.exceptions = consoleLog.filter(c => c.type === 'EXCEPTION').map(c => String(c.text || '').slice(0, 200));
 finish(R, proc);

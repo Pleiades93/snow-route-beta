@@ -393,20 +393,12 @@ Coverage:
   on the city box and — although the stubbed service ignores the
   bound and returns both results — only the in-city suggestion
   renders.
-- `drive180` — the splash transition: requestAnimationFrame
-  samples judge the opening scene as it currently stands — at
-  Beta 1.178 the brand cuts away instantly at the gate and the
-  doors menu stands solo, and at Beta 1.180 the splash is icon
-  only (no #splashTitle exists; the sampled #splashIcon is the
-  sole brand subject). The drive proves the dark window, the
-  icon's own fade-in, the icon's rendered centre against the
-  viewport centre in the hold, the cut (no painted or
-  partial-opacity brand frame after the flip), the solo pills,
-  the one-canvas snow scene, and the brand's absence across the
-  menu pane round trips, with the gate's arm inside its usual
-  budget. (The 1.153–1.177 rise/settle and landed-title checks
-  retired with the designs they judged; their history is in the
-  drive's own header and the CHANGELOG.)
+- `drive180` samples the splash on animation frames. It checks the
+  unbranded first 1.2 seconds, stroke progress and alignment, the
+  centred full-colour plow and its fade before the menu opens.
+  The title stays absent, the snow stays on one canvas and the logo
+  stays hidden through menu navigation. `drive132` also reloads with
+  reduced motion and checks the static logo and menu handover.
 
 ## The drive compatibility surface (frozen, Beta 1.136, programme E; census refreshed 2026-11-08, Improvement Tranche 4 / T2)
 

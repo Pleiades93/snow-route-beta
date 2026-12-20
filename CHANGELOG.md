@@ -80,6 +80,12 @@
   clip axis factory), and seven CSS rule pairs ride grouped
   selectors. No behaviour change.
 
+## Beta 1.333 — 2026-12-20
+
+The snowplow draws itself, fills with the original artwork and fades
+in place as the route menu opens. The menu timing, blue background,
+snowfall and reduced-motion launch are unchanged.
+
 ## Beta 1.332 — 2026-12-10
 
 In Pace, a saved clean's detail now goes back
