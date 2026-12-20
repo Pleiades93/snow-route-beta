@@ -74,6 +74,8 @@ const mirrorServer = https.createServer({ key: fs.readFileSync(path.join(FIX, 'k
 await new Promise(r => appServer.listen(8931, '127.0.0.1', r));
 await new Promise(r => mirrorServer.listen(8443, '127.0.0.1', r));
 
+const liveProcs = new Set();
+process.on('exit', () => { for (const p of liveProcs) { try { p.kill('SIGKILL'); } catch (e) {} } });
 const allExceptions = [];
 async function launch(offline) {
     // Beta 1.96 (deep audit SR-195-09): browser STARTUP gets a bounded retry - nothing else does.
@@ -108,6 +110,8 @@ async function launch(offline) {
     }
   }
   if (!wsUrl) throw lastLaunchErr || new Error('chrome launch failed after 3 attempts');
+  liveProcs.add(proc);
+  proc.on('exit', () => liveProcs.delete(proc));
 const ws = new WebSocket(wsUrl);
   await new Promise(r => ws.addEventListener('open', r, { once: true }));
   let nextId = 1;

@@ -17,7 +17,7 @@ produces the deployed `index.html` by stamping a Content-Security-Policy
 (see `scripts/csp_stamp.py`) and runs `--check` gates (the source being
 exactly what the parts assemble to, byte parity with the source, SRI
 integrity of the two MapLibre CDN files, and the stamped policy
-naming all three map hosts). Since Beta 1.133 the same gates also pin
+naming both map hosts). Since Beta 1.133 the same gates also pin
 the release bookkeeping: the What's New entry's version must equal the
 displayed version, and the battery counts quoted in README.md must equal
 the derivation of `scripts/release.py` — that script is the single
@@ -90,7 +90,7 @@ Cancel after a reload). GPS is device state and is not switched.
   gate-verified.
 - The basemap keeps ALL of its own labels, restyled to one font/size system
   across both styles (the engine's stack hook); route street names come from
-  the app's own label layers (point labels below GL zoom 16.2, line labels
+  the app's own label layers (point labels below GL zoom 15.2, line labels
   above; a route POI below the 12.6 pop point). Route paint pops at zoom
   12.6 rather than fading (zero-duration opacity transitions).
 - Road colours are the Metro palette: unfinished primaries gold `#ffc233`,
@@ -124,8 +124,10 @@ Beta 1.117: backup and restore judge every route by its OWN geometry
 (`packGeometry(pack)` in app4) — snapshot validation, the unknown-name
 count, the legacy done-map filter and the derived-sides path no longer
 read the open route's geometry, so a record belonging to route B is
-never silently dropped for not matching route A's streets. Unknown-route
-backups still fail closed, wholesale.
+never silently dropped for not matching route A's streets. A backup
+naming a route this phone cannot know has that route's data skipped
+and counted in the restore's drop report (Beta 1.312) - never a
+whole-file refusal.
 
 ## Creating routes (Beta 1.118, Step 2 of the route programme)
 
@@ -166,7 +168,7 @@ list** (sub: "Choose a city that's ready to load instantly"), which
 opens its own pane titled "Select City"
 listing the pack library's cities as rows with their street counts
 ("4,477 streets · ready to load") rendered from `packs/index.json`
-(the last-used city, `snowroute.v2.lastArea`, rides first when the
+(the last-used city, `snowroute.v2.lastarea`, rides first when the
 library holds it), and **Search manually** (sub: "Any other city
 or address — loaded from the map service"), which opens the typed
 search. Back links
@@ -747,7 +749,7 @@ moved from the main pane with both handlers).
 
 Status owns the offline-maps download (moved from Backup, machinery
 unchanged: `preloadUrlList`, the pack cache, the progress bar/stat) and
-a Delete maps action (pack cache + PACKMIG flag + the active route's
+a Delete maps action (pack cache + PACKMIG flag + every route's
 preload record; the browsing tile cache stays). Its maps line and the
 health block are computed live at pane open (`renderStatus` /
 `packState`): storage by a scratch-key write/read-back probe, maps from
@@ -793,7 +795,8 @@ oversight.
 ## Testing
 
 CI runs the build gate, the service-worker unit suite, and the
-deterministic browser drives on every push to any branch. The drives boot
+deterministic browser drives on every pull request; a push to main
+runs only the 6-drive smoke set. The drives boot
 the real app (file:// with fulfilled map requests; two drives use a local
 HTTP origin for true service-worker behaviour, including fully
 disconnected restarts). See `docs/TESTING.md` and

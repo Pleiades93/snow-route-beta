@@ -30,7 +30,9 @@ file is the one to fix.
   product lines unless the pull request carries the
   `large-change` label. The label is applied by Andrew or the
   lead ONLY - never self-applied by the change's author or by a
-  builder, on any pull request, including their own.
+  builder, on any pull request, including their own. This rule is
+  human-reviewed, not machine-enforced: CI reads the label's name,
+  never who applied it.
 - **Warnings stay warnings until Andrew promotes them.** The
   mixed-scope and fix-up-only rules warn; they become failures
   only on evidence, by Andrew's call, recorded here when it

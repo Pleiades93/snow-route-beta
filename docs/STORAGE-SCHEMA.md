@@ -18,7 +18,8 @@ they describe the app, not a route — and keep their historical names:
 `snowroute.v2.night` (+ its `nightExp` pair), `snowroute.v2.settings`,
 `snowroute.v1.fixlog`, `snowroute.v2.lastarea`, `snowroute.v5.export`,
 `snowroute.prep.v1`,
-`snowroute.v5.packmig`, and the created-routes record
+`snowroute.v5.packmig`, `snowroute.v5.packsizes`, `snowroute.v1.dp`,
+and the created-routes record
 `snowroute.v2.userpacks` (+ its `snowroute.v2.userpacks.migrated`
 drain marker).
 
@@ -257,7 +258,7 @@ blocks the store half of the boot. Regression coverage: drive183.
 geoFP?, pathShortened?}` — `items` maps street → completion ISO time or
 null; `notes` and `sides` are deep snapshots taken at Finish; `path` is the
 thinned GPS path (optional). An entry archives ONLY when a run finishes
-with ≥ 3 streets. **Beta 1.167 (run/pace fix round, B1): the store is
+with ≥ 3 streets, or when a nonempty short route is fully done. **Beta 1.167 (run/pace fix round, B1): the store is
 UNCAPPED** — through 1.166 it capped at 10 entries, evicting non-full runs
 first (full = every street in the route pack — 34 for Route 5W; Beta 1.94,
 audit F-01); all four enforcement points (finish, save, load, restore) were

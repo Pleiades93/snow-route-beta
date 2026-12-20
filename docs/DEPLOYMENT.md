@@ -99,7 +99,7 @@ the published site.
 ## Rollback
 
 Revert the release commit, or re-push the previous release's files. Every
-release's generated files are reproducible from its own `src/` with the
+release's generated files are reproducible from its own `parts/` with the
 build script, and the previous release is always reachable in history.
 
 ## Verifying a deployment

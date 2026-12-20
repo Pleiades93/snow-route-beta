@@ -65,17 +65,17 @@ jobs:
           echo "Manual Firebase deploy of $GITHUB_SHA confirmed."
 
       - name: Check out main
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           persist-credentials: false
 
       - name: Set up Python
-        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: "3.12"
 
       - name: Set up Node (one setup for the build check and the deploy)
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version: "22"
 
@@ -108,6 +108,7 @@ jobs:
           test "$pack_count" -eq 13
           test "$total_count" -eq 36
           sha256sum "$stage/public/index.html" | awk '{print $1}' > "$stage/expected-index.sha256"
+          sha256sum "$stage/public/sw.js" | awk '{print $1}' > "$stage/expected-sw.sha256"
           # Deliberate cache headers (cache fix-all S3, 2026-11-12): NO app
           # file is hash-named and sw.js changes content under its name every
           # release, so long-lived caching would strand users on stale files.
@@ -187,10 +188,25 @@ jobs:
             actual=$(curl -fsSL "https://snowroute-tracker.web.app/?run=${GITHUB_RUN_ID}" | sha256sum | awk '{print $1}') || actual=""
             if [ "$actual" = "$expected" ]; then
               echo "Verified: live Firebase index.html matches the staged build."
-              exit 0
+              break
             fi
             echo "Attempt $attempt: live hash not matching yet - waiting 20s."
             sleep 20
           done
-          echo "Live Firebase page did not match the staged build after deploy."
+          if [ "$actual" != "$expected" ]; then
+            echo "Live Firebase page did not match the staged build after deploy."
+            exit 1
+          fi
+          expected_sw=$(cat "$FIREBASE_STAGE/expected-sw.sha256")
+          echo "Expected sw.js sha256: $expected_sw"
+          for attempt in 1 2 3 4 5 6; do
+            actual_sw=$(curl -fsSL "https://snowroute-tracker.web.app/sw.js?run=${GITHUB_RUN_ID}" | sha256sum | awk '{print $1}') || actual_sw=""
+            if [ "$actual_sw" = "$expected_sw" ]; then
+              echo "Verified: live Firebase sw.js matches the staged build."
+              exit 0
+            fi
+            echo "Attempt $attempt: live sw.js hash not matching yet - waiting 20s."
+            sleep 20
+          done
+          echo "Live Firebase sw.js did not match the staged build after deploy."
           exit 1

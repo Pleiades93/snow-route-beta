@@ -25,8 +25,9 @@ try {
     done: '["Mellings"]', times: JSON.stringify({ Mellings: T3 }),
     notes: JSON.stringify({ Mellings: [{ k: 'note', at: T3, text: 'backup note' }] }),
     hist: JSON.stringify([histB]) } } };
+  const bootMark1 = await ev(`window.__bootAt`);
   await ev(`(() => { window.__d224probe = 1; restoreBackup(${JSON.stringify(bk1)}); return true; })()`);
-  await sleep(2500);
+  await poll(`!!window.__bootAt && window.__bootAt !== ${JSON.stringify(bootMark1)}`, 30000);
   const gone1 = await ev(`typeof window.__d224probe === 'undefined'`);
   ok('M1 a writing merge reloads', gone1 === true);
   await loadRoutePolled(ev, sleep);
@@ -51,8 +52,9 @@ try {
   const legB = { at: T4, via: 'manual', items: { Velmar: T4, Astona: T4 }, notes: {}, km: 6.8 };
   await ev(`(() => { localStorage.setItem(routeKeys('5w').hist, ${JSON.stringify(JSON.stringify([legA]))}); return true; })()`);
   const bk3 = { app: 'snowroute-backup', v: 2, at: T4, routes: { '5w': { hist: JSON.stringify([legA, legB]) } } };
+  const bootMark3 = await ev(`window.__bootAt`);
   await ev(`(() => { restoreBackup(${JSON.stringify(bk3)}); return true; })()`);
-  await sleep(2500); await loadRoutePolled(ev, sleep);
+  await poll(`!!window.__bootAt && window.__bootAt !== ${JSON.stringify(bootMark3)}`, 30000); await loadRoutePolled(ev, sleep);
   const m3raw = await J(`localStorage.getItem(routeKeys('5w').hist)`);
   const m3 = JSON.parse(m3raw || '[]');
   ok('M3 a pre-ID entry imports into a populated history by fingerprint; its exact duplicate is skipped | n=' + m3.length,
@@ -92,8 +94,9 @@ try {
   // ---- M6: settings fill field by field; the resident field wins ----
   await ev(`(() => { localStorage.setItem('${RK.settings}', '{"vib":true}'); return true; })()`);
   const bk6 = { app: 'snowroute-backup', v: 2, at: T4, routes: {}, settings: '{"vib":false,"chime":true}' };
+  const bootMark6 = await ev(`window.__bootAt`);
   await ev(`(() => { restoreBackup(${JSON.stringify(bk6)}); return true; })()`);
-  await sleep(2500); await loadRoutePolled(ev, sleep);
+  await poll(`!!window.__bootAt && window.__bootAt !== ${JSON.stringify(bootMark6)}`, 30000); await loadRoutePolled(ev, sleep);
   const m6raw = await J(`localStorage.getItem('${RK.settings}')`);
   const m6 = JSON.parse(m6raw || '{}');
   ok('M6 settings merge by field: the absent chime fills, the resident vib stands | ' + JSON.stringify(m6), m6.vib === true && m6.chime === true);
@@ -120,8 +123,9 @@ try {
   await loadRoutePolled(ev, sleep);
   await ev(`togglePiece('Mellings', 0, 0); true`); await sleep(250);
   const residentStart = await ev(`localStorage.getItem(routeKeys('5w').start)`);
+  const bootMark13 = await ev(`window.__bootAt`);
   await ev(`(() => { restoreBackup(${JSON.stringify(bkRun)}); return true; })()`);
-  await sleep(2500); await loadRoutePolled(ev, sleep);
+  await poll(`!!window.__bootAt && window.__bootAt !== ${JSON.stringify(bootMark13)}`, 30000); await loadRoutePolled(ev, sleep);
   await poll(`typeof cancelStart === 'function' && runStart > 0`, 30000);
   const pre13 = JSON.parse(await ev(`(() => JSON.stringify({ run: runStart, mellings: pieces.Mellings[0], velmar: pieces.Velmar[0] }))()`));
   ok('M13 setup: resident had no run; the imported run is active and the resident mark survived the merge | ' + JSON.stringify(pre13),
@@ -136,8 +140,7 @@ try {
   await ev(`(() => { localStorage.setItem(routeKeys('5w').notes, ${JSON.stringify(JSON.stringify({ Velmar: [{ k: 'note', at: T2, text: 'resident text' }] }))}); return true; })()`);
   const bk14 = { app: 'snowroute-backup', v: 2, at: T4, routes: { '5w': {
     notes: JSON.stringify({ Velmar: [{ k: 'note', at: T1, text: 'backup text' }] }) } } };
-  await ev(`(() => { restoreBackup(${JSON.stringify(bk14)}); return true; })()`);
-  await sleep(2500); await loadRoutePolled(ev, sleep);
+  await ev(`(() => restoreBackup(${JSON.stringify(bk14)}))()`); await loadRoutePolled(ev, sleep); // no reload exists to poll (this restore writes nothing): the awaited restore promise is the witness
   const m14raw = await J(`localStorage.getItem(routeKeys('5w').notes)`);
   const m14 = JSON.parse(m14raw || '{}');
   ok('M14 a backup text note does not join a street that already has one | ' + JSON.stringify(m14.Velmar),
