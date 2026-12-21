@@ -529,7 +529,8 @@ const HIST = { // the history repository: the one owner of the record's load, pr
     return true;
   },
   // called at unload: the snapshot dies with its route and must never merge into another route's slot
-  /** @returns {void} */ unload() { this.stored = null; this.pending = false; history = []; this._rawList = null; this._rawView = null; },
+  /** @returns {void} */
+  unload() { this.stored = null; this.pending = false; history = []; this._rawList = null; this._rawView = null; },
 };
 /** @returns {StorageOutcome} */ function saveStart() { const ok = runStart ? lsSet(LS.start, String(runStart)) : lsDel(LS.start); if (ok) markClean('start'); else markDirty('start'); return ok ? storeOk() : storeFail('start', true); } // Beta 1.57: reports its result like every other write, for the saveAll contract. Beta 1.275 (architecture #3): the flag itself is PERSIST's now (below) - this writer arms/clears it through the doorway like every other file; its retry rationale (1.92 F05: a stale start key must never resurrect a finished run) lives in the PERSIST header
 /** @param {string} n @returns {boolean} */ function streetComplete(n) { const p = pieces[n]; if (!Array.isArray(p)) return doneSet.has(n); return p.every(v => v === 3); }
