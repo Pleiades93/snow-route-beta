@@ -384,6 +384,7 @@ function createCleanDeleteControl() {
     }
     if (!Number.isFinite(timestamp) || !(timestamp - cleanDelArmedAt >= CLEAN_DEL_MIN_ARM_MS)) return;
     clearTimeout(cleanDelTimer);
+    if (!HIST.current()) { showBanner('Delete stopped', 'Reopen the route first'); return; }
     const gone = history[/** @type {number} */ (cleanIdx)]; // the entry's photo files leave with it, once the delete itself has landed
     const goneRefs = gone ? Object.keys(gone.notes || {}).flatMap(n => photoRefs((gone.notes || {})[n])) : [];
     HIST.deleteAt(/** @type {number} */ (cleanIdx));
@@ -532,6 +533,10 @@ function askClearAll() {
 }
 // the dock's Cancel asks through the same confirmation: it once discarded in one tap, bypassing the question
 $('cancelStartBtn').addEventListener('click', ev => { if (!tapGuard('cancelStartBtn', ev)) return; askCancelStart(); });
+/** @returns {boolean} */
+function willArchiveClean() {
+  return doneSet.size >= 3 || (doneSet.size > 0 && STREETNAMES.every(n => doneSet.has(n)));
+}
 $('resetBtn').addEventListener('click', ev => {
   // the pop-up below is the only finish gate: the Undo is removed, so this button means only Finish
 
@@ -543,10 +548,8 @@ $('resetBtn').addEventListener('click', ev => {
       STREETNAMES.length +
       ' streets cleaned' +
       (nNotes ? ', notes on ' + nNotes + ' street' + (nNotes === 1 ? '' : 's') : '') +
-      '. The clean is saved to Previous cleans with its notes, and the board clears for the next clean.' +
-      (nDone < 3 &&
-        nDone < STREETNAMES.length ?
-          ' Careful: under 3 streets, so this will clear WITHOUT being saved.' : '')) // the warning matches finishRun's rule: a full clean of a short route is saved, never warned as unsaved
+      (willArchiveClean() ? '. The clean is saved to Previous cleans with its notes, and the board clears for the next clean.' :
+        '. Careful: under 3 streets, so this will clear WITHOUT being saved.'))
     : 'Nothing is marked yet. Finishing just clears the board - nothing will be saved.';
   showSurface($('finModal'));
 });
@@ -695,13 +698,14 @@ function buildSnap() {
 }
 /** @returns {ArchiveSnap|null|undefined} */
 function finishRun() {
+  if (PERSIST.fenced() || !HIST.current()) { showBanner('Finish stopped', 'Reopen the route before finishing'); return; }
   northUp();
   const snap = buildSnap();
   // the archive carries the run's identity (interrupted finishes reconcile at boot); a no-run finish stamps the marker's finishAt
   const finishAt = Date.now(); if (snap) snap.runId = runStart || finishAt;
   // under 3 streets clears unsaved, unless the clean is full: a short route's complete clean is real
-  const archiving = !!(snap && (doneSet.size >= 3 || (doneSet.size > 0 && STREETNAMES.every(n => doneSet.has(n)))));
-  const prevHist = history;
+  const archiving = !!snap && willArchiveClean();
+
   // the finish is a TRANSACTION: both gated writes land before any state changes; gate 2 failing rolls gate 1 back
   let newHist = null;
   // the incoming archive JOINS the history - nothing is evicted, at any size
@@ -713,7 +717,10 @@ function finishRun() {
   // the cleanup obligation is the transaction's first step, so every prefix carries it; the post-commit saveAll discharges it
   fSteps.push({ name: 'finclean', write: () => txSet(LS.finclean, JSON.stringify({ run: runStart || 0, at: finishAt })), undo: () => txDel(LS.finclean) });
   // the archive write and its rollback write the merge (HIST.serialise), never the bare view
-  if (archiving) fSteps.push({ name: 'archive', write: () => txSet(LS.hist, HIST.serialise(/** @type {HistoryEntry[]} */ (newHist))), undo: () => txSet(LS.hist, HIST.serialise(prevHist)) });
+  const archived = archiving ? HIST.serialise(/** @type {HistoryEntry[]} */ (newHist)) : null;
+  const priorArchive = HIST.stored;
+  if (archived !== null) fSteps.push({ name: 'archive', write: () => txSet(LS.hist, archived),
+    undo: () => priorArchive === null ? txDel(LS.hist) : txSet(LS.hist, priorArchive) });
   fSteps.push({ name: 'sides', write: () => txSet(LS.sides, JSON.stringify(cleared)), undo: () => prevSidesRaw === null ? txDel(LS.sides) : txSet(LS.sides, prevSidesRaw) });
   if (runStart) fSteps.push({ name: 'start', write: () => txDel(LS.start), undo: () => txSet(LS.start, String(runStart)) });
   const fTx = runTx(fSteps);
@@ -725,6 +732,7 @@ function finishRun() {
   }
   // the teardown is the owner's (RUN.end): the counter bakes into the archive; copies and trail window go too
   RUN.end(); trail = []; markDirty('trail');
+  if (archiving) { HIST.stored = archived; HIST.pending = false; }
   if (archiving) HIST.replaceView(/** @type {HistoryEntry[]} */ (newHist));
   BOARD.zeroMarks(); notes = {}; notesAside = {}; // Arch-2: the board half of this reset is the module's in-place zero (the run identity zeroed with RUN.end above)
   // no line to force-draw any more; the window itself was cleared with the counter records above
@@ -846,12 +854,13 @@ async function deleteLivePhoto(n, id) { // file first, then the ref: a failure b
 }
 /** @param {HistoryEntry} h @param {string} n @param {string} id @returns {Promise<void>} */
 async function deleteArchivedPhoto(h, n, id) { // the same order against the archived entry; the history save is verified before it counts
-  await phDel(id) /* write-safe: as deleteLivePhoto - the ref removal is the record */;
+  if (!HIST.current()) { showBanner('Delete stopped', 'Reopen the route first'); return; }
   const cur = (h.notes && Array.isArray(h.notes[n])) ? h.notes[n] : [];
   const arr = withoutPhoto(cur, id);
   if (arr.length) h.notes[n] = arr; else if (h.notes) delete h.notes[n];
   HIST.syncNotes(h); // the edit joins the entry's raw twin before the save, or the save writes the ref back
   if (!HIST.save()) showBanner('Delete not saved', 'The photo may come back on reload');
+  else await phDel(id) /* write-safe: unreferenced after commit */;
 }
 const PHOTO_CAM_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" '
   + 'd="M9.2 3.5 10.4 2a1 1 0 0 1 .8-.4h1.6c.3 0 .6.1.8.4l1.2 1.5H19A2.5 2.5 0 0 1 21.5 6v11A2.5 2.5 0 0 1 19 19.5H5A2.5 2.5 0 0 1 2.5 17V6'

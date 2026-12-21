@@ -83,6 +83,11 @@
 ## Beta 1.337 — 2026-12-21
 
 - Protect offline maps and keep the working app when a download is incomplete.
+- Plus 0 maintenance PRs since Beta 1.336.
+
+## Beta 1.336 — 2026-12-21
+
+- Protect clean history during board edits, clarify Finish, and isolate backup imports.
 - Plus 0 maintenance PRs since Beta 1.335.
 
 ## Beta 1.335 — 2026-12-21
