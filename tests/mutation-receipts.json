@@ -9355,6 +9355,18 @@
    "red": "D3 false on 1.335. D1 and D2 board quota retries passed. S0 map readiness also failed locally on both trees.",
    "green": "D3 true on 1.336 with both history and notes unchanged. D1 and D2 passed. All 15 non-map assertions passed, S0 remains for CI.",
    "issued": "2026-12-21 program 2"
+  },
+  {
+   "id": "audit-1336-rawread",
+   "check": "tests/proof/proof-rerun-denylist-a05.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/proof/proof-rerun-denylist-a05.mjs": "f7b7c7cabdcacb81fc022800b064c3728aac1f097d0a98f7c651076cfd79ed2c"
+   },
+   "mutation": "Run original A05 harness at a60a4fc against the new history freshness check",
+   "red": "ReferenceError rawRead is not defined from HIST.current in HIST.save",
+   "green": "9 checks passed after supplying rawRead with the same in-memory storage. All original assertions retained.",
+   "issued": "2026-12-21 session integrity"
   }
  ]
 }
