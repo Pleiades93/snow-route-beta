@@ -9458,6 +9458,19 @@
    "red": "G1 and G2 both fail: no degraded warning and previous archive bytes absent.",
    "green": "13 of 13 passed on the clean assembled source.",
    "issued": "2026-12-21 session integrity review"
+  },
+  {
+   "id": "muse-361-catch-silent",
+   "check": "tests/proof/proof-noop-seats.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-noop-seats.mjs": "1b108f82a03320b194066454b4f74431d7763b3a022fe80e4bf44b856e071c70",
+    "parts/app4.js": "9f2e454b96c248639e12563f79b846c81e2bedadbc6186aca90f59954b16e53b"
+   },
+   "mutation": "Restore the 'Restore stopped' catch banner in importBackup (the pre-fix file-doorway shape).",
+   "red": "proof-noop-seats: 1 FAIL - the restore check fails under the banner mutation.",
+   "green": "proof-noop-seats: PASS on the silent catch.",
+   "issued": "2026-12-21 audit-series takeover 361 fix"
   }
  ]
 }

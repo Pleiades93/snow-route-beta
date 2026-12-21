@@ -811,7 +811,7 @@ async function importBackup(file) {
       if (head[0] === 0x50 && head[1] === 0x4B) {
         const members = await zipRead(file);
         const json = members && members.get('snowroute-backup.json');
-        if (!members || !json) { showBanner('Restore stopped', 'Unreadable backup package'); return; }
+        if (!members || !json) return; // a refused package stays silent (Beta 1.296)
         text = await json.text();
         photos = new Map();
         for (const [name, blob] of members) {
@@ -824,10 +824,10 @@ async function importBackup(file) {
     try { parsed = JSON.parse(text); } catch (e) { if (file) throw e; return; }
     if (photos) {
       const referenced = new Set(backupPhotoIds(parsed));
-      for (const id of photos.keys()) if (!referenced.has(id)) { showBanner('Restore stopped', 'Unrelated photos in backup'); return; }
+      for (const id of photos.keys()) if (!referenced.has(id)) return; // unrelated photos refuse silently (Beta 1.296)
     }
     await restoreBackup(parsed, photos);
-  } catch (e) { showBanner('Restore stopped', 'Could not read or restore this backup'); }
+  } catch (e) { /* a backup that cannot be read or restored stays silent (Beta 1.296) */ }
   finally { restoreInFlight = false; }
 }
 $('xImp').addEventListener('click', () => { doRestore(); });

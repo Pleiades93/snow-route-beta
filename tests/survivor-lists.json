@@ -9035,6 +9035,63 @@
     "parts/whatsnew.js": "9bcda1408698625eb467c7d795d360493526ac9ca74f9bd6fa518db5db94f60e"
    },
    "issued": "2026-12-21 Muse review corrections"
+  },
+  {
+   "id": "audit-02-takeover-survivors",
+   "kind": "cut",
+   "surface": "Session and backup integrity",
+   "cut": "File-doorway restore refusals stay silent (takeover fix)",
+   "changed": [
+    "parts/app4.js"
+   ],
+   "rows": [
+    {
+     "behaviour": "save precedes a failing renderer",
+     "check": "tests/session-integrity.mjs",
+     "case": "save precedes a failing renderer",
+     "observes": "One save attempted before map failure"
+    },
+    {
+     "behaviour": "Finish describes the actual outcome for partial and short routes",
+     "check": "tests/session-integrity.mjs",
+     "case": "Finish describes the actual outcome for partial and short routes",
+     "observes": "Archive predicate and text agree for six cases"
+    },
+    {
+     "behaviour": "file acquisition locks before reading and isolates later paste",
+     "check": "tests/session-integrity.mjs",
+     "case": "file acquisition locks before reading and isolates later paste",
+     "observes": "Only first ZIP supplies photos, paste has none"
+    },
+    {
+     "behaviour": "bad files and unrelated photos release lock silently without restoring",
+     "check": "tests/session-integrity.mjs",
+     "case": "bad files and unrelated photos release lock silently without restoring",
+     "observes": "Invalid files are refused silently, the lock is released and the next import is not contaminated"
+    },
+    {
+     "behaviour": "a failed history edit retries while stale writers are refused",
+     "check": "tests/session-integrity.mjs",
+     "case": "a failed history edit retries while stale writers are refused",
+     "observes": "Quota failure re-arms history and a stale snapshot refuses"
+    },
+    {
+     "behaviour": "refused plans stay silent, preserve the import lock and permit a later valid paste",
+     "check": "tests/session-integrity.mjs",
+     "case": "refused plans stay silent, preserve the import lock and permit a later valid paste",
+     "observes": "Sync and async plan refusals and malformed paste stay silent and release the lock"
+    },
+    {
+     "behaviour": "Stale sessions leave a newer clean intact",
+     "check": "tests/browser/drive242.mjs",
+     "case": "D3 stale board save refuses before changing notes or history",
+     "observes": "History and notes bytes stay unchanged and the caller sees refusal"
+    }
+   ],
+   "files": {
+    "parts/app4.js": "9f2e454b96c248639e12563f79b846c81e2bedadbc6186aca90f59954b16e53b"
+   },
+   "issued": "2026-12-21 Muse takeover fix (Andrew-ordered round)"
   }
  ]
 }

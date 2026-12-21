@@ -20287,6 +20287,56 @@
     "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
    },
    "issued": "2026-12-21 Muse review corrections"
+  },
+  {
+   "id": "audit-02-takeover-silence-fix",
+   "kind": "app",
+   "anchors": {
+    "functions": [
+     "importBackup"
+    ],
+    "elements": []
+   },
+   "changed": [
+    "parts/app4.js"
+   ],
+   "rows": [
+    {
+     "id": "caller:importBackup:parts/app4.js:doRestore",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - importBackup() is called from doRestore in parts/app4.js",
+     "status": "covered",
+     "note": "tests/session-integrity.mjs + drives 118/125/154 - paste and Settings restore refusals stay silent; doorway unchanged by this fix, re-verified passing on the fixed tree"
+    },
+    {
+     "id": "caller:importBackup:parts/app4.js:xFile:change",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - importBackup() is called from xFile:change in parts/app4.js",
+     "status": "covered",
+     "note": "tests/session-integrity.mjs 'bad files' asserts silence (warnings 0) - failed on pre-fix bytes, passes on fixed bytes; drives 118/125 file-restore paths pass"
+    }
+   ],
+   "files": {
+    "parts/app1.js": "a3b87b1ccfaa9b1c3ab0910bbd47181cbd9f01b4c3f6d5bf3524c1a49e911c58",
+    "parts/app2.js": "18198c9d819db2dff8fd4d37f87e01d34d958cb5b9253976e91cbb289b6abc02",
+    "parts/app3.js": "8f60a60cf27e37091911213997598967f497fb82cfaa8e05f2cf6db5c203f751",
+    "parts/app4.js": "9f2e454b96c248639e12563f79b846c81e2bedadbc6186aca90f59954b16e53b",
+    "parts/app5.js": "20aa178e60fa1560335f71e967d1a9e3ba4c845f3a5b4a7fbfdc7b5cb3ed8cfc",
+    "parts/brand-snow.js": "d7dcfb02c2c72c64cfcf85b1d49b0acd52a9a98f8ac956d4faa5969527cbc42e",
+    "parts/create-cache.js": "8d0e79fe4756db53410a9e1ba75e3a95265630b2a0c919b41fa1f5ec905e5f23",
+    "parts/create-citydata.js": "b674f7b1b2066d46ac79cdf20658d5ba71ec4b5e0616f0ef92853486080248e1",
+    "parts/create-fetch.js": "7c3688ffd0e8a83f88377548654d4c65c5e43c49fdf81c1945a208a161e65f7a",
+    "parts/create-packs.js": "7e2646022afab74129b650642ab57d93c8adc471b94a362fb01dfe7895805db5",
+    "parts/create-pick.js": "743de2b6f89613fdf49340cee6bd94e428a1a96abde3fa7e0b46f996f704b935",
+    "parts/create-save.js": "41244488f123da2a158e7ef93ef81588e8ea4ef4622450b21ff12073a09f104c",
+    "parts/data.js": "b0ba66e297ee43e1caa4339ee607775ebf38cfeafd5c15bd8c0efcc0fae75545",
+    "parts/engine.js": "49d3952588fbb194fb44b1a3e7097e8ee2c4b24d5c3d0c9781fee2e4dd7e879b",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "9bcda1408698625eb467c7d795d360493526ac9ca74f9bd6fa518db5db94f60e",
+    "parts/head.html": "d679ceddf6d5be00423114167eebc663667a8656064df4b99651b82f1f775c64",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-12-21 Muse takeover fix (Andrew-ordered round)"
   }
  ]
 }

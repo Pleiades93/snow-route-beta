@@ -54,11 +54,11 @@ test('file acquisition locks before reading and isolates later paste',async()=>{
   assert.deepEqual(calls,[['a',['a']],['paste',[]]]);
 });
 
-test('bad files and unrelated photos release lock without restoring',async()=>{
+test('bad files and unrelated photos release lock silently without restoring',async()=>{
   const {importBackup,calls,warnings} = setup();
   for(const file of [zip('a',['b']),new Blob(['PK']),new Blob(['{']),{slice(){throw Error('read');}}]) await importBackup(file);
   await importBackup(new Blob(['{"id":"plain"}']));
-  assert.equal(warnings.length,4);
+  assert.equal(warnings.length,0);
   assert.deepEqual(calls,[['plain',[]]]);
 });
 

@@ -39,9 +39,9 @@ check('as a release placeholder noop is safe to call before the real release is 
 
 check('app3 compass permission catch rides noop', app3.includes("listen(); }).catch(noop);"));
 const restore = extractFn(app4, 'async function importBackup(');
-check('restore reports rejected imports and releases the lock',
+check('restore refuses rejected imports silently and releases the lock',
   restore.includes('await restoreBackup(parsed, photos);') &&
-  restore.includes("catch (e) { showBanner('Restore stopped', 'Could not read or restore this backup'); }") &&
+  restore.includes('catch (e) { /* a backup that cannot be read or restored stays silent (Beta 1.296) */ }') &&
   restore.includes('finally { restoreInFlight = false; }') && !restore.includes('.catch(noop)'));
 check('app4 preload release placeholder is noop', app4.includes('let releasePack = noop;'));
 check('app5 storage persist catch rides noop', app5.includes('storagePersist = (v === true); }).catch(noop);'));
