@@ -29,7 +29,7 @@ async function saveDraftRoute() {
       const all = /** @type {RoadsMap} */ ({});
       for (const nm of Object.keys(crCov.byName)) { const ways = crCov.byName[nm].map(w => w && w.pts).filter(p => Array.isArray(p) && p.length > 1); if (ways.length) all[nm] = ways; }
       const be = computeBoundaryEnds(roads, all);
-      const de = computeDeadEnds(roads, all); // dead ends join the same field, computed by the sibling computation from the same extract
+      const de = computeDeadEnds(roads, all, be);
       for (const k of Object.keys(de)) be[k] = (be[k] || []).concat(de[k]);
       return be;
     } catch (e) { return {}; }
