@@ -38,7 +38,11 @@ release();
 check('as a release placeholder noop is safe to call before the real release is assigned', released === 1);
 
 check('app3 compass permission catch rides noop', app3.includes("listen(); }).catch(noop);"));
-check('app4 restore chain catch rides noop', app4.includes('restoreBackup(parsed, photos)).catch(noop)'));
+const restore = extractFn(app4, 'async function importBackup(');
+check('restore reports rejected imports and releases the lock',
+  restore.includes('await restoreBackup(parsed, photos);') &&
+  restore.includes("catch (e) { showBanner('Restore stopped', 'Could not read or restore this backup'); }") &&
+  restore.includes('finally { restoreInFlight = false; }') && !restore.includes('.catch(noop)'));
 check('app4 preload release placeholder is noop', app4.includes('let releasePack = noop;'));
 check('app5 storage persist catch rides noop', app5.includes('storagePersist = (v === true); }).catch(noop);'));
 check('app5 sprite warm catch rides noop', app5.includes('fetch(oSpr + suf).catch(noop);'));

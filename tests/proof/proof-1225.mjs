@@ -37,7 +37,8 @@ check('2a: the road message is cut', !pick.includes('No road there'));
 check('2b: the GPS weak message is the banner pair now', app3.includes("showBanner('GPS signal weak', 'Still trying") && !allParts.includes('GPS signal weak - still trying'));
 check('2c: the not-saved toast is the banner headline now', allParts.includes("showBanner('Not saved')") && !allParts.includes('Not saved - storage problem'));
 check('2d: the restore result endings are cut', !app4.includes('Backup added') && !app4.includes('nothing was changed'));
-check('2e: the restore-stopped family is cut', !app4.includes('Restore stopped'));
+check('2e: restore failures use banners only, never the retired pills',
+  !app4.replaceAll("showBanner('Restore stopped',", '').includes('Restore stopped'));
 check('2f: the update pill is cut', !app4.includes('New version found'));
 check('2g: the restored pill is cut', !app4.includes('Backup added data to'));
 check('2h: the storage family is reworded onto the banner', app3.includes("showBanner('Note not saved')") && save.includes("showBanner('Route not saved'") && !allParts.includes('Storage problem - the'));
