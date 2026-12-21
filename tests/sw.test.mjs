@@ -90,6 +90,7 @@ const req = new Request('https://example.test/app/');
 const shellCacheName = 'snowroute-shell-v1';
 const cachedResp = new Response('CACHED-SHELL', { status: 200 });
 const page = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const sourcePage = readFileSync(new URL('../src/tracker-source.html', import.meta.url), 'utf8');
 const html = body => new Response(body, { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
 const build = name => page.replace('</head>', '<!-- ' + name + ' --></head>');
 const results = [];
@@ -250,6 +251,8 @@ check('1.221 updnav stores the new shell under the canonical scope key', (await 
 check('1.221 updnav stores the new shell under the index.html key', (await store.get(req.url + 'index.html').clone().text()) === build('NEW-SHELL'));
 
 for (const candidate of [html('<html>maintenance</html>'), html(page.slice(0, -50)),
+  html(sourcePage.slice(0, -50)), html(page.replace('http-equiv="Content-Security-Policy"', '')),
+  html(sourcePage.replace('id="routeMenu"', '')),
   Object.defineProperty(html(page), 'redirected', { value: true }), new Response(page)]) {
   fetchImpl = async () => candidate.clone();
   if (candidate.redirected) fetchImpl = async () => candidate;
@@ -432,13 +435,16 @@ check('N-2 a reload-mode request bypasses the pack and returns the network respo
   globalThis.self = { registration: { scope: 'https://example.test/app/' }, addEventListener: (n, f) => { handlers[n] = f; }, skipWaiting: async () => { skipped = true; } };
   eval(constLine + '\n' + sw.slice(coreStart, coreEnd) + '\n' + sw.slice(iStart, iEnd));
   const runInstall = async () => { let wu = null, err = null; handlers.install({ waitUntil(p) { wu = p; } }); try { await wu; } catch (e) { err = e; } return err; };
-  fetchImpl = async () => html(build('SHELL-HTML'));
-  const goodInstall = fetchImpl;
   fetchImpl = async () => html('<html>maintenance</html>');
   check('maintenance cannot install a shell', !!(await runInstall()) && !shellStore.has(req.url) && !skipped);
-  fetchImpl = goodInstall;
-  let err = await runInstall();
-  check('C-07 install succeeds on a good shell fetch', err === null);
+  for (const shell of [sourcePage, build('SHELL-HTML')]) {
+    shellStore.clear(); skipped = false;
+    fetchImpl = async () => html(shell);
+    const installError = await runInstall();
+    check('C-07 install succeeds on a good shell fetch', installError === null &&
+      (await shellStore.get(req.url)?.clone().text()) === shell &&
+      (await shellStore.get(req.url + 'index.html')?.clone().text()) === shell);
+  }
   check('C-07 shell cached under the scope', shellStore.has('https://example.test/app/'));
   check('C-07 shell cached under scope + index.html', shellStore.has('https://example.test/app/index.html'));
   check('C-07 skipWaiting follows a good install', skipped === true);
@@ -463,7 +469,7 @@ check('N-2 a reload-mode request bypasses the pack and returns the network respo
 
   shellStore.clear(); skipped = false;
   fetchImpl = async (r) => { const u = typeof r === 'string' ? r : r.url; if (u === 'https://example.test/app/') throw new Error('offline'); return new Response('LIB', { status: 200 }); };
-  err = await runInstall();
+  let err = await runInstall();
   check('C-07 a failed shell fetch FAILS the install', err !== null);
   check('C-07 no skipWaiting after a failed install', skipped === false);
   // Beta 1.221 (webperf piece 6): a failed CORE (map library) fetch now fails

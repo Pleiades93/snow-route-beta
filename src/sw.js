@@ -48,8 +48,11 @@ async function checkedShell(res) {
   if (!res || !res.ok) return res;
   if (res.status !== 200 || res.redirected || !/^text\/html(?:;|$)/i.test(res.headers.get('content-type') || '')) throw Error('unexpected shell response');
   const page = await res.clone().text();
-  if (!page.startsWith('<!DOCTYPE html>') || !page.includes('class="boot chromeheld"') ||
-      !page.includes('http-equiv="Content-Security-Policy"') || !page.includes('id="snowCv"') ||
+  // Only the minified release carries CSP. The assembler's WHATSNEW declaration identifies the unminified shell.
+  const stamped = page.includes('http-equiv="Content-Security-Policy"');
+  const source = /const WHATSNEW = \{[^\n]*\n\s*v: 'Beta \d+\.\d+'/.test(page);
+  if ((!stamped && !source) || !page.startsWith('<!DOCTYPE html>') || !page.includes('class="boot chromeheld"') ||
+      !page.includes('id="routeMenu"') || !page.includes('id="snowCv"') ||
       !page.trimEnd().endsWith('</script></body></html>')) throw Error('incomplete shell');
   return res;
 }

@@ -9382,6 +9382,46 @@
    "red": "FAIL: legacy route outside the manifest keeps its tile",
    "green": "All cache scenarios pass with both stored and legacy records checked.",
    "issued": "2026-12-21"
+  },
+  {
+   "id": "audit-03-muse-shell",
+   "check": "tests/sw.test.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/sw.test.mjs": "da3a639b858685308fbaa2fdad59726b62da202f8ba927678554c4dd9bd546c6",
+    "src/sw.js": "6a70624d5922ef74e6426c63e0c5521d275452b42a46db5441d2918f8940edd3"
+   },
+   "mutation": "Require a production CSP stamp on the assembled source as on the original branch.",
+   "red": "C-07 install succeeds on a good shell fetch failed for the assembled source on 40a31995.",
+   "green": "Both shell forms installed and unsafe replacements preserved the cache.",
+   "issued": "2026-12-21 Muse review"
+  },
+  {
+   "id": "audit-03-muse-drain",
+   "check": "tests/proof/proof-audit-03.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-audit-03.mjs": "4bc94bace9556f6515005ff7cd95bb819769ecf9eacd932ff7af54d3fc834973",
+    "parts/app4.js": "4779c775f903e6081fe557d356e4e3c70fb9b6bee25764adf6e00bdaf27c90c6",
+    "parts/app5.js": "bbe4116aff9602bdd35dedc5c909b8a7d0e43a5b7fdff1bf8634914ea7978c44"
+   },
+   "mutation": "Repeat boot initialization on migration as in 40a31995.",
+   "red": "migration must not rerun boot registration failed, three calls instead of zero.",
+   "green": "Zero repeated initializations and failed registration blocked cache changes.",
+   "issued": "2026-12-21 Muse review"
+  },
+  {
+   "id": "audit-03-muse-pack",
+   "check": "tests/proof/proof-pack-cache-c01.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-pack-cache-c01.mjs": "d10a62afa5db09f5827f65c5d91c0c53d0accc38495f55abb107d9e8877dc69c",
+    "parts/app4.js": "4779c775f903e6081fe557d356e4e3c70fb9b6bee25764adf6e00bdaf27c90c6"
+   },
+   "mutation": "Ignore the legacy store when proving pack coverage.",
+   "red": "FAIL: legacy route outside the manifest keeps its tile",
+   "green": "All 19 download coverage assertions passed.",
+   "issued": "2026-12-21 Muse review"
   }
  ]
 }

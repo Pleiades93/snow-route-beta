@@ -896,9 +896,9 @@ function preloadUrlList() { // the set: the union over every known pack, from pa
   }
   return [...urls];
 }
-// Both writers need a fresh registration snapshot after taking the pack lock.
-async function freshPackManifest() {
-  const registration = await initUserPacks();
+// Check both stores under the lock. Migration uses the settled boot report, downloads refresh registration first.
+/** @param {UserPacksStatus} registration */
+async function freshPackManifest(registration) {
   const list = preloadUrlList();
   const want = new Set(list.map(hrefOf));
   let pruneProven = false;
@@ -940,7 +940,7 @@ $('xPre').addEventListener('click', async ev => {
   }
   try {
     releasePack = await takePackWriteTurn(); // the writers' turn is taken first: a pre-turn snapshot can be overtaken by a preceding writer's download
-    const { list, pruneProven } = await freshPackManifest();
+    const { list, pruneProven } = await freshPackManifest(await initUserPacks());
     // the pack lives in its own cache ('snowroute-offline-v1'): served first, safe from browsing eviction
     let packCache = null; try { packCache = await caches.open('snowroute-offline-v1'); } catch (e) { packCache = null; }
     let done = 0, nextU = 0;
@@ -993,7 +993,7 @@ $('xPre').addEventListener('click', async ev => {
     // the record carries both counts: union saved/total and this route's own subset, so completion accounts per route
     let routeSaved = saved, routeTotal = list.length;
     if (activeRoute) { const sub = packTileUrls(activeRoute); const confSet = new Set(confirmed); routeTotal = sub.size; routeSaved = 0; for (const u of sub) if (confSet.has(u)) routeSaved++; }
-    lsSet(LS.pre, JSON.stringify({ at: Date.now(), saved, total: list.length, routeSaved, routeTotal })) /* write-safe: Status counts from the cache census; this record is only its fallback */;
+    if (packCache && saved > 0) lsSet(LS.pre, JSON.stringify({ at: Date.now(), saved, total: list.length, routeSaved, routeTotal })) /* write-safe: historical only, never proves current coverage */;
     if (packCache) packSizesSave(packSizes); // the press's weighed sizes persist for the next press (live keys only, by construction above)
     st.textContent = capHit ? 'Offline maps: saved ' + saved + ' of ' + list.length + ' files. Stopped at the ' + fmtStoreSize(OFFLINE_PACK_CAP_BYTES) + ' storage limit' : 'Offline maps: saved ' + saved + ' of ' + list.length + ' files (tiles are kept by the offline cache)'; // Beta 1.183 (storage audit §3 item 4): a cap stop is reported in the completion line's own idiom - the confirmed saved-so-far count plus the reason; what is already stored stays stored (a partial pack is a supported, disclosed state - Status renders it 'Partial')
   // when a download ends with Status on screen, its lines re-read the pack state it just wrote
@@ -1311,7 +1311,7 @@ $('swChime').addEventListener('click', () => { const prevChime = settings.chime;
 showBanner('Not saved'); return; } renderSwitch($('swChime'), settings.chime); renderJob(); }); // Beta 1.113 (round 112, CG-112-03): same save-honesty as the vibration switch - a failed save reverts and warns
 $('chimeBack').addEventListener('click', openJobPane);
 // ---- Status: maps + health, every value read live at pane open ----
-async function packState() { // how much of the manifest is in the pack cache (record as fallback), with per-route counts and bytes
+async function packState() { // Historical counts cannot verify the current URLs.
   const list = preloadUrlList(); const total = list.length;
   let cached = -1;
   let bytes = -1; // the pack's bytes ride the same census: -1 = unmeasured, and Status omits rather than invents a size
@@ -1327,13 +1327,14 @@ async function packState() { // how much of the manifest is in the pack cache (r
       bytes = 0; // the pack weighed as well as counted; renderStatus is only caller, so the reads happen once at open
       for (const req of reqs) { try { const resp = await oc.match(req); if (resp) bytes += (await resp.blob()).size; } catch (e) {} }
     }
-  } catch (e) { cached = -1; }
-  if (cached < 0) { const rec = parseJ(lsGet(LS.pre), null); cached = rec ? Math.min(total, rec.saved || 0) : 0; }
-  const countsByRoute = ROUTE_PACKS.map(pk => { const sub = packTileUrls(pk); let c = 0; // a route's share against the same census (chrome belongs to none); on failure its stored record stands in
-    if (haveSet) { for (const u of sub) { let href = u; try { href = new URL(u).href; } catch (e) {} if (haveSet.has(href)) c++; } }
-    else { const rec = parseJ(lsGet(routeKeys(/** @type {string} */ (pk.id)).pre), null); c = rec ? Math.min(sub.size, rec.routeSaved || 0) : 0; }
-    return { id: pk.id, name: pk.name, total: sub.size, cached: c }; });
-  return { total, cached, bytes, complete: total > 0 && cached >= total, countsByRoute };
+  } catch (e) { cached = -1; haveSet = null; bytes = -1; }
+  const countsByRoute = ROUTE_PACKS.map(pk => {
+    const sub = packTileUrls(pk);
+    let c = haveSet ? 0 : -1;
+    if (haveSet) for (const u of sub) if (haveSet.has(hrefOf(u))) c++;
+    return { id: pk.id, name: pk.name, total: sub.size, cached: c };
+  });
+  return { total, cached, bytes, complete: total > 0 && cached === total, countsByRoute };
 }
 /** @param {string} icoId @param {string} valId @param {string} state @param {string} text */
 function setHealth(icoId, valId, state, text) { // 'ok' green tick / 'warn' amber / 'idle' neutral dash: an unknown state is never painted green
@@ -1348,17 +1349,20 @@ async function renderStatus(resetStat) {
   const multiRoute = ROUTE_PACKS.length > 1; // the counts are the union over every route: the label says so when more than one route exists
   const area = multiRoute ? ROUTE_PACKS.length + ' routes' : ((activeRoute ? activeRoute.name : 'Route') + ' area');
   const sizeTxt = ps.bytes >= 0 ? ' · ' + fmtStoreSize(ps.bytes) : ''; // the measured size rides the same line; unmeasured omits it - the line never carries an invented figure
-  if (ps.complete) { $('stMapsLine').innerHTML = 'Offline maps: Downloaded <span class="m-tick">&#10003;</span>'; $('stMapsSub').textContent = ps.total + ' files' + sizeTxt + ' · ' + area; }
+  if (ps.cached < 0) { $('stMapsLine').textContent = 'Offline maps: Unverified'; $('stMapsSub').textContent = 'Cannot check saved files · ' + area; }
+  else if (ps.complete) { $('stMapsLine').innerHTML = 'Offline maps: Downloaded <span class="m-tick">&#10003;</span>'; $('stMapsSub').textContent = ps.total + ' files' + sizeTxt + ' · ' + area; }
   else if (ps.cached > 0) { $('stMapsLine').textContent = 'Offline maps: Partial'; $('stMapsSub').textContent = ps.cached + ' of ' + ps.total + ' files' + sizeTxt + ' · ' + area; }
   else { $('stMapsLine').textContent = 'Offline maps: Not downloaded'; $('stMapsSub').textContent = ps.total + ' files' + sizeTxt + ' · ' + area; }
-  if (multiRoute) { const act = ps.countsByRoute.find(r => activeRoute && r.id === activeRoute.id);
+  if (multiRoute && ps.cached >= 0) { const act = ps.countsByRoute.find(r => activeRoute && r.id === activeRoute.id);
   if (act) $('stMapsSub').textContent += ' · this route: ' + act.cached + ' of ' + act.total;
   } // the active route's own share, named as its own - never the union wearing its name
   $('xPre').textContent = ps.complete ? 'Re-download' : 'Download';
   $('stDel').style.display = ps.cached > 0 ? '' : 'none';
   if (resetStat && !preloadRunning) { const rec = parseJ(lsGet(LS.pre), null)
     || ROUTE_PACKS.map(p => parseJ(lsGet(routeKeys(/** @type {string} */ (p.id)).pre), null)).find(r => r && r.saved > 0) || null;
-    $('xPreStat').textContent = rec ? 'Offline maps downloaded ' + new Date(rec.at).toLocaleDateString() + ' (' + rec.saved + ' files)' : 'Offline maps not downloaded yet. Download for offline use.';
+    if (ps.cached < 0) $('xPreStat').textContent = rec && rec.saved > 0 && rec.at ?
+      'Last saved ' + new Date(rec.at).toLocaleDateString() + ' (' + rec.saved + ' files)' : 'Download status unavailable.';
+    else $('xPreStat').textContent = rec ? 'Offline maps downloaded ' + new Date(rec.at).toLocaleDateString() + ' (' + rec.saved + ' files)' : 'Offline maps not downloaded yet. Download for offline use.';
     $('xPreBar').classList.remove('on'); $('xPreFill').style.width = '0%'; } // the bar/stat belong to a live download; the record read falls back to ANY route's download record (Beta 1.170)
   // HEALTH - each row from a real signal at this moment:
   let storageOk = false;

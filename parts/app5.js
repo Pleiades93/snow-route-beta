@@ -122,6 +122,9 @@ async function bootUpdateCheck() { // fired by the picker arm once the reveal se
       const served = parseVerLabel(await probeServedVer(probe.signal));
       const running = parseVerLabel($('ver').textContent);
       if (served && running && (served[0] > running[0] || (served[0] === running[0] && served[1] > running[1]))) {
+        // A late probe must never interrupt work or consume the next launch's reload.
+        if (document.hidden || navigator.userActivation?.hasBeenActive || DP.lastInteractAt ||
+            routeLoaded || creating || phCaptureStreet || runStart) return;
         sessionStorage.setItem(reloadKey, '1');
         location.replace(location.pathname + '?updnav=1&v=' + Date.now());
       }
@@ -188,7 +191,7 @@ function anyPreloadRecord() { // ever downloaded under any route? Every route's 
 async function migratePack() { let migRelease = noop; // the move, honestly: only manifest entries migrate, strays are pruned, and the flag sets only after verification
   try {
     migRelease = await takePackWriteTurn(); if (!('caches' in window)) return { ok: false, why: 'nocache' };
-    const { list, pruneProven } = await freshPackManifest();
+    const { list, pruneProven } = await freshPackManifest(await window.__userPacksReady);
     if (!pruneProven) return { ok: false, why: 'registration' };
     const fp = packMigFingerprint(list);
     const want = new Set(list.map(hrefOf)); // keys are URL-normalized (%20-encoded): the prune compares like with like, or it deletes the pack's own glyphs

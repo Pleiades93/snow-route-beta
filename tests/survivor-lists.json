@@ -8936,6 +8936,55 @@
     "parts/whatsnew.js": "8fe24879bbbc3a2a37b07964b5f1c97821a0d5eadac0b36d328a97742938c646"
    },
    "issued": "2026-12-21 review draft"
+  },
+  {
+   "id": "audit-03-muse",
+   "kind": "cut",
+   "surface": "Offline pack integrity",
+   "cut": "Use boot readiness instead of reinitializing during migration",
+   "changed": [
+    "parts/app4.js",
+    "parts/app5.js",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "behaviour": "Keep an incomplete manifest from pruning offline tiles",
+     "check": "tests/proof/proof-audit-03.mjs",
+     "case": "migration preserves unproven tiles and prunes verified orphans",
+     "observes": "No missing or unregistered route allows cache changes. Verified orphans are pruned."
+    },
+    {
+     "behaviour": "Refresh before downloading",
+     "check": "tests/proof/proof-pack-cache-c01.mjs",
+     "case": "pack turn acquired before the registration refresh and the manifest build",
+     "observes": "The lock precedes registration and manifest building."
+    },
+    {
+     "behaviour": "Keep the published drain report on boot",
+     "check": "tests/proof/proof-audit-03.mjs",
+     "case": "migration must not rerun boot registration",
+     "observes": "Migration never calls initUserPacks, and a failed registration blocks cache changes."
+    },
+    {
+     "behaviour": "status verifies current URLs and preserves historical dates",
+     "check": "tests/proof/proof-audit-03.mjs",
+     "case": "status verifies current URLs and preserves historical dates",
+     "observes": "status verifies current URLs and preserves historical dates"
+    },
+    {
+     "behaviour": "delayed automatic update defers after interaction and during work",
+     "check": "tests/proof/proof-audit-03.mjs",
+     "case": "delayed automatic update defers after interaction and during work",
+     "observes": "delayed automatic update defers after interaction and during work"
+    }
+   ],
+   "files": {
+    "parts/app4.js": "4779c775f903e6081fe557d356e4e3c70fb9b6bee25764adf6e00bdaf27c90c6",
+    "parts/app5.js": "bbe4116aff9602bdd35dedc5c909b8a7d0e43a5b7fdff1bf8634914ea7978c44",
+    "parts/whatsnew.js": "8fe24879bbbc3a2a37b07964b5f1c97821a0d5eadac0b36d328a97742938c646"
+   },
+   "issued": "2026-12-21 Muse review"
   }
  ]
 }
