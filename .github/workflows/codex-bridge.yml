@@ -47,11 +47,6 @@ concurrency:
 jobs:
   codex-review-gate:
     name: codex review gate
-    # Audit series (2026-12-21): PRs #361-#368 on audit/* skip this gate; Muse reviews instead. Restore: delete this if.
-    if: >-
-      !(startsWith(github.event.pull_request.head.ref, 'audit/') &&
-      contains(fromJSON('[361, 362, 363, 364, 365, 366, 367, 368]'),
-      github.event.pull_request.number))
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
