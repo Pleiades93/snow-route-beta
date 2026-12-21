@@ -1,6 +1,9 @@
 # Snow Route device verification
 
-Use a disposable install, copied route and synthetic notes and photos. Keep raw device logs private. Run on the integrated candidate after programs 1–8. Repeat on the prior build with the same phone, route, network, brightness and battery conditions. Record the deployed commit and check the Beta label before each run.
+Use a disposable install, copied route and synthetic notes and photos. Keep raw device logs
+private. Run on the integrated candidate after programs 1–8. Repeat on the prior build with the
+same phone, route, network, brightness and battery conditions. Record the deployed commit and
+check the Beta label before each run.
 
 1. Capture 20 cold launches after terminating the app and 20 warm resumes. Record milliseconds from tap to interactive menu. Compare first blue frame, snow, logo, menu, bottom bar and reduced motion with the accepted baseline.
 2. Alternate 100 marks and unmarks. Record tap to first visual feedback, dropped frames and avoidable marking tasks over 50 ms. Check winner order, selections, theme changes and map recreation.
@@ -18,4 +21,8 @@ Run `node --test tests/device-audit.mjs` for synthetic validation only. Run `nod
 - Numbers — gpsMinutes, droppedFrames, peakMemoryMB, batteryUsedPct, lostRecords, falseReady, errors, longMarkTasks
 - Boolean observations — offlineLaunch, restoreMatches, gpsMatches, launchMatches, mapMatches, photosMatch
 
-The report uses nearest-rank p95. A missing observation, build mismatch, failed comparison, recorded loss, false readiness, error, avoidable long marking task or mark p95 at or above 100 ms blocks signoff. Review memory, launch, frame and battery deltas with the evidence. The command checks supplied observations only. Device verification stays pending until a reviewer examines the measurements.
+The report uses nearest-rank p95. A missing observation, build mismatch, failed comparison,
+recorded loss, false readiness, error, avoidable long marking task or mark p95 at or above 100
+ms blocks signoff. Review memory, launch, frame and battery deltas with the evidence. The
+command checks supplied observations only. Device verification stays pending until a reviewer
+examines the measurements.
