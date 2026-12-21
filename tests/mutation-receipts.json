@@ -9343,6 +9343,21 @@
    "red": "Chromium 143 drive132 failed S6 only, 6/7 checks with no exceptions.",
    "green": "Restoring the static plow passed 7/7 with no exceptions using the same cached CDN assets.",
    "issued": "2026-12-20"
+  },
+  {
+   "id": "audit-09-drive145-map-ready",
+   "check": "tests/browser/drive145.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive145.mjs": "eed5bd18bdbc3c4ef6c2032061820d881b9ff2f8b6c8c7ecad3e30259b6fd118",
+    "parts/app2.js": "376431d13117b91f912ce7a498580d86d985673a86c59ba33e760d8dd83387b7",
+    "parts/app5.js": "20aa178e60fa1560335f71e967d1a9e3ba4c845f3a5b4a7fbfdc7b5cb3ed8cfc",
+    "tests/browser/harness.mjs": "2fb85bd1441365a1c40c036899536028cfbd8a2172d24e5562fbea3eb78cd367"
+   },
+   "mutation": "In the focused Chromium N21-N23 cold reload, withhold async MapLibre after __bootAt. Separately replace introToRoute with an immediate jump to the fitted bounds.",
+   "red": "Permanent library hold exited 1 with Cold reload did not create a map. Immediate fitted jump exited 1 with N22 false.",
+   "green": "Focused N21, N22 and N23 all passed on the assembled Beta 1.335 page after releasing MapLibre once the new document had a boot timestamp but no map. Local Chromium, cached JS and CSS, offline tiles.",
+   "issued": "2026-12-21 audit 09 regression"
   }
  ]
 }

@@ -281,17 +281,23 @@ ok('N35b after a reload the finish stands - board still clear, no run, the archi
 // --- a full close forgets the override (Beta 1.77): the session marker is
 // what separates "opened again" from "cold open" ------------------------------
 await ev(`setThemeOverride(true); true`); await sleep(200);
-await ev(`sessionStorage.removeItem('snowroute.session'); location.reload(); true`);
-await poll(`!!window.__bootAt`, 30000);
+await ev(`window.__leaving145 = true; sessionStorage.removeItem('snowroute.session'); location.reload(); true`);
+// Boot starts before async MapLibre arrives. Only the new document with a map can exercise the flight.
+if (!await poll(`!window.__leaving145 && !!window.__bootAt && !!map`, 30000)) throw new Error('Cold reload did not create a map');
 ok('N21 after a cold open the override is gone and the sun is in charge again', await ev(`themeOverride === null && localStorage.getItem(LS.night) === null && isNight() === autoNightAt(Date.now())`));
 
 // --- the route intro flight (Beta 1.77, Andrew): a pick opens wide on the
 // area and flies in to the fitted view instead of appearing already zoomed --
 await ev(`document.getElementById('rmChoose').click(); true`);
-await poll(`document.querySelectorAll('#rmRoutes .routeRow').length > 0`, 15000);
-await ev(`(() => { const r = document.querySelector('#rmRoutes .routeRow'); if (r) { r.click(); const b = r.nextElementSibling && r.nextElementSibling.querySelector('.dropLoad'); if (b) b.click(); } return true; })()`);
-await poll(`typeof routeLoaded !== 'undefined' && routeLoaded === true`, 20000);
-ok('N22 a route pick starts the camera wide of the fitted view', await ev(`(function(){ var fit = map.cameraForBounds([[routeBox.w, routeBox.s], [routeBox.e, routeBox.n]], { padding: 28 }); return map.getZoom() < fit.zoom - 1.5; })()`));
+if (!await poll(`document.querySelectorAll('#rmRoutes .routeRow').length > 0`, 15000)) throw new Error('No routes after cold reload');
+// Sample at the click, before a slow runner can miss the initial zoom.
+ok('N22 a route pick starts the camera wide of the fitted view', await ev(`(() => {
+  const r = document.querySelector('#rmRoutes .routeRow');
+  r.click();
+  r.nextElementSibling.querySelector('.dropLoad').click();
+  const fit = map.cameraForBounds([[routeBox.w, routeBox.s], [routeBox.e, routeBox.n]], { padding: 28 });
+  return routeLoaded === true && map.getZoom() < fit.zoom - 1.5;
+})()`));
 await sleep(2200); // the flight starts at +800ms by design - wait until it is under way before polling for the settle, or the poll reads the pre-flight stillness and N23 measures the wide start
 await poll(`!map.isMoving()`, 25000);
 ok('N23 the intro flight lands exactly on the fitted route view', await ev(`(function(){ var fit = map.cameraForBounds([[routeBox.w, routeBox.s], [routeBox.e, routeBox.n]], { padding: 28 }); return Math.abs(map.getZoom() - fit.zoom) < 0.05 && Math.abs(map.getCenter().lng - fit.center.lng) < 0.001 && Math.abs(map.getCenter().lat - fit.center.lat) < 0.001; })()`));
