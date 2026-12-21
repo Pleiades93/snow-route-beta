@@ -47,8 +47,18 @@ for (const rec of all) if (rec && typeof rec === 'object' && typeof rec.id === '
 async function upGet(id) { const rec = await upTx('readonly', st => st.get(id)); if (rec === UP_TX_FAILED) return UP_READ_FAILED; return rec === undefined ? null : rec; }
 /** @param {string} id @param {RoutePack} pack @param {boolean} [createOnly] @param {() => void} [onUnverified] @returns {Promise<boolean>} */
 async function upPut(id, pack, createOnly = false, onUnverified) { const rec = { ...pack, id };
-const w = await upTx('readwrite', st => createOnly ? st.add(rec) : st.put(rec));
-if (w === UP_TX_FAILED) return false;
+// Keep the existence check and insert in one serialized transaction.
+let queued = false;
+const w = await upTx('readwrite', st => {
+  if (!createOnly) return st.put(rec);
+  const check = st.get(id);
+  check.onsuccess = () => {
+    if (check.result !== undefined) return;
+    try { st.put(rec); queued = true; } catch (e) { return; }
+  };
+  return check;
+});
+if (w === UP_TX_FAILED || (createOnly && !queued)) return false;
 const back = await upGet(id);
 if (back === UP_READ_FAILED && onUnverified) onUnverified();
 return !!back && back !== UP_READ_FAILED && upCanon(back) === upCanon(rec);

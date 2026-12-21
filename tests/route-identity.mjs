@@ -24,11 +24,16 @@ function scenario(failedReads = 0) {
     const routeKeys = id => ({notes:id+'.notes',pre:id+'.pre'});
     const noop = () => {}, renderRouteLists = noop, exitCreate = noop, openRouteMenu = noop;
     const showRmPane = noop, LS_GLOBAL = {}, preloadUrlList = () => [], packTileUrls = () => new Set();
-    const upTx = async (_,f) => f({
-      getAll:()=>[], add:r=>db.has(r.id)?UP_TX_FAILED:db.set(r.id,r),
-      put:r=>db.set(r.id,r), get:k=>failedReads-- > 0 ? UP_TX_FAILED : db.get(k), delete:k=>db.delete(k)
-    });
-    ${section('create-packs','function readUserPacks()')}
+    const upTx = async (mode,f) => {
+      const req = f({
+        getAll:()=>[], add:r=>db.has(r.id)?UP_TX_FAILED:db.set(r.id,r),
+        put:r=>db.set(r.id,r), delete:k=>db.delete(k),
+        get:k=>mode === 'readwrite' ? {result:db.get(k)} : failedReads-- > 0 ? UP_TX_FAILED : db.get(k)
+      });
+      if (req?.onsuccess) { req.onsuccess(); return req.result; }
+      return req;
+    };
+    ${section('create-packs','function readUserPacks()', '// ===== created routes')}
     ${section('create-packs','const UP_READ_FAILED', 'function upIdbOpen')}
     ${section('create-packs','async function upGetAll()', 'async function upDel(id)')}
     ${section('create-packs','async function upDel(id)')}
@@ -76,11 +81,12 @@ test('a failed wipe cannot give a new route old notes', async () => {
   assert.equal(routes.length,0);
 });
 
-test('unreadable legacy storage blocks creation', async () => {
+test('corrupt legacy bytes survive an independent save', async () => {
   const {db,slots,save} = scenario();
   slots.set('legacy','{');
   await save();
-  assert.equal(db.size,0);
+  assert.equal(slots.get('legacy'),'{');
+  assert.equal(db.get('north').name,'North');
 });
 
 test('legacy migration cannot replace a concurrently inserted pack', async () => {
@@ -125,4 +131,12 @@ test('retry refuses a different route that replaced the unverified insert', asyn
   await save();
   assert.equal(routes.length,0);
   assert.equal(db.get('north').name,'Other');
+});
+
+test('a valid legacy route still reserves its name', async () => {
+  const {db,slots,save} = scenario();
+  slots.set('legacy',JSON.stringify({north:{name:'Existing'}}));
+  await save();
+  assert.equal(db.size,0);
+  assert.equal(JSON.parse(slots.get('legacy')).north.name,'Existing');
 });

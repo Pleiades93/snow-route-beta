@@ -39,8 +39,7 @@ async function saveDraftRoute() {
     { tileNames: [...Object.values((/** @type {CrDraft} */ (draft)).osmNames), ...((/** @type {CrDraft} */ (draft)).tileNames || [])] });
   if (!v.ok) { showBanner('Route not saved', (/** @type {{ok: false, error: string}} */ (v)).error); return; }
   const pack = v.pack; pack.id = uniqueRouteId(name);
-  const legacy = readUserPacks();
-  if (!legacy) { showBanner('Route not saved', 'Saved routes could not be read'); return; }
+  const legacy = loadUserPacks();
   if (Object.prototype.hasOwnProperty.call(legacy, pack.id) || Object.values(routeKeys(pack.id)).some(k => rawRead(k) !== null)) {
     showBanner('Route not saved', 'Could not confirm this name is free. Try another name.'); return;
   }

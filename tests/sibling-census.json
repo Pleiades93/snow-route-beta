@@ -19890,9 +19890,9 @@
     "parts/create-cache.js": "8d0e79fe4756db53410a9e1ba75e3a95265630b2a0c919b41fa1f5ec905e5f23",
     "parts/create-citydata.js": "b674f7b1b2066d46ac79cdf20658d5ba71ec4b5e0616f0ef92853486080248e1",
     "parts/create-fetch.js": "7c3688ffd0e8a83f88377548654d4c65c5e43c49fdf81c1945a208a161e65f7a",
-    "parts/create-packs.js": "2b37b3bfd123aedcd2a4acecbec457d90e38cda596ce6452891c44d0f423a45f",
+    "parts/create-packs.js": "7e2646022afab74129b650642ab57d93c8adc471b94a362fb01dfe7895805db5",
     "parts/create-pick.js": "743de2b6f89613fdf49340cee6bd94e428a1a96abde3fa7e0b46f996f704b935",
-    "parts/create-save.js": "c1292261b4c0fa2245f32236fe9014a1e920bdda147d66501076ef26dee94962",
+    "parts/create-save.js": "41244488f123da2a158e7ef93ef81588e8ea4ef4622450b21ff12073a09f104c",
     "parts/data.js": "b0ba66e297ee43e1caa4339ee607775ebf38cfeafd5c15bd8c0efcc0fae75545",
     "parts/engine.js": "49d3952588fbb194fb44b1a3e7097e8ee2c4b24d5c3d0c9781fee2e4dd7e879b",
     "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
@@ -19900,7 +19900,7 @@
     "parts/head.html": "d679ceddf6d5be00423114167eebc663667a8656064df4b99651b82f1f775c64",
     "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
    },
-   "issued": "2026-12-21 before verification retry follow-up"
+   "issued": "2026-12-21 before browser regression follow-up"
   }
  ]
 }
