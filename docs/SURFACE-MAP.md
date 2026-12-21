@@ -6,6 +6,8 @@ and the rule that governs it. Seeded from the snow surface census of
 surface change - briefs reference this map when a change touches a
 surface.
 
+Audit 06 (2026-12-21) — Map updates skip repeated empty selections. The first clear and layer order stay unchanged. No new snow surfaces.
+
 Audit 05 (2026-12-21) — Route saves reuse boundary calculations. The picker and saved route format stay unchanged. No new snow surfaces.
 
 Audit 04 (2026-12-21) — A weak fix may move the location marker without adding distance or street coverage. No new snow surfaces.
