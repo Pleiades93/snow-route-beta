@@ -1962,13 +1962,16 @@ function setSpdNum(txt) { // the readout settles digit by digit instead of snapp
 function acceptFix(pos) {
   // the fix is logged BEFORE every gate below - a refused fix is recorded as delivered, with no estimator output
   const fxEnt = fixLogRaw(pos);
-  const now = Date.now(); const ll = [pos.coords.latitude, pos.coords.longitude]; const acc = pos.coords.accuracy || 999;
+  const now = Date.now(); const ll = [pos.coords.latitude, pos.coords.longitude]; const acc = pos.coords.accuracy > 0 && Number.isFinite(pos.coords.accuracy) ? pos.coords.accuracy : 999;
   // never let a non-finite or off-Earth fix reach the smoothing, trail or coverage math
   if (!Number.isFinite(ll[0]) || !Number.isFinite(ll[1]) || Math.abs(ll[0]) > 90 || Math.abs(ll[1]) > 180) return;
   // a delayed or out-of-order callback must not move the dot, trail or coverage backwards
   if (typeof pos.timestamp === 'number' && lastFixTs && pos.timestamp < lastFixTs) return;
   if (acc > GPS_ACCURACY_M && lastGood && now - lastGood.at < 10000) return;
-  if (acc <= GPS_ACCURACY_M) lastGood = { ll, at: now };
+  if (acc <= GPS_ACCURACY_M) {
+    if (gpsAccM > GPS_ACCURACY_M) kf = null; // a weak display estimate must not bias the first recorded fix
+    lastGood = { ll, at: now };
+  }
   const speed = pos.coords.speed;
   // a live fix clears any earlier denial; the tracked-speed credit refreshes here, past every refusal return
   lastFixAt = now; if (typeof pos.timestamp === 'number') lastFixTs = pos.timestamp; gpsAccM = acc; gpsDenied = false; if (typeof speed === 'number' && isFinite(speed) && speed >= 0) lastFixSpd = speed;
@@ -2000,7 +2003,7 @@ function acceptFix(pos) {
   if (!inB && offRouteArmed) { offRouteArmed = false; }
   if (inB) offRouteArmed = true;
   // route data is recorded ONLY by a clean's GPS - the Locate view-only watch never writes trail or coverage
-  if (runStart && gpsFromRun) {
+  if (runStart && gpsFromRun && acc <= GPS_ACCURACY_M) {
     // a stopped fix records nothing; coverage still runs, and the next fix measures from the last recorded point
     const stillFix = typeof speed === 'number' && speed >= 0 && speed < GPS_STILL_MPS;
     if (!stillFix) {
