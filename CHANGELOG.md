@@ -80,6 +80,11 @@
   clip axis factory), and seven CSS rule pairs ride grouped
   selectors. No behaviour change.
 
+## Beta 1.341 — 2026-12-21
+
+- Avoid loading photos into a view that has already closed.
+- Plus 0 maintenance PRs since Beta 1.340.
+
 ## Beta 1.340 — 2026-12-21
 
 - Skip repeated empty selection updates on the map.

@@ -9345,6 +9345,19 @@
    "issued": "2026-12-20"
   },
   {
+   "id": "audit-07-bite-07",
+   "check": "tests/proof/proof-audit-07.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-audit-07.mjs": "75f9aa8bb63603dd7cdf3907aefeb36270eccfc3ab59e77c63bb19752a9129b5",
+    "parts/app3.js": "43433cd98b53c9056a0c8118281f2c9c1a733ae8f22fa917dc9601610e857cac"
+   },
+   "mutation": "Allocate an object URL after the tile is detached.",
+   "red": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:",
+   "green": "Unmodified draft passed node tests/proof/proof-audit-07.mjs with exit 0.",
+   "issued": "2026-12-21 audit draft"
+  },
+  {
    "id": "audit-06-bite-06",
    "check": "tests/proof/proof-audit-06.mjs",
    "kind": "mutation",
@@ -9670,6 +9683,19 @@
    "mutation": "Allow weak display positions to enter the run recording block (the recording gate in acceptFix drops its accuracy condition), applied to the merged tree",
    "red": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal (recorded meters no longer 0 once the weak fix records), exit 1",
    "green": "PASS: weak reacquisition stays display only and slow travel resumes, exit 0 on the merged tree",
+   "issued": "2026-12-21 Muse takeover merge (Andrew-ordered round)"
+  },
+  {
+   "id": "audit-07-merge-bite",
+   "check": "tests/proof/proof-audit-07.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-audit-07.mjs": "75f9aa8bb63603dd7cdf3907aefeb36270eccfc3ab59e77c63bb19752a9129b5",
+    "parts/app3.js": "4aad10b5e09806aa1eac1d7d53e647de0620ffc4bad86e44f298d5b3ee1e9ccb"
+   },
+   "mutation": "Allocate an object URL after the tile is detached (the photoTile load drops its isConnected guard), applied to the merged tree",
+   "red": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal: 1 !== 0 (one URL allocated for a detached tile), exit 1",
+   "green": "PASS: detached photo tiles allocate no URL and live tiles release once, exit 0 on the merged tree",
    "issued": "2026-12-21 Muse takeover merge (Andrew-ordered round)"
   }
  ]
