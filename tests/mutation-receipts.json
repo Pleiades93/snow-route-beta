@@ -9345,6 +9345,19 @@
    "issued": "2026-12-20"
   },
   {
+   "id": "audit-04-bite-04",
+   "check": "tests/proof/proof-audit-04.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-audit-04.mjs": "0c26588c78881e5f95a0970f530cbe4d6460144d5f72cd416ecb183e757db0e8",
+    "parts/app3.js": "dc0bdeb887583e9fcd94a5f9f79a3d4a506e0a34261c44f447e311258661a7d0"
+   },
+   "mutation": "Allow weak display positions to enter the run recording block.",
+   "red": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:",
+   "green": "Unmodified draft passed node tests/proof/proof-audit-04.mjs with exit 0.",
+   "issued": "2026-12-21 audit draft"
+  },
+  {
    "id": "audit-03-bite-03",
    "check": "tests/proof/proof-audit-03.mjs",
    "kind": "mutation",
@@ -9603,6 +9616,19 @@
    "mutation": "Ignore the legacy store when proving pack coverage (freshPackManifest computes pruneProven from the stored packs only), applied to the merged tree",
    "red": "FAIL: legacy route outside the manifest keeps its tile (sole failure), exit 1",
    "green": "All 19 download coverage assertions passed on the merged tree",
+   "issued": "2026-12-21 Muse takeover merge (Andrew-ordered round)"
+  },
+  {
+   "id": "audit-04-merge-bite",
+   "check": "tests/proof/proof-audit-04.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-audit-04.mjs": "0c26588c78881e5f95a0970f530cbe4d6460144d5f72cd416ecb183e757db0e8",
+    "parts/app3.js": "a3d4ec1f919f595f75c8d7f9f8dbf0e03fd58910563fb1c8bad8d667a16765a9"
+   },
+   "mutation": "Allow weak display positions to enter the run recording block (the recording gate in acceptFix drops its accuracy condition), applied to the merged tree",
+   "red": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal (recorded meters no longer 0 once the weak fix records), exit 1",
+   "green": "PASS: weak reacquisition stays display only and slow travel resumes, exit 0 on the merged tree",
    "issued": "2026-12-21 Muse takeover merge (Andrew-ordered round)"
   }
  ]

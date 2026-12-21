@@ -6,6 +6,8 @@ and the rule that governs it. Seeded from the snow surface census of
 surface change - briefs reference this map when a change touches a
 surface.
 
+Audit 04 (2026-12-21) — A weak fix may move the location marker without adding distance or street coverage. No new snow surfaces.
+
 Audit 03 (2026-12-21) — Offline map downloads and boot migration share a fresh route check. Status shows Unverified with the last saved date when the cache is unavailable. Automatic updates defer once work starts.
 Takeover fix, same day: the preload record is again written on
 every completed download attempt, including one that saved

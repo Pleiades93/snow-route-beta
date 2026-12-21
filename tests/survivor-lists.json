@@ -8913,6 +8913,29 @@
    "issued": "2026-12-21 before browser regression follow-up"
   },
   {
+   "id": "audit-program-04",
+   "kind": "cut",
+   "surface": "Keep weak GPS readings out of recorded distance and street coverage",
+   "cut": "Keep weak GPS readings out of recorded distance and street coverage",
+   "changed": [
+    "parts/app3.js",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "check": "tests/proof/proof-audit-04.mjs",
+     "case": "weak reacquisition stays display only and slow travel resumes",
+     "observes": "weak reacquisition stays display only and slow travel resumes",
+     "behaviour": "Keep weak GPS readings out of recorded distance and street coverage"
+    }
+   ],
+   "files": {
+    "parts/app3.js": "dc0bdeb887583e9fcd94a5f9f79a3d4a506e0a34261c44f447e311258661a7d0",
+    "parts/whatsnew.js": "206b5958282ed3e85c2ec53a563352ce41285a9898c4f2c43f2b4a7b88c143e7"
+   },
+   "issued": "2026-12-21 review draft"
+  },
+  {
    "id": "audit-program-03",
    "kind": "cut",
    "surface": "Protect offline maps and keep the working app when a download is incomplete",
@@ -9327,6 +9350,29 @@
     "parts/app4.js": "59a6ce5b02709629729461190fcf1d9ac974539f412baa0fb019e2f479d6bd49",
     "parts/app5.js": "bbe4116aff9602bdd35dedc5c909b8a7d0e43a5b7fdff1bf8634914ea7978c44",
     "parts/whatsnew.js": "8fe24879bbbc3a2a37b07964b5f1c97821a0d5eadac0b36d328a97742938c646"
+   },
+   "issued": "2026-12-21 Muse takeover merge (Andrew-ordered round) - re-issue on the merged tree"
+  },
+  {
+   "id": "audit-04-merge-survivors",
+   "kind": "cut",
+   "surface": "Keep weak GPS readings out of recorded distance and street coverage",
+   "cut": "Keep weak GPS readings out of recorded distance and street coverage",
+   "changed": [
+    "parts/app3.js",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "check": "tests/proof/proof-audit-04.mjs",
+     "case": "weak reacquisition stays display only and slow travel resumes",
+     "observes": "weak reacquisition stays display only and slow travel resumes",
+     "behaviour": "Keep weak GPS readings out of recorded distance and street coverage"
+    }
+   ],
+   "files": {
+    "parts/app3.js": "a3d4ec1f919f595f75c8d7f9f8dbf0e03fd58910563fb1c8bad8d667a16765a9",
+    "parts/whatsnew.js": "206b5958282ed3e85c2ec53a563352ce41285a9898c4f2c43f2b4a7b88c143e7"
    },
    "issued": "2026-12-21 Muse takeover merge (Andrew-ordered round) - re-issue on the merged tree"
   }

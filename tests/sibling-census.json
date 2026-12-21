@@ -19903,6 +19903,59 @@
    "issued": "2026-12-21 before browser regression follow-up"
   },
   {
+   "id": "audit-program-04",
+   "kind": "app",
+   "anchors": {
+    "functions": [
+     "acceptFix",
+     "coverFix"
+    ],
+    "elements": [],
+    "guards": []
+   },
+   "changed": [
+    "parts/app3.js",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "id": "caller:acceptFix:parts/app3.js:startGps",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - acceptFix() is called from startGps in parts/app3.js",
+     "status": "covered",
+     "note": "tests/proof/proof-audit-04.mjs \u2014 weak reacquisition stays display only and slow travel resumes"
+    },
+    {
+     "id": "caller:coverFix:parts/app3.js:acceptFix",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - coverFix() is called from acceptFix in parts/app3.js",
+     "status": "covered",
+     "note": "tests/proof/proof-audit-04.mjs \u2014 weak reacquisition stays display only and slow travel resumes"
+    }
+   ],
+   "files": {
+    "parts/app1.js": "6376c1e373093642ee162a91d5b98ef08d4fa43faf1d4efc03fac64c7f7b8859",
+    "parts/app2.js": "376431d13117b91f912ce7a498580d86d985673a86c59ba33e760d8dd83387b7",
+    "parts/app3.js": "dc0bdeb887583e9fcd94a5f9f79a3d4a506e0a34261c44f447e311258661a7d0",
+    "parts/app4.js": "8660979f022e4abf629cae03ec04ea74b302a9e06375147c1563cbda5ae768ad",
+    "parts/app5.js": "20aa178e60fa1560335f71e967d1a9e3ba4c845f3a5b4a7fbfdc7b5cb3ed8cfc",
+    "parts/brand-snow.js": "d7dcfb02c2c72c64cfcf85b1d49b0acd52a9a98f8ac956d4faa5969527cbc42e",
+    "parts/create-cache.js": "8d0e79fe4756db53410a9e1ba75e3a95265630b2a0c919b41fa1f5ec905e5f23",
+    "parts/create-citydata.js": "b674f7b1b2066d46ac79cdf20658d5ba71ec4b5e0616f0ef92853486080248e1",
+    "parts/create-fetch.js": "7c3688ffd0e8a83f88377548654d4c65c5e43c49fdf81c1945a208a161e65f7a",
+    "parts/create-packs.js": "7e2646022afab74129b650642ab57d93c8adc471b94a362fb01dfe7895805db5",
+    "parts/create-pick.js": "743de2b6f89613fdf49340cee6bd94e428a1a96abde3fa7e0b46f996f704b935",
+    "parts/create-save.js": "41244488f123da2a158e7ef93ef81588e8ea4ef4622450b21ff12073a09f104c",
+    "parts/data.js": "b0ba66e297ee43e1caa4339ee607775ebf38cfeafd5c15bd8c0efcc0fae75545",
+    "parts/engine.js": "49d3952588fbb194fb44b1a3e7097e8ee2c4b24d5c3d0c9781fee2e4dd7e879b",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "206b5958282ed3e85c2ec53a563352ce41285a9898c4f2c43f2b4a7b88c143e7",
+    "parts/head.html": "d679ceddf6d5be00423114167eebc663667a8656064df4b99651b82f1f775c64",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-12-21 review draft"
+  },
+  {
    "id": "audit-program-03",
    "kind": "app",
    "anchors": {
@@ -20818,6 +20871,59 @@
     "parts/engine.js": "49d3952588fbb194fb44b1a3e7097e8ee2c4b24d5c3d0c9781fee2e4dd7e879b",
     "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
     "parts/whatsnew.js": "8fe24879bbbc3a2a37b07964b5f1c97821a0d5eadac0b36d328a97742938c646",
+    "parts/head.html": "d679ceddf6d5be00423114167eebc663667a8656064df4b99651b82f1f775c64",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-12-21 Muse takeover merge (Andrew-ordered round) - re-issue on the merged tree"
+  },
+  {
+   "id": "audit-04-merge-census",
+   "kind": "app",
+   "anchors": {
+    "functions": [
+     "acceptFix",
+     "coverFix"
+    ],
+    "elements": [],
+    "guards": []
+   },
+   "changed": [
+    "parts/app3.js",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "id": "caller:acceptFix:parts/app3.js:startGps",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - acceptFix() is called from startGps in parts/app3.js",
+     "status": "covered",
+     "note": "tests/proof/proof-audit-04.mjs \u2014 weak reacquisition stays display only and slow travel resumes"
+    },
+    {
+     "id": "caller:coverFix:parts/app3.js:acceptFix",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - coverFix() is called from acceptFix in parts/app3.js",
+     "status": "covered",
+     "note": "tests/proof/proof-audit-04.mjs \u2014 weak reacquisition stays display only and slow travel resumes"
+    }
+   ],
+   "files": {
+    "parts/app1.js": "a3b87b1ccfaa9b1c3ab0910bbd47181cbd9f01b4c3f6d5bf3524c1a49e911c58",
+    "parts/app2.js": "18198c9d819db2dff8fd4d37f87e01d34d958cb5b9253976e91cbb289b6abc02",
+    "parts/app3.js": "a3d4ec1f919f595f75c8d7f9f8dbf0e03fd58910563fb1c8bad8d667a16765a9",
+    "parts/app4.js": "59a6ce5b02709629729461190fcf1d9ac974539f412baa0fb019e2f479d6bd49",
+    "parts/app5.js": "bbe4116aff9602bdd35dedc5c909b8a7d0e43a5b7fdff1bf8634914ea7978c44",
+    "parts/brand-snow.js": "d7dcfb02c2c72c64cfcf85b1d49b0acd52a9a98f8ac956d4faa5969527cbc42e",
+    "parts/create-cache.js": "8d0e79fe4756db53410a9e1ba75e3a95265630b2a0c919b41fa1f5ec905e5f23",
+    "parts/create-citydata.js": "b674f7b1b2066d46ac79cdf20658d5ba71ec4b5e0616f0ef92853486080248e1",
+    "parts/create-fetch.js": "7c3688ffd0e8a83f88377548654d4c65c5e43c49fdf81c1945a208a161e65f7a",
+    "parts/create-packs.js": "7e2646022afab74129b650642ab57d93c8adc471b94a362fb01dfe7895805db5",
+    "parts/create-pick.js": "743de2b6f89613fdf49340cee6bd94e428a1a96abde3fa7e0b46f996f704b935",
+    "parts/create-save.js": "41244488f123da2a158e7ef93ef81588e8ea4ef4622450b21ff12073a09f104c",
+    "parts/data.js": "b0ba66e297ee43e1caa4339ee607775ebf38cfeafd5c15bd8c0efcc0fae75545",
+    "parts/engine.js": "49d3952588fbb194fb44b1a3e7097e8ee2c4b24d5c3d0c9781fee2e4dd7e879b",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "206b5958282ed3e85c2ec53a563352ce41285a9898c4f2c43f2b4a7b88c143e7",
     "parts/head.html": "d679ceddf6d5be00423114167eebc663667a8656064df4b99651b82f1f775c64",
     "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
    },

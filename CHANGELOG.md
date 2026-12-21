@@ -80,6 +80,11 @@
   clip axis factory), and seven CSS rule pairs ride grouped
   selectors. No behaviour change.
 
+## Beta 1.338 — 2026-12-21
+
+- Keep weak GPS readings out of recorded distance and street coverage.
+- Plus 0 maintenance PRs since Beta 1.337.
+
 ## Beta 1.337 — 2026-12-21
 
 - Protect offline maps and keep the working app when a download is incomplete.
