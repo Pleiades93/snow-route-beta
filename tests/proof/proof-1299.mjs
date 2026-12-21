@@ -56,7 +56,7 @@ const context = vm.createContext({
   activeRoute: () => ({ name: 'Route 5W' }),
   PHOTO_CAM_SVG: 'camera icon', NOTE_MARK: '📝 ',
   shareCleanPdf: () => events.push('share'),
-  HIST: { deleteAt: i => events.push('delete:' + i), save: () => { events.push('save'); return saveResult; } },
+  HIST: { current: () => true, deleteAt: i => events.push('delete:' + i), save: () => { events.push('save'); return saveResult; } },
   SHEETS: { open: (panel, anchor, inside) => { if (panel === nodes.pacePanel && anchor === null && inside === true) events.push('open'); } },
   backToCleans, deselect: () => events.push('deselect'),
   showBanner: (title, body) => events.push(title + ' / ' + body), updateCount: () => events.push('count'),
@@ -147,6 +147,16 @@ emptyDelete.onclick({ timeStamp: 10000 });
 emptyDelete.onclick({ timeStamp: 10700 });
 check('failed save still returns to the list and reports possible reappearance before recount',
   equal(events, ['delete:0', 'save', 'back', 'Delete not saved / The clean may come back on reload', 'count']));
+
+events.length = 0;
+context.HIST.current = () => false;
+open(0);
+events.length = 0;
+const staleDelete = view.children.at(-1);
+staleDelete.onclick({ timeStamp: 12000 });
+staleDelete.onclick({ timeStamp: 12700 });
+check('a stale delete stops before mutation or save',
+  equal(events, ['Delete stopped / Reopen the route first']));
 
 console.log(`proof-open-clean: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
