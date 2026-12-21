@@ -9406,6 +9406,58 @@
    "red": "FAIL: restore reports rejected imports and releases the lock",
    "green": "Unmodified draft passed node tests/proof/proof-noop-seats.mjs with exit 0.",
    "issued": "2026-12-21 audit draft"
+  },
+  {
+   "id": "muse-361-pill",
+   "check": "tests/proof/proof-1225.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-1225.mjs": "5652eb931873d72a0c75cb5a8c8f8b0f14898615bd975441393bb81fde359a28",
+    "parts/app4.js": "a969c059097382769b61989ec03019402721696320681d0ae34eb7b2c2a1b870"
+   },
+   "mutation": "Replace the unreadable package banner with a retired toast.",
+   "red": "2e rejects the retired pill.",
+   "green": "17 of 17 checks passed.",
+   "issued": "2026-12-21 session integrity review"
+  },
+  {
+   "id": "muse-361-catch",
+   "check": "tests/proof/proof-noop-seats.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-noop-seats.mjs": "cf9905670d489ce1419f9f49ad7b6333e52bad6d9bea47a96271257b11eda48c",
+    "parts/app4.js": "a969c059097382769b61989ec03019402721696320681d0ae34eb7b2c2a1b870"
+   },
+   "mutation": "Swallow an execution error with catch(noop) before importBackup can report it.",
+   "red": "FAIL: restore reports rejected imports and releases the lock.",
+   "green": "The proof passes on the clean import handler.",
+   "issued": "2026-12-21 session integrity review"
+  },
+  {
+   "id": "muse-361-load",
+   "check": "tests/browser/drive147.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive147.mjs": "a6dd518d924c06e615a8896891e92374795275fe9041a8259069b15d938eb931",
+    "parts/app1.js": "a3b87b1ccfaa9b1c3ab0910bbd47181cbd9f01b4c3f6d5bf3524c1a49e911c58"
+   },
+   "mutation": "Skip reconcileInterruptedFinish on load after seeding an exact archive.",
+   "red": "R1 R2 R6 R7 and 167-A1 fail in Chromium.",
+   "green": "33 of 33 passed on the clean assembled source.",
+   "issued": "2026-12-21 session integrity review"
+  },
+  {
+   "id": "muse-361-undo",
+   "check": "tests/browser/drive162.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive162.mjs": "8fa7ea069386bbf77d77565b289a1eac4057049bcb70528d95919f13b819b3d6",
+    "parts/app3.js": "8f60a60cf27e37091911213997598967f497fb82cfaa8e05f2cf6db5c203f751"
+   },
+   "mutation": "Replace the archive undo with an unconditional storeOk in the assembled page.",
+   "red": "G1 and G2 both fail: no degraded warning and previous archive bytes absent.",
+   "green": "13 of 13 passed on the clean assembled source.",
+   "issued": "2026-12-21 session integrity review"
   }
  ]
 }

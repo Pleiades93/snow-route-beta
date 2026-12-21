@@ -3,7 +3,13 @@
 ## Session integrity
 
 Run `node --test tests/session-integrity.mjs` for save ordering,
-Finish decisions, overlapping imports and failed history edits.
+Finish decisions, overlapping imports, silent refusals and failed history edits.
+Drive147 persists seeded history before reloading. R1–R9 exercise
+loadRouteState with a marked or cleared board, an earlier archive
+and missing identities. R10 checks runId separately from startedAt.
+R11 checks retention. The no-run cases use real page reloads.
+Drive162 injects
+a failure after the archive write and checks the exact rollback bytes.
 Drive242 checks a stale save against a newer stored clean and
 injects board write failures to exercise retry timing. On two
 devices with separate storage this conflict cannot be simulated.

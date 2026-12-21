@@ -78,3 +78,28 @@ test('a failed history edit retries while stale writers are refused',()=>{
   assert.equal(hist.save(),false);
   assert.equal(writes.length,2);
 });
+
+test('refused plans stay silent, preserve the import lock and permit a later valid paste', async () => {
+  const code = section(4,'function restoreBackup(', "$('xImp').addEventListener");
+  const warnings = [], applied = [];
+  const text = {value:'{"v":99}'};
+  let finish;
+  const api = Function('$','PERSIST','showBanner','RESTORE',code+';return {importBackup,doRestore}')(
+    ()=>text,{fenced:()=>false},(...args)=>warnings.push(args),{
+      plan: obj => obj.v === 99 ? null : obj.v === 0 ? new Promise(resolve=>{finish=resolve;}) : obj,
+      execute: async obj=>{applied.push(obj.v);}
+    });
+  await api.importBackup(null);
+  text.value='not json';
+  await api.importBackup(null);
+  text.value='{"v":0}';
+  const pending = api.importBackup(null);
+  text.value='{"v":2}';
+  api.doRestore();
+  finish(null);
+  await pending;
+  assert.deepEqual(applied,[]);
+  assert.deepEqual(warnings,[]);
+  await api.importBackup(null);
+  assert.deepEqual(applied,[2]);
+});

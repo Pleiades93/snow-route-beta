@@ -794,9 +794,8 @@ const RESTORE = {
 };
 /** @param {any} parsed @param {Map<string,Blob>|null} [photos] @returns {Promise<void>} */
 function restoreBackup(parsed, photos) { const planned = /** @type {Promise<any>} */ (RESTORE.plan(parsed, photos || null));
-const refused = () => { if (restoreInFlight) showBanner('Restore stopped', 'Check the backup file'); };
-if (!planned) { refused(); return Promise.resolve(); }
-if (typeof planned.then === 'function') return planned.then(plan => (plan ? RESTORE.execute(plan) : refused()));
+if (!planned) return Promise.resolve();
+if (typeof planned.then === 'function') return planned.then(plan => (plan ? RESTORE.execute(plan) : undefined));
 return RESTORE.execute(planned); } // the doorway: plan validates, execute transacts; a synchronous plan executes in the same tick
 let restoreInFlight = false; // single-flight: a second tap or file pick mid-restore must not start a competing restore
 function doRestore() { importBackup(null); }
@@ -821,7 +820,8 @@ async function importBackup(file) {
         }
       } else text = await file.text();
     }
-    const parsed = JSON.parse(text);
+    let parsed;
+    try { parsed = JSON.parse(text); } catch (e) { if (file) throw e; return; }
     if (photos) {
       const referenced = new Set(backupPhotoIds(parsed));
       for (const id of photos.keys()) if (!referenced.has(id)) { showBanner('Restore stopped', 'Unrelated photos in backup'); return; }
