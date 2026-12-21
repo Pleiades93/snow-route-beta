@@ -8824,6 +8824,18 @@
     "parts/whatsnew.js": "8a6420bdd724b12fe0d12acbc62f2c22df9f17bc2a7e9878e21a01c2addce6d4"
    },
    "issued": "2026-12-20 before first push"
+  },
+  {
+   "id": "iphone-launch-1334",
+   "kind": "no-cut",
+   "reason": "Only the latest release note changes in parts. All launch staging lives in the service worker.",
+   "changed": [
+    "parts/whatsnew.js"
+   ],
+   "files": {
+    "parts/whatsnew.js": "9bc42d3dc431c04f266c7264e4931d49134accf86d20854be5e6ed91e8e2bbef"
+   },
+   "issued": "2026-12-20 before first push"
   }
  ]
 }

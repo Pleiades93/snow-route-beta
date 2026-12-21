@@ -171,6 +171,95 @@ async function mapFetch(r, e) { // Beta 1.94 (audit F-03): map data is served fr
   if (u.pathname.endsWith('.json') || u.pathname.includes('/styles/')) return netFirst(r, TILES);
   return cacheFirst(r, TILES, e);
 }
+// Run inside the small blue document. Read the exact page selected by netFirst without another network request.
+async function startOnBlue() {
+  const {scope, digest, cache} = document.currentScript.dataset;
+  const fallback = () => {
+    const url = new URL(location.href);
+    url.searchParams.set('fullLaunch', '1');
+    location.replace(url);
+  };
+  const deadline = setTimeout(fallback, 10000);
+  try {
+    const ready = new Promise(resolve => {
+      const backup = setTimeout(resolve, 1800);
+      let first, frames = 0;
+      function settle(now) {
+        if (document.hidden) { first = undefined; frames = 0; }
+        else {
+          if (first === undefined) first = now;
+          if (++frames >= 4 && now - first >= 80) {
+            clearTimeout(backup);
+            setTimeout(resolve, 0);
+            return;
+          }
+        }
+        requestAnimationFrame(settle);
+      }
+      requestAnimationFrame(settle);
+    });
+    const page = await caches.match(scope, {cacheName: cache});
+    const bytes = await page.arrayBuffer();
+    const hash = await crypto.subtle.digest('SHA-384', bytes);
+    if (btoa(String.fromCharCode(...new Uint8Array(hash))) !== digest) throw Error('Launch version changed');
+    await ready;
+    const template = document.createElement('template');
+    template.innerHTML = new TextDecoder().decode(bytes);
+    const content = template.content;
+    const scripts = Array.from(content.querySelectorAll('script'));
+    const css = content.querySelector('link[rel="stylesheet"]');
+    const style = content.querySelector('style');
+    if (scripts.length !== 4 || !css || !style) throw Error('Unexpected launch document');
+    for (const script of scripts) script.remove();
+    for (const tag of Array.from(content.children)) if (tag.matches('meta,title,link')) tag.remove();
+    function activate(old, parent) {
+      const script = document.createElement('script');
+      for (const attr of old.attributes) script.setAttribute(attr.name, attr.value);
+      if (!old.hasAttribute('src')) script.textContent = old.textContent;
+      parent.append(script);
+    }
+    activate(scripts.shift(), document.head);
+    document.head.append(css, style);
+    document.body.replaceChildren(content);
+    for (const script of scripts) activate(script, document.body);
+    clearTimeout(deadline);
+  } catch {
+    clearTimeout(deadline);
+    fallback();
+  }
+}
+
+// Keep the original CSP hashes and permit only the extra launcher and its background.
+async function blueLaunch(response) {
+  if (!response.ok || response.redirected || !response.headers.get('content-type')?.includes('text/html')) return response;
+  try {
+    const bytes = await response.clone().arrayBuffer();
+    const page = new TextDecoder().decode(bytes);
+    const end = page.indexOf('</head>');
+    if (end < 0 || !page.includes('class="boot chromeheld"') || !page.includes('id="snowCv"')) return response;
+    const css = 'html.boot,html.boot body{margin:0;height:100%;height:100lvh;overflow:hidden;background:#2139c0 linear-gradient(135deg,#3d65ef,#1b2fb6)}';
+    const js = '(' + startOnBlue.toString() + ')()';
+    async function hash(input) {
+      const digest = await crypto.subtle.digest('SHA-384', input);
+      return btoa(String.fromCharCode(...new Uint8Array(digest)));
+    }
+    const [digest, script, style] = await Promise.all([bytes, new TextEncoder().encode(js), new TextEncoder().encode(css)].map(hash));
+    const head = page.slice(0, end)
+      .replace(/<script>[\s\S]*?<\/script>|<style>[\s\S]*?<\/style>|<link rel="stylesheet"[^>]*>/g, '')
+      .replace('<meta charset="UTF-8">', '$&<meta name="color-scheme" content="dark">')
+      .replace('script-src ', "script-src 'sha384-" + script + "' ")
+      .replace('style-src-elem ', "style-src-elem 'sha384-" + style + "' ");
+    if (!head.includes(script) || !head.includes(style) || head.length > 8192) return response;
+    const body = `<style>${css}</style></head><body><script data-scope="${self.registration.scope}" data-cache="${CACHE}" data-digest="${digest}">${js}</script></body></html>`;
+    const headers = new Headers(response.headers);
+    for (const name of ['content-length', 'content-encoding', 'etag', 'last-modified']) headers.delete(name);
+    headers.set('Cache-Control', 'no-store');
+    return new Response(head + body, {headers});
+  } catch {
+    return response;
+  }
+}
+
 self.addEventListener('fetch', e => {
   const r = e.request;
   if (r.method !== 'GET') return;
@@ -179,6 +268,12 @@ self.addEventListener('fetch', e => {
   const mapHost = u.hostname === 'tiles.basemaps.cartocdn.com' || u.hostname === 'protomaps.github.io'; // Beta 1.33: Protomaps tiles (CARTO-hosted) + glyphs/sprites; the styles themselves are embedded in the page
   if (u.origin === self.location.origin && u.searchParams.has('updprobe')) { e.respondWith(fetch(r)); return; } // Beta 1.150 (security-audit fix round, finding update-check-reports-cached-copy-as-server-copy): the Settings update check must hear the SERVER, not this worker - the generic same-origin branch below (netFirst) substitutes the cached shell on any error status, rejection or stall, so the check reported 'Up to date' from the cache when the server never answered. A probe request is answered by the network itself or fails as a network error, and its response is never cached
   if (u.origin === self.location.origin && u.searchParams.has('updnav')) { e.respondWith(updNav(r, CACHE)); return; } // Beta 1.221 gate fix (Codex P2, PR #98): the Update reload navigation carries updnav - it follows the probe's confirmation, so it takes updNav's network path (see updNav), never netFirst's early cached serve
+  const scope = self.registration.scope;
+  if (r.mode === 'navigate' && (bare(r.url) === scope || bare(r.url) === scope + 'index.html') &&
+      /iPhone/.test(self.navigator?.userAgent) && !u.searchParams.has('fullLaunch')) {
+    e.respondWith(netFirst(r, CACHE, e).then(blueLaunch));
+    return;
+  }
   if (mapHost) e.respondWith(mapFetch(r, e));
   else if (u.hostname === 'unpkg.com' || u.hostname === 'cdn.jsdelivr.net') e.respondWith(cacheFirst(r, CACHE));
   else if (r.mode === 'navigate' || u.origin === self.location.origin) e.respondWith(netFirst(r, CACHE, e));
