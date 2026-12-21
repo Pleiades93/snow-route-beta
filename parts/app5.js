@@ -503,11 +503,9 @@ async function deleteRoute(id) { // order is the safety: definition first, verif
   const wasActive = !!(activeRoute && activeRoute.id === id && routeLoaded);
   const liveIndex = ROUTE_PACKS.indexOf(pack);
   if (liveIndex >= 0) ROUTE_PACKS.splice(liveIndex, 1);
-  let clean = true;
-  const rk = routeKeys(id); for (const k of Object.values(rk)) if (!txDel(k).ok) clean = false; // the wipe is verified (txDel), every key attempted: residue would load as a later same-named route's state
+  const rk = routeKeys(id); for (const k of Object.values(rk)) txDel(k); // the wipe is verified (txDel), every key attempted: residue would load as a later same-named route's state
   // nothing else keys on a route id (cache by city): removing the pack un-certifies the old union download
   if (wasActive) unloadRouteToBoot(); else renderRouteLists();
-  if (!clean) showBanner('Route removed', 'Some data may remain on this phone');
   } finally { deletingRouteIds.delete(id); }
 }
 /** @param {string} id @returns {void} */

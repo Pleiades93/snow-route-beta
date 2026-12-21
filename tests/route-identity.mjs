@@ -69,9 +69,10 @@ test('a failed wipe cannot give a new route old notes', async () => {
   routes.push({id:'north'});
   slots.set('north.notes','old');
   await remove('north');
-  assert.ok(banners.length);
+  assert.equal(banners.length,0);
   await save();
   assert.equal(db.has('north'),false);
+  assert.equal(banners[0][0],"Route not saved");
   assert.equal(routes.length,0);
 });
 

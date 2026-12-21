@@ -82,7 +82,7 @@
 
 ## Beta 1.335 — 2026-12-21
 
-- Protect existing routes on save and keep the right routes when deletions overlap. Warn on incomplete cleanup.
+- Protect existing routes on save and keep the right routes when deletions overlap. Block reuse of uncleared route data.
 - Plus 0 maintenance PRs since Beta 1.334.
 
 ## Beta 1.334 — 2026-12-20
