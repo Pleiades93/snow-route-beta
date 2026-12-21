@@ -10,9 +10,9 @@ function section(part, start, end = '\n}') {
   return source.slice(a, b + (end === '\n}' ? 2 : 0));
 }
 
-function scenario() {
+function scenario(failedReads = 0) {
   const db = new Map(), slots = new Map(), routes = [], banners = [];
-  const init = Function('db','slots','ROUTE_PACKS','banners', `
+  const init = Function('db','slots','ROUTE_PACKS','banners','failedReads', `
     const SHIPPED_PACK_IDS = new Set(['5w']), activeRoute = null, routeLoaded = true;
     const showBanner = (...args) => banners.push(args), idEq = id => p => p.id === id;
     const $ = () => ({value:'North'}), draft = {primaries:[],osmNames:{}}, crCov = null;
@@ -26,7 +26,7 @@ function scenario() {
     const showRmPane = noop, LS_GLOBAL = {}, preloadUrlList = () => [], packTileUrls = () => new Set();
     const upTx = async (_,f) => f({
       getAll:()=>[], add:r=>db.has(r.id)?UP_TX_FAILED:db.set(r.id,r),
-      put:r=>db.set(r.id,r), get:k=>db.get(k), delete:k=>db.delete(k)
+      put:r=>db.set(r.id,r), get:k=>failedReads-- > 0 ? UP_TX_FAILED : db.get(k), delete:k=>db.delete(k)
     });
     ${section('create-packs','function readUserPacks()')}
     ${section('create-packs','const UP_READ_FAILED', 'function upIdbOpen')}
@@ -38,7 +38,7 @@ function scenario() {
     ${section('create-packs','async function initUserPacks')}
     return {init:initUserPacks,save:saveDraftRoute,remove:deleteRoute,upPut};
   `);
-  return {db,slots,routes,banners,...init(db,slots,routes,banners)};
+  return {db,slots,routes,banners,...init(db,slots,routes,banners,failedReads)};
 }
 
 test('an unseen stored route survives a same-name save and a retry succeeds', async () => {
@@ -105,4 +105,24 @@ test('duplicate deletion and legacy write failure preserve the pack', async () =
   await Promise.all([first,second]);
   assert.deepEqual(db.get('north'),{id:'north'});
   assert.equal(routes.length,1);
+});
+
+test('retry verifies a committed insert after a read failure without rewriting it', async () => {
+  const {db,routes,save} = scenario(1);
+  await save();
+  const inserted = db.get('north');
+  assert.ok(inserted);
+  assert.equal(routes.length,0);
+  await save();
+  assert.equal(routes.length,1);
+  assert.equal(db.get('north'),inserted);
+});
+
+test('retry refuses a different route that replaced the unverified insert', async () => {
+  const {db,routes,save} = scenario(1);
+  await save();
+  db.set('north',{id:'north',name:'Other'});
+  await save();
+  assert.equal(routes.length,0);
+  assert.equal(db.get('north').name,'Other');
 });

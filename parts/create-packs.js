@@ -45,11 +45,12 @@ for (const rec of all) if (rec && typeof rec === 'object' && typeof rec.id === '
 // one pack: the pack, null when absent, UP_READ_FAILED when the read itself failed - the distinction is the point
 /** @param {string} id @returns {Promise<any>} */
 async function upGet(id) { const rec = await upTx('readonly', st => st.get(id)); if (rec === UP_TX_FAILED) return UP_READ_FAILED; return rec === undefined ? null : rec; }
-/** @param {string} id @param {RoutePack} pack @param {boolean} [createOnly] @returns {Promise<boolean>} */
-async function upPut(id, pack, createOnly = false) { const rec = { ...pack, id };
+/** @param {string} id @param {RoutePack} pack @param {boolean} [createOnly] @param {() => void} [onUnverified] @returns {Promise<boolean>} */
+async function upPut(id, pack, createOnly = false, onUnverified) { const rec = { ...pack, id };
 const w = await upTx('readwrite', st => createOnly ? st.add(rec) : st.put(rec));
 if (w === UP_TX_FAILED) return false;
 const back = await upGet(id);
+if (back === UP_READ_FAILED && onUnverified) onUnverified();
 return !!back && back !== UP_READ_FAILED && upCanon(back) === upCanon(rec);
 } // a created-route write counts only when the record reads back content-equal - the gate every caller refuses on
 /** @param {string} id @returns {Promise<boolean>} */
