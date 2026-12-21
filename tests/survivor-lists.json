@@ -8913,6 +8913,27 @@
    "issued": "2026-12-21 before browser regression follow-up"
   },
   {
+   "id": "audit-program-08",
+   "kind": "cut",
+   "surface": "Reuse the street count from the sorted clean detail list",
+   "cut": "Reuse the street count from the sorted clean detail list",
+   "changed": [
+    "parts/app3.js"
+   ],
+   "rows": [
+    {
+     "check": "tests/proof/proof-audit-08.mjs",
+     "case": "clean detail reuses filtered order without a second count pass",
+     "observes": "clean detail reuses filtered order without a second count pass",
+     "behaviour": "Reuse the street count from the sorted clean detail list"
+    }
+   ],
+   "files": {
+    "parts/app3.js": "60dcdd5954a86c40499b24a913d82a94a0b399691b42521c13adbb14f013f4ad"
+   },
+   "issued": "2026-12-21 review draft"
+  },
+  {
    "id": "audit-program-07",
    "kind": "cut",
    "surface": "Avoid loading photos into a view that has already closed",
@@ -9509,6 +9530,29 @@
    "files": {
     "parts/app3.js": "4aad10b5e09806aa1eac1d7d53e647de0620ffc4bad86e44f298d5b3ee1e9ccb",
     "parts/whatsnew.js": "cf18091589013b1e973268d5a0892f7f2f23b3f3476b358f06b22f8fc71232b1"
+   },
+   "issued": "2026-12-21 Muse takeover merge (Andrew-ordered round) - re-issue on the merged tree"
+  },
+  {
+   "id": "audit-08-merge-survivors",
+   "kind": "cut",
+   "surface": "Reuse the street count from the sorted clean detail list",
+   "cut": "Reuse the street count from the sorted clean detail list",
+   "changed": [
+    "parts/app3.js",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "check": "tests/proof/proof-audit-08.mjs",
+     "case": "clean detail reuses filtered order without a second count pass",
+     "observes": "clean detail reuses filtered order without a second count pass",
+     "behaviour": "Reuse the street count from the sorted clean detail list"
+    }
+   ],
+   "files": {
+    "parts/app3.js": "d287f1584f3c59b6e7056b5914403a157fde7ea5d8e51a4dd00b2f293360e924",
+    "parts/whatsnew.js": "6041fc0042159fbc180fd11bacab64b9103cd2c473f76fe1d812c6462a760ebd"
    },
    "issued": "2026-12-21 Muse takeover merge (Andrew-ordered round) - re-issue on the merged tree"
   }

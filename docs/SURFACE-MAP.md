@@ -6,6 +6,8 @@ and the rule that governs it. Seeded from the snow surface census of
 surface change - briefs reference this map when a change touches a
 surface.
 
+Audit 08 (2026-12-21) — Previous cleans uses the displayed street list for its count. Layout and order stay unchanged. No new snow surfaces.
+
 Audit 07 (2026-12-21) — Closed photo grids and replaced previews ignore pending image loads. No new snow surfaces.
 
 Audit 06 (2026-12-21) — Map updates skip repeated empty selections. The first clear and layer order stay unchanged. No new snow surfaces.

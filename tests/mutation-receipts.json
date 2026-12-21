@@ -9345,6 +9345,19 @@
    "issued": "2026-12-20"
   },
   {
+   "id": "audit-08-bite-08",
+   "check": "tests/proof/proof-audit-08.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-audit-08.mjs": "087cc60fec8000355cf2997ebb2a6b5ff482bb344fb755ed508b2edfa0fd604d",
+    "parts/app3.js": "60dcdd5954a86c40499b24a913d82a94a0b399691b42521c13adbb14f013f4ad"
+   },
+   "mutation": "Recount the detail items after filtering them for display.",
+   "red": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:",
+   "green": "Unmodified draft passed node tests/proof/proof-audit-08.mjs with exit 0.",
+   "issued": "2026-12-21 audit draft"
+  },
+  {
    "id": "audit-07-bite-07",
    "check": "tests/proof/proof-audit-07.mjs",
    "kind": "mutation",
@@ -9696,6 +9709,19 @@
    "mutation": "Allocate an object URL after the tile is detached (the photoTile load drops its isConnected guard), applied to the merged tree",
    "red": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal: 1 !== 0 (one URL allocated for a detached tile), exit 1",
    "green": "PASS: detached photo tiles allocate no URL and live tiles release once, exit 0 on the merged tree",
+   "issued": "2026-12-21 Muse takeover merge (Andrew-ordered round)"
+  },
+  {
+   "id": "audit-08-merge-bite",
+   "check": "tests/proof/proof-audit-08.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-audit-08.mjs": "087cc60fec8000355cf2997ebb2a6b5ff482bb344fb755ed508b2edfa0fd604d",
+    "parts/app3.js": "d287f1584f3c59b6e7056b5914403a157fde7ea5d8e51a4dd00b2f293360e924"
+   },
+   "mutation": "Recount the detail items after filtering them for display (detail returns this.count(h) instead of the filtered list length), applied to the merged tree",
+   "red": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal: 2 !== 0 (the count pass ran twice, once per detail call), exit 1",
+   "green": "PASS: clean detail reuses filtered order without a second count pass, exit 0 on the merged tree",
    "issued": "2026-12-21 Muse takeover merge (Andrew-ordered round)"
   }
  ]
