@@ -8930,8 +8930,8 @@
     }
    ],
    "files": {
-    "parts/create-packs.js": "8d99ac9da0a651a18cfabd87f8f0ba3db5af562578cc34557c836ca7ee80128e",
-    "parts/create-save.js": "6118b9aa575752f155ba3512dbafb1964b9b90e1e08ae3b2a59eaecd54577950"
+    "parts/create-packs.js": "9eb60f690959dfd3cf1e388497697a8bb36e455cc957f2dd9e0a2aba60e5de8f",
+    "parts/create-save.js": "91f0ff790df9215079d43e9bba642bf226acd4fed5dbe31f8a16a3e4231c48bf"
    },
    "issued": "2026-12-21 review draft"
   }

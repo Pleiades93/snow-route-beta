@@ -201,12 +201,16 @@ function computeBoundaryEnds(roads, allStreets) {
   return out;
 }
 // ===== dead ends ===== no junction, no boundary end, and the street's geometry terminates there; the join IS the end
-/** @param {RoadsMap} roads @param {RoadsMap} allStreets @param {Record<string,number[][]>} [knownBoundary] @returns {Record<string,number[][]>} */
-function computeDeadEnds(roads, allStreets, knownBoundary) {
+/** @param {RoadsMap} roads @param {RoadsMap} allStreets @returns {Record<string,number[][]>} */
+function computeDeadEnds(roads, allStreets) {
+  if (!roads || !allStreets) return {};
+  const boundary = computeBoundaryEnds(roads, allStreets);
+  return deadEndsFromBoundary(roads, allStreets, boundary);
+}
+/** @param {RoadsMap} roads @param {RoadsMap} allStreets @param {Record<string,number[][]>} boundary @returns {Record<string,number[][]>} */
+function deadEndsFromBoundary(roads, allStreets, boundary) {
   const out = /** @type {Record<string,number[][]>} */ ({});
-  if (!roads || !allStreets) return out;
   const routeNames = Object.keys(roads);
-  const boundary = knownBoundary ?? computeBoundaryEnds(roads, allStreets);
   const runsOf = makeRunsOf(roads);
   for (const n of routeNames) {
     const ownNames = Object.keys(allStreets).filter(m => m === n || m.startsWith(n + ' ') || n.startsWith(m + ' ')); // exact name first: a draft's full-name key IS a route name and must not be vetoed by route membership

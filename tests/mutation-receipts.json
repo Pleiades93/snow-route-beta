@@ -9345,17 +9345,32 @@
    "issued": "2026-12-20"
   },
   {
-   "id": "audit-05-bite-05",
+   "id": "audit-05-proof-1267-reuse",
+   "check": "tests/proof/proof-1267.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-1267.mjs": "b1d7044e2c2ed246f1a179f2a1500135a2b7a5ec53d2586f9de7b081c1f532b6",
+    "parts/create-save.js": "91f0ff790df9215079d43e9bba642bf226acd4fed5dbe31f8a16a3e4231c48bf",
+    "parts/create-packs.js": "9eb60f690959dfd3cf1e388497697a8bb36e455cc957f2dd9e0a2aba60e5de8f"
+   },
+   "mutation": "Replace the boundary-aware call in create-save with the original two-argument computation.",
+   "red": "The save call-site assertion fails on the repeated scan.",
+   "green": "Clean code passes the endpoint proof using the shared calculation.",
+   "issued": "2026-12-21"
+  },
+  {
+   "id": "audit-05-proof-audit-05-reuse",
    "check": "tests/proof/proof-audit-05.mjs",
    "kind": "mutation",
    "files": {
-    "tests/proof/proof-audit-05.mjs": "bda42cbad0fce48c3fb769a74499b0ff3696aa01cebcd272ed995f8e2e3cfddb",
-    "parts/create-save.js": "6118b9aa575752f155ba3512dbafb1964b9b90e1e08ae3b2a59eaecd54577950"
+    "tests/proof/proof-audit-05.mjs": "fb76e40035a389796572a5f976dfd70b3ff2988f45afbd896ded2d52be86040c",
+    "parts/create-save.js": "91f0ff790df9215079d43e9bba642bf226acd4fed5dbe31f8a16a3e4231c48bf",
+    "parts/create-packs.js": "9eb60f690959dfd3cf1e388497697a8bb36e455cc957f2dd9e0a2aba60e5de8f"
    },
-   "mutation": "Drop the existing boundary result at the save call site.",
-   "red": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /computeDeadEnds\\(roads, all, be\\)/. Input:",
-   "green": "Unmodified draft passed node tests/proof/proof-audit-05.mjs with exit 0.",
-   "issued": "2026-12-21 audit draft"
+   "mutation": "Replace the boundary-aware call in create-save with the original two-argument computation.",
+   "red": "The save call-site assertion fails on the repeated scan.",
+   "green": "Clean code passes the endpoint proof using the shared calculation.",
+   "issued": "2026-12-21"
   }
  ]
 }

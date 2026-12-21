@@ -12,9 +12,9 @@ const code = ['MLAT'].map(k => app.split('\n').find(l => l.startsWith('const ' +
 const compute = Function(code + `
 return (roads, city, reuse) => {
   const be = computeBoundaryEnds(roads, city);
-  return [be, computeDeadEnds(roads, city, reuse ? be : undefined)];
+  return [be, reuse ? deadEndsFromBoundary(roads, city, be) : computeDeadEnds(roads, city)];
 };`)();
-assert.match(part('create-save'), /computeDeadEnds\(roads, all, be\)/);
+assert.match(part('create-save'), /deadEndsFromBoundary\(roads, all, be\)/);
 const roads = Function(part('data') + ';return ROUTE_PACKS[0].roads')();
 const city = JSON.parse(read('packs/vaughan.json')).streets;
 const times = [[],[]];

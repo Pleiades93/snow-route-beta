@@ -19908,7 +19908,8 @@
    "anchors": {
     "functions": [
      "computeDeadEnds",
-     "computeBoundaryEnds"
+     "computeBoundaryEnds",
+     "deadEndsFromBoundary"
     ],
     "elements": [],
     "guards": []
@@ -19933,9 +19934,16 @@
      "note": "tests/proof/proof-audit-05.mjs \u2014 boundary reuse preserves complete endpoint records"
     },
     {
-     "id": "caller:computeDeadEnds:parts/create-save.js:crSaveBtn:click",
+     "id": "caller:deadEndsFromBoundary:parts/create-packs.js:computeDeadEnds",
      "kind": "caller",
-     "source": "derived: call-site scan of parts/ - computeDeadEnds() is called from crSaveBtn:click in parts/create-save.js",
+     "source": "derived: call-site scan of parts/ - deadEndsFromBoundary() is called from computeDeadEnds in parts/create-packs.js",
+     "status": "covered",
+     "note": "tests/proof/proof-audit-05.mjs \u2014 boundary reuse preserves complete endpoint records"
+    },
+    {
+     "id": "caller:deadEndsFromBoundary:parts/create-save.js:crSaveBtn:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - deadEndsFromBoundary() is called from crSaveBtn:click in parts/create-save.js",
      "status": "covered",
      "note": "tests/proof/proof-audit-05.mjs \u2014 boundary reuse preserves complete endpoint records"
     }
@@ -19950,9 +19958,9 @@
     "parts/create-cache.js": "8d0e79fe4756db53410a9e1ba75e3a95265630b2a0c919b41fa1f5ec905e5f23",
     "parts/create-citydata.js": "b674f7b1b2066d46ac79cdf20658d5ba71ec4b5e0616f0ef92853486080248e1",
     "parts/create-fetch.js": "7c3688ffd0e8a83f88377548654d4c65c5e43c49fdf81c1945a208a161e65f7a",
-    "parts/create-packs.js": "8d99ac9da0a651a18cfabd87f8f0ba3db5af562578cc34557c836ca7ee80128e",
+    "parts/create-packs.js": "9eb60f690959dfd3cf1e388497697a8bb36e455cc957f2dd9e0a2aba60e5de8f",
     "parts/create-pick.js": "743de2b6f89613fdf49340cee6bd94e428a1a96abde3fa7e0b46f996f704b935",
-    "parts/create-save.js": "6118b9aa575752f155ba3512dbafb1964b9b90e1e08ae3b2a59eaecd54577950",
+    "parts/create-save.js": "91f0ff790df9215079d43e9bba642bf226acd4fed5dbe31f8a16a3e4231c48bf",
     "parts/data.js": "b0ba66e297ee43e1caa4339ee607775ebf38cfeafd5c15bd8c0efcc0fae75545",
     "parts/engine.js": "49d3952588fbb194fb44b1a3e7097e8ee2c4b24d5c3d0c9781fee2e4dd7e879b",
     "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
