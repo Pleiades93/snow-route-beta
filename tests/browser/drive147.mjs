@@ -2,47 +2,7 @@ import { launchDrive, finish, bootThrough } from './harness.mjs';
 const { proc, ev, consoleLog, sleep, poll } = await launchDrive();
 await bootThrough(ev, poll); // boots end at the route menu - click through to a loaded route
 
-// drive147: Beta 1.102, architecture Phase 4 (C3) - boot reconciliation of an
-// interrupted finish (CG-196-04, deferred by the round-196 audit loop to this
-// phase). A finish killed between its gates runs no rollback; at boot
-// (loadRouteState): board still marked -> remove the duplicate archive entry,
-// the run resumes intact; board already cleared -> remove the start key, the
-// finish stands committed. Anything else - a different run's archive, no
-// archive, no active run - is left exactly as stored.
-// Beta 1.104 (round 103, CG-103-02): the match key is the archive entry's
-// dedicated run identity (runId, stamped by finishRun from the active run's
-// start), NOT startedAt - startedAt is the real work start and can predate
-// Start when a street was marked before Start was pressed (R6/R7). Matching
-// is strict: a previous run's identity never matches a new run (R3/R8), and
-// an entry with no identity (written before 1.104) is never reconciled (R9).
-// R10 proves finishRun stamps the identity while startedAt keeps the
-// pre-Start mark; R11 proved CG-103-01 (a finish can never evict its own
-// incoming archive entry) - Beta 1.167 retired the cap entirely, and R11
-// now proves the stronger contract: NOTHING is evicted, ever.
-//
-// Test-suite restructure (2026-11-09): REWRITTEN table-driven, and drive167
-// absorbed. The old drive ran R1-R9 as nine virgin()+reboot() cycles (~20
-// app boots, 76.8 s) to exercise what is, at decision level, the pure
-// finishReconcileAction(startMs, lastMs, boardEmpty) (app1.js) plus its
-// no-run sibling finishReconcileNoRunAction. Now:
-//   Part 1 tables BOTH pure functions over their full case tables in-page
-//     (the R1-R9 / 167-A/B DECISIONS, incl. R8's identity-not-startedAt row:
-//     the function receives the entry's runId as its second argument - what
-//     loadRouteState passes - so a startedAt-shaped value is never its input).
-//   Part 2 runs R1-R9 END-TO-END through loadRouteState('5w') called
-//     in-page: seed() writes the same storage the old drive wrote (saveAll
-//     persists sides/done/times/via/notes/hist/start/cov), and
-//     loadRouteState re-reads it and reconciles - the identical code path a
-//     real boot takes, minus the reload and the menu click-through. Every
-//     original R assertion is preserved verbatim below.
-//   Part 3 keeps R10/R11 in-page (they never needed a reload).
-//   Part 4 is drive167 verbatim in scenario and assertion (the no-run
-//     finish, census C1): staged storage + a REAL reload, because its A3
-//     continues into a UI Finish (performReset) on the reconciled board.
-// The full battery's remaining real-boot coverage of this surface: R1/R2's
-// decisions are also reached by every other drive's ordinary boot (an
-// unreconciled signature would corrupt their premises loudly), and Part 4
-// keeps two true cold boots on the no-run branch.
+// CG-196-04 and CG-103-02: seed archive and board separately, then reconcile using runId even when work predates Start.
 const R = { checks: [] };
 const ok = (name, cond) => R.checks.push([name, cond === true]);
 const J = async (expr) => { const raw = await ev(`(() => { try { return JSON.stringify((${expr})); } catch (e) { return JSON.stringify({ __err: String(e && e.message || e) }); } })()`); return typeof raw === 'string' ? JSON.parse(raw) : {}; };
@@ -83,7 +43,9 @@ try {
     runStart = T; saveStart();
     history = ${entry ? JSON.stringify([entry]) : '[]'};
     if (${mark ? 'true' : 'false'}) { pieces.Velmar[0] = 1; pieceTimes.Velmar[0] = [new Date(T + 1800000).toISOString(), null]; }
-    saveAll();
+    if (!HIST.save() || !saveAll().ok || localStorage.getItem(LS.hist) !== JSON.stringify(history)) {
+      throw new Error('Interrupted Finish fixture did not persist the exact archive');
+    }
     return JSON.stringify({ T });
   })()`));
   };

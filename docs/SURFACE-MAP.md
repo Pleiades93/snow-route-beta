@@ -6,6 +6,14 @@ and the rule that governs it. Seeded from the snow surface census of
 surface change - briefs reference this map when a change touches a
 surface.
 
+ROUND 1.336 (2026-12-21) clarifies the existing Finish prompt
+and history warnings. Refused plans and invalid pasted JSON stay
+silent. Failed rollbacks retain their warnings. Takeover fix,
+same day: backup file refusals (an unreadable package, unrelated
+photos, a failed import) stay silent as well, matching the paste
+doorway and the Beta 1.296 silence contract.
+No new snow surfaces.
+
 ROUND 1.335 (2026-12-21) uses existing banners for unsafe
 route names and read failures. No new snow surfaces.
 
