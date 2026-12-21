@@ -993,7 +993,7 @@ $('xPre').addEventListener('click', async ev => {
     // the record carries both counts: union saved/total and this route's own subset, so completion accounts per route
     let routeSaved = saved, routeTotal = list.length;
     if (activeRoute) { const sub = packTileUrls(activeRoute); const confSet = new Set(confirmed); routeTotal = sub.size; routeSaved = 0; for (const u of sub) if (confSet.has(u)) routeSaved++; }
-    if (packCache && saved > 0) lsSet(LS.pre, JSON.stringify({ at: Date.now(), saved, total: list.length, routeSaved, routeTotal })) /* write-safe: historical only, never proves current coverage */;
+    lsSet(LS.pre, JSON.stringify({ at: Date.now(), saved, total: list.length, routeSaved, routeTotal })) /* write-safe: historical only, never proves current coverage */;
     if (packCache) packSizesSave(packSizes); // the press's weighed sizes persist for the next press (live keys only, by construction above)
     st.textContent = capHit ? 'Offline maps: saved ' + saved + ' of ' + list.length + ' files. Stopped at the ' + fmtStoreSize(OFFLINE_PACK_CAP_BYTES) + ' storage limit' : 'Offline maps: saved ' + saved + ' of ' + list.length + ' files (tiles are kept by the offline cache)'; // Beta 1.183 (storage audit §3 item 4): a cap stop is reported in the completion line's own idiom - the confirmed saved-so-far count plus the reason; what is already stored stays stored (a partial pack is a supported, disclosed state - Status renders it 'Partial')
   // when a download ends with Status on screen, its lines re-read the pack state it just wrote

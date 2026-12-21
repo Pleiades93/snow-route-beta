@@ -7,6 +7,9 @@ surface change - briefs reference this map when a change touches a
 surface.
 
 Audit 03 (2026-12-21) — Offline map downloads and boot migration share a fresh route check. Status shows Unverified with the last saved date when the cache is unavailable. Automatic updates defer once work starts.
+Takeover fix, same day: the preload record is again written on
+every completed download attempt, including one that saved
+nothing - the record is history, never proof of coverage.
 Launch artwork and snow are unchanged.
 
 ROUND 1.335 (2026-12-21) uses existing banners for unsafe

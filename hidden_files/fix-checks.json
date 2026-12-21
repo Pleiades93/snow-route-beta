@@ -4,7 +4,7 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "38d0bf57311d289a7d75654c03901e66c82208257966e7e906a80b632cc84654",
+  "subset_sha256": "601e8dfeab20ac38097be2e5965938d7f5a2ee0c638b73b7abdf57eb531e8cdb",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
@@ -4481,7 +4481,7 @@
   {
    "added": "2026-11-11",
    "file": "parts/app4.js",
-   "fix": "C-04: packState carries per-route counts and Status labels the union as the union, adding the active route's own share - the union total no longer wears one route's name. Re-pinned 2026-11-16 (Monday prune): Beta 1.183 added bytes to the route-counts return; the counts stand. Re-pinned 2026-12-21 (audit-series takeover, Andrew-ordered round): audit/03's Patch A tightened the completeness test to cached === total alongside the packState Unverified status; the counts stand.",
+   "fix": "C-04: packState carries per-route counts and Status labels the union as the union, adding the active route's own share - the union total no longer wears one route's name. Re-pinned 2026-11-16 (Monday prune): Beta 1.183 added bytes to the route-counts return; the counts stand. Re-pinned 2026-12-21 (audit-series takeover, Andrew-ordered round): audit/03's Patch A tightened the completeness test to cached === total alongside the packState Unverified status; the counts stand. Sequencing note, same day: audit/02 merges BEFORE audit/03 and legitimately carries the older >= literal, so the canonical pattern was sequenced back to >= for audit/02's fix push and restored to === immediately after that push landed; the registry can only pin one shape at a time.",
    "fix_id": "carbon-phase2",
    "id": "carbon-b170-c04-route-counts",
    "pattern": "return { total, cached, bytes, complete: total > 0 && cached === total, countsByRoute };",
