@@ -9343,6 +9343,19 @@
    "red": "Chromium 143 drive132 failed S6 only, 6/7 checks with no exceptions.",
    "green": "Restoring the static plow passed 7/7 with no exceptions using the same cached CDN assets.",
    "issued": "2026-12-20"
+  },
+  {
+   "id": "audit-05-bite-05",
+   "check": "tests/proof/proof-audit-05.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-audit-05.mjs": "bda42cbad0fce48c3fb769a74499b0ff3696aa01cebcd272ed995f8e2e3cfddb",
+    "parts/create-save.js": "6118b9aa575752f155ba3512dbafb1964b9b90e1e08ae3b2a59eaecd54577950"
+   },
+   "mutation": "Drop the existing boundary result at the save call site.",
+   "red": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /computeDeadEnds\\(roads, all, be\\)/. Input:",
+   "green": "Unmodified draft passed node tests/proof/proof-audit-05.mjs with exit 0.",
+   "issued": "2026-12-21 audit draft"
   }
  ]
 }
