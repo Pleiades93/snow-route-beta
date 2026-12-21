@@ -9343,6 +9343,32 @@
    "red": "Chromium 143 drive132 failed S6 only, 6/7 checks with no exceptions.",
    "green": "Restoring the static plow passed 7/7 with no exceptions using the same cached CDN assets.",
    "issued": "2026-12-20"
+  },
+  {
+   "id": "audit-03-bite-03",
+   "check": "tests/proof/proof-audit-03.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-audit-03.mjs": "edbd8e7f71700faf424f408f2949e857a5cfd2952a0eda4c322afc9fc9692bfb",
+    "parts/app5.js": "1aaf7170ff64f28366f9e6fa56b9e3a5bd143efc169816f865d31b02c3e571d5"
+   },
+   "mutation": "Let migration proceed with an unverified manifest.",
+   "red": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:",
+   "green": "Unmodified draft passed node tests/proof/proof-audit-03.mjs with exit 0.",
+   "issued": "2026-12-21 audit draft"
+  },
+  {
+   "id": "audit-03-bite-sw",
+   "check": "tests/sw.test.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/sw.test.mjs": "af2c328eb8ee01022777ce1286946b1e0ddf6b840e5e498ed9931cdea7269bd5",
+    "src/sw.js": "00e338ff2fdd17fa1b7623ca4f55741db6bda40a24c73a97fab99945d30442cc"
+   },
+   "mutation": "Accept maintenance documents without checking application structure.",
+   "red": "FAIL  unsafe response retains both working pages",
+   "green": "Unmodified draft passed node tests/sw.test.mjs with exit 0.",
+   "issued": "2026-12-21 audit draft"
   }
  ]
 }
