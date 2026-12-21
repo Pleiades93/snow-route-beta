@@ -863,7 +863,7 @@ function photoTile(ref, tapFn) { // one square tile: the photo fills it (grids c
   const d = document.createElement('div'); d.className = 'phTile phPic';
   const img = document.createElement('img'); img.alt = ''; d.appendChild(img);
   const chip = document.createElement('span'); chip.className = 'phTime'; chip.textContent = fmtClock(new Date(ref.at)); d.appendChild(chip);
-  phGet(/** @type {string} */ (ref.id)).then(rec => { if (rec && rec !== UP_READ_FAILED && rec.blob) { const u = URL.createObjectURL(rec.blob); /** @type {any} */ (d)._phUrl = u; img.src = u; } });
+  phGet(/** @type {string} */ (ref.id)).then(rec => { if (d.isConnected && rec && rec !== UP_READ_FAILED && rec.blob) { const u = URL.createObjectURL(rec.blob); /** @type {any} */ (d)._phUrl = u; img.src = u; } });
   d.addEventListener('click', ev => { ev.stopPropagation(); tapFn(ref); }); // a tile tap opens the preview only: it must not toggle the street row shut underneath
   return d;
 }
@@ -906,12 +906,12 @@ let pvCtx = /** @type {{ listFn: () => NoteEntry[], del: (ref: NoteEntry) => Pro
   pvArmed = false, pvArmedAt = NaN, pvTimer = 0, pvUrl = /** @type {string|null} */ (null);
 /** @param {() => NoteEntry[]} listFn @param {NoteEntry} ref @param {(ref: NoteEntry) => Promise<void>} del @returns {void} */
 function openPhotoPreview(listFn, ref, del) {
-  pvCtx = { listFn, del }; pvRef = ref; pvDisarm();
+  const request = { listFn, del }; pvCtx = request; pvRef = ref; pvDisarm();
   const view = $('photoView'); view.classList.remove('pvOff');
   const img = /** @type {any} */ ($('pvPhoto')); img.removeAttribute('src');
   $('pvMiss').style.display = 'none';
   if (pvUrl) { URL.revokeObjectURL(pvUrl); pvUrl = null; }
-  phGet(/** @type {string} */ (ref.id)).then(rec => { if (!pvCtx || !pvRef || pvRef.id !== ref.id) return; // a stale load never paints over a newer preview
+  phGet(/** @type {string} */ (ref.id)).then(rec => { if (pvCtx !== request || pvRef !== ref) return;
     if (rec && rec !== UP_READ_FAILED && rec.blob) { pvUrl = URL.createObjectURL(rec.blob); img.src = pvUrl; }
     else $('pvMiss').style.display = ''; // the record says a photo was here; the file is gone - say so, never fake the picture
   });
