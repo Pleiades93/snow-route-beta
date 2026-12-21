@@ -9369,6 +9369,19 @@
    "red": "FAIL  unsafe response retains both working pages",
    "green": "Unmodified draft passed node tests/sw.test.mjs with exit 0.",
    "issued": "2026-12-21 audit draft"
+  },
+  {
+   "id": "audit-03-legacy",
+   "check": "tests/proof/proof-pack-cache-c01.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-pack-cache-c01.mjs": "d10a62afa5db09f5827f65c5d91c0c53d0accc38495f55abb107d9e8877dc69c",
+    "parts/app4.js": "e53a2f0a8347fa1a92419279de064a023a80e3568c8c38bf5e9269cec54489b6"
+   },
+   "mutation": "Omit legacy records from the manifest coverage check.",
+   "red": "FAIL: legacy route outside the manifest keeps its tile",
+   "green": "All cache scenarios pass with both stored and legacy records checked.",
+   "issued": "2026-12-21"
   }
  ]
 }

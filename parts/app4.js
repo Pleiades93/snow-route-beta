@@ -905,15 +905,18 @@ async function freshPackManifest() {
   try {
     const stored = await upGetAll(), legacy = readUserPacks();
     if (registration.state === 'done' && stored && legacy) {
-      pruneProven = [stored, legacy].every(records => Object.keys(records).every(id => {
-        const v = normalizePack(records[id], {});
-        if (!v.ok) return false;
-        v.pack.id = id;
-        for (const url of packTileUrls(v.pack)) if (!want.has(hrefOf(url))) return false;
-        return true;
-      }));
+      for (const storedNow of [stored, legacy]) {
+        pruneProven = Object.keys(storedNow).every(id => { const nv = normalizePack(storedNow[id],
+      {});
+          if (!nv.ok) return false;
+          nv.pack.id = id;
+          for (const url of packTileUrls(nv.pack)) if (!want.has(hrefOf(url))) return false;
+          return true;
+        });
+        if (!pruneProven) break;
+      }
     }
-  } catch (e) { /* leave unverified tiles intact */ }
+  } catch (e) { pruneProven = false; }
   return { list, pruneProven };
 }
 $('xPre').addEventListener('click', async ev => {
