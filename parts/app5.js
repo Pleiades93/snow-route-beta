@@ -474,10 +474,14 @@ function unloadRouteToBoot() { // route deleted while active: return to the boot
   renderRouteLists();
   syncWake();
 }
+const deletingRouteIds = new Set();
 /** @param {string} id @returns {Promise<void>} */
 async function deleteRoute(id) { // order is the safety: definition first, verified (failure touches nothing); then unregister, wipe, picker, re-render
   const ix = ROUTE_PACKS.findIndex(idEq(id)); if (ix < 0) return;
   const pack = ROUTE_PACKS[ix];
+  if (deletingRouteIds.has(id)) return;
+  deletingRouteIds.add(id);
+  try {
   if (SHIPPED_PACK_IDS.has(id)) { // the shipped step (1): the tombstone write, verified before anything is wiped, on the same storage-outcome contract
     const dead = readShippedDeleted(); // strict: a tombstone record that cannot be read is never rewritten blind
     if (dead === null) { showBanner('Route not deleted', 'It stays in your list'); return; }
@@ -486,18 +490,23 @@ async function deleteRoute(id) { // order is the safety: definition first, verif
     const legacy = readUserPacks(); // strict: an unreadable legacy record is never rewritten blind - one deletion must never cost every created route
     if (legacy === null) { showBanner('Route not deleted', 'It stays in your list'); return; }
     if (!(await upDel(id))) { showBanner('Route not deleted', 'It stays in your list'); return; } // removal is verified before any wipe: a route whose definition survived keeps its data and its row
-    if (legacy[id]) {
-      const shadow = { ...legacy }; delete shadow[id];
-      const okShadow = Object.keys(shadow).length ? (lsSet(USERPACKS_KEY, JSON.stringify(shadow)) && !(readUserPacks() || {})[id]) : (lsDel(USERPACKS_KEY) && localStorage.getItem(USERPACKS_KEY) === null);
-      if (!okShadow) { await upPut(id, pack) /* write-safe: the legacy record still holds the route and re-drains on boot */; showBanner('Route not deleted', 'It stays in your list'); return; }
+    const current = readUserPacks();
+    if (current === null || Object.prototype.hasOwnProperty.call(current, id)) {
+      const shadow = { ...current }; delete shadow[id];
+      const wrote = current && (Object.keys(shadow).length ? lsSet(USERPACKS_KEY, JSON.stringify(shadow)) : lsDel(USERPACKS_KEY));
+      const back = wrote && readUserPacks();
+      const okShadow = back && upCanon(back) === upCanon(shadow);
+      if (!okShadow) { await upPut(id, pack, true) /* write-safe: the legacy record still holds the route and re-drains on boot */; showBanner('Route not deleted', 'It stays in your list'); return; }
     }
   }
   delete userPackCache[id]; // the backup picture joins the commit
   const wasActive = !!(activeRoute && activeRoute.id === id && routeLoaded);
-  ROUTE_PACKS.splice(ix, 1);
+  const liveIndex = ROUTE_PACKS.indexOf(pack);
+  if (liveIndex >= 0) ROUTE_PACKS.splice(liveIndex, 1);
   const rk = routeKeys(id); for (const k of Object.values(rk)) txDel(k); // the wipe is verified (txDel), every key attempted: residue would load as a later same-named route's state
   // nothing else keys on a route id (cache by city): removing the pack un-certifies the old union download
   if (wasActive) unloadRouteToBoot(); else renderRouteLists();
+  } finally { deletingRouteIds.delete(id); }
 }
 /** @param {string} id @returns {void} */
 function askDeleteRoute(id) { // Delete on a row: the shared confirm asks with the deletion labels, for EVERY route, shipped included

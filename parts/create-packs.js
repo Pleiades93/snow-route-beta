@@ -45,11 +45,22 @@ for (const rec of all) if (rec && typeof rec === 'object' && typeof rec.id === '
 // one pack: the pack, null when absent, UP_READ_FAILED when the read itself failed - the distinction is the point
 /** @param {string} id @returns {Promise<any>} */
 async function upGet(id) { const rec = await upTx('readonly', st => st.get(id)); if (rec === UP_TX_FAILED) return UP_READ_FAILED; return rec === undefined ? null : rec; }
-/** @param {string} id @param {RoutePack} pack @returns {Promise<boolean>} */
-async function upPut(id, pack) { const rec = { ...pack, id };
-const w = await upTx('readwrite', st => st.put(rec));
-if (w === UP_TX_FAILED) return false;
+/** @param {string} id @param {RoutePack} pack @param {boolean} [createOnly] @param {() => void} [onUnverified] @returns {Promise<boolean>} */
+async function upPut(id, pack, createOnly = false, onUnverified) { const rec = { ...pack, id };
+// Keep the existence check and insert in one serialized transaction.
+let queued = false;
+const w = await upTx('readwrite', st => {
+  if (!createOnly) return st.put(rec);
+  const check = st.get(id);
+  check.onsuccess = () => {
+    if (check.result !== undefined) return;
+    try { st.put(rec); queued = true; } catch (e) { return; }
+  };
+  return check;
+});
+if (w === UP_TX_FAILED || (createOnly && !queued)) return false;
 const back = await upGet(id);
+if (back === UP_READ_FAILED && onUnverified) onUnverified();
 return !!back && back !== UP_READ_FAILED && upCanon(back) === upCanon(rec);
 } // a created-route write counts only when the record reads back content-equal - the gate every caller refuses on
 /** @param {string} id @returns {Promise<boolean>} */
@@ -102,7 +113,7 @@ async function initUserPacks() { // migration + boot registration; never blocks 
       result.fromLegacy = Object.keys(legacy).length;
       if (stored && result.fromLegacy) { // the drain: every legacy route lands in the store, verified, before the marker may commit
         let drainedAll = true;
-        for (const id of Object.keys(legacy)) { if (id in stored) continue; if (await upPut(id, legacy[id])) { result.drained++; stored[id] = legacy[id]; } else { drainedAll = false; break; } }
+        for (const id of Object.keys(legacy)) { if (id in stored) continue; if (await upPut(id, legacy[id], true)) { result.drained++; stored[id] = legacy[id]; } else { drainedAll = false; break; } }
         if (drainedAll) { const check = await upGetAll(); if (check && Object.keys(legacy).every(id => id in check && upCanon(check[id]) === upCanon({ ...legacy[id], id }))) { if (lsSet(UP_MIG_KEY, '1') && lsGet(UP_MIG_KEY) === '1') { result.migrated = true; if (lsDel(USERPACKS_KEY) && localStorage.getItem(USERPACKS_KEY) === null) result.legacyDeleted = true; } } } // parity re-checked against a FRESH full read before the marker commits (never delete the only copy; the marker write is itself verified; a failed legacy delete is inert - the record simply drains again next boot against an already-complete store). The expected form carries the id: a stored record is the pack WITH its key as its id field (upPut's shape), while a legacy value may or may not embed it - app-written ones do, planted ones need not, and parity judges the route's content, not the envelope
       }
     }

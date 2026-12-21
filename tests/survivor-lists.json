@@ -8836,6 +8836,81 @@
     "parts/whatsnew.js": "9bc42d3dc431c04f266c7264e4931d49134accf86d20854be5e6ed91e8e2bbef"
    },
    "issued": "2026-12-20 before first push"
+  },
+  {
+   "id": "audit-route-1335",
+   "kind": "cut",
+   "surface": "Route creation and deletion",
+   "cut": "Replace blind insert and stale deletion index with conditional writes and fresh lookup",
+   "changed": [
+    "parts/app5.js",
+    "parts/create-packs.js",
+    "parts/create-save.js",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "behaviour": "an unseen stored route survives a same-name save and a retry succeeds",
+     "check": "tests/route-identity.mjs",
+     "case": "an unseen stored route survives a same-name save and a retry succeeds",
+     "observes": "Unseen existing route survives, then save retries and explicit replacement works"
+    },
+    {
+     "behaviour": "overlapping deletes preserve the third row and both legacy removals",
+     "check": "tests/route-identity.mjs",
+     "case": "overlapping deletes preserve the third row and both legacy removals",
+     "observes": "Only the third row and its legacy copy survive"
+    },
+    {
+     "behaviour": "a failed wipe cannot give a new route old notes",
+     "check": "tests/route-identity.mjs",
+     "case": "a failed wipe cannot give a new route old notes",
+     "observes": "Deletion stays silent and residue blocks reuse with a save warning"
+    },
+    {
+     "behaviour": "corrupt legacy bytes survive an independent save",
+     "check": "tests/route-identity.mjs",
+     "case": "corrupt legacy bytes survive an independent save",
+     "observes": "Independent save succeeds and leaves corrupt legacy bytes intact"
+    },
+    {
+     "behaviour": "legacy migration cannot replace a concurrently inserted pack",
+     "check": "tests/route-identity.mjs",
+     "case": "legacy migration cannot replace a concurrently inserted pack",
+     "observes": "Legacy stays available and the other writer wins"
+    },
+    {
+     "behaviour": "duplicate deletion and legacy write failure preserve the pack",
+     "check": "tests/route-identity.mjs",
+     "case": "duplicate deletion and legacy write failure preserve the pack",
+     "observes": "Rollback keeps both definition and picker row"
+    },
+    {
+     "behaviour": "retry verifies a committed insert after a read failure without rewriting it",
+     "check": "tests/route-identity.mjs",
+     "case": "retry verifies a committed insert after a read failure without rewriting it",
+     "observes": "Retry registers the same object without rewriting"
+    },
+    {
+     "behaviour": "retry refuses a different route that replaced the unverified insert",
+     "check": "tests/route-identity.mjs",
+     "case": "retry refuses a different route that replaced the unverified insert",
+     "observes": "Retry preserves a different stored route"
+    },
+    {
+     "behaviour": "a valid legacy route still reserves its name",
+     "check": "tests/route-identity.mjs",
+     "case": "a valid legacy route still reserves its name",
+     "observes": "Legacy route prevents colliding insert"
+    }
+   ],
+   "files": {
+    "parts/app5.js": "20aa178e60fa1560335f71e967d1a9e3ba4c845f3a5b4a7fbfdc7b5cb3ed8cfc",
+    "parts/create-packs.js": "7e2646022afab74129b650642ab57d93c8adc471b94a362fb01dfe7895805db5",
+    "parts/create-save.js": "41244488f123da2a158e7ef93ef81588e8ea4ef4622450b21ff12073a09f104c",
+    "parts/whatsnew.js": "df0aeed4c216b262f977896fef5386e0107b81e04d4f774619eee39f97d84f07"
+   },
+   "issued": "2026-12-21 before browser regression follow-up"
   }
  ]
 }

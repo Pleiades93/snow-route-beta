@@ -13,6 +13,7 @@ function openNameIt() {
 $('crNameBack').addEventListener('click', () => { if (!routeLoaded) parkBootChrome(); else closeRouteMenu(); setCreateStage('preview'); });
 $('crSaveBtn').addEventListener('click', saveDraftRoute);
 let crSaveInFlight = false; // single-flight, or a double-tap runs the save twice under one id: the write awaits, the button is unguarded
+const crUnverified = new Set();
 /** @returns {Promise<void>} */
 async function saveDraftRoute() {
   if (crSaveInFlight) return;
@@ -38,7 +39,24 @@ async function saveDraftRoute() {
     { tileNames: [...Object.values((/** @type {CrDraft} */ (draft)).osmNames), ...((/** @type {CrDraft} */ (draft)).tileNames || [])] });
   if (!v.ok) { showBanner('Route not saved', (/** @type {{ok: false, error: string}} */ (v)).error); return; }
   const pack = v.pack; pack.id = uniqueRouteId(name);
-  if (!(await upPut(pack.id, pack))) { showBanner('Route not saved'); return; } // one route's verified write: no whole-record rewrite remains to erase another route; a failure refuses this route only
+  const legacy = loadUserPacks();
+  if (Object.prototype.hasOwnProperty.call(legacy, pack.id) || Object.values(routeKeys(pack.id)).some(k => rawRead(k) !== null)) {
+    showBanner('Route not saved', 'Could not confirm this name is free. Try another name.'); return;
+  }
+  const id = pack.id;
+  const prior = crUnverified.has(id) ? await upGet(id) : null;
+  if (prior === UP_READ_FAILED) { showBanner('Could not verify route', 'Try saving again'); return; }
+  if (prior !== null) {
+    if (upCanon(prior) !== upCanon(pack)) { showBanner('Route not saved', 'This name is already in use'); return; }
+  } else {
+    crUnverified.delete(id);
+    if (!(await upPut(id, pack, true, () => crUnverified.add(id)))) {
+      if (crUnverified.has(id)) showBanner('Could not verify route', 'Try saving again');
+      else showBanner('Route not saved');
+      return;
+    }
+  }
+  crUnverified.delete(id);
   userPackCache[pack.id] = pack; // the backup picture joins the commit (create-packs.js: the cache moves only at verified commit points)
   ROUTE_PACKS.push(pack); // live in the runtime list at once - listed and switchable without a reload
   // a new route's preload record is honest: nothing downloaded yet; Status offers the (grown) union download
