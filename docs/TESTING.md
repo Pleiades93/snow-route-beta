@@ -1,5 +1,15 @@
 # Testing
 
+## iPhone launch regression
+
+Run `node tests/iphone-launch.mjs` separately to check the worker's
+blue document, hashes, offline fallback, slow refresh and update path.
+On iPhone open the installed app online to activate the current worker.
+Relaunch from the Home Screen online and in airplane mode. Check the
+bottom edge during the blue handoff, the plow draw, snow, both route
+buttons and opening a downloaded map. The first visit and a forced
+update use the full page until the next ordinary controlled launch.
+
 ## Commands (run in CI; pushes to main run the smoke set only)
 
 ```
