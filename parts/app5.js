@@ -122,6 +122,9 @@ async function bootUpdateCheck() { // fired by the picker arm once the reveal se
       const served = parseVerLabel(await probeServedVer(probe.signal));
       const running = parseVerLabel($('ver').textContent);
       if (served && running && (served[0] > running[0] || (served[0] === running[0] && served[1] > running[1]))) {
+        // A late probe must never interrupt work or consume the next launch's reload.
+        if (document.hidden || navigator.userActivation?.hasBeenActive || DP.lastInteractAt ||
+            routeLoaded || creating || phCaptureStreet || runStart) return;
         sessionStorage.setItem(reloadKey, '1');
         location.replace(location.pathname + '?updnav=1&v=' + Date.now());
       }
@@ -188,7 +191,8 @@ function anyPreloadRecord() { // ever downloaded under any route? Every route's 
 async function migratePack() { let migRelease = noop; // the move, honestly: only manifest entries migrate, strays are pruned, and the flag sets only after verification
   try {
     migRelease = await takePackWriteTurn(); if (!('caches' in window)) return { ok: false, why: 'nocache' };
-    const list = preloadUrlList();
+    const { list, pruneProven } = await freshPackManifest(await window.__userPacksReady);
+    if (!pruneProven) return { ok: false, why: 'registration' };
     const fp = packMigFingerprint(list);
     const want = new Set(list.map(hrefOf)); // keys are URL-normalized (%20-encoded): the prune compares like with like, or it deletes the pack's own glyphs
     if (!anyPreloadRecord()) { // no pack was ever downloaded on this install (under any route - see anyPreloadRecord)
@@ -196,7 +200,13 @@ async function migratePack() { let migRelease = noop; // the move, honestly: onl
       try { const ocG = await caches.open('snowroute-offline-v1'); const gk = await ocG.keys(); evidence = gk.length > 0 && gk.every(rq => want.has(rq.url)); } catch (e) {}
       if (!evidence) return { ok: true, skipped: true };
     }
-    if (lsGet(PACKMIG_KEY) === fp) { try { const ocF = await caches.open('snowroute-offline-v1'); if ((await ocF.keys()).length === list.length) return { ok: true, skipped: true, fast: true }; } catch (e) { /* a census that cannot run proves nothing - fall through to the full pass */ } } // Beta 1.96 (SR-195-03): the FAST PATH - 1.95 wrote the completion flag and never read it, so every boot with a preload record re-ran the full ~1,800-match verification sweep. The flag is now read, and believed only with a cheap census agreeing (exactly the manifest's count in the pack); any doubt - flag absent or stale, count off - runs the full pass below, which also HEALS a shrunken pack from the browsing cache
+    if (lsGet(PACKMIG_KEY) === fp) {
+      try {
+        const ocF = await caches.open('snowroute-offline-v1');
+        const keys = await ocF.keys();
+        if (keys.length === want.size && keys.every(r => want.has(r.url))) return { ok: true, skipped: true, fast: true };
+      } catch (e) { /* verify from scratch */ }
+    }
     if (lsGet(PACKMIG_KEY) === fp) { // Recognition: census and key set unchanged, nothing healable waiting - the partial pack skips without weighing a byte
       const cen = parseJ(lsGet(PACKMIG_CENSUS_KEY), null);
       if (cen && cen.fp === fp && cen.n < list.length) {

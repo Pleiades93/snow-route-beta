@@ -8913,6 +8913,129 @@
    "issued": "2026-12-21 before browser regression follow-up"
   },
   {
+   "id": "audit-program-03",
+   "kind": "cut",
+   "surface": "Protect offline maps and keep the working app when a download is incomplete",
+   "cut": "Protect offline maps and keep the working app when a download is incomplete",
+   "changed": [
+    "parts/app4.js",
+    "parts/app5.js",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "check": "tests/proof/proof-audit-03.mjs",
+     "case": "migration preserves unproven tiles and prunes verified orphans",
+     "observes": "migration preserves unproven tiles and prunes verified orphans",
+     "behaviour": "Protect offline maps and keep the working app when a download is incomplete"
+    }
+   ],
+   "files": {
+    "parts/app4.js": "e53a2f0a8347fa1a92419279de064a023a80e3568c8c38bf5e9269cec54489b6",
+    "parts/app5.js": "1aaf7170ff64f28366f9e6fa56b9e3a5bd143efc169816f865d31b02c3e571d5",
+    "parts/whatsnew.js": "8fe24879bbbc3a2a37b07964b5f1c97821a0d5eadac0b36d328a97742938c646"
+   },
+   "issued": "2026-12-21 review draft"
+  },
+  {
+   "id": "audit-03-muse",
+   "kind": "cut",
+   "surface": "Offline pack integrity",
+   "cut": "Use boot readiness instead of reinitializing during migration",
+   "changed": [
+    "parts/app4.js",
+    "parts/app5.js",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "behaviour": "Keep an incomplete manifest from pruning offline tiles",
+     "check": "tests/proof/proof-audit-03.mjs",
+     "case": "migration preserves unproven tiles and prunes verified orphans",
+     "observes": "No missing or unregistered route allows cache changes. Verified orphans are pruned."
+    },
+    {
+     "behaviour": "Refresh before downloading",
+     "check": "tests/proof/proof-pack-cache-c01.mjs",
+     "case": "pack turn acquired before the registration refresh and the manifest build",
+     "observes": "The lock precedes registration and manifest building."
+    },
+    {
+     "behaviour": "Keep the published drain report on boot",
+     "check": "tests/proof/proof-audit-03.mjs",
+     "case": "migration must not rerun boot registration",
+     "observes": "Migration never calls initUserPacks, and a failed registration blocks cache changes."
+    },
+    {
+     "behaviour": "status verifies current URLs and preserves historical dates",
+     "check": "tests/proof/proof-audit-03.mjs",
+     "case": "status verifies current URLs and preserves historical dates",
+     "observes": "status verifies current URLs and preserves historical dates"
+    },
+    {
+     "behaviour": "delayed automatic update defers after interaction and during work",
+     "check": "tests/proof/proof-audit-03.mjs",
+     "case": "delayed automatic update defers after interaction and during work",
+     "observes": "delayed automatic update defers after interaction and during work"
+    }
+   ],
+   "files": {
+    "parts/app4.js": "4779c775f903e6081fe557d356e4e3c70fb9b6bee25764adf6e00bdaf27c90c6",
+    "parts/app5.js": "bbe4116aff9602bdd35dedc5c909b8a7d0e43a5b7fdff1bf8634914ea7978c44",
+    "parts/whatsnew.js": "8fe24879bbbc3a2a37b07964b5f1c97821a0d5eadac0b36d328a97742938c646"
+   },
+   "issued": "2026-12-21 Muse review"
+  },
+  {
+   "id": "audit-03-takeover-survivors",
+   "kind": "cut",
+   "surface": "Offline pack integrity",
+   "cut": "Use boot readiness instead of reinitializing during migration",
+   "changed": [
+    "parts/app4.js",
+    "parts/app5.js",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "behaviour": "Keep an incomplete manifest from pruning offline tiles",
+     "check": "tests/proof/proof-audit-03.mjs",
+     "case": "migration preserves unproven tiles and prunes verified orphans",
+     "observes": "No missing or unregistered route allows cache changes. Verified orphans are pruned."
+    },
+    {
+     "behaviour": "Refresh before downloading",
+     "check": "tests/proof/proof-pack-cache-c01.mjs",
+     "case": "pack turn acquired before the registration refresh and the manifest build",
+     "observes": "The lock precedes registration and manifest building."
+    },
+    {
+     "behaviour": "Keep the published drain report on boot",
+     "check": "tests/proof/proof-audit-03.mjs",
+     "case": "migration must not rerun boot registration",
+     "observes": "Migration never calls initUserPacks, and a failed registration blocks cache changes."
+    },
+    {
+     "behaviour": "status verifies current URLs and preserves historical dates",
+     "check": "tests/proof/proof-audit-03.mjs",
+     "case": "status verifies current URLs and preserves historical dates",
+     "observes": "status verifies current URLs and preserves historical dates"
+    },
+    {
+     "behaviour": "delayed automatic update defers after interaction and during work",
+     "check": "tests/proof/proof-audit-03.mjs",
+     "case": "delayed automatic update defers after interaction and during work",
+     "observes": "delayed automatic update defers after interaction and during work"
+    }
+   ],
+   "files": {
+    "parts/app4.js": "dbd8e4546bf29e7ba602cd6a6f727c606f2ad973788739f95e7e8dac4bc816a3",
+    "parts/app5.js": "bbe4116aff9602bdd35dedc5c909b8a7d0e43a5b7fdff1bf8634914ea7978c44",
+    "parts/whatsnew.js": "8fe24879bbbc3a2a37b07964b5f1c97821a0d5eadac0b36d328a97742938c646"
+   },
+   "issued": "2026-12-21 Muse takeover fix (Andrew-ordered round) - re-issue on the fixed tree"
+  },
+  {
    "id": "audit-history-1336",
    "kind": "cut",
    "surface": "Session and backup integrity",
@@ -9157,6 +9280,55 @@
     "parts/whatsnew.js": "9bcda1408698625eb467c7d795d360493526ac9ca74f9bd6fa518db5db94f60e"
    },
    "issued": "2026-12-21 Muse takeover fix (Andrew-ordered round) - re-issue on the fixed tree"
+  },
+  {
+   "id": "audit-03-merge-survivors",
+   "kind": "cut",
+   "surface": "Offline pack integrity",
+   "cut": "Use boot readiness instead of reinitializing during migration",
+   "changed": [
+    "parts/app4.js",
+    "parts/app5.js",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "behaviour": "Keep an incomplete manifest from pruning offline tiles",
+     "check": "tests/proof/proof-audit-03.mjs",
+     "case": "migration preserves unproven tiles and prunes verified orphans",
+     "observes": "No missing or unregistered route allows cache changes. Verified orphans are pruned."
+    },
+    {
+     "behaviour": "Refresh before downloading",
+     "check": "tests/proof/proof-pack-cache-c01.mjs",
+     "case": "pack turn acquired before the registration refresh and the manifest build",
+     "observes": "The lock precedes registration and manifest building."
+    },
+    {
+     "behaviour": "Keep the published drain report on boot",
+     "check": "tests/proof/proof-audit-03.mjs",
+     "case": "migration must not rerun boot registration",
+     "observes": "Migration never calls initUserPacks, and a failed registration blocks cache changes."
+    },
+    {
+     "behaviour": "status verifies current URLs and preserves historical dates",
+     "check": "tests/proof/proof-audit-03.mjs",
+     "case": "status verifies current URLs and preserves historical dates",
+     "observes": "status verifies current URLs and preserves historical dates"
+    },
+    {
+     "behaviour": "delayed automatic update defers after interaction and during work",
+     "check": "tests/proof/proof-audit-03.mjs",
+     "case": "delayed automatic update defers after interaction and during work",
+     "observes": "delayed automatic update defers after interaction and during work"
+    }
+   ],
+   "files": {
+    "parts/app4.js": "59a6ce5b02709629729461190fcf1d9ac974539f412baa0fb019e2f479d6bd49",
+    "parts/app5.js": "bbe4116aff9602bdd35dedc5c909b8a7d0e43a5b7fdff1bf8634914ea7978c44",
+    "parts/whatsnew.js": "8fe24879bbbc3a2a37b07964b5f1c97821a0d5eadac0b36d328a97742938c646"
+   },
+   "issued": "2026-12-21 Muse takeover merge (Andrew-ordered round) - re-issue on the merged tree"
   }
  ]
 }

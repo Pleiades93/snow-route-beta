@@ -19903,6 +19903,221 @@
    "issued": "2026-12-21 before browser regression follow-up"
   },
   {
+   "id": "audit-program-03",
+   "kind": "app",
+   "anchors": {
+    "functions": [
+     "freshPackManifest",
+     "migratePack"
+    ],
+    "elements": [],
+    "guards": []
+   },
+   "changed": [
+    "parts/app4.js",
+    "parts/app5.js",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "id": "caller:freshPackManifest:parts/app4.js:xPre:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - freshPackManifest() is called from xPre:click in parts/app4.js",
+     "status": "covered",
+     "note": "tests/proof/proof-audit-03.mjs \u2014 migration preserves unproven tiles and prunes verified orphans"
+    },
+    {
+     "id": "caller:freshPackManifest:parts/app5.js:migratePack",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - freshPackManifest() is called from migratePack in parts/app5.js",
+     "status": "covered",
+     "note": "tests/proof/proof-audit-03.mjs \u2014 migration preserves unproven tiles and prunes verified orphans"
+    },
+    {
+     "id": "caller:migratePack:parts/create-packs.js:top-level",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - migratePack() is called from top-level in parts/create-packs.js",
+     "status": "covered",
+     "note": "tests/proof/proof-audit-03.mjs \u2014 migration preserves unproven tiles and prunes verified orphans"
+    }
+   ],
+   "files": {
+    "parts/app1.js": "6376c1e373093642ee162a91d5b98ef08d4fa43faf1d4efc03fac64c7f7b8859",
+    "parts/app2.js": "376431d13117b91f912ce7a498580d86d985673a86c59ba33e760d8dd83387b7",
+    "parts/app3.js": "5801724c29512aa5246679831b6000122898eb8ffa1c33f39f69a51b18a8b305",
+    "parts/app4.js": "e53a2f0a8347fa1a92419279de064a023a80e3568c8c38bf5e9269cec54489b6",
+    "parts/app5.js": "1aaf7170ff64f28366f9e6fa56b9e3a5bd143efc169816f865d31b02c3e571d5",
+    "parts/brand-snow.js": "d7dcfb02c2c72c64cfcf85b1d49b0acd52a9a98f8ac956d4faa5969527cbc42e",
+    "parts/create-cache.js": "8d0e79fe4756db53410a9e1ba75e3a95265630b2a0c919b41fa1f5ec905e5f23",
+    "parts/create-citydata.js": "b674f7b1b2066d46ac79cdf20658d5ba71ec4b5e0616f0ef92853486080248e1",
+    "parts/create-fetch.js": "7c3688ffd0e8a83f88377548654d4c65c5e43c49fdf81c1945a208a161e65f7a",
+    "parts/create-packs.js": "7e2646022afab74129b650642ab57d93c8adc471b94a362fb01dfe7895805db5",
+    "parts/create-pick.js": "743de2b6f89613fdf49340cee6bd94e428a1a96abde3fa7e0b46f996f704b935",
+    "parts/create-save.js": "41244488f123da2a158e7ef93ef81588e8ea4ef4622450b21ff12073a09f104c",
+    "parts/data.js": "b0ba66e297ee43e1caa4339ee607775ebf38cfeafd5c15bd8c0efcc0fae75545",
+    "parts/engine.js": "49d3952588fbb194fb44b1a3e7097e8ee2c4b24d5c3d0c9781fee2e4dd7e879b",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "8fe24879bbbc3a2a37b07964b5f1c97821a0d5eadac0b36d328a97742938c646",
+    "parts/head.html": "d679ceddf6d5be00423114167eebc663667a8656064df4b99651b82f1f775c64",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-12-21 review draft"
+  },
+  {
+   "id": "audit-03-muse",
+   "kind": "app",
+   "anchors": {
+    "functions": [
+     "freshPackManifest",
+     "migratePack",
+     "packState",
+     "bootUpdateCheck"
+    ],
+    "elements": [],
+    "guards": []
+   },
+   "changed": [
+    "parts/app4.js",
+    "parts/app5.js",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "id": "caller:bootUpdateCheck:parts/create-save.js:arm",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - bootUpdateCheck() is called from arm in parts/create-save.js",
+     "status": "covered",
+     "note": "tests/proof/proof-audit-03.mjs \u2014 delayed automatic update defers after interaction and during work"
+    },
+    {
+     "id": "caller:freshPackManifest:parts/app4.js:xPre:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - freshPackManifest() is called from xPre:click in parts/app4.js",
+     "status": "covered",
+     "note": "tests/proof/proof-pack-cache-c01.mjs \u2014 pack turn acquired before the registration refresh and the manifest build"
+    },
+    {
+     "id": "caller:freshPackManifest:parts/app5.js:migratePack",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - freshPackManifest() is called from migratePack in parts/app5.js",
+     "status": "covered",
+     "note": "tests/proof/proof-audit-03.mjs \u2014 migration preserves unproven tiles and prunes verified orphans"
+    },
+    {
+     "id": "caller:migratePack:parts/create-packs.js:top-level",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - migratePack() is called from top-level in parts/create-packs.js",
+     "status": "covered",
+     "note": "tests/proof/proof-audit-03.mjs \u2014 migration must not rerun boot registration"
+    },
+    {
+     "id": "caller:packState:parts/app4.js:renderStatus",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - packState() is called from renderStatus in parts/app4.js",
+     "status": "covered",
+     "note": "tests/proof/proof-audit-03.mjs \u2014 status verifies current URLs and preserves historical dates"
+    }
+   ],
+   "files": {
+    "parts/app1.js": "6376c1e373093642ee162a91d5b98ef08d4fa43faf1d4efc03fac64c7f7b8859",
+    "parts/app2.js": "376431d13117b91f912ce7a498580d86d985673a86c59ba33e760d8dd83387b7",
+    "parts/app3.js": "5801724c29512aa5246679831b6000122898eb8ffa1c33f39f69a51b18a8b305",
+    "parts/app4.js": "4779c775f903e6081fe557d356e4e3c70fb9b6bee25764adf6e00bdaf27c90c6",
+    "parts/app5.js": "bbe4116aff9602bdd35dedc5c909b8a7d0e43a5b7fdff1bf8634914ea7978c44",
+    "parts/brand-snow.js": "d7dcfb02c2c72c64cfcf85b1d49b0acd52a9a98f8ac956d4faa5969527cbc42e",
+    "parts/create-cache.js": "8d0e79fe4756db53410a9e1ba75e3a95265630b2a0c919b41fa1f5ec905e5f23",
+    "parts/create-citydata.js": "b674f7b1b2066d46ac79cdf20658d5ba71ec4b5e0616f0ef92853486080248e1",
+    "parts/create-fetch.js": "7c3688ffd0e8a83f88377548654d4c65c5e43c49fdf81c1945a208a161e65f7a",
+    "parts/create-packs.js": "7e2646022afab74129b650642ab57d93c8adc471b94a362fb01dfe7895805db5",
+    "parts/create-pick.js": "743de2b6f89613fdf49340cee6bd94e428a1a96abde3fa7e0b46f996f704b935",
+    "parts/create-save.js": "41244488f123da2a158e7ef93ef81588e8ea4ef4622450b21ff12073a09f104c",
+    "parts/data.js": "b0ba66e297ee43e1caa4339ee607775ebf38cfeafd5c15bd8c0efcc0fae75545",
+    "parts/engine.js": "49d3952588fbb194fb44b1a3e7097e8ee2c4b24d5c3d0c9781fee2e4dd7e879b",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "8fe24879bbbc3a2a37b07964b5f1c97821a0d5eadac0b36d328a97742938c646",
+    "parts/head.html": "d679ceddf6d5be00423114167eebc663667a8656064df4b99651b82f1f775c64",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-12-21 Muse review"
+  },
+  {
+   "id": "audit-03-takeover-census-refresh",
+   "kind": "app",
+   "anchors": {
+    "functions": [
+     "freshPackManifest",
+     "migratePack",
+     "packState",
+     "bootUpdateCheck"
+    ],
+    "elements": [],
+    "guards": []
+   },
+   "changed": [
+    "parts/app4.js",
+    "parts/app5.js",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "id": "caller:bootUpdateCheck:parts/create-save.js:arm",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - bootUpdateCheck() is called from arm in parts/create-save.js",
+     "status": "covered",
+     "note": "tests/proof/proof-audit-03.mjs \u2014 delayed automatic update defers after interaction and during work"
+    },
+    {
+     "id": "caller:freshPackManifest:parts/app4.js:xPre:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - freshPackManifest() is called from xPre:click in parts/app4.js",
+     "status": "covered",
+     "note": "tests/proof/proof-pack-cache-c01.mjs \u2014 pack turn acquired before the registration refresh and the manifest build"
+    },
+    {
+     "id": "caller:freshPackManifest:parts/app5.js:migratePack",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - freshPackManifest() is called from migratePack in parts/app5.js",
+     "status": "covered",
+     "note": "tests/proof/proof-audit-03.mjs \u2014 migration preserves unproven tiles and prunes verified orphans"
+    },
+    {
+     "id": "caller:migratePack:parts/create-packs.js:top-level",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - migratePack() is called from top-level in parts/create-packs.js",
+     "status": "covered",
+     "note": "tests/proof/proof-audit-03.mjs \u2014 migration must not rerun boot registration"
+    },
+    {
+     "id": "caller:packState:parts/app4.js:renderStatus",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - packState() is called from renderStatus in parts/app4.js",
+     "status": "covered",
+     "note": "tests/proof/proof-audit-03.mjs \u2014 status verifies current URLs and preserves historical dates"
+    }
+   ],
+   "files": {
+    "parts/app1.js": "6376c1e373093642ee162a91d5b98ef08d4fa43faf1d4efc03fac64c7f7b8859",
+    "parts/app2.js": "376431d13117b91f912ce7a498580d86d985673a86c59ba33e760d8dd83387b7",
+    "parts/app3.js": "5801724c29512aa5246679831b6000122898eb8ffa1c33f39f69a51b18a8b305",
+    "parts/app4.js": "dbd8e4546bf29e7ba602cd6a6f727c606f2ad973788739f95e7e8dac4bc816a3",
+    "parts/app5.js": "bbe4116aff9602bdd35dedc5c909b8a7d0e43a5b7fdff1bf8634914ea7978c44",
+    "parts/brand-snow.js": "d7dcfb02c2c72c64cfcf85b1d49b0acd52a9a98f8ac956d4faa5969527cbc42e",
+    "parts/create-cache.js": "8d0e79fe4756db53410a9e1ba75e3a95265630b2a0c919b41fa1f5ec905e5f23",
+    "parts/create-citydata.js": "b674f7b1b2066d46ac79cdf20658d5ba71ec4b5e0616f0ef92853486080248e1",
+    "parts/create-fetch.js": "7c3688ffd0e8a83f88377548654d4c65c5e43c49fdf81c1945a208a161e65f7a",
+    "parts/create-packs.js": "7e2646022afab74129b650642ab57d93c8adc471b94a362fb01dfe7895805db5",
+    "parts/create-pick.js": "743de2b6f89613fdf49340cee6bd94e428a1a96abde3fa7e0b46f996f704b935",
+    "parts/create-save.js": "41244488f123da2a158e7ef93ef81588e8ea4ef4622450b21ff12073a09f104c",
+    "parts/data.js": "b0ba66e297ee43e1caa4339ee607775ebf38cfeafd5c15bd8c0efcc0fae75545",
+    "parts/engine.js": "49d3952588fbb194fb44b1a3e7097e8ee2c4b24d5c3d0c9781fee2e4dd7e879b",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "8fe24879bbbc3a2a37b07964b5f1c97821a0d5eadac0b36d328a97742938c646",
+    "parts/head.html": "d679ceddf6d5be00423114167eebc663667a8656064df4b99651b82f1f775c64",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-12-21 Muse takeover fix (Andrew-ordered round) - re-issue on the fixed tree"
+  },
+  {
    "id": "audit-history-1336",
    "kind": "app",
    "anchors": {
@@ -20530,6 +20745,83 @@
     "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
    },
    "issued": "2026-12-21 Muse takeover fix (Andrew-ordered round) - re-issue on the fixed tree"
+  },
+  {
+   "id": "audit-03-merge-census",
+   "kind": "app",
+   "anchors": {
+    "functions": [
+     "freshPackManifest",
+     "migratePack",
+     "packState",
+     "bootUpdateCheck"
+    ],
+    "elements": [],
+    "guards": []
+   },
+   "changed": [
+    "parts/app4.js",
+    "parts/app5.js",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "id": "caller:bootUpdateCheck:parts/create-save.js:arm",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - bootUpdateCheck() is called from arm in parts/create-save.js",
+     "status": "covered",
+     "note": "tests/proof/proof-audit-03.mjs \u2014 delayed automatic update defers after interaction and during work"
+    },
+    {
+     "id": "caller:freshPackManifest:parts/app4.js:xPre:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - freshPackManifest() is called from xPre:click in parts/app4.js",
+     "status": "covered",
+     "note": "tests/proof/proof-pack-cache-c01.mjs \u2014 pack turn acquired before the registration refresh and the manifest build"
+    },
+    {
+     "id": "caller:freshPackManifest:parts/app5.js:migratePack",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - freshPackManifest() is called from migratePack in parts/app5.js",
+     "status": "covered",
+     "note": "tests/proof/proof-audit-03.mjs \u2014 migration preserves unproven tiles and prunes verified orphans"
+    },
+    {
+     "id": "caller:migratePack:parts/create-packs.js:top-level",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - migratePack() is called from top-level in parts/create-packs.js",
+     "status": "covered",
+     "note": "tests/proof/proof-audit-03.mjs \u2014 migration must not rerun boot registration"
+    },
+    {
+     "id": "caller:packState:parts/app4.js:renderStatus",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - packState() is called from renderStatus in parts/app4.js",
+     "status": "covered",
+     "note": "tests/proof/proof-audit-03.mjs \u2014 status verifies current URLs and preserves historical dates"
+    }
+   ],
+   "files": {
+    "parts/app1.js": "a3b87b1ccfaa9b1c3ab0910bbd47181cbd9f01b4c3f6d5bf3524c1a49e911c58",
+    "parts/app2.js": "18198c9d819db2dff8fd4d37f87e01d34d958cb5b9253976e91cbb289b6abc02",
+    "parts/app3.js": "8f60a60cf27e37091911213997598967f497fb82cfaa8e05f2cf6db5c203f751",
+    "parts/app4.js": "59a6ce5b02709629729461190fcf1d9ac974539f412baa0fb019e2f479d6bd49",
+    "parts/app5.js": "bbe4116aff9602bdd35dedc5c909b8a7d0e43a5b7fdff1bf8634914ea7978c44",
+    "parts/brand-snow.js": "d7dcfb02c2c72c64cfcf85b1d49b0acd52a9a98f8ac956d4faa5969527cbc42e",
+    "parts/create-cache.js": "8d0e79fe4756db53410a9e1ba75e3a95265630b2a0c919b41fa1f5ec905e5f23",
+    "parts/create-citydata.js": "b674f7b1b2066d46ac79cdf20658d5ba71ec4b5e0616f0ef92853486080248e1",
+    "parts/create-fetch.js": "7c3688ffd0e8a83f88377548654d4c65c5e43c49fdf81c1945a208a161e65f7a",
+    "parts/create-packs.js": "7e2646022afab74129b650642ab57d93c8adc471b94a362fb01dfe7895805db5",
+    "parts/create-pick.js": "743de2b6f89613fdf49340cee6bd94e428a1a96abde3fa7e0b46f996f704b935",
+    "parts/create-save.js": "41244488f123da2a158e7ef93ef81588e8ea4ef4622450b21ff12073a09f104c",
+    "parts/data.js": "b0ba66e297ee43e1caa4339ee607775ebf38cfeafd5c15bd8c0efcc0fae75545",
+    "parts/engine.js": "49d3952588fbb194fb44b1a3e7097e8ee2c4b24d5c3d0c9781fee2e4dd7e879b",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "8fe24879bbbc3a2a37b07964b5f1c97821a0d5eadac0b36d328a97742938c646",
+    "parts/head.html": "d679ceddf6d5be00423114167eebc663667a8656064df4b99651b82f1f775c64",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-12-21 Muse takeover merge (Andrew-ordered round) - re-issue on the merged tree"
   }
  ]
 }

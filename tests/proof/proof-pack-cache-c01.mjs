@@ -160,6 +160,7 @@ const sandbox = {
     const sz = SIZES[href]; return sz === undefined ? { ok: false } : { ok: true, clone() { return makeResponse(sz); } }; },
   preloadUrlList: () => { callOrder.push('manifest'); return LIST.slice(); },
   initUserPacks: async () => { callOrder.push('refresh'); return { state: 'done' }; },
+  readUserPacks: () => ({}),
   upGetAll: async () => ({ 'route-a': {} }), // scenario-controlled below
   ROUTE_PACKS: [{ id: 'route-a' }], // scenario-controlled below
   normalizePack: raw => (raw && typeof raw === 'object' && !raw.__bad) ? { ok: true, pack: { ...raw } } : { ok: false, error: 'stub rejects' }, // the boot's validator, stubbed to its contract: a stored record the validator refuses must fail the proof, never be waved through
@@ -181,7 +182,7 @@ const sandbox = {
 };
 sandbox.window = sandbox;
 const ctx = vm.createContext(sandbox);
-vm.runInContext(turnLine + '\n' + fingerprintSrc + '\n' + sizesSrc + '\n' + hrefSrc + '\n' + swWaitSrc + '\n' + handlerSrc, ctx);
+vm.runInContext(turnLine + '\n' + fingerprintSrc + '\n' + sizesSrc + '\n' + hrefSrc + '\n' + swWaitSrc + '\n' + extractFn('async function freshPackManifest(') + '\n' + handlerSrc, ctx);
 if (typeof harness.click !== 'function') throw new Error('xPre click handler was not registered');
 
 let failures = 0;
@@ -229,6 +230,10 @@ async function runScenario(stored, seeds = [A, G, ORPHAN]) {
 // initUserPacks swallows). The registration is unproven, so the prune
 // must not run: the cache is preserved whole.
 {
+  sandbox.readUserPacks = () => ({ legacy: { __tiles: [ORPHAN] } });
+  const legacy = await runScenario({});
+  check('legacy route outside the manifest keeps its tile', (await legacy.keys()).some(r => r.url === new URL(ORPHAN).href));
+  sandbox.readUserPacks = () => ({});
   const pack = await runScenario(null);
   const remaining = (await pack.keys()).map(r => r.url);
   check('failed store read: orphan survives (prune skipped, cache preserved)', remaining.includes(new URL(ORPHAN).href));

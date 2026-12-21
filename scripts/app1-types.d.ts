@@ -636,6 +636,7 @@ declare var document: {
 declare var navigator: {
   userAgent: string;
   maxTouchPoints: number;
+  readonly userActivation?: { readonly hasBeenActive: boolean };
   serviceWorker: any;
   canShare(data: any): boolean;
   share(data: any): Promise<void>;

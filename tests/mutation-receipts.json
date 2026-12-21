@@ -9345,6 +9345,112 @@
    "issued": "2026-12-20"
   },
   {
+   "id": "audit-03-bite-03",
+   "check": "tests/proof/proof-audit-03.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-audit-03.mjs": "edbd8e7f71700faf424f408f2949e857a5cfd2952a0eda4c322afc9fc9692bfb",
+    "parts/app5.js": "1aaf7170ff64f28366f9e6fa56b9e3a5bd143efc169816f865d31b02c3e571d5"
+   },
+   "mutation": "Let migration proceed with an unverified manifest.",
+   "red": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:",
+   "green": "Unmodified draft passed node tests/proof/proof-audit-03.mjs with exit 0.",
+   "issued": "2026-12-21 audit draft"
+  },
+  {
+   "id": "audit-03-bite-sw",
+   "check": "tests/sw.test.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/sw.test.mjs": "af2c328eb8ee01022777ce1286946b1e0ddf6b840e5e498ed9931cdea7269bd5",
+    "src/sw.js": "00e338ff2fdd17fa1b7623ca4f55741db6bda40a24c73a97fab99945d30442cc"
+   },
+   "mutation": "Accept maintenance documents without checking application structure.",
+   "red": "FAIL  unsafe response retains both working pages",
+   "green": "Unmodified draft passed node tests/sw.test.mjs with exit 0.",
+   "issued": "2026-12-21 audit draft"
+  },
+  {
+   "id": "audit-03-legacy",
+   "check": "tests/proof/proof-pack-cache-c01.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-pack-cache-c01.mjs": "d10a62afa5db09f5827f65c5d91c0c53d0accc38495f55abb107d9e8877dc69c",
+    "parts/app4.js": "e53a2f0a8347fa1a92419279de064a023a80e3568c8c38bf5e9269cec54489b6"
+   },
+   "mutation": "Omit legacy records from the manifest coverage check.",
+   "red": "FAIL: legacy route outside the manifest keeps its tile",
+   "green": "All cache scenarios pass with both stored and legacy records checked.",
+   "issued": "2026-12-21"
+  },
+  {
+   "id": "audit-03-muse-shell",
+   "check": "tests/sw.test.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/sw.test.mjs": "da3a639b858685308fbaa2fdad59726b62da202f8ba927678554c4dd9bd546c6",
+    "src/sw.js": "6a70624d5922ef74e6426c63e0c5521d275452b42a46db5441d2918f8940edd3"
+   },
+   "mutation": "Require a production CSP stamp on the assembled source as on the original branch.",
+   "red": "C-07 install succeeds on a good shell fetch failed for the assembled source on 40a31995.",
+   "green": "Both shell forms installed and unsafe replacements preserved the cache.",
+   "issued": "2026-12-21 Muse review"
+  },
+  {
+   "id": "audit-03-muse-drain",
+   "check": "tests/proof/proof-audit-03.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-audit-03.mjs": "4bc94bace9556f6515005ff7cd95bb819769ecf9eacd932ff7af54d3fc834973",
+    "parts/app4.js": "4779c775f903e6081fe557d356e4e3c70fb9b6bee25764adf6e00bdaf27c90c6",
+    "parts/app5.js": "bbe4116aff9602bdd35dedc5c909b8a7d0e43a5b7fdff1bf8634914ea7978c44"
+   },
+   "mutation": "Repeat boot initialization on migration as in 40a31995.",
+   "red": "migration must not rerun boot registration failed, three calls instead of zero.",
+   "green": "Zero repeated initializations and failed registration blocked cache changes.",
+   "issued": "2026-12-21 Muse review"
+  },
+  {
+   "id": "audit-03-muse-pack",
+   "check": "tests/proof/proof-pack-cache-c01.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-pack-cache-c01.mjs": "d10a62afa5db09f5827f65c5d91c0c53d0accc38495f55abb107d9e8877dc69c",
+    "parts/app4.js": "4779c775f903e6081fe557d356e4e3c70fb9b6bee25764adf6e00bdaf27c90c6"
+   },
+   "mutation": "Ignore the legacy store when proving pack coverage.",
+   "red": "FAIL: legacy route outside the manifest keeps its tile",
+   "green": "All 19 download coverage assertions passed.",
+   "issued": "2026-12-21 Muse review"
+  },
+  {
+   "id": "audit-03-takeover-drain",
+   "check": "tests/proof/proof-audit-03.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-audit-03.mjs": "4bc94bace9556f6515005ff7cd95bb819769ecf9eacd932ff7af54d3fc834973",
+    "parts/app4.js": "dbd8e4546bf29e7ba602cd6a6f727c606f2ad973788739f95e7e8dac4bc816a3",
+    "parts/app5.js": "bbe4116aff9602bdd35dedc5c909b8a7d0e43a5b7fdff1bf8634914ea7978c44"
+   },
+   "mutation": "Repeat boot initialization on migration as in 40a31995 (migratePack awaits initUserPacks() instead of the settled __userPacksReady)",
+   "red": "AssertionError: migration must not rerun boot registration - 3 !== 0 (three init calls instead of zero), exit 1",
+   "green": "All 3 sections PASS: zero repeated initializations, migration preserves unproven tiles, status verifies current URLs",
+   "issued": "2026-12-21 Muse takeover fix (Andrew-ordered round)"
+  },
+  {
+   "id": "audit-03-takeover-pack",
+   "check": "tests/proof/proof-pack-cache-c01.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-pack-cache-c01.mjs": "d10a62afa5db09f5827f65c5d91c0c53d0accc38495f55abb107d9e8877dc69c",
+    "parts/app4.js": "dbd8e4546bf29e7ba602cd6a6f727c606f2ad973788739f95e7e8dac4bc816a3"
+   },
+   "mutation": "Ignore the legacy store when proving pack coverage (freshPackManifest computes pruneProven from the stored packs only, dropping the legacy store from the loop)",
+   "red": "FAIL: legacy route outside the manifest keeps its tile (sole failure), exit 1",
+   "green": "All 19 download coverage assertions passed",
+   "issued": "2026-12-21 Muse takeover fix (Andrew-ordered round)"
+  },
+  {
    "id": "audit-history-1336",
    "check": "tests/browser/drive242.mjs",
    "kind": "historical",
@@ -9471,6 +9577,33 @@
    "red": "proof-noop-seats: 1 FAIL - the restore check fails under the banner mutation.",
    "green": "proof-noop-seats: PASS on the silent catch.",
    "issued": "2026-12-21 audit-series takeover 361 fix"
+  },
+  {
+   "id": "audit-03-merge-drain",
+   "check": "tests/proof/proof-audit-03.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-audit-03.mjs": "4bc94bace9556f6515005ff7cd95bb819769ecf9eacd932ff7af54d3fc834973",
+    "parts/app4.js": "59a6ce5b02709629729461190fcf1d9ac974539f412baa0fb019e2f479d6bd49",
+    "parts/app5.js": "bbe4116aff9602bdd35dedc5c909b8a7d0e43a5b7fdff1bf8634914ea7978c44"
+   },
+   "mutation": "Repeat boot initialization on migration as in 40a31995 (migratePack awaits initUserPacks() instead of the settled __userPacksReady), applied to the merged tree",
+   "red": "AssertionError: migration must not rerun boot registration - 3 !== 0, exit 1",
+   "green": "All 3 sections PASS on the merged tree",
+   "issued": "2026-12-21 Muse takeover merge (Andrew-ordered round)"
+  },
+  {
+   "id": "audit-03-merge-pack",
+   "check": "tests/proof/proof-pack-cache-c01.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-pack-cache-c01.mjs": "d10a62afa5db09f5827f65c5d91c0c53d0accc38495f55abb107d9e8877dc69c",
+    "parts/app4.js": "59a6ce5b02709629729461190fcf1d9ac974539f412baa0fb019e2f479d6bd49"
+   },
+   "mutation": "Ignore the legacy store when proving pack coverage (freshPackManifest computes pruneProven from the stored packs only), applied to the merged tree",
+   "red": "FAIL: legacy route outside the manifest keeps its tile (sole failure), exit 1",
+   "green": "All 19 download coverage assertions passed on the merged tree",
+   "issued": "2026-12-21 Muse takeover merge (Andrew-ordered round)"
   }
  ]
 }
