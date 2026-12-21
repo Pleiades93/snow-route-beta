@@ -58,7 +58,7 @@ check('1c: a dead record carries join == end and DEAD_FADE_M; a boundary record 
   packs.includes('(out[n] = out[n] || []).push([r6(E[0]), r6(E[1]), r6(E[0]), r6(E[1]), DEAD_FADE_M]);') &&
   packs.includes('(out[n] = out[n] || []).push([r6(E[0]), r6(E[1]), r6(join[0]), r6(join[1]), BOUNDARY_FADE_M]);'));
 check('1d: both call sites merge both computations - the create save and the derive script',
-  save.includes('const de = computeDeadEnds(roads, all);') && derive.includes('const de = computeDeadEnds(pack.roads, all);'));
+  save.includes('const de = deadEndsFromBoundary(roads, all, be);') && packs.includes('return deadEndsFromBoundary(roads, allStreets, boundary);') && derive.includes('const de = computeDeadEnds(pack.roads, all);'));
 check('1e: normalizePack preserves a sane element 5 (the per-record fade length survives validation)',
   packs.includes("if (isFinite(r[4]) && r[4] > 0 && r[4] <= 100) rec.push(Math.round(r[4] * 10) / 10);"));
 check('1f: the engine reads the length per record - fadeMOf(rec) feeds splitBoundaryEnd, whose body splits on the parameter (fm), never the global',

@@ -80,6 +80,11 @@
   clip axis factory), and seven CSS rule pairs ride grouped
   selectors. No behaviour change.
 
+## Beta 1.339 — 2026-12-21
+
+- Reuse street boundary results when saving a route.
+- Plus 0 maintenance PRs since Beta 1.338.
+
 ## Beta 1.338 — 2026-12-21
 
 - Keep weak GPS readings out of recorded distance and street coverage.

@@ -8913,6 +8913,29 @@
    "issued": "2026-12-21 before browser regression follow-up"
   },
   {
+   "id": "audit-program-05",
+   "kind": "cut",
+   "surface": "Reuse street boundary results when saving a route",
+   "cut": "Reuse street boundary results when saving a route",
+   "changed": [
+    "parts/create-packs.js",
+    "parts/create-save.js"
+   ],
+   "rows": [
+    {
+     "check": "tests/proof/proof-audit-05.mjs",
+     "case": "boundary reuse preserves complete endpoint records",
+     "observes": "boundary reuse preserves complete endpoint records",
+     "behaviour": "Reuse street boundary results when saving a route"
+    }
+   ],
+   "files": {
+    "parts/create-packs.js": "9eb60f690959dfd3cf1e388497697a8bb36e455cc957f2dd9e0a2aba60e5de8f",
+    "parts/create-save.js": "91f0ff790df9215079d43e9bba642bf226acd4fed5dbe31f8a16a3e4231c48bf"
+   },
+   "issued": "2026-12-21 review draft"
+  },
+  {
    "id": "audit-program-04",
    "kind": "cut",
    "surface": "Keep weak GPS readings out of recorded distance and street coverage",
@@ -9373,6 +9396,31 @@
    "files": {
     "parts/app3.js": "a3d4ec1f919f595f75c8d7f9f8dbf0e03fd58910563fb1c8bad8d667a16765a9",
     "parts/whatsnew.js": "206b5958282ed3e85c2ec53a563352ce41285a9898c4f2c43f2b4a7b88c143e7"
+   },
+   "issued": "2026-12-21 Muse takeover merge (Andrew-ordered round) - re-issue on the merged tree"
+  },
+  {
+   "id": "audit-05-merge-survivors",
+   "kind": "cut",
+   "surface": "Reuse street boundary results when saving a route",
+   "cut": "Reuse street boundary results when saving a route",
+   "changed": [
+    "parts/create-packs.js",
+    "parts/create-save.js",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "check": "tests/proof/proof-audit-05.mjs",
+     "case": "boundary reuse preserves complete endpoint records",
+     "observes": "boundary reuse preserves complete endpoint records",
+     "behaviour": "Reuse street boundary results when saving a route"
+    }
+   ],
+   "files": {
+    "parts/create-packs.js": "9eb60f690959dfd3cf1e388497697a8bb36e455cc957f2dd9e0a2aba60e5de8f",
+    "parts/create-save.js": "91f0ff790df9215079d43e9bba642bf226acd4fed5dbe31f8a16a3e4231c48bf",
+    "parts/whatsnew.js": "d358d7e3055f8950f7f804d8facd8d4b182463e79fd605b5cf327e1987d4235a"
    },
    "issued": "2026-12-21 Muse takeover merge (Andrew-ordered round) - re-issue on the merged tree"
   }
