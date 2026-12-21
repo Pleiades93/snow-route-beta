@@ -9367,6 +9367,45 @@
    "red": "ReferenceError rawRead is not defined from HIST.current in HIST.save",
    "green": "9 checks passed after supplying rawRead with the same in-memory storage. All original assertions retained.",
    "issued": "2026-12-21 session integrity"
+  },
+  {
+   "id": "audit-02-bite-1225",
+   "check": "tests/proof/proof-1225.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-1225.mjs": "5652eb931873d72a0c75cb5a8c8f8b0f14898615bd975441393bb81fde359a28",
+    "parts/app4.js": "ecafd5539e0a1ad713b82c32a87fb22471a6b20db6c3af99ec945d946f591205"
+   },
+   "mutation": "Restore the retired pill in the rejected-plan path.",
+   "red": "FAIL: 2e: restore failures use banners only, never the retired pills",
+   "green": "Unmodified draft passed node tests/proof/proof-1225.mjs with exit 0.",
+   "issued": "2026-12-21 audit draft"
+  },
+  {
+   "id": "audit-02-bite-1299",
+   "check": "tests/proof/proof-1299.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-1299.mjs": "acf66c3b5bc04334ecb9554a9218280eaec5a9fc581b09a7afcc0013492e2631",
+    "parts/app3.js": "8f60a60cf27e37091911213997598967f497fb82cfaa8e05f2cf6db5c203f751"
+   },
+   "mutation": "Disable the current history check at clean deletion.",
+   "red": "FAIL: a stale delete stops before mutation or save",
+   "green": "Unmodified draft passed node tests/proof/proof-1299.mjs with exit 0.",
+   "issued": "2026-12-21 audit draft"
+  },
+  {
+   "id": "audit-02-bite-noop-seats",
+   "check": "tests/proof/proof-noop-seats.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-noop-seats.mjs": "cf9905670d489ce1419f9f49ad7b6333e52bad6d9bea47a96271257b11eda48c",
+    "parts/app4.js": "ecafd5539e0a1ad713b82c32a87fb22471a6b20db6c3af99ec945d946f591205"
+   },
+   "mutation": "Swallow a rejected restore before it can reach the error banner.",
+   "red": "FAIL: restore reports rejected imports and releases the lock",
+   "green": "Unmodified draft passed node tests/proof/proof-noop-seats.mjs with exit 0.",
+   "issued": "2026-12-21 audit draft"
   }
  ]
 }
