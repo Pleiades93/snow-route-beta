@@ -17,7 +17,7 @@
   "totals": {
     "expressions": 24,
     "member": 31,
-    "storage": 54,
+    "storage": 53,
     "idb": 2,
     "byFile": {
       "app1.js": {
@@ -536,13 +536,6 @@
       "file": "app1.js",
       "fn": "saveAll",
       "name": "storage:LS.done",
-      "owner": "app1.js",
-      "occ": 1
-    },
-    {
-      "file": "app1.js",
-      "fn": "saveAll",
-      "name": "storage:LS.hist",
       "owner": "app1.js",
       "occ": 1
     },

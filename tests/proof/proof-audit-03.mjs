@@ -1,0 +1,102 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { extractFn } from '../browser/extract-fn.mjs';
+const read = path => readFileSync(new URL('../../' + path, import.meta.url), 'utf8');
+const part = name => read('parts/' + name + '.js');
+
+const a = part('app4'), b = part('app5');
+const manifest = extractFn(a, 'async function freshPackManifest(');
+const migrate = extractFn(b, 'async function migratePack(');
+const known = 'https://example.org/5w', north = 'https://example.org/north';
+const tiles = new Set([known, north]);
+let stored = null, releases = 0, flags = 0, locked = false, registered = [known];
+const cache = {
+  keys: async () => [...tiles].map(url => ({url})), delete: async url => tiles.delete(url),
+  match: async url => tiles.has(url.url || url) ? new Response('tile') : undefined
+};
+let initCalls = 0;
+const boot = {state:'done', fromLegacy:3, drained:3, migrated:true, legacyDeleted:true};
+const run = Function('env', 'with(env){' + manifest + migrate + ';return migratePack}')({
+  window: { caches: {}, __userPacksReady: Promise.resolve(boot) }, caches: {open: async () => cache}, noop(){},
+  takePackWriteTurn: async () => { locked = true; return () => { locked = false; releases++; }; },
+  initUserPacks: async () => { initCalls++; return {state:'done'}; },
+  upGetAll: async () => { assert(locked); return stored; }, readUserPacks: () => ({}),
+  normalizePack: raw => ({ok:true,pack:raw}), packTileUrls: pack => [pack.url],
+  preloadUrlList: () => registered, hrefOf: u => u, packMigFingerprint: () => 'fp',
+  anyPreloadRecord: () => true, lsGet: () => null, PACKMIG_KEY:'flag', PACKSIZE_KEY:'sizes',
+  PACKMIG_CENSUS_KEY:'counts', lsSet: () => {flags++; return true;}, lsDel(){},
+  packSizesLoad: () => new Map(), packSizesSave(){}, OFFLINE_PACK_CAP_BYTES:1000
+});
+assert.equal((await run()).why, 'registration');
+stored = {north:{url:north}};
+assert.equal((await run()).why, 'registration');
+assert.deepEqual([...tiles], [known,north]);
+assert.equal(flags, 0);
+registered = [known,north];
+tiles.add('https://example.org/obsolete');
+const result = await run();
+assert.equal(result.ok, true, JSON.stringify(result));
+assert.deepEqual([...tiles], [known,north]);
+assert.equal(releases, 3);
+assert.equal(flags, 1);
+assert.equal(initCalls, 0, 'migration must not rerun boot registration');
+boot.state = 'failed';
+tiles.add('https://example.org/other-tab');
+assert.equal((await run()).why, 'registration');
+assert(tiles.has('https://example.org/other-tab'));
+assert.equal(flags, 1);
+assert.equal(releases, 4);
+
+console.log('PASS: migration preserves unproven tiles and prunes verified orphans');
+
+const packState = extractFn(a, 'async function packState(');
+const status = a.slice(a.indexOf('async function renderStatus('), a.indexOf('  // HEALTH - each row')) + '}';
+const previous = JSON.stringify({at:1620000000000, saved:2, total:2, routeSaved:2});
+const element = () => ({textContent:'', innerHTML:'', style:{},classList:{remove(){}}});
+const nodes = Object.fromEntries(['stMapsLine','stMapsSub','xPre','xPreStat','xPreBar','xPreFill','stDel'].map(id=>[id,element()]));
+const route = {id:'5w', name:'5W'};
+let keys = null;
+const cacheApi = {open:async()=>({keys:async()=>keys.map(url=>({url})),match:async()=>new Response('x')})};
+const env = {
+  window:{caches:cacheApi},caches:cacheApi,preloadUrlList:()=>[known,north],packTileUrls:()=>new Set([north]),
+  reqUrl:r=>r.url, hrefOf:u=>u,activeRoute:route,ROUTE_PACKS:[route],LS:{pre:'saved'},routeKeys:()=>({pre:'saved'}),
+  lsGet:()=>previous,parseJ:JSON.parse,fmtStoreSize:()=>'',preloadRunning:false,$:id=>nodes[id]
+};
+const ui = Function('env','with(env){'+packState+status+'; return {packState,renderStatus}}')(env);
+assert.equal((await ui.packState()).complete, false, 'unavailable cache cannot verify a prior count');
+await ui.renderStatus(true);
+assert.match(nodes.stMapsLine.textContent,/Unverified/);
+assert(nodes.xPreStat.textContent.includes(new Date(JSON.parse(previous).at).toLocaleDateString()));
+keys = [known,'https://example.org/old'];
+const changed = await ui.packState();
+assert.equal(changed.complete,false);
+assert.equal(changed.cached,1);
+await ui.renderStatus(true);
+assert.match(nodes.stMapsLine.textContent,/Partial/);
+keys = [known,north];
+assert.equal((await ui.packState()).complete,true);
+await ui.renderStatus(true);
+assert.match(nodes.stMapsLine.innerHTML,/Downloaded/);
+console.log('PASS: status verifies current URLs and preserves historical dates');
+
+const probe = extractFn(b,'async function bootUpdateCheck(');
+async function delayed(start) {
+  const events = [];
+  let probed = false;
+  const page = {
+    bootUpdateStarted:false, DP:{lastInteractAt:0},creating:false,runStart:0,routeLoaded:false,phCaptureStreet:null,
+    navigator:{serviceWorker:{getRegistration:async()=>({update:async()=>{}})},userActivation:{hasBeenActive:false}},
+    document:{hidden:false},sessionStorage:{getItem:()=>null,setItem:()=>events.push('marked')},
+    location:{pathname:'/',replace:()=>events.push('reload')},$:()=>({textContent:'1'}),
+    parseVerLabel:v=>[1,Number(v)],probeServedVer:async()=>{start(page);probed=true;return '2';}
+  };
+  await Function('env','with(env){'+probe+';return bootUpdateCheck()}')(page);
+  assert(probed);
+  return events;
+}
+assert.deepEqual(await delayed(()=>{}),['marked','reload']);
+for (const start of [p=>p.creating=true,p=>p.phCaptureStreet='Velmar',p=>p.runStart=1,p=>p.DP.lastInteractAt=1,
+  p=>p.navigator.userActivation.hasBeenActive=true,p=>p.routeLoaded=true,p=>p.document.hidden=true]) {
+  assert.deepEqual(await delayed(start),[], 'delayed automatic update defers after '+start);
+}
+console.log('PASS: delayed automatic update defers after interaction and during work');
