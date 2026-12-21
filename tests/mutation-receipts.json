@@ -9422,6 +9422,33 @@
    "red": "FAIL: legacy route outside the manifest keeps its tile",
    "green": "All 19 download coverage assertions passed.",
    "issued": "2026-12-21 Muse review"
+  },
+  {
+   "id": "audit-03-takeover-drain",
+   "check": "tests/proof/proof-audit-03.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-audit-03.mjs": "4bc94bace9556f6515005ff7cd95bb819769ecf9eacd932ff7af54d3fc834973",
+    "parts/app4.js": "dbd8e4546bf29e7ba602cd6a6f727c606f2ad973788739f95e7e8dac4bc816a3",
+    "parts/app5.js": "bbe4116aff9602bdd35dedc5c909b8a7d0e43a5b7fdff1bf8634914ea7978c44"
+   },
+   "mutation": "Repeat boot initialization on migration as in 40a31995 (migratePack awaits initUserPacks() instead of the settled __userPacksReady)",
+   "red": "AssertionError: migration must not rerun boot registration - 3 !== 0 (three init calls instead of zero), exit 1",
+   "green": "All 3 sections PASS: zero repeated initializations, migration preserves unproven tiles, status verifies current URLs",
+   "issued": "2026-12-21 Muse takeover fix (Andrew-ordered round)"
+  },
+  {
+   "id": "audit-03-takeover-pack",
+   "check": "tests/proof/proof-pack-cache-c01.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-pack-cache-c01.mjs": "d10a62afa5db09f5827f65c5d91c0c53d0accc38495f55abb107d9e8877dc69c",
+    "parts/app4.js": "dbd8e4546bf29e7ba602cd6a6f727c606f2ad973788739f95e7e8dac4bc816a3"
+   },
+   "mutation": "Ignore the legacy store when proving pack coverage (freshPackManifest computes pruneProven from the stored packs only, dropping the legacy store from the loop)",
+   "red": "FAIL: legacy route outside the manifest keeps its tile (sole failure), exit 1",
+   "green": "All 19 download coverage assertions passed",
+   "issued": "2026-12-21 Muse takeover fix (Andrew-ordered round)"
   }
  ]
 }
