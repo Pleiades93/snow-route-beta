@@ -594,7 +594,11 @@ function saveAllWarned() { const r = saveAll();
   else saveWarned = false; return r; }
 // callers that announce an outcome branch on the save result - since the storage-outcome object, that is the object
 /** @returns {any} */
-function finishChange() { if (window.GLP) window.GLP.sync(); renderPanel(); updateCount(); renderStreets(); const r = saveAllWarned(); syncWake(); return r; }
+function finishChange() {
+  const r = saveAllWarned();
+  if (window.GLP) window.GLP.sync();
+  renderPanel(); updateCount(); renderStreets(); syncWake(); return r;
+}
 // on failure, no outcome banner replaces the storage warning; if it already fired, 'not saved' is owed
 /** @returns {any} */
 function finishChangeMarked() { const wb = saveWarned; const r = finishChange(); if (!r.ok && wb) showBanner('Not saved'); return r; }

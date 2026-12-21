@@ -55,17 +55,8 @@ $('swFixLog').addEventListener('click', () => { fixLogSetEnabled(!fixLogIsEnable
 $('xImpText').addEventListener('click', () => showX('text'));
 $('xImpFile').addEventListener('click', () => $('xFile').click());
 $('xFile').addEventListener('change', async () => { const f = $('xFile').files && $('xFile').files[0]; $('xFile').value = ''; if (!f) return;
-  const head = new Uint8Array(await f.slice(0, 2).arrayBuffer());
-  if (head[0] === 0x50 && head[1] === 0x4B) { // the backup package: its records feed the SAME restore path; its photos ride the restore plan
-    const members = await zipRead(f); if (!members) return;
-    const jsonBlob = members.get('snowroute-backup.json'); if (!jsonBlob) return;
-    zipRestorePhotos = new Map();
-    for (const [name, blob] of members) { const m = /^photos\/(.+)\.jpg$/.exec(name); if (m) zipRestorePhotos.set(m[1], blob); }
-    $('xText').value = await jsonBlob.text();
-    doRestore(); return;
-  }
-  let t = ''; try { t = await f.text(); } catch (e) { return; } $('xText').value = t;
-  doRestore(); }); // Import file: the picked file feeds the SAME restore path as pasted text - one validator, one verdict
+  await importBackup(f);
+});
 /** @param {Blob} blob @param {string} name */
 function dl(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 400); }
 /** @param {RoutePack} pack @returns {SnapshotGeometry} */
@@ -264,7 +255,7 @@ async function zipRead(blob) { // walks the central directory; every member's CR
   }
   return out;
 }
-let zipRestorePhotos = /** @type {Map<string,Blob>|null} */ (null); // a picked package's photo members, waiting for the restore they rode in with
+
 function backupObj() { return ENVELOPE.strict(); } // the doorway - the strict policy is ENVELOPE.strict (above)
 function buildBackup() { const o = backupObj(); return o ? JSON.stringify(o, null, 1) : null; }
 let recoveryDisclosure = /** @type {string[]|null} */ (null); // Routes excluded from the last recovery build.
@@ -807,15 +798,39 @@ if (!planned) return Promise.resolve();
 if (typeof planned.then === 'function') return planned.then(plan => (plan ? RESTORE.execute(plan) : undefined));
 return RESTORE.execute(planned); } // the doorway: plan validates, execute transacts; a synchronous plan executes in the same tick
 let restoreInFlight = false; // single-flight: a second tap or file pick mid-restore must not start a competing restore
-function doRestore() {
-  if (restoreInFlight) return;
-  let parsed;
-  try { parsed = JSON.parse($('xText').value); } catch (e) { zipRestorePhotos = null; return; }
-  const photos = zipRestorePhotos; zipRestorePhotos = null; // the package's photos belong to THIS restore only - a later paste can never inherit them
+function doRestore() { importBackup(null); }
+/** @param {Blob|null} file @returns {Promise<void>} */
+async function importBackup(file) {
+  if (restoreInFlight || PERSIST.fenced()) return;
   restoreInFlight = true;
-  Promise.resolve(restoreBackup(parsed, photos)).catch(noop).finally(() => { restoreInFlight = false; }); // restoreBackup reports its own refusals; this catch is belt-and-braces so the flag can never wedge the door
+  try {
+    let text = $('xText').value;
+    let photos = null;
+    if (file) {
+      const head = new Uint8Array(await file.slice(0, 2).arrayBuffer());
+      if (head[0] === 0x50 && head[1] === 0x4B) {
+        const members = await zipRead(file);
+        const json = members && members.get('snowroute-backup.json');
+        if (!members || !json) return; // a refused package stays silent (Beta 1.296)
+        text = await json.text();
+        photos = new Map();
+        for (const [name, blob] of members) {
+          const m = /^photos\/(.+)\.jpg$/.exec(name);
+          if (m) photos.set(m[1], blob);
+        }
+      } else text = await file.text();
+    }
+    let parsed;
+    try { parsed = JSON.parse(text); } catch (e) { if (file) throw e; return; }
+    if (photos) {
+      const referenced = new Set(backupPhotoIds(parsed));
+      for (const id of photos.keys()) if (!referenced.has(id)) return; // unrelated photos refuse silently (Beta 1.296)
+    }
+    await restoreBackup(parsed, photos);
+  } catch (e) { /* a backup that cannot be read or restored stays silent (Beta 1.296) */ }
+  finally { restoreInFlight = false; }
 }
-$('xImp').addEventListener('click', () => doRestore());
+$('xImp').addEventListener('click', () => { doRestore(); });
 
 // ===== PRELOAD (offline route maps) =====
 /** @param {number} lng @param {number} lat @param {number} z @returns {number[]} */
@@ -896,6 +911,29 @@ function preloadUrlList() { // the set: the union over every known pack, from pa
   }
   return [...urls];
 }
+// Check both stores under the lock. Migration uses the settled boot report, downloads refresh registration first.
+/** @param {UserPacksStatus} registration */
+async function freshPackManifest(registration) {
+  const list = preloadUrlList();
+  const want = new Set(list.map(hrefOf));
+  let pruneProven = false;
+  try {
+    const stored = await upGetAll(), legacy = readUserPacks();
+    if (registration.state === 'done' && stored && legacy) {
+      for (const storedNow of [stored, legacy]) {
+        pruneProven = Object.keys(storedNow).every(id => { const nv = normalizePack(storedNow[id],
+      {});
+          if (!nv.ok) return false;
+          nv.pack.id = id;
+          for (const url of packTileUrls(nv.pack)) if (!want.has(hrefOf(url))) return false;
+          return true;
+        });
+        if (!pruneProven) break;
+      }
+    }
+  } catch (e) { pruneProven = false; }
+  return { list, pruneProven };
+}
 $('xPre').addEventListener('click', async ev => {
   if (!tapGuard('xPre', ev)) return;
   if (preloadRunning) { return; }
@@ -917,13 +955,7 @@ $('xPre').addEventListener('click', async ev => {
   }
   try {
     releasePack = await takePackWriteTurn(); // the writers' turn is taken first: a pre-turn snapshot can be overtaken by a preceding writer's download
-    await initUserPacks(); // refresh registrations: another tab's route is persisted but unregistered here; a stale manifest would orphan its tiles
-const list = preloadUrlList();
-    let pruneProven = false; // the prune runs only on a proven manifest: fresh store read succeeds, every route's tiles inside it
-    try { const storedNow = await upGetAll();
-    if (storedNow) { const wantP = new Set(list.map(hrefOf)); pruneProven = Object.keys(storedNow).every(id => { const nv = normalizePack(storedNow[id],
-      {}); if (!nv.ok) return false; nv.pack.id = id; for (const u of packTileUrls(nv.pack)) { let h = u; try { h = new URL(u).href; } catch (e) {} if (!wantP.has(h)) return false; } return true; }); } } catch (e) { pruneProven = false;
-    }
+    const { list, pruneProven } = await freshPackManifest(await initUserPacks());
     // the pack lives in its own cache ('snowroute-offline-v1'): served first, safe from browsing eviction
     let packCache = null; try { packCache = await caches.open('snowroute-offline-v1'); } catch (e) { packCache = null; }
     let done = 0, nextU = 0;
@@ -968,15 +1000,15 @@ const list = preloadUrlList();
     clearInterval(sweep); shown = done; paint();
     let saved = 0; const confirmed = [];
     // report only resources confirmed in the pack cache: a browsing-cache-only file could still be evicted
-    for (const u of list) { try { if (packCache ? await packCache.match(u) : await caches.match(u)) { saved++; confirmed.push(u); } } catch (e) {} }
+    for (const u of list) { try { if (packCache && await packCache.match(u)) { saved++; confirmed.push(u); } } catch (e) {} }
     // pass-through copies leave the browsing cache, confirmed URLs only: an unconfirmed file must keep its copy
     if (packCache) { try { const tc = await caches.open('snowroute-tiles-v1'); for (const u of confirmed) await tc.delete(u); } catch (e) {} }
-    if (packCache && saved === list.length) lsSet(PACKMIG_KEY, packMigFingerprint(list)) /* write-safe: a missing fingerprint only sends the next boot through verification */;
+    if (pruneProven && packCache && saved === list.length) lsSet(PACKMIG_KEY, packMigFingerprint(list)) /* write-safe: a missing fingerprint only sends the next boot through verification */;
     fill.style.width = (list.length ? saved / list.length * 100 : 0) + '%'; // the bar settles on the CONFIRMED fraction, matching the line below
     // the record carries both counts: union saved/total and this route's own subset, so completion accounts per route
     let routeSaved = saved, routeTotal = list.length;
     if (activeRoute) { const sub = packTileUrls(activeRoute); const confSet = new Set(confirmed); routeTotal = sub.size; routeSaved = 0; for (const u of sub) if (confSet.has(u)) routeSaved++; }
-    lsSet(LS.pre, JSON.stringify({ at: Date.now(), saved, total: list.length, routeSaved, routeTotal })) /* write-safe: Status counts from the cache census; this record is only its fallback */;
+    lsSet(LS.pre, JSON.stringify({ at: Date.now(), saved, total: list.length, routeSaved, routeTotal })) /* write-safe: historical only, never proves current coverage */;
     if (packCache) packSizesSave(packSizes); // the press's weighed sizes persist for the next press (live keys only, by construction above)
     st.textContent = capHit ? 'Offline maps: saved ' + saved + ' of ' + list.length + ' files. Stopped at the ' + fmtStoreSize(OFFLINE_PACK_CAP_BYTES) + ' storage limit' : 'Offline maps: saved ' + saved + ' of ' + list.length + ' files (tiles are kept by the offline cache)'; // Beta 1.183 (storage audit §3 item 4): a cap stop is reported in the completion line's own idiom - the confirmed saved-so-far count plus the reason; what is already stored stays stored (a partial pack is a supported, disclosed state - Status renders it 'Partial')
   // when a download ends with Status on screen, its lines re-read the pack state it just wrote
@@ -1294,7 +1326,7 @@ $('swChime').addEventListener('click', () => { const prevChime = settings.chime;
 showBanner('Not saved'); return; } renderSwitch($('swChime'), settings.chime); renderJob(); }); // Beta 1.113 (round 112, CG-112-03): same save-honesty as the vibration switch - a failed save reverts and warns
 $('chimeBack').addEventListener('click', openJobPane);
 // ---- Status: maps + health, every value read live at pane open ----
-async function packState() { // how much of the manifest is in the pack cache (record as fallback), with per-route counts and bytes
+async function packState() { // Historical counts cannot verify the current URLs.
   const list = preloadUrlList(); const total = list.length;
   let cached = -1;
   let bytes = -1; // the pack's bytes ride the same census: -1 = unmeasured, and Status omits rather than invents a size
@@ -1310,13 +1342,14 @@ async function packState() { // how much of the manifest is in the pack cache (r
       bytes = 0; // the pack weighed as well as counted; renderStatus is only caller, so the reads happen once at open
       for (const req of reqs) { try { const resp = await oc.match(req); if (resp) bytes += (await resp.blob()).size; } catch (e) {} }
     }
-  } catch (e) { cached = -1; }
-  if (cached < 0) { const rec = parseJ(lsGet(LS.pre), null); cached = rec ? Math.min(total, rec.saved || 0) : 0; }
-  const countsByRoute = ROUTE_PACKS.map(pk => { const sub = packTileUrls(pk); let c = 0; // a route's share against the same census (chrome belongs to none); on failure its stored record stands in
-    if (haveSet) { for (const u of sub) { let href = u; try { href = new URL(u).href; } catch (e) {} if (haveSet.has(href)) c++; } }
-    else { const rec = parseJ(lsGet(routeKeys(/** @type {string} */ (pk.id)).pre), null); c = rec ? Math.min(sub.size, rec.routeSaved || 0) : 0; }
-    return { id: pk.id, name: pk.name, total: sub.size, cached: c }; });
-  return { total, cached, bytes, complete: total > 0 && cached >= total, countsByRoute };
+  } catch (e) { cached = -1; haveSet = null; bytes = -1; }
+  const countsByRoute = ROUTE_PACKS.map(pk => {
+    const sub = packTileUrls(pk);
+    let c = haveSet ? 0 : -1;
+    if (haveSet) for (const u of sub) if (haveSet.has(hrefOf(u))) c++;
+    return { id: pk.id, name: pk.name, total: sub.size, cached: c };
+  });
+  return { total, cached, bytes, complete: total > 0 && cached === total, countsByRoute };
 }
 /** @param {string} icoId @param {string} valId @param {string} state @param {string} text */
 function setHealth(icoId, valId, state, text) { // 'ok' green tick / 'warn' amber / 'idle' neutral dash: an unknown state is never painted green
@@ -1331,17 +1364,20 @@ async function renderStatus(resetStat) {
   const multiRoute = ROUTE_PACKS.length > 1; // the counts are the union over every route: the label says so when more than one route exists
   const area = multiRoute ? ROUTE_PACKS.length + ' routes' : ((activeRoute ? activeRoute.name : 'Route') + ' area');
   const sizeTxt = ps.bytes >= 0 ? ' · ' + fmtStoreSize(ps.bytes) : ''; // the measured size rides the same line; unmeasured omits it - the line never carries an invented figure
-  if (ps.complete) { $('stMapsLine').innerHTML = 'Offline maps: Downloaded <span class="m-tick">&#10003;</span>'; $('stMapsSub').textContent = ps.total + ' files' + sizeTxt + ' · ' + area; }
+  if (ps.cached < 0) { $('stMapsLine').textContent = 'Offline maps: Unverified'; $('stMapsSub').textContent = 'Cannot check saved files · ' + area; }
+  else if (ps.complete) { $('stMapsLine').innerHTML = 'Offline maps: Downloaded <span class="m-tick">&#10003;</span>'; $('stMapsSub').textContent = ps.total + ' files' + sizeTxt + ' · ' + area; }
   else if (ps.cached > 0) { $('stMapsLine').textContent = 'Offline maps: Partial'; $('stMapsSub').textContent = ps.cached + ' of ' + ps.total + ' files' + sizeTxt + ' · ' + area; }
   else { $('stMapsLine').textContent = 'Offline maps: Not downloaded'; $('stMapsSub').textContent = ps.total + ' files' + sizeTxt + ' · ' + area; }
-  if (multiRoute) { const act = ps.countsByRoute.find(r => activeRoute && r.id === activeRoute.id);
+  if (multiRoute && ps.cached >= 0) { const act = ps.countsByRoute.find(r => activeRoute && r.id === activeRoute.id);
   if (act) $('stMapsSub').textContent += ' · this route: ' + act.cached + ' of ' + act.total;
   } // the active route's own share, named as its own - never the union wearing its name
   $('xPre').textContent = ps.complete ? 'Re-download' : 'Download';
   $('stDel').style.display = ps.cached > 0 ? '' : 'none';
   if (resetStat && !preloadRunning) { const rec = parseJ(lsGet(LS.pre), null)
     || ROUTE_PACKS.map(p => parseJ(lsGet(routeKeys(/** @type {string} */ (p.id)).pre), null)).find(r => r && r.saved > 0) || null;
-    $('xPreStat').textContent = rec ? 'Offline maps downloaded ' + new Date(rec.at).toLocaleDateString() + ' (' + rec.saved + ' files)' : 'Offline maps not downloaded yet. Download for offline use.';
+    if (ps.cached < 0) $('xPreStat').textContent = rec && rec.saved > 0 && rec.at ?
+      'Last saved ' + new Date(rec.at).toLocaleDateString() + ' (' + rec.saved + ' files)' : 'Download status unavailable.';
+    else $('xPreStat').textContent = rec ? 'Offline maps downloaded ' + new Date(rec.at).toLocaleDateString() + ' (' + rec.saved + ' files)' : 'Offline maps not downloaded yet. Download for offline use.';
     $('xPreBar').classList.remove('on'); $('xPreFill').style.width = '0%'; } // the bar/stat belong to a live download; the record read falls back to ANY route's download record (Beta 1.170)
   // HEALTH - each row from a real signal at this moment:
   let storageOk = false;
