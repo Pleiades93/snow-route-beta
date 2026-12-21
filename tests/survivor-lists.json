@@ -8911,6 +8911,31 @@
     "parts/whatsnew.js": "df0aeed4c216b262f977896fef5386e0107b81e04d4f774619eee39f97d84f07"
    },
    "issued": "2026-12-21 before browser regression follow-up"
+  },
+  {
+   "id": "audit-program-03",
+   "kind": "cut",
+   "surface": "Protect offline maps and keep the working app when a download is incomplete",
+   "cut": "Protect offline maps and keep the working app when a download is incomplete",
+   "changed": [
+    "parts/app4.js",
+    "parts/app5.js",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "check": "tests/proof/proof-audit-03.mjs",
+     "case": "migration preserves unproven tiles and prunes verified orphans",
+     "observes": "migration preserves unproven tiles and prunes verified orphans",
+     "behaviour": "Protect offline maps and keep the working app when a download is incomplete"
+    }
+   ],
+   "files": {
+    "parts/app4.js": "58c3f8053024d57ae499af71d0e29474c132cf2312e0881fb30ec34bf5c0a3a7",
+    "parts/app5.js": "1aaf7170ff64f28366f9e6fa56b9e3a5bd143efc169816f865d31b02c3e571d5",
+    "parts/whatsnew.js": "8fe24879bbbc3a2a37b07964b5f1c97821a0d5eadac0b36d328a97742938c646"
+   },
+   "issued": "2026-12-21 review draft"
   }
  ]
 }

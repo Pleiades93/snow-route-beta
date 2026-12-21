@@ -89,6 +89,9 @@ async function advance(ms) {
 const req = new Request('https://example.test/app/');
 const shellCacheName = 'snowroute-shell-v1';
 const cachedResp = new Response('CACHED-SHELL', { status: 200 });
+const page = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const html = body => new Response(body, { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+const build = name => page.replace('</head>', '<!-- ' + name + ' --></head>');
 const results = [];
 const check = (name, cond) => results.push([name, !!cond]);
 
@@ -215,7 +218,7 @@ check('1.221 stalled navigation serves the cache FAST (<4s, was ~8.5s)', servedA
 // background, refreshes the cache when it finally lands - update freshness
 // survives the early serve.
 store.clear(); store.set(req.url, cachedResp.clone());
-fetchImpl = async () => { await new Promise(res => setTimeout(res, 4200)); return new Response('FRESH-SHELL', { status: 200 }); };
+fetchImpl = async () => { await new Promise(res => setTimeout(res, 4200)); return html(build('FRESH-SHELL')); };
 const navReq2 = { url: req.url, mode: 'navigate' };
 const t1 = Date.now();
 let servedAt1 = null;
@@ -224,38 +227,52 @@ await advance(2500);
 r = await p11b;
 check('1.221 slow navigation serves the cached shell at once', (await r.text()) === 'CACHED-SHELL' && servedAt1 < 4000);
 await advance(3000);   // let the background fetch land (4.2s mark + the put)
-check('1.221 background refresh updates the cached shell', (await store.get(req.url).text()) === 'FRESH-SHELL');
+check('1.221 background refresh updates the cached shell', (await store.get(req.url).clone().text()) === build('FRESH-SHELL'));
 
 // 11c. Beta 1.221: a slow navigation with NOTHING cached still awaits the real
 // answer inside the bounded wait (SEC-7 for first launches - no shell exists
 // to serve early).
 store.clear();
-fetchImpl = async () => { await new Promise(res => setTimeout(res, 4200)); return new Response('FIRST-SHELL', { status: 200 }); };
+fetchImpl = async () => { await new Promise(res => setTimeout(res, 4200)); return html(build('FIRST-SHELL')); };
 const p11c = netFirst(navReq2, shellCacheName); await advance(5000); r = await p11c;
-check('1.221 uncached slow navigation awaits the network answer', (await r.text()) === 'FIRST-SHELL');
+check('1.221 uncached slow navigation awaits the network answer', (await r.text()) === build('FIRST-SHELL'));
 
 // 11d. Beta 1.221 gate fix (Codex P2, PR #98): the Update reload navigation
 // (updnav) must LOAD the confirmed new version even when the network is
 // slower than netFirst's 2 s navigation shortcut - the old shell is never
 // served for it - and the fresh shell lands under the canonical keys.
 store.clear(); store.set(req.url, cachedResp.clone());
-fetchImpl = async () => { await new Promise(res => setTimeout(res, 3000)); return new Response('NEW-SHELL', { status: 200 }); };
+fetchImpl = async () => { await new Promise(res => setTimeout(res, 3000)); return html(build('NEW-SHELL')); };
 const updReq = { url: req.url + '?updnav=1&v=1', mode: 'navigate' };
 const p11d = updNav(updReq, 'c'); await advance(3500); r = await p11d;
-check('1.221 updnav slow network serves the NEW shell, not the cached one', (await r.text()) === 'NEW-SHELL');
-check('1.221 updnav stores the new shell under the canonical scope key', (await store.get(req.url).text()) === 'NEW-SHELL');
-check('1.221 updnav stores the new shell under the index.html key', (await store.get(req.url + 'index.html').text()) === 'NEW-SHELL');
+check('1.221 updnav slow network serves the NEW shell, not the cached one', (await r.text()) === build('NEW-SHELL'));
+check('1.221 updnav stores the new shell under the canonical scope key', (await store.get(req.url).clone().text()) === build('NEW-SHELL'));
+check('1.221 updnav stores the new shell under the index.html key', (await store.get(req.url + 'index.html').clone().text()) === build('NEW-SHELL'));
+
+for (const candidate of [html('<html>maintenance</html>'), html(page.slice(0, -50)),
+  Object.defineProperty(html(page), 'redirected', { value: true }), new Response(page)]) {
+  fetchImpl = async () => candidate.clone();
+  if (candidate.redirected) fetchImpl = async () => candidate;
+  const normal = await netFirst(navReq2, shellCacheName);
+  const forced = await updNav(updReq, shellCacheName);
+  check('unsafe response retains both working pages', (await normal.text()) === build('NEW-SHELL') &&
+    (await forced.text()) === build('NEW-SHELL') && (await store.get(req.url + 'index.html').clone().text()) === build('NEW-SHELL'));
+}
+fetchImpl = async () => { throw Error('offline'); };
+for (const url of [req.url, req.url + 'index.html']) {
+  check('offline after invalid refresh ' + url, (await (await netFirst({ url, mode: 'navigate' }, shellCacheName)).text()) === build('NEW-SHELL'));
+}
 
 // 11e. Beta 1.221 gate fix (Codex P2, PR #98): an ordinary navigation that
 // arrives carrying a query and answers late - its background refresh updates
 // the CANONICAL shell, not a junk query key.
 store.clear(); store.set(req.url, cachedResp.clone());
-fetchImpl = async () => { await new Promise(res => setTimeout(res, 4200)); return new Response('FRESH-SHELL', { status: 200 }); };
+fetchImpl = async () => { await new Promise(res => setTimeout(res, 4200)); return html(build('FRESH-SHELL')); };
 const navReqQ = { url: req.url + '?from=shortcut', mode: 'navigate' };
 const p11e = netFirst(navReqQ, shellCacheName); await advance(2500); r = await p11e;
 check('1.221 query navigation serves the cached shell at once', (await r.text()) === 'CACHED-SHELL');
 await advance(3000);
-check('1.221 query navigation background refresh updates the canonical shell', (await store.get(req.url).text()) === 'FRESH-SHELL');
+check('1.221 query navigation background refresh updates the canonical shell', (await store.get(req.url).clone().text()) === build('FRESH-SHELL'));
 
 // #171: an older query entry precedes the rewritten canonical shell.
 store.clear();
@@ -276,12 +293,12 @@ r = await stalledShare;
 check('#171 stalled query navigation serves BUILD-C at the shortcut', (await r.text()) === 'BUILD-C');
 
 store.clear();
-fetchImpl = async () => new Response('BUILD-D');
+fetchImpl = async () => html(build('BUILD-D'));
 r = await netFirst(shareNav, shellCacheName);
-check('#171 fast query navigation returns BUILD-D', (await r.text()) === 'BUILD-D');
+check('#171 fast query navigation returns BUILD-D', (await r.text()) === build('BUILD-D'));
 check('#171 fast query navigation stores only the two canonical keys',
-  store.size === 2 && (await store.get(req.url)?.text()) === 'BUILD-D'
-    && (await store.get(req.url + 'index.html')?.text()) === 'BUILD-D');
+  store.size === 2 && (await store.get(req.url)?.text()) === build('BUILD-D')
+    && (await store.get(req.url + 'index.html')?.text()) === build('BUILD-D'));
 
 // 12. Beta 1.48 (audit B07): SWR answers from cache at once AND binds the
 // background refresh to the fetch event's lifetime; the refresh lands.
@@ -415,7 +432,11 @@ check('N-2 a reload-mode request bypasses the pack and returns the network respo
   globalThis.self = { registration: { scope: 'https://example.test/app/' }, addEventListener: (n, f) => { handlers[n] = f; }, skipWaiting: async () => { skipped = true; } };
   eval(constLine + '\n' + sw.slice(coreStart, coreEnd) + '\n' + sw.slice(iStart, iEnd));
   const runInstall = async () => { let wu = null, err = null; handlers.install({ waitUntil(p) { wu = p; } }); try { await wu; } catch (e) { err = e; } return err; };
-  fetchImpl = async () => new Response('SHELL-HTML', { status: 200 });
+  fetchImpl = async () => html(build('SHELL-HTML'));
+  const goodInstall = fetchImpl;
+  fetchImpl = async () => html('<html>maintenance</html>');
+  check('maintenance cannot install a shell', !!(await runInstall()) && !shellStore.has(req.url) && !skipped);
+  fetchImpl = goodInstall;
   let err = await runInstall();
   check('C-07 install succeeds on a good shell fetch', err === null);
   check('C-07 shell cached under the scope', shellStore.has('https://example.test/app/'));
@@ -450,12 +471,12 @@ check('N-2 a reload-mode request bypasses the pack and returns the network respo
   // holding a shell whose map library was never cached, so an offline launch
   // opened a page that could never draw its map.
   shellStore.clear(); skipped = false;
-  fetchImpl = async (r) => { const u = typeof r === 'string' ? r : r.url; if (u.includes('cdn.jsdelivr.net')) throw new Error('offline'); return new Response('SHELL-HTML', { status: 200 }); };
+  fetchImpl = async (r) => { const u = typeof r === 'string' ? r : r.url; if (u.includes('cdn.jsdelivr.net')) throw new Error('offline'); return html(build('SHELL-HTML')); };
   err = await runInstall();
   check('1.221 a failed CORE fetch FAILS the install', err !== null);
   check('1.221 no skipWaiting after a CORE-failed install', skipped === false);
   shellStore.clear(); skipped = false;
-  fetchImpl = async (r) => { const u = typeof r === 'string' ? r : r.url; if (u.includes('cdn.jsdelivr.net')) return new Response('PORTAL', { status: 503 }); return new Response('SHELL-HTML', { status: 200 }); };
+  fetchImpl = async (r) => { const u = typeof r === 'string' ? r : r.url; if (u.includes('cdn.jsdelivr.net')) return new Response('PORTAL', { status: 503 }); return html(build('SHELL-HTML')); };
   err = await runInstall();
   check('1.221 a non-ok CORE answer FAILS the install', err !== null);
 }

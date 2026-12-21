@@ -896,6 +896,26 @@ function preloadUrlList() { // the set: the union over every known pack, from pa
   }
   return [...urls];
 }
+// Both writers need a fresh registration snapshot after taking the pack lock.
+async function freshPackManifest() {
+  const registration = await initUserPacks();
+  const list = preloadUrlList();
+  const want = new Set(list.map(hrefOf));
+  let pruneProven = false;
+  try {
+    const stored = await upGetAll(), legacy = readUserPacks();
+    if (registration.state === 'done' && stored && legacy) {
+      pruneProven = [stored, legacy].every(records => Object.keys(records).every(id => {
+        const v = normalizePack(records[id], {});
+        if (!v.ok) return false;
+        v.pack.id = id;
+        for (const url of packTileUrls(v.pack)) if (!want.has(hrefOf(url))) return false;
+        return true;
+      }));
+    }
+  } catch (e) { /* leave unverified tiles intact */ }
+  return { list, pruneProven };
+}
 $('xPre').addEventListener('click', async ev => {
   if (!tapGuard('xPre', ev)) return;
   if (preloadRunning) { return; }
@@ -917,13 +937,7 @@ $('xPre').addEventListener('click', async ev => {
   }
   try {
     releasePack = await takePackWriteTurn(); // the writers' turn is taken first: a pre-turn snapshot can be overtaken by a preceding writer's download
-    await initUserPacks(); // refresh registrations: another tab's route is persisted but unregistered here; a stale manifest would orphan its tiles
-const list = preloadUrlList();
-    let pruneProven = false; // the prune runs only on a proven manifest: fresh store read succeeds, every route's tiles inside it
-    try { const storedNow = await upGetAll();
-    if (storedNow) { const wantP = new Set(list.map(hrefOf)); pruneProven = Object.keys(storedNow).every(id => { const nv = normalizePack(storedNow[id],
-      {}); if (!nv.ok) return false; nv.pack.id = id; for (const u of packTileUrls(nv.pack)) { let h = u; try { h = new URL(u).href; } catch (e) {} if (!wantP.has(h)) return false; } return true; }); } } catch (e) { pruneProven = false;
-    }
+    const { list, pruneProven } = await freshPackManifest();
     // the pack lives in its own cache ('snowroute-offline-v1'): served first, safe from browsing eviction
     let packCache = null; try { packCache = await caches.open('snowroute-offline-v1'); } catch (e) { packCache = null; }
     let done = 0, nextU = 0;
@@ -968,10 +982,10 @@ const list = preloadUrlList();
     clearInterval(sweep); shown = done; paint();
     let saved = 0; const confirmed = [];
     // report only resources confirmed in the pack cache: a browsing-cache-only file could still be evicted
-    for (const u of list) { try { if (packCache ? await packCache.match(u) : await caches.match(u)) { saved++; confirmed.push(u); } } catch (e) {} }
+    for (const u of list) { try { if (packCache && await packCache.match(u)) { saved++; confirmed.push(u); } } catch (e) {} }
     // pass-through copies leave the browsing cache, confirmed URLs only: an unconfirmed file must keep its copy
     if (packCache) { try { const tc = await caches.open('snowroute-tiles-v1'); for (const u of confirmed) await tc.delete(u); } catch (e) {} }
-    if (packCache && saved === list.length) lsSet(PACKMIG_KEY, packMigFingerprint(list)) /* write-safe: a missing fingerprint only sends the next boot through verification */;
+    if (pruneProven && packCache && saved === list.length) lsSet(PACKMIG_KEY, packMigFingerprint(list)) /* write-safe: a missing fingerprint only sends the next boot through verification */;
     fill.style.width = (list.length ? saved / list.length * 100 : 0) + '%'; // the bar settles on the CONFIRMED fraction, matching the line below
     // the record carries both counts: union saved/total and this route's own subset, so completion accounts per route
     let routeSaved = saved, routeTotal = list.length;
