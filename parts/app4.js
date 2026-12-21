@@ -55,17 +55,8 @@ $('swFixLog').addEventListener('click', () => { fixLogSetEnabled(!fixLogIsEnable
 $('xImpText').addEventListener('click', () => showX('text'));
 $('xImpFile').addEventListener('click', () => $('xFile').click());
 $('xFile').addEventListener('change', async () => { const f = $('xFile').files && $('xFile').files[0]; $('xFile').value = ''; if (!f) return;
-  const head = new Uint8Array(await f.slice(0, 2).arrayBuffer());
-  if (head[0] === 0x50 && head[1] === 0x4B) { // the backup package: its records feed the SAME restore path; its photos ride the restore plan
-    const members = await zipRead(f); if (!members) return;
-    const jsonBlob = members.get('snowroute-backup.json'); if (!jsonBlob) return;
-    zipRestorePhotos = new Map();
-    for (const [name, blob] of members) { const m = /^photos\/(.+)\.jpg$/.exec(name); if (m) zipRestorePhotos.set(m[1], blob); }
-    $('xText').value = await jsonBlob.text();
-    doRestore(); return;
-  }
-  let t = ''; try { t = await f.text(); } catch (e) { return; } $('xText').value = t;
-  doRestore(); }); // Import file: the picked file feeds the SAME restore path as pasted text - one validator, one verdict
+  await importBackup(f);
+});
 /** @param {Blob} blob @param {string} name */
 function dl(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 400); }
 /** @param {RoutePack} pack @returns {SnapshotGeometry} */
@@ -264,7 +255,7 @@ async function zipRead(blob) { // walks the central directory; every member's CR
   }
   return out;
 }
-let zipRestorePhotos = /** @type {Map<string,Blob>|null} */ (null); // a picked package's photo members, waiting for the restore they rode in with
+
 function backupObj() { return ENVELOPE.strict(); } // the doorway - the strict policy is ENVELOPE.strict (above)
 function buildBackup() { const o = backupObj(); return o ? JSON.stringify(o, null, 1) : null; }
 let recoveryDisclosure = /** @type {string[]|null} */ (null); // Routes excluded from the last recovery build.
@@ -803,19 +794,43 @@ const RESTORE = {
 };
 /** @param {any} parsed @param {Map<string,Blob>|null} [photos] @returns {Promise<void>} */
 function restoreBackup(parsed, photos) { const planned = /** @type {Promise<any>} */ (RESTORE.plan(parsed, photos || null));
-if (!planned) return Promise.resolve();
-if (typeof planned.then === 'function') return planned.then(plan => (plan ? RESTORE.execute(plan) : undefined));
+const refused = () => { if (restoreInFlight) showBanner('Restore stopped', 'Check the backup file'); };
+if (!planned) { refused(); return Promise.resolve(); }
+if (typeof planned.then === 'function') return planned.then(plan => (plan ? RESTORE.execute(plan) : refused()));
 return RESTORE.execute(planned); } // the doorway: plan validates, execute transacts; a synchronous plan executes in the same tick
 let restoreInFlight = false; // single-flight: a second tap or file pick mid-restore must not start a competing restore
-function doRestore() {
-  if (restoreInFlight) return;
-  let parsed;
-  try { parsed = JSON.parse($('xText').value); } catch (e) { zipRestorePhotos = null; return; }
-  const photos = zipRestorePhotos; zipRestorePhotos = null; // the package's photos belong to THIS restore only - a later paste can never inherit them
+function doRestore() { importBackup(null); }
+/** @param {Blob|null} file @returns {Promise<void>} */
+async function importBackup(file) {
+  if (restoreInFlight || PERSIST.fenced()) return;
   restoreInFlight = true;
-  Promise.resolve(restoreBackup(parsed, photos)).catch(noop).finally(() => { restoreInFlight = false; }); // restoreBackup reports its own refusals; this catch is belt-and-braces so the flag can never wedge the door
+  try {
+    let text = $('xText').value;
+    let photos = null;
+    if (file) {
+      const head = new Uint8Array(await file.slice(0, 2).arrayBuffer());
+      if (head[0] === 0x50 && head[1] === 0x4B) {
+        const members = await zipRead(file);
+        const json = members && members.get('snowroute-backup.json');
+        if (!members || !json) { showBanner('Restore stopped', 'Unreadable backup package'); return; }
+        text = await json.text();
+        photos = new Map();
+        for (const [name, blob] of members) {
+          const m = /^photos\/(.+)\.jpg$/.exec(name);
+          if (m) photos.set(m[1], blob);
+        }
+      } else text = await file.text();
+    }
+    const parsed = JSON.parse(text);
+    if (photos) {
+      const referenced = new Set(backupPhotoIds(parsed));
+      for (const id of photos.keys()) if (!referenced.has(id)) { showBanner('Restore stopped', 'Unrelated photos in backup'); return; }
+    }
+    await restoreBackup(parsed, photos);
+  } catch (e) { showBanner('Restore stopped', 'Could not read or restore this backup'); }
+  finally { restoreInFlight = false; }
 }
-$('xImp').addEventListener('click', () => doRestore());
+$('xImp').addEventListener('click', () => { doRestore(); });
 
 // ===== PRELOAD (offline route maps) =====
 /** @param {number} lng @param {number} lat @param {number} z @returns {number[]} */

@@ -1,5 +1,14 @@
 # Testing
 
+## Session integrity
+
+Run `node --test tests/session-integrity.mjs` for save ordering,
+Finish decisions, overlapping imports and failed history edits.
+Drive242 checks a stale save against a newer stored clean and
+injects board write failures to exercise retry timing. On two
+devices with separate storage this conflict cannot be simulated.
+Use two tabs sharing one profile and reopen before editing again.
+
 ## Route identity
 
 Run `node --test tests/route-identity.mjs` for unseen pack collisions,

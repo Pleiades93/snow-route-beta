@@ -8911,6 +8911,65 @@
     "parts/whatsnew.js": "df0aeed4c216b262f977896fef5386e0107b81e04d4f774619eee39f97d84f07"
    },
    "issued": "2026-12-21 before browser regression follow-up"
+  },
+  {
+   "id": "audit-history-1336",
+   "kind": "cut",
+   "surface": "Session and backup integrity",
+   "cut": "Isolate files, avoid routine history rewrites and share Finish eligibility",
+   "changed": [
+    "parts/app1.js",
+    "parts/app2.js",
+    "parts/app3.js",
+    "parts/app4.js",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "behaviour": "save precedes a failing renderer",
+     "check": "tests/session-integrity.mjs",
+     "case": "save precedes a failing renderer",
+     "observes": "One save attempted before map failure"
+    },
+    {
+     "behaviour": "Finish describes the actual outcome for partial and short routes",
+     "check": "tests/session-integrity.mjs",
+     "case": "Finish describes the actual outcome for partial and short routes",
+     "observes": "Archive predicate and text agree for six cases"
+    },
+    {
+     "behaviour": "file acquisition locks before reading and isolates later paste",
+     "check": "tests/session-integrity.mjs",
+     "case": "file acquisition locks before reading and isolates later paste",
+     "observes": "Only first ZIP supplies photos, paste has none"
+    },
+    {
+     "behaviour": "bad files and unrelated photos release lock without restoring",
+     "check": "tests/session-integrity.mjs",
+     "case": "bad files and unrelated photos release lock without restoring",
+     "observes": "Invalid requests report errors and do not contaminate the next import"
+    },
+    {
+     "behaviour": "a failed history edit retries while stale writers are refused",
+     "check": "tests/session-integrity.mjs",
+     "case": "a failed history edit retries while stale writers are refused",
+     "observes": "Quota failure re-arms history and a stale snapshot refuses"
+    },
+    {
+     "behaviour": "Stale sessions leave a newer clean intact",
+     "check": "tests/browser/drive242.mjs",
+     "case": "D3 stale board save refuses before changing notes or history",
+     "observes": "History and notes bytes stay unchanged and the caller sees refusal"
+    }
+   ],
+   "files": {
+    "parts/app1.js": "67d3d1c105616431fc9c7bed2a73cf14dc22130356f2a7683d1abe3240235ed5",
+    "parts/app2.js": "18198c9d819db2dff8fd4d37f87e01d34d958cb5b9253976e91cbb289b6abc02",
+    "parts/app3.js": "8f60a60cf27e37091911213997598967f497fb82cfaa8e05f2cf6db5c203f751",
+    "parts/app4.js": "ecafd5539e0a1ad713b82c32a87fb22471a6b20db6c3af99ec945d946f591205",
+    "parts/whatsnew.js": "9bcda1408698625eb467c7d795d360493526ac9ca74f9bd6fa518db5db94f60e"
+   },
+   "issued": "2026-12-21 before first push"
   }
  ]
 }

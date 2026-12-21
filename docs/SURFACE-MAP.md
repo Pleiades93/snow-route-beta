@@ -6,6 +6,9 @@ and the rule that governs it. Seeded from the snow surface census of
 surface change - briefs reference this map when a change touches a
 surface.
 
+ROUND 1.336 (2026-12-21) clarifies the existing Finish prompt
+and restore and history warnings. No new snow surfaces.
+
 ROUND 1.335 (2026-12-21) uses existing banners for unsafe
 route names and read failures. No new snow surfaces.
 

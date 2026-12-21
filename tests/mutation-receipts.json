@@ -9343,6 +9343,18 @@
    "red": "Chromium 143 drive132 failed S6 only, 6/7 checks with no exceptions.",
    "green": "Restoring the static plow passed 7/7 with no exceptions using the same cached CDN assets.",
    "issued": "2026-12-20"
+  },
+  {
+   "id": "audit-history-1336",
+   "check": "tests/browser/drive242.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/drive242.mjs": "6a7b12e365d628780cf7c557e536fd54a793bd4c8f25141ba6930d0fdfafa176"
+   },
+   "mutation": "Use the assembled Beta 1.335 on main 1d187ac with the new D3 stale route assertion",
+   "red": "D3 false on 1.335. D1 and D2 board quota retries passed. S0 map readiness also failed locally on both trees.",
+   "green": "D3 true on 1.336 with both history and notes unchanged. D1 and D2 passed. All 15 non-map assertions passed, S0 remains for CI.",
+   "issued": "2026-12-21 program 2"
   }
  ]
 }
