@@ -6,6 +6,12 @@ and the rule that governs it. Seeded from the snow surface census of
 surface change - briefs reference this map when a change touches a
 surface.
 
+ROUND 1.334 (2026-12-20) adds a brief blue gradient before
+the existing splash on worker-controlled iPhone launches.
+The original snow, plow and route menu start together as before.
+The first visit, forced update and recovery use the full page.
+No new buttons, overlays or diagnostic labels appear.
+
 ROUND 1.333 (2026-12-20) changes only the plow entrance
 and its fade into the existing route menu. The decorative
 #splashDraw shares the artwork box and never receives taps.
