@@ -76,18 +76,28 @@ ok('B6 the same backup plans a restore on a wiped device | plan: ' + bPlan2, bPl
 
 // ---------- D: a failing write retries on a cadence, not per flush ----------
 await loadRoutePolled(ev, sleep, 500);
-await ev(`(() => { window.__histTries = 0; window.__origSetItem = Storage.prototype.setItem;
-  Storage.prototype.setItem = function (k, v) { if (k === LS.hist) { window.__histTries++; throw new DOMException('quota', 'QuotaExceededError'); } return window.__origSetItem.call(this, k, v); }; return true; })()`);
+await ev(`(() => { window.__boardTries = 0; window.__origSetItem = Storage.prototype.setItem;
+  Storage.prototype.setItem = function (k, v) { if (k === LS.sides) { window.__boardTries++; throw new DOMException('quota', 'QuotaExceededError'); } return window.__origSetItem.call(this, k, v); }; return true; })()`);
 await ev(`saveAll()`);
 const dArmed = await ev(`writePending('primary')`);
-await ev(`(() => { window.__histTries = 0; for (let i = 0; i < 30; i++) PERSIST.flush(false); return true; })()`);
-const dTries = await ev(`window.__histTries`);
+await ev(`(() => { window.__boardTries = 0; for (let i = 0; i < 30; i++) PERSIST.flush(false); return true; })()`);
+const dTries = await ev(`window.__boardTries`);
 ok('D1 thirty unforced flushes retry the failed save once, not thirty times | tries=' + dTries + ' armed=' + dArmed,
   dArmed === true && dTries === 1);
 await ev(`PERSIST.flush(true)`);
-const dTries2 = await ev(`window.__histTries`);
+const dTries2 = await ev(`window.__boardTries`);
 ok('D2 a forced flush retries at once | tries=' + dTries2, dTries2 === 2);
 await ev(`(() => { Storage.prototype.setItem = window.__origSetItem; saveAll(); return true; })()`);
+
+const stale = await J(`(() => {
+  const newer = JSON.stringify([{at:new Date().toISOString(),items:{Velmar:null}}]);
+  const before = localStorage.getItem(LS.notes);
+  localStorage.setItem(LS.hist,newer);
+  notes = {Velmar:[{k:'note',text:'late edit',at:new Date().toISOString()}]};
+  const result = saveAll();
+  return {refused:!result.ok, kept:localStorage.getItem(LS.hist) === newer, untouched:localStorage.getItem(LS.notes) === before};
+})()`);
+ok('D3 stale board save refuses before changing notes or history', stale.refused && stale.kept && stale.untouched);
 
 R.exceptions = consoleLog.filter(c => c.type === 'EXCEPTION').map(c => String(c.text || '').slice(0, 200));
 finish(R, proc);
