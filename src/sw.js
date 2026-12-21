@@ -24,7 +24,7 @@ self.addEventListener('install', e => {
       await c.put(u, res);
     }));   // Beta 1.221 (webperf piece 6): a CORE failure is FATAL now, like the shell fetch below. Through 1.220 it was swallowed ('cache nothing, the page fetches live instead') - so an interrupted or integrity-failed first install still ACTIVATED, holding a shell whose map library was never cached: the next offline launch opened a page that could never draw its map. Install is all-or-nothing: any failure discards the worker (the previous one, if any, keeps serving; a first install retries on the next visit) and the page online is unaffected - it loads its libraries live either way.
     // Beta 1.170 (Carbon fix round Phase 2, C-07): the shell fetch is FATAL on failure and lands under TWO keys. Through 1.169 the add rode a swallowed catch, so a first install over a broken or portaled network still activated - a worker claiming offline capability while its shell cache held no HTML at all, and every later offline launch fell to Response.error(). A failed shell fetch now fails the install itself (the previous worker, if any, keeps serving; a first install simply retries on the next visit). The second key covers the explicit-file launch (scope + 'index.html') some launchers and shortcuts use.
-    const shellRes = await fetch(new Request(self.registration.scope, { cache: 'reload' }));
+    const shellRes = await fetch(new Request(self.registration.scope, { cache: 'reload' })).then(checkedShell);
     if (!shellRes || !shellRes.ok) throw new Error('app shell fetch failed during install');
     await c.put(self.registration.scope, shellRes.clone());
     await c.put(self.registration.scope + 'index.html', shellRes);
@@ -43,6 +43,19 @@ self.addEventListener('activate', e => {
 });
 // the bare URL (query stripped): the one test for "is this the app shell itself"
 function bare(u) { const p = new URL(u); p.search = ''; return p.href; }
+// Read the whole candidate inside the network deadline before replacing either offline entry.
+async function checkedShell(res) {
+  if (!res || !res.ok) return res;
+  if (res.status !== 200 || res.redirected || !/^text\/html(?:;|$)/i.test(res.headers.get('content-type') || '')) throw Error('unexpected shell response');
+  const page = await res.clone().text();
+  // Only the minified release carries CSP. The assembler's WHATSNEW declaration identifies the unminified shell.
+  const stamped = page.includes('http-equiv="Content-Security-Policy"');
+  const source = /const WHATSNEW = \{[^\n]*\n\s*v: 'Beta \d+\.\d+'/.test(page);
+  if ((!stamped && !source) || !page.startsWith('<!DOCTYPE html>') || !page.includes('class="boot chromeheld"') ||
+      !page.includes('id="routeMenu"') || !page.includes('id="snowCv"') ||
+      !page.trimEnd().endsWith('</script></body></html>')) throw Error('incomplete shell');
+  return res;
+}
 async function netFirst(r, cacheName, ev) {   // fresh when the network answers fast, cached otherwise
   const c = await caches.open(cacheName);
   const scope = self.registration.scope;
@@ -54,6 +67,7 @@ async function netFirst(r, cacheName, ev) {   // fresh when the network answers 
     c.put(shell + 'index.html', res.clone()).catch(() => {})
   ]);
   let fp; try { fp = fetch(r); } catch (e) { fp = Promise.reject(e); }   // a synchronous throw becomes a rejection the fallback below already handles
+  if (shell) fp = fp.then(checkedShell);
   let res = null, netErr = false, timedOut = false;
   const TIMEOUT = Symbol('timeout');
   try { const w = await Promise.race([fp, new Promise(done => setTimeout(() => done(TIMEOUT), 2000))]); if (w === TIMEOUT) timedOut = true; else res = w; }
@@ -76,7 +90,7 @@ async function netFirst(r, cacheName, ev) {   // fresh when the network answers 
       // Beta 1.285 (issue #171): a fast shell navigation refreshes BOTH canonical keys and never stores under its own URL - the old put under the request URL is what created the query-keyed entries (a launch carrying ?share=, ?utm… froze that build into the cache).
       try {
         if (shell) await storeShell(res);
-        else await c.put(r, res.clone());
+        else if (cacheName !== CACHE || (bare(r.url) !== scope && bare(r.url) !== scope + 'index.html')) await c.put(r, res.clone());
       } catch (e) {}   // NEW-02 (audit 5): a failed cache write must never sink a good response or escape as an unhandled rejection
       return res;
     }
@@ -95,7 +109,7 @@ async function netFirst(r, cacheName, ev) {   // fresh when the network answers 
 async function updNav(r, cacheName) {   // Beta 1.221 gate fix (Codex P2, PR #98): the Settings Update reload's OWN path. The probe has already confirmed a newer version on the server; the reload navigation must LOAD it, not race it - under netFirst's 2 s navigation shortcut a slower answer served the OLD cached shell for that launch, and the background refresh stored the new one under the timestamped ?v= key, leaving the canonical shell stale. An updnav navigation waits for the network (bounded at 10 s), stores the answer under the canonical shell keys (the install's two), and only a failed or errored network falls back to the cached shell - an update reload must never strand him on a browser error page.
   const c = await caches.open(cacheName);
   try {
-    const res = await Promise.race([fetch(r), new Promise((_, j) => setTimeout(() => j(new Error('updnav stalled')), 10000))]);
+    const res = await Promise.race([fetch(r).then(checkedShell), new Promise((_, j) => setTimeout(() => j(new Error('updnav stalled')), 10000))]);
     if (res && res.ok) {
       try { await c.put(self.registration.scope, res.clone()); await c.put(self.registration.scope + 'index.html', res.clone()); } catch (e) {}   // a failed cache write must not sink the fresh shell he is about to run
       return res;

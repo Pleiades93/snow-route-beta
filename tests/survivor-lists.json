@@ -8934,6 +8934,495 @@
     "parts/create-save.js": "91f0ff790df9215079d43e9bba642bf226acd4fed5dbe31f8a16a3e4231c48bf"
    },
    "issued": "2026-12-21 review draft"
+  },
+  {
+   "id": "audit-program-04",
+   "kind": "cut",
+   "surface": "Keep weak GPS readings out of recorded distance and street coverage",
+   "cut": "Keep weak GPS readings out of recorded distance and street coverage",
+   "changed": [
+    "parts/app3.js",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "check": "tests/proof/proof-audit-04.mjs",
+     "case": "weak reacquisition stays display only and slow travel resumes",
+     "observes": "weak reacquisition stays display only and slow travel resumes",
+     "behaviour": "Keep weak GPS readings out of recorded distance and street coverage"
+    }
+   ],
+   "files": {
+    "parts/app3.js": "dc0bdeb887583e9fcd94a5f9f79a3d4a506e0a34261c44f447e311258661a7d0",
+    "parts/whatsnew.js": "206b5958282ed3e85c2ec53a563352ce41285a9898c4f2c43f2b4a7b88c143e7"
+   },
+   "issued": "2026-12-21 review draft"
+  },
+  {
+   "id": "audit-program-03",
+   "kind": "cut",
+   "surface": "Protect offline maps and keep the working app when a download is incomplete",
+   "cut": "Protect offline maps and keep the working app when a download is incomplete",
+   "changed": [
+    "parts/app4.js",
+    "parts/app5.js",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "check": "tests/proof/proof-audit-03.mjs",
+     "case": "migration preserves unproven tiles and prunes verified orphans",
+     "observes": "migration preserves unproven tiles and prunes verified orphans",
+     "behaviour": "Protect offline maps and keep the working app when a download is incomplete"
+    }
+   ],
+   "files": {
+    "parts/app4.js": "e53a2f0a8347fa1a92419279de064a023a80e3568c8c38bf5e9269cec54489b6",
+    "parts/app5.js": "1aaf7170ff64f28366f9e6fa56b9e3a5bd143efc169816f865d31b02c3e571d5",
+    "parts/whatsnew.js": "8fe24879bbbc3a2a37b07964b5f1c97821a0d5eadac0b36d328a97742938c646"
+   },
+   "issued": "2026-12-21 review draft"
+  },
+  {
+   "id": "audit-03-muse",
+   "kind": "cut",
+   "surface": "Offline pack integrity",
+   "cut": "Use boot readiness instead of reinitializing during migration",
+   "changed": [
+    "parts/app4.js",
+    "parts/app5.js",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "behaviour": "Keep an incomplete manifest from pruning offline tiles",
+     "check": "tests/proof/proof-audit-03.mjs",
+     "case": "migration preserves unproven tiles and prunes verified orphans",
+     "observes": "No missing or unregistered route allows cache changes. Verified orphans are pruned."
+    },
+    {
+     "behaviour": "Refresh before downloading",
+     "check": "tests/proof/proof-pack-cache-c01.mjs",
+     "case": "pack turn acquired before the registration refresh and the manifest build",
+     "observes": "The lock precedes registration and manifest building."
+    },
+    {
+     "behaviour": "Keep the published drain report on boot",
+     "check": "tests/proof/proof-audit-03.mjs",
+     "case": "migration must not rerun boot registration",
+     "observes": "Migration never calls initUserPacks, and a failed registration blocks cache changes."
+    },
+    {
+     "behaviour": "status verifies current URLs and preserves historical dates",
+     "check": "tests/proof/proof-audit-03.mjs",
+     "case": "status verifies current URLs and preserves historical dates",
+     "observes": "status verifies current URLs and preserves historical dates"
+    },
+    {
+     "behaviour": "delayed automatic update defers after interaction and during work",
+     "check": "tests/proof/proof-audit-03.mjs",
+     "case": "delayed automatic update defers after interaction and during work",
+     "observes": "delayed automatic update defers after interaction and during work"
+    }
+   ],
+   "files": {
+    "parts/app4.js": "4779c775f903e6081fe557d356e4e3c70fb9b6bee25764adf6e00bdaf27c90c6",
+    "parts/app5.js": "bbe4116aff9602bdd35dedc5c909b8a7d0e43a5b7fdff1bf8634914ea7978c44",
+    "parts/whatsnew.js": "8fe24879bbbc3a2a37b07964b5f1c97821a0d5eadac0b36d328a97742938c646"
+   },
+   "issued": "2026-12-21 Muse review"
+  },
+  {
+   "id": "audit-03-takeover-survivors",
+   "kind": "cut",
+   "surface": "Offline pack integrity",
+   "cut": "Use boot readiness instead of reinitializing during migration",
+   "changed": [
+    "parts/app4.js",
+    "parts/app5.js",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "behaviour": "Keep an incomplete manifest from pruning offline tiles",
+     "check": "tests/proof/proof-audit-03.mjs",
+     "case": "migration preserves unproven tiles and prunes verified orphans",
+     "observes": "No missing or unregistered route allows cache changes. Verified orphans are pruned."
+    },
+    {
+     "behaviour": "Refresh before downloading",
+     "check": "tests/proof/proof-pack-cache-c01.mjs",
+     "case": "pack turn acquired before the registration refresh and the manifest build",
+     "observes": "The lock precedes registration and manifest building."
+    },
+    {
+     "behaviour": "Keep the published drain report on boot",
+     "check": "tests/proof/proof-audit-03.mjs",
+     "case": "migration must not rerun boot registration",
+     "observes": "Migration never calls initUserPacks, and a failed registration blocks cache changes."
+    },
+    {
+     "behaviour": "status verifies current URLs and preserves historical dates",
+     "check": "tests/proof/proof-audit-03.mjs",
+     "case": "status verifies current URLs and preserves historical dates",
+     "observes": "status verifies current URLs and preserves historical dates"
+    },
+    {
+     "behaviour": "delayed automatic update defers after interaction and during work",
+     "check": "tests/proof/proof-audit-03.mjs",
+     "case": "delayed automatic update defers after interaction and during work",
+     "observes": "delayed automatic update defers after interaction and during work"
+    }
+   ],
+   "files": {
+    "parts/app4.js": "dbd8e4546bf29e7ba602cd6a6f727c606f2ad973788739f95e7e8dac4bc816a3",
+    "parts/app5.js": "bbe4116aff9602bdd35dedc5c909b8a7d0e43a5b7fdff1bf8634914ea7978c44",
+    "parts/whatsnew.js": "8fe24879bbbc3a2a37b07964b5f1c97821a0d5eadac0b36d328a97742938c646"
+   },
+   "issued": "2026-12-21 Muse takeover fix (Andrew-ordered round) - re-issue on the fixed tree"
+  },
+  {
+   "id": "audit-history-1336",
+   "kind": "cut",
+   "surface": "Session and backup integrity",
+   "cut": "Isolate files, avoid routine history rewrites and share Finish eligibility",
+   "changed": [
+    "parts/app1.js",
+    "parts/app2.js",
+    "parts/app3.js",
+    "parts/app4.js",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "behaviour": "save precedes a failing renderer",
+     "check": "tests/session-integrity.mjs",
+     "case": "save precedes a failing renderer",
+     "observes": "One save attempted before map failure"
+    },
+    {
+     "behaviour": "Finish describes the actual outcome for partial and short routes",
+     "check": "tests/session-integrity.mjs",
+     "case": "Finish describes the actual outcome for partial and short routes",
+     "observes": "Archive predicate and text agree for six cases"
+    },
+    {
+     "behaviour": "file acquisition locks before reading and isolates later paste",
+     "check": "tests/session-integrity.mjs",
+     "case": "file acquisition locks before reading and isolates later paste",
+     "observes": "Only first ZIP supplies photos, paste has none"
+    },
+    {
+     "behaviour": "bad files and unrelated photos release lock without restoring",
+     "check": "tests/session-integrity.mjs",
+     "case": "bad files and unrelated photos release lock without restoring",
+     "observes": "Invalid requests report errors and do not contaminate the next import"
+    },
+    {
+     "behaviour": "a failed history edit retries while stale writers are refused",
+     "check": "tests/session-integrity.mjs",
+     "case": "a failed history edit retries while stale writers are refused",
+     "observes": "Quota failure re-arms history and a stale snapshot refuses"
+    },
+    {
+     "behaviour": "Stale sessions leave a newer clean intact",
+     "check": "tests/browser/drive242.mjs",
+     "case": "D3 stale board save refuses before changing notes or history",
+     "observes": "History and notes bytes stay unchanged and the caller sees refusal"
+    }
+   ],
+   "files": {
+    "parts/app1.js": "a3b87b1ccfaa9b1c3ab0910bbd47181cbd9f01b4c3f6d5bf3524c1a49e911c58",
+    "parts/app2.js": "18198c9d819db2dff8fd4d37f87e01d34d958cb5b9253976e91cbb289b6abc02",
+    "parts/app3.js": "8f60a60cf27e37091911213997598967f497fb82cfaa8e05f2cf6db5c203f751",
+    "parts/app4.js": "ecafd5539e0a1ad713b82c32a87fb22471a6b20db6c3af99ec945d946f591205",
+    "parts/whatsnew.js": "9bcda1408698625eb467c7d795d360493526ac9ca74f9bd6fa518db5db94f60e"
+   },
+   "issued": "2026-12-21 before comment correction"
+  },
+  {
+   "id": "audit-history-1336-muse",
+   "kind": "cut",
+   "surface": "Session and backup integrity",
+   "cut": "Isolate files, avoid routine history rewrites and share Finish eligibility",
+   "changed": [
+    "parts/app1.js",
+    "parts/app2.js",
+    "parts/app3.js",
+    "parts/app4.js",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "behaviour": "save precedes a failing renderer",
+     "check": "tests/session-integrity.mjs",
+     "case": "save precedes a failing renderer",
+     "observes": "One save attempted before map failure"
+    },
+    {
+     "behaviour": "Finish describes the actual outcome for partial and short routes",
+     "check": "tests/session-integrity.mjs",
+     "case": "Finish describes the actual outcome for partial and short routes",
+     "observes": "Archive predicate and text agree for six cases"
+    },
+    {
+     "behaviour": "file acquisition locks before reading and isolates later paste",
+     "check": "tests/session-integrity.mjs",
+     "case": "file acquisition locks before reading and isolates later paste",
+     "observes": "Only first ZIP supplies photos, paste has none"
+    },
+    {
+     "behaviour": "bad files and unrelated photos release lock without restoring",
+     "check": "tests/session-integrity.mjs",
+     "case": "bad files and unrelated photos release lock without restoring",
+     "observes": "Invalid requests report errors and do not contaminate the next import"
+    },
+    {
+     "behaviour": "a failed history edit retries while stale writers are refused",
+     "check": "tests/session-integrity.mjs",
+     "case": "a failed history edit retries while stale writers are refused",
+     "observes": "Quota failure re-arms history and a stale snapshot refuses"
+    },
+    {
+     "behaviour": "refused plans stay silent, preserve the import lock and permit a later valid paste",
+     "check": "tests/session-integrity.mjs",
+     "case": "refused plans stay silent, preserve the import lock and permit a later valid paste",
+     "observes": "Sync and async plan refusals and malformed paste stay silent and release the lock"
+    },
+    {
+     "behaviour": "Stale sessions leave a newer clean intact",
+     "check": "tests/browser/drive242.mjs",
+     "case": "D3 stale board save refuses before changing notes or history",
+     "observes": "History and notes bytes stay unchanged and the caller sees refusal"
+    }
+   ],
+   "files": {
+    "parts/app1.js": "a3b87b1ccfaa9b1c3ab0910bbd47181cbd9f01b4c3f6d5bf3524c1a49e911c58",
+    "parts/app2.js": "18198c9d819db2dff8fd4d37f87e01d34d958cb5b9253976e91cbb289b6abc02",
+    "parts/app3.js": "8f60a60cf27e37091911213997598967f497fb82cfaa8e05f2cf6db5c203f751",
+    "parts/app4.js": "a969c059097382769b61989ec03019402721696320681d0ae34eb7b2c2a1b870",
+    "parts/whatsnew.js": "9bcda1408698625eb467c7d795d360493526ac9ca74f9bd6fa518db5db94f60e"
+   },
+   "issued": "2026-12-21 Muse review corrections"
+  },
+  {
+   "id": "audit-02-takeover-survivors",
+   "kind": "cut",
+   "surface": "Session and backup integrity",
+   "cut": "File-doorway restore refusals stay silent (takeover fix)",
+   "changed": [
+    "parts/app4.js"
+   ],
+   "rows": [
+    {
+     "behaviour": "save precedes a failing renderer",
+     "check": "tests/session-integrity.mjs",
+     "case": "save precedes a failing renderer",
+     "observes": "One save attempted before map failure"
+    },
+    {
+     "behaviour": "Finish describes the actual outcome for partial and short routes",
+     "check": "tests/session-integrity.mjs",
+     "case": "Finish describes the actual outcome for partial and short routes",
+     "observes": "Archive predicate and text agree for six cases"
+    },
+    {
+     "behaviour": "file acquisition locks before reading and isolates later paste",
+     "check": "tests/session-integrity.mjs",
+     "case": "file acquisition locks before reading and isolates later paste",
+     "observes": "Only first ZIP supplies photos, paste has none"
+    },
+    {
+     "behaviour": "bad files and unrelated photos release lock silently without restoring",
+     "check": "tests/session-integrity.mjs",
+     "case": "bad files and unrelated photos release lock silently without restoring",
+     "observes": "Invalid files are refused silently, the lock is released and the next import is not contaminated"
+    },
+    {
+     "behaviour": "a failed history edit retries while stale writers are refused",
+     "check": "tests/session-integrity.mjs",
+     "case": "a failed history edit retries while stale writers are refused",
+     "observes": "Quota failure re-arms history and a stale snapshot refuses"
+    },
+    {
+     "behaviour": "refused plans stay silent, preserve the import lock and permit a later valid paste",
+     "check": "tests/session-integrity.mjs",
+     "case": "refused plans stay silent, preserve the import lock and permit a later valid paste",
+     "observes": "Sync and async plan refusals and malformed paste stay silent and release the lock"
+    },
+    {
+     "behaviour": "Stale sessions leave a newer clean intact",
+     "check": "tests/browser/drive242.mjs",
+     "case": "D3 stale board save refuses before changing notes or history",
+     "observes": "History and notes bytes stay unchanged and the caller sees refusal"
+    }
+   ],
+   "files": {
+    "parts/app4.js": "9f2e454b96c248639e12563f79b846c81e2bedadbc6186aca90f59954b16e53b"
+   },
+   "issued": "2026-12-21 Muse takeover fix (Andrew-ordered round)"
+  },
+  {
+   "id": "audit-02-takeover-survivors-full",
+   "kind": "cut",
+   "surface": "Session and backup integrity",
+   "cut": "Isolate files, avoid routine history rewrites and share Finish eligibility",
+   "changed": [
+    "parts/app1.js",
+    "parts/app2.js",
+    "parts/app3.js",
+    "parts/app4.js",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "behaviour": "save precedes a failing renderer",
+     "check": "tests/session-integrity.mjs",
+     "case": "save precedes a failing renderer",
+     "observes": "One save attempted before map failure"
+    },
+    {
+     "behaviour": "Finish describes the actual outcome for partial and short routes",
+     "check": "tests/session-integrity.mjs",
+     "case": "Finish describes the actual outcome for partial and short routes",
+     "observes": "Archive predicate and text agree for six cases"
+    },
+    {
+     "behaviour": "file acquisition locks before reading and isolates later paste",
+     "check": "tests/session-integrity.mjs",
+     "case": "file acquisition locks before reading and isolates later paste",
+     "observes": "Only first ZIP supplies photos, paste has none"
+    },
+    {
+     "behaviour": "bad files and unrelated photos release lock silently without restoring",
+     "check": "tests/session-integrity.mjs",
+     "case": "bad files and unrelated photos release lock silently without restoring",
+     "observes": "Invalid files are refused silently, the lock is released and the next import is not contaminated"
+    },
+    {
+     "behaviour": "a failed history edit retries while stale writers are refused",
+     "check": "tests/session-integrity.mjs",
+     "case": "a failed history edit retries while stale writers are refused",
+     "observes": "Quota failure re-arms history and a stale snapshot refuses"
+    },
+    {
+     "behaviour": "refused plans stay silent, preserve the import lock and permit a later valid paste",
+     "check": "tests/session-integrity.mjs",
+     "case": "refused plans stay silent, preserve the import lock and permit a later valid paste",
+     "observes": "Sync and async plan refusals and malformed paste stay silent and release the lock"
+    },
+    {
+     "behaviour": "Stale sessions leave a newer clean intact",
+     "check": "tests/browser/drive242.mjs",
+     "case": "D3 stale board save refuses before changing notes or history",
+     "observes": "History and notes bytes stay unchanged and the caller sees refusal"
+    }
+   ],
+   "files": {
+    "parts/app1.js": "a3b87b1ccfaa9b1c3ab0910bbd47181cbd9f01b4c3f6d5bf3524c1a49e911c58",
+    "parts/app2.js": "18198c9d819db2dff8fd4d37f87e01d34d958cb5b9253976e91cbb289b6abc02",
+    "parts/app3.js": "8f60a60cf27e37091911213997598967f497fb82cfaa8e05f2cf6db5c203f751",
+    "parts/app4.js": "9f2e454b96c248639e12563f79b846c81e2bedadbc6186aca90f59954b16e53b",
+    "parts/whatsnew.js": "9bcda1408698625eb467c7d795d360493526ac9ca74f9bd6fa518db5db94f60e"
+   },
+   "issued": "2026-12-21 Muse takeover fix (Andrew-ordered round) - re-issue on the fixed tree"
+  },
+  {
+   "id": "audit-03-merge-survivors",
+   "kind": "cut",
+   "surface": "Offline pack integrity",
+   "cut": "Use boot readiness instead of reinitializing during migration",
+   "changed": [
+    "parts/app4.js",
+    "parts/app5.js",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "behaviour": "Keep an incomplete manifest from pruning offline tiles",
+     "check": "tests/proof/proof-audit-03.mjs",
+     "case": "migration preserves unproven tiles and prunes verified orphans",
+     "observes": "No missing or unregistered route allows cache changes. Verified orphans are pruned."
+    },
+    {
+     "behaviour": "Refresh before downloading",
+     "check": "tests/proof/proof-pack-cache-c01.mjs",
+     "case": "pack turn acquired before the registration refresh and the manifest build",
+     "observes": "The lock precedes registration and manifest building."
+    },
+    {
+     "behaviour": "Keep the published drain report on boot",
+     "check": "tests/proof/proof-audit-03.mjs",
+     "case": "migration must not rerun boot registration",
+     "observes": "Migration never calls initUserPacks, and a failed registration blocks cache changes."
+    },
+    {
+     "behaviour": "status verifies current URLs and preserves historical dates",
+     "check": "tests/proof/proof-audit-03.mjs",
+     "case": "status verifies current URLs and preserves historical dates",
+     "observes": "status verifies current URLs and preserves historical dates"
+    },
+    {
+     "behaviour": "delayed automatic update defers after interaction and during work",
+     "check": "tests/proof/proof-audit-03.mjs",
+     "case": "delayed automatic update defers after interaction and during work",
+     "observes": "delayed automatic update defers after interaction and during work"
+    }
+   ],
+   "files": {
+    "parts/app4.js": "59a6ce5b02709629729461190fcf1d9ac974539f412baa0fb019e2f479d6bd49",
+    "parts/app5.js": "bbe4116aff9602bdd35dedc5c909b8a7d0e43a5b7fdff1bf8634914ea7978c44",
+    "parts/whatsnew.js": "8fe24879bbbc3a2a37b07964b5f1c97821a0d5eadac0b36d328a97742938c646"
+   },
+   "issued": "2026-12-21 Muse takeover merge (Andrew-ordered round) - re-issue on the merged tree"
+  },
+  {
+   "id": "audit-04-merge-survivors",
+   "kind": "cut",
+   "surface": "Keep weak GPS readings out of recorded distance and street coverage",
+   "cut": "Keep weak GPS readings out of recorded distance and street coverage",
+   "changed": [
+    "parts/app3.js",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "check": "tests/proof/proof-audit-04.mjs",
+     "case": "weak reacquisition stays display only and slow travel resumes",
+     "observes": "weak reacquisition stays display only and slow travel resumes",
+     "behaviour": "Keep weak GPS readings out of recorded distance and street coverage"
+    }
+   ],
+   "files": {
+    "parts/app3.js": "a3d4ec1f919f595f75c8d7f9f8dbf0e03fd58910563fb1c8bad8d667a16765a9",
+    "parts/whatsnew.js": "206b5958282ed3e85c2ec53a563352ce41285a9898c4f2c43f2b4a7b88c143e7"
+   },
+   "issued": "2026-12-21 Muse takeover merge (Andrew-ordered round) - re-issue on the merged tree"
+  },
+  {
+   "id": "audit-05-merge-survivors",
+   "kind": "cut",
+   "surface": "Reuse street boundary results when saving a route",
+   "cut": "Reuse street boundary results when saving a route",
+   "changed": [
+    "parts/create-packs.js",
+    "parts/create-save.js",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "check": "tests/proof/proof-audit-05.mjs",
+     "case": "boundary reuse preserves complete endpoint records",
+     "observes": "boundary reuse preserves complete endpoint records",
+     "behaviour": "Reuse street boundary results when saving a route"
+    }
+   ],
+   "files": {
+    "parts/create-packs.js": "9eb60f690959dfd3cf1e388497697a8bb36e455cc957f2dd9e0a2aba60e5de8f",
+    "parts/create-save.js": "91f0ff790df9215079d43e9bba642bf226acd4fed5dbe31f8a16a3e4231c48bf",
+    "parts/whatsnew.js": "d358d7e3055f8950f7f804d8facd8d4b182463e79fd605b5cf327e1987d4235a"
+   },
+   "issued": "2026-12-21 Muse takeover merge (Andrew-ordered round) - re-issue on the merged tree"
   }
  ]
 }

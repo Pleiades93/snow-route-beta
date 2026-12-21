@@ -19969,6 +19969,1102 @@
     "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
    },
    "issued": "2026-12-21 review draft"
+  },
+  {
+   "id": "audit-program-04",
+   "kind": "app",
+   "anchors": {
+    "functions": [
+     "acceptFix",
+     "coverFix"
+    ],
+    "elements": [],
+    "guards": []
+   },
+   "changed": [
+    "parts/app3.js",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "id": "caller:acceptFix:parts/app3.js:startGps",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - acceptFix() is called from startGps in parts/app3.js",
+     "status": "covered",
+     "note": "tests/proof/proof-audit-04.mjs \u2014 weak reacquisition stays display only and slow travel resumes"
+    },
+    {
+     "id": "caller:coverFix:parts/app3.js:acceptFix",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - coverFix() is called from acceptFix in parts/app3.js",
+     "status": "covered",
+     "note": "tests/proof/proof-audit-04.mjs \u2014 weak reacquisition stays display only and slow travel resumes"
+    }
+   ],
+   "files": {
+    "parts/app1.js": "6376c1e373093642ee162a91d5b98ef08d4fa43faf1d4efc03fac64c7f7b8859",
+    "parts/app2.js": "376431d13117b91f912ce7a498580d86d985673a86c59ba33e760d8dd83387b7",
+    "parts/app3.js": "dc0bdeb887583e9fcd94a5f9f79a3d4a506e0a34261c44f447e311258661a7d0",
+    "parts/app4.js": "8660979f022e4abf629cae03ec04ea74b302a9e06375147c1563cbda5ae768ad",
+    "parts/app5.js": "20aa178e60fa1560335f71e967d1a9e3ba4c845f3a5b4a7fbfdc7b5cb3ed8cfc",
+    "parts/brand-snow.js": "d7dcfb02c2c72c64cfcf85b1d49b0acd52a9a98f8ac956d4faa5969527cbc42e",
+    "parts/create-cache.js": "8d0e79fe4756db53410a9e1ba75e3a95265630b2a0c919b41fa1f5ec905e5f23",
+    "parts/create-citydata.js": "b674f7b1b2066d46ac79cdf20658d5ba71ec4b5e0616f0ef92853486080248e1",
+    "parts/create-fetch.js": "7c3688ffd0e8a83f88377548654d4c65c5e43c49fdf81c1945a208a161e65f7a",
+    "parts/create-packs.js": "7e2646022afab74129b650642ab57d93c8adc471b94a362fb01dfe7895805db5",
+    "parts/create-pick.js": "743de2b6f89613fdf49340cee6bd94e428a1a96abde3fa7e0b46f996f704b935",
+    "parts/create-save.js": "41244488f123da2a158e7ef93ef81588e8ea4ef4622450b21ff12073a09f104c",
+    "parts/data.js": "b0ba66e297ee43e1caa4339ee607775ebf38cfeafd5c15bd8c0efcc0fae75545",
+    "parts/engine.js": "49d3952588fbb194fb44b1a3e7097e8ee2c4b24d5c3d0c9781fee2e4dd7e879b",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "206b5958282ed3e85c2ec53a563352ce41285a9898c4f2c43f2b4a7b88c143e7",
+    "parts/head.html": "d679ceddf6d5be00423114167eebc663667a8656064df4b99651b82f1f775c64",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-12-21 review draft"
+  },
+  {
+   "id": "audit-program-03",
+   "kind": "app",
+   "anchors": {
+    "functions": [
+     "freshPackManifest",
+     "migratePack"
+    ],
+    "elements": [],
+    "guards": []
+   },
+   "changed": [
+    "parts/app4.js",
+    "parts/app5.js",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "id": "caller:freshPackManifest:parts/app4.js:xPre:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - freshPackManifest() is called from xPre:click in parts/app4.js",
+     "status": "covered",
+     "note": "tests/proof/proof-audit-03.mjs \u2014 migration preserves unproven tiles and prunes verified orphans"
+    },
+    {
+     "id": "caller:freshPackManifest:parts/app5.js:migratePack",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - freshPackManifest() is called from migratePack in parts/app5.js",
+     "status": "covered",
+     "note": "tests/proof/proof-audit-03.mjs \u2014 migration preserves unproven tiles and prunes verified orphans"
+    },
+    {
+     "id": "caller:migratePack:parts/create-packs.js:top-level",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - migratePack() is called from top-level in parts/create-packs.js",
+     "status": "covered",
+     "note": "tests/proof/proof-audit-03.mjs \u2014 migration preserves unproven tiles and prunes verified orphans"
+    }
+   ],
+   "files": {
+    "parts/app1.js": "6376c1e373093642ee162a91d5b98ef08d4fa43faf1d4efc03fac64c7f7b8859",
+    "parts/app2.js": "376431d13117b91f912ce7a498580d86d985673a86c59ba33e760d8dd83387b7",
+    "parts/app3.js": "5801724c29512aa5246679831b6000122898eb8ffa1c33f39f69a51b18a8b305",
+    "parts/app4.js": "e53a2f0a8347fa1a92419279de064a023a80e3568c8c38bf5e9269cec54489b6",
+    "parts/app5.js": "1aaf7170ff64f28366f9e6fa56b9e3a5bd143efc169816f865d31b02c3e571d5",
+    "parts/brand-snow.js": "d7dcfb02c2c72c64cfcf85b1d49b0acd52a9a98f8ac956d4faa5969527cbc42e",
+    "parts/create-cache.js": "8d0e79fe4756db53410a9e1ba75e3a95265630b2a0c919b41fa1f5ec905e5f23",
+    "parts/create-citydata.js": "b674f7b1b2066d46ac79cdf20658d5ba71ec4b5e0616f0ef92853486080248e1",
+    "parts/create-fetch.js": "7c3688ffd0e8a83f88377548654d4c65c5e43c49fdf81c1945a208a161e65f7a",
+    "parts/create-packs.js": "7e2646022afab74129b650642ab57d93c8adc471b94a362fb01dfe7895805db5",
+    "parts/create-pick.js": "743de2b6f89613fdf49340cee6bd94e428a1a96abde3fa7e0b46f996f704b935",
+    "parts/create-save.js": "41244488f123da2a158e7ef93ef81588e8ea4ef4622450b21ff12073a09f104c",
+    "parts/data.js": "b0ba66e297ee43e1caa4339ee607775ebf38cfeafd5c15bd8c0efcc0fae75545",
+    "parts/engine.js": "49d3952588fbb194fb44b1a3e7097e8ee2c4b24d5c3d0c9781fee2e4dd7e879b",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "8fe24879bbbc3a2a37b07964b5f1c97821a0d5eadac0b36d328a97742938c646",
+    "parts/head.html": "d679ceddf6d5be00423114167eebc663667a8656064df4b99651b82f1f775c64",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-12-21 review draft"
+  },
+  {
+   "id": "audit-03-muse",
+   "kind": "app",
+   "anchors": {
+    "functions": [
+     "freshPackManifest",
+     "migratePack",
+     "packState",
+     "bootUpdateCheck"
+    ],
+    "elements": [],
+    "guards": []
+   },
+   "changed": [
+    "parts/app4.js",
+    "parts/app5.js",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "id": "caller:bootUpdateCheck:parts/create-save.js:arm",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - bootUpdateCheck() is called from arm in parts/create-save.js",
+     "status": "covered",
+     "note": "tests/proof/proof-audit-03.mjs \u2014 delayed automatic update defers after interaction and during work"
+    },
+    {
+     "id": "caller:freshPackManifest:parts/app4.js:xPre:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - freshPackManifest() is called from xPre:click in parts/app4.js",
+     "status": "covered",
+     "note": "tests/proof/proof-pack-cache-c01.mjs \u2014 pack turn acquired before the registration refresh and the manifest build"
+    },
+    {
+     "id": "caller:freshPackManifest:parts/app5.js:migratePack",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - freshPackManifest() is called from migratePack in parts/app5.js",
+     "status": "covered",
+     "note": "tests/proof/proof-audit-03.mjs \u2014 migration preserves unproven tiles and prunes verified orphans"
+    },
+    {
+     "id": "caller:migratePack:parts/create-packs.js:top-level",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - migratePack() is called from top-level in parts/create-packs.js",
+     "status": "covered",
+     "note": "tests/proof/proof-audit-03.mjs \u2014 migration must not rerun boot registration"
+    },
+    {
+     "id": "caller:packState:parts/app4.js:renderStatus",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - packState() is called from renderStatus in parts/app4.js",
+     "status": "covered",
+     "note": "tests/proof/proof-audit-03.mjs \u2014 status verifies current URLs and preserves historical dates"
+    }
+   ],
+   "files": {
+    "parts/app1.js": "6376c1e373093642ee162a91d5b98ef08d4fa43faf1d4efc03fac64c7f7b8859",
+    "parts/app2.js": "376431d13117b91f912ce7a498580d86d985673a86c59ba33e760d8dd83387b7",
+    "parts/app3.js": "5801724c29512aa5246679831b6000122898eb8ffa1c33f39f69a51b18a8b305",
+    "parts/app4.js": "4779c775f903e6081fe557d356e4e3c70fb9b6bee25764adf6e00bdaf27c90c6",
+    "parts/app5.js": "bbe4116aff9602bdd35dedc5c909b8a7d0e43a5b7fdff1bf8634914ea7978c44",
+    "parts/brand-snow.js": "d7dcfb02c2c72c64cfcf85b1d49b0acd52a9a98f8ac956d4faa5969527cbc42e",
+    "parts/create-cache.js": "8d0e79fe4756db53410a9e1ba75e3a95265630b2a0c919b41fa1f5ec905e5f23",
+    "parts/create-citydata.js": "b674f7b1b2066d46ac79cdf20658d5ba71ec4b5e0616f0ef92853486080248e1",
+    "parts/create-fetch.js": "7c3688ffd0e8a83f88377548654d4c65c5e43c49fdf81c1945a208a161e65f7a",
+    "parts/create-packs.js": "7e2646022afab74129b650642ab57d93c8adc471b94a362fb01dfe7895805db5",
+    "parts/create-pick.js": "743de2b6f89613fdf49340cee6bd94e428a1a96abde3fa7e0b46f996f704b935",
+    "parts/create-save.js": "41244488f123da2a158e7ef93ef81588e8ea4ef4622450b21ff12073a09f104c",
+    "parts/data.js": "b0ba66e297ee43e1caa4339ee607775ebf38cfeafd5c15bd8c0efcc0fae75545",
+    "parts/engine.js": "49d3952588fbb194fb44b1a3e7097e8ee2c4b24d5c3d0c9781fee2e4dd7e879b",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "8fe24879bbbc3a2a37b07964b5f1c97821a0d5eadac0b36d328a97742938c646",
+    "parts/head.html": "d679ceddf6d5be00423114167eebc663667a8656064df4b99651b82f1f775c64",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-12-21 Muse review"
+  },
+  {
+   "id": "audit-03-takeover-census-refresh",
+   "kind": "app",
+   "anchors": {
+    "functions": [
+     "freshPackManifest",
+     "migratePack",
+     "packState",
+     "bootUpdateCheck"
+    ],
+    "elements": [],
+    "guards": []
+   },
+   "changed": [
+    "parts/app4.js",
+    "parts/app5.js",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "id": "caller:bootUpdateCheck:parts/create-save.js:arm",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - bootUpdateCheck() is called from arm in parts/create-save.js",
+     "status": "covered",
+     "note": "tests/proof/proof-audit-03.mjs \u2014 delayed automatic update defers after interaction and during work"
+    },
+    {
+     "id": "caller:freshPackManifest:parts/app4.js:xPre:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - freshPackManifest() is called from xPre:click in parts/app4.js",
+     "status": "covered",
+     "note": "tests/proof/proof-pack-cache-c01.mjs \u2014 pack turn acquired before the registration refresh and the manifest build"
+    },
+    {
+     "id": "caller:freshPackManifest:parts/app5.js:migratePack",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - freshPackManifest() is called from migratePack in parts/app5.js",
+     "status": "covered",
+     "note": "tests/proof/proof-audit-03.mjs \u2014 migration preserves unproven tiles and prunes verified orphans"
+    },
+    {
+     "id": "caller:migratePack:parts/create-packs.js:top-level",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - migratePack() is called from top-level in parts/create-packs.js",
+     "status": "covered",
+     "note": "tests/proof/proof-audit-03.mjs \u2014 migration must not rerun boot registration"
+    },
+    {
+     "id": "caller:packState:parts/app4.js:renderStatus",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - packState() is called from renderStatus in parts/app4.js",
+     "status": "covered",
+     "note": "tests/proof/proof-audit-03.mjs \u2014 status verifies current URLs and preserves historical dates"
+    }
+   ],
+   "files": {
+    "parts/app1.js": "6376c1e373093642ee162a91d5b98ef08d4fa43faf1d4efc03fac64c7f7b8859",
+    "parts/app2.js": "376431d13117b91f912ce7a498580d86d985673a86c59ba33e760d8dd83387b7",
+    "parts/app3.js": "5801724c29512aa5246679831b6000122898eb8ffa1c33f39f69a51b18a8b305",
+    "parts/app4.js": "dbd8e4546bf29e7ba602cd6a6f727c606f2ad973788739f95e7e8dac4bc816a3",
+    "parts/app5.js": "bbe4116aff9602bdd35dedc5c909b8a7d0e43a5b7fdff1bf8634914ea7978c44",
+    "parts/brand-snow.js": "d7dcfb02c2c72c64cfcf85b1d49b0acd52a9a98f8ac956d4faa5969527cbc42e",
+    "parts/create-cache.js": "8d0e79fe4756db53410a9e1ba75e3a95265630b2a0c919b41fa1f5ec905e5f23",
+    "parts/create-citydata.js": "b674f7b1b2066d46ac79cdf20658d5ba71ec4b5e0616f0ef92853486080248e1",
+    "parts/create-fetch.js": "7c3688ffd0e8a83f88377548654d4c65c5e43c49fdf81c1945a208a161e65f7a",
+    "parts/create-packs.js": "7e2646022afab74129b650642ab57d93c8adc471b94a362fb01dfe7895805db5",
+    "parts/create-pick.js": "743de2b6f89613fdf49340cee6bd94e428a1a96abde3fa7e0b46f996f704b935",
+    "parts/create-save.js": "41244488f123da2a158e7ef93ef81588e8ea4ef4622450b21ff12073a09f104c",
+    "parts/data.js": "b0ba66e297ee43e1caa4339ee607775ebf38cfeafd5c15bd8c0efcc0fae75545",
+    "parts/engine.js": "49d3952588fbb194fb44b1a3e7097e8ee2c4b24d5c3d0c9781fee2e4dd7e879b",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "8fe24879bbbc3a2a37b07964b5f1c97821a0d5eadac0b36d328a97742938c646",
+    "parts/head.html": "d679ceddf6d5be00423114167eebc663667a8656064df4b99651b82f1f775c64",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-12-21 Muse takeover fix (Andrew-ordered round) - re-issue on the fixed tree"
+  },
+  {
+   "id": "audit-history-1336",
+   "kind": "app",
+   "anchors": {
+    "functions": [
+     "saveAll",
+     "finishChange",
+     "finishRun",
+     "willArchiveClean",
+     "importBackup",
+     "doRestore",
+     "restoreBackup",
+     "deleteArchivedPhoto",
+     "WHATSNEW"
+    ],
+    "elements": [
+     "resetBtn",
+     "xFile",
+     "xImp"
+    ],
+    "guards": []
+   },
+   "changed": [
+    "parts/app1.js",
+    "parts/app2.js",
+    "parts/app3.js",
+    "parts/app4.js",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "id": "caller:deleteArchivedPhoto:parts/app3.js:buildArchivedPhotoGrid",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - deleteArchivedPhoto() is called from buildArchivedPhotoGrid in parts/app3.js",
+     "status": "covered",
+     "note": "tests/session-integrity.mjs \u2014 a failed history edit retries while stale writers are refused"
+    },
+    {
+     "id": "caller:doRestore:parts/app4.js:xImp:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - doRestore() is called from xImp:click in parts/app4.js",
+     "status": "covered",
+     "note": "tests/session-integrity.mjs \u2014 file acquisition locks before reading and isolates later paste"
+    },
+    {
+     "id": "caller:finishChange:parts/app2.js:finishChangeMarked",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - finishChange() is called from finishChangeMarked in parts/app2.js",
+     "status": "covered",
+     "note": "tests/session-integrity.mjs \u2014 save precedes a failing renderer"
+    },
+    {
+     "id": "caller:finishChange:parts/app3.js:clearAllMarks",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - finishChange() is called from clearAllMarks in parts/app3.js",
+     "status": "covered",
+     "note": "tests/session-integrity.mjs \u2014 save precedes a failing renderer"
+    },
+    {
+     "id": "caller:finishChange:parts/app3.js:finishRun",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - finishChange() is called from finishRun in parts/app3.js",
+     "status": "covered",
+     "note": "tests/session-integrity.mjs \u2014 save precedes a failing renderer"
+    },
+    {
+     "id": "caller:finishRun:parts/app3.js:finYes:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - finishRun() is called from finYes:click in parts/app3.js",
+     "status": "covered",
+     "note": "tests/session-integrity.mjs \u2014 Finish describes the actual outcome for partial and short routes"
+    },
+    {
+     "id": "caller:finishRun:parts/app3.js:performReset",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - finishRun() is called from performReset in parts/app3.js",
+     "status": "covered",
+     "note": "tests/session-integrity.mjs \u2014 Finish describes the actual outcome for partial and short routes"
+    },
+    {
+     "id": "caller:importBackup:parts/app4.js:doRestore",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - importBackup() is called from doRestore in parts/app4.js",
+     "status": "covered",
+     "note": "tests/session-integrity.mjs \u2014 file acquisition locks before reading and isolates later paste"
+    },
+    {
+     "id": "caller:importBackup:parts/app4.js:xFile:change",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - importBackup() is called from xFile:change in parts/app4.js",
+     "status": "covered",
+     "note": "tests/session-integrity.mjs \u2014 file acquisition locks before reading and isolates later paste"
+    },
+    {
+     "id": "caller:restoreBackup:parts/app4.js:importBackup",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - restoreBackup() is called from importBackup in parts/app4.js",
+     "status": "covered",
+     "note": "tests/session-integrity.mjs \u2014 bad files and unrelated photos release lock without restoring"
+    },
+    {
+     "id": "caller:saveAll:parts/app1.js:f",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - saveAll() is called from f in parts/app1.js",
+     "status": "covered",
+     "note": "tests/browser/drive242.mjs \u2014 D3 stale board save refuses before changing notes or history"
+    },
+    {
+     "id": "caller:saveAll:parts/app2.js:saveAllWarned",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - saveAll() is called from saveAllWarned in parts/app2.js",
+     "status": "covered",
+     "note": "tests/browser/drive242.mjs \u2014 D3 stale board save refuses before changing notes or history"
+    },
+    {
+     "id": "caller:saveAll:parts/app3.js:finishRun",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - saveAll() is called from finishRun in parts/app3.js",
+     "status": "covered",
+     "note": "tests/browser/drive242.mjs \u2014 D3 stale board save refuses before changing notes or history"
+    },
+    {
+     "id": "caller:saveAll:parts/app4.js:top-level",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - saveAll() is called from top-level in parts/app4.js",
+     "status": "covered",
+     "note": "tests/browser/drive242.mjs \u2014 D3 stale board save refuses before changing notes or history"
+    },
+    {
+     "id": "caller:saveAll:parts/app5.js:pack",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - saveAll() is called from pack in parts/app5.js",
+     "status": "covered",
+     "note": "tests/browser/drive242.mjs \u2014 D3 stale board save refuses before changing notes or history"
+    },
+    {
+     "id": "caller:willArchiveClean:parts/app3.js:finishRun",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - willArchiveClean() is called from finishRun in parts/app3.js",
+     "status": "covered",
+     "note": "tests/session-integrity.mjs \u2014 Finish describes the actual outcome for partial and short routes"
+    },
+    {
+     "id": "caller:willArchiveClean:parts/app3.js:resetBtn:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - willArchiveClean() is called from resetBtn:click in parts/app3.js",
+     "status": "covered",
+     "note": "tests/session-integrity.mjs \u2014 Finish describes the actual outcome for partial and short routes"
+    },
+    {
+     "id": "theme:resetBtn",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #resetBtn has a day rule and NO body.night rule",
+     "status": "na",
+     "note": "No theme or styling changes. Storage handling and confirmation text only."
+    },
+    {
+     "id": "theme:xFile",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #xFile has NO day rule and NO body.night rule",
+     "status": "na",
+     "note": "No theme or styling changes. Storage handling and confirmation text only."
+    },
+    {
+     "id": "theme:xImp",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #xImp has NO day rule and NO body.night rule",
+     "status": "na",
+     "note": "No theme or styling changes. Storage handling and confirmation text only."
+    }
+   ],
+   "files": {
+    "parts/app1.js": "a3b87b1ccfaa9b1c3ab0910bbd47181cbd9f01b4c3f6d5bf3524c1a49e911c58",
+    "parts/app2.js": "18198c9d819db2dff8fd4d37f87e01d34d958cb5b9253976e91cbb289b6abc02",
+    "parts/app3.js": "8f60a60cf27e37091911213997598967f497fb82cfaa8e05f2cf6db5c203f751",
+    "parts/app4.js": "ecafd5539e0a1ad713b82c32a87fb22471a6b20db6c3af99ec945d946f591205",
+    "parts/app5.js": "20aa178e60fa1560335f71e967d1a9e3ba4c845f3a5b4a7fbfdc7b5cb3ed8cfc",
+    "parts/brand-snow.js": "d7dcfb02c2c72c64cfcf85b1d49b0acd52a9a98f8ac956d4faa5969527cbc42e",
+    "parts/create-cache.js": "8d0e79fe4756db53410a9e1ba75e3a95265630b2a0c919b41fa1f5ec905e5f23",
+    "parts/create-citydata.js": "b674f7b1b2066d46ac79cdf20658d5ba71ec4b5e0616f0ef92853486080248e1",
+    "parts/create-fetch.js": "7c3688ffd0e8a83f88377548654d4c65c5e43c49fdf81c1945a208a161e65f7a",
+    "parts/create-packs.js": "7e2646022afab74129b650642ab57d93c8adc471b94a362fb01dfe7895805db5",
+    "parts/create-pick.js": "743de2b6f89613fdf49340cee6bd94e428a1a96abde3fa7e0b46f996f704b935",
+    "parts/create-save.js": "41244488f123da2a158e7ef93ef81588e8ea4ef4622450b21ff12073a09f104c",
+    "parts/data.js": "b0ba66e297ee43e1caa4339ee607775ebf38cfeafd5c15bd8c0efcc0fae75545",
+    "parts/engine.js": "49d3952588fbb194fb44b1a3e7097e8ee2c4b24d5c3d0c9781fee2e4dd7e879b",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "9bcda1408698625eb467c7d795d360493526ac9ca74f9bd6fa518db5db94f60e",
+    "parts/head.html": "d679ceddf6d5be00423114167eebc663667a8656064df4b99651b82f1f775c64",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-12-21 before comment correction"
+  },
+  {
+   "id": "audit-history-1336-muse",
+   "kind": "app",
+   "anchors": {
+    "functions": [
+     "saveAll",
+     "finishChange",
+     "finishRun",
+     "willArchiveClean",
+     "importBackup",
+     "doRestore",
+     "restoreBackup",
+     "deleteArchivedPhoto",
+     "WHATSNEW"
+    ],
+    "elements": [
+     "resetBtn",
+     "xFile",
+     "xImp"
+    ],
+    "guards": []
+   },
+   "changed": [
+    "parts/app1.js",
+    "parts/app2.js",
+    "parts/app3.js",
+    "parts/app4.js",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "id": "caller:deleteArchivedPhoto:parts/app3.js:buildArchivedPhotoGrid",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - deleteArchivedPhoto() is called from buildArchivedPhotoGrid in parts/app3.js",
+     "status": "covered",
+     "note": "tests/session-integrity.mjs \u2014 a failed history edit retries while stale writers are refused"
+    },
+    {
+     "id": "caller:doRestore:parts/app4.js:xImp:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - doRestore() is called from xImp:click in parts/app4.js",
+     "status": "covered",
+     "note": "tests/session-integrity.mjs \u2014 file acquisition locks before reading and isolates later paste"
+    },
+    {
+     "id": "caller:finishChange:parts/app2.js:finishChangeMarked",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - finishChange() is called from finishChangeMarked in parts/app2.js",
+     "status": "covered",
+     "note": "tests/session-integrity.mjs \u2014 save precedes a failing renderer"
+    },
+    {
+     "id": "caller:finishChange:parts/app3.js:clearAllMarks",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - finishChange() is called from clearAllMarks in parts/app3.js",
+     "status": "covered",
+     "note": "tests/session-integrity.mjs \u2014 save precedes a failing renderer"
+    },
+    {
+     "id": "caller:finishChange:parts/app3.js:finishRun",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - finishChange() is called from finishRun in parts/app3.js",
+     "status": "covered",
+     "note": "tests/session-integrity.mjs \u2014 save precedes a failing renderer"
+    },
+    {
+     "id": "caller:finishRun:parts/app3.js:finYes:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - finishRun() is called from finYes:click in parts/app3.js",
+     "status": "covered",
+     "note": "tests/session-integrity.mjs \u2014 Finish describes the actual outcome for partial and short routes"
+    },
+    {
+     "id": "caller:finishRun:parts/app3.js:performReset",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - finishRun() is called from performReset in parts/app3.js",
+     "status": "covered",
+     "note": "tests/session-integrity.mjs \u2014 Finish describes the actual outcome for partial and short routes"
+    },
+    {
+     "id": "caller:importBackup:parts/app4.js:doRestore",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - importBackup() is called from doRestore in parts/app4.js",
+     "status": "covered",
+     "note": "tests/session-integrity.mjs \u2014 file acquisition locks before reading and isolates later paste"
+    },
+    {
+     "id": "caller:importBackup:parts/app4.js:xFile:change",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - importBackup() is called from xFile:change in parts/app4.js",
+     "status": "covered",
+     "note": "tests/session-integrity.mjs \u2014 file acquisition locks before reading and isolates later paste"
+    },
+    {
+     "id": "caller:restoreBackup:parts/app4.js:importBackup",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - restoreBackup() is called from importBackup in parts/app4.js",
+     "status": "covered",
+     "note": "tests/session-integrity.mjs \u2014 refused plans stay silent, preserve the import lock and permit a later valid paste"
+    },
+    {
+     "id": "caller:saveAll:parts/app1.js:f",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - saveAll() is called from f in parts/app1.js",
+     "status": "covered",
+     "note": "tests/browser/drive242.mjs \u2014 D3 stale board save refuses before changing notes or history"
+    },
+    {
+     "id": "caller:saveAll:parts/app2.js:saveAllWarned",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - saveAll() is called from saveAllWarned in parts/app2.js",
+     "status": "covered",
+     "note": "tests/browser/drive242.mjs \u2014 D3 stale board save refuses before changing notes or history"
+    },
+    {
+     "id": "caller:saveAll:parts/app3.js:finishRun",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - saveAll() is called from finishRun in parts/app3.js",
+     "status": "covered",
+     "note": "tests/browser/drive242.mjs \u2014 D3 stale board save refuses before changing notes or history"
+    },
+    {
+     "id": "caller:saveAll:parts/app4.js:top-level",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - saveAll() is called from top-level in parts/app4.js",
+     "status": "covered",
+     "note": "tests/browser/drive242.mjs \u2014 D3 stale board save refuses before changing notes or history"
+    },
+    {
+     "id": "caller:saveAll:parts/app5.js:pack",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - saveAll() is called from pack in parts/app5.js",
+     "status": "covered",
+     "note": "tests/browser/drive242.mjs \u2014 D3 stale board save refuses before changing notes or history"
+    },
+    {
+     "id": "caller:willArchiveClean:parts/app3.js:finishRun",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - willArchiveClean() is called from finishRun in parts/app3.js",
+     "status": "covered",
+     "note": "tests/session-integrity.mjs \u2014 Finish describes the actual outcome for partial and short routes"
+    },
+    {
+     "id": "caller:willArchiveClean:parts/app3.js:resetBtn:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - willArchiveClean() is called from resetBtn:click in parts/app3.js",
+     "status": "covered",
+     "note": "tests/session-integrity.mjs \u2014 Finish describes the actual outcome for partial and short routes"
+    },
+    {
+     "id": "theme:resetBtn",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #resetBtn has a day rule and NO body.night rule",
+     "status": "na",
+     "note": "No theme or styling changes. Storage handling and confirmation text only."
+    },
+    {
+     "id": "theme:xFile",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #xFile has NO day rule and NO body.night rule",
+     "status": "na",
+     "note": "No theme or styling changes. Storage handling and confirmation text only."
+    },
+    {
+     "id": "theme:xImp",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #xImp has NO day rule and NO body.night rule",
+     "status": "na",
+     "note": "No theme or styling changes. Storage handling and confirmation text only."
+    }
+   ],
+   "files": {
+    "parts/app1.js": "a3b87b1ccfaa9b1c3ab0910bbd47181cbd9f01b4c3f6d5bf3524c1a49e911c58",
+    "parts/app2.js": "18198c9d819db2dff8fd4d37f87e01d34d958cb5b9253976e91cbb289b6abc02",
+    "parts/app3.js": "8f60a60cf27e37091911213997598967f497fb82cfaa8e05f2cf6db5c203f751",
+    "parts/app4.js": "a969c059097382769b61989ec03019402721696320681d0ae34eb7b2c2a1b870",
+    "parts/app5.js": "20aa178e60fa1560335f71e967d1a9e3ba4c845f3a5b4a7fbfdc7b5cb3ed8cfc",
+    "parts/brand-snow.js": "d7dcfb02c2c72c64cfcf85b1d49b0acd52a9a98f8ac956d4faa5969527cbc42e",
+    "parts/create-cache.js": "8d0e79fe4756db53410a9e1ba75e3a95265630b2a0c919b41fa1f5ec905e5f23",
+    "parts/create-citydata.js": "b674f7b1b2066d46ac79cdf20658d5ba71ec4b5e0616f0ef92853486080248e1",
+    "parts/create-fetch.js": "7c3688ffd0e8a83f88377548654d4c65c5e43c49fdf81c1945a208a161e65f7a",
+    "parts/create-packs.js": "7e2646022afab74129b650642ab57d93c8adc471b94a362fb01dfe7895805db5",
+    "parts/create-pick.js": "743de2b6f89613fdf49340cee6bd94e428a1a96abde3fa7e0b46f996f704b935",
+    "parts/create-save.js": "41244488f123da2a158e7ef93ef81588e8ea4ef4622450b21ff12073a09f104c",
+    "parts/data.js": "b0ba66e297ee43e1caa4339ee607775ebf38cfeafd5c15bd8c0efcc0fae75545",
+    "parts/engine.js": "49d3952588fbb194fb44b1a3e7097e8ee2c4b24d5c3d0c9781fee2e4dd7e879b",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "9bcda1408698625eb467c7d795d360493526ac9ca74f9bd6fa518db5db94f60e",
+    "parts/head.html": "d679ceddf6d5be00423114167eebc663667a8656064df4b99651b82f1f775c64",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-12-21 Muse review corrections"
+  },
+  {
+   "id": "audit-02-takeover-silence-fix",
+   "kind": "app",
+   "anchors": {
+    "functions": [
+     "importBackup"
+    ],
+    "elements": []
+   },
+   "changed": [
+    "parts/app4.js"
+   ],
+   "rows": [
+    {
+     "id": "caller:importBackup:parts/app4.js:doRestore",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - importBackup() is called from doRestore in parts/app4.js",
+     "status": "covered",
+     "note": "tests/session-integrity.mjs + drives 118/125/154 - paste and Settings restore refusals stay silent; doorway unchanged by this fix, re-verified passing on the fixed tree"
+    },
+    {
+     "id": "caller:importBackup:parts/app4.js:xFile:change",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - importBackup() is called from xFile:change in parts/app4.js",
+     "status": "covered",
+     "note": "tests/session-integrity.mjs 'bad files' asserts silence (warnings 0) - failed on pre-fix bytes, passes on fixed bytes; drives 118/125 file-restore paths pass"
+    }
+   ],
+   "files": {
+    "parts/app1.js": "a3b87b1ccfaa9b1c3ab0910bbd47181cbd9f01b4c3f6d5bf3524c1a49e911c58",
+    "parts/app2.js": "18198c9d819db2dff8fd4d37f87e01d34d958cb5b9253976e91cbb289b6abc02",
+    "parts/app3.js": "8f60a60cf27e37091911213997598967f497fb82cfaa8e05f2cf6db5c203f751",
+    "parts/app4.js": "9f2e454b96c248639e12563f79b846c81e2bedadbc6186aca90f59954b16e53b",
+    "parts/app5.js": "20aa178e60fa1560335f71e967d1a9e3ba4c845f3a5b4a7fbfdc7b5cb3ed8cfc",
+    "parts/brand-snow.js": "d7dcfb02c2c72c64cfcf85b1d49b0acd52a9a98f8ac956d4faa5969527cbc42e",
+    "parts/create-cache.js": "8d0e79fe4756db53410a9e1ba75e3a95265630b2a0c919b41fa1f5ec905e5f23",
+    "parts/create-citydata.js": "b674f7b1b2066d46ac79cdf20658d5ba71ec4b5e0616f0ef92853486080248e1",
+    "parts/create-fetch.js": "7c3688ffd0e8a83f88377548654d4c65c5e43c49fdf81c1945a208a161e65f7a",
+    "parts/create-packs.js": "7e2646022afab74129b650642ab57d93c8adc471b94a362fb01dfe7895805db5",
+    "parts/create-pick.js": "743de2b6f89613fdf49340cee6bd94e428a1a96abde3fa7e0b46f996f704b935",
+    "parts/create-save.js": "41244488f123da2a158e7ef93ef81588e8ea4ef4622450b21ff12073a09f104c",
+    "parts/data.js": "b0ba66e297ee43e1caa4339ee607775ebf38cfeafd5c15bd8c0efcc0fae75545",
+    "parts/engine.js": "49d3952588fbb194fb44b1a3e7097e8ee2c4b24d5c3d0c9781fee2e4dd7e879b",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "9bcda1408698625eb467c7d795d360493526ac9ca74f9bd6fa518db5db94f60e",
+    "parts/head.html": "d679ceddf6d5be00423114167eebc663667a8656064df4b99651b82f1f775c64",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-12-21 Muse takeover fix (Andrew-ordered round)"
+  },
+  {
+   "id": "audit-02-takeover-census-refresh",
+   "kind": "app",
+   "anchors": {
+    "functions": [
+     "saveAll",
+     "finishChange",
+     "finishRun",
+     "willArchiveClean",
+     "importBackup",
+     "doRestore",
+     "restoreBackup",
+     "deleteArchivedPhoto",
+     "WHATSNEW"
+    ],
+    "elements": [
+     "resetBtn",
+     "xFile",
+     "xImp"
+    ],
+    "guards": []
+   },
+   "changed": [
+    "parts/app1.js",
+    "parts/app2.js",
+    "parts/app3.js",
+    "parts/app4.js",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "id": "caller:deleteArchivedPhoto:parts/app3.js:buildArchivedPhotoGrid",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - deleteArchivedPhoto() is called from buildArchivedPhotoGrid in parts/app3.js",
+     "status": "covered",
+     "note": "tests/session-integrity.mjs \u2014 a failed history edit retries while stale writers are refused"
+    },
+    {
+     "id": "caller:doRestore:parts/app4.js:xImp:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - doRestore() is called from xImp:click in parts/app4.js",
+     "status": "covered",
+     "note": "tests/session-integrity.mjs \u2014 file acquisition locks before reading and isolates later paste"
+    },
+    {
+     "id": "caller:finishChange:parts/app2.js:finishChangeMarked",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - finishChange() is called from finishChangeMarked in parts/app2.js",
+     "status": "covered",
+     "note": "tests/session-integrity.mjs \u2014 save precedes a failing renderer"
+    },
+    {
+     "id": "caller:finishChange:parts/app3.js:clearAllMarks",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - finishChange() is called from clearAllMarks in parts/app3.js",
+     "status": "covered",
+     "note": "tests/session-integrity.mjs \u2014 save precedes a failing renderer"
+    },
+    {
+     "id": "caller:finishChange:parts/app3.js:finishRun",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - finishChange() is called from finishRun in parts/app3.js",
+     "status": "covered",
+     "note": "tests/session-integrity.mjs \u2014 save precedes a failing renderer"
+    },
+    {
+     "id": "caller:finishRun:parts/app3.js:finYes:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - finishRun() is called from finYes:click in parts/app3.js",
+     "status": "covered",
+     "note": "tests/session-integrity.mjs \u2014 Finish describes the actual outcome for partial and short routes"
+    },
+    {
+     "id": "caller:finishRun:parts/app3.js:performReset",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - finishRun() is called from performReset in parts/app3.js",
+     "status": "covered",
+     "note": "tests/session-integrity.mjs \u2014 Finish describes the actual outcome for partial and short routes"
+    },
+    {
+     "id": "caller:importBackup:parts/app4.js:doRestore",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - importBackup() is called from doRestore in parts/app4.js",
+     "status": "covered",
+     "note": "tests/session-integrity.mjs + drives 118/125/154 - paste and Settings restore refusals stay silent; doorway unchanged by this fix, re-verified passing on the fixed tree"
+    },
+    {
+     "id": "caller:importBackup:parts/app4.js:xFile:change",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - importBackup() is called from xFile:change in parts/app4.js",
+     "status": "covered",
+     "note": "tests/session-integrity.mjs 'bad files' asserts silence (warnings 0) - failed on pre-fix bytes, passes on fixed bytes; drives 118/125 file-restore paths pass"
+    },
+    {
+     "id": "caller:restoreBackup:parts/app4.js:importBackup",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - restoreBackup() is called from importBackup in parts/app4.js",
+     "status": "covered",
+     "note": "tests/session-integrity.mjs \u2014 refused plans stay silent, preserve the import lock and permit a later valid paste"
+    },
+    {
+     "id": "caller:saveAll:parts/app1.js:f",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - saveAll() is called from f in parts/app1.js",
+     "status": "covered",
+     "note": "tests/browser/drive242.mjs \u2014 D3 stale board save refuses before changing notes or history"
+    },
+    {
+     "id": "caller:saveAll:parts/app2.js:saveAllWarned",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - saveAll() is called from saveAllWarned in parts/app2.js",
+     "status": "covered",
+     "note": "tests/browser/drive242.mjs \u2014 D3 stale board save refuses before changing notes or history"
+    },
+    {
+     "id": "caller:saveAll:parts/app3.js:finishRun",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - saveAll() is called from finishRun in parts/app3.js",
+     "status": "covered",
+     "note": "tests/browser/drive242.mjs \u2014 D3 stale board save refuses before changing notes or history"
+    },
+    {
+     "id": "caller:saveAll:parts/app4.js:top-level",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - saveAll() is called from top-level in parts/app4.js",
+     "status": "covered",
+     "note": "tests/browser/drive242.mjs \u2014 D3 stale board save refuses before changing notes or history"
+    },
+    {
+     "id": "caller:saveAll:parts/app5.js:pack",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - saveAll() is called from pack in parts/app5.js",
+     "status": "covered",
+     "note": "tests/browser/drive242.mjs \u2014 D3 stale board save refuses before changing notes or history"
+    },
+    {
+     "id": "caller:willArchiveClean:parts/app3.js:finishRun",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - willArchiveClean() is called from finishRun in parts/app3.js",
+     "status": "covered",
+     "note": "tests/session-integrity.mjs \u2014 Finish describes the actual outcome for partial and short routes"
+    },
+    {
+     "id": "caller:willArchiveClean:parts/app3.js:resetBtn:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - willArchiveClean() is called from resetBtn:click in parts/app3.js",
+     "status": "covered",
+     "note": "tests/session-integrity.mjs \u2014 Finish describes the actual outcome for partial and short routes"
+    },
+    {
+     "id": "theme:resetBtn",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #resetBtn has a day rule and NO body.night rule",
+     "status": "na",
+     "note": "No theme or styling changes. Storage handling and confirmation text only."
+    },
+    {
+     "id": "theme:xFile",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #xFile has NO day rule and NO body.night rule",
+     "status": "na",
+     "note": "No theme or styling changes. Storage handling and confirmation text only."
+    },
+    {
+     "id": "theme:xImp",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #xImp has NO day rule and NO body.night rule",
+     "status": "na",
+     "note": "No theme or styling changes. Storage handling and confirmation text only."
+    }
+   ],
+   "files": {
+    "parts/app1.js": "a3b87b1ccfaa9b1c3ab0910bbd47181cbd9f01b4c3f6d5bf3524c1a49e911c58",
+    "parts/app2.js": "18198c9d819db2dff8fd4d37f87e01d34d958cb5b9253976e91cbb289b6abc02",
+    "parts/app3.js": "8f60a60cf27e37091911213997598967f497fb82cfaa8e05f2cf6db5c203f751",
+    "parts/app4.js": "9f2e454b96c248639e12563f79b846c81e2bedadbc6186aca90f59954b16e53b",
+    "parts/app5.js": "20aa178e60fa1560335f71e967d1a9e3ba4c845f3a5b4a7fbfdc7b5cb3ed8cfc",
+    "parts/brand-snow.js": "d7dcfb02c2c72c64cfcf85b1d49b0acd52a9a98f8ac956d4faa5969527cbc42e",
+    "parts/create-cache.js": "8d0e79fe4756db53410a9e1ba75e3a95265630b2a0c919b41fa1f5ec905e5f23",
+    "parts/create-citydata.js": "b674f7b1b2066d46ac79cdf20658d5ba71ec4b5e0616f0ef92853486080248e1",
+    "parts/create-fetch.js": "7c3688ffd0e8a83f88377548654d4c65c5e43c49fdf81c1945a208a161e65f7a",
+    "parts/create-packs.js": "7e2646022afab74129b650642ab57d93c8adc471b94a362fb01dfe7895805db5",
+    "parts/create-pick.js": "743de2b6f89613fdf49340cee6bd94e428a1a96abde3fa7e0b46f996f704b935",
+    "parts/create-save.js": "41244488f123da2a158e7ef93ef81588e8ea4ef4622450b21ff12073a09f104c",
+    "parts/data.js": "b0ba66e297ee43e1caa4339ee607775ebf38cfeafd5c15bd8c0efcc0fae75545",
+    "parts/engine.js": "49d3952588fbb194fb44b1a3e7097e8ee2c4b24d5c3d0c9781fee2e4dd7e879b",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "9bcda1408698625eb467c7d795d360493526ac9ca74f9bd6fa518db5db94f60e",
+    "parts/head.html": "d679ceddf6d5be00423114167eebc663667a8656064df4b99651b82f1f775c64",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-12-21 Muse takeover fix (Andrew-ordered round) - re-issue on the fixed tree"
+  },
+  {
+   "id": "audit-03-merge-census",
+   "kind": "app",
+   "anchors": {
+    "functions": [
+     "freshPackManifest",
+     "migratePack",
+     "packState",
+     "bootUpdateCheck"
+    ],
+    "elements": [],
+    "guards": []
+   },
+   "changed": [
+    "parts/app4.js",
+    "parts/app5.js",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "id": "caller:bootUpdateCheck:parts/create-save.js:arm",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - bootUpdateCheck() is called from arm in parts/create-save.js",
+     "status": "covered",
+     "note": "tests/proof/proof-audit-03.mjs \u2014 delayed automatic update defers after interaction and during work"
+    },
+    {
+     "id": "caller:freshPackManifest:parts/app4.js:xPre:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - freshPackManifest() is called from xPre:click in parts/app4.js",
+     "status": "covered",
+     "note": "tests/proof/proof-pack-cache-c01.mjs \u2014 pack turn acquired before the registration refresh and the manifest build"
+    },
+    {
+     "id": "caller:freshPackManifest:parts/app5.js:migratePack",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - freshPackManifest() is called from migratePack in parts/app5.js",
+     "status": "covered",
+     "note": "tests/proof/proof-audit-03.mjs \u2014 migration preserves unproven tiles and prunes verified orphans"
+    },
+    {
+     "id": "caller:migratePack:parts/create-packs.js:top-level",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - migratePack() is called from top-level in parts/create-packs.js",
+     "status": "covered",
+     "note": "tests/proof/proof-audit-03.mjs \u2014 migration must not rerun boot registration"
+    },
+    {
+     "id": "caller:packState:parts/app4.js:renderStatus",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - packState() is called from renderStatus in parts/app4.js",
+     "status": "covered",
+     "note": "tests/proof/proof-audit-03.mjs \u2014 status verifies current URLs and preserves historical dates"
+    }
+   ],
+   "files": {
+    "parts/app1.js": "a3b87b1ccfaa9b1c3ab0910bbd47181cbd9f01b4c3f6d5bf3524c1a49e911c58",
+    "parts/app2.js": "18198c9d819db2dff8fd4d37f87e01d34d958cb5b9253976e91cbb289b6abc02",
+    "parts/app3.js": "8f60a60cf27e37091911213997598967f497fb82cfaa8e05f2cf6db5c203f751",
+    "parts/app4.js": "59a6ce5b02709629729461190fcf1d9ac974539f412baa0fb019e2f479d6bd49",
+    "parts/app5.js": "bbe4116aff9602bdd35dedc5c909b8a7d0e43a5b7fdff1bf8634914ea7978c44",
+    "parts/brand-snow.js": "d7dcfb02c2c72c64cfcf85b1d49b0acd52a9a98f8ac956d4faa5969527cbc42e",
+    "parts/create-cache.js": "8d0e79fe4756db53410a9e1ba75e3a95265630b2a0c919b41fa1f5ec905e5f23",
+    "parts/create-citydata.js": "b674f7b1b2066d46ac79cdf20658d5ba71ec4b5e0616f0ef92853486080248e1",
+    "parts/create-fetch.js": "7c3688ffd0e8a83f88377548654d4c65c5e43c49fdf81c1945a208a161e65f7a",
+    "parts/create-packs.js": "7e2646022afab74129b650642ab57d93c8adc471b94a362fb01dfe7895805db5",
+    "parts/create-pick.js": "743de2b6f89613fdf49340cee6bd94e428a1a96abde3fa7e0b46f996f704b935",
+    "parts/create-save.js": "41244488f123da2a158e7ef93ef81588e8ea4ef4622450b21ff12073a09f104c",
+    "parts/data.js": "b0ba66e297ee43e1caa4339ee607775ebf38cfeafd5c15bd8c0efcc0fae75545",
+    "parts/engine.js": "49d3952588fbb194fb44b1a3e7097e8ee2c4b24d5c3d0c9781fee2e4dd7e879b",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "8fe24879bbbc3a2a37b07964b5f1c97821a0d5eadac0b36d328a97742938c646",
+    "parts/head.html": "d679ceddf6d5be00423114167eebc663667a8656064df4b99651b82f1f775c64",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-12-21 Muse takeover merge (Andrew-ordered round) - re-issue on the merged tree"
+  },
+  {
+   "id": "audit-04-merge-census",
+   "kind": "app",
+   "anchors": {
+    "functions": [
+     "acceptFix",
+     "coverFix"
+    ],
+    "elements": [],
+    "guards": []
+   },
+   "changed": [
+    "parts/app3.js",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "id": "caller:acceptFix:parts/app3.js:startGps",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - acceptFix() is called from startGps in parts/app3.js",
+     "status": "covered",
+     "note": "tests/proof/proof-audit-04.mjs \u2014 weak reacquisition stays display only and slow travel resumes"
+    },
+    {
+     "id": "caller:coverFix:parts/app3.js:acceptFix",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - coverFix() is called from acceptFix in parts/app3.js",
+     "status": "covered",
+     "note": "tests/proof/proof-audit-04.mjs \u2014 weak reacquisition stays display only and slow travel resumes"
+    }
+   ],
+   "files": {
+    "parts/app1.js": "a3b87b1ccfaa9b1c3ab0910bbd47181cbd9f01b4c3f6d5bf3524c1a49e911c58",
+    "parts/app2.js": "18198c9d819db2dff8fd4d37f87e01d34d958cb5b9253976e91cbb289b6abc02",
+    "parts/app3.js": "a3d4ec1f919f595f75c8d7f9f8dbf0e03fd58910563fb1c8bad8d667a16765a9",
+    "parts/app4.js": "59a6ce5b02709629729461190fcf1d9ac974539f412baa0fb019e2f479d6bd49",
+    "parts/app5.js": "bbe4116aff9602bdd35dedc5c909b8a7d0e43a5b7fdff1bf8634914ea7978c44",
+    "parts/brand-snow.js": "d7dcfb02c2c72c64cfcf85b1d49b0acd52a9a98f8ac956d4faa5969527cbc42e",
+    "parts/create-cache.js": "8d0e79fe4756db53410a9e1ba75e3a95265630b2a0c919b41fa1f5ec905e5f23",
+    "parts/create-citydata.js": "b674f7b1b2066d46ac79cdf20658d5ba71ec4b5e0616f0ef92853486080248e1",
+    "parts/create-fetch.js": "7c3688ffd0e8a83f88377548654d4c65c5e43c49fdf81c1945a208a161e65f7a",
+    "parts/create-packs.js": "7e2646022afab74129b650642ab57d93c8adc471b94a362fb01dfe7895805db5",
+    "parts/create-pick.js": "743de2b6f89613fdf49340cee6bd94e428a1a96abde3fa7e0b46f996f704b935",
+    "parts/create-save.js": "41244488f123da2a158e7ef93ef81588e8ea4ef4622450b21ff12073a09f104c",
+    "parts/data.js": "b0ba66e297ee43e1caa4339ee607775ebf38cfeafd5c15bd8c0efcc0fae75545",
+    "parts/engine.js": "49d3952588fbb194fb44b1a3e7097e8ee2c4b24d5c3d0c9781fee2e4dd7e879b",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "206b5958282ed3e85c2ec53a563352ce41285a9898c4f2c43f2b4a7b88c143e7",
+    "parts/head.html": "d679ceddf6d5be00423114167eebc663667a8656064df4b99651b82f1f775c64",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-12-21 Muse takeover merge (Andrew-ordered round) - re-issue on the merged tree"
+  },
+  {
+   "id": "audit-05-merge-census",
+   "kind": "app",
+   "anchors": {
+    "functions": [
+     "computeDeadEnds",
+     "computeBoundaryEnds",
+     "deadEndsFromBoundary"
+    ],
+    "elements": [],
+    "guards": []
+   },
+   "changed": [
+    "parts/create-packs.js",
+    "parts/create-save.js",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "id": "caller:computeBoundaryEnds:parts/create-packs.js:computeDeadEnds",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - computeBoundaryEnds() is called from computeDeadEnds in parts/create-packs.js",
+     "status": "covered",
+     "note": "tests/proof/proof-audit-05.mjs \u2014 boundary reuse preserves complete endpoint records"
+    },
+    {
+     "id": "caller:computeBoundaryEnds:parts/create-save.js:crSaveBtn:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - computeBoundaryEnds() is called from crSaveBtn:click in parts/create-save.js",
+     "status": "covered",
+     "note": "tests/proof/proof-audit-05.mjs \u2014 boundary reuse preserves complete endpoint records"
+    },
+    {
+     "id": "caller:deadEndsFromBoundary:parts/create-packs.js:computeDeadEnds",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - deadEndsFromBoundary() is called from computeDeadEnds in parts/create-packs.js",
+     "status": "covered",
+     "note": "tests/proof/proof-audit-05.mjs \u2014 boundary reuse preserves complete endpoint records"
+    },
+    {
+     "id": "caller:deadEndsFromBoundary:parts/create-save.js:crSaveBtn:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - deadEndsFromBoundary() is called from crSaveBtn:click in parts/create-save.js",
+     "status": "covered",
+     "note": "tests/proof/proof-audit-05.mjs \u2014 boundary reuse preserves complete endpoint records"
+    }
+   ],
+   "files": {
+    "parts/app1.js": "a3b87b1ccfaa9b1c3ab0910bbd47181cbd9f01b4c3f6d5bf3524c1a49e911c58",
+    "parts/app2.js": "18198c9d819db2dff8fd4d37f87e01d34d958cb5b9253976e91cbb289b6abc02",
+    "parts/app3.js": "a3d4ec1f919f595f75c8d7f9f8dbf0e03fd58910563fb1c8bad8d667a16765a9",
+    "parts/app4.js": "59a6ce5b02709629729461190fcf1d9ac974539f412baa0fb019e2f479d6bd49",
+    "parts/app5.js": "bbe4116aff9602bdd35dedc5c909b8a7d0e43a5b7fdff1bf8634914ea7978c44",
+    "parts/brand-snow.js": "d7dcfb02c2c72c64cfcf85b1d49b0acd52a9a98f8ac956d4faa5969527cbc42e",
+    "parts/create-cache.js": "8d0e79fe4756db53410a9e1ba75e3a95265630b2a0c919b41fa1f5ec905e5f23",
+    "parts/create-citydata.js": "b674f7b1b2066d46ac79cdf20658d5ba71ec4b5e0616f0ef92853486080248e1",
+    "parts/create-fetch.js": "7c3688ffd0e8a83f88377548654d4c65c5e43c49fdf81c1945a208a161e65f7a",
+    "parts/create-packs.js": "9eb60f690959dfd3cf1e388497697a8bb36e455cc957f2dd9e0a2aba60e5de8f",
+    "parts/create-pick.js": "743de2b6f89613fdf49340cee6bd94e428a1a96abde3fa7e0b46f996f704b935",
+    "parts/create-save.js": "91f0ff790df9215079d43e9bba642bf226acd4fed5dbe31f8a16a3e4231c48bf",
+    "parts/data.js": "b0ba66e297ee43e1caa4339ee607775ebf38cfeafd5c15bd8c0efcc0fae75545",
+    "parts/engine.js": "49d3952588fbb194fb44b1a3e7097e8ee2c4b24d5c3d0c9781fee2e4dd7e879b",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "d358d7e3055f8950f7f804d8facd8d4b182463e79fd605b5cf327e1987d4235a",
+    "parts/head.html": "d679ceddf6d5be00423114167eebc663667a8656064df4b99651b82f1f775c64",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-12-21 Muse takeover merge (Andrew-ordered round) - re-issue on the merged tree with the Beta 1.339 version assignment"
   }
  ]
 }

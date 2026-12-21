@@ -9371,6 +9371,293 @@
    "red": "The save call-site assertion fails on the repeated scan.",
    "green": "Clean code passes the endpoint proof using the shared calculation.",
    "issued": "2026-12-21"
+  },
+  {
+   "id": "audit-04-bite-04",
+   "check": "tests/proof/proof-audit-04.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-audit-04.mjs": "0c26588c78881e5f95a0970f530cbe4d6460144d5f72cd416ecb183e757db0e8",
+    "parts/app3.js": "dc0bdeb887583e9fcd94a5f9f79a3d4a506e0a34261c44f447e311258661a7d0"
+   },
+   "mutation": "Allow weak display positions to enter the run recording block.",
+   "red": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:",
+   "green": "Unmodified draft passed node tests/proof/proof-audit-04.mjs with exit 0.",
+   "issued": "2026-12-21 audit draft"
+  },
+  {
+   "id": "audit-03-bite-03",
+   "check": "tests/proof/proof-audit-03.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-audit-03.mjs": "edbd8e7f71700faf424f408f2949e857a5cfd2952a0eda4c322afc9fc9692bfb",
+    "parts/app5.js": "1aaf7170ff64f28366f9e6fa56b9e3a5bd143efc169816f865d31b02c3e571d5"
+   },
+   "mutation": "Let migration proceed with an unverified manifest.",
+   "red": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:",
+   "green": "Unmodified draft passed node tests/proof/proof-audit-03.mjs with exit 0.",
+   "issued": "2026-12-21 audit draft"
+  },
+  {
+   "id": "audit-03-bite-sw",
+   "check": "tests/sw.test.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/sw.test.mjs": "af2c328eb8ee01022777ce1286946b1e0ddf6b840e5e498ed9931cdea7269bd5",
+    "src/sw.js": "00e338ff2fdd17fa1b7623ca4f55741db6bda40a24c73a97fab99945d30442cc"
+   },
+   "mutation": "Accept maintenance documents without checking application structure.",
+   "red": "FAIL  unsafe response retains both working pages",
+   "green": "Unmodified draft passed node tests/sw.test.mjs with exit 0.",
+   "issued": "2026-12-21 audit draft"
+  },
+  {
+   "id": "audit-03-legacy",
+   "check": "tests/proof/proof-pack-cache-c01.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-pack-cache-c01.mjs": "d10a62afa5db09f5827f65c5d91c0c53d0accc38495f55abb107d9e8877dc69c",
+    "parts/app4.js": "e53a2f0a8347fa1a92419279de064a023a80e3568c8c38bf5e9269cec54489b6"
+   },
+   "mutation": "Omit legacy records from the manifest coverage check.",
+   "red": "FAIL: legacy route outside the manifest keeps its tile",
+   "green": "All cache scenarios pass with both stored and legacy records checked.",
+   "issued": "2026-12-21"
+  },
+  {
+   "id": "audit-03-muse-shell",
+   "check": "tests/sw.test.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/sw.test.mjs": "da3a639b858685308fbaa2fdad59726b62da202f8ba927678554c4dd9bd546c6",
+    "src/sw.js": "6a70624d5922ef74e6426c63e0c5521d275452b42a46db5441d2918f8940edd3"
+   },
+   "mutation": "Require a production CSP stamp on the assembled source as on the original branch.",
+   "red": "C-07 install succeeds on a good shell fetch failed for the assembled source on 40a31995.",
+   "green": "Both shell forms installed and unsafe replacements preserved the cache.",
+   "issued": "2026-12-21 Muse review"
+  },
+  {
+   "id": "audit-03-muse-drain",
+   "check": "tests/proof/proof-audit-03.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-audit-03.mjs": "4bc94bace9556f6515005ff7cd95bb819769ecf9eacd932ff7af54d3fc834973",
+    "parts/app4.js": "4779c775f903e6081fe557d356e4e3c70fb9b6bee25764adf6e00bdaf27c90c6",
+    "parts/app5.js": "bbe4116aff9602bdd35dedc5c909b8a7d0e43a5b7fdff1bf8634914ea7978c44"
+   },
+   "mutation": "Repeat boot initialization on migration as in 40a31995.",
+   "red": "migration must not rerun boot registration failed, three calls instead of zero.",
+   "green": "Zero repeated initializations and failed registration blocked cache changes.",
+   "issued": "2026-12-21 Muse review"
+  },
+  {
+   "id": "audit-03-muse-pack",
+   "check": "tests/proof/proof-pack-cache-c01.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-pack-cache-c01.mjs": "d10a62afa5db09f5827f65c5d91c0c53d0accc38495f55abb107d9e8877dc69c",
+    "parts/app4.js": "4779c775f903e6081fe557d356e4e3c70fb9b6bee25764adf6e00bdaf27c90c6"
+   },
+   "mutation": "Ignore the legacy store when proving pack coverage.",
+   "red": "FAIL: legacy route outside the manifest keeps its tile",
+   "green": "All 19 download coverage assertions passed.",
+   "issued": "2026-12-21 Muse review"
+  },
+  {
+   "id": "audit-03-takeover-drain",
+   "check": "tests/proof/proof-audit-03.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-audit-03.mjs": "4bc94bace9556f6515005ff7cd95bb819769ecf9eacd932ff7af54d3fc834973",
+    "parts/app4.js": "dbd8e4546bf29e7ba602cd6a6f727c606f2ad973788739f95e7e8dac4bc816a3",
+    "parts/app5.js": "bbe4116aff9602bdd35dedc5c909b8a7d0e43a5b7fdff1bf8634914ea7978c44"
+   },
+   "mutation": "Repeat boot initialization on migration as in 40a31995 (migratePack awaits initUserPacks() instead of the settled __userPacksReady)",
+   "red": "AssertionError: migration must not rerun boot registration - 3 !== 0 (three init calls instead of zero), exit 1",
+   "green": "All 3 sections PASS: zero repeated initializations, migration preserves unproven tiles, status verifies current URLs",
+   "issued": "2026-12-21 Muse takeover fix (Andrew-ordered round)"
+  },
+  {
+   "id": "audit-03-takeover-pack",
+   "check": "tests/proof/proof-pack-cache-c01.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-pack-cache-c01.mjs": "d10a62afa5db09f5827f65c5d91c0c53d0accc38495f55abb107d9e8877dc69c",
+    "parts/app4.js": "dbd8e4546bf29e7ba602cd6a6f727c606f2ad973788739f95e7e8dac4bc816a3"
+   },
+   "mutation": "Ignore the legacy store when proving pack coverage (freshPackManifest computes pruneProven from the stored packs only, dropping the legacy store from the loop)",
+   "red": "FAIL: legacy route outside the manifest keeps its tile (sole failure), exit 1",
+   "green": "All 19 download coverage assertions passed",
+   "issued": "2026-12-21 Muse takeover fix (Andrew-ordered round)"
+  },
+  {
+   "id": "audit-history-1336",
+   "check": "tests/browser/drive242.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/drive242.mjs": "6a7b12e365d628780cf7c557e536fd54a793bd4c8f25141ba6930d0fdfafa176"
+   },
+   "mutation": "Use the assembled Beta 1.335 on main 1d187ac with the new D3 stale route assertion",
+   "red": "D3 false on 1.335. D1 and D2 board quota retries passed. S0 map readiness also failed locally on both trees.",
+   "green": "D3 true on 1.336 with both history and notes unchanged. D1 and D2 passed. All 15 non-map assertions passed, S0 remains for CI.",
+   "issued": "2026-12-21 program 2"
+  },
+  {
+   "id": "audit-1336-rawread",
+   "check": "tests/proof/proof-rerun-denylist-a05.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/proof/proof-rerun-denylist-a05.mjs": "f7b7c7cabdcacb81fc022800b064c3728aac1f097d0a98f7c651076cfd79ed2c"
+   },
+   "mutation": "Run original A05 harness at a60a4fc against the new history freshness check",
+   "red": "ReferenceError rawRead is not defined from HIST.current in HIST.save",
+   "green": "9 checks passed after supplying rawRead with the same in-memory storage. All original assertions retained.",
+   "issued": "2026-12-21 session integrity"
+  },
+  {
+   "id": "audit-02-bite-1225",
+   "check": "tests/proof/proof-1225.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-1225.mjs": "5652eb931873d72a0c75cb5a8c8f8b0f14898615bd975441393bb81fde359a28",
+    "parts/app4.js": "ecafd5539e0a1ad713b82c32a87fb22471a6b20db6c3af99ec945d946f591205"
+   },
+   "mutation": "Restore the retired pill in the rejected-plan path.",
+   "red": "FAIL: 2e: restore failures use banners only, never the retired pills",
+   "green": "Unmodified draft passed node tests/proof/proof-1225.mjs with exit 0.",
+   "issued": "2026-12-21 audit draft"
+  },
+  {
+   "id": "audit-02-bite-1299",
+   "check": "tests/proof/proof-1299.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-1299.mjs": "acf66c3b5bc04334ecb9554a9218280eaec5a9fc581b09a7afcc0013492e2631",
+    "parts/app3.js": "8f60a60cf27e37091911213997598967f497fb82cfaa8e05f2cf6db5c203f751"
+   },
+   "mutation": "Disable the current history check at clean deletion.",
+   "red": "FAIL: a stale delete stops before mutation or save",
+   "green": "Unmodified draft passed node tests/proof/proof-1299.mjs with exit 0.",
+   "issued": "2026-12-21 audit draft"
+  },
+  {
+   "id": "audit-02-bite-noop-seats",
+   "check": "tests/proof/proof-noop-seats.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-noop-seats.mjs": "cf9905670d489ce1419f9f49ad7b6333e52bad6d9bea47a96271257b11eda48c",
+    "parts/app4.js": "ecafd5539e0a1ad713b82c32a87fb22471a6b20db6c3af99ec945d946f591205"
+   },
+   "mutation": "Swallow a rejected restore before it can reach the error banner.",
+   "red": "FAIL: restore reports rejected imports and releases the lock",
+   "green": "Unmodified draft passed node tests/proof/proof-noop-seats.mjs with exit 0.",
+   "issued": "2026-12-21 audit draft"
+  },
+  {
+   "id": "muse-361-pill",
+   "check": "tests/proof/proof-1225.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-1225.mjs": "5652eb931873d72a0c75cb5a8c8f8b0f14898615bd975441393bb81fde359a28",
+    "parts/app4.js": "a969c059097382769b61989ec03019402721696320681d0ae34eb7b2c2a1b870"
+   },
+   "mutation": "Replace the unreadable package banner with a retired toast.",
+   "red": "2e rejects the retired pill.",
+   "green": "17 of 17 checks passed.",
+   "issued": "2026-12-21 session integrity review"
+  },
+  {
+   "id": "muse-361-catch",
+   "check": "tests/proof/proof-noop-seats.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-noop-seats.mjs": "cf9905670d489ce1419f9f49ad7b6333e52bad6d9bea47a96271257b11eda48c",
+    "parts/app4.js": "a969c059097382769b61989ec03019402721696320681d0ae34eb7b2c2a1b870"
+   },
+   "mutation": "Swallow an execution error with catch(noop) before importBackup can report it.",
+   "red": "FAIL: restore reports rejected imports and releases the lock.",
+   "green": "The proof passes on the clean import handler.",
+   "issued": "2026-12-21 session integrity review"
+  },
+  {
+   "id": "muse-361-load",
+   "check": "tests/browser/drive147.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive147.mjs": "a6dd518d924c06e615a8896891e92374795275fe9041a8259069b15d938eb931",
+    "parts/app1.js": "a3b87b1ccfaa9b1c3ab0910bbd47181cbd9f01b4c3f6d5bf3524c1a49e911c58"
+   },
+   "mutation": "Skip reconcileInterruptedFinish on load after seeding an exact archive.",
+   "red": "R1 R2 R6 R7 and 167-A1 fail in Chromium.",
+   "green": "33 of 33 passed on the clean assembled source.",
+   "issued": "2026-12-21 session integrity review"
+  },
+  {
+   "id": "muse-361-undo",
+   "check": "tests/browser/drive162.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive162.mjs": "8fa7ea069386bbf77d77565b289a1eac4057049bcb70528d95919f13b819b3d6",
+    "parts/app3.js": "8f60a60cf27e37091911213997598967f497fb82cfaa8e05f2cf6db5c203f751"
+   },
+   "mutation": "Replace the archive undo with an unconditional storeOk in the assembled page.",
+   "red": "G1 and G2 both fail: no degraded warning and previous archive bytes absent.",
+   "green": "13 of 13 passed on the clean assembled source.",
+   "issued": "2026-12-21 session integrity review"
+  },
+  {
+   "id": "muse-361-catch-silent",
+   "check": "tests/proof/proof-noop-seats.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-noop-seats.mjs": "1b108f82a03320b194066454b4f74431d7763b3a022fe80e4bf44b856e071c70",
+    "parts/app4.js": "9f2e454b96c248639e12563f79b846c81e2bedadbc6186aca90f59954b16e53b"
+   },
+   "mutation": "Restore the 'Restore stopped' catch banner in importBackup (the pre-fix file-doorway shape).",
+   "red": "proof-noop-seats: 1 FAIL - the restore check fails under the banner mutation.",
+   "green": "proof-noop-seats: PASS on the silent catch.",
+   "issued": "2026-12-21 audit-series takeover 361 fix"
+  },
+  {
+   "id": "audit-03-merge-drain",
+   "check": "tests/proof/proof-audit-03.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-audit-03.mjs": "4bc94bace9556f6515005ff7cd95bb819769ecf9eacd932ff7af54d3fc834973",
+    "parts/app4.js": "59a6ce5b02709629729461190fcf1d9ac974539f412baa0fb019e2f479d6bd49",
+    "parts/app5.js": "bbe4116aff9602bdd35dedc5c909b8a7d0e43a5b7fdff1bf8634914ea7978c44"
+   },
+   "mutation": "Repeat boot initialization on migration as in 40a31995 (migratePack awaits initUserPacks() instead of the settled __userPacksReady), applied to the merged tree",
+   "red": "AssertionError: migration must not rerun boot registration - 3 !== 0, exit 1",
+   "green": "All 3 sections PASS on the merged tree",
+   "issued": "2026-12-21 Muse takeover merge (Andrew-ordered round)"
+  },
+  {
+   "id": "audit-03-merge-pack",
+   "check": "tests/proof/proof-pack-cache-c01.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-pack-cache-c01.mjs": "d10a62afa5db09f5827f65c5d91c0c53d0accc38495f55abb107d9e8877dc69c",
+    "parts/app4.js": "59a6ce5b02709629729461190fcf1d9ac974539f412baa0fb019e2f479d6bd49"
+   },
+   "mutation": "Ignore the legacy store when proving pack coverage (freshPackManifest computes pruneProven from the stored packs only), applied to the merged tree",
+   "red": "FAIL: legacy route outside the manifest keeps its tile (sole failure), exit 1",
+   "green": "All 19 download coverage assertions passed on the merged tree",
+   "issued": "2026-12-21 Muse takeover merge (Andrew-ordered round)"
+  },
+  {
+   "id": "audit-04-merge-bite",
+   "check": "tests/proof/proof-audit-04.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-audit-04.mjs": "0c26588c78881e5f95a0970f530cbe4d6460144d5f72cd416ecb183e757db0e8",
+    "parts/app3.js": "a3d4ec1f919f595f75c8d7f9f8dbf0e03fd58910563fb1c8bad8d667a16765a9"
+   },
+   "mutation": "Allow weak display positions to enter the run recording block (the recording gate in acceptFix drops its accuracy condition), applied to the merged tree",
+   "red": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal (recorded meters no longer 0 once the weak fix records), exit 1",
+   "green": "PASS: weak reacquisition stays display only and slow travel resumes, exit 0 on the merged tree",
+   "issued": "2026-12-21 Muse takeover merge (Andrew-ordered round)"
   }
  ]
 }

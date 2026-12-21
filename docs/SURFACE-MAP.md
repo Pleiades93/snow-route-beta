@@ -8,6 +8,22 @@ surface.
 
 Audit 05 (2026-12-21) — Route saves reuse boundary calculations. The picker and saved route format stay unchanged. No new snow surfaces.
 
+Audit 04 (2026-12-21) — A weak fix may move the location marker without adding distance or street coverage. No new snow surfaces.
+
+Audit 03 (2026-12-21) — Offline map downloads and boot migration share a fresh route check. Status shows Unverified with the last saved date when the cache is unavailable. Automatic updates defer once work starts.
+Takeover fix, same day: the preload record is again written on
+every completed download attempt, including one that saved
+nothing - the record is history, never proof of coverage.
+Launch artwork and snow are unchanged.
+
+ROUND 1.336 (2026-12-21) clarifies the existing Finish prompt
+and history warnings. Refused plans and invalid pasted JSON stay
+silent. Failed rollbacks retain their warnings. Takeover fix,
+same day: backup file refusals (an unreadable package, unrelated
+photos, a failed import) stay silent as well, matching the paste
+doorway and the Beta 1.296 silence contract.
+No new snow surfaces.
+
 ROUND 1.335 (2026-12-21) uses existing banners for unsafe
 route names and read failures. No new snow surfaces.
 
