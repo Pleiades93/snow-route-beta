@@ -8836,6 +8836,63 @@
     "parts/whatsnew.js": "9bc42d3dc431c04f266c7264e4931d49134accf86d20854be5e6ed91e8e2bbef"
    },
    "issued": "2026-12-20 before first push"
+  },
+  {
+   "id": "audit-route-1335",
+   "kind": "cut",
+   "surface": "Route creation and deletion",
+   "cut": "Replace blind insert and stale deletion index with conditional writes and fresh lookup",
+   "changed": [
+    "parts/app5.js",
+    "parts/create-packs.js",
+    "parts/create-save.js",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "behaviour": "an unseen stored route survives a same-name save and a retry succeeds",
+     "check": "tests/route-identity.mjs",
+     "case": "an unseen stored route survives a same-name save and a retry succeeds",
+     "observes": "Unseen existing route survives, then save retries and explicit replacement works"
+    },
+    {
+     "behaviour": "overlapping deletes preserve the third row and both legacy removals",
+     "check": "tests/route-identity.mjs",
+     "case": "overlapping deletes preserve the third row and both legacy removals",
+     "observes": "Only the third row and its legacy copy survive"
+    },
+    {
+     "behaviour": "a failed wipe cannot give a new route old notes",
+     "check": "tests/route-identity.mjs",
+     "case": "a failed wipe cannot give a new route old notes",
+     "observes": "Residue produces a warning and blocks reuse"
+    },
+    {
+     "behaviour": "unreadable legacy storage blocks creation",
+     "check": "tests/route-identity.mjs",
+     "case": "unreadable legacy storage blocks creation",
+     "observes": "Corrupt legacy store prevents insert"
+    },
+    {
+     "behaviour": "legacy migration cannot replace a concurrently inserted pack",
+     "check": "tests/route-identity.mjs",
+     "case": "legacy migration cannot replace a concurrently inserted pack",
+     "observes": "Legacy stays available and the other writer wins"
+    },
+    {
+     "behaviour": "duplicate deletion and legacy write failure preserve the pack",
+     "check": "tests/route-identity.mjs",
+     "case": "duplicate deletion and legacy write failure preserve the pack",
+     "observes": "Rollback keeps both definition and picker row"
+    }
+   ],
+   "files": {
+    "parts/app5.js": "7057afe7adbd91c05bf871d187f51f4fc7aa62b5a473186128d2f0dc8a959215",
+    "parts/create-packs.js": "bcc2871e0ea100a2476825714d383b9d16e0a3bb4b20fddac3f3b55f84bbbfd1",
+    "parts/create-save.js": "3a56cd0b9226a561e001ca4c28fb10bf25cee3aeaa620dcdb65049f8a49d20ea",
+    "parts/whatsnew.js": "df0aeed4c216b262f977896fef5386e0107b81e04d4f774619eee39f97d84f07"
+   },
+   "issued": "2026-12-21 before first push"
   }
  ]
 }

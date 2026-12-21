@@ -80,6 +80,11 @@
   clip axis factory), and seven CSS rule pairs ride grouped
   selectors. No behaviour change.
 
+## Beta 1.335 — 2026-12-21
+
+- Protect existing routes on save and keep the right routes when deletions overlap. Warn on incomplete cleanup.
+- Plus 0 maintenance PRs since Beta 1.334.
+
 ## Beta 1.334 — 2026-12-20
 
 - Stage iPhone Home Screen launches on blue before starting the existing animation. Keep offline and update paths intact.

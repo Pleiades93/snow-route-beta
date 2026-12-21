@@ -1,0 +1,107 @@
+// Run from the repo root with node --test tests/route-identity.mjs.
+import { readFileSync } from 'node:fs';
+import assert from 'node:assert/strict';
+import test from 'node:test';
+
+function section(part, start, end = '\n}') {
+  const source = readFileSync('parts/' + part + '.js', 'utf8');
+  const a = source.indexOf(start), b = source.indexOf(end, a);
+  assert.ok(a >= 0 && b > a, start);
+  return source.slice(a, b + (end === '\n}' ? 2 : 0));
+}
+
+function scenario() {
+  const db = new Map(), slots = new Map(), routes = [], banners = [];
+  const init = Function('db','slots','ROUTE_PACKS','banners', `
+    const SHIPPED_PACK_IDS = new Set(['5w']), activeRoute = null, routeLoaded = true;
+    const showBanner = (...args) => banners.push(args), idEq = id => p => p.id === id;
+    const $ = () => ({value:'North'}), draft = {primaries:[],osmNames:{}}, crCov = null;
+    const crFilteredRoads = () => ({}), normalizePack = () => ({ok:true,pack:{name:'North'}});
+    const lsSet = (k,v) => !!slots.set(k,v), lsDel = k => slots.delete(k);
+    const USERPACKS_KEY = 'legacy', localStorage = {getItem:k=>slots.get(k) ?? null};
+    const rawRead = localStorage.getItem, RAW_READ_FAILED = {};
+    const txDel = k => { if (k === 'north.notes') return {ok:false}; slots.delete(k); return {ok:true}; };
+    const routeKeys = id => ({notes:id+'.notes',pre:id+'.pre'});
+    const noop = () => {}, renderRouteLists = noop, exitCreate = noop, openRouteMenu = noop;
+    const showRmPane = noop, LS_GLOBAL = {}, preloadUrlList = () => [], packTileUrls = () => new Set();
+    const upTx = async (_,f) => f({
+      getAll:()=>[], add:r=>db.has(r.id)?UP_TX_FAILED:db.set(r.id,r),
+      put:r=>db.set(r.id,r), get:k=>db.get(k), delete:k=>db.delete(k)
+    });
+    ${section('create-packs','function readUserPacks()')}
+    ${section('create-packs','const UP_READ_FAILED', 'function upIdbOpen')}
+    ${section('create-packs','async function upGetAll()', 'async function upDel(id)')}
+    ${section('create-packs','async function upDel(id)')}
+    ${section('create-packs','function uniqueRouteId')}
+    ${section('create-save','let crSaveInFlight')}
+    ${section('app5','function unloadRouteToBoot', 'function askDeleteRoute')}
+    ${section('create-packs','async function initUserPacks')}
+    return {init:initUserPacks,save:saveDraftRoute,remove:deleteRoute,upPut};
+  `);
+  return {db,slots,routes,banners,...init(db,slots,routes,banners)};
+}
+
+test('an unseen stored route survives a same-name save and a retry succeeds', async () => {
+  const {db,routes,save,upPut} = scenario();
+  db.set('north',{id:'north',name:'Original'});
+  await save();
+  assert.equal(db.get('north').name,'Original');
+  assert.equal(routes.length,0);
+  db.clear();
+  await save();
+  assert.equal(routes.length,1);
+  assert.ok(await upPut('north',{name:'Updated'}));
+  assert.equal(db.get('north').name,'Updated');
+});
+
+test('overlapping deletes preserve the third row and both legacy removals', async () => {
+  const {db,routes,slots,remove} = scenario();
+  for (const id of ['a','b','c']) { db.set(id,{id}); routes.push({id}); }
+  slots.set('legacy',JSON.stringify(Object.fromEntries(db)));
+  await Promise.all([remove('a'),remove('b')]);
+  assert.deepEqual(routes,[{id:'c'}]);
+  assert.deepEqual(JSON.parse(slots.get('legacy')),{c:{id:'c'}});
+});
+
+test('a failed wipe cannot give a new route old notes', async () => {
+  const {db,routes,slots,remove,save,banners} = scenario();
+  db.set('north',{id:'north'});
+  routes.push({id:'north'});
+  slots.set('north.notes','old');
+  await remove('north');
+  assert.ok(banners.length);
+  await save();
+  assert.equal(db.has('north'),false);
+  assert.equal(routes.length,0);
+});
+
+test('unreadable legacy storage blocks creation', async () => {
+  const {db,slots,save} = scenario();
+  slots.set('legacy','{');
+  await save();
+  assert.equal(db.size,0);
+});
+
+test('legacy migration cannot replace a concurrently inserted pack', async () => {
+  const {db,slots,init} = scenario();
+  db.set('north',{id:'north',name:'Current'});
+  slots.set('legacy',JSON.stringify({north:{id:'north',name:'Legacy'}}));
+  const status = await init();
+  assert.equal(status.state,'done');
+  assert.equal(status.drained,0);
+  assert.equal(db.get('north').name,'Current');
+  assert.ok(slots.has('legacy'));
+});
+
+test('duplicate deletion and legacy write failure preserve the pack', async () => {
+  const {db,routes,slots,remove} = scenario();
+  db.set('north',{id:'north'});
+  routes.push({id:'north'});
+  slots.set('legacy',JSON.stringify(Object.fromEntries(db)));
+  const first = remove('north');
+  const second = remove('north');
+  slots.set('legacy','{');
+  await Promise.all([first,second]);
+  assert.deepEqual(db.get('north'),{id:'north'});
+  assert.equal(routes.length,1);
+});

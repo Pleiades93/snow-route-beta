@@ -38,7 +38,12 @@ async function saveDraftRoute() {
     { tileNames: [...Object.values((/** @type {CrDraft} */ (draft)).osmNames), ...((/** @type {CrDraft} */ (draft)).tileNames || [])] });
   if (!v.ok) { showBanner('Route not saved', (/** @type {{ok: false, error: string}} */ (v)).error); return; }
   const pack = v.pack; pack.id = uniqueRouteId(name);
-  if (!(await upPut(pack.id, pack))) { showBanner('Route not saved'); return; } // one route's verified write: no whole-record rewrite remains to erase another route; a failure refuses this route only
+  const legacy = readUserPacks();
+  if (!legacy) { showBanner('Route not saved', 'Saved routes could not be read'); return; }
+  if (Object.prototype.hasOwnProperty.call(legacy, pack.id) || Object.values(routeKeys(pack.id)).some(k => rawRead(k) !== null)) {
+    showBanner('Route not saved', 'Could not confirm this name is free. Try another name.'); return;
+  }
+  if (!(await upPut(pack.id, pack, true))) { showBanner('Route not saved'); return; } // one route's verified write: no whole-record rewrite remains to erase another route; a failure refuses this route only
   userPackCache[pack.id] = pack; // the backup picture joins the commit (create-packs.js: the cache moves only at verified commit points)
   ROUTE_PACKS.push(pack); // live in the runtime list at once - listed and switchable without a reload
   // a new route's preload record is honest: nothing downloaded yet; Status offers the (grown) union download

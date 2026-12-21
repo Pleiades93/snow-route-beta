@@ -1,5 +1,12 @@
 # Testing
 
+## Route identity
+
+Run `node --test tests/route-identity.mjs` for unseen pack collisions,
+legacy read failure, incomplete wipes and overlapping deletions.
+On a disposable profile save three routes, delete two in quick
+succession, then reopen and verify the third route and its notes.
+
 ## iPhone launch regression
 
 Run `node tests/iphone-launch.mjs` separately to check the worker's
