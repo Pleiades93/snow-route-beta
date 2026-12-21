@@ -459,9 +459,13 @@ let doneSet = new Set(),
   pieces = /** @type {PiecesMap} */ ({}),
   pieceTimes = /** @type {PieceTimesMap} */ ({});
 const HIST = { // the history repository: the one owner of the record's load, projection, append, delete, rollback and serialisation
+  stored: /** @type {string|null} */ (null),
+  pending: false,
+  /** @returns {boolean} */ current() { return rawRead(LS.hist) === this.stored; },
   _rawList: /** @type {any[] | null} */ (null), _rawView: /** @type {(HistoryEntry | null)[] | null} */ (null), // snapshot: _rawList the raw array, _rawView[i] its view entry or null; writers persist forWrite(...), never the view
   // the load parses the text twice (the sanitizer mutates survivors): sanitizes into the view, records the snapshot
-  /** @param {string} text @returns {HistoryEntry[]} */ loadFrom(text) {
+  /** @param {string|null} text @returns {HistoryEntry[]} */ loadFrom(text) {
+    this.stored = text; this.pending = false;
     const parsed = parseJ(text, []);
     const raw = parseJ(text, []);
     // chronological (oldest first); items is a street->time map; sanitized at load: real entries/streets only, rest dropped
@@ -499,7 +503,14 @@ const HIST = { // the history repository: the one owner of the record's load, pr
   // the one serialised form every history writer persists
   /** @param {HistoryEntry[]} [list] @returns {string} */ serialise(list) { return JSON.stringify(this.forWrite(list === undefined ? history : list)); },
   // the delete handler branches on this; no trim on the way out: history writes whole
-  /** @returns {boolean} */ save() { return lsSet(LS.hist, this.serialise()); },
+  /** @returns {boolean} */ save() {
+    if (!this.current()) return false;
+    const next = this.serialise();
+    this.pending = !lsSet(LS.hist, next);
+    if (this.pending) { markDirty('primary'); return false; }
+    this.stored = next;
+    return true;
+  },
   // the history cap is gone: appends never drop, saves write history whole, load keeps what its sanitizer passes
   /** @param {HistoryEntry} entry @returns {HistoryEntry[]} */ appended(entry) { return [...history, entry]; },
   /** @param {number} i @returns {void} */ deleteAt(i) { history.splice(i, 1); }, // the delete-clean mutation (app3) - the save that persists it is the caller's (the handler branches on save()'s result)
@@ -510,13 +521,16 @@ const HIST = { // the history repository: the one owner of the record's load, pr
     const rawList = this.rawList();
     const src = (sig === rawLast && rawLast !== null) ? rawList : history;
     // the fallback branch writes the forWrite merge like every writer: the phantom stays deleted, dropped entries ride back
-    if (!txSet(LS.hist, JSON.stringify(src === rawList ? src.slice(0, -1) : this.forWrite(src.slice(0, -1)))).ok) return false;
+    const next = JSON.stringify(src === rawList ? src.slice(0, -1) : this.forWrite(src.slice(0, -1)));
+    if (!txSet(LS.hist, next).ok) return false;
+    this.stored = next;
     if (src === rawList) { this._rawList.pop(); this._rawView.pop(); } // the snapshot pops with the shortened raw array, so a later save cannot resurrect the phantom
     if (last && last.runId && +last.runId === lastMs) history = history.slice(0, -1);
     return true;
   },
   // called at unload: the snapshot dies with its route and must never merge into another route's slot
-  /** @returns {void} */ unload() { history = []; this._rawList = null; this._rawView = null; },
+  /** @returns {void} */
+  unload() { this.stored = null; this.pending = false; history = []; this._rawList = null; this._rawView = null; },
 };
 /** @returns {StorageOutcome} */ function saveStart() { const ok = runStart ? lsSet(LS.start, String(runStart)) : lsDel(LS.start); if (ok) markClean('start'); else markDirty('start'); return ok ? storeOk() : storeFail('start', true); } // Beta 1.57: reports its result like every other write, for the saveAll contract. Beta 1.275 (architecture #3): the flag itself is PERSIST's now (below) - this writer arms/clears it through the doorway like every other file; its retry rationale (1.92 F05: a stale start key must never resurrect a finished run) lives in the PERSIST header
 /** @param {string} n @returns {boolean} */ function streetComplete(n) { const p = pieces[n]; if (!Array.isArray(p)) return doneSet.has(n); return p.every(v => v === 3); }
@@ -738,7 +752,7 @@ if (trail.length > TRAIL_MAX) trail = trail.slice(trail.length - TRAIL_MAX);
 const trailBeforeWindow = trail.length; trail = trailWindow(trail, runStart); if (trail.length !== trailBeforeWindow) markDirty('trail'); if (trailBeforeWindow > 0 && !trail.length && !runStart && trailSessions.length) { trailSessions = []; markDirty('sess'); } // Beta 1.193 (trail redesign): the window binds at load like everywhere else - a 1.190-era resident trail (every clean, up to the old point cap) is cut to the live run's last 60 minutes on the first 1.191 boot, and with no live run it empties: the fallback has no run to protect. runStart was parsed above (line order is load-bearing: the start record is read before the trail for exactly this). The binding is STORED, not just in memory: a shortened trail is marked dirty so the next flush writes the windowed value (a backup reads storage raw - it must never carry points the window forbids), and when the window empties a trail that EXISTED with no live run, its session markers go with it - markers never outlive their trail (the C-01 pair rule, applied at load; a live run keeps its markers, its own start among them). The clear is scoped to the window's own act (trailBeforeWindow > 0): markers stored with NO trail at all are not the window's business - the migration and restore layers govern those (C-01/C06), and clearing them here would eat records those layers legitimately carry (the slot migration's copied sess field - drive145 N12d caught exactly that in this round's first gate). // Beta 1.152 (NV round, NV4): the writer caps the trail at TRAIL_MAX by dropping the OLDEST points (recordFix, app3) - the load keeps the same end of the same cap, so a planted slot cannot resurrect an unbounded trail.
 BOARD.loadCoverage();
 BOARD.loadSides();
-  reconcileInterruptedFinish(rawHistory); // resolve a finish that died between gates, before rendering; judged on raw, not the sanitized array
+  if (HIST.current()) reconcileInterruptedFinish(rawHistory); // resolve a finish that died between gates using raw history
   completeFinishCleanup(); // complete a committed finish's metadata cleanup if its writes failed and a reload outlived the in-memory retry
   maybeSeedDemoClean() /* write-safe: the seed verifies every write itself and stays silent on failure */; // the one-time demo clean (app3), planted only into an empty cleans store
 }
@@ -851,6 +865,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 /** @returns {StorageOutcome} */ function saveAll() {
   if (PERSIST.fenced()) return storeFail('restoring', false); // while a restore pends, memory holds the pre-restore board: a save would resurrect it - fenced
   let failedKey = null;
+  if (!HIST.current()) return storeFail('History changed. Reopen the route', false);
   const ser = BOARD.serialiseLive(); // Arch-2: the board's stored strings are built once, in the module
   if (!lsSet(LS.sides, ser.sides)) failedKey = 'sides';
   else {
@@ -858,7 +873,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
     if (!lsSet(LS.times, ser.times) && !failedKey) failedKey = 'times';
     if (!lsSet(LS.via, ser.via) && !failedKey) failedKey = 'via';
     if (!lsSet(LS.notes, serialiseNotes()) && !failedKey) failedKey = 'notes';
-    if (!lsSet(LS.hist, HIST.serialise()) && !failedKey) failedKey = 'history'; // the save writes the merge through the repository, never the bare view: the load strip stays a view
+    if (HIST.pending && !HIST.save() && !failedKey) failedKey = 'history';
     if (!saveStart().ok && !failedKey) failedKey = 'start';
     if (!lsSet(LS.cov, ser.cov) && !failedKey) failedKey = 'coverage';
   }

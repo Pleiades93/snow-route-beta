@@ -74,6 +74,7 @@ vm.runInContext(`
 let history = [];
 const store = new Map([['planted.hist', plantedText]]);
 function lsGet(k) { return store.has(k) ? store.get(k) : null; }
+function rawRead(k) { return lsGet(k); }
 function lsSet(k, v) { store.set(k, String(v)); return true; }
 function parseJ(t, fb) { if (t == null) return fb; try { return JSON.parse(t); } catch (e) { return fb; } }
 const __out = {};

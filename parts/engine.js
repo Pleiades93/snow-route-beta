@@ -17,20 +17,21 @@ const GLP = (() => {
     GLM.getSource('edges').setData(CUR.edges);
     GLM.getSource('fills').setData(CUR.fills);
     if (GLM.getSource('fades')) GLM.getSource('fades').setData(CUR.fades);
-    GLM.getSource('sel').setData(CUR.sel);
-    GLM.getSource('selBand').setData(CUR.selBand);
-    GLM.getSource('selFill').setData(CUR.selFill);
-    if (GLM.getSource('selFades')) GLM.getSource('selFades').setData(CUR.selFades);
-    if (GLM.getSource('selGlow')) GLM.getSource('selGlow').setData(buildSelGlow());
-    managePulse();
+    pushSelSources();
   }
-  function pushSelSources() { // a selection change re-sends only the selection family, not every source
+  const cleared = new WeakSet();
+  function pushSelSources() {
     if (!GLM || !CUR || !GLM.getSource('centres')) return;
-    GLM.getSource('sel').setData(CUR.sel);
-    GLM.getSource('selBand').setData(CUR.selBand);
-    GLM.getSource('selFill').setData(CUR.selFill);
-    if (GLM.getSource('selFades')) GLM.getSource('selFades').setData(CUR.selFades);
-    if (GLM.getSource('selGlow')) GLM.getSource('selGlow').setData(buildSelGlow());
+    const glow = buildSelGlow();
+    for (const id of /** @type {const} */ (['sel', 'selBand', 'selFill', 'selFades', 'selGlow'])) {
+      const source = GLM.getSource(id);
+      if (!source) continue;
+      const data = id === 'selGlow' ? glow : CUR[id];
+      if (!data.features.length && cleared.has(source)) continue;
+      cleared.delete(source);
+      source.setData(data);
+      if (!data.features.length) cleared.add(source);
+    }
     managePulse();
   }
 /** @type {(p: AnyPoint) => AnyPoint} */

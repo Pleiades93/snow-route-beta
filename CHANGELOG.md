@@ -80,6 +80,41 @@
   clip axis factory), and seven CSS rule pairs ride grouped
   selectors. No behaviour change.
 
+## Beta 1.342 — 2026-12-21
+
+- Reuse the street count from the sorted clean detail list.
+- Plus 0 maintenance PRs since Beta 1.341.
+
+## Beta 1.341 — 2026-12-21
+
+- Avoid loading photos into a view that has already closed.
+- Plus 0 maintenance PRs since Beta 1.340.
+
+## Beta 1.340 — 2026-12-21
+
+- Skip repeated empty selection updates on the map.
+- Plus 0 maintenance PRs since Beta 1.339.
+
+## Beta 1.339 — 2026-12-21
+
+- Reuse street boundary results when saving a route.
+- Plus 0 maintenance PRs since Beta 1.338.
+
+## Beta 1.338 — 2026-12-21
+
+- Keep weak GPS readings out of recorded distance and street coverage.
+- Plus 0 maintenance PRs since Beta 1.337.
+
+## Beta 1.337 — 2026-12-21
+
+- Protect offline maps and keep the working app when a download is incomplete.
+- Plus 0 maintenance PRs since Beta 1.336.
+
+## Beta 1.336 — 2026-12-21
+
+- Protect clean history during board edits, clarify Finish, and isolate backup imports.
+- Plus 0 maintenance PRs since Beta 1.335.
+
 ## Beta 1.335 — 2026-12-21
 
 - Protect existing routes on save and keep the right routes when deletions overlap. Block reuse of uncleared route data.

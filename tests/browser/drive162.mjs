@@ -47,10 +47,16 @@ st = await stored();
 const mem = JSON.parse(await ev(`JSON.stringify({ notes: Object.keys(notes).length, cov: Object.keys(coveredIdx).length, done: doneSet.size, run: runStart, hist: history.length })`));
 ok('A3 at load the finished run\'s note + coverage are GONE (stored and in memory), archive kept, obligation discharged | ' + JSON.stringify(st) + ' ' + JSON.stringify(mem),
   !!st.notes && !st.notes.includes('hazard') && !!st.cov && !st.cov.includes('Velmar') && st.hist === 1 && st.marker === null && mem.notes === 0 && mem.cov === 0 && mem.done === 0 && mem.run === 0 && mem.hist === 1);
+async function reloadRoute() {
+  await ev(`window.__leaving162 = true`);
+  await send('Page.navigate', { url }, S);
+  if (!await poll(`!window.__leaving162 && document.readyState === 'complete' && typeof loadRoute === 'function'`, 30000)) {
+    throw new Error('New route page did not load');
+  }
+  await ev(`loadRoute('5w'); true`); await sleep(600);
+}
 // And the completed cleanup is durable across a real reload.
-await send('Page.navigate', { url: url }, S);
-await sleep(3000);
-await ev(`loadRoute('5w'); true`); await sleep(600);
+await reloadRoute();
 st = await stored();
 ok('A4 after a real reload the cleaned state persists - nothing resurrects | ' + JSON.stringify(st), !!st.notes && !st.notes.includes('hazard') && !!st.cov && !st.cov.includes('Velmar') && st.hist === 1 && st.marker === null);
 // Control 1: a LIVE run's note (no finish, no obligation) is never touched by
@@ -58,40 +64,44 @@ ok('A4 after a real reload the cleaned state persists - nothing resurrects | ' +
 await ev(`(() => { markDone('Velmar', 'test'); notes.Velmar = [{ k: 'hazard', at: '2026-11-07T01:00:00.000Z' }]; saveAll(); return true; })()`); await sleep(300);
 st = await stored();
 ok('C1a live run seeded, no obligation exists | ' + JSON.stringify(st), st.marker === null && !!st.notes && st.notes.includes('hazard'));
-await send('Page.navigate', { url: url }, S);
-await sleep(3000);
-await ev(`loadRoute('5w'); true`); await sleep(600);
+await reloadRoute();
 st = await stored();
 ok('C1b after reload the live run\'s note survives whole | ' + JSON.stringify(st), !!st.notes && st.notes.includes('hazard') && (await ev(`doneSet.has('Velmar')`)) === true);
 // Control 2: even with an obligation record present, a NON-empty board is not
 // a finished board - the guard must leave the live data (and the marker)
 // exactly as found.
 await ev(`(() => { if (LS.finclean) localStorage.setItem(LS.finclean, JSON.stringify({ run: 0, at: Date.now() })); return true; })()`);
-await send('Page.navigate', { url: url }, S);
-await sleep(3000);
-await ev(`loadRoute('5w'); true`); await sleep(600);
+await reloadRoute();
 st = await stored();
 ok('C2 marker + non-empty board: cleanup does NOT fire - note and marker both untouched | ' + JSON.stringify(st), !!st.notes && st.notes.includes('hazard') && st.marker !== null);
 await ev(`(() => { if (LS.finclean) localStorage.removeItem(LS.finclean); return true; })()`);
-// Verify-cycle-1 findings at the finish level: the archive write LANDS but
-// its read-back lies once, and the rollback's undo delete then has its
-// verification read THROW. A thrown read is not proof of absence, and an
-// unverifiable rollback is not a clean one: Finish must warn that the
-// rollback could not be verified, never the archive branch's "run intact"
-// text - which used to be checked before the degraded outcome. The history
-// key's reads are counted
-// page-side: finishRun prepares from in-memory history, so read 1 is the
-// archive write's own verification (the lie), and read 2+ throw (the undo
-// delete's verification).
+// Arm the read fault only after a new archive lands. Earlier freshness reads must see the real baseline.
 await ev(`(() => { markDone('Velmar', 'test'); markDone('Mellings', 'test'); markDone('Astona', 'test'); notes.Velmar = [{ k: 'hazard', at: '2026-11-07T02:00:00.000Z' }]; coveredIdx.Velmar = [0, 1]; startClean(); return doneSet.size; })()`); await sleep(300);
-const INSTALL_GET_STUB = `(() => { window.__histReads = 0; const orig = Storage.prototype.getItem; window.__origGetItem = orig; Storage.prototype.getItem = function (k) { if (k === 'snowroute.5w.v2.history') { window.__histReads++; if (window.__histReads === 1) return '[]'; if (window.__histReads >= 2) throw new Error('injected read failure'); } return orig.call(this, k); }; return true; })()`;
+const INSTALL_GET_STUB = `(() => {
+  const key = 'snowroute.5w.v2.history', before = localStorage.getItem(key);
+  const orig = Storage.prototype.getItem;
+  window.__origGetItem = orig;
+  window.__undoFault = false;
+  let lied = false;
+  Storage.prototype.getItem = function (k) {
+    const value = orig.call(this, k);
+    if (k !== key || this !== localStorage) return value;
+    if (lied) {
+      window.__undoFault = value === before;
+      throw new Error('injected read failure');
+    }
+    if (value !== before) { lied = true; return before; }
+    return value;
+  };
+  return true;
+})()`;
 ok('G0 history-read fault stub installed', await ev(INSTALL_GET_STUB) === true);
 await ev(`(() => { finishRun(); return true; })()`);
 const toastG = await ev(`$('bannerHead').textContent + ' ' + $('bannerLine').textContent`);
-await ev(`(() => { if (window.__origGetItem) Storage.prototype.getItem = window.__origGetItem; return true; })()`);
+const undoFault = await ev(`(() => { Storage.prototype.getItem = window.__origGetItem; return window.__undoFault; })()`);
 st = await stored();
 ok('G1 unverifiable archive rollback: the banner says the undo could not be checked (row 17), never that the clean is intact | got: ' + toastG, /could not be checked/.test(toastG) && !/clean is intact/.test(toastG));
-ok('G2 the archive entry itself was put back (the delete landed; only its verification failed) | ' + JSON.stringify(st), st.hist === 1);
+ok('G2 the archive entry itself was put back (the exact prior bytes landed before the verification fault) | ' + JSON.stringify(st), st.hist === 1 && undoFault === true);
 
 R.exceptions = consoleLog.filter(c => c.type === 'EXCEPTION');
 finish(R, proc);
