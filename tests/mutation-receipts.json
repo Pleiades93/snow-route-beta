@@ -9343,6 +9343,19 @@
    "red": "Chromium 143 drive132 failed S6 only, 6/7 checks with no exceptions.",
    "green": "Restoring the static plow passed 7/7 with no exceptions using the same cached CDN assets.",
    "issued": "2026-12-20"
+  },
+  {
+   "id": "audit-08-bite-08",
+   "check": "tests/proof/proof-audit-08.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-audit-08.mjs": "087cc60fec8000355cf2997ebb2a6b5ff482bb344fb755ed508b2edfa0fd604d",
+    "parts/app3.js": "60dcdd5954a86c40499b24a913d82a94a0b399691b42521c13adbb14f013f4ad"
+   },
+   "mutation": "Recount the detail items after filtering them for display.",
+   "red": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:",
+   "green": "Unmodified draft passed node tests/proof/proof-audit-08.mjs with exit 0.",
+   "issued": "2026-12-21 audit draft"
   }
  ]
 }

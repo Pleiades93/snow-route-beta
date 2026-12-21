@@ -61,7 +61,7 @@ const CLEAN = {
       primary: PRIMARIES.has(n),
       noteLines: this.noteLines(h.notes[n]), photos: photoRefs(h.notes[n]) }));
     // issue #180: the Array.isArray guard - an inherited member ('constructor') is not a notes array
-    return { count: this.count(h), dur, workM, paceKm: this.paceKm(h), elapsedMs, paceRate, streets, notedOnly };
+    return { count: order.length, dur, workM, paceKm: this.paceKm(h), elapsedMs, paceRate, streets, notedOnly };
   },
   /** @param {any[]} entries @returns {string[]} */
   noteLines(entries) { return textOf(entries).map(entryLine); }, // photo refs are not text lines: they render as tiles, never as note text

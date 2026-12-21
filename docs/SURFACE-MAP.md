@@ -6,6 +6,8 @@ and the rule that governs it. Seeded from the snow surface census of
 surface change - briefs reference this map when a change touches a
 surface.
 
+Audit 08 (2026-12-21) — Previous cleans uses the displayed street list for its count. Layout and order stay unchanged. No new snow surfaces.
+
 ROUND 1.335 (2026-12-21) uses existing banners for unsafe
 route names and read failures. No new snow surfaces.
 
