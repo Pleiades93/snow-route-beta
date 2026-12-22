@@ -4,12 +4,12 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "601e8dfeab20ac38097be2e5965938d7f5a2ee0c638b73b7abdf57eb531e8cdb",
+  "subset_sha256": "6cc302a4df5124cf17ff44ffdf64d32dd1a71cb491de631aa7f71776bdd5d990",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "included": 2090
+   "included": 2096
   }
  },
  "checks": [
@@ -3586,9 +3586,9 @@
   {
    "added": "2026-11-03",
    "file": "parts/app1.js",
-   "fix": "Session-marker saves are HONEST (saveSess returns the storage outcome; a failure arms the retry flag instead of claiming success) \u2014 a silently failed marker save corrupts the trail's segmentation later.",
+   "fix": "Session-marker saves are HONEST (saveSess returns the storage outcome; a failure arms the retry flag instead of claiming success) \u2014 a silently failed marker save corrupts the trail's segmentation later. Re-pinned 2026-12-21 (Beta 1.343 GPS recovery): saveSess gained the optional boundary argument - with a boundary it publishes trailSessions + boundary only if the checked write succeeds; without one it behaves exactly as before, so the honesty invariant this probe guards is unchanged.",
    "id": "beta-sess-save-honesty",
-   "pattern": "function saveSess() {",
+   "pattern": "function saveSess(boundary) {",
    "type": "grep_present"
   },
   {
@@ -15594,10 +15594,10 @@
   {
    "added": "2026-11-13",
    "file": "parts/app3.js",
-   "fix": "Beta 1.193 restatement of the 1.186 P2 reconciliation (PR #38): adoption takes max(primary, mirror, trail derivation) with the endpoint anchor - every candidate is a lower bound of the true total, so the max raises a stale bank toward truth inside the window and never overstates it. REPOINTED from the retired capped ternary in the same act.",
+   "fix": "Beta 1.193 restatement of the 1.186 P2 reconciliation (PR #38): adoption takes max(primary, mirror, trail derivation) with the endpoint anchor - every candidate is a lower bound of the true total, so the max raises a stale bank toward truth inside the window and never overstates it. REPOINTED from the retired capped ternary in the same act. Re-pinned 2026-12-21 (Beta 1.343 GPS recovery): adopt() now passes trailSessions to trailKm so the reconciled total respects confirmed segment boundaries; the uncapped-reconciles-to-trail invariant is unchanged.",
    "fix_id": "storage-fix-round-1186",
    "id": "storage1186-p2-uncapped-reconciles-to-trail",
-   "pattern": "m: Math.max(best, trailKm(runStart) * 1000), end: (bestEnd",
+   "pattern": "m: Math.max(best, trailKm(runStart, trailSessions) * 1000), end: (bestEnd",
    "type": "grep_present"
   },
   {
@@ -18692,6 +18692,60 @@
    "fix_id": "pr359-codex-fix-2026-12-21",
    "id": "pr359-launcher-activation-observed",
    "pattern": "run.body.replacedWith",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-21",
+   "file": "parts/app3.js",
+   "fix": "Beta 1.343 GPS recovery (PR: feature/gps-recovery-segments, 2026-12-21): after weak (over-accuracy) fixes during a run, a distant (>75 m) reacquisition is held as a candidate and needs a second independently-timed good fix near it before anything records; on confirmation a durable segment boundary is committed via saveSess(sec) first (a failed write drops the fix). Recovery state clears on run mismatch and on a route switch (RUN.switchReset). Pinned by tests/proof/proof-audit-04.mjs (incl. cross-run, route-switch and cancelStart checks, each mutation-staged) and tests/browser/selftest-gps-package.mjs S7/S8. If a probe here fails, the round has regressed - restore the shipped form.",
+   "fix_id": "gps-recovery-1343",
+   "id": "gps-recovery-candidate-hold",
+   "pattern": "recovery.candidate = ll;",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-21",
+   "file": "parts/app3.js",
+   "fix": "Beta 1.343 GPS recovery (PR: feature/gps-recovery-segments, 2026-12-21): after weak (over-accuracy) fixes during a run, a distant (>75 m) reacquisition is held as a candidate and needs a second independently-timed good fix near it before anything records; on confirmation a durable segment boundary is committed via saveSess(sec) first (a failed write drops the fix). Recovery state clears on run mismatch and on a route switch (RUN.switchReset). Pinned by tests/proof/proof-audit-04.mjs (incl. cross-run, route-switch and cancelStart checks, each mutation-staged) and tests/browser/selftest-gps-package.mjs S7/S8. If a probe here fails, the round has regressed - restore the shipped form.",
+   "fix_id": "gps-recovery-1343",
+   "id": "gps-recovery-boundary-commit",
+   "pattern": "if (!saveSess(sec).ok) return;",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-21",
+   "file": "parts/app1.js",
+   "fix": "Beta 1.343 GPS recovery (PR: feature/gps-recovery-segments, 2026-12-21): after weak (over-accuracy) fixes during a run, a distant (>75 m) reacquisition is held as a candidate and needs a second independently-timed good fix near it before anything records; on confirmation a durable segment boundary is committed via saveSess(sec) first (a failed write drops the fix). Recovery state clears on run mismatch and on a route switch (RUN.switchReset). Pinned by tests/proof/proof-audit-04.mjs (incl. cross-run, route-switch and cancelStart checks, each mutation-staged) and tests/browser/selftest-gps-package.mjs S7/S8. If a probe here fails, the round has regressed - restore the shipped form.",
+   "fix_id": "gps-recovery-1343",
+   "id": "gps-recovery-savesess-transactional",
+   "pattern": "function saveSess(boundary) {",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-21",
+   "file": "parts/app3.js",
+   "fix": "Beta 1.343 GPS recovery (PR: feature/gps-recovery-segments, 2026-12-21): after weak (over-accuracy) fixes during a run, a distant (>75 m) reacquisition is held as a candidate and needs a second independently-timed good fix near it before anything records; on confirmation a durable segment boundary is committed via saveSess(sec) first (a failed write drops the fix). Recovery state clears on run mismatch and on a route switch (RUN.switchReset). Pinned by tests/proof/proof-audit-04.mjs (incl. cross-run, route-switch and cancelStart checks, each mutation-staged) and tests/browser/selftest-gps-package.mjs S7/S8. If a probe here fails, the round has regressed - restore the shipped form.",
+   "fix_id": "gps-recovery-1343",
+   "id": "gps-recovery-switch-clear",
+   "pattern": "recovery = null; // a pending GPS recovery candidate belongs to the outgoing route's session",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-21",
+   "file": "parts/app3.js",
+   "fix": "Beta 1.343 GPS recovery (PR: feature/gps-recovery-segments, 2026-12-21): after weak (over-accuracy) fixes during a run, a distant (>75 m) reacquisition is held as a candidate and needs a second independently-timed good fix near it before anything records; on confirmation a durable segment boundary is committed via saveSess(sec) first (a failed write drops the fix). Recovery state clears on run mismatch and on a route switch (RUN.switchReset). Pinned by tests/proof/proof-audit-04.mjs (incl. cross-run, route-switch and cancelStart checks, each mutation-staged) and tests/browser/selftest-gps-package.mjs S7/S8. If a probe here fails, the round has regressed - restore the shipped form.",
+   "fix_id": "gps-recovery-1343",
+   "id": "gps-recovery-cancel-filter",
+   "pattern": "trailSessions = trailSessions.filter(s => s < startSec);",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-21",
+   "file": "parts/app3.js",
+   "fix": "Beta 1.343 GPS recovery (PR: feature/gps-recovery-segments, 2026-12-21): after weak (over-accuracy) fixes during a run, a distant (>75 m) reacquisition is held as a candidate and needs a second independently-timed good fix near it before anything records; on confirmation a durable segment boundary is committed via saveSess(sec) first (a failed write drops the fix). Recovery state clears on run mismatch and on a route switch (RUN.switchReset). Pinned by tests/proof/proof-audit-04.mjs (incl. cross-run, route-switch and cancelStart checks, each mutation-staged) and tests/browser/selftest-gps-package.mjs S7/S8. If a probe here fails, the round has regressed - restore the shipped form.",
+   "fix_id": "gps-recovery-1343",
+   "id": "gps-recovery-rundist-boundary",
+   "pattern": "!(boundary > prevPt[2] && boundary <= newPt[2])",
    "type": "grep_present"
   }
  ]

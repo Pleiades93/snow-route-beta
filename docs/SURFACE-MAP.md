@@ -780,6 +780,17 @@ head: the note button takes its seat before the
 title measures, so a selection thinned from several
 streets back to one decides against the true seat;
 no surface change.
+GPS RECOVERY (Beta 1.343, 2026-12-21): no surface,
+element or snow status changed. The change is in GPS
+recording only: after weak fixes, a distant
+reacquisition is held until a second independently
+timed fix confirms it, and the trail then splits
+into segments at that point - the Pace GPS distance,
+the report's GPS distance and the GPX export all
+read the same segments, so none of them counts the
+gap. The dot and trail render exactly as before.
+Follow-up at the same head: no surface change; the
+recovery proof rides the shared GPS proof harness.
 
 ## The snow rule (one rule, app-wide)
 

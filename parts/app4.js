@@ -10,7 +10,7 @@ function buildReport() {
   if (ts.length) {
     const startMs = (runStart && runStart <= ts[0]) ? runStart : ts[0]; // one start for the whole log: the real clean start when recorded, the first completion only as fallback
     L.push('Started: ' + fmtStamp(new Date(startMs).toISOString()) + '   Last: ' + fmtStamp(new Date(ts[ts.length - 1]).toISOString()) + '   Duration: ' + fmtDur(ts[ts.length - 1] - startMs));
-    if (trail.length > 1) L.push('GPS distance since start: ' + trailKm(startMs).toFixed(1) + ' km');
+    if (trail.length > 1) L.push('GPS distance since start: ' + trailKm(startMs, trailSessions).toFixed(1) + ' km');
   }
   L.push('', 'Street, Completed');
   [...doneSet].sort(byTime(doneTimes)).forEach(n => L.push(dispName(n) + ', ' + (doneTimes[n] ? fmtStamp(doneTimes[n]) : '(no time)') + (doneVia[n] === 'gps' ? ' (GPS-verified)' : '')));
