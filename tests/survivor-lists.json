@@ -9555,6 +9555,57 @@
     "parts/whatsnew.js": "6041fc0042159fbc180fd11bacab64b9103cd2c473f76fe1d812c6462a760ebd"
    },
    "issued": "2026-12-21 Muse takeover merge (Andrew-ordered round) - re-issue on the merged tree"
+  },
+  {
+   "id": "audit-04-recovery",
+   "kind": "cut",
+   "surface": "GPS recording",
+   "cut": "Separate weak and unconfirmed GPS fixes from recorded trail segments",
+   "changed": [
+    "parts/app1.js",
+    "parts/app3.js",
+    "parts/app4.js",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "check": "tests/proof/proof-audit-04.mjs",
+     "case": "weak reacquisition stays display only and slow travel resumes",
+     "observes": "weak reacquisition stays display only and slow travel resumes",
+     "behaviour": "Keep weak GPS readings out of recorded distance and street coverage"
+    },
+    {
+     "check": "tests/proof/proof-audit-04.mjs",
+     "case": "distant reacquisition needs independent confirmation and a durable trail break",
+     "observes": "Duplicate timestamps and a false jump cannot add a street. Failed marker writes retry. Distance, GPX and archive survive recovery.",
+     "behaviour": "distant reacquisition needs independent confirmation and a durable trail break"
+    },
+    {
+     "check": "tests/proof/proof-audit-04.mjs",
+     "case": "recovery state does not leak across runs or route switches",
+     "observes": "A candidate from run 1 or from before a route switch writes no boundary into the next session; a fresh weak spell re-arms recovery.",
+     "behaviour": "recovery state does not leak across runs or route switches"
+    },
+    {
+     "check": "tests/proof/proof-audit-04.mjs",
+     "case": "cancelStart drops the recovery boundary and leaves a consistent trail",
+     "observes": "Session markers at/after the run start are dropped; the remaining trail is one segment.",
+     "behaviour": "cancelStart drops the recovery boundary and leaves a consistent trail"
+    },
+    {
+     "check": "tests/browser/selftest-gps-package.mjs",
+     "case": "S7 a confirmed recovery starts a segment without pricing the gap",
+     "observes": "The counter stores both endpoints and charges zero for the gap.",
+     "behaviour": "S7 a confirmed recovery starts a segment without pricing the gap"
+    }
+   ],
+   "files": {
+    "parts/app1.js": "80cc7c1e0ec78162761c1a7c6f32abea74344d8fc823635f18702a00b181a056",
+    "parts/app3.js": "5c27c1e9bc8662c94b08a47deb86d83a726022bb50bd588a7d5ef0b7a23323cc",
+    "parts/app4.js": "a0ef6e236ac70a170d9513b2b1ab9b8ff4f9f12904c1ec6f25d86dca71b19bbf",
+    "parts/whatsnew.js": "93e2fde2eebc1adf633b3b6d3cf785960ff99b962e1910b8243d8edbc8928739"
+   },
+   "issued": "2026-12-21 GPS recovery (Beta 1.343)"
   }
  ]
 }

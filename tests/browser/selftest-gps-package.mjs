@@ -146,10 +146,10 @@ const MLAT = 111320, MLNG = 80386;
 const distM = (a, b) => Math.hypot((a[1] - b[1]) * MLNG, (a[0] - b[0]) * MLAT);
 function makeTrailHarness() {
   const calls = { persist: 0, dirty: [], flush: 0, draw: 0, cover: 0 };
-  const state = { trail: [] };
+  const state = { trail: [], trailSessions: [] };
   const factory = new Function('state', 'calls', 'env', `
     const GPS_STILL_MPS = 0.5, TRAIL_WINDOW_S = 3600; // Beta 1.193: the shipped block's window eviction names the app1 constant - the harness stubs it at its shipped value
-    const runStart = 1000000, trail = state.trail;
+    const runStart = 1000000, trail = state.trail, trailSessions = state.trailSessions;
     const distM = env.distM, trailKm = () => 0, markDirty = k => calls.dirty.push(k),
       PERSIST = { flush: () => calls.flush++ }, drawTrail = () => calls.draw++, coverFix = () => calls.cover++;
     const store = new Map();
@@ -169,6 +169,15 @@ function makeTrailHarness() {
 }
 const env = { distM };
 const P = (lat, lng) => [lat, lng];
+{
+  const h = makeTrailHarness();
+  h.fix(2, P(43.8, -79.5), 1001000);
+  h.state.trailSessions.push(1012);
+  h.fix(2, P(43.801, -79.5), 1012000);
+  t('S7 a confirmed recovery starts a segment without pricing the gap', h.owner.cur.m === 0 && h.state.trail.length === 2);
+  h.fix(2, P(43.8011, -79.5), 1013000);
+  t('S8 normal movement resumes within the recovered segment', Math.abs(h.owner.cur.m - 11.132) < 0.001);
+}
 { const h = makeTrailHarness();
   h.fix(2, P(43.8000, -79.5000), 1001000); // moving: records point 1
   t('S1 a moving fix records a trail point', h.state.trail.length === 1 && h.calls.persist === 1);

@@ -80,6 +80,16 @@
   clip axis factory), and seven CSS rule pairs ride grouped
   selectors. No behaviour change.
 
+## Beta 1.343 — 2026-12-21
+
+- GPS recovery: when the signal goes weak and comes back far
+  away, the jump is no longer counted as travelled distance
+  or street coverage. A second, separately timed good fix
+  near the new spot must confirm it first; the clean's track
+  then splits into segments at that point, so the distance,
+  the GPX export and the saved record all agree.
+- Plus 0 maintenance PRs since Beta 1.342.
+
 ## Beta 1.342 — 2026-12-21
 
 - Reuse the street count from the sorted clean detail list.

@@ -9753,6 +9753,34 @@
    "red": "drive145 63/64, sole failure: N22 a route pick starts the camera wide of the fitted view, exit 1",
    "green": "drive145 64/64 PASS on the merged tree (local Chromium rig, CHROME_BIN pinned), exit 0",
    "issued": "2026-12-21 Muse takeover merge (Andrew-ordered round)"
+  },
+  {
+   "id": "audit-04-recovery-proof",
+   "check": "tests/proof/proof-audit-04.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-audit-04.mjs": "f84d3c05b99f1a1d5e99ba8c5bceefbc2bdf090abc89729740047dd58799e399",
+    "parts/app3.js": "5c27c1e9bc8662c94b08a47deb86d83a726022bb50bd588a7d5ef0b7a23323cc",
+    "parts/app1.js": "80cc7c1e0ec78162761c1a7c6f32abea74344d8fc823635f18702a00b181a056",
+    "parts/app4.js": "a0ef6e236ac70a170d9513b2b1ab9b8ff4f9f12904c1ec6f25d86dca71b19bbf"
+   },
+   "mutation": "Bypass confirmation of distant GPS recovery after weak fixes (candidate fix records immediately).",
+   "red": "AssertionError: a single unreliable jump after weak GPS must not add distance",
+   "green": "Unmodified tree passed node tests/proof/proof-audit-04.mjs with exit 0, including the cross-run, route-switch and cancelStart checks.",
+   "issued": "2026-12-21 GPS recovery (Beta 1.343)"
+  },
+  {
+   "id": "audit-04-recovery-package",
+   "check": "tests/browser/selftest-gps-package.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/selftest-gps-package.mjs": "3303b95076a522931cfb023616a810535e3b724fa889e1175a452481b484b8be",
+    "parts/app3.js": "5c27c1e9bc8662c94b08a47deb86d83a726022bb50bd588a7d5ef0b7a23323cc"
+   },
+   "mutation": "Ignore the segment marker in RUNDIST.record.",
+   "red": "FAIL S7 a confirmed recovery starts a segment without pricing the gap (20 pass, 2 fail)",
+   "green": "selftest-gps-package: 22 pass, 0 fail",
+   "issued": "2026-12-21 GPS recovery (Beta 1.343)"
   }
  ]
 }

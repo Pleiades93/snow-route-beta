@@ -735,7 +735,7 @@ runStart = 0;
 // the start parses strictly (digit string, epoch-ms band): a crafted '1' once became a phantom run
 try { const s = lsGet(LS.start); runStart = (typeof s === 'string' && /^\d+$/.test(s) && isFinite(+s) && +s >= 946684800000 && +s <= 4102444800000) ? +s : 0; } catch (e) { runStart = 0; }
 trail = parseJ(lsGet(LS.trail), []);
-trailSessions = parseJ(lsGet(LS.sess), []); // each clean's epoch-second start (for cleans that recorded points): the session identity exports split cleans by
+trailSessions = parseJ(lsGet(LS.sess), []); // epoch-second starts of cleans and confirmed GPS segments: the session identity exports split cleans by
 trailSessions = Array.isArray(trailSessions) ? [...new Set(trailSessions.filter(t => Number.isFinite(t) && t >= 946684800 && t <= 4102444800))].sort(cmpAsc) : [];
 if (trailSessions.length > TRAIL_MAX) trailSessions = trailSessions.slice(trailSessions.length - TRAIL_MAX); // no cap for session markers (one per clean start): load bounds them at the trail's cap, newest kept
 // Trail (production): [lat, lng, epochSeconds] triples; out-of-range or impossible points are dropped at load (SEC-9a bounds).
@@ -923,7 +923,16 @@ const PERSIST = {
 /** @param {string} kind @returns {void} */ function markClean(kind) { PERSIST.markClean(kind); }
 /** @param {string} kind @returns {boolean} */ function writePending(kind) { return PERSIST.writePending(kind); }
 /** @returns {StorageOutcome} */ function saveTrail() { const ok = lsSet(LS.trail, JSON.stringify(trail)); return ok ? storeOk() : storeFail('trail', true); }
-/** @returns {StorageOutcome} */ function saveSess() { const ok = lsSet(LS.sess, JSON.stringify(trailSessions)); return ok ? storeOk() : storeFail('sess', true); }
+/**
+ * @param {number} [boundary] Only publish a new GPS segment once it is durable.
+ * @returns {StorageOutcome}
+ */
+function saveSess(boundary) {
+  const next = boundary == null ? trailSessions : [...trailSessions, boundary];
+  if (!lsSet(LS.sess, JSON.stringify(next))) return storeFail('sess', true);
+  trailSessions = next;
+  return storeOk();
+}
 // the published flush handle (the walk is PERSIST.flush): drives force the page-death flush through this delegation
 /** @param {boolean} [force] @returns {void} */ function flushAux(force) { PERSIST.flush(force); }
 setInterval(() => { PERSIST.flush(false); themeTick(); }, 15000); // the same 15 s heartbeat also walks the day/night cycle across its boundaries

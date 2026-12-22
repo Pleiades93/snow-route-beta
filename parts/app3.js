@@ -466,6 +466,7 @@ const RUN = {
   },
   // the switch reset: counter zeroes (record stays for switch-back), in-memory snapshot drops, persisted copy untouched
   /** @returns {void} */ switchReset() {
+    recovery = null; // a pending GPS recovery candidate belongs to the outgoing route's session
     RUNDIST.reset();
     // the in-memory snapshot is the outgoing run's; the persisted copy stays untouched for a switch-back Cancel
     runSnap = null;
@@ -487,7 +488,7 @@ function cancelStart() {
   const startSec = runStart ? Math.floor(runStart / 1000) : 0;
   if (runStart) {
     trail = trail.filter(p => (p[2] || 0) < startSec);
-    trailSessions = trailSessions.filter(s => s !== startSec);
+    trailSessions = trailSessions.filter(s => s < startSec);
     if (runSnap) { BOARD.restore(runSnap); } // Arch-2: snapshot application is the board module's
     // the persisted snapshot restores the pre-Start board exactly (unmarks included); the stamp journal is only the fallback
     else {
@@ -589,13 +590,13 @@ function showConfirm(o) {
 $('cfKeep').addEventListener('click', hideConfirm);
 $('cfDanger').addEventListener('click', () => { const f = confirmDangerCb; hideConfirm(); if (f) f(); });
 /** @returns {void} */ function askCancelStart() { const forRoute = activeRoute ? activeRoute.id : null; const forRun = runStart; showConfirm({ title: 'Cancel this run?', sub: 'All progress will be lost.', keep: 'Keep going', danger: 'Yes, cancel', onDanger: () => { if (runStart === forRun && (activeRoute ? activeRoute.id : null) === forRoute) { cancelStart(); closeSheets(); } } }); } // Beta 1.255: THE cancel-start ask - every entry point (the Pace sheet's button, the dock's button) routes through this one function, so the confirmation and its route+run binding can never cover one door and miss the other (gate round 3, Codex P2: the dock's #cancelStartBtn still discarded in one tap)
-/** @param {number} sinceMs @returns {number} */
-function trailKm(sinceMs) {
+/** @param {number} sinceMs @param {number[]} [boundaries] @returns {number} */
+function trailKm(sinceMs, boundaries) {
   // timestamps are whole seconds: compare at the same precision, or a mid-second start discards the first segment
   const sinceSec = Math.floor(sinceMs / 1000);
   let d = 0;
   // the break rule (gap > 300 s, jump > 1000 m) lives in trailSegments now
-  for (const seg of trailSegments(trail)) for (let i = 1; i < seg.length; i++) {
+  for (const seg of trailSegments(trail, boundaries)) for (let i = 1; i < seg.length; i++) {
     if (seg[i][2] < sinceSec || seg[i - 1][2] < sinceSec) continue; // a segment counts only when BOTH endpoints belong to the run
     d += distM(seg[i - 1], seg[i]);
   }
@@ -617,7 +618,9 @@ const RUNDIST = {
     const runSec = Math.floor(runStart / 1000);
     // the anchor is the endpoint when newer than the trail's tail (crash case); it never enters the trail
     const prevPt = (this.cur.end && (!trail.length || this.cur.end[2] > trail[trail.length - 1][2])) ? this.cur.end : (trail.length ? trail[trail.length - 1] : null);
-    if (prevPt && prevPt[2] >= runSec && newPt[2] - prevPt[2] <= 300) { const seg = distM(prevPt, newPt); if (seg <= 1000) this.cur.m += seg; } // trailKm's own pair rule, applied at record time so the total survives the window eviction
+    const boundary = trailSessions[trailSessions.length - 1];
+    if (prevPt && !(boundary > prevPt[2] && boundary <= newPt[2]) && prevPt[2] >= runSec &&
+      newPt[2] - prevPt[2] <= 300) { const seg = distM(prevPt, newPt); if (seg <= 1000) this.cur.m += seg; } // trailKm's pair rule, at record time
     // the endpoint rides the record: adoption restores it as anchor, never a trail point, so crashes cannot re-measure
     this.cur.end = newPt;
     this.bank(false);
@@ -648,7 +651,7 @@ const RUNDIST = {
     let best = -1, bestEnd = null;
     for (const key of [LS.rundist, LS.rundist2]) { let raw = null; try { raw = JSON.parse(lsGet(key) || 'null'); } catch (e) { raw = null; } if (raw && raw.run === runStart && typeof raw.m === 'number' && isFinite(raw.m) && raw.m >= 0) { const rawEnd = (Array.isArray(raw.end) && raw.end.length === 3 && Number.isFinite(raw.end[0]) && Number.isFinite(raw.end[1]) && Number.isFinite(raw.end[2]) && raw.end[2] >= Math.floor(runStart / 1000)) ? raw.end : null; if (raw.m > best || (raw.m === best && rawEnd && (!bestEnd || rawEnd[2] > bestEnd[2]))) { best = raw.m; bestEnd = rawEnd; } } } // Beta 1.193 (gate round 3, Codex P2): on a totals TIE the NEWER endpoint wins - a failed primary write beside a landed mirror leaves equal totals carrying different endpoints (rejected jumps advance the endpoint without adding distance), and anchoring on the older one would re-measure the span the newer already covers. bestEnd only ever comes from a record whose total IS the winning one (or its tie) - a lower record's endpoint sits behind the winner's true position and must not anchor.
     // the anchor is the newer of the endpoint and the trail's tail; it never becomes a trail point
-    this.cur = { run: runStart, m: Math.max(best, trailKm(runStart) * 1000), end: (bestEnd && (!trail.length || bestEnd[2] > trail[trail.length - 1][2])) ? bestEnd : (trail.length ? trail[trail.length - 1] : bestEnd) };
+    this.cur = { run: runStart, m: Math.max(best, trailKm(runStart, trailSessions) * 1000), end: (bestEnd && (!trail.length || bestEnd[2] > trail[trail.length - 1][2])) ? bestEnd : (trail.length ? trail[trail.length - 1] : bestEnd) };
   },
   // the state-only zero: the record stays in the slot and is re-adopted if he switches back mid-run
   /** @returns {void} */ reset() {
@@ -683,7 +686,7 @@ function buildSnap() {
     via: { ...doneVia },
     notes: JSON.parse(JSON.stringify(notes)),
     sides: BOARD.sidesCopy(),
-    km: startMs ? +(((rdM != null) ? rdM / 1000 : trailKm(startMs))).toFixed(1) : 0,
+    km: startMs ? +(((rdM != null) ? rdM / 1000 : trailKm(startMs, trailSessions))).toFixed(1) : 0,
     startedAt: startMs ? new Date(startMs).toISOString() : null });
   doneSet.forEach(n => { snap.items[n] = doneTimes[n] || null; });
   // the run's figures bake into the entry (cleanWorkM prefers them): workM sums stamps inside [Start, Finish] only
@@ -1574,6 +1577,8 @@ function northUp() { smHeading = null; camBVel = 0; if (!map) return; if (Math.a
 // ===== POSITION FILTER ===== a Kalman filter (position plus velocity) weighing fixes by accuracy: wander discounted, steady motion tracked
 /** @type {KfState|null} */
 let kf = null; // {ox, oy, at, x:{p,v,a,b,c}, y:{...}} - a/b/c are the axis covariance terms
+const GPS_JUMP_M = 75;
+let recovery = /** @type {{run:number, origin:number[], candidate?:number[], at?:number}|null} */ (null);
 const KF_Q = 0.5; // process noise: how much real acceleration to expect between fixes
 /** @param {number} z @param {KfAxis} ax @param {number} dt @param {number} R @returns {void} */
 function kfAxis(z, ax, dt, R) {
@@ -1590,7 +1595,7 @@ function kfUpdate(ll, acc, now) {
   const zx = ll[1] * MLNG, zy = ll[0] * MLAT, R = Math.max(acc, 5) ** 2;
   if (kf) {
     const dt0 = (now - kf.at) / 1000;
-    if (dt0 > 10 || Math.hypot(zx - kf.ox - kf.x.p, zy - kf.oy - kf.y.p) > 75) kf = null; // reacquisition: a long silence or a far jump voids the motion model
+    if (dt0 > 10 || Math.hypot(zx - kf.ox - kf.x.p, zy - kf.oy - kf.y.p) > GPS_JUMP_M) kf = null; // reacquisition: a long silence or a far jump voids the motion model
   }
   if (!kf) { kf = { ox: zx, oy: zy, at: now, atF: performance.now(), x: { p: 0, v: 0, a: R, b: 0, c: 4 }, y: { p: 0, v: 0, a: R, b: 0, c: 4 } }; return { est: ll.slice(), snap: true }; }
   const dt = Math.min(Math.max((now - kf.at) / 1000, 0.05), 5); kf.at = now;
@@ -1977,9 +1982,26 @@ function acceptFix(pos) {
   // a delayed or out-of-order callback must not move the dot, trail or coverage backwards
   if (typeof pos.timestamp === 'number' && lastFixTs && pos.timestamp < lastFixTs) return;
   if (acc > GPS_ACCURACY_M && lastGood && now - lastGood.at < 10000) return;
+  const recording = runStart && gpsFromRun;
+  if (recovery && (!recording || recovery.run !== runStart)) recovery = null;
+  if (acc > GPS_ACCURACY_M && recording) {
+    if (RUNDIST.cur.run !== runStart) RUNDIST.adopt();
+    const origin = recovery?.origin || RUNDIST.cur.end || (lastGood && lastGood.ll);
+    if (origin) recovery = { run: runStart, origin };
+  }
+  let pending = false;
   if (acc <= GPS_ACCURACY_M) {
-    if (gpsAccM > GPS_ACCURACY_M) kf = null; // a weak display estimate must not bias the first recorded fix
-    lastGood = { ll, at: now };
+    if (gpsAccM > GPS_ACCURACY_M || recovery) kf = null;
+    if (recovery && distM(recovery.origin, ll) > GPS_JUMP_M) {
+      // A distant reacquisition needs a second, independently timed fix before it earns coverage.
+      const stamp = Number.isFinite(pos.timestamp) ? pos.timestamp : now;
+      if (!recovery.candidate || distM(recovery.candidate, ll) > GPS_JUMP_M || stamp - recovery.at > 10000) {
+        recovery.candidate = ll;
+        recovery.at = stamp;
+        pending = true;
+      } else pending = stamp <= recovery.at;
+    } else recovery = null;
+    if (!pending && !recovery) lastGood = { ll, at: now };
   }
   const speed = pos.coords.speed;
   // a live fix clears any earlier denial; the tracked-speed credit refreshes here, past every refusal return
@@ -2012,7 +2034,15 @@ function acceptFix(pos) {
   if (!inB && offRouteArmed) { offRouteArmed = false; }
   if (inB) offRouteArmed = true;
   // route data is recorded ONLY by a clean's GPS - the Locate view-only watch never writes trail or coverage
-  if (runStart && gpsFromRun && acc <= GPS_ACCURACY_M) {
+  if (runStart && gpsFromRun && acc <= GPS_ACCURACY_M && !pending) {
+    if (recovery) {
+      // Commit the export/reload boundary before appending a point on the far side of the gap.
+      const sec = Math.floor(now / 1000);
+      if ((RUNDIST.cur.end && RUNDIST.cur.end[2] >= sec) || (trail.length && trail[trail.length - 1][2] >= sec)) return;
+      if (!saveSess(sec).ok) return;
+      lastGood = { ll, at: now };
+      recovery = null;
+    }
     // a stopped fix records nothing; coverage still runs, and the next fix measures from the last recorded point
     const stillFix = typeof speed === 'number' && speed >= 0 && speed < GPS_STILL_MPS;
     if (!stillFix) {
