@@ -123,10 +123,6 @@
       "parts/head.html/#rmClose:active, #setClose:active"
     ],
     [
-      "parts/head.html/#filters button.on",
-      "parts/head.html/body.night #crSearchInput"
-    ],
-    [
       "parts/head.html/#mapNote.hidden, #spdPill.hidden, #selPop.hidden, #confirmPill.h~ef1576bdbc9a541b",
       "parts/head.html/#rmCityListPane #crCityArrow.gone"
     ],
@@ -177,10 +173,6 @@
     [
       "parts/head.html/#selNote img",
       "parts/head.html/#selNote svg"
-    ],
-    [
-      "parts/head.html/#selPop .selActs #selAllBtn, .m-btnRow .rmBtn",
-      "parts/head.html/#selPop .selActs #selBtn"
     ],
     [
       "parts/head.html/#selPop .selTxt",

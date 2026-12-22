@@ -6,6 +6,15 @@ and the rule that governs it. Seeded from the snow surface census of
 surface change - briefs reference this map when a change touches a
 surface.
 
+Garden pinned pairs (2026-12-22) — Two clone-paired CSS rules folded
+into shared grouped rules under Andrew's order: the create search
+input's night white joins #filters button.on in one rule, and
+#selBtn's flex joins the selAllBtn/rmBtn group (the batch-11 note's
+proof-pinned #selBtn solo stands no longer). A full computed-style
+census read every affected face identical before and after; the
+pinning proofs and probe were re-pinned to the grouped texts and
+mutation-convicted. No surface, element or behaviour changed.
+
 Audit 08 (2026-12-21) — Previous cleans uses the displayed street list for its count. Layout and order stay unchanged. No new snow surfaces.
 
 Audit 07 (2026-12-21) — Closed photo grids and replaced previews ignore pending image loads. No new snow surfaces.

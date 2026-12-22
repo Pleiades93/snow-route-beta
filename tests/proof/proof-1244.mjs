@@ -53,7 +53,7 @@ check('7: the night dropdown wears the token background, its own shadow standing
 check('8: the day wrap still wears the 1.243 white pill (day face untouched)',
   rule('\n#crSearchWrap {').includes('background: #fff;') && rule('\n#crSearchWrap {').includes('border: none;') && rule('\n#crSearchWrap {').includes('box-shadow: 0 6px 18px rgba(0,0,0,.18);'));
 check('9: the night input ink is light again (the pre-1.243 rules: #fff text, 75% placeholder)',
-  head.includes('body.night #crSearchInput { color: #fff; }') && head.includes('body.night #crSearchInput::placeholder { color: rgba(255,255,255,.75); }'));
+  head.includes('body.night #crSearchInput, #filters button.on { color: #fff; }') && head.includes('body.night #crSearchInput::placeholder { color: rgba(255,255,255,.75); }'));
 check('10: the day input ink stands (#14161c, the day placeholder governs the day)',
   rule('#crSearchInput {').includes('color: #14161c;') && head.includes('#crSearchInput::placeholder { color: rgba(17,17,17,.42); }'));
 check('11: the magnifier and clear glyphs wear the theme variant again (the 1.232 stamps restored)',
