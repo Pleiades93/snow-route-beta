@@ -4,12 +4,12 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "6cc302a4df5124cf17ff44ffdf64d32dd1a71cb491de631aa7f71776bdd5d990",
+  "subset_sha256": "10eb901b7cc2356efa7e94491fcd2398d99c52d660fa19cbb9113c25659ec7c0",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "included": 2096
+   "included": 2101
   }
  },
  "checks": [
@@ -18747,6 +18747,50 @@
    "id": "gps-recovery-rundist-boundary",
    "pattern": "!(boundary > prevPt[2] && boundary <= newPt[2])",
    "type": "grep_present"
+  },
+  {
+   "added": "2026-12-21",
+   "file": "tests/browser/drive254.mjs",
+   "fix": "drive254 sleep-to-poll hardening (Andrew's order 2026-12-21, Patch B + drive254 round PR 1): drive254.mjs contains NO fixed sleep waits. Its four sleeps (after the Velmar row tap, after the Astona row tap, and between the pvDel arm/confirm taps in A1 and A4) became polls on the real readiness conditions, and the harness sleep import was dropped. A returning 'await sleep(' means the hardening was reverted - restore the poll form and re-run drive254.",
+   "fix_id": "drive254-poll-hardening-2026-12-21",
+   "id": "drive254-no-fixed-sleeps",
+   "pattern": "await sleep(",
+   "type": "grep_absent"
+  },
+  {
+   "added": "2026-12-21",
+   "file": "tests/browser/drive254.mjs",
+   "fix": "drive254 sleep-to-poll hardening (2026-12-21): between the pvDel arm and confirm taps, drive254 polls the armed state (pvDel .armed class + confirm text) AND the app's own 700 ms minimum arm time (CLEAN_DEL_MIN_ARM_MS, judged on pvArmedAt against performance.now(), the event-timeStamp clock) instead of sleeping 900 ms. Polling only the class would confirm inside the minimum and the delete would be refused; a fixed sleep races the arm under load.",
+   "fix_id": "drive254-poll-hardening-2026-12-21",
+   "id": "drive254-pvdel-armed-poll",
+   "pattern": "performance.now() - pvArmedAt >= 700",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-21",
+   "file": "tests/browser/drive254.mjs",
+   "fix": "drive254 sleep-to-poll hardening (2026-12-21): after tapping the Velmar cleanView row, drive254 polls the opened detail D5 samples (detail visible, note text present, 2 photo tiles) instead of sleeping 400 ms; after the Astona row tap it polls Astona's detail open before setting scrollTop, instead of sleeping 300 ms.",
+   "fix_id": "drive254-poll-hardening-2026-12-21",
+   "id": "drive254-detail-open-poll",
+   "pattern": "det.textContent.includes('drive254 velmar note') && det.querySelectorAll('.phPic').length === 2",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-21",
+   "file": "tests/browser/drive254.mjs",
+   "fix": "drive254 sleep-to-poll hardening (2026-12-21): the post-delete waits before A1/A4 poll BOTH the archived record (photoRefs count) AND the in-place DOM refresh A1/A4 sample (tile count and the .cvPhotosV total), because the refresh runs after deleteArchivedPhoto's awaited file delete and lags the record under load - proven on the pre-hardening tree under CPU load (original drive254 failed A4 with tiles 1 / PHOTOS '1' after its refs poll passed; the converted drive failed A1 the same way before this wait was strengthened).",
+   "fix_id": "drive254-poll-hardening-2026-12-21",
+   "id": "drive254-refresh-poll",
+   "pattern": "v.querySelectorAll('.phPic').length === 1 && !!pv && pv.textContent === '2'",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-21",
+   "command": "cd . && python3 -c \"import re,hashlib,sys; n=re.findall(r\\\"ok\\('([^']*)'\\\", open('tests/browser/drive254.mjs').read()); sys.exit(0 if len(n)==23 and hashlib.sha256('\\n'.join(n).encode()).hexdigest()=='04b90d3fff06ac592a64981e59990794a3641c7cfc2fcd5a2323e786745872e6' else 1)\"",
+   "fix": "drive254 sleep-to-poll hardening (2026-12-21): the conversion changed ONLY waiting mechanisms - this probe pins drive254's 23 check-name literals (sha256 of the ok('...') first arguments in file order). Any renamed, added or dropped check fails it; re-pin only with a deliberate check change carrying its own receipt.",
+   "fix_id": "drive254-poll-hardening-2026-12-21",
+   "id": "drive254-check-names-pin",
+   "type": "command_exit0"
   }
  ]
 }
