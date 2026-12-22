@@ -1,5 +1,5 @@
 import { launchDrive, finish, bootThrough } from './harness.mjs';
-const { proc, send, S, ev, poll, sleep } = await launchDrive();
+const { proc, send, S, ev, poll } = await launchDrive();
 await bootThrough(ev, poll);
 
 // drive254: the summary pop-up, the reworked past-clean
@@ -9,6 +9,8 @@ const R = { checks: [] };
 const ok = (name, cond) => R.checks.push([name, cond === true]);
 const J = async (expr) => JSON.parse(await ev(`JSON.stringify((() => { return (${expr}); })())`));
 const JA = async (expr) => await ev(`(async () => { return (${expr}); })()`);
+const waitPhotoDeleteArmed = async () => await poll(`$('pvDel').classList.contains('armed') && $('pvDel').textContent === 'Tap again to confirm delete' &&
+  isFinite(pvArmedAt) && performance.now() - pvArmedAt >= 700`, 10000); // poll the armed state past its 700 ms minimum before confirming
 
 ok('S0 app boots with the Phase 2 surface', await poll(`!!(window.map && typeof CLEAN !== 'undefined' && typeof CLEAN.facts === 'function' && typeof buildCleanPdf === 'function' && !!$('sumModal'))`, 30000));
 
@@ -79,7 +81,8 @@ ok('D3 NO evidence text anywhere in the rendered detail (no Marked line, no span
   FORBID.every(f => !D1.all.includes(f)) && !D1.all.includes('📝'));
 ok('D4 Share summary sits directly above Delete this clean', D1.shareAboveDel === true);
 await ev(`(() => { const r = [...document.querySelectorAll('#cleanView .cvRow')].find(x => x.querySelector('.cvNm').textContent === 'Velmar Drive'); r.click(); return true; })()`);
-await sleep(400);
+await poll(`(() => { const r = [...document.querySelectorAll('#cleanView .cvRow')].find(x => x.querySelector('.cvNm').textContent === 'Velmar Drive'); const det = r && r.querySelector('.cvDet');
+  return !!det && det.style.display !== 'none' && det.textContent.includes('drive254 velmar note') && det.querySelectorAll('.phPic').length === 2; })()`, 10000); // poll the opened detail D5 samples, not a fixed wait
 const D5 = await J(`(() => { const r = [...document.querySelectorAll('#cleanView .cvRow')].find(x => x.querySelector('.cvNm').textContent === 'Velmar Drive');
   const det = r.querySelector('.cvDet');
   return { open: det.style.display !== 'none', txt: det.textContent, tiles: det.querySelectorAll('.phPic').length,
@@ -97,16 +100,19 @@ ok('D6 stretches done counts a completed stretch on a street the night never fin
 
 // ---------- A: the archived delete keeps your place (scope addition 2) ----------
 await ev(`(() => { const r = [...document.querySelectorAll('#cleanView .cvRow')].find(x => x.querySelector('.cvNm').textContent === 'Astona Boulevard'); r.click(); return true; })()`);
-await sleep(300);
+await poll(`(() => { const r = [...document.querySelectorAll('#cleanView .cvRow')].find(x => x.querySelector('.cvNm').textContent === 'Astona Boulevard'); const det = r && r.querySelector('.cvDet');
+  return !!det && det.style.display !== 'none'; })()`, 10000); // poll Astona's detail open before setting the scroll position
 await ev(`(() => { $('cleanView').scrollTop = 90; return true; })()`);
 const A0 = await J(`(() => ({ scroll: $('cleanView').scrollTop, idx: cleanIdx }))()`);
 await ev(`(() => { const r = [...document.querySelectorAll('#cleanView .cvRow')].find(x => x.querySelector('.cvNm').textContent === 'Velmar Drive'); r.querySelector('.phPic').click(); return true; })()`);
 await poll(`!$('photoView').classList.contains('pvOff')`, 10000);
 await ev(`$('pvDel').click(); true`);
-await sleep(900);
+await waitPhotoDeleteArmed();
 await ev(`$('pvDel').click(); true`);
 await poll(`$('photoView').classList.contains('pvOff')`, 10000);
-await poll(`photoRefs(history[0].notes.Velmar).length === 1`, 10000); // the preview closes before the archived delete lands: wait for the record itself
+// the preview closes before the archived delete lands: wait for the record itself
+await poll(`photoRefs(history[0].notes.Velmar).length === 1 && (() => { const v = [...document.querySelectorAll('#cleanView .cvRow')].find(x => x.querySelector('.cvNm').textContent === 'Velmar Drive');
+  const pv = document.querySelector('#cleanView .cvPhotosV'); return !!v && v.querySelectorAll('.phPic').length === 1 && !!pv && pv.textContent === '2'; })()`, 10000);
 const A1 = await J(`(() => { const cv = $('cleanView');
   const v = [...cv.querySelectorAll('.cvRow')].find(x => x.querySelector('.cvNm').textContent === 'Velmar Drive');
   const a = [...cv.querySelectorAll('.cvRow')].find(x => x.querySelector('.cvNm').textContent === 'Astona Boulevard');
@@ -135,10 +141,11 @@ ok('A3 a noted-only street renders its photo in the detail with the total at 1 |
 await ev(`(() => { const r = [...document.querySelectorAll('#cleanView .cvRow')].find(x => x.textContent.includes('Boddy')); r.querySelector('.phPic').click(); return true; })()`);
 await poll(`!$('photoView').classList.contains('pvOff')`, 10000);
 await ev(`$('pvDel').click(); true`);
-await sleep(900);
+await waitPhotoDeleteArmed();
 await ev(`$('pvDel').click(); true`);
 await poll(`$('photoView').classList.contains('pvOff')`, 10000);
-await poll(`photoRefs(history[0].notes.Boddy).length === 0`, 10000);
+await poll(`photoRefs(history[0].notes.Boddy).length === 0 && (() => { const r = [...document.querySelectorAll('#cleanView .cvRow')].find(x => x.textContent.includes('Boddy'));
+  const pv = document.querySelector('#cleanView .cvPhotosV'); return !!r && r.querySelectorAll('.phPic').length === 0 && !!pv && pv.textContent === '0'; })()`, 10000); // wait for the in-place refresh A4 samples, not only the record
 const A4 = await J(`(() => { const r = [...document.querySelectorAll('#cleanView .cvRow')].find(x => x.textContent.includes('Boddy'));
   return { tiles: r.querySelectorAll('.phPic').length, photos: document.querySelector('#cleanView .cvPhotosV').textContent }; })()`);
 ok('A4 deleting a noted-only photo refreshes the visible PHOTOS total in place (1 to 0), tile gone | ' + JSON.stringify(A4),

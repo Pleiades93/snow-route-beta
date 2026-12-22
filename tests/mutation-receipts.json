@@ -9781,6 +9781,32 @@
    "red": "AssertionError: a single unreliable jump after weak GPS must not add distance",
    "green": "Unmodified tree passed node tests/proof/proof-audit-04.mjs with exit 0, including the cross-run, route-switch and cancelStart checks.",
    "issued": "2026-12-21 GPS recovery (Beta 1.343)"
+  },
+  {
+   "id": "drive254-poll-hardening-2026-12-21-r3",
+   "check": "tests/browser/drive254.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive254.mjs": "63a0cfb60eaca14e9a582ef40562b4d5f1ea0c1ef87607fda5fffe95676f3833",
+    "parts/app3.js": "49c73e78e1706948bdaba6b53a488c7a75231b6e7c766338c04a988513c5a6ec"
+   },
+   "mutation": "parts/app3.js: the cleanView row toggle forced closed (rowEl.onclick sets det.style.display='none' unconditionally), parts re-assembled - the row detail the converted D5/Astona polls wait on never opens; a second mutation forced pvArmedAt=NaN so the pvDel delete never truly arms. Re-observed on the rebased tree (main d2eed47e, Beta 1.343, after PR #371 changed parts/app3.js and staled r2's pin).",
+   "red": "conviction re-runs on the rebased tree (scratch/convA-rebased.log, scratch/convB-rebased.log): detail mutation - drive254 20/23 FAIL, D5, A1 and A2 record false (open:false / vOpen:false / aOpen:false) after the converted polls exhaust; pvArmedAt mutation - drive254 FAIL, no result block, both archived deletes never land and the drive dies on the missing record, never a pass",
+   "green": "converted drive254 on the rebased tree: 3 consecutive spot re-runs under the rig lock, 23/23 PASS each (scratch/spot-reruns-rebased.log); the drive254.mjs bytes are unchanged from r2 (same sha256), whose full proof was 5/5 consecutive PASS under 4 busy-loop CPU load at these bytes; vendored fix-checks registry 2101/2101 PASS against the rebased tree including the 5 restored drive254 probes",
+   "issued": "2026-12-21 drive254-poll-hardening resume (rebase on Beta 1.343)"
+  },
+  {
+   "id": "drive254-poll-hardening-2026-12-21-r4",
+   "check": "tests/browser/drive254.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive254.mjs": "a1a78a9b88cd81c9c31e299369e51d60a27b712d21bc32d9fa2144dd1c68110d",
+    "parts/app3.js": "49c73e78e1706948bdaba6b53a488c7a75231b6e7c766338c04a988513c5a6ec"
+   },
+   "mutation": "parts/app3.js: the cleanView row toggle forced closed (rowEl.onclick sets det.style.display='none' unconditionally), parts re-assembled - the row detail the converted D5/Astona polls wait on never opens; a second mutation forced pvArmedAt=NaN so the pvDel delete never truly arms. Re-observed at the r4 bytes (the Codex P1 helper refactor on PR #372: the duplicated pvDel armed poll became one waitPhotoDeleteArmed() helper called from A1 and A4; r3's drive254 pin staled on that edit).",
+   "red": "conviction re-runs at the r4 bytes (scratch/convA-r4.log, scratch/convB-r4.log): detail mutation - drive254 20/23 FAIL, D5, A1 and A2 record false (open:false / vOpen:false / aOpen:false); pvArmedAt mutation - drive254 FAIL, no result block, both archived deletes never land, never a pass",
+   "green": "converted drive254 at the r4 bytes on the rebased tree (main d2eed47e, Beta 1.343): 3 consecutive spot re-runs under the rig lock, 23/23 PASS each (scratch/r4-reruns.log); all 23 ok() check names byte-identical to main (probe drive254-check-names-pin hash unchanged); no await sleep( remains",
+   "issued": "2026-12-21 drive254-poll-hardening resume (Codex P1 fix on PR #372)"
   }
  ]
 }
