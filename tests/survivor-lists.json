@@ -9606,6 +9606,51 @@
     "parts/whatsnew.js": "93e2fde2eebc1adf633b3b6d3cf785960ff99b962e1910b8243d8edbc8928739"
    },
    "issued": "2026-12-21 GPS recovery (Beta 1.343)"
+  },
+  {
+   "id": "garden-pinned-pairs-2026-12-22",
+   "kind": "cut",
+   "surface": "create search night ink and filters tab ink (parts/head.html); selection pop-up action-row flex (parts/head.html)",
+   "cut": "two clone-paired CSS rules folded into shared grouped rules: body.night #crSearchInput grouped with #filters button.on (color #fff); #selPop .selActs #selBtn folded into the selAllBtn/rmBtn flex group",
+   "changed": [
+    "parts/head.html"
+   ],
+   "rows": [
+    {
+     "behaviour": "the create search input takes light ink at night",
+     "case": "9: the night input ink is light again (the pre-1.243 rules: #fff text, 75% placeholder)",
+     "check": "tests/proof/proof-1244.mjs",
+     "observes": "check 9 asserts the grouped rule text (re-pinned this round); the #ffe mutation reddened exactly check 9 (plus 1227 2e, 1232 3e, 1243 13, probe oneblack1244-night-ink); census: night #fff before/after"
+    },
+    {
+     "behaviour": "the active filters tab takes white ink by day, and the night tab face is unchanged",
+     "case": "2e: the input is 16px (the iOS no-zoom floor) with the pill ink by day and LIGHT ink at night (Beta 1.244 supersedes the 1.243 both-themes ink: the pre-1.243 night rules restored)",
+     "check": "tests/proof/proof-1227.mjs",
+     "observes": "check 2e asserts the grouped rule carrying #filters button.on with color #fff - the tab's only white-ink rule; the #ffe mutation reddened 2e; census: day-on #fff, night-on unchanged (stronger night rule wins)"
+    },
+    {
+     "behaviour": "Complete entire road still flexes to the row width",
+     "case": "C: Complete entire road still flexes to the row width",
+     "check": "tests/proof/proof-selcard-note-move.mjs",
+     "observes": "check C asserts the flex group text including #selBtn (re-pinned this round; same (2,1,0) specificity, still beats flex:none); the neuter reddened exactly C; census: flex 1/1/0% in all faces, before/after"
+    },
+    {
+     "behaviour": "the mark-both-sides button grows to its row",
+     "case": "F11 the mark-both-sides button grows to its row (the grouped flex rule)",
+     "check": "tests/browser/drive225.mjs",
+     "observes": "F11 reads computed flexGrow of selAllBtn; the group neuter reddened exactly F11/F12 (receipt garden-pinned-pairs-flex225-r2); clean drive at final bytes 25/25"
+    },
+    {
+     "behaviour": "a menu row button grows to its row",
+     "case": "F12 a menu row button grows to its row (the grouped flex rule)",
+     "check": "tests/browser/drive225.mjs",
+     "observes": "F12 reads computed flexGrow of a .m-btnRow .rmBtn; same neuter conviction and clean pass as F11 (receipt garden-pinned-pairs-flex225-r2)"
+    }
+   ],
+   "files": {
+    "parts/head.html": "35aa2dbaf4ce8e8597a2ca63b7c1fc87bc09863f5c47e7bcf89fc61cf6b54d42"
+   },
+   "issued": "2026-12-22 garden pinned-pairs round (Andrew's order)"
   }
  ]
 }

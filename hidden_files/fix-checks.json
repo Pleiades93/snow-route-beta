@@ -4,7 +4,7 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "10eb901b7cc2356efa7e94491fcd2398d99c52d660fa19cbb9113c25659ec7c0",
+  "subset_sha256": "324d81aa8e9c30efe328ef37181241e860fd595507da76c246874f139165c43c",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
@@ -11501,7 +11501,8 @@
    "fix": "Beta 1.244 (PR #127, merge 0f8d6dc3; rollback: a revert PR restoring the 1.243 behaviour under Beta 1.245). One token black (Andrew's ruling 2026-11-19, from the one-black sample he approved): at night every black in the create search cluster is the ONE --card token black. The Beta 1.242 rim recipe is now ONE grouped rule (body.night .dockBtn, body.night #crExit, body.night #crSearchWrap) - a single home worn by the dock buttons, the create back pill and the street search bar. The back pill's private 1.224 grey glass retires; the search bar keeps the 1.243 white pill BY DAY (the 1.243 both-themes night face was a scope error) and at night takes light ink and the light glyph variants again; #createResults at night is background var(--card) ONLY (no rim; its own shadow stands) and its hard-coded #1b1e26 retires. Gate: plan, build-and-test, offline-e2e, all 8 shards, tier drives and the codex review gate all SUCCESS (Codex clean receipt on the head, no findings); merged tree == tested tree (9a5ee262); live page byte-identical to the merged build (sha256 77b7a4b6). Proof: tests/proof/proof-1244.mjs (16 checks). Rendered QA: night medians pill (32,33,37), bar (33,34,38), dropdown (31,32,36); day cluster and dock buttons pixel-identical to 1.243. If a probe here fails, the round has regressed - restore the shipped form.",
    "fix_id": "oneblack-1244",
    "id": "oneblack1244-night-ink",
-   "pattern": "body.night #crSearchInput { color: #fff; }",
+   "note": "Re-pinned 2026-12-22 (garden pinned-pairs round, Andrew's order): the night-ink rule is grouped with #filters button.on in one shared rule; full computed-style census identical before/after.",
+   "pattern": "body.night #crSearchInput, #filters button.on { color: #fff; }",
    "type": "grep_present"
   },
   {

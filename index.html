@@ -2,7 +2,7 @@
 <html lang="en" class="boot chromeheld">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha384-IcKeZeGkfORHaqx3zK6hKi3ip5eTaeSoB6mP7lqpFwDepXYXD6deB5B+M1QkrdsE' 'sha384-m2lXjc/JuEkLJfgblULcAWn5ABbXhwQKHo+UMOyyOdkA9ik77le35TCtca/rREsq' https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js; style-src-elem 'sha384-yz2nXGvjSeSR+SYEavwKrbzSmw7xp94xOWHbrzC95JHI4VZk5asnIgpHfI61DjDy' https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css; style-src-attr 'unsafe-inline'; img-src 'self' data: blob: https://tiles.basemaps.cartocdn.com https://protomaps.github.io; connect-src 'self' https://tiles.basemaps.cartocdn.com https://protomaps.github.io https://nominatim.openstreetmap.org https://overpass-api.de https://overpass.kumi.systems; worker-src blob: 'self'; child-src blob: 'self'; font-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha384-IcKeZeGkfORHaqx3zK6hKi3ip5eTaeSoB6mP7lqpFwDepXYXD6deB5B+M1QkrdsE' 'sha384-m2lXjc/JuEkLJfgblULcAWn5ABbXhwQKHo+UMOyyOdkA9ik77le35TCtca/rREsq' https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js; style-src-elem 'sha384-I6KncoCN43Bw/gTEhw+GX4DrxmCeCXnM+3wLZYu7EIw0MQFfJV8f5bfp6vh5z/Qp' https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css; style-src-attr 'unsafe-inline'; img-src 'self' data: blob: https://tiles.basemaps.cartocdn.com https://protomaps.github.io; connect-src 'self' https://tiles.basemaps.cartocdn.com https://protomaps.github.io https://nominatim.openstreetmap.org https://overpass-api.de https://overpass.kumi.systems; worker-src blob: 'self'; child-src blob: 'self'; font-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -93,7 +93,6 @@
   #selPop .selTop { display: flex; align-items: center; gap: 10px; } /* title row: text block at left, note button at right end, centred on the block */
   #selPop .selTxt { flex: 1; min-width: 0; } /* the text block takes the row's free width, so the name ellipsizes against the note button, never under it */
   #selPop .selActs { display: flex; gap: 5px; align-items: center; min-height: 42px; } /* 42px = the action buttons' height: the reserve holds the one-size invariant, the row stands 42px in both states */
-  #selPop .selActs #selBtn { flex: 1; }
   #selName { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #selName { font-size: 16px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #selStatus { font-size: 12px; color: #6f757f; margin-top: 1px; line-height: 1.35; }
@@ -332,7 +331,6 @@
   body.night #filters, body.night .stBar, body.night .gb-track { background: #26282d; }
   #filters button { flex: 1; border: none; border-radius: 999px; padding: 8px; font-size: 13px; font-weight: 600; background: transparent; color: #6e6e76; min-height: 38px; position: relative; }
   body.night #filters button { color: rgba(214,226,242,.62); }
-  #filters button.on { color: #fff; }
   #sheetBody { overflow-y: auto; padding: 0 14px 14px; -webkit-overflow-scrolling: touch; }
   .srow { display: flex; align-items: center; gap: 11px; padding: 12px 4px; border-bottom: 1px solid var(--hair); font-size: 15px; cursor: pointer; min-height: 48px; }
   .srow .dot { width: 9px; height: 9px; border-radius: 50%; background: #ef476f; flex-shrink: 0; } /* the 9px state dot (colours unchanged: rose secondary-pending, gold primary below, mint done) */
@@ -561,7 +559,7 @@
   .m-statusLine .m-tick, .m-wnDot { color: #06d6a0; font-weight: 800; }
   .m-quiet { color: rgba(255,255,255,.8); font-size: 13.5px; line-height: 1.45; margin-top: 4px; }
   .m-btnRow { display: flex; gap: 12px; }
-  #selPop .selActs #selAllBtn, .m-btnRow .rmBtn { flex: 1; }
+  #selPop .selActs #selAllBtn, #selPop .selActs #selBtn, .m-btnRow .rmBtn { flex: 1; }
   .m-chkRow { display: flex; align-items: baseline; gap: 10px; padding: 9px 0; border-bottom: 1px solid rgba(255,255,255,.18); }
   .m-chkRow:last-child { border-bottom: none; padding-bottom: 2px; }
   .m-chkRow:first-child { padding-top: 2px; }
@@ -768,7 +766,7 @@ body.snow-scene #snowCv ~ #routeMenu, body.snow-scene #snowCv ~ #setMenu { backg
 .crMagIco { width: 19px; height: 19px; display: block; }
 #crSearchInput { flex: 1; min-width: 0; border: none; outline: none; font-size: 16px; padding: 0; color: #14161c; background: transparent; } /* the pill's dark text by day; at night the ink is light again (the rules below) */
 #crSearchInput::placeholder { color: rgba(17,17,17,.42); }
-body.night #crSearchInput { color: #fff; }
+body.night #crSearchInput, #filters button.on { color: #fff; }
 body.night #crSearchInput::placeholder { color: rgba(255,255,255,.75); }
 #crSearchInput::-webkit-search-decoration, #crSearchInput::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; } /* the bar's own clear disc is the only clear - the OS one never doubles it */
 #crClear { display: none; flex: none; border: none; background: transparent; padding: 0; cursor: pointer; align-items: center; justify-content: center; }

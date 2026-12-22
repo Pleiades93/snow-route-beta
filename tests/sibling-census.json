@@ -21591,6 +21591,90 @@
     "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
    },
    "issued": "2026-12-21 GPS recovery (Beta 1.343)"
+  },
+  {
+   "id": "garden-pinned-pairs",
+   "kind": "app",
+   "anchors": {
+    "elements": [
+     "crSearchInput",
+     "filters",
+     "selPop",
+     "selBtn",
+     "selAllBtn",
+     "selClearBtn"
+    ],
+    "functions": [],
+    "guards": []
+   },
+   "changed": [
+    "parts/head.html"
+   ],
+   "rows": [
+    {
+     "id": "theme:crSearchInput",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #crSearchInput has a day rule and a body.night rule",
+     "status": "covered",
+     "note": "the night rule now shares its declaration with #filters button.on in one grouped rule; day face untouched. Computed colour day rgb(20,22,28) / night rgb(255,255,255) identical before and after in the round's full computed-style census; the night face is pinned by proofs 1227 2e, 1232 3e, 1243 13, 1244 9 and probe oneblack1244-night-ink, all re-pinned to the grouped text and convicted by the #fff->#ffe mutation of the shared declaration."
+    },
+    {
+     "id": "theme:filters",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #filters has a day rule and a body.night rule",
+     "status": "covered",
+     "note": "#filters button.on joins the grouped white rule at the input's home; computed colour identical before/after in all four faces (day-off #6e6e76, day-on #fff, night-off and night-on rgba(214,226,242,0.62) - the higher-specificity body.night #filters button rule still wins at night, as before). The grouped text is pinned by the same four proofs and probe."
+    },
+    {
+     "id": "theme:selAllBtn",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #selAllBtn has a day rule and a body.night rule",
+     "status": "covered",
+     "note": "its flex group gains #selPop .selActs #selBtn as a member; selAllBtn's own computed flex (grow 1, shrink 1, basis 0%) identical before/after in the census; drive225 F11 reads it and passed at final bytes (25/25); neutering the group reddened exactly F11/F12."
+    },
+    {
+     "id": "theme:selBtn",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #selBtn has a day rule and a body.night rule",
+     "status": "covered",
+     "note": "#selBtn's flex:1 rides the shared group at the same (2,1,0) specificity, still beating #selPop #selBtn's flex:none; computed flex identical in default, notdone and disabled faces in the census; proof-selcard-note-move check C re-pinned to the group text and convicted by the flex:none neuter."
+    },
+    {
+     "id": "theme:selClearBtn",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #selClearBtn has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "control element: no rule of either pair touches it and it has no night rule before or after; read in the round census as the control - computed flex-grow 0 identical before and after, confirming the regrouping moved nothing outside the two pairs."
+    },
+    {
+     "id": "theme:selPop",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #selPop has a day rule and a body.night rule",
+     "status": "covered",
+     "note": "the pop-up's own day/night faces are untouched by the regrouping; only its #selBtn child's flex membership moved groups. The action row's computed styles were read across day/night toggles in the round census, identical before and after."
+    }
+   ],
+   "files": {
+    "parts/app1.js": "80cc7c1e0ec78162761c1a7c6f32abea74344d8fc823635f18702a00b181a056",
+    "parts/app2.js": "18198c9d819db2dff8fd4d37f87e01d34d958cb5b9253976e91cbb289b6abc02",
+    "parts/app3.js": "49c73e78e1706948bdaba6b53a488c7a75231b6e7c766338c04a988513c5a6ec",
+    "parts/app4.js": "a0ef6e236ac70a170d9513b2b1ab9b8ff4f9f12904c1ec6f25d86dca71b19bbf",
+    "parts/app5.js": "bbe4116aff9602bdd35dedc5c909b8a7d0e43a5b7fdff1bf8634914ea7978c44",
+    "parts/brand-snow.js": "d7dcfb02c2c72c64cfcf85b1d49b0acd52a9a98f8ac956d4faa5969527cbc42e",
+    "parts/create-cache.js": "8d0e79fe4756db53410a9e1ba75e3a95265630b2a0c919b41fa1f5ec905e5f23",
+    "parts/create-citydata.js": "b674f7b1b2066d46ac79cdf20658d5ba71ec4b5e0616f0ef92853486080248e1",
+    "parts/create-fetch.js": "7c3688ffd0e8a83f88377548654d4c65c5e43c49fdf81c1945a208a161e65f7a",
+    "parts/create-packs.js": "9eb60f690959dfd3cf1e388497697a8bb36e455cc957f2dd9e0a2aba60e5de8f",
+    "parts/create-pick.js": "743de2b6f89613fdf49340cee6bd94e428a1a96abde3fa7e0b46f996f704b935",
+    "parts/create-save.js": "91f0ff790df9215079d43e9bba642bf226acd4fed5dbe31f8a16a3e4231c48bf",
+    "parts/data.js": "b0ba66e297ee43e1caa4339ee607775ebf38cfeafd5c15bd8c0efcc0fae75545",
+    "parts/engine.js": "34b83cf2e246ea353c1d0c68ccbc380bf8a3d5ddbc6398f75d86350445f823c4",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "93e2fde2eebc1adf633b3b6d3cf785960ff99b962e1910b8243d8edbc8928739",
+    "parts/head.html": "35aa2dbaf4ce8e8597a2ca63b7c1fc87bc09863f5c47e7bcf89fc61cf6b54d42",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-12-22 garden pinned-pairs round (Andrew's order)"
   }
  ]
 }

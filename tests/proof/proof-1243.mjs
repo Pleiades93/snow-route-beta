@@ -65,7 +65,7 @@ check('11: the search wrap wears the same pill values (white fill, no border, th
 check('12: the wrap wears the pill BY DAY and the shared token black at night (Beta 1.244 supersedes the both-themes form: the grouped night rule names the wrap)',
   head.includes('body.night .dockBtn, body.night #crExit, body.night #crSearchWrap {'));
 check('13: the search input wears the pill ink BY DAY and light ink at night (Beta 1.244: the pre-1.243 night override restored)',
-  rule('#crSearchInput {').includes('color: #14161c;') && head.includes('body.night #crSearchInput { color: #fff; }'));
+  rule('#crSearchInput {').includes('color: #14161c;') && head.includes('body.night #crSearchInput, #filters button.on { color: #fff; }'));
 check('14: the shared .rmInput glass base is UNTOUCHED (the pill is scoped to the create boxes)',
   rule('.rmInput {').includes('background: rgba(255,255,255,.14);') && rule('.rmInput {').includes('border: 1px solid rgba(255,255,255,.45);'));
 

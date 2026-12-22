@@ -63,7 +63,7 @@ console.log('C - CSS: the flex title row; the 34px button and the 42px reserve u
     head.includes('#selNote svg { width: 16px; height: 16px;'));
   check('C: the name keeps its nowrap/ellipsis rules', head.includes('#selName { font-size: 16px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }'));
   check('C: .selActs keeps its 42px reserve', head.includes('#selPop .selActs { display: flex; gap: 5px; align-items: center; min-height: 42px; }'));
-  check('C: Complete entire road still flexes to the row width', head.includes('#selPop .selActs #selBtn { flex: 1; }'));
+  check('C: Complete entire road still flexes to the row width', head.includes('#selPop .selActs #selAllBtn, #selPop .selActs #selBtn, .m-btnRow .rmBtn { flex: 1; }'));
 }
 
 // ================= B - behaviour contract (renderPanel by ID, untouched) =================

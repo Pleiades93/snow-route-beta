@@ -9807,6 +9807,123 @@
    "red": "conviction re-runs at the r4 bytes (scratch/convA-r4.log, scratch/convB-r4.log): detail mutation - drive254 20/23 FAIL, D5, A1 and A2 record false (open:false / vOpen:false / aOpen:false); pvArmedAt mutation - drive254 FAIL, no result block, both archived deletes never land, never a pass",
    "green": "converted drive254 at the r4 bytes on the rebased tree (main d2eed47e, Beta 1.343): 3 consecutive spot re-runs under the rig lock, 23/23 PASS each (scratch/r4-reruns.log); all 23 ok() check names byte-identical to main (probe drive254-check-names-pin hash unchanged); no await sleep( remains",
    "issued": "2026-12-21 drive254-poll-hardening resume (Codex P1 fix on PR #372)"
-  }
+  },
+{
+  "id": "garden-pinned-pairs-proof-1227-r1",
+  "check": "tests/proof/proof-1227.mjs",
+  "kind": "mutation",
+  "files": {
+   "tests/proof/proof-1227.mjs": "9d1279475225ee9cd34fe98ac9616d03427cd65f5216c0fd1234fcc1f82c190b",
+   "parts/head.html": "35aa2dbaf4ce8e8597a2ca63b7c1fc87bc09863f5c47e7bcf89fc61cf6b54d42"
+  },
+  "mutation": "the grouped white rule in parts/head.html (body.night #crSearchInput, #filters button.on { color: #fff; }) recoloured to #ffe",
+  "red": "proof-1227 fails exactly check 2e (the night-ink assertion on the re-pinned grouped rule)",
+  "green": "proof-1227 passes in full (28/28) at the grouped bytes",
+  "issued": "2026-12-22 garden-pinned-pairs"
+ },
+{
+  "id": "garden-pinned-pairs-proof-1232-r1",
+  "check": "tests/proof/proof-1232.mjs",
+  "kind": "mutation",
+  "files": {
+   "tests/proof/proof-1232.mjs": "7c1c8496364efb8ab2a7c62cc30400270e6607d4518f12422a5f980cffe75a99",
+   "parts/head.html": "35aa2dbaf4ce8e8597a2ca63b7c1fc87bc09863f5c47e7bcf89fc61cf6b54d42"
+  },
+  "mutation": "the grouped white rule in parts/head.html (body.night #crSearchInput, #filters button.on { color: #fff; }) recoloured to #ffe",
+  "red": "proof-1232 fails exactly check 3e (26 pass, 1 fail)",
+  "green": "proof-1232 passes in full (27 pass, 0 fail) at the grouped bytes",
+  "issued": "2026-12-22 garden-pinned-pairs"
+ },
+{
+  "id": "garden-pinned-pairs-proof-1243-r1",
+  "check": "tests/proof/proof-1243.mjs",
+  "kind": "mutation",
+  "files": {
+   "tests/proof/proof-1243.mjs": "8eabc783be1d699b8b678ead3229990d2672cae7ae2a5af352f00fdfbed71ad6",
+   "parts/head.html": "35aa2dbaf4ce8e8597a2ca63b7c1fc87bc09863f5c47e7bcf89fc61cf6b54d42"
+  },
+  "mutation": "the grouped white rule in parts/head.html (body.night #crSearchInput, #filters button.on { color: #fff; }) recoloured to #ffe",
+  "red": "proof-1243 fails exactly check 13 (18 pass, 1 fail); registry probe create1243-proof-runs fails with it",
+  "green": "proof-1243 passes in full (19 pass, 0 fail) at the grouped bytes",
+  "issued": "2026-12-22 garden-pinned-pairs"
+ },
+{
+  "id": "garden-pinned-pairs-proof-1244-r1",
+  "check": "tests/proof/proof-1244.mjs",
+  "kind": "mutation",
+  "files": {
+   "tests/proof/proof-1244.mjs": "1e535b8e535820eb1ba015ed9985d990896552dd7ca39800c6e99614b2707a41",
+   "parts/head.html": "35aa2dbaf4ce8e8597a2ca63b7c1fc87bc09863f5c47e7bcf89fc61cf6b54d42"
+  },
+  "mutation": "the grouped white rule in parts/head.html (body.night #crSearchInput, #filters button.on { color: #fff; }) recoloured to #ffe",
+  "red": "proof-1244 fails exactly check 9 (14 pass, 1 fail); registry probe oneblack1244-night-ink fails with it",
+  "green": "proof-1244 passes in full (15 pass, 0 fail) at the grouped bytes",
+  "issued": "2026-12-22 garden-pinned-pairs"
+ },
+{
+  "id": "garden-pinned-pairs-selcard-r1",
+  "check": "tests/proof/proof-selcard-note-move.mjs",
+  "kind": "mutation",
+  "files": {
+   "tests/proof/proof-selcard-note-move.mjs": "13f12a6689ee2fe146347a867b8e901ee7d97a4c4ced52ee9c9c7b382898ebfb",
+   "parts/head.html": "35aa2dbaf4ce8e8597a2ca63b7c1fc87bc09863f5c47e7bcf89fc61cf6b54d42"
+  },
+  "mutation": "the grouped flex rule in parts/head.html (#selPop .selActs #selAllBtn, #selPop .selActs #selBtn, .m-btnRow .rmBtn) neutered to flex: none",
+  "red": "proof-selcard-note-move fails exactly check C (15 pass, 1 fail)",
+  "green": "proof-selcard-note-move passes in full (16 pass, 0 fail) at the grouped bytes",
+  "issued": "2026-12-22 garden-pinned-pairs"
+ },
+{
+  "id": "garden-pinned-pairs-flex225-r2",
+  "check": "tests/browser/drive225.mjs",
+  "kind": "mutation",
+  "files": {
+   "tests/browser/drive225.mjs": "7861a8488e55eb0b7912827f6170806071c8303f1eeeb3b5dc0a776e2e09f2f4",
+   "parts/head.html": "35aa2dbaf4ce8e8597a2ca63b7c1fc87bc09863f5c47e7bcf89fc61cf6b54d42"
+  },
+  "mutation": "the grouped flex rule in parts/head.html (#selPop .selActs #selAllBtn, #selPop .selActs #selBtn, .m-btnRow .rmBtn) neutered to flex: none",
+  "red": "drive225 F11 and F12 failed on the local rig; the other 23 checks stayed green",
+  "green": "drive225 passes in full on the local rig at final bytes (25/25, F11/F12 included)",
+  "issued": "2026-12-22 garden-pinned-pairs (supersedes garden-batch11-flex225-r1: the group gained #selBtn)"
+ },
+{
+  "id": "garden-pinned-pairs-proof-1227-r2",
+  "check": "tests/proof/proof-1227.mjs",
+  "kind": "mutation",
+  "files": {
+   "tests/proof/proof-1227.mjs": "e260dcc8f230a2847fda0eec48c5b187e1cc1bc34e1f20f1260a8dd1fbd8b2d3",
+   "parts/head.html": "35aa2dbaf4ce8e8597a2ca63b7c1fc87bc09863f5c47e7bcf89fc61cf6b54d42"
+  },
+  "mutation": "the grouped white rule in parts/head.html (body.night #crSearchInput, #filters button.on { color: #fff; }) recoloured to #ffe",
+  "red": "proof-1227 fails exactly check 2e (27/28) - re-observed on the wrapped bytes (r1's layout broke the 240-char line limit; the check split label/expression lines, label and needle byte-identical)",
+  "green": "proof-1227 passes in full (28/28) at the grouped bytes",
+  "issued": "2026-12-22 garden-pinned-pairs (supersedes r1: line wrap only)"
+ },
+{
+  "id": "garden-pinned-pairs-proof-1232-r2",
+  "check": "tests/proof/proof-1232.mjs",
+  "kind": "mutation",
+  "files": {
+   "tests/proof/proof-1232.mjs": "e90b194bb85e9bc1f2361c02afc68d5ea1dbb41f3713aca2d4fec79dbbfd6c1d",
+   "parts/head.html": "35aa2dbaf4ce8e8597a2ca63b7c1fc87bc09863f5c47e7bcf89fc61cf6b54d42"
+  },
+  "mutation": "the grouped white rule in parts/head.html (body.night #crSearchInput, #filters button.on { color: #fff; }) recoloured to #ffe",
+  "red": "proof-1232 fails exactly check 3e (26 pass, 1 fail) - re-observed on the wrapped bytes (r1's layout broke the 240-char line limit; label and needle byte-identical)",
+  "green": "proof-1232 passes in full (27 pass, 0 fail) at the grouped bytes",
+  "issued": "2026-12-22 garden-pinned-pairs (supersedes r1: line wrap only)"
+ },
+{
+  "id": "garden-pinned-pairs-proof-1227-r3",
+  "check": "tests/proof/proof-1227.mjs",
+  "kind": "mutation",
+  "files": {
+   "tests/proof/proof-1227.mjs": "aff9865e57a846c19dd8ff7f28e954c562c8541d1a87a26a13eda78189b2420e",
+   "parts/head.html": "35aa2dbaf4ce8e8597a2ca63b7c1fc87bc09863f5c47e7bcf89fc61cf6b54d42"
+  },
+  "mutation": "the grouped white rule in parts/head.html (body.night #crSearchInput, #filters button.on { color: #fff; }) recoloured to #ffe",
+  "red": "proof-1227 fails exactly check 2e (27/28) - re-observed on the per-clause wrapped bytes (r2's single expression line still broke the 240-char limit; label and needle byte-identical)",
+  "green": "proof-1227 passes in full (28/28) at the grouped bytes",
+  "issued": "2026-12-22 garden-pinned-pairs (supersedes r2: expression wrap only)"
+ }
  ]
 }
