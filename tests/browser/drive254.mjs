@@ -9,6 +9,8 @@ const R = { checks: [] };
 const ok = (name, cond) => R.checks.push([name, cond === true]);
 const J = async (expr) => JSON.parse(await ev(`JSON.stringify((() => { return (${expr}); })())`));
 const JA = async (expr) => await ev(`(async () => { return (${expr}); })()`);
+const waitPhotoDeleteArmed = async () => await poll(`$('pvDel').classList.contains('armed') && $('pvDel').textContent === 'Tap again to confirm delete' &&
+  isFinite(pvArmedAt) && performance.now() - pvArmedAt >= 700`, 10000); // poll the armed state past its 700 ms minimum before confirming
 
 ok('S0 app boots with the Phase 2 surface', await poll(`!!(window.map && typeof CLEAN !== 'undefined' && typeof CLEAN.facts === 'function' && typeof buildCleanPdf === 'function' && !!$('sumModal'))`, 30000));
 
@@ -105,8 +107,7 @@ const A0 = await J(`(() => ({ scroll: $('cleanView').scrollTop, idx: cleanIdx })
 await ev(`(() => { const r = [...document.querySelectorAll('#cleanView .cvRow')].find(x => x.querySelector('.cvNm').textContent === 'Velmar Drive'); r.querySelector('.phPic').click(); return true; })()`);
 await poll(`!$('photoView').classList.contains('pvOff')`, 10000);
 await ev(`$('pvDel').click(); true`);
-await poll(`$('pvDel').classList.contains('armed') && $('pvDel').textContent === 'Tap again to confirm delete' &&
-  isFinite(pvArmedAt) && performance.now() - pvArmedAt >= 700`, 10000); // poll the armed state past its 700 ms minimum before confirming
+await waitPhotoDeleteArmed();
 await ev(`$('pvDel').click(); true`);
 await poll(`$('photoView').classList.contains('pvOff')`, 10000);
 // the preview closes before the archived delete lands: wait for the record itself
@@ -140,8 +141,7 @@ ok('A3 a noted-only street renders its photo in the detail with the total at 1 |
 await ev(`(() => { const r = [...document.querySelectorAll('#cleanView .cvRow')].find(x => x.textContent.includes('Boddy')); r.querySelector('.phPic').click(); return true; })()`);
 await poll(`!$('photoView').classList.contains('pvOff')`, 10000);
 await ev(`$('pvDel').click(); true`);
-await poll(`$('pvDel').classList.contains('armed') && $('pvDel').textContent === 'Tap again to confirm delete' &&
-  isFinite(pvArmedAt) && performance.now() - pvArmedAt >= 700`, 10000); // poll the armed state past its 700 ms minimum before confirming
+await waitPhotoDeleteArmed();
 await ev(`$('pvDel').click(); true`);
 await poll(`$('photoView').classList.contains('pvOff')`, 10000);
 await poll(`photoRefs(history[0].notes.Boddy).length === 0 && (() => { const r = [...document.querySelectorAll('#cleanView .cvRow')].find(x => x.textContent.includes('Boddy'));
