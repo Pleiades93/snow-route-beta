@@ -1578,7 +1578,7 @@ function northUp() { smHeading = null; camBVel = 0; if (!map) return; if (Math.a
 /** @type {KfState|null} */
 let kf = null; // {ox, oy, at, x:{p,v,a,b,c}, y:{...}} - a/b/c are the axis covariance terms
 const GPS_JUMP_M = 75;
-let recovery = /** @type {{run:number, origin:number[], candidate?:number[], at?:number}|null} */ (null);
+let recovery = /** @type {{run:number, origin:number[], candidate?:number[], at:number}|null} */ (null);
 const KF_Q = 0.5; // process noise: how much real acceleration to expect between fixes
 /** @param {number} z @param {KfAxis} ax @param {number} dt @param {number} R @returns {void} */
 function kfAxis(z, ax, dt, R) {
@@ -1987,7 +1987,7 @@ function acceptFix(pos) {
   if (acc > GPS_ACCURACY_M && recording) {
     if (RUNDIST.cur.run !== runStart) RUNDIST.adopt();
     const origin = recovery?.origin || RUNDIST.cur.end || (lastGood && lastGood.ll);
-    if (origin) recovery = { run: runStart, origin };
+    if (origin) recovery = { run: runStart, origin, at: 0 };
   }
   let pending = false;
   if (acc <= GPS_ACCURACY_M) {

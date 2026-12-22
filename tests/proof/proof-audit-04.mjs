@@ -20,16 +20,25 @@ let clock=runStart; class Date extends globalThis.Date {static now(){return cloc
 let trailSessions=[],saved=[],attempts=0;
 const lsGet=()=>null,LS={sess:'sess'}, storeOk=()=>({ok:true}), storeFail=()=>({ok:false});
 function lsSet(k,v){ attempts++; if(failMarker && attempts===1) return false; saved=JSON.parse(v); return true; }
-const RUNDIST={cur:{run:runStart,m:0,end:anchor},bank:noop,${record},${extractFn(src,'adopt() {')},${extractFn(src,'distance() {')}};
-for(const [dt,latitude,accuracy,speed=null,fixTime=dt] of points){
-  clock=runStart+dt;
-  acceptFix({timestamp:runStart+fixTime,coords:{latitude,longitude:-79,accuracy,speed,heading:null}});
+const RUNDIST={cur:{run:runStart,m:0,end:anchor},bank:noop,${record},${extractFn(src,'adopt() {')},${extractFn(src,'distance() {')},${extractFn(src,'reset() {')}};
+let runSnap=null,histOpen=false,cleanIdx=null,cleanDelArmed=false,cleanDelArmedAt=NaN,cleanDelTimer=0,noteFor=null;
+const $=()=>({classList:{add:noop}});
+const RUN={${extractFn(src,'switchReset() {')}};
+for(const st of points){
+  if(!Array.isArray(st)){
+    if(st.run){ runStart=st.run; RUNDIST.cur={run:runStart,m:0,end:null}; trail=trail.filter(p=>(p[2]||0)>=Math.floor(runStart/1000)); }
+    else if(st.switch) RUN.switchReset();
+    continue;
+  }
+  const [dt,latitude,accuracy,speed=null,fixTime=dt]=st;
+  clock=1000000+dt;
+  acceptFix({timestamp:1000000+fixTime,coords:{latitude,longitude:-79,accuracy,speed,heading:null}});
 }
 trailSessions=saved;
 const meters=RUNDIST.cur.m;
 RUNDIST.adopt();
 const doneSet=new Set(['Main']),doneTsSorted=()=>[],doneVia={},doneTimes={},notes={},BOARD={sidesCopy:()=>({p:{}})},totalWorkM=()=>0,geoFingerprint=()=>'',gpsGapRuns=new Map();
-return {trail,meters,coveredIdx,gpsPos,restored:RUNDIST.cur.m,gpx:buildGpx(),archive:buildSnap().km};`);
+return {trail,meters,coveredIdx,gpsPos,restored:RUNDIST.cur.m,gpx:buildGpx(),archive:buildSnap().km,saved};`);
 const weak = [[0,44,5],[11000,44.001,180]];
 assert.equal(run(weak).gpsPos[0],44.001);
 const result = run([...weak,[12000,44,5]]);
@@ -78,41 +87,15 @@ const reverse = run([...weak,[12000,43.99996,5],[13000,44,5]]);
 assert(reverse.meters>0 && reverse.meters<10);
 console.log('PASS: distant reacquisition needs independent confirmation and a durable trail break');
 
-// Cross-run, route-switch and cancel coverage (the patch's own checks did not cover these).
-const run2 = Function('steps', constants + '\n' + extractFn(app,'function distM(') + extractFn(app,'function trailSegments(') + extractFn(app,'function saveSess(') +
-  extractFn(src,'function trailKm(') + extractFn(src,'function buildSnap(') + extractFn(part('app4'),'function buildGpx(') +
-  src.slice(src.indexOf('let kf = null'),src.indexOf('let facingDeg')) +
-  src.slice(src.indexOf('let covSetsFor'),src.indexOf('let weakToastAt')) +
-  accept + `
-const noop=()=>{},fixLogRaw=noop,fixLogOut=noop,renderTick=noop,startRenderLoop=noop,updateHeading=noop,dispHoldFix=noop,snapFix=noop,setSpdNum=noop,map=null,routeBox=null,PERSIST={flush:noop},markDirty=noop,streetComplete=()=>false;
-let lastFixTs=0,lastGood,lastFixAt,gpsAccM,gpsDenied,lastFixSpd,gpsPos,dispPos,dispOff,offRouteArmed,runStart=1000000,gpsFromRun=true,trail=[],coveredIdx={},STREETNAMES=['Main','Side'],SAMPLES={Main:[[44,-79]],Side:[[44.001,-79]]};
-let clock=runStart; class Date extends globalThis.Date {static now(){return clock;}}
-let trailSessions=[],saved=[],attempts=0;
-const lsGet=()=>null,LS={sess:'sess'}, storeOk=()=>({ok:true}), storeFail=()=>({ok:false});
-function lsSet(k,v){ attempts++; saved=JSON.parse(v); return true; }
-const RUNDIST={cur:{run:runStart,m:0,end:null},bank:noop,${record},${extractFn(src,'adopt() {')},${extractFn(src,'distance() {')},${extractFn(src,'reset() {')}};
-let runSnap=null,histOpen=false,cleanIdx=null,cleanDelArmed=false,cleanDelArmedAt=NaN,cleanDelTimer=0,noteFor=null;
-const $=()=>({classList:{add:noop}});
-const RUN={${extractFn(src,'switchReset() {')}};
-for(const st of steps){
-  if(st && st.run){ runStart=st.run; RUNDIST.cur={run:runStart,m:0,end:null}; trail=trail.filter(p=>(p[2]||0)>=Math.floor(runStart/1000)); continue; }
-  if(st && st.switch){ RUN.switchReset(); continue; }
-  const [dt,latitude,accuracy,speed=null,fixTime=dt]=st;
-  clock=1000000+dt;
-  acceptFix({timestamp:1000000+fixTime,coords:{latitude,longitude:-79,accuracy,speed,heading:null}});
-}
-const meters=RUNDIST.cur.m;
-const doneSet=new Set(['Main']),doneTsSorted=()=>[],doneVia={},doneTimes={},notes={},BOARD={sidesCopy:()=>({p:{}})},totalWorkM=()=>0,geoFingerprint=()=>'',gpsGapRuns=new Map();
-return {trail,meters,coveredIdx,saved,gpx:buildGpx()};`);
-// (i) candidate pending when run 2 starts: it must not leak across runs.
-const crossRun = run2([...weak,[12000,44.001,5,null,11001],{run:1020000},[21000,44.001,5,null,21000],[22000,44.00104,5,null,22000]]);
+// (i) candidate pending when run 2 starts: no leak across runs.
+const crossRun = run([...weak,[12000,44.001,5,null,11001],{run:1020000},[21000,44.001,5,null,21000],[22000,44.00104,5,null,22000]]);
 assert.deepEqual(crossRun.saved,[],'recovery candidate leaked across a run boundary: a boundary was written into the new run');
 assert(crossRun.meters > 0 && crossRun.meters < 6,'the new run prices only its own movement');
 assert.equal(crossRun.trail.length,2); // the new run's window evicts run 1's point; both run-2 fixes record
 // (ii) candidate pending at a route switch: the switch drops it.
-const switched = run2([...weak,[12000,44.001,5,null,11001],{switch:1},[13000,44.001,5,null,11002]]);
+const switched = run([...weak,[12000,44.001,5,null,11001],{switch:1},[13000,44.001,5,null,11002]]);
 assert.deepEqual(switched.saved,[],'a candidate from before a route switch confirmed and wrote a boundary');
-const rearmed = run2([...weak,[12000,44.001,5,null,11001],{switch:1},[13000,44.001,5,null,11002],[24000,44.001,180,null,24000],[25000,44.002,5,null,24001],[26000,44.002,5,null,26000]]);
+const rearmed = run([...weak,[12000,44.001,5,null,11001],{switch:1},[13000,44.001,5,null,11002],[24000,44.001,180,null,24000],[25000,44.002,5,null,24001],[26000,44.002,5,null,26000]]);
 assert.equal(rearmed.saved.length,1,'recovery re-armed after a route switch writes exactly one boundary on its own confirmation');
 console.log('PASS: recovery state does not leak across runs or route switches');
 

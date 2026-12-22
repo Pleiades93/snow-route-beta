@@ -789,6 +789,8 @@ into segments at that point - the Pace GPS distance,
 the report's GPS distance and the GPX export all
 read the same segments, so none of them counts the
 gap. The dot and trail render exactly as before.
+Follow-up at the same head: no surface change; the
+recovery proof rides the shared GPS proof harness.
 
 ## The snow rule (one rule, app-wide)
 
