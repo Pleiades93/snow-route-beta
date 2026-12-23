@@ -736,7 +736,7 @@ function pickOpeningFilter() { // the Streets list opens on the group that has s
 /** @param {number} v @returns {string} */
 function fmtLenM(v) { return String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + ' m'; }
 /** @param {string} n @returns {boolean} */
-function streetHalf(n) { const p = pieces[n]; return Array.isArray(p) && !streetComplete(n) && p.some(v => v !== 0); } // one side done: some bit set on some stretch, street not complete; list and Pace share this predicate
+function streetHalf(n) { const p = pieces[n]; return Array.isArray(p) && !streetComplete(n) && p.some(nonZero); } // one side done: some bit set on some stretch, street not complete; list and Pace share this predicate
 /** @param {string} n @returns {string} */
 function srowClass(n) { return 'srow' + (streetComplete(n) ? ' done' : '') + (PRIMARIES.has(n) ? ' primary' : '') + (streetHalf(n) ? ' half' : ''); }
 /** @param {string} n @returns {{ t: string, c: string }} */

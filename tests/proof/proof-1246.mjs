@@ -57,7 +57,9 @@ check('4: the preparation bound stays ABOVE the whole fetch budget (180000 > 120
 
 // ---------- the timer's seat inside crOverpassFetch ----------
 check('5: the silence timer is armed from CR_TIMING.attemptStallMs against the attempt\'s own controller',
-  fetchJs.includes('stallTo = setTimeout(() => { try { ctl.abort(); } catch (e) {} }, CR_TIMING.attemptStallMs);'));
+  fetchJs.includes('const abortAttempt = () => { try { ctl.abort(); } catch (e) {} };')
+  && fetchJs.includes('stallTo = setTimeout(abortAttempt, CR_TIMING.attemptStallMs);')
+  && fetchJs.includes('const to = ctl ? setTimeout(abortAttempt, cap) : null;'));
 check('6: it is armed at the attempt start, re-armed on the answer landing, and re-armed on every chunk (three call sites, no more)',
   (fetchJs.match(/armStall\(\);/g) || []).length === 3
   && fetchJs.includes('armStall(); // the answer landing is progress')

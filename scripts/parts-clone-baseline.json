@@ -19,10 +19,6 @@
   ],
   "pairs": [
     [
-      "parts/app1.js/completeStreet/<callback>@bbb2cc57",
-      "parts/app4.js/mergeRestoreBoard/<callback>@bbb2cc57"
-    ],
-    [
       "parts/app1.js/noop",
       "parts/app5.js/bootUpdateCheck/<callback>@73477076"
     ],
@@ -35,18 +31,6 @@
       "parts/engine.js/<callback>/GJ/<callback>@33767d65"
     ],
     [
-      "parts/app2.js/streetHalf/<callback>@f941f16d",
-      "parts/app3.js/boardHasMarks/<callback:some>/<callback>@f941f16d"
-    ],
-    [
-      "parts/app3.js/<callback>@2cced803",
-      "parts/app3.js/<callback>@2cced803#2"
-    ],
-    [
-      "parts/app3.js/count/<callback>@01eaaca4",
-      "parts/app3.js/detail/<callback>@01eaaca4"
-    ],
-    [
       "parts/app4.js/<callback>@24f541c8",
       "parts/app4.js/renderIcons/<callback>@24f541c8"
     ],
@@ -57,10 +41,6 @@
     [
       "parts/create-citydata.js/crPackResolveCity/<callback>/<callback>@b46c1b64",
       "parts/create-packs.js/upIdbOpen/<callback>/<callback>@b46c1b64#2"
-    ],
-    [
-      "parts/create-fetch.js/crOverpassFetch/<callback>@59040031",
-      "parts/create-fetch.js/crOverpassFetch/armStall/<callback>@59040031"
     ],
     [
       "parts/create-packs.js/upIdbOpen/<callback>/<callback>@b46c1b64",

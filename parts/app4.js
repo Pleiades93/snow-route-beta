@@ -536,7 +536,7 @@ function mergeRestoreBoard(rk, pack, incoming, merged) {
         // F06: derive sides only for a newly added street without incoming sides, from the merged stamp.
         if (!entryMarked(backup, name)) {
           if (!times) times = parseJ(merged.get(rk.times) ?? read(rk.times), {});
-          p[name] = stretch[name].parts.map(() => 3);
+          p[name] = stretch[name].parts.map(threeNum);
           t[name] = stretch[name].parts.map(() => [(/** @type {Record<string, any>} */ (times))[name] || null, (/** @type {Record<string, any>} */ (times))[name] || null]);
           sidesAdded = true;
           sidesDerived = true;

@@ -4,7 +4,7 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "244f125169504f40e14df37e3f403bc329b16489d79e43484dbfa2c032e801a1",
+  "subset_sha256": "4fceb517e8f673a3a53eabcf88517f7b64360dd1bf3628f35b9ed8b5a10c3e87",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
@@ -3433,9 +3433,9 @@
   {
    "added": "2026-11-03",
    "file": "parts/app4.js",
-   "fix": "A restore carrying done-but-no-sides DERIVES the side-marks by the loader's own rule (a completed street is all-sides-done, stamped with its completion time \u2014 Beta 1.92 F06, Andrew's pick): the old path restored into silence and the loader rebuilt the list from the phone's existing sides, erasing the restore while reporting success. Beta 1.287 (issue #172): the derivation now runs inside the sides merge, only for a newly added street without incoming sides; the claim is unchanged.",
+   "fix": "A restore carrying done-but-no-sides DERIVES the side-marks by the loader's own rule (a completed street is all-sides-done, stamped with its completion time \u2014 Beta 1.92 F06, Andrew's pick): the old path restored into silence and the loader rebuilt the list from the phone's existing sides, erasing the restore while reporting success. Beta 1.287 (issue #172): the derivation now runs inside the sides merge, only for a newly added street without incoming sides; the claim is unchanged. [Re-pinned 2026-12-23, garden pinned batch E: the seat now rides the shared helper under Andrew's programme order; equivalence-proven, the claim is unchanged.]",
    "id": "beta-restore-derives-sides",
-   "pattern": "p[name] = stretch[name].parts.map(() => 3);",
+   "pattern": "p[name] = stretch[name].parts.map(threeNum);",
    "type": "grep_present"
   },
   {
@@ -4319,10 +4319,10 @@
   {
    "added": "2026-11-11",
    "file": "parts/app3.js",
-   "fix": "B-07: one definition of a clean's street count (route streets the clean covers, timestamp or not) shared by refRun, histDur and the pace/detail surfaces. (Re-pointed 2026-11-23 by arch6-1278, Beta 1.278: the pinned line moved into the CLEAN owner (architecture #6); the claim this probe guards is unchanged.)",
+   "fix": "B-07: one definition of a clean's street count (route streets the clean covers, timestamp or not) shared by refRun, histDur and the pace/detail surfaces. (Re-pointed 2026-11-23 by arch6-1278, Beta 1.278: the pinned line moved into the CLEAN owner (architecture #6); the claim this probe guards is unchanged.) [Re-pinned 2026-12-23, garden pinned batch E: the seat now rides the shared helper under Andrew's programme order; equivalence-proven, the claim is unchanged.]",
    "fix_id": "arch6-cleanmodel-1278",
    "id": "carbon-b169-b07-cleancount",
-   "pattern": "count(h) { const items = (h && h.items) || {}; return Object.keys(items).filter(n => STREETSET.has(n)).length; }",
+   "pattern": "count(h) { return this.streetKeysOf((h && h.items) || {}).length; }",
    "type": "grep_present"
   },
   {
@@ -15379,10 +15379,10 @@
   {
    "added": "2026-11-19",
    "file": "parts/create-fetch.js",
-   "fix": "Beta 1.246 (PR #129, merge ba75ddbc; rollback: a revert PR restoring the 1.245 behaviour under Beta 1.247). The stall round (Andrew's Apple-standard rule, locked 2026-11-18): a create-flow street-data download that goes completely silent gives up that ONE attempt after 60 s instead of hanging. The rule lands INSIDE crOverpassFetch (parts/create-fetch.js) as a per-attempt silence timer (CR_TIMING.attemptStallMs 60000): armed at the attempt's start, re-armed when the answer lands and on every streamed chunk, aborting the attempt through its own controller so the loop gives the next instance the budget that remains; one shared clearTimers retires it with the cap timer at every exit. A trickling download re-arms per chunk and is never cut by it. The preparation watchdogs' stallMs DELIBERATELY stays 180000: they measure silence in landings, not bytes, and at 60000 they would cut fetches the 120 s budget would have let live (a fallback prep is one fetch - an honest 90 s answer would be failed and orphaned at 60), breaking the rule's own slow-but-alive clause; proof-1246 checks 4/8/9 pin the adjudication. Gate: plan, build-and-test, tier drives and the codex review gate all SUCCESS on head c89fed91 (checks.yml changed, so the full 8-shard battery ran; Codex clean receipt on that head, has_any_findings false); merged tree == tested tree (26690a25); live page byte-identical to the merged build (sha256 24d6cd6e, #ver Beta 1.246). Proof: tests/proof/proof-1246.mjs (11 checks; 7 fail on pristine 1.245 - the 4 passes pin what must not change); tests/browser/drive205.mjs (7 checks: silent attempt killed at 3110 ms scaled / the fallback commits; a ~9.6 s trickle completes from the first instance; a killed attempt's late poison changes nothing; a wedged no-stream text() cut at the bound; the healthy path identical - on pristine the timing sections run to the 20000 ms cap and fail). The shipped 60 s bound was also run once at real time locally: kill at 60001 ms, fallback committed. If a probe here fails, the round has regressed - restore the shipped form.",
+   "fix": "Beta 1.246 (PR #129, merge ba75ddbc; rollback: a revert PR restoring the 1.245 behaviour under Beta 1.247). The stall round (Andrew's Apple-standard rule, locked 2026-11-18): a create-flow street-data download that goes completely silent gives up that ONE attempt after 60 s instead of hanging. The rule lands INSIDE crOverpassFetch (parts/create-fetch.js) as a per-attempt silence timer (CR_TIMING.attemptStallMs 60000): armed at the attempt's start, re-armed when the answer lands and on every streamed chunk, aborting the attempt through its own controller so the loop gives the next instance the budget that remains; one shared clearTimers retires it with the cap timer at every exit. A trickling download re-arms per chunk and is never cut by it. The preparation watchdogs' stallMs DELIBERATELY stays 180000: they measure silence in landings, not bytes, and at 60000 they would cut fetches the 120 s budget would have let live (a fallback prep is one fetch - an honest 90 s answer would be failed and orphaned at 60), breaking the rule's own slow-but-alive clause; proof-1246 checks 4/8/9 pin the adjudication. Gate: plan, build-and-test, tier drives and the codex review gate all SUCCESS on head c89fed91 (checks.yml changed, so the full 8-shard battery ran; Codex clean receipt on that head, has_any_findings false); merged tree == tested tree (26690a25); live page byte-identical to the merged build (sha256 24d6cd6e, #ver Beta 1.246). Proof: tests/proof/proof-1246.mjs (11 checks; 7 fail on pristine 1.245 - the 4 passes pin what must not change); tests/browser/drive205.mjs (7 checks: silent attempt killed at 3110 ms scaled / the fallback commits; a ~9.6 s trickle completes from the first instance; a killed attempt's late poison changes nothing; a wedged no-stream text() cut at the bound; the healthy path identical - on pristine the timing sections run to the 20000 ms cap and fail). The shipped 60 s bound was also run once at real time locally: kill at 60001 ms, fallback committed. If a probe here fails, the round has regressed - restore the shipped form. [Re-pinned 2026-12-23, garden pinned batch E: the seat now rides the shared helper under Andrew's programme order; equivalence-proven, the claim is unchanged.]",
    "fix_id": "stall-1246",
    "id": "stall1246-silence-timer",
-   "pattern": "stallTo = setTimeout(() => { try { ctl.abort(); } catch (e) {} }, CR_TIMING.attemptStallMs);",
+   "pattern": "stallTo = setTimeout(abortAttempt, CR_TIMING.attemptStallMs);",
    "type": "grep_present"
   },
   {
@@ -17782,10 +17782,10 @@
   {
    "added": "2026-12-07",
    "file": "parts/app3.js",
-   "fix": "Summary + PDF Phase 2 (Beta 1.325, Andrew's go 2026-12-07): the preview X is the same exit as Back, seated once in the shared preview, so it works from every seat and never deletes.",
+   "fix": "Summary + PDF Phase 2 (Beta 1.325, Andrew's go 2026-12-07): the preview X is the same exit as Back, seated once in the shared preview, so it works from every seat and never deletes. [Re-pinned 2026-12-23, garden pinned batch E: the seat now rides the shared helper under Andrew's programme order; equivalence-proven, the claim is unchanged.]",
    "fix_id": "summary-phase2",
    "id": "preview-x-exit",
-   "pattern": "$('pvClose').addEventListener('click', () => closePhotoPreview());",
+   "pattern": "$('pvClose').addEventListener('click', closePhotoPreview);",
    "type": "grep_present"
   },
   {

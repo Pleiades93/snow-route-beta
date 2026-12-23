@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+- Garden pinned programme batch E (2026-12-23, Andrew's order):
+  the JavaScript pinned clone pairs are extracted - one abort
+  callback (abortAttempt) for the create fetch's cap and stall
+  timers, one nonZero predicate for streetHalf and boardHasMarks,
+  one threeNum fill for completeStreet and the restore derivation,
+  the photo preview's Back and X registered straight on
+  closePhotoPreview, and one CLEAN.streetKeysOf for the clean count
+  and detail order. No behaviour change - proven by a swept-input
+  behaviour probe over the shipped functions (fetch timers, piece
+  values, restore derivations, preview exits, clean histories),
+  output identical before and after. Proofs proof-1246, proof-1271,
+  proof-1272, proof-1303 and proof-audit-08 re-pinned or re-wired
+  at full strength, each convicted by its own mutation; registry
+  probes stall1246-silence-timer, beta-restore-derives-sides,
+  preview-x-exit and carbon-b169-b07-cleancount re-pinned. Clone
+  baseline 34 -> 29 pairs. The pinned class is empty.
 - Garden pinned programme batch D (2026-12-23, Andrew's order):
   the night/selection pinned clone pairs in head.html are grouped -
   the note icon's svg and img rules into one, the two mark buttons'

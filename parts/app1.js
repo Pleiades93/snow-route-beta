@@ -8,6 +8,8 @@ function cmpAsc(a, b) { return a - b; }
 /** @returns {void} */
 function noop() {}
 /** @returns {number} */ function zeroNum() { return 0; }
+/** @param {number} v @returns {boolean} */ function nonZero(v) { return v !== 0; }
+/** @returns {number} */ function threeNum() { return 3; }
 /** @param {number} t @returns {boolean} */ function validTs(t) { return !isNaN(t); }
 function doneTsSorted() { return [...doneSet].map(n => Date.parse(doneTimes[n])).filter(validTs).sort(cmpAsc); }
 /** @param {string} id @returns {(x: {id?: string}) => boolean} */
@@ -662,7 +664,7 @@ const BOARD = {
   // whole street done: marked sides keep their times, the rest inherit the completion moment; no feedback here
   /** @param {string} name @param {string} via @param {string} at @returns {{flipped: boolean}} */ completeStreet(name, via, at) {
     const wasComplete = streetComplete(name); // the feedback fires only on a real false-to-true flip, which this reports
-    pieces[name] = STRETCH[name].parts.map(() => 3);
+    pieces[name] = STRETCH[name].parts.map(threeNum);
     const mts = at || new Date().toISOString();
     /** @type {PieceTimesMap[string]} */
     const cur = (pieceTimes[name] && typeof pieceTimes[name] === 'object') ? pieceTimes[name] : {};

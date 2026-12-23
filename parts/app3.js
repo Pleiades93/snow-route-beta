@@ -1,7 +1,9 @@
 
 // ===== PACE (one source) ===== CLEAN holds every measure of a clean and both projections; the doorways delegate to it
 const CLEAN = {
-  /** @param {HistoryEntry} h @returns {number} */ count(h) { const items = (h && h.items) || {}; return Object.keys(items).filter(n => STREETSET.has(n)).length; }, // Beta 1.169 (Carbon fix round, B-07): THE count of a clean's streets, in one place - the streets the clean covers: its item keys that belong to the route, timestamp or not (buildSnap writes a null time for a completed street whose moment was not recorded; the street was still cleaned, and openClean lists it). Through 1.168 refRun and the pace/detail headers counted raw keys while histDur counted only timestamped streets, so the same clean could read '34 streets' in one line and '33 of 34' in the next.
+  /** @param {Record<string, any>} items @returns {string[]} */ streetKeysOf(items) { return Object.keys(items).filter(n => STREETSET.has(n)); },
+  // Beta 1.169 (B-07): the count of a clean's streets: item keys belonging to the route, timestamp or not.
+  /** @param {HistoryEntry} h @returns {number} */ count(h) { return this.streetKeysOf((h && h.items) || {}).length; },
   /** @param {HistoryEntry} h @returns {boolean} */ hasStamps(h) { const T = h && h.sides && h.sides.t; if (!T || typeof T !== 'object') return false; for (const n of Object.keys(T)) { const arr = T[n]; if (!Array.isArray(arr)) continue; for (const pr of arr) { if (Array.isArray(pr) && ((typeof pr[0] === 'string' && !isNaN(Date.parse(pr[0]))) || (typeof pr[1] === 'string' && !isNaN(Date.parse(pr[1]))))) return true; } } return false; }, // 2026-11-15 (denylist fix round, B-02): does the entry's stamp journal hold at least one real moment? A finish after a state restore archives with every stamp null, so buildSnap's window sum comes out 0 over NO evidence - that 0 was never measured. A measured 0 (the RP-05 case: real stamps, all before Start) always carries stamps.
   /** @param {HistoryEntry} h @returns {number} */ workM(h) {
    // side-metres a saved clean actually covered
@@ -46,7 +48,7 @@ const CLEAN = {
     const elapsedMs = dur ? Date.parse(h.at) - dur.start : NaN; // the interval from start to the Finish tap: one label once covered two intervals, skewing 15.8%
     const paceRate = (dur && !isNaN(elapsedMs) && elapsedMs >= 0) ? workRateMh(workM, dur.start, Date.parse(h.at), 0.05) : null; // the detail rate: work over dur's window (its start, else first stamp) - a different window from refRateMh's
     const items = h.items || {};
-    const order = Object.keys(items).filter(n => STREETSET.has(n)).sort((x, y) => String(items[x] || '9999').localeCompare(String(items[y] || '9999')));
+    const order = this.streetKeysOf(items).sort((x, y) => String(items[x] || '9999').localeCompare(String(items[y] || '9999')));
     const streets = [];
     let prev = h.startedAt ? Date.parse(h.startedAt) : NaN;
     for (const n of order) {
@@ -512,7 +514,7 @@ function cancelStart() {
 $('startBtn').addEventListener('click', ev => { if (!tapGuard('startBtn', ev)) return; startClean(); });
 // CLEAR: the header button beside Pace wipes every mark, time and coverage (the run is untouched); the tap asks first
 /** @returns {boolean} */
-function boardHasMarks() { return doneSet.size > 0 || STREETNAMES.some(n => pieces[n].some(v => v !== 0)) || Object.keys(coveredIdx).length > 0; }
+function boardHasMarks() { return doneSet.size > 0 || STREETNAMES.some(n => pieces[n].some(nonZero)) || Object.keys(coveredIdx).length > 0; }
 /** @returns {void} */
 function clearAllMarks() {
   const any = boardHasMarks();
@@ -932,8 +934,8 @@ function openPhotoPreview(listFn, ref, del) {
 function pvDisarm() { pvArmed = false; pvArmedAt = NaN; clearTimeout(pvTimer); const b = $('pvDel'); if (b) { b.classList.remove('armed'); b.textContent = 'Delete photo'; } }
 /** @returns {void} */
 function closePhotoPreview() { pvCtx = null; pvRef = null; pvDisarm(); if (pvUrl) { URL.revokeObjectURL(pvUrl); pvUrl = null; } $('photoView').classList.add('pvOff'); }
-$('pvBack').addEventListener('click', () => closePhotoPreview());
-$('pvClose').addEventListener('click', () => closePhotoPreview()); // the white X: the same exit as Back, at the photo's top middle (Andrew's ruling)
+$('pvBack').addEventListener('click', closePhotoPreview);
+$('pvClose').addEventListener('click', closePhotoPreview); // the white X: the same exit as Back, at the photo's top middle (Andrew's ruling)
 $('pvDel').addEventListener('click', async ev => {
   if (!pvCtx || !pvRef) return;
   const ts = ev && ev.timeStamp;

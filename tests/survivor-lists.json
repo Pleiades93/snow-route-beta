@@ -9831,6 +9831,59 @@
     "parts/head.html": "6b743362237f0a2103ffdca3a08ed2b3cd0fd7aec8263c0acd29e3afbcbdce03"
    },
    "issued": "2026-12-23 garden-pinned-batch-d"
+  },
+  {
+   "id": "garden-pinned-batch-e-2026-12-22",
+   "kind": "cut",
+   "surface": "create-fetch abort timers, streetHalf/boardHasMarks predicate, completeStreet/mergeRestoreBoard fill, photo preview exits, CLEAN count/detail key set",
+   "cut": "five JavaScript clone pairs extracted onto shared helpers: abortAttempt, nonZero, threeNum, direct closePhotoPreview registrations, CLEAN.streetKeysOf",
+   "changed": [
+    "parts/app1.js",
+    "parts/app2.js",
+    "parts/app3.js",
+    "parts/app4.js",
+    "parts/create-fetch.js"
+   ],
+   "rows": [
+    {
+     "behaviour": "a silent create-flow download attempt is aborted at the stall bound and at its cap, through the attempt's own controller",
+     "case": "5: the silence timer is armed from CR_TIMING.attemptStallMs",
+     "check": "tests/proof/proof-1246.mjs",
+     "observes": "check 5 re-pinned to the shared abortAttempt and both registrations; emptying the helper reddened exactly check 5; probe E1 timer traces identical before/after"
+    },
+    {
+     "behaviour": "the Clear ask and the street list agree on what a mark is: any piece value other than 0, on a street not complete",
+     "case": "3b the board predicate is shared",
+     "check": "tests/proof/proof-1271.mjs",
+     "observes": "check 3b re-pinned to the shared nonZero at both seats plus its definition; flipping nonZero reddened exactly check 3b; probe E2 sweeps identical"
+    },
+    {
+     "behaviour": "a restore that adds a done street without sides derives all-sides-done marks with the completion stamp",
+     "case": "control: done without sides derives the side-marks (F06)",
+     "check": "tests/proof/proof-1272.mjs",
+     "observes": "the derivation now fills through threeNum; threeNum returning 2 reddened this case and proof-1303's twin; probe E3 derivation identical"
+    },
+    {
+     "behaviour": "the photo preview's Back and white X both close the preview and change nothing else",
+     "case": "X2 the X exits to the Streets editor, state untouched",
+     "check": "tests/browser/drive253.mjs",
+     "observes": "both seats now register closePhotoPreview directly; registry preview-x-exit re-pinned; probe E4 records identical exit effects at both seats"
+    },
+    {
+     "behaviour": "a clean's street count and its detail list count the same route streets; a foreign key never counts",
+     "case": "clean detail reuses filtered order without a second count pass",
+     "check": "tests/proof/proof-audit-08.mjs",
+     "observes": "count and detail now share CLEAN.streetKeysOf; the proof wires the real helper beside detail; negating it failed the proof's count assertion; probe E5 identical"
+    }
+   ],
+   "files": {
+    "parts/app1.js": "55c653c940804658808f4210b2edcd4327e6229d5afde10ad68669513622657a",
+    "parts/app2.js": "5ea8f53cf7fb97d7fe9c5984ef95d6c92d0e21d25c54bb097c16a488ead8fdaa",
+    "parts/app3.js": "e66f62c00f1139459ee18d53323518089120b36055550f5b00fdfee968d17d97",
+    "parts/app4.js": "8e1524571f8a4ba2c9e28cee265969a45a337e3fcf4b52653a2c7c844c012651",
+    "parts/create-fetch.js": "74f049d7f8163aad48c7c4fc0e3e7112fddfa7be827b038a9a6ececf4a1203be"
+   },
+   "issued": "2026-12-23 garden-pinned-batch-e"
   }
  ]
 }
