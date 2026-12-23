@@ -84,7 +84,7 @@ check('14: the GPS trio are named keeps, reworded onto the banner',
 check('15: the hint carries Andrew\'s exact words and the old assignment stands nowhere',
   pick.includes("hint.textContent = 'Tap a road to adjust sectors';") && !allParts.includes("hint.textContent = 'Tap row to adjust'"));
 check('16: the hint styling is the original .crPSub (13px, the dim ink token) - wording only, no restyle',
-  head.includes('.crPSub { font-size: 13px; color: var(--ink-dim); }'));
+  head.includes('.crPSub, .crStripSub { font-size: 13px; color: var(--ink-dim); }'));
 
 // ---------- the frame ----------
 check('18: the CHANGELOG order stands (1.242 above 1.241; the 1.244 entry rides above both - proof-1244 pins the top)', changelog.indexOf('## Beta 1.242') > -1 && changelog.indexOf('## Beta 1.242') < changelog.indexOf('## Beta 1.241'));

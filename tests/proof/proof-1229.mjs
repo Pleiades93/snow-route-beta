@@ -55,7 +55,7 @@ check('2d: the pane rides the measured offset to the first-door level (Beta 1.23
 // ---------- 3: the city-search motion ----------
 check('3a: the results area animates its height on the open easing', rule('#crCityResults {').includes('overflow: hidden;') && rule('#crCityResults {').includes('transition: height 420ms var(--ease-open);'));
 check('3b: skeleton rows stand at the result rows\' own height and stride, pulsing (Beta 1.233: the rows stand at 58 now)', rule('.crSkel {').includes('height: 58px;') && rule('.crSkel {').includes('margin-bottom: 10px;') && rule('.crSkel {').includes('animation: crSkelPulse 1.05s ease-in-out infinite;') && head.includes('@keyframes crSkelPulse'));
-check('3c: result rows settle in (fade + small rise keyframes)', head.includes('@keyframes crRowIn') && rule('#crCityResults .crRowIn {').includes('animation: crRowIn 260ms var(--ease-open) both;'));
+check('3c: result rows settle in (fade + small rise keyframes)', head.includes('@keyframes crRowIn') && head.includes('#crCityResults .crRowIn, #createResults .crRowIn { animation: crRowIn 260ms var(--ease-open) both; }'));
 check('3d: the swap helper + skeleton shower exist and the search shows skeletons while in flight',
   pick.includes('function crCityBoxSwap(build)') && pick.includes('function crCityShowSkeletons()') && pick.includes('crCityShowSkeletons();'));
 check('3e: the results land staggered at ~55ms per row', pick.includes("(i * 55) + 'ms'"));

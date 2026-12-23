@@ -6,6 +6,17 @@ and the rule that governs it. Seeded from the snow surface census of
 surface change - briefs reference this map when a change touches a
 surface.
 
+Garden pinned programme batch C (2026-12-23) - The create flow's
+pinned clone pairs grouped under Andrew's order: the city and
+pick result rows' entrance rule, the pick and strip sub-labels,
+both stages' pill colourways, the selection card's text block
+into the shared flex group. A full computed-style census driving
+each seat as the app builds it (day and night, the entrance rows
+read at animation rest) read every face identical before and
+after; six proofs and seven registry probes were re-pinned at
+full strength and mutation-convicted. No surface, element or
+behaviour changed.
+
 Garden pinned programme batch B (2026-12-23) — The four solo
 display:none rules folded into the shared display:none group under
 Andrew's order: the brand layer's cut, the city-list arrow's gone

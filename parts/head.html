@@ -140,7 +140,6 @@
   #warn { display: none; background: #c22f24; color: #fff; font-size: 12px; font-weight: 700; text-align: center; padding: 5px 4px; border-radius: 9px; margin-bottom: 6px; }
   /* part of the header, not a floating card: it grows the menu only while a street is selected */
   #selPop .selTop { display: flex; align-items: center; gap: 10px; } /* title row: text block at left, note button at right end, centred on the block */
-  #selPop .selTxt { flex: 1; min-width: 0; } /* the text block takes the row's free width, so the name ellipsizes against the note button, never under it */
   #selPop .selActs { display: flex; gap: 5px; align-items: center; min-height: 42px; } /* 42px = the action buttons' height: the reserve holds the one-size invariant, the row stands 42px in both states */
   #selName { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #selName { font-size: 16px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -593,7 +592,7 @@
   .m-card { border: none; box-shadow: 0 2px 8px rgba(10,16,60,.25); background: rgba(255,255,255,.18); border-radius: 14px; padding: 16px 20px; }
   button.m-card { appearance: none; -webkit-appearance: none; font: inherit; color: #fff; text-align: left; width: 100%; cursor: pointer; }
   .m-togRow, .m-navRow { display: flex; align-items: center; gap: 14px; }
-  .m-togTxt, .crStripTxt { flex: 1; min-width: 0; }
+  .m-togTxt, .crStripTxt, #selPop .selTxt { flex: 1; min-width: 0; }
   .m-togLbl { color: #fff; font-size: 17px; font-weight: 650; line-height: 1.25; }
   .m-togDesc { color: rgba(255,255,255,.78); font-size: 13px; line-height: 1.4; margin-top: 3px; }
   .m-switch { appearance: none; -webkit-appearance: none; border: none; padding: 0; flex-shrink: 0; width: 51px; height: 31px; border-radius: 999px; background: rgba(255,255,255,.35); position: relative; cursor: pointer;
@@ -866,8 +865,8 @@ body.night .crResult:first-child:active, body.night .crResult:first-child { back
 .crName { flex: 1; min-width: 0; font-size: 16px; font-weight: 600; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .crLen { font-size: 13px; color: var(--ink-dim); font-weight: 600; }
 .crChip { border: none; border-radius: 999px; font-size: 12px; font-weight: 800; letter-spacing: .3px; padding: 6px 10px; cursor: pointer; flex: none; }
-.crChip.primary { background: #ffc233; color: #000000; }
-.crChip.sec { background: #ef476f; color: #000000; } /* both pills wear the same ink: true black #000000, all caps (Andrew's picks from shown variants) */
+.crChip.primary, .crPChip.primary { background: #ffc233; color: #000000; }
+.crChip.sec, .crPChip.sec { background: #ef476f; color: #000000; } /* both pills wear the same ink: true black #000000, all caps (Andrew's picks from shown variants) */
 .crDel { border: none; background: none; color: #e63a2e; font-size: 18px; font-weight: 800; width: 34px; height: 34px; cursor: pointer; flex: none; }
 .crPrimary { appearance: none;
   -webkit-appearance: none;
@@ -905,18 +904,15 @@ body.night .crResult:first-child:active, body.night .crResult:first-child { back
 .crPRow { display: flex; align-items: center; gap: 10px; padding: 10px 2px; border-bottom: 1px solid var(--hair); cursor: pointer; }
 .crPMeta { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
 .crPName { font-size: 16.5px; font-weight: 650; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.crPSub { font-size: 13px; color: var(--ink-dim); }
+.crPSub, .crStripSub { font-size: 13px; color: var(--ink-dim); }
 /* the same filled pill as the review stage's .crChip: one design through the whole selection process */
 .crPChip { border: none; border-radius: 999px; font-size: 12px; font-weight: 800; letter-spacing: .3px; padding: 6px 10px; cursor: pointer; flex: none; appearance: none; -webkit-appearance: none; }
-.crPChip.primary { background: #ffc233; color: #000000; }
-.crPChip.sec { background: #ef476f; color: #000000; } /* true black ink #000000, matching .crChip.sec and both primary pills */
 /* the glyph joins the app red #e63a2e; the faint tint form is kept */
 .crPDel { border: none; background: rgba(230,58,46,.10); color: #e63a2e; font-size: 14px; font-weight: 700; width: 34px; height: 34px; border-radius: 50%; cursor: pointer; flex: none; appearance: none; -webkit-appearance: none; }
 .crPanelBtns { flex-direction: row; }
 .crPanelBtns .crPrimary, .crPanelBtns .crGhost { flex: 1 1 0; width: auto; }
 #crStrip { padding: 13px 16px; display: flex; align-items: center; gap: 10px; }
 .crStripTitle { font-size: 16px; font-weight: 700; color: var(--ink); }
-.crStripSub { font-size: 13px; color: var(--ink-dim); }
 #crReviewBtn { appearance: none;
   -webkit-appearance: none;
   border: none;
@@ -963,8 +959,7 @@ body.night #crSbWhole { color: var(--sec); border-color: var(--sec); } /* night 
 .crSkel:nth-child(3) { animation-delay: .3s; }
 @keyframes crSkelPulse { 0%, 100% { opacity: .45; } 50% { opacity: .85; } }
 @keyframes crRowIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
-#crCityResults .crRowIn { animation: crRowIn 260ms var(--ease-open) both; } /* a result row settles in: fade plus a small rise; the rows are staggered with per-row animation delays */
-#createResults .crRowIn { animation: crRowIn 260ms var(--ease-open) both; } /* rows settle on the shared crRowIn shape; entering rows stagger, survivors keep their nodes, so a keystroke never re-staggers them */
+#crCityResults .crRowIn, #createResults .crRowIn { animation: crRowIn 260ms var(--ease-open) both; } /* rows settle in on the shared shape: fade plus small rise, staggered per row; survivors keep their nodes */
 #createResults .crRowOut { transition: opacity 180ms ease; opacity: 0; pointer-events: none; } /* a row a keystroke narrows away fades out in place; the node is removed when the fade lands */
 .crHintRow { padding: 11px 16px; font-size: 15.5px; color: rgba(20,24,31,.55); } /* a message inside the results card, not a result: no pin, no press, quieter ink than a row's */
 body.night .crHintRow { color: rgba(242,244,248,.55); }

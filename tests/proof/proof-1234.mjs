@@ -76,7 +76,8 @@ check('B14: a crossing pick keeps the picked city as its area (the name step\'s 
 check('B15: Enter still cancels the pending debounce and runs the typed query NOW (the 1.227 form, driving the synchronous search)', pick.includes('function crSearch() { // Enter: cancel any pending debounce and run the typed query NOW') && pick.includes('crRunSearch(false);'));
 
 // ---------- The populate animation ----------
-check('N1: entering rows ride the city search\'s own shape; leaving rows fade in place', head.includes('#createResults .crRowIn { animation: crRowIn 260ms var(--ease-open) both; }') && head.includes('#createResults .crRowOut { transition: opacity 180ms ease; opacity: 0; pointer-events: none; }'));
+check('N1: entering rows ride the city search\'s own shape; leaving rows fade in place',
+  head.includes('#crCityResults .crRowIn, #createResults .crRowIn { animation: crRowIn 260ms var(--ease-open) both; }') && head.includes('#createResults .crRowOut { transition: opacity 180ms ease; opacity: 0; pointer-events: none; }'));
 check('N2 (Beta 1.236 roll: the stagger reaches only the first screenful now - the first 8 rows by list position at 30ms steps; the 55ms fresh step and the entering-order counter are gone)', pick.includes("el.style.animationDelay = (ei * 30) + 'ms';") && !pick.includes('const stagger = fresh ? 55 : 30;') && !pick.includes('enterIdx'));
 check('N3: the render is a keyed diff - survivors keep their nodes (the row-state map and the shares-a-street continuation rule)', pick.includes('let crRowState = new Map();') && pick.includes('function crSharesStreet(a, b)'));
 check('N4: a leaving row is removed just past its fade, and reduced motion removes at once', pick.includes('}, 190);') &&
