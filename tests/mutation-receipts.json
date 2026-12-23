@@ -10235,6 +10235,32 @@
    "red": "proof-audit-08 assertion fails (actual 1, expected 2); selftest-judging-fixtures fails; behaviour probe E5 section differs",
    "green": "proof-audit-08 passes on the deduped tree; full proof suite 132/132 (CHROME_BIN set)",
    "issued": "2026-12-23 garden-pinned-batch-e"
+  },
+  {
+   "id": "drive257-quarantine-pr-limits-exempt",
+   "check": "scripts/gate-fixtures/run-fixtures.py",
+   "kind": "mutation",
+   "files": {
+    "scripts/gate-fixtures/run-fixtures.py": "99fef004e37b4a719bc0e4cf7a0da5857d648741314502fcbc403677dddf4eb1",
+    "scripts/check-pr-limits.py": "49adc8740a9c5da882db077a0c088972c7bffae811e1fcd48d0bf3a0324f3f25"
+   },
+   "mutation": "tests/quarantine.json dropped from GENERATED_EXEMPT in check-pr-limits.py",
+   "red": "gate fixtures exit 1 with exactly 1 failure: 'pr-limits: a long data line in the quarantine record is exempt from the line limit' (212 pass, 1 fail)",
+   "green": "full gate-fixtures suite green on the restored tree: 213 pass, 0 fail",
+   "issued": "2026-12-23 drive257-quarantine"
+  },
+  {
+   "id": "registry-sync-decouple-fixtures-r4",
+   "check": "scripts/gate-fixtures/run-fixtures.py",
+   "kind": "mutation",
+   "files": {
+    "scripts/gate-fixtures/run-fixtures.py": "99fef004e37b4a719bc0e4cf7a0da5857d648741314502fcbc403677dddf4eb1",
+    "scripts/sync-fix-checks.py": "d2178b8de7c617bf66ae14f847b52f41c1d9ff0c2841ec9a8a655b3e3cf12528"
+   },
+   "mutation": "scripts/sync-fix-checks.py restored to the pre-round whole-file stamp keying (canonical_registry_sha256 over the whole canonical registry file)",
+   "red": "gate fixtures at final bytes with the mutated sync script: 'push: an excluded-only canonical edit still pushes (registry sync gate decoupling)' got exit 1, want 0 - 212 pass, 1 fail",
+   "green": "gate-fixtures suite at final bytes: 213 pass, 0 fail",
+   "issued": "2026-12-23"
   }
  ]
 }
