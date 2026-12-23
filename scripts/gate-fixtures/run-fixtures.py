@@ -2213,6 +2213,22 @@ with tempfile.TemporaryDirectory() as td:
           "still refused (control)",
           run_limits(repo, b), 1)
 
+with tempfile.TemporaryDirectory() as td:
+    t = Path(td)
+    long_line = "x" * 300
+    repo, b = git_repo(t / "quarantinelimit", [("quar", {
+        "tests/quarantine.json":
+            '{"entries": ["' + long_line + '"]}\n'})])
+    check("pr-limits: a long data line in the quarantine record "
+          "is exempt from the line limit",
+          run_limits(repo, b), 0)
+    repo, b = git_repo(t / "otherlimit", [("other", {
+        "tests/other-record.json":
+            '{"entries": ["' + long_line + '"]}\n'})])
+    check("pr-limits: the same long line in a non-exempt data "
+          "file is still refused (control)",
+          run_limits(repo, b), 1)
+
 # ------------------------------------------------- worked examples
 # TESTING.md rule 6's proof cases, pinned to their observation needles.
 def needle_in(rel, *needles):
@@ -2236,6 +2252,6 @@ check("examples: migratePack's self-gate text stands at callee and caller alike"
       + needle_in("parts/create-packs.js",
                   "window.__userPacksReady.then(() => { migratePack(); })"), 0)
 
-total = 211
+total = 213
 print(f"gate fixtures: {total - len(failures)} pass, {len(failures)} fail")
 sys.exit(1 if failures else 0)

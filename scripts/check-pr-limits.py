@@ -26,10 +26,10 @@ Comment lines, by file type: '#' for .py/.yml/.yaml/.sh, '//',
 after the marker.
 
 GENERATED_EXEMPT files (the vendored registry, the two ledgers
-and their archives, the built page) are skipped by the
-line-length and comment rules:
-their lines are machine-written, and the limits govern
-hand-written lines. They are named here, not inferred.
+and their archives, the built page, the quarantine record) are
+skipped by the line-length and comment rules:
+their lines are machine-written or fixed data, and the limits
+govern hand-written lines. They are named here, not inferred.
 
 Usage:
   python3 scripts/check-pr-limits.py <root> --base <sha> [--labels a,b]
@@ -62,6 +62,8 @@ GENERATED_EXEMPT = {
     "hidden_files/fix-checks.json", "tests/mutation-receipts.json",
     "tests/sibling-census.json", "tests/archive/mutation-receipts.json",
     "tests/archive/sibling-census.json", "index.html", "sw.js",
+    # Quarantine entries quote check names exactly; the lines are data.
+    "tests/quarantine.json",
 }
 
 

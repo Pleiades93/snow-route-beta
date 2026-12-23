@@ -4,12 +4,12 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "4fceb517e8f673a3a53eabcf88517f7b64360dd1bf3628f35b9ed8b5a10c3e87",
+  "subset_sha256": "9a2ec38b1bc3c6eb91a09cd546bac5ef9eed7503330b1630c47efb4435e02587",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "included": 2101
+   "included": 2102
   }
  },
  "checks": [
@@ -18803,6 +18803,15 @@
    "fix_id": "drive254-poll-hardening-2026-12-21",
    "id": "drive254-check-names-pin",
    "type": "command_exit0"
+  },
+  {
+   "added": "2026-12-23",
+   "file": "scripts/check-pr-limits.py",
+   "fix": "drive257 quarantine round (2026-12-23, Andrew's delegated judgment): tests/quarantine.json sits in GENERATED_EXEMPT on the mutation-receipts precedent - it is a machine-read data record whose entries quote check names exactly (the drive257 R-sheet name is 289 chars), so its lines are data, not hand-written code. If this fails, the quarantine entry's own push is refused on a name line it cannot shorten or wrap.",
+   "fix_id": "drive257-quarantine-2026-12-23",
+   "id": "drive257-quarantine-pr-limits-exempt",
+   "pattern": "\"tests/quarantine.json\"",
+   "type": "grep_present"
   }
  ]
 }

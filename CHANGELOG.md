@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+- PR-limits judge (2026-12-23): tests/quarantine.json joins
+  GENERATED_EXEMPT in scripts/check-pr-limits.py, on the
+  mutation-receipts precedent. The quarantine record is a
+  machine-read data record: its entries quote check names
+  exactly (the drive257 R-sheet name is 289 chars), so its
+  lines are data, not hand-written code, and the 240-char
+  line limit cannot govern them. Probed in this round: a
+  gate fixture proves a long data line in the record is
+  exempt while the same line in a non-exempt file is still
+  refused, and dropping the path from the exempt list
+  reddens exactly that fixture (mutation receipt
+  drive257-quarantine-pr-limits-exempt). No app code or
+  behaviour change; this exemption is what lets the
+  drive257 quarantine entry land in the next PR.
 - Garden close-out (2026-12-23, Andrew's delegated judgment):
   the last 12 blocked clone-list entries are exempted by name -
   the keyframe pairs (17 scanner pairs: CSS cannot share a
