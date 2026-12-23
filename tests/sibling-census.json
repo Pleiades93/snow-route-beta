@@ -21958,6 +21958,90 @@
     "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
    },
    "issued": "2026-12-23 garden-pinned-batch-c"
+  },
+  {
+   "id": "garden-pinned-batch-d-2026-12-22",
+   "kind": "app",
+   "anchors": {
+    "elements": [
+     "selPop",
+     "selNote",
+     "selBtn",
+     "selAllBtn",
+     "selStatus",
+     "confirmPill"
+    ],
+    "functions": [],
+    "guards": []
+   },
+   "changed": [
+    "parts/head.html"
+   ],
+   "rows": [
+    {
+     "id": "theme:confirmPill",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #confirmPill has a day rule and a body.night rule",
+     "status": "covered",
+     "note": "the pill's own day and night rules are untouched; its .cfSub night rule folded into the grouped rule at the selStatus seat, and the .cfSub day rule is untouched. Census cfSub face identical before/after, day and night; proof-trim-glow-path-pills S4 greys check re-pinned to the grouped text, convicted by the #9aa0ab mutation."
+    },
+    {
+     "id": "theme:selAllBtn",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #selAllBtn has a day rule and a body.night rule",
+     "status": "covered",
+     "note": "its night rule folded into the grouped rule at the selBtn seat; its day rule (with the geometry) is untouched. Census selAllBtn face identical before/after, day and night; proof-trim-glow-path-pills S4 action check re-pinned to the grouped text, convicted by the #2fe0af mutation."
+    },
+    {
+     "id": "theme:selBtn",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #selBtn has a day rule and a body.night rule",
+     "status": "covered",
+     "note": "its night rule grouped with #selAllBtn's as one body at the selBtn seat; the day, .notdone and :disabled rules are untouched. Census selBtn faces (default, notdone, disabled) identical before/after, day and night - including the pre-existing quirk that a night disabled button keeps the mint (specificity), preserved exactly; proof-trim-glow-path-pills S4 action check re-pinned to the grouped text, convicted by the #2fe0af mutation."
+    },
+    {
+     "id": "theme:selNote",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #selNote has a day rule and a body.night rule",
+     "status": "covered",
+     "note": "the button's own day and night rules are untouched; its icon child's two rules (svg mint, img glyph) grouped into one '#selNote svg, #selNote img' rule. Census selNoteSvg, selNoteImg and selNoteBtn faces identical before/after, day and night; proof-selcard-note-move check C and proof-trim-glow-path-pills S4 note check re-pinned to the grouped text, convicted by the 17px mutation."
+    },
+    {
+     "id": "theme:selPop",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #selPop has a day rule and a body.night rule",
+     "status": "covered",
+     "note": "the pop-up's own day and night rules are untouched; three of its seats' night rules regrouped (selBtn with selAllBtn, selStatus with the confirm sub-line, the note icon's two forms into one). Every selPop census face identical before/after, day and night."
+    },
+    {
+     "id": "theme:selStatus",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #selStatus has a day rule and a body.night rule",
+     "status": "covered",
+     "note": "its night rule grouped with the confirm pill sub-line's as one body at the selStatus seat; its day rule is untouched. Census selStatus face identical before/after, day and night; proof-trim-glow-path-pills S4 greys check re-pinned to the grouped text, convicted by the #9aa0ab mutation."
+    }
+   ],
+   "files": {
+    "parts/app1.js": "80cc7c1e0ec78162761c1a7c6f32abea74344d8fc823635f18702a00b181a056",
+    "parts/app2.js": "18198c9d819db2dff8fd4d37f87e01d34d958cb5b9253976e91cbb289b6abc02",
+    "parts/app3.js": "49c73e78e1706948bdaba6b53a488c7a75231b6e7c766338c04a988513c5a6ec",
+    "parts/app4.js": "a0ef6e236ac70a170d9513b2b1ab9b8ff4f9f12904c1ec6f25d86dca71b19bbf",
+    "parts/app5.js": "bbe4116aff9602bdd35dedc5c909b8a7d0e43a5b7fdff1bf8634914ea7978c44",
+    "parts/brand-snow.js": "d7dcfb02c2c72c64cfcf85b1d49b0acd52a9a98f8ac956d4faa5969527cbc42e",
+    "parts/create-cache.js": "8d0e79fe4756db53410a9e1ba75e3a95265630b2a0c919b41fa1f5ec905e5f23",
+    "parts/create-citydata.js": "b674f7b1b2066d46ac79cdf20658d5ba71ec4b5e0616f0ef92853486080248e1",
+    "parts/create-fetch.js": "7c3688ffd0e8a83f88377548654d4c65c5e43c49fdf81c1945a208a161e65f7a",
+    "parts/create-packs.js": "9eb60f690959dfd3cf1e388497697a8bb36e455cc957f2dd9e0a2aba60e5de8f",
+    "parts/create-pick.js": "743de2b6f89613fdf49340cee6bd94e428a1a96abde3fa7e0b46f996f704b935",
+    "parts/create-save.js": "91f0ff790df9215079d43e9bba642bf226acd4fed5dbe31f8a16a3e4231c48bf",
+    "parts/data.js": "b0ba66e297ee43e1caa4339ee607775ebf38cfeafd5c15bd8c0efcc0fae75545",
+    "parts/engine.js": "34b83cf2e246ea353c1d0c68ccbc380bf8a3d5ddbc6398f75d86350445f823c4",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "93e2fde2eebc1adf633b3b6d3cf785960ff99b962e1910b8243d8edbc8928739",
+    "parts/head.html": "6b743362237f0a2103ffdca3a08ed2b3cd0fd7aec8263c0acd29e3afbcbdce03",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-12-23 garden-pinned-batch-d"
   }
  ]
 }

@@ -10116,6 +10116,58 @@
    "red": "proof-create-class-pills fails exactly its two sec checks; proof-green-half-road fails exactly its two R5 sec checks; the full proof suite fails only those two proofs (130/132); the registry fails exactly create-pills-crchip-sec-filled, create-pills-crpchip-sec-filled, green-half-road-proof, pill-ink-c-crchip and pill-ink-c-crpchip (2096/2101)",
    "green": "re-issue of garden-batch-c-pill-sec-bg after a formatting-only line wrap in proof-create-class-pills (240-char PR limit); the mutation observation is unchanged. proof-create-class-pills ALL PASS, proof-green-half-road ALL CHECKS PASS, proofs 132/132 and registry 2101/2101 on the final tree",
    "issued": "2026-12-23 garden-pinned-batch-c"
+  },
+  {
+   "id": "garden-batch-d-selcard-note-icon",
+   "check": "tests/proof/proof-selcard-note-move.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-selcard-note-move.mjs": "c0b55782ab47831d1eb3a2a666eb5cf7a5909098ba3203e45f37aae886cdfff0",
+    "parts/head.html": "6b743362237f0a2103ffdca3a08ed2b3cd0fd7aec8263c0acd29e3afbcbdce03"
+   },
+   "mutation": "the grouped note-icon rule in parts/head.html (#selNote svg, #selNote img) width 16px -> 17px",
+   "red": "proof-selcard-note-move FAIL C: the note button rule is byte-identical (34px ghost circle); suite 130/132 with only selcard + trim-glow red",
+   "green": "proof-selcard-note-move passes in full on the deduped tree; suite 132/132 (CHROME_BIN set)",
+   "issued": "2026-12-23 garden-pinned-batch-d"
+  },
+  {
+   "id": "garden-batch-d-trimglow-note-icon",
+   "check": "tests/proof/proof-trim-glow-path-pills.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-trim-glow-path-pills.mjs": "a45fed32ba755c2f37152f8813ec05fc947451ef9915f86f28e04bc63da58204",
+    "parts/head.html": "6b743362237f0a2103ffdca3a08ed2b3cd0fd7aec8263c0acd29e3afbcbdce03"
+   },
+   "mutation": "the grouped note-icon rule in parts/head.html (#selNote svg, #selNote img) width 16px -> 17px",
+   "red": "proof-trim-glow-path-pills FAIL S4 note button: 34px ghost circle, 16px icon, Look 2 ghosts per theme; suite 130/132 with only selcard + trim-glow red",
+   "green": "proof-trim-glow-path-pills passes in full on the deduped tree; suite 132/132 (CHROME_BIN set)",
+   "issued": "2026-12-23 garden-pinned-batch-d"
+  },
+  {
+   "id": "garden-batch-d-trimglow-night-mint",
+   "check": "tests/proof/proof-trim-glow-path-pills.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-trim-glow-path-pills.mjs": "a45fed32ba755c2f37152f8813ec05fc947451ef9915f86f28e04bc63da58204",
+    "parts/head.html": "6b743362237f0a2103ffdca3a08ed2b3cd0fd7aec8263c0acd29e3afbcbdce03"
+   },
+   "mutation": "the grouped night mint rule in parts/head.html (body.night #selPop #selBtn, body.night #selPop #selAllBtn) ink #2fe0ae -> #2fe0af",
+   "red": "proof-trim-glow-path-pills FAIL S4 action button: 42px, radius 11, mint tint day + night; Mark both sides shares it; suite 131/132 with only trim-glow red",
+   "green": "proof-trim-glow-path-pills passes in full on the deduped tree; suite 132/132 (CHROME_BIN set)",
+   "issued": "2026-12-23 garden-pinned-batch-d"
+  },
+  {
+   "id": "garden-batch-d-trimglow-night-grey",
+   "check": "tests/proof/proof-trim-glow-path-pills.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-trim-glow-path-pills.mjs": "a45fed32ba755c2f37152f8813ec05fc947451ef9915f86f28e04bc63da58204",
+    "parts/head.html": "6b743362237f0a2103ffdca3a08ed2b3cd0fd7aec8263c0acd29e3afbcbdce03"
+   },
+   "mutation": "the grouped night grey rule in parts/head.html (body.night #selStatus, body.night #confirmPill .cfSub) #9aa0aa -> #9aa0ab",
+   "red": "proof-trim-glow-path-pills FAIL S4 title 16px/800, sub-line 12px in the Look 2 greys; suite 131/132 with only trim-glow red",
+   "green": "proof-trim-glow-path-pills passes in full on the deduped tree; suite 132/132 (CHROME_BIN set)",
+   "issued": "2026-12-23 garden-pinned-batch-d"
   }
  ]
 }

@@ -144,18 +144,17 @@
   #selName { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #selName { font-size: 16px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #selStatus { font-size: 12px; color: #6f757f; margin-top: 1px; line-height: 1.35; }
-  body.night #selStatus { color: #9aa0aa; }
+  body.night #selStatus, body.night #confirmPill .cfSub { color: #9aa0aa; }
   /* the #selPop prefix is load-bearing: its generic button rule (1,0,1) beats a bare #selBtn (1,0,0) */
   #selPop #selBtn { flex: none; border: none; border-radius: 11px; padding: 0 12px; font-size: 14.5px; font-weight: 700; min-height: 42px; height: 42px; background: rgba(6,180,130,.13); color: #087a5b; }
-  body.night #selPop #selBtn { background: rgba(6,214,160,.15); color: #2fe0ae; }
+  body.night #selPop #selBtn, body.night #selPop #selAllBtn { background: rgba(6,214,160,.15); color: #2fe0ae; }
   #selPop #selBtn.notdone { background: rgba(194,47,36,.13); color: #b3271e; } /* the not-done state keeps its red, in the same tint form */
   body.night #selPop #selBtn.notdone { background: rgba(255,92,82,.16); color: #ff9d97; }
   #selPop #selBtn:disabled { background: rgba(120,128,140,.18); color: #8fa0b3; }
   /* the #selPop prefix is load-bearing: the generic rule (1,0,1) beats a bare #selNote (1,0,0) and squeezes the icon */
   #selPop #selNote { flex: none; width: 34px; min-height: 34px; height: 34px; border: none; border-radius: 999px; padding: 0; background: rgba(20,22,26,.05); color: #3c4149; }
   body.night #selPop #selNote { background: rgba(255,255,255,.06); color: #c9cdd4; }
-  #selNote svg { width: 16px; height: 16px; display: block; margin: auto; }
-  #selNote img { width: 16px; height: 16px; display: block; margin: auto; } /* the img form fills the svg form's 16px box; a separate rule so the pinned svg rule never moves */
+  #selNote svg, #selNote img { width: 16px; height: 16px; display: block; margin: auto; } /* the note icon's two forms (svg mint, img glyph) share the one 16px box */
   /* the stale-clean question lives on the shared confirmation pill; the suggestion offer is gone */
   #mapNote { position: fixed;
     left: calc(10px + var(--sal));
@@ -315,7 +314,6 @@
   @keyframes confirmOut { to { opacity: 0; transform: translate(-50%, -50%) translateY(10px) scale(.97); } } /* the pill moves in step with its backdrop: in on the open curve, out quicker on the close curve */
   #confirmPill .cfTitle { font-size: 16px; font-weight: 800; line-height: 1.3; } /* the pill title's own type (#selName, Look 2) */
   #confirmPill .cfSub { font-size: 12px; color: #6f757f; line-height: 1.35; } /* the pill sub-line's own type and grey (#selStatus) */
-  body.night #confirmPill .cfSub { color: #9aa0aa; }
   #confirmPill .cfRow { display: flex; gap: 5px; margin-top: 2px; }
   #confirmPill .cfRow button { flex: 1;
     border: none;
@@ -336,7 +334,6 @@
   #selPop button { border: 0; border-radius: 999px; padding: 7px 8px; font-size: 12px; font-weight: 700; cursor: pointer; touch-action: manipulation; min-height: 36px; white-space: nowrap; }
   /* Mark both sides wears the action button's mint tint and 42px, so both mark buttons share the one official green */
   #selPop #selAllBtn { background: rgba(6,180,130,.13); color: #087a5b; height: 42px; min-height: 42px; border-radius: 11px; font-size: 14.5px; padding: 0 12px; }
-  body.night #selPop #selAllBtn { background: rgba(6,214,160,.15); color: #2fe0ae; }
   /* Clear stays a ghost at 42px; its ink is the app's red, like every destructive action */
   #selPop #selClearBtn { background: transparent; color: #e63a2e; height: 42px; min-height: 42px; border-radius: 11px; font-size: 14.5px; padding: 0 10px; }
   #cancelStartBtn { position: absolute;

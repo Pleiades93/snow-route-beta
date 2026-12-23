@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- Garden pinned programme batch D (2026-12-23, Andrew's order):
+  the night/selection pinned clone pairs in head.html are grouped -
+  the note icon's svg and img rules into one, the two mark buttons'
+  night mint rule (body.night #selPop #selBtn with #selAllBtn), and
+  the status line's night grey with the confirm pill sub-line's
+  (body.night #selStatus with #confirmPill .cfSub). No behaviour
+  change - proven by a full computed-style census driving each seat
+  in the app's own states, day and night, diff empty (a night
+  disabled mark button keeps the mint on specificity, as before).
+  Proofs proof-selcard-note-move and proof-trim-glow-path-pills
+  re-pinned at full strength, each convicted by its own mutation.
+  Clone baseline 37 -> 34 pairs.
 - Garden pinned programme batch C (2026-12-23, Andrew's order):
   the create flow's pinned clone pairs in head.html are grouped -
   the two .crRowIn entrance rules, .crPSub with .crStripSub, the

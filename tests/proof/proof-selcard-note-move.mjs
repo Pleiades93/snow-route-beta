@@ -60,7 +60,7 @@ console.log('C - CSS: the flex title row; the 34px button and the 42px reserve u
   check('C: the note button rule is byte-identical (34px ghost circle)',
     head.includes('#selPop #selNote { flex: none; width: 34px; min-height: 34px; height: 34px;') &&
     head.includes('body.night #selPop #selNote { background: rgba(255,255,255,.06); color: #c9cdd4; }') &&
-    head.includes('#selNote svg { width: 16px; height: 16px;'));
+    head.includes('#selNote svg, #selNote img { width: 16px; height: 16px;'));
   check('C: the name keeps its nowrap/ellipsis rules', head.includes('#selName { font-size: 16px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }'));
   check('C: .selActs keeps its 42px reserve', head.includes('#selPop .selActs { display: flex; gap: 5px; align-items: center; min-height: 42px; }'));
   check('C: Complete entire road still flexes to the row width', head.includes('#selPop .selActs #selAllBtn, #selPop .selActs #selBtn, .m-btnRow .rmBtn { flex: 1; }'));

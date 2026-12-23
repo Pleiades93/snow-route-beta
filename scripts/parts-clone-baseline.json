@@ -95,10 +95,6 @@
       "parts/head.html/@media (prefers-reduced-motion: reduce)/.nbIco"
     ],
     [
-      "parts/head.html/#selNote img",
-      "parts/head.html/#selNote svg"
-    ],
-    [
       "parts/head.html/.crPrimary:disabled",
       "parts/head.html/@keyframes crSkelPulse/0%, 100%"
     ],
@@ -157,14 +153,6 @@
     [
       "parts/head.html/@keyframes splashBgOut/100%",
       "parts/head.html/@keyframes splashIconIn/from"
-    ],
-    [
-      "parts/head.html/body.night #confirmPill .cfSub",
-      "parts/head.html/body.night #selStatus"
-    ],
-    [
-      "parts/head.html/body.night #selPop #selAllBtn",
-      "parts/head.html/body.night #selPop #selBtn"
     ]
   ]
 }

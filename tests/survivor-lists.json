@@ -9792,6 +9792,45 @@
     "parts/head.html": "52f3959ced8867f28389067e7328440f43e50d4aed6984a5090b6e36bfab79e8"
    },
    "issued": "2026-12-23 garden-pinned-batch-c"
+  },
+  {
+   "id": "garden-pinned-batch-d-2026-12-22",
+   "kind": "cut",
+   "surface": "selection pop-up and confirmation pill seats (parts/head.html): the note button's icon, the two mark buttons' night tint, the status line and confirm sub-line night grey",
+   "cut": "three clone pairs grouped: the #selNote icon rules into one, the night mint rule for both mark buttons, the night grey rule for the status line and confirm sub-line",
+   "changed": [
+    "parts/head.html"
+   ],
+   "rows": [
+    {
+     "behaviour": "the note button's icon sits in a 16px box, centred, in whichever form the app writes it (inline svg or img glyph)",
+     "case": "C: the note button rule is byte-identical (34px ghost circle)",
+     "check": "tests/proof/proof-selcard-note-move.mjs",
+     "observes": "check C re-pinned to the grouped '#selNote svg, #selNote img' text; the 17px mutation reddened exactly it and trim-glow's note check; census icon faces identical before/after, day and night"
+    },
+    {
+     "behaviour": "the note button keeps its 34px ghost circle, 16px icon and per-theme ghost faces",
+     "case": "note button: 34px ghost circle, 16px icon, Look 2 ghosts per theme",
+     "check": "tests/proof/proof-trim-glow-path-pills.mjs",
+     "observes": "the S4 regex re-pinned to the grouped '#selNote svg, #selNote img' text; the 17px mutation reddened exactly this check and selcard check C; census selNote faces identical before/after, day and night"
+    },
+    {
+     "behaviour": "both mark buttons (Complete entire road, Mark both sides) wear the one mint tint at night",
+     "case": "action button: 42px, radius 11, mint tint day + night; Mark both sides shares it",
+     "check": "tests/proof/proof-trim-glow-path-pills.mjs",
+     "observes": "the S4 regex re-pinned to the grouped night mint text; the #2fe0af mutation reddened exactly this check; census selBtn (default, notdone, disabled) and selAllBtn faces identical before/after, day and night"
+    },
+    {
+     "behaviour": "the selection status line and the confirm pill's sub-line wear the same grey by day and the same lighter grey at night",
+     "case": "title 16px/800, sub-line 12px in the Look 2 greys",
+     "check": "tests/proof/proof-trim-glow-path-pills.mjs",
+     "observes": "the S4 regex re-pinned to the grouped night grey text; the #9aa0ab mutation reddened exactly this check; census selStatus and cfSub faces identical before/after, day and night"
+    }
+   ],
+   "files": {
+    "parts/head.html": "6b743362237f0a2103ffdca3a08ed2b3cd0fd7aec8263c0acd29e3afbcbdce03"
+   },
+   "issued": "2026-12-23 garden-pinned-batch-d"
   }
  ]
 }

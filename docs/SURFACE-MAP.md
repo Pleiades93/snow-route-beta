@@ -6,6 +6,17 @@ and the rule that governs it. Seeded from the snow surface census of
 surface change - briefs reference this map when a change touches a
 surface.
 
+Garden pinned programme batch D (2026-12-23) - The selection
+pop-up and confirmation pill's pinned clone pairs grouped under
+Andrew's order: the note button's icon rules (svg and img forms),
+the two mark buttons' night mint, the status line and confirm
+sub-line's night grey. A full computed-style census driving each
+seat in its own states (the note icon in both forms the app
+writes, the mark button default, not-done and disabled, day and
+night) read every face identical before and after; two proofs
+were re-pinned at full strength and mutation-convicted. No
+surface, element or behaviour changed.
+
 Garden pinned programme batch C (2026-12-23) - The create flow's
 pinned clone pairs grouped under Andrew's order: the city and
 pick result rows' entrance rule, the pick and strip sub-labels,

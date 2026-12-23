@@ -315,13 +315,13 @@ console.log('S4 - selection card Look 2 chrome; button says Complete entire road
   check('card is Look 2 night: the shared night black, hairline white border, black shadow',
     nightRule.includes('background: var(--card-solid)') && nightRule.includes('rgba(255,255,255,.07)') && nightRule.includes('0 8px 22px rgba(0,0,0,.4)'), nightRule.slice(0, 120));
   check('title 16px/800, sub-line 12px in the Look 2 greys',
-    /#selName \{ font-size: 16px; font-weight: 800;/.test(head) && /#selStatus \{ font-size: 12px; color: #6f757f;/.test(head) && /body\.night #selStatus \{ color: #9aa0aa; \}/.test(head));
+    /#selName \{ font-size: 16px; font-weight: 800;/.test(head) && /#selStatus \{ font-size: 12px; color: #6f757f;/.test(head) && /body\.night #selStatus, body\.night #confirmPill .cfSub \{ color: #9aa0aa; \}/.test(head));
   const btnRule = (head.match(/\n  #selPop #selBtn \{[^}]*\}/) || [''])[0];
   const allRule = (head.match(/\n  #selPop #selAllBtn \{[^}]*\}/) || [''])[0];
   const noteRule = (head.match(/#selPop #selNote \{[^}]*\}/) || [''])[0];
   check('action button: 42px, radius 11, mint tint day + night; Mark both sides shares it',
     btnRule.includes('height: 42px') && btnRule.includes('border-radius: 11px') && btnRule.includes('background: rgba(6,180,130,.13)') && btnRule.includes('color: #087a5b') &&
-    /body\.night #selPop #selBtn \{ background: rgba\(6,214,160,\.15\); color: #2fe0ae; \}/.test(head) &&
+    /body\.night #selPop #selBtn, body\.night #selPop #selAllBtn \{ background: rgba\(6,214,160,\.15\); color: #2fe0ae; \}/.test(head) &&
     allRule.includes('background: rgba(6,180,130,.13)') && allRule.includes('color: #087a5b') && allRule.includes('height: 42px'));
   check('the card button rules carry the load-bearing #selPop prefix (the generic rule would otherwise win)',
     head.includes('#selPop #selBtn {') && head.includes('#selPop #selAllBtn {') && head.includes('#selPop #selClearBtn {')
@@ -329,7 +329,7 @@ console.log('S4 - selection card Look 2 chrome; button says Complete entire road
   check('note button: 34px ghost circle, 16px icon, Look 2 ghosts per theme',
     noteRule.includes('width: 34px') && noteRule.includes('background: rgba(20,22,26,.05)') && noteRule.includes('color: #3c4149') &&
     /body\.night #selPop #selNote \{ background: rgba\(255,255,255,\.06\); color: #c9cdd4; \}/.test(head) &&
-    /#selNote svg \{ width: 16px; height: 16px;/.test(head));
+    /#selNote svg, #selNote img \{ width: 16px; height: 16px;/.test(head));
   check('the button reads Complete entire road (JS + resting markup)',
     app2.includes("b.textContent = 'Complete entire road'") && head.includes('<button id="selBtn">Complete entire road</button>'));
   check("'Mark completed' is retired from every part", !head.includes('Mark completed') && !app2.includes('Mark completed')
