@@ -103,3 +103,29 @@ test('refused plans stay silent, preserve the import lock and permit a later val
   await api.importBackup(null);
   assert.deepEqual(applied,[2]);
 });
+
+test('a referenced photo missing from the package is counted for the restore report', async () => {
+  const calls = [], warnings = [], text = {value:'{"id":"paste"}'};
+  const code = section(4,'let restoreInFlight = false;', "$('xImp').addEventListener");
+  const api = Function('$','PERSIST','showBanner','zipRead','restoreBackup','backupPhotoIds','phGet','UP_READ_FAILED',code+';return {importBackup}')(
+    ()=>text,{fenced:()=>false},(...args)=>warnings.push(args),async file=>file.members,
+    async (obj,photos,missing)=>calls.push([obj.id,missing]),obj=>obj.ids || [],
+    async id=> id === 'kept' ? {id, blob:new Blob(['x'])} : null, {});
+  const pkg = (id,ids,members) => { const f = new Blob(['PK']);
+    f.members = new Map([['snowroute-backup.json',new Blob([JSON.stringify({id,ids})])],...members]); return f; };
+  await api.importBackup(pkg('z',['gone','kept','alsogone'],[['photos/kept.jpg',new Blob(['k'])]]));
+  await api.importBackup(pkg('y',['kept'],[]));
+  assert.deepEqual(calls,[['z',2],['y',0]]);
+  assert.equal(warnings.length,0);
+});
+
+test('the backup reader refuses a package with a repeated member name', async () => {
+  const source = readFileSync('parts/app4.js','utf8');
+  const table = source.slice(source.indexOf('const ZIP_CRC_TABLE'), source.indexOf('function zipCrc('));
+  const code = table + section(4,'function zipCrc(', 'function backupObj()');
+  const {zipWrite,zipRead} = Function(code+';return {zipWrite,zipRead}')();
+  const good = await zipWrite([{name:'photos/p1.jpg',data:new Blob(['one'])},{name:'snowroute-backup.json',data:new Blob(['{}'])}]);
+  assert.ok(await zipRead(good));
+  const dup = await zipWrite([{name:'photos/p1.jpg',data:new Blob(['one'])},{name:'photos/p1.jpg',data:new Blob(['two'])}]);
+  assert.equal(await zipRead(dup), null);
+});

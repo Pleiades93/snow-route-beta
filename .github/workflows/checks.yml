@@ -284,6 +284,8 @@ jobs:
           git -C "$GITHUB_WORKSPACE" diff --exit-code -- parts/pmstyles.js
       - name: Service worker tests
         run: node tests/sw.test.mjs
+      - name: Route identity, session integrity and device-audit suites (1.342 assessment - previously manual-only)
+        run: node --test tests/route-identity.mjs tests/session-integrity.mjs tests/device-audit.mjs
       - name: "Runner self-test (verdicts: exit code, timeout, result block)"
         run: node tests/browser/selftest-runner.mjs
       - name: "Cleanup self-test (orphan browsers: throw + timeout paths)"

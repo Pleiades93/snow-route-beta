@@ -197,6 +197,38 @@
   clip axis factory), and seven CSS rule pairs ride grouped
   selectors. No behaviour change.
 
+## Beta 1.344 — 2026-12-23
+
+- Fixes from the 1.342 post-merge assessment, all confirmed
+  against the current build before fixing. Deleting a route
+  is now compare-and-delete: the stored definition must
+  still be the one the picker row shows, in one transaction,
+  and a delete whose check read fails is reported as
+  unverified with the list refreshed from the store - a
+  stale row can no longer delete a replaced route or its
+  saved data, and a committed delete is never reported as
+  "not deleted".
+- Deleting a live photo saves the note change first and
+  deletes the file only after the save commits; a failed
+  save keeps the file and the reference (the archived
+  delete already worked this way).
+- GPS reacquisition confirmation now needs a real time
+  margin: a fix measured less than a second after the
+  candidate cannot confirm it, so one measurement delivered
+  twice earns no coverage (distance was already protected).
+- Offline map status counts only files whose contents it
+  actually read in the same pass: missing files report as
+  gaps, unreadable ones as Unverified, never as downloaded.
+- Restoring a backup now reports referenced photos that
+  are in neither the package nor the phone, and a package
+  with a repeated file name is refused outright.
+- Test machinery: the street-geometry proof now checks
+  independent golden records (Route 5W: 7 boundary and 8
+  dead-end records) plus hand-computed fixtures, so an
+  emptied geometry helper fails it; the route-identity,
+  session-integrity and device-audit suites run in CI.
+- Plus 11 maintenance PRs since Beta 1.343.
+
 ## Beta 1.343 — 2026-12-21
 
 - GPS recovery: when the signal goes weak and comes back far

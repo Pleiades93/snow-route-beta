@@ -4,6 +4,7 @@
 
 Run `node --test tests/session-integrity.mjs` for save ordering,
 Finish decisions, overlapping imports, silent refusals and failed history edits.
+The suite also runs in CI (the build-and-test job) on every pull request.
 Drive147 persists seeded history before reloading. R1–R9 exercise
 loadRouteState with a marked or cleared board, an earlier archive
 and missing identities. R10 checks runId separately from startedAt.
@@ -19,6 +20,7 @@ Use two tabs sharing one profile and reopen before editing again.
 
 Run `node --test tests/route-identity.mjs` for unseen pack collisions,
 legacy read failure, incomplete wipes and overlapping deletions.
+The suite also runs in CI (the build-and-test job) on every pull request.
 On a disposable profile save three routes, delete two in quick
 succession, then reopen and verify the third route and its notes.
 

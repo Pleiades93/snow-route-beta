@@ -870,6 +870,27 @@ gap. The dot and trail render exactly as before.
 Follow-up at the same head: no surface change; the
 recovery proof rides the shared GPS proof harness.
 
+ASSESSMENT FIXES (Beta 1.344, 2026-12-23): no surface,
+element or snow status changed. Behaviour only, in
+four places the picker and sheets already had: a
+stale route delete now re-reads the saved list
+instead of removing a replaced route (the delete
+confirm keeps its shape; the banner says the list
+was refreshed), a live photo delete saves before it
+deletes, offline Status counts only files it
+actually read (Partial and Unverified lines already
+existed), and a restore reports photos the backup
+did not contain in the same report the route skips
+already use. The GPS confirmation margin (1 s
+between measured fixes) changes no rendering.
+Review follow-up at the same head: the delete
+compare now uses the picker's own normalized form
+and the picker refresh reuses the boot merge, so
+legacy copies keep their boot precedence; still
+no surface change. Second follow-up: the refresh
+rebuilds every created row, so a route deleted
+from both homes stays gone after a refresh.
+
 ## The snow rule (one rule, app-wide)
 
 Andrew, 2026-11-26: every blue menu has the snow, no exceptions.

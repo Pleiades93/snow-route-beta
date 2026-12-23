@@ -16,8 +16,8 @@ function scenario(failedReads = 0) {
     const SHIPPED_PACK_IDS = new Set(['5w']), activeRoute = null, routeLoaded = true;
     const showBanner = (...args) => banners.push(args), idEq = id => p => p.id === id;
     const $ = () => ({value:'North'}), draft = {primaries:[],osmNames:{}}, crCov = null;
-    const crFilteredRoads = () => ({}), normalizePack = () => ({ok:true,pack:{name:'North'}});
-    const lsSet = (k,v) => !!slots.set(k,v), lsDel = k => slots.delete(k);
+    const crFilteredRoads = () => ({ 'Main St': [[[43, -79], [43.001, -79]]] });
+    const lsSet = (k,v) => !!slots.set(k,v), lsDel = k => slots.delete(k), lsGet = k => slots.get(k) ?? null;
     const USERPACKS_KEY = 'legacy', localStorage = {getItem:k=>slots.get(k) ?? null};
     const rawRead = localStorage.getItem, RAW_READ_FAILED = {};
     const txDel = k => { if (k === 'north.notes') return {ok:false}; slots.delete(k); return {ok:true}; };
@@ -26,22 +26,33 @@ function scenario(failedReads = 0) {
     const showRmPane = noop, LS_GLOBAL = {}, preloadUrlList = () => [], packTileUrls = () => new Set();
     const upTx = async (mode,f) => {
       const req = f({
-        getAll:()=>[], add:r=>db.has(r.id)?UP_TX_FAILED:db.set(r.id,r),
+        getAll:()=>[...db.values()], add:r=>db.has(r.id)?UP_TX_FAILED:db.set(r.id,r),
         put:r=>db.set(r.id,r), delete:k=>db.delete(k),
         get:k=>mode === 'readwrite' ? {result:db.get(k)} : failedReads-- > 0 ? UP_TX_FAILED : db.get(k)
       });
       if (req?.onsuccess) { req.onsuccess(); return req.result; }
       return req;
     };
+    ${section('app1','const MLAT', '\n')}
+    ${section('app1','const PACK_FIELDS', '\n')}
+    ${section('app1','const PACK_NAME_MAX', '\n')}
+    ${section('app1','const PACK_STREETS_MAX', '\n')}
+    ${section('app1','const PACK_TILENAME_MAX', '\n')}
+    ${section('app1','const PACK_BOX_MAX_DEG', '\n')}
+    ${section('app1','function distM(', '\n')}
+    ${section('app1','function computeRouteBox(')}
     ${section('create-packs','function readUserPacks()', '// ===== created routes')}
+    ${section('create-packs','function normalizePack(')}
+    ${section('create-packs','function mergeUserPacks()')}
     ${section('create-packs','const UP_READ_FAILED', 'function upIdbOpen')}
-    ${section('create-packs','async function upGetAll()', 'async function upDel(id)')}
-    ${section('create-packs','async function upDel(id)')}
+    ${section('create-packs','async function upGetAll()', 'async function upDel(id, expected)')}
+    ${section('create-packs','async function upDel(id, expected)', '// ===== photo files')}
     ${section('create-packs','function uniqueRouteId')}
     ${section('create-save','let crSaveInFlight')}
     ${section('app5','function unloadRouteToBoot', 'function askDeleteRoute')}
     ${section('create-packs','async function initUserPacks')}
-    return {init:initUserPacks,save:saveDraftRoute,remove:deleteRoute,upPut};
+    ${section('create-packs','async function refreshPickerFromStore')}
+    return {init:initUserPacks,boot:mergeUserPacks,save:saveDraftRoute,remove:deleteRoute,upPut,upDel,refresh:refreshPickerFromStore};
   `);
   return {db,slots,routes,banners,...init(db,slots,routes,banners,failedReads)};
 }
@@ -139,4 +150,77 @@ test('a valid legacy route still reserves its name', async () => {
   await save();
   assert.equal(db.size,0);
   assert.equal(JSON.parse(slots.get('legacy')).north.name,'Existing');
+});
+
+test('a stale picker delete leaves a replacement route and its data untouched', async () => {
+  const {db,routes,slots,remove,banners} = scenario();
+  const replacement = {id:'north',name:'North',roads:{'Main St':[[[43,-79],[43.002,-79]]]}};
+  db.set('north',replacement);
+  routes.push({id:'north',name:'North',roads:{'Main St':[[[43,-79],[43.001,-79]]]}});
+  slots.set('legacy',JSON.stringify({north:replacement}));
+  slots.set('north.notes','replacement notes');
+  await remove('north');
+  assert.deepEqual(db.get('north'),replacement);
+  assert.equal(slots.get('north.notes'),'replacement notes');
+  assert.equal(routes.length,1);
+  assert.equal(banners[0][0],'Route not deleted');
+});
+
+test('a delete whose verification read fails is reported unverified, never as not-deleted', async () => {
+  const {db,routes,slots,remove,banners} = scenario(1);
+  const pack = {id:'north',name:'Original',roads:{'Main St':[[[43,-79],[43.001,-79]]]}};
+  db.set('north',pack);
+  routes.push({...pack});
+  slots.set('legacy',JSON.stringify({north:pack}));
+  await remove('north');
+  assert.equal(banners[0][0],'Delete not verified');
+  assert.equal(db.has('north'),false);
+  assert.equal(routes.length,1); // the legacy home still holds the route: the refreshed row is its legacy copy
+});
+
+test('an unverified delete with no legacy copy leaves no row after the refresh', async () => {
+  const {db,routes,remove,banners} = scenario(1);
+  db.set('north',{id:'north',name:'Original'});
+  routes.push({id:'north',name:'Original'});
+  await remove('north');
+  assert.equal(banners[0][0],'Delete not verified');
+  assert.equal(db.has('north'),false);
+  assert.equal(routes.length,0);
+});
+
+test('deleting the exact stored definition still removes it and wipes its slots', async () => {
+  const {db,routes,slots,remove,banners} = scenario();
+  db.set('south',{id:'south',name:'South',roads:{A:[9,9]}});
+  routes.push({id:'south',name:'South',roads:{A:[9,9]}});
+  slots.set('legacy',JSON.stringify({south:{id:'south',name:'South',roads:{A:[9,9]}}}));
+  slots.set('south.notes','old notes');
+  await remove('south');
+  assert.equal(db.has('south'),false);
+  assert.equal(slots.has('south.notes'),false);
+  assert.equal(routes.length,0);
+  assert.equal(banners.length,0);
+});
+
+test('a raw legacy record deletes against its own normalized picker row', async () => {
+  const {db,routes,slots,remove,banners,init,boot} = scenario();
+  const raw = {name:'Raw Route',roads:{'Main St':[[[43,-79],[43.001,-79]]]}};
+  slots.set('legacy',JSON.stringify({raw}));
+  boot();
+  await init();
+  assert.equal(routes.length,1);
+  assert.ok(db.has('raw'));
+  await remove('raw');
+  assert.equal(db.has('raw'),false);
+  assert.equal(routes.length,0);
+  assert.equal(banners.length,0);
+});
+
+test('a picker refresh keeps the legacy definition where legacy and store differ', async () => {
+  const {db,routes,slots,refresh} = scenario();
+  db.set('dual',{id:'dual',name:'Store Copy',roads:{'Main St':[[[43,-79],[43.001,-79]]]}});
+  slots.set('legacy',JSON.stringify({dual:{name:'Legacy Copy',roads:{'Main St':[[[43,-79],[43.002,-79]]]}}}));
+  routes.push({id:'dual',name:'Store Copy'});
+  await refresh();
+  assert.equal(routes.length,1);
+  assert.equal(routes[0].name,'Legacy Copy');
 });

@@ -23,7 +23,7 @@ check('a request reads as its url', f({ url: 'https://tiles.example/z14/x/y.png'
 check('other properties on the request do not leak in', f({ url: 'a', method: 'GET', headers: {} }) === 'a');
 check('an empty url reads empty, never a substitute', f({ url: '' }) === '');
 
-check('the status census maps requests through the reader', app4.includes('const have = new Set(reqs.map(reqUrl));'));
+check('the status census maps requests through the reader', app4.includes('verified.add(reqUrl(req));'));
 check('the migration census maps requests through the reader', app5.includes('const rUrls = rk.map(reqUrl);'));
 check('the migration fingerprint maps requests through the reader', app5.includes('packCensusFingerprint(fk.map(reqUrl))'));
 

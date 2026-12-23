@@ -22190,6 +22190,632 @@
     "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
    },
    "issued": "2026-12-23 garden-pinned-batch-e"
+  },
+  {
+   "id": "assessment-fixes-2026-12-23",
+   "kind": "app",
+   "anchors": {
+    "elements": [],
+    "functions": [
+     "upDel",
+     "refreshPickerFromStore",
+     "deleteRoute",
+     "deleteLivePhoto",
+     "acceptFix",
+     "packState",
+     "zipRead",
+     "importBackup",
+     "restoreBackup"
+    ],
+    "guards": []
+   },
+   "changed": [
+    "parts/app3.js,parts/app4.js,parts/app5.js,parts/create-packs.js,parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "id": "caller:acceptFix:parts/app3.js:startGps",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - acceptFix() is called from startGps in parts/app3.js",
+     "status": "covered",
+     "note": "acceptFix's only caller; the confirmation-margin change is internal to acceptFix. proof-audit-04 passes with the new 1 ms case; the adjudicator's stage-gps sequences re-run on the fixed tree (case C no longer credits)."
+    },
+    {
+     "id": "caller:deleteLivePhoto:parts/app3.js:renderPhotoSection",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - deleteLivePhoto() is called from renderPhotoSection in parts/app3.js",
+     "status": "covered",
+     "note": "the one delete callback built here serves both the photo tile and the preview's armed delete (ctx.del). proof-audit-07's order block pins save-before-bytes; drive253 41/41 and drive254 23/23 pass."
+    },
+    {
+     "id": "caller:deleteRoute:parts/app5.js:askDeleteRoute",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - deleteRoute() is called from askDeleteRoute in parts/app5.js",
+     "status": "covered",
+     "note": "the confirm door is unchanged; it still hands the picker's pack to deleteRoute, which now passes it to upDel as the expected definition. route-identity 12/12 covers the outcomes."
+    },
+    {
+     "id": "caller:importBackup:parts/app4.js:doRestore",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - importBackup() is called from doRestore in parts/app4.js",
+     "status": "covered",
+     "note": "the paste path passes no file, so photos stays null and the missing-photo count stays 0 by construction. session-integrity paste tests pass unchanged."
+    },
+    {
+     "id": "caller:importBackup:parts/app4.js:xFile:change",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - importBackup() is called from xFile:change in parts/app4.js",
+     "status": "covered",
+     "note": "the file path is where the missing-photo count is computed (referenced minus package members minus phGet-verified local copies). session-integrity's new test counts 2 missing and 0 when a local copy satisfies the reference."
+    },
+    {
+     "id": "caller:packState:parts/app4.js:renderStatus",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - packState() is called from renderStatus in parts/app4.js",
+     "status": "covered",
+     "note": "renderStatus is packState's only caller and consumes the same result shape (total, cached, bytes, complete, countsByRoute). proof-audit-03 passes including the new fault block; drive200 29/29 and drive232 20/20 pass."
+    },
+    {
+     "id": "caller:refreshPickerFromStore:parts/app5.js:deleteRoute",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - refreshPickerFromStore() is called from deleteRoute in parts/app5.js",
+     "status": "covered",
+     "note": "its only caller: deleteRoute's changed/unverified outcomes. route-identity exercises both: the stale-replacement test (picker re-syncs, replacement row stays) and the unverified test (honest banner)."
+    },
+    {
+     "id": "caller:restoreBackup:parts/app4.js:importBackup",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - restoreBackup() is called from importBackup in parts/app4.js",
+     "status": "covered",
+     "note": "the doorway gains a third argument threaded plan to execute; the same-tick contract is unchanged (registry probe arch8-restore-doorway re-pinned to the new line, convicted on the old tree). session-integrity's refusal/lock tests pass."
+    },
+    {
+     "id": "caller:upDel:parts/app4.js:packsWritten",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - upDel() is called from packsWritten in parts/app4.js",
+     "status": "covered",
+     "note": "the restore rollback now compare-deletes against the pack this restore wrote and counts only the 'deleted' outcome as success. drive162 (rollback bytes) 13/13 passes; drive242 16/16 passes."
+    },
+    {
+     "id": "caller:upDel:parts/app5.js:deleteRoute",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - upDel() is called from deleteRoute in parts/app5.js",
+     "status": "covered",
+     "note": "compare-and-delete with the picker's pack as expected. route-identity 12/12: stale replacement untouched, unverified reported honestly, exact delete still wipes. Drives calling upDel with no expected pack keep the old delete-any behaviour (drive150/163/183 pass)."
+    },
+    {
+     "id": "caller:zipRead:parts/app4.js:importBackup",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - zipRead() is called from importBackup in parts/app4.js",
+     "status": "covered",
+     "note": "a repeated member name returns null, which importBackup already treats as a refused package (silent, Beta 1.296). session-integrity's new zip test: a duplicate-name package built with the app's own writer is refused; a clean package reads."
+    }
+   ],
+   "files": {
+    "parts/app1.js": "55c653c940804658808f4210b2edcd4327e6229d5afde10ad68669513622657a",
+    "parts/app2.js": "5ea8f53cf7fb97d7fe9c5984ef95d6c92d0e21d25c54bb097c16a488ead8fdaa",
+    "parts/app3.js": "06bf5aa8c7a74da231e2bd5a7c277d3ac78d928fd36220a5782b59e49bc9e8a1",
+    "parts/app4.js": "b2c7db3923b7880a26064343323f8c837c50e8039c196b2b924e4491edeb46d5",
+    "parts/app5.js": "51a5c8ec78fb417757fe37c2f2385ee62bb7cf7b68d0e30d99dbea91c38ae9f6",
+    "parts/brand-snow.js": "d7dcfb02c2c72c64cfcf85b1d49b0acd52a9a98f8ac956d4faa5969527cbc42e",
+    "parts/create-cache.js": "8d0e79fe4756db53410a9e1ba75e3a95265630b2a0c919b41fa1f5ec905e5f23",
+    "parts/create-citydata.js": "b674f7b1b2066d46ac79cdf20658d5ba71ec4b5e0616f0ef92853486080248e1",
+    "parts/create-fetch.js": "74f049d7f8163aad48c7c4fc0e3e7112fddfa7be827b038a9a6ececf4a1203be",
+    "parts/create-packs.js": "01a8c5cd400fb9aa69e21ea694ce28980d8106069fe2a0c9e570a638020d1460",
+    "parts/create-pick.js": "743de2b6f89613fdf49340cee6bd94e428a1a96abde3fa7e0b46f996f704b935",
+    "parts/create-save.js": "91f0ff790df9215079d43e9bba642bf226acd4fed5dbe31f8a16a3e4231c48bf",
+    "parts/data.js": "b0ba66e297ee43e1caa4339ee607775ebf38cfeafd5c15bd8c0efcc0fae75545",
+    "parts/engine.js": "34b83cf2e246ea353c1d0c68ccbc380bf8a3d5ddbc6398f75d86350445f823c4",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "bceab476079973ffedf3a2c99b2448b1e78e16ffec85de21e6d127ed33dda7ab",
+    "parts/head.html": "6b743362237f0a2103ffdca3a08ed2b3cd0fd7aec8263c0acd29e3afbcbdce03",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-12-23 assessment-fixes-1344"
+  },
+  {
+   "id": "assessment-fixes-2026-12-23-r2",
+   "kind": "app",
+   "anchors": {
+    "elements": [],
+    "functions": [
+     "upDel",
+     "refreshPickerFromStore",
+     "deleteRoute",
+     "deleteLivePhoto",
+     "acceptFix",
+     "packState",
+     "zipRead",
+     "importBackup",
+     "restoreBackup"
+    ],
+    "guards": []
+   },
+   "changed": [
+    "parts/app3.js",
+    "parts/app4.js",
+    "parts/app5.js",
+    "parts/create-packs.js",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "id": "caller:acceptFix:parts/app3.js:startGps",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - acceptFix() is called from startGps in parts/app3.js",
+     "status": "covered",
+     "note": "acceptFix's only caller; the confirmation-margin change is internal to acceptFix. proof-audit-04 passes with the new 1 ms case; the adjudicator's stage-gps sequences re-run on the fixed tree (case C no longer credits)."
+    },
+    {
+     "id": "caller:deleteLivePhoto:parts/app3.js:renderPhotoSection",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - deleteLivePhoto() is called from renderPhotoSection in parts/app3.js",
+     "status": "covered",
+     "note": "the one delete callback built here serves both the photo tile and the preview's armed delete (ctx.del). proof-audit-07's order block pins save-before-bytes; drive253 41/41 and drive254 23/23 pass."
+    },
+    {
+     "id": "caller:deleteRoute:parts/app5.js:askDeleteRoute",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - deleteRoute() is called from askDeleteRoute in parts/app5.js",
+     "status": "covered",
+     "note": "the confirm door is unchanged; it still hands the picker's pack to deleteRoute, which now passes it to upDel as the expected definition. route-identity 12/12 covers the outcomes."
+    },
+    {
+     "id": "caller:importBackup:parts/app4.js:doRestore",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - importBackup() is called from doRestore in parts/app4.js",
+     "status": "covered",
+     "note": "the paste path passes no file, so photos stays null and the missing-photo count stays 0 by construction. session-integrity paste tests pass unchanged."
+    },
+    {
+     "id": "caller:importBackup:parts/app4.js:xFile:change",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - importBackup() is called from xFile:change in parts/app4.js",
+     "status": "covered",
+     "note": "the file path is where the missing-photo count is computed (referenced minus package members minus phGet-verified local copies). session-integrity's new test counts 2 missing and 0 when a local copy satisfies the reference."
+    },
+    {
+     "id": "caller:packState:parts/app4.js:renderStatus",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - packState() is called from renderStatus in parts/app4.js",
+     "status": "covered",
+     "note": "renderStatus is packState's only caller and consumes the same result shape (total, cached, bytes, complete, countsByRoute). proof-audit-03 passes including the new fault block; drive200 29/29 and drive232 20/20 pass."
+    },
+    {
+     "id": "caller:refreshPickerFromStore:parts/app5.js:deleteRoute",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - refreshPickerFromStore() is called from deleteRoute in parts/app5.js",
+     "status": "covered",
+     "note": "its only caller: deleteRoute's changed/unverified outcomes. route-identity exercises both: the stale-replacement test (picker re-syncs, replacement row stays) and the unverified test (honest banner)."
+    },
+    {
+     "id": "caller:restoreBackup:parts/app4.js:importBackup",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - restoreBackup() is called from importBackup in parts/app4.js",
+     "status": "covered",
+     "note": "the doorway gains a third argument threaded plan to execute; the same-tick contract is unchanged (registry probe arch8-restore-doorway re-pinned to the new line, convicted on the old tree). session-integrity's refusal/lock tests pass."
+    },
+    {
+     "id": "caller:upDel:parts/app4.js:packsWritten",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - upDel() is called from packsWritten in parts/app4.js",
+     "status": "covered",
+     "note": "the restore rollback now compare-deletes against the pack this restore wrote and counts only the 'deleted' outcome as success. drive162 (rollback bytes) 13/13 passes; drive242 16/16 passes."
+    },
+    {
+     "id": "caller:upDel:parts/app5.js:deleteRoute",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - upDel() is called from deleteRoute in parts/app5.js",
+     "status": "covered",
+     "note": "compare-and-delete with the picker's pack as expected. route-identity 12/12: stale replacement untouched, unverified reported honestly, exact delete still wipes. Drives calling upDel with no expected pack keep the old delete-any behaviour (drive150/163/183 pass)."
+    },
+    {
+     "id": "caller:zipRead:parts/app4.js:importBackup",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - zipRead() is called from importBackup in parts/app4.js",
+     "status": "covered",
+     "note": "a repeated member name returns null, which importBackup already treats as a refused package (silent, Beta 1.296). session-integrity's new zip test: a duplicate-name package built with the app's own writer is refused; a clean package reads."
+    }
+   ],
+   "files": {
+    "parts/app1.js": "55c653c940804658808f4210b2edcd4327e6229d5afde10ad68669513622657a",
+    "parts/app2.js": "5ea8f53cf7fb97d7fe9c5984ef95d6c92d0e21d25c54bb097c16a488ead8fdaa",
+    "parts/app3.js": "06bf5aa8c7a74da231e2bd5a7c277d3ac78d928fd36220a5782b59e49bc9e8a1",
+    "parts/app4.js": "b2c7db3923b7880a26064343323f8c837c50e8039c196b2b924e4491edeb46d5",
+    "parts/app5.js": "51a5c8ec78fb417757fe37c2f2385ee62bb7cf7b68d0e30d99dbea91c38ae9f6",
+    "parts/brand-snow.js": "d7dcfb02c2c72c64cfcf85b1d49b0acd52a9a98f8ac956d4faa5969527cbc42e",
+    "parts/create-cache.js": "8d0e79fe4756db53410a9e1ba75e3a95265630b2a0c919b41fa1f5ec905e5f23",
+    "parts/create-citydata.js": "b674f7b1b2066d46ac79cdf20658d5ba71ec4b5e0616f0ef92853486080248e1",
+    "parts/create-fetch.js": "74f049d7f8163aad48c7c4fc0e3e7112fddfa7be827b038a9a6ececf4a1203be",
+    "parts/create-packs.js": "01a8c5cd400fb9aa69e21ea694ce28980d8106069fe2a0c9e570a638020d1460",
+    "parts/create-pick.js": "743de2b6f89613fdf49340cee6bd94e428a1a96abde3fa7e0b46f996f704b935",
+    "parts/create-save.js": "91f0ff790df9215079d43e9bba642bf226acd4fed5dbe31f8a16a3e4231c48bf",
+    "parts/data.js": "b0ba66e297ee43e1caa4339ee607775ebf38cfeafd5c15bd8c0efcc0fae75545",
+    "parts/engine.js": "34b83cf2e246ea353c1d0c68ccbc380bf8a3d5ddbc6398f75d86350445f823c4",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "bceab476079973ffedf3a2c99b2448b1e78e16ffec85de21e6d127ed33dda7ab",
+    "parts/head.html": "6b743362237f0a2103ffdca3a08ed2b3cd0fd7aec8263c0acd29e3afbcbdce03",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-12-23 assessment-fixes-1344"
+  },
+  {
+   "id": "assessment-fixes-2026-12-23-r3",
+   "kind": "app",
+   "anchors": {
+    "elements": [],
+    "functions": [
+     "upDel",
+     "refreshPickerFromStore",
+     "deleteRoute",
+     "deleteLivePhoto",
+     "acceptFix",
+     "packState",
+     "zipRead",
+     "importBackup",
+     "restoreBackup"
+    ],
+    "guards": []
+   },
+   "changed": [
+    "parts/app3.js",
+    "parts/app4.js",
+    "parts/app5.js",
+    "parts/create-packs.js",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "id": "caller:acceptFix:parts/app3.js:startGps",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - acceptFix() is called from startGps in parts/app3.js",
+     "status": "covered",
+     "note": "acceptFix's only caller; the confirmation-margin change is internal to acceptFix. proof-audit-04 passes with the new 1 ms case; the adjudicator's stage-gps sequences re-run on the fixed tree (case C no longer credits)."
+    },
+    {
+     "id": "caller:deleteLivePhoto:parts/app3.js:renderPhotoSection",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - deleteLivePhoto() is called from renderPhotoSection in parts/app3.js",
+     "status": "covered",
+     "note": "the one delete callback built here serves both the photo tile and the preview's armed delete (ctx.del). proof-audit-07's order block pins save-before-bytes; drive253 41/41 and drive254 23/23 pass."
+    },
+    {
+     "id": "caller:deleteRoute:parts/app5.js:askDeleteRoute",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - deleteRoute() is called from askDeleteRoute in parts/app5.js",
+     "status": "covered",
+     "note": "the confirm door is unchanged; it still hands the picker's pack to deleteRoute, which now passes it to upDel as the expected definition. route-identity 12/12 covers the outcomes."
+    },
+    {
+     "id": "caller:importBackup:parts/app4.js:doRestore",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - importBackup() is called from doRestore in parts/app4.js",
+     "status": "covered",
+     "note": "the paste path passes no file, so photos stays null and the missing-photo count stays 0 by construction. session-integrity paste tests pass unchanged."
+    },
+    {
+     "id": "caller:importBackup:parts/app4.js:xFile:change",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - importBackup() is called from xFile:change in parts/app4.js",
+     "status": "covered",
+     "note": "the file path is where the missing-photo count is computed (referenced minus package members minus phGet-verified local copies). session-integrity's new test counts 2 missing and 0 when a local copy satisfies the reference."
+    },
+    {
+     "id": "caller:packState:parts/app4.js:renderStatus",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - packState() is called from renderStatus in parts/app4.js",
+     "status": "covered",
+     "note": "renderStatus is packState's only caller and consumes the same result shape (total, cached, bytes, complete, countsByRoute). proof-audit-03 passes including the new fault block; drive200 29/29 and drive232 20/20 pass."
+    },
+    {
+     "id": "caller:refreshPickerFromStore:parts/app5.js:deleteRoute",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - refreshPickerFromStore() is called from deleteRoute in parts/app5.js",
+     "status": "covered",
+     "note": "its only caller: deleteRoute's changed/unverified outcomes. route-identity exercises both: the stale-replacement test (picker re-syncs, replacement row stays) and the unverified test (honest banner)."
+    },
+    {
+     "id": "caller:restoreBackup:parts/app4.js:importBackup",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - restoreBackup() is called from importBackup in parts/app4.js",
+     "status": "covered",
+     "note": "the doorway gains a third argument threaded plan to execute; the same-tick contract is unchanged (registry probe arch8-restore-doorway re-pinned to the new line, convicted on the old tree). session-integrity's refusal/lock tests pass."
+    },
+    {
+     "id": "caller:upDel:parts/app4.js:packsWritten",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - upDel() is called from packsWritten in parts/app4.js",
+     "status": "covered",
+     "note": "the restore rollback now compare-deletes against the pack this restore wrote and counts only the 'deleted' outcome as success. drive162 (rollback bytes) 13/13 passes; drive242 16/16 passes."
+    },
+    {
+     "id": "caller:upDel:parts/app5.js:deleteRoute",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - upDel() is called from deleteRoute in parts/app5.js",
+     "status": "covered",
+     "note": "compare-and-delete with the picker's pack as expected. route-identity 12/12: stale replacement untouched, unverified reported honestly, exact delete still wipes. Drives calling upDel with no expected pack keep the old delete-any behaviour (drive150/163/183 pass)."
+    },
+    {
+     "id": "caller:zipRead:parts/app4.js:importBackup",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - zipRead() is called from importBackup in parts/app4.js",
+     "status": "covered",
+     "note": "a repeated member name returns null, which importBackup already treats as a refused package (silent, Beta 1.296). session-integrity's new zip test: a duplicate-name package built with the app's own writer is refused; a clean package reads."
+    }
+   ],
+   "files": {
+    "parts/app1.js": "55c653c940804658808f4210b2edcd4327e6229d5afde10ad68669513622657a",
+    "parts/app2.js": "5ea8f53cf7fb97d7fe9c5984ef95d6c92d0e21d25c54bb097c16a488ead8fdaa",
+    "parts/app3.js": "06bf5aa8c7a74da231e2bd5a7c277d3ac78d928fd36220a5782b59e49bc9e8a1",
+    "parts/app4.js": "b2c7db3923b7880a26064343323f8c837c50e8039c196b2b924e4491edeb46d5",
+    "parts/app5.js": "e557bca4700ba1a284a34795b246117b4a2e9ea40015658244ecc48c0d78738e",
+    "parts/brand-snow.js": "d7dcfb02c2c72c64cfcf85b1d49b0acd52a9a98f8ac956d4faa5969527cbc42e",
+    "parts/create-cache.js": "8d0e79fe4756db53410a9e1ba75e3a95265630b2a0c919b41fa1f5ec905e5f23",
+    "parts/create-citydata.js": "b674f7b1b2066d46ac79cdf20658d5ba71ec4b5e0616f0ef92853486080248e1",
+    "parts/create-fetch.js": "74f049d7f8163aad48c7c4fc0e3e7112fddfa7be827b038a9a6ececf4a1203be",
+    "parts/create-packs.js": "0e99816ecdb8b241af44914b9c93d2123c0cf9b8556b5c7e666c7fe6986b7d8c",
+    "parts/create-pick.js": "743de2b6f89613fdf49340cee6bd94e428a1a96abde3fa7e0b46f996f704b935",
+    "parts/create-save.js": "91f0ff790df9215079d43e9bba642bf226acd4fed5dbe31f8a16a3e4231c48bf",
+    "parts/data.js": "b0ba66e297ee43e1caa4339ee607775ebf38cfeafd5c15bd8c0efcc0fae75545",
+    "parts/engine.js": "34b83cf2e246ea353c1d0c68ccbc380bf8a3d5ddbc6398f75d86350445f823c4",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "bceab476079973ffedf3a2c99b2448b1e78e16ffec85de21e6d127ed33dda7ab",
+    "parts/head.html": "6b743362237f0a2103ffdca3a08ed2b3cd0fd7aec8263c0acd29e3afbcbdce03",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-12-23 assessment-fixes-1344"
+  },
+  {
+   "id": "assessment-fixes-2026-12-23-r4",
+   "kind": "app",
+   "anchors": {
+    "elements": [],
+    "functions": [
+     "upDel",
+     "refreshPickerFromStore",
+     "deleteRoute",
+     "deleteLivePhoto",
+     "acceptFix",
+     "packState",
+     "zipRead",
+     "importBackup",
+     "restoreBackup"
+    ],
+    "guards": []
+   },
+   "changed": [
+    "parts/app3.js",
+    "parts/app4.js",
+    "parts/app5.js",
+    "parts/create-packs.js",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "id": "caller:acceptFix:parts/app3.js:startGps",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - acceptFix() is called from startGps in parts/app3.js",
+     "status": "covered",
+     "note": "acceptFix's only caller; the confirmation-margin change is internal to acceptFix. proof-audit-04 passes with the new 1 ms case; the adjudicator's stage-gps sequences re-run on the fixed tree (case C no longer credits)."
+    },
+    {
+     "id": "caller:deleteLivePhoto:parts/app3.js:renderPhotoSection",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - deleteLivePhoto() is called from renderPhotoSection in parts/app3.js",
+     "status": "covered",
+     "note": "the one delete callback built here serves both the photo tile and the preview's armed delete (ctx.del). proof-audit-07's order block pins save-before-bytes; drive253 41/41 and drive254 23/23 pass."
+    },
+    {
+     "id": "caller:deleteRoute:parts/app5.js:askDeleteRoute",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - deleteRoute() is called from askDeleteRoute in parts/app5.js",
+     "status": "covered",
+     "note": "the confirm door is unchanged; it still hands the picker's pack to deleteRoute, which now passes it to upDel as the expected definition. route-identity 12/12 covers the outcomes."
+    },
+    {
+     "id": "caller:importBackup:parts/app4.js:doRestore",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - importBackup() is called from doRestore in parts/app4.js",
+     "status": "covered",
+     "note": "the paste path passes no file, so photos stays null and the missing-photo count stays 0 by construction. session-integrity paste tests pass unchanged."
+    },
+    {
+     "id": "caller:importBackup:parts/app4.js:xFile:change",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - importBackup() is called from xFile:change in parts/app4.js",
+     "status": "covered",
+     "note": "the file path is where the missing-photo count is computed (referenced minus package members minus phGet-verified local copies). session-integrity's new test counts 2 missing and 0 when a local copy satisfies the reference."
+    },
+    {
+     "id": "caller:packState:parts/app4.js:renderStatus",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - packState() is called from renderStatus in parts/app4.js",
+     "status": "covered",
+     "note": "renderStatus is packState's only caller and consumes the same result shape (total, cached, bytes, complete, countsByRoute). proof-audit-03 passes including the new fault block; drive200 29/29 and drive232 20/20 pass."
+    },
+    {
+     "id": "caller:refreshPickerFromStore:parts/app5.js:deleteRoute",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - refreshPickerFromStore() is called from deleteRoute in parts/app5.js",
+     "status": "covered",
+     "note": "its only caller: deleteRoute's changed/unverified outcomes. route-identity exercises both: the stale-replacement test (picker re-syncs, replacement row stays) and the unverified test (honest banner)."
+    },
+    {
+     "id": "caller:restoreBackup:parts/app4.js:importBackup",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - restoreBackup() is called from importBackup in parts/app4.js",
+     "status": "covered",
+     "note": "the doorway gains a third argument threaded plan to execute; the same-tick contract is unchanged (registry probe arch8-restore-doorway re-pinned to the new line, convicted on the old tree). session-integrity's refusal/lock tests pass."
+    },
+    {
+     "id": "caller:upDel:parts/app4.js:packsWritten",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - upDel() is called from packsWritten in parts/app4.js",
+     "status": "covered",
+     "note": "the restore rollback now compare-deletes against the pack this restore wrote and counts only the 'deleted' outcome as success. drive162 (rollback bytes) 13/13 passes; drive242 16/16 passes."
+    },
+    {
+     "id": "caller:upDel:parts/app5.js:deleteRoute",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - upDel() is called from deleteRoute in parts/app5.js",
+     "status": "covered",
+     "note": "compare-and-delete with the picker's pack as expected. route-identity 12/12: stale replacement untouched, unverified reported honestly, exact delete still wipes. Drives calling upDel with no expected pack keep the old delete-any behaviour (drive150/163/183 pass)."
+    },
+    {
+     "id": "caller:zipRead:parts/app4.js:importBackup",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - zipRead() is called from importBackup in parts/app4.js",
+     "status": "covered",
+     "note": "a repeated member name returns null, which importBackup already treats as a refused package (silent, Beta 1.296). session-integrity's new zip test: a duplicate-name package built with the app's own writer is refused; a clean package reads."
+    }
+   ],
+   "files": {
+    "parts/app1.js": "55c653c940804658808f4210b2edcd4327e6229d5afde10ad68669513622657a",
+    "parts/app2.js": "5ea8f53cf7fb97d7fe9c5984ef95d6c92d0e21d25c54bb097c16a488ead8fdaa",
+    "parts/app3.js": "06bf5aa8c7a74da231e2bd5a7c277d3ac78d928fd36220a5782b59e49bc9e8a1",
+    "parts/app4.js": "b2c7db3923b7880a26064343323f8c837c50e8039c196b2b924e4491edeb46d5",
+    "parts/app5.js": "e557bca4700ba1a284a34795b246117b4a2e9ea40015658244ecc48c0d78738e",
+    "parts/brand-snow.js": "d7dcfb02c2c72c64cfcf85b1d49b0acd52a9a98f8ac956d4faa5969527cbc42e",
+    "parts/create-cache.js": "8d0e79fe4756db53410a9e1ba75e3a95265630b2a0c919b41fa1f5ec905e5f23",
+    "parts/create-citydata.js": "b674f7b1b2066d46ac79cdf20658d5ba71ec4b5e0616f0ef92853486080248e1",
+    "parts/create-fetch.js": "74f049d7f8163aad48c7c4fc0e3e7112fddfa7be827b038a9a6ececf4a1203be",
+    "parts/create-packs.js": "85ea982d35cd5fcb21ac0b996bb9c461b7be8fbe10d7be8c979b53a82fe518e3",
+    "parts/create-pick.js": "743de2b6f89613fdf49340cee6bd94e428a1a96abde3fa7e0b46f996f704b935",
+    "parts/create-save.js": "91f0ff790df9215079d43e9bba642bf226acd4fed5dbe31f8a16a3e4231c48bf",
+    "parts/data.js": "b0ba66e297ee43e1caa4339ee607775ebf38cfeafd5c15bd8c0efcc0fae75545",
+    "parts/engine.js": "34b83cf2e246ea353c1d0c68ccbc380bf8a3d5ddbc6398f75d86350445f823c4",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "bceab476079973ffedf3a2c99b2448b1e78e16ffec85de21e6d127ed33dda7ab",
+    "parts/head.html": "6b743362237f0a2103ffdca3a08ed2b3cd0fd7aec8263c0acd29e3afbcbdce03",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-12-23 assessment-fixes-1344"
+  },
+  {
+   "id": "assessment-fixes-2026-12-23-r5",
+   "kind": "app",
+   "anchors": {
+    "elements": [],
+    "functions": [
+     "upDel",
+     "refreshPickerFromStore",
+     "deleteRoute",
+     "deleteLivePhoto",
+     "acceptFix",
+     "packState",
+     "zipRead",
+     "importBackup",
+     "restoreBackup"
+    ],
+    "guards": []
+   },
+   "changed": [
+    "parts/app3.js",
+    "parts/app4.js",
+    "parts/app5.js",
+    "parts/create-packs.js",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "id": "caller:acceptFix:parts/app3.js:startGps",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - acceptFix() is called from startGps in parts/app3.js",
+     "status": "covered",
+     "note": "acceptFix's only caller; the confirmation-margin change is internal to acceptFix. proof-audit-04 passes with the new 1 ms case; the adjudicator's stage-gps sequences re-run on the fixed tree (case C no longer credits)."
+    },
+    {
+     "id": "caller:deleteLivePhoto:parts/app3.js:renderPhotoSection",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - deleteLivePhoto() is called from renderPhotoSection in parts/app3.js",
+     "status": "covered",
+     "note": "the one delete callback built here serves both the photo tile and the preview's armed delete (ctx.del). proof-audit-07's order block pins save-before-bytes; drive253 41/41 and drive254 23/23 pass."
+    },
+    {
+     "id": "caller:deleteRoute:parts/app5.js:askDeleteRoute",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - deleteRoute() is called from askDeleteRoute in parts/app5.js",
+     "status": "covered",
+     "note": "the confirm door is unchanged; it still hands the picker's pack to deleteRoute, which now passes it to upDel as the expected definition. route-identity 12/12 covers the outcomes."
+    },
+    {
+     "id": "caller:importBackup:parts/app4.js:doRestore",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - importBackup() is called from doRestore in parts/app4.js",
+     "status": "covered",
+     "note": "the paste path passes no file, so photos stays null and the missing-photo count stays 0 by construction. session-integrity paste tests pass unchanged."
+    },
+    {
+     "id": "caller:importBackup:parts/app4.js:xFile:change",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - importBackup() is called from xFile:change in parts/app4.js",
+     "status": "covered",
+     "note": "the file path is where the missing-photo count is computed (referenced minus package members minus phGet-verified local copies). session-integrity's new test counts 2 missing and 0 when a local copy satisfies the reference."
+    },
+    {
+     "id": "caller:packState:parts/app4.js:renderStatus",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - packState() is called from renderStatus in parts/app4.js",
+     "status": "covered",
+     "note": "renderStatus is packState's only caller and consumes the same result shape (total, cached, bytes, complete, countsByRoute). proof-audit-03 passes including the new fault block; drive200 29/29 and drive232 20/20 pass."
+    },
+    {
+     "id": "caller:refreshPickerFromStore:parts/app5.js:deleteRoute",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - refreshPickerFromStore() is called from deleteRoute in parts/app5.js",
+     "status": "covered",
+     "note": "its only caller: deleteRoute's changed/unverified outcomes. route-identity exercises both: the stale-replacement test (picker re-syncs, replacement row stays) and the unverified test (honest banner)."
+    },
+    {
+     "id": "caller:restoreBackup:parts/app4.js:importBackup",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - restoreBackup() is called from importBackup in parts/app4.js",
+     "status": "covered",
+     "note": "the doorway gains a third argument threaded plan to execute; the same-tick contract is unchanged (registry probe arch8-restore-doorway re-pinned to the new line, convicted on the old tree). session-integrity's refusal/lock tests pass."
+    },
+    {
+     "id": "caller:upDel:parts/app4.js:packsWritten",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - upDel() is called from packsWritten in parts/app4.js",
+     "status": "covered",
+     "note": "the restore rollback now compare-deletes against the pack this restore wrote and counts only the 'deleted' outcome as success. drive162 (rollback bytes) 13/13 passes; drive242 16/16 passes."
+    },
+    {
+     "id": "caller:upDel:parts/app5.js:deleteRoute",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - upDel() is called from deleteRoute in parts/app5.js",
+     "status": "covered",
+     "note": "compare-and-delete with the picker's pack as expected. route-identity 12/12: stale replacement untouched, unverified reported honestly, exact delete still wipes. Drives calling upDel with no expected pack keep the old delete-any behaviour (drive150/163/183 pass)."
+    },
+    {
+     "id": "caller:zipRead:parts/app4.js:importBackup",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - zipRead() is called from importBackup in parts/app4.js",
+     "status": "covered",
+     "note": "a repeated member name returns null, which importBackup already treats as a refused package (silent, Beta 1.296). session-integrity's new zip test: a duplicate-name package built with the app's own writer is refused; a clean package reads."
+    }
+   ],
+   "files": {
+    "parts/app1.js": "55c653c940804658808f4210b2edcd4327e6229d5afde10ad68669513622657a",
+    "parts/app2.js": "5ea8f53cf7fb97d7fe9c5984ef95d6c92d0e21d25c54bb097c16a488ead8fdaa",
+    "parts/app3.js": "06bf5aa8c7a74da231e2bd5a7c277d3ac78d928fd36220a5782b59e49bc9e8a1",
+    "parts/app4.js": "b2c7db3923b7880a26064343323f8c837c50e8039c196b2b924e4491edeb46d5",
+    "parts/app5.js": "e557bca4700ba1a284a34795b246117b4a2e9ea40015658244ecc48c0d78738e",
+    "parts/brand-snow.js": "d7dcfb02c2c72c64cfcf85b1d49b0acd52a9a98f8ac956d4faa5969527cbc42e",
+    "parts/create-cache.js": "8d0e79fe4756db53410a9e1ba75e3a95265630b2a0c919b41fa1f5ec905e5f23",
+    "parts/create-citydata.js": "b674f7b1b2066d46ac79cdf20658d5ba71ec4b5e0616f0ef92853486080248e1",
+    "parts/create-fetch.js": "74f049d7f8163aad48c7c4fc0e3e7112fddfa7be827b038a9a6ececf4a1203be",
+    "parts/create-packs.js": "2ffc3397619f85be4693500406534687d6717891c370c325f7ed5b1fb8fad502",
+    "parts/create-pick.js": "743de2b6f89613fdf49340cee6bd94e428a1a96abde3fa7e0b46f996f704b935",
+    "parts/create-save.js": "91f0ff790df9215079d43e9bba642bf226acd4fed5dbe31f8a16a3e4231c48bf",
+    "parts/data.js": "b0ba66e297ee43e1caa4339ee607775ebf38cfeafd5c15bd8c0efcc0fae75545",
+    "parts/engine.js": "34b83cf2e246ea353c1d0c68ccbc380bf8a3d5ddbc6398f75d86350445f823c4",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "bceab476079973ffedf3a2c99b2448b1e78e16ffec85de21e6d127ed33dda7ab",
+    "parts/head.html": "6b743362237f0a2103ffdca3a08ed2b3cd0fd7aec8263c0acd29e3afbcbdce03",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-12-23 assessment-fixes-1344"
   }
  ]
 }

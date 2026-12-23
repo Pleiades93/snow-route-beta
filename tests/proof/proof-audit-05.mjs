@@ -28,6 +28,27 @@ for (let i=0; i<6; i++) {
   assert.deepEqual(results[0],results[1]);
 }
 console.log('Vaughan median milliseconds, separate and reused', times.map(a=>Math.round(a.sort((x,y)=>x-y)[2])));
+
+// Pin geometry to independent golden records and hand-computed fixtures.
+const golden = JSON.parse(read('tests/proof/golden-audit-05.json'));
+for (const reuse of [0, 1]) {
+  const [be, de] = compute(roads, city, reuse);
+  assert.deepEqual(be, golden.boundary, 'boundary ends must equal the independent golden records');
+  assert.deepEqual(de, golden.dead, 'dead ends must equal the independent golden records');
+}
+const fixtures = [
+  [{ Cul: [[[44,-79],[44.001,-79]]] }, { Cul: [[[44,-79],[44.001,-79]]] },
+   [{}, { Cul: [[44,-79,44,-79,10],[44.001,-79,44.001,-79,10]] }]],
+  [{ Main: [[[44,-79],[44.0003,-79]]] },
+   { Main: [[[44,-79],[44.0003,-79]]], Cross: [[[44.0002,-79.001],[44.0002,-78.999]]] },
+   [{ Main: [[44,-79,44.0002,-79,15],[44.0003,-79,44.0002,-79,15]] }, {}]],
+  [{ Main: [[[44,-79],[44.002,-79]]] },
+   { Main: [[[44,-79],[44.002,-79]]], Cross: [[[44.001,-79.001],[44.001,-78.999]]] },
+   [{}, { Main: [[44,-79,44,-79,10],[44.002,-79,44.002,-79,10]] }]],
+];
+for (const [fxRoads, fxCity, want] of fixtures) for (const reuse of [0, 1])
+  assert.deepEqual(compute(fxRoads, fxCity, reuse), want, 'hand-computed fixture mismatch');
+console.log('PASS: end records match the independent golden set and hand-computed fixtures');
 let seed = 710;
 function rand(){ seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
 for(let k=0;k<50;k++){

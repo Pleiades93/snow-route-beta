@@ -79,6 +79,32 @@ await ui.renderStatus(true);
 assert.match(nodes.stMapsLine.innerHTML,/Downloaded/);
 console.log('PASS: status verifies current URLs and preserves historical dates');
 
+// a body that cannot be read is not downloaded: missing is a gap,
+// rejected lookups and unreadable bodies are unverified
+{
+  let mode = 'ok';
+  const faultCache = {open:async()=>({keys:async()=>[known,north].map(url=>({url})),
+    match:async()=> mode === 'missing' ? undefined : mode === 'rejected' ? Promise.reject(new Error('lookup')) :
+      {blob:async()=> mode === 'unreadable' ? Promise.reject(new Error('body')) : new Blob(['x'])}})};
+
+  const fenv = {
+    window:{caches:faultCache},caches:faultCache,preloadUrlList:()=>[known,north],packTileUrls:()=>new Set([north]),
+    reqUrl:r=>r.url, hrefOf:u=>u,ROUTE_PACKS:[route]
+  };
+  const fui = Function('env','with(env){'+packState+'; return {packState}}')(fenv);
+  mode = 'ok';
+  const okState = await fui.packState();
+  assert.equal(okState.complete, true); assert.equal(okState.bytes, 2);
+  mode = 'missing';
+  const gapState = await fui.packState();
+  assert.equal(gapState.cached, 0); assert.equal(gapState.complete, false);
+  mode = 'rejected';
+  assert.equal((await fui.packState()).cached, -1, 'a rejected lookup is unverified, never counted');
+  mode = 'unreadable';
+  assert.equal((await fui.packState()).cached, -1, 'an unreadable body is unverified, never counted');
+  console.log('PASS: status counts only bodies it actually read');
+}
+
 const probe = extractFn(b,'async function bootUpdateCheck(');
 async function delayed(start) {
   const events = [];

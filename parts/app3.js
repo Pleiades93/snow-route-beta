@@ -851,11 +851,16 @@ async function landPhoto(n, file) { // store first, ref second: a ref never poin
   return true;
 }
 /** @param {string} n @param {string} id @returns {Promise<void>} */
-async function deleteLivePhoto(n, id) { // file first, then the ref: a failure between leaves a ref to a missing file - the honest unavailable state
-  await phDel(id) /* write-safe: the ref removal below is the record; an undeleted file is only unreferenced bytes */;
-  const arr = withoutPhoto(Array.isArray(notes[n]) ? notes[n] : [], id);
+async function deleteLivePhoto(n, id) { // ref first, verified, then the bytes: a failed save keeps the file and restores the ref
+  const before = Array.isArray(notes[n]) ? notes[n] : [];
+  const arr = withoutPhoto(before, id);
   if (arr.length) notes[n] = arr; else delete notes[n];
-  if (!saveAllWarned().ok) showBanner('Delete not saved');
+  if (!saveAllWarned().ok) {
+    if (before.length) notes[n] = before; else delete notes[n];
+    showBanner('Delete not saved');
+    return;
+  }
+  await phDel(id) /* write-safe: unreferenced once the save has committed */;
 }
 /** @param {HistoryEntry} h @param {string} n @param {string} id @returns {Promise<void>} */
 async function deleteArchivedPhoto(h, n, id) { // the same order against the archived entry; the history save is verified before it counts
@@ -1580,6 +1585,7 @@ function northUp() { smHeading = null; camBVel = 0; if (!map) return; if (Math.a
 /** @type {KfState|null} */
 let kf = null; // {ox, oy, at, x:{p,v,a,b,c}, y:{...}} - a/b/c are the axis covariance terms
 const GPS_JUMP_M = 75;
+const GPS_CONFIRM_MS = 1000; // a confirming fix must be measured at least this long after the candidate: one measurement delivered twice confirms nothing
 let recovery = /** @type {{run:number, origin:number[], candidate?:number[], at:number}|null} */ (null);
 const KF_Q = 0.5; // process noise: how much real acceleration to expect between fixes
 /** @param {number} z @param {KfAxis} ax @param {number} dt @param {number} R @returns {void} */
@@ -2001,7 +2007,7 @@ function acceptFix(pos) {
         recovery.candidate = ll;
         recovery.at = stamp;
         pending = true;
-      } else pending = stamp <= recovery.at;
+      } else pending = stamp - recovery.at < GPS_CONFIRM_MS;
     } else recovery = null;
     if (!pending && !recovery) lastGood = { ll, at: now };
   }
