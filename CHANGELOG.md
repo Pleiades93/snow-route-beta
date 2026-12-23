@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- Garden strikes (2026-12-23, Andrew's ruling): two blocked
+  entries are struck from the clone list as false pairs - the
+  segLenM pair (its copies differ in behaviour: plain distM in
+  the app, the junction-adjusted H.jDistM in the engine) and the
+  three () => res(null) callback pairs (each seat captures a
+  different resolver; the only shared shape is a contrived
+  factory). A strike is not a fix and not done: the pairs were
+  miscounted. The clone baseline records each as a named strike
+  exemption carrying the reason and the ruling date, logged on
+  every scan; the census is unchanged (29 pairs), the live
+  remaining count drops 29 -> 25, pairs done unchanged. No code
+  or behaviour change.
 - Garden pinned programme batch E (2026-12-23, Andrew's order):
   the JavaScript pinned clone pairs are extracted - one abort
   callback (abortAttempt) for the create fetch's cap and stall

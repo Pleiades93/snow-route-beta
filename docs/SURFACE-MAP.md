@@ -6,6 +6,12 @@ and the rule that governs it. Seeded from the snow surface census of
 surface change - briefs reference this map when a change touches a
 surface.
 
+Garden strikes (2026-12-23) - Two clone-list entries struck as
+false pairs on Andrew's ruling (the segLenM pair and the
+() => res(null) callback triple), recorded as named strike
+exemptions in the clone baseline with their reasons. No
+surface, element or behaviour changed.
+
 Garden pinned programme batch E (2026-12-23) - The JavaScript
 pinned clone pairs extracted under Andrew's order: one abort
 callback for the create fetch's cap and stall timers, one
