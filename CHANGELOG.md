@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- Garden pinned programme batch A (2026-12-22, Andrew's order):
+  the seven proof-1226 :active clone pairs in head.html are now
+  three grouped rules (the centred pressables' composed shrink,
+  the soft-fill hold, the solid hold). No behaviour change -
+  proven by a full computed-style census in the real pressed
+  state, day and night, diff empty. Proof-1226 checks 1c/1f/1h
+  and three registry probes re-pinned to the grouped texts at
+  full strength, each convicted by mutation. Clone baseline
+  63 -> 56 pairs.
 - Test machinery (testing-audit fix round, 2026-12-19): the
   quarantine matches full check names exactly - drive123's entry
   names the three checks the PR #347 failures hit (the held and

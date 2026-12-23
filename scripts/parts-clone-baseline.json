@@ -107,20 +107,8 @@
       "parts/head.html/@media (prefers-reduced-motion: reduce)/#spdNum .subtleOld"
     ],
     [
-      "parts/head.html/#cancelStartBtn:active",
-      "parts/head.html/#crHintBtn:active"
-    ],
-    [
-      "parts/head.html/#cancelStartBtn:active",
-      "parts/head.html/#rmClose:active, #setClose:active"
-    ],
-    [
       "parts/head.html/#crCityResults .crRowIn",
       "parts/head.html/#createResults .crRowIn"
-    ],
-    [
-      "parts/head.html/#crHintBtn:active",
-      "parts/head.html/#rmClose:active, #setClose:active"
     ],
     [
       "parts/head.html/#mapNote.hidden, #spdPill.hidden, #selPop.hidden, #confirmPill.h~ef1576bdbc9a541b",
@@ -149,14 +137,6 @@
     [
       "parts/head.html/#rmCityListPane #crCityArrow.gone",
       "parts/head.html/@media (prefers-reduced-motion: reduce)/#spdNum .subtleOld"
-    ],
-    [
-      "parts/head.html/#routeMenu .routeRow:active",
-      "parts/head.html/.rmBtn:active"
-    ],
-    [
-      "parts/head.html/#routeMenu .routeRow:active",
-      "parts/head.html/button.m-card:active"
     ],
     [
       "parts/head.html/#routeMenu.notrans, html.theme-swap *:not(.nbIco), html.theme-sw~a24a7c7b5a5f3e9d",
@@ -201,14 +181,6 @@
     [
       "parts/head.html/.crResult:active",
       "parts/head.html/body.snow-scene #snowCv ~ #routeMenu, body.snow-scene #snowCv ~ #setMenu"
-    ],
-    [
-      "parts/head.html/.rmBtn.primary:active",
-      "parts/head.html/.routeDrop .dropLoad:active"
-    ],
-    [
-      "parts/head.html/.rmBtn:active",
-      "parts/head.html/button.m-card:active"
     ],
     [
       "parts/head.html/.sheet.dragging, body.kb .sheet",

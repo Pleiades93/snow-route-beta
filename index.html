@@ -2,7 +2,7 @@
 <html lang="en" class="boot chromeheld">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha384-IcKeZeGkfORHaqx3zK6hKi3ip5eTaeSoB6mP7lqpFwDepXYXD6deB5B+M1QkrdsE' 'sha384-m2lXjc/JuEkLJfgblULcAWn5ABbXhwQKHo+UMOyyOdkA9ik77le35TCtca/rREsq' https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js; style-src-elem 'sha384-I6KncoCN43Bw/gTEhw+GX4DrxmCeCXnM+3wLZYu7EIw0MQFfJV8f5bfp6vh5z/Qp' https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css; style-src-attr 'unsafe-inline'; img-src 'self' data: blob: https://tiles.basemaps.cartocdn.com https://protomaps.github.io; connect-src 'self' https://tiles.basemaps.cartocdn.com https://protomaps.github.io https://nominatim.openstreetmap.org https://overpass-api.de https://overpass.kumi.systems; worker-src blob: 'self'; child-src blob: 'self'; font-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha384-IcKeZeGkfORHaqx3zK6hKi3ip5eTaeSoB6mP7lqpFwDepXYXD6deB5B+M1QkrdsE' 'sha384-m2lXjc/JuEkLJfgblULcAWn5ABbXhwQKHo+UMOyyOdkA9ik77le35TCtca/rREsq' https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js; style-src-elem 'sha384-6uOh99CGk4/TQ+8HfAioz0QeY5Zj/WxBJfopAqywH7yzJeWpRbVddfmMKWCa5AJ7' https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css; style-src-attr 'unsafe-inline'; img-src 'self' data: blob: https://tiles.basemaps.cartocdn.com https://protomaps.github.io; connect-src 'self' https://tiles.basemaps.cartocdn.com https://protomaps.github.io https://nominatim.openstreetmap.org https://overpass-api.de https://overpass.kumi.systems; worker-src blob: 'self'; child-src blob: 'self'; font-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -544,7 +544,6 @@
   /* the Settings card rows wear the unified blue-menu family tokens (see .rmBtn), so the two menus stay one family */
   .m-card { border: none; box-shadow: 0 2px 8px rgba(10,16,60,.25); background: rgba(255,255,255,.18); border-radius: 14px; padding: 16px 20px; }
   button.m-card { appearance: none; -webkit-appearance: none; font: inherit; color: #fff; text-align: left; width: 100%; cursor: pointer; }
-  button.m-card:active { background: rgba(255,255,255,.18); } /* :active holds the rest soft fill: the press shrink replaces the old light-up flash */
   .m-togRow, .m-navRow { display: flex; align-items: center; gap: 14px; }
   .m-togTxt, .crStripTxt { flex: 1; min-width: 0; }
   .m-togLbl { color: #fff; font-size: 17px; font-weight: 650; line-height: 1.25; }
@@ -678,8 +677,6 @@ body.snow-scene #snowCv ~ #routeMenu, body.snow-scene #snowCv ~ #setMenu { backg
 /* the pill inherits the app's one font stack: as a bare button it computed the UA stack instead */
 .rmBtn { appearance: none; -webkit-appearance: none; font-family: inherit; border: none; background: rgba(255,255,255,.18); box-shadow: 0 2px 8px rgba(10,16,60,.25); color: #fff; font-size: 19px; font-weight: 650; height: 58px; padding: 0 20px; border-radius: 14px; text-align: center; cursor: pointer; } /* Beta 1.158 (Andrew, from the landing-height examples page's route-menu mock - he directed its pill treatment into ALL the blue menus: the text centred, the stronger white outline around the pill, the tinted faded fill, and "Choose route is solid and Create new route is not - that's a good effect"): THE one pill definition for both blue menus (#routeMenu and #setMenu share this chrome; no per-menu copies). The default is the mock's SECONDARY - tinted fill rgba(255,255,255,.16), the outline as an inset ring (1.5px, white at .75), text centred - and .primary below is the mock's SOLID. Fill, ring, radius (14px) and ink are the mock's own values (its .menu-btn / .menu-btn.secondary); the app's 19px menu type and 18px vertical padding stay (the mock's 17px was its 360px stage's scale). Through 1.157: 1px border at .45 white, fill .14, radius 16, text LEFT. drive180's PILL checks measure the centring and the two fills on the boot menu. Beta 1.222 (Andrew, soft-fill pick from the blue-menu sample): the inset RING RETIRES on the default pill - it wears the soft fill rgba(255,255,255,.18) with a soft drop shadow (0 2px 8px rgba(10,16,60,.25)) and no outline; .quiet keeps its quieter delta (fill .10, shadow at .18); .primary's SOLID white is unchanged - his locked carve-out. drive180's PILL checks re-pin to the soft fill in this round. Beta 1.233 (Andrew): the pill height is pinned at exactly 58px - the 18px vertical padding retired into the height - and the same 58 lands on .quiet, .bkBtn and the list rows below: every blue-menu pill, no exceptions. */
 .rmBtn.primary { background: #fff; color: #173a8a; box-shadow: 0 6px 18px rgba(0,0,0,.18); } /* the solid primary: white fill, deep-blue ink, soft shadow, no ring; a pane's one dominant action wears it */
-.rmBtn.primary:active { background: #fff; } /* holds the solid rest fill on press */
-.rmBtn:active { background: rgba(255,255,255,.18); } /* holds the rest soft fill on press */
 .routeChev { font-size: 22px; color: rgba(255,255,255,.7); flex: none; } /* the city list rows' chevron */
 /* THE danger solid: one definition for every solid destructive pill, day and night; tint, ghost and glyph forms stay separate */
 #confirmPill #cfDanger, #stDel, #stDel:active, #finNo, #crModalYes.danger, #crHintBtn.danger, .routeDrop .dropDel, #pvStartOverBtn, #noteNo { background: #e63a2e; color: #fff; }
@@ -701,7 +698,7 @@ body.snow-scene #snowCv ~ #routeMenu, body.snow-scene #snowCv ~ #setMenu { backg
   box-shadow: 0 2px 8px rgba(10,16,60,.25);
   } /* the standard pill shadow (.rmBtn's) */
 .routeDrop .dropLoad { background: #fff; color: #173a8a; } /* the menu's solid primary face (.rmBtn.primary) at the dropdown's size */
-.routeDrop .dropLoad:active { background: #fff; } /* holds the solid on press, like .rmBtn.primary:active */
+.rmBtn.primary:active, .routeDrop .dropLoad:active { background: #fff; } /* holds the solid rest fill on press */
 .routeDrop .dropLoaded { background: #fff; color: #173a8a; opacity: .55; cursor: default; } /* the loaded route's inert pill: same white face, dimmed, so the live Delete under it always reads stronger */
 #crModal { z-index: 10002; } /* the confirm also serves route deletion from inside the route menu, so the modal rises above the takeovers */
 /* #crModalYes.danger wears the shared danger solid (above) */
@@ -737,7 +734,7 @@ body.snow-scene #snowCv ~ #routeMenu, body.snow-scene #snowCv ~ #setMenu { backg
 #routeMenu .routeName { font-size: 19px; line-height: 1.08; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 /* one line, ellipsis past that; max-width:100% is load-bearing, else a long subtitle grows full width and the ellipsis never engages */
 #routeMenu .routeArea { font-weight: 500; line-height: 1.12; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-#routeMenu .routeRow:active { background: rgba(255,255,255,.18); }
+.rmBtn:active, button.m-card:active, #routeMenu .routeRow:active { background: rgba(255,255,255,.18); } /* :active holds the rest soft fill on press, never a light-up flash */
 #routeMenu .routeRow.ddOpen { border-bottom-left-radius: 0; border-bottom-right-radius: 0; transition: transform 150ms ease-out, border-bottom-left-radius var(--anim-dur) var(--ease-open), border-bottom-right-radius var(--anim-dur) var(--ease-open); } /* Beta 1.273 (Andrew, the FLUID seam): while its dropdown grows, the pill's bottom corners morph continuously from 14px to square in sync with the slide - same duration, same curve, neither ahead nor behind (his amendment to the S1 sample: NOT a quick sub-switch at the start). The class rides the row beside the card's .open (app2's ddOpen/ddClose keep the pair together); drive222 samples the radius mid-animation and requires it strictly between 0 and 14 */
 /* create-a-route: panes in the blue route menu, pick and preview on the map. Gold primary, raspberry secondary */
 /* the row sits lower by half its height: a fixed 25px, named once here, added to bar and hint tops */
@@ -935,9 +932,7 @@ input, textarea { caret-color: currentColor; } /* the typing caret is always vis
 .noteEd .nedDone:active, #pacePad button:active, .cvHead button:active, .cvDel:active, .rmBtn:active, button.m-card:active, #routeMenu .routeRow:active, .rmBack:active,
 .modal .row button:active, .routeDrop .dropLoad:active, .routeDrop .dropDel:active, #crExit:active, #crClear:active, .crResult:active, .crPrimary:active, .crGhost:active, .crDanger:active, .crChip:active, .crDel:active,
 #crClearAll:active, #crCityChange:active, #crReviewBtn:active, .crSbBtns button:active, .m-switch:active { transform: scale(.97); } /* the pressOn selectors are the JS twin of :active: div rows never enter it in some browsers */
-#cancelStartBtn:active { transform: translateX(-50%) scale(.97); }
-#rmClose:active, #setClose:active { transform: translateX(-50%) scale(.97); }
-#crHintBtn:active { transform: translateX(-50%) scale(.97); }
+#cancelStartBtn:active, #rmClose:active, #setClose:active, #crHintBtn:active { transform: translateX(-50%) scale(.97); }
 /* the boot-to-parked swap and a theme switch both land in one frame */
 #routeMenu.notrans, html.theme-swap *:not(.nbIco), html.theme-swap *::before, html.theme-swap *::after { transition: none !important; }
 @media (prefers-reduced-motion: reduce) {
