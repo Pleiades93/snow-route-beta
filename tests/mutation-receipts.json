@@ -9976,6 +9976,146 @@
    "red": "proof-1241 fails check 11 only (15 pass, 1 fail); proof-1256 fails check 3 only (3 passed, 1 failed); the registry fails exactly the four re-pinned probes (2097/2101: auditr7-stat-empty, beta-1178-intro-cut-rule, beta-route-badge-tab-only, citylist1241-arrow-gone); the full proof suite under the mutation fails only proof-1241, proof-1256 and proof-sweep-20261115-171048-e-01 (its .modal.hidden cascade read rides the same shared declaration)",
    "green": "proof-1241 16/16, proof-1256 4/4, proofs 132/132 and registry 2101/2101 on the final tree",
    "issued": "2026-12-23 garden-pinned-batch-b"
+  },
+  {
+   "id": "garden-batch-c-rowin-group",
+   "check": "tests/proof/proof-1234.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-1234.mjs": "fcbaa63ecca9ce998b8382fa1309c2324363f894bb0db3a4adcc94f9e032ba6c",
+    "tests/proof/proof-1229.mjs": "fcb37d908ef60fa1087f7b6360ed30a9caeae8971752034feffd7a8cec8c16fb",
+    "parts/head.html": "52f3959ced8867f28389067e7328440f43e50d4aed6984a5090b6e36bfab79e8"
+   },
+   "mutation": "the grouped entrance rule's duration reads 261ms instead of 260ms",
+   "red": "proof-1234 fails check N1 only; proof-1229 fails check 3c only; the full proof suite under the mutation fails only those two proofs (130/132); the registry stays 2101/2101 (no probe pins this seat)",
+   "green": "proof-1234 33 pass 0 fail, proof-1229 32 passed 0 failed, proofs 132/132 and registry 2101/2101 on the final tree",
+   "issued": "2026-12-23 garden-pinned-batch-c"
+  },
+  {
+   "id": "garden-batch-c-sub-group",
+   "check": "tests/proof/proof-1242.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-1242.mjs": "213fc10e4f238fbb10777aae8d12a87e3e8067797173552bead380a5da81d2e8",
+    "parts/head.html": "52f3959ced8867f28389067e7328440f43e50d4aed6984a5090b6e36bfab79e8"
+   },
+   "mutation": "the grouped sub-label rule's font-size reads 14px instead of 13px",
+   "red": "proof-1242 fails check 16 only; the full proof suite under the mutation fails only proof-1242 (131/132); the registry fails exactly buttons1242-proof-runs (2100/2101)",
+   "green": "proof-1242 17 pass 0 fail, proofs 132/132 and registry 2101/2101 on the final tree",
+   "issued": "2026-12-23 garden-pinned-batch-c"
+  },
+  {
+   "id": "garden-batch-c-pill-primary-bg",
+   "check": "tests/proof/proof-create-class-pills.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-create-class-pills.mjs": "b2b1887c8a0fd5a613841714652e528024aff2ba1d7e537dcca65918b8195f84",
+    "tests/proof/proof-green-half-road.mjs": "90f44b85ff30e59582374a92461f426d19288f91d084ea8ef63891848139ef57",
+    "parts/head.html": "52f3959ced8867f28389067e7328440f43e50d4aed6984a5090b6e36bfab79e8"
+   },
+   "mutation": "the grouped primary rule's background reads #ffc234 instead of #ffc233",
+   "red": "proof-create-class-pills fails exactly its two primary checks; proof-green-half-road fails its R5 primary check only; the full proof suite fails only those two proofs (130/132); the registry fails exactly green-half-road-proof, tgp-pill-ink-crchip-primary and tgp-pill-ink-crpchip-primary (2098/2101)",
+   "green": "proof-create-class-pills ALL PASS, proof-green-half-road ALL CHECKS PASS, proofs 132/132 and registry 2101/2101 on the final tree",
+   "issued": "2026-12-23 garden-pinned-batch-c"
+  },
+  {
+   "id": "garden-batch-c-pill-primary-ink",
+   "check": "tests/proof/proof-trim-glow-path-pills.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-trim-glow-path-pills.mjs": "9956238de340a1f0ee0469c87122857a12e1936845e119d2d979e90c49cf34d8",
+    "tests/proof/proof-create-class-pills.mjs": "b2b1887c8a0fd5a613841714652e528024aff2ba1d7e537dcca65918b8195f84",
+    "tests/proof/proof-green-half-road.mjs": "90f44b85ff30e59582374a92461f426d19288f91d084ea8ef63891848139ef57",
+    "parts/head.html": "52f3959ced8867f28389067e7328440f43e50d4aed6984a5090b6e36bfab79e8"
+   },
+   "mutation": "the grouped primary rule's ink reads #000001 instead of #000000",
+   "red": "proof-trim-glow-path-pills fails exactly its two primary wears checks; proof-create-class-pills fails its two primary checks; proof-green-half-road fails its R5 primary check; the registry fails exactly green-half-road-proof, tgp-pill-ink-crchip-primary and tgp-pill-ink-crpchip-primary (2098/2101)",
+   "green": "proof-trim-glow-path-pills 48 pass 0 fail, proofs 132/132 and registry 2101/2101 on the final tree",
+   "issued": "2026-12-23 garden-pinned-batch-c"
+  },
+  {
+   "id": "garden-batch-c-pill-sec-bg",
+   "check": "tests/proof/proof-create-class-pills.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-create-class-pills.mjs": "b2b1887c8a0fd5a613841714652e528024aff2ba1d7e537dcca65918b8195f84",
+    "tests/proof/proof-green-half-road.mjs": "90f44b85ff30e59582374a92461f426d19288f91d084ea8ef63891848139ef57",
+    "parts/head.html": "52f3959ced8867f28389067e7328440f43e50d4aed6984a5090b6e36bfab79e8"
+   },
+   "mutation": "the grouped sec rule's background reads #ef476e instead of #ef476f",
+   "red": "proof-create-class-pills fails exactly its two sec checks; proof-green-half-road fails exactly its two R5 sec checks; the full proof suite fails only those two proofs (130/132); the registry fails exactly create-pills-crchip-sec-filled, create-pills-crpchip-sec-filled, green-half-road-proof, pill-ink-c-crchip and pill-ink-c-crpchip (2096/2101)",
+   "green": "proof-create-class-pills ALL PASS, proof-green-half-road ALL CHECKS PASS, proofs 132/132 and registry 2101/2101 on the final tree",
+   "issued": "2026-12-23 garden-pinned-batch-c"
+  },
+  {
+   "id": "garden-batch-c-seltxt-flex",
+   "check": "tests/proof/proof-selcard-note-move.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-selcard-note-move.mjs": "13f12a6689ee2fe146347a867b8e901ee7d97a4c4ced52ee9c9c7b382898ebfb",
+    "parts/head.html": "52f3959ced8867f28389067e7328440f43e50d4aed6984a5090b6e36bfab79e8"
+   },
+   "mutation": "the shared flex group's declaration reads flex: 2 instead of flex: 1",
+   "red": "proof-selcard-note-move fails check C only; the full proof suite under the mutation fails only that proof (131/132); the registry fails exactly selcard-note-move-seltxt-flex (2100/2101)",
+   "green": "proof-selcard-note-move 16 pass 0 fail, proofs 132/132 and registry 2101/2101 on the final tree",
+   "issued": "2026-12-23 garden-pinned-batch-c"
+  },
+  {
+   "id": "garden-batch-c-rowin-group-r2",
+   "check": "tests/proof/proof-1234.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-1234.mjs": "8d632a7e737bebc260fe688c6cbd8d3b2464fee67545ea5afe2838d274205697",
+    "tests/proof/proof-1229.mjs": "fcb37d908ef60fa1087f7b6360ed30a9caeae8971752034feffd7a8cec8c16fb",
+    "parts/head.html": "52f3959ced8867f28389067e7328440f43e50d4aed6984a5090b6e36bfab79e8"
+   },
+   "mutation": "the grouped entrance rule's duration reads 261ms instead of 260ms",
+   "red": "proof-1234 fails check N1 only; proof-1229 fails check 3c only; the full proof suite under the mutation fails only those two proofs (130/132); the registry stays 2101/2101 (no probe pins this seat)",
+   "green": "re-issue of garden-batch-c-rowin-group after a formatting-only line wrap in proof-1234 (240-char PR limit); the mutation observation is unchanged. proof-1234 33 pass 0 fail, proof-1229 32 passed 0 failed, proofs 132/132 and registry 2101/2101 on the final tree",
+   "issued": "2026-12-23 garden-pinned-batch-c"
+  },
+  {
+   "id": "garden-batch-c-pill-primary-bg-r2",
+   "check": "tests/proof/proof-create-class-pills.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-create-class-pills.mjs": "8b6f306b1688f914080f2a1d31a2d34afe976941c308673458addc1d22e15a68",
+    "tests/proof/proof-green-half-road.mjs": "90f44b85ff30e59582374a92461f426d19288f91d084ea8ef63891848139ef57",
+    "parts/head.html": "52f3959ced8867f28389067e7328440f43e50d4aed6984a5090b6e36bfab79e8"
+   },
+   "mutation": "the grouped primary rule's background reads #ffc234 instead of #ffc233",
+   "red": "proof-create-class-pills fails exactly its two primary checks; proof-green-half-road fails its R5 primary check only; the full proof suite fails only those two proofs (130/132); the registry fails exactly green-half-road-proof, tgp-pill-ink-crchip-primary and tgp-pill-ink-crpchip-primary (2098/2101)",
+   "green": "re-issue of garden-batch-c-pill-primary-bg after a formatting-only line wrap in proof-create-class-pills (240-char PR limit); the mutation observation is unchanged. proof-create-class-pills ALL PASS, proof-green-half-road ALL CHECKS PASS, proofs 132/132 and registry 2101/2101 on the final tree",
+   "issued": "2026-12-23 garden-pinned-batch-c"
+  },
+  {
+   "id": "garden-batch-c-pill-primary-ink-r2",
+   "check": "tests/proof/proof-trim-glow-path-pills.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-trim-glow-path-pills.mjs": "9956238de340a1f0ee0469c87122857a12e1936845e119d2d979e90c49cf34d8",
+    "tests/proof/proof-create-class-pills.mjs": "8b6f306b1688f914080f2a1d31a2d34afe976941c308673458addc1d22e15a68",
+    "tests/proof/proof-green-half-road.mjs": "90f44b85ff30e59582374a92461f426d19288f91d084ea8ef63891848139ef57",
+    "parts/head.html": "52f3959ced8867f28389067e7328440f43e50d4aed6984a5090b6e36bfab79e8"
+   },
+   "mutation": "the grouped primary rule's ink reads #000001 instead of #000000",
+   "red": "proof-trim-glow-path-pills fails exactly its two primary wears checks; proof-create-class-pills fails its two primary checks; proof-green-half-road fails its R5 primary check; the registry fails exactly green-half-road-proof, tgp-pill-ink-crchip-primary and tgp-pill-ink-crpchip-primary (2098/2101)",
+   "green": "re-issue of garden-batch-c-pill-primary-ink after a formatting-only line wrap in proof-create-class-pills (240-char PR limit); the mutation observation is unchanged. proof-trim-glow-path-pills 48 pass 0 fail, proofs 132/132 and registry 2101/2101 on the final tree",
+   "issued": "2026-12-23 garden-pinned-batch-c"
+  },
+  {
+   "id": "garden-batch-c-pill-sec-bg-r2",
+   "check": "tests/proof/proof-create-class-pills.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-create-class-pills.mjs": "8b6f306b1688f914080f2a1d31a2d34afe976941c308673458addc1d22e15a68",
+    "tests/proof/proof-green-half-road.mjs": "90f44b85ff30e59582374a92461f426d19288f91d084ea8ef63891848139ef57",
+    "parts/head.html": "52f3959ced8867f28389067e7328440f43e50d4aed6984a5090b6e36bfab79e8"
+   },
+   "mutation": "the grouped sec rule's background reads #ef476e instead of #ef476f",
+   "red": "proof-create-class-pills fails exactly its two sec checks; proof-green-half-road fails exactly its two R5 sec checks; the full proof suite fails only those two proofs (130/132); the registry fails exactly create-pills-crchip-sec-filled, create-pills-crpchip-sec-filled, green-half-road-proof, pill-ink-c-crchip and pill-ink-c-crpchip (2096/2101)",
+   "green": "re-issue of garden-batch-c-pill-sec-bg after a formatting-only line wrap in proof-create-class-pills (240-char PR limit); the mutation observation is unchanged. proof-create-class-pills ALL PASS, proof-green-half-road ALL CHECKS PASS, proofs 132/132 and registry 2101/2101 on the final tree",
+   "issued": "2026-12-23 garden-pinned-batch-c"
   }
  ]
 }

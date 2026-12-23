@@ -4,7 +4,7 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "efbb8b62e687fb567b39681f3a04b8b2d275f9210bae7f1daf1d8dcc6bffaedd",
+  "subset_sha256": "244f125169504f40e14df37e3f403bc329b16489d79e43484dbfa2c032e801a1",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
@@ -6202,7 +6202,8 @@
    "fix": "Create-flow tidy-ups (Beta 1.207, PR #82, merge 51ad0e17b9f2154fa14f56ba123ff3359e8ba1b4; rollback: revert the merge -> 22ab3ea2). Andrew's specs (2026-11-15, from his device screenshots): (1) the create flow's class pills match - SECONDARY spelled out, filled raspberry #ef476f with white text, wearing the PRIMARY pill's design in BOTH the pick list (.crPChip) and the review list (.crChip); '2ND' is gone; tap-to-toggle unchanged. (2) The create doors are titles only - 'Select from list' / 'Manual search' / 'Upload photo', description lines removed (one shared pane serves every entry point; the photo pane title and the city-list failure note renamed to match). (3) City rows are name-only (sub null to routeRowShell - no .routeArea element, no street-count/'ready to load' line); the gold last-used span now trails the city NAME (nmEl.appendChild(lu)). (4) The 'Currently loaded' badge sits BESIDE the route name inside a .routeNameRow group in the name's own centred line (wrap.appendChild(bd) in routeRowEl), the group capped at its meta column (max-width: 100% - Codex P2 on PR #80, measured real: uncapped it overflowed a Delete row's narrowed column 208px-in-154px). (5) The route-saved toast is exactly 'Route saved' (duration unchanged; failure toasts untouched). Gate (PR #82, first attempt): plan, build-and-test, offline-e2e, all 8 shards, tier-drives, codex-bridge all SUCCESS; merged tree == tested tree (0854733e); live page byte-identical to the merged build. Proof: tests/proof/proof-create-class-pills.mjs (18 FAIL on the pre-change base, 19/19 shipped); rendered-page Design QA 45/45 (work dir create-class-pills/qa.mjs). PR #80 (the same change as Beta 1.206) was superseded unmerged when PR #81 took 1.206; its gate record (drive145 FLAKE classification, the Codex P2) stands in its comments. If a probe here fails, the tidy-up has regressed - restore the shipped form and re-run drives 150/153/154/160 + the proof. (Probe updated in place by Beta 1.208, PR #83: the SECONDARY ink is now Andrew's pick C, dark #4a3200 - see fix_id pill-ink-c.) (Probe updated in place by Beta 1.209, PR #84: the ink is now TRUE BLACK #000000, Andrew's pick after the #4a3200 read faded on the raspberry - see fix_id trim-glow-path-pills.)",
    "fix_id": "create-class-pills",
    "id": "create-pills-crchip-sec-filled",
-   "pattern": ".crChip.sec { background: #ef476f; color: #000000; }",
+   "note": "Re-pinned 2026-12-23 (garden pinned programme batch C, Andrew's order): the seat's solo rule is folded into the shared grouped rule; full computed-style census identical before/after.",
+   "pattern": ".crChip.sec, .crPChip.sec { background: #ef476f; color: #000000; }",
    "type": "grep_present"
   },
   {
@@ -6220,6 +6221,7 @@
    "fix": "Create-flow tidy-ups (Beta 1.207, PR #82, merge 51ad0e17b9f2154fa14f56ba123ff3359e8ba1b4; rollback: revert the merge -> 22ab3ea2). Andrew's specs (2026-11-15, from his device screenshots): (1) the create flow's class pills match - SECONDARY spelled out, filled raspberry #ef476f with white text, wearing the PRIMARY pill's design in BOTH the pick list (.crPChip) and the review list (.crChip); '2ND' is gone; tap-to-toggle unchanged. (2) The create doors are titles only - 'Select from list' / 'Manual search' / 'Upload photo', description lines removed (one shared pane serves every entry point; the photo pane title and the city-list failure note renamed to match). (3) City rows are name-only (sub null to routeRowShell - no .routeArea element, no street-count/'ready to load' line); the gold last-used span now trails the city NAME (nmEl.appendChild(lu)). (4) The 'Currently loaded' badge sits BESIDE the route name inside a .routeNameRow group in the name's own centred line (wrap.appendChild(bd) in routeRowEl), the group capped at its meta column (max-width: 100% - Codex P2 on PR #80, measured real: uncapped it overflowed a Delete row's narrowed column 208px-in-154px). (5) The route-saved toast is exactly 'Route saved' (duration unchanged; failure toasts untouched). Gate (PR #82, first attempt): plan, build-and-test, offline-e2e, all 8 shards, tier-drives, codex-bridge all SUCCESS; merged tree == tested tree (0854733e); live page byte-identical to the merged build. Proof: tests/proof/proof-create-class-pills.mjs (18 FAIL on the pre-change base, 19/19 shipped); rendered-page Design QA 45/45 (work dir create-class-pills/qa.mjs). PR #80 (the same change as Beta 1.206) was superseded unmerged when PR #81 took 1.206; its gate record (drive145 FLAKE classification, the Codex P2) stands in its comments. If a probe here fails, the tidy-up has regressed - restore the shipped form and re-run drives 150/153/154/160 + the proof. (Probe updated in place by Beta 1.208, PR #83: the SECONDARY ink is now Andrew's pick C, dark #4a3200 - see fix_id pill-ink-c.) (Probe updated in place by Beta 1.209, PR #84: the ink is now TRUE BLACK #000000, Andrew's pick after the #4a3200 read faded on the raspberry - see fix_id trim-glow-path-pills.)",
    "fix_id": "create-class-pills",
    "id": "create-pills-crpchip-sec-filled",
+   "note": "Re-pinned 2026-12-23 (garden pinned programme batch C, Andrew's order): pattern text unchanged - the seat now binds as the tail of the shared grouped rule; full computed-style census identical before/after.",
    "pattern": ".crPChip.sec { background: #ef476f; color: #000000; }",
    "type": "grep_present"
   },
@@ -12302,7 +12304,8 @@
    "fix": "SECONDARY pill ink (Beta 1.208, PR #83): Andrew's pick C from the A/B/C sample - both create-flow SECONDARY pills wear the dark ink #4a3200 (the 1.207 build had chosen white text for him unasked). PRIMARY untouched. (Probe updated in place by Beta 1.209, PR #84: the ink is now TRUE BLACK #000000, Andrew's pick after the #4a3200 read faded on the raspberry - see fix_id trim-glow-path-pills.)",
    "fix_id": "pill-ink-c",
    "id": "pill-ink-c-crchip",
-   "pattern": ".crChip.sec { background: #ef476f; color: #000000; }",
+   "note": "Re-pinned 2026-12-23 (garden pinned programme batch C, Andrew's order): the seat's solo rule is folded into the shared grouped rule; full computed-style census identical before/after.",
+   "pattern": ".crChip.sec, .crPChip.sec { background: #ef476f; color: #000000; }",
    "type": "grep_present"
   },
   {
@@ -12311,6 +12314,7 @@
    "fix": "SECONDARY pill ink (Beta 1.208, PR #83): Andrew's pick C from the A/B/C sample - both create-flow SECONDARY pills wear the dark ink #4a3200 (the 1.207 build had chosen white text for him unasked). PRIMARY untouched. (Probe updated in place by Beta 1.209, PR #84: the ink is now TRUE BLACK #000000, Andrew's pick after the #4a3200 read faded on the raspberry - see fix_id trim-glow-path-pills.)",
    "fix_id": "pill-ink-c",
    "id": "pill-ink-c-crpchip",
+   "note": "Re-pinned 2026-12-23 (garden pinned programme batch C, Andrew's order): pattern text unchanged - the seat now binds as the tail of the shared grouped rule; full computed-style census identical before/after.",
    "pattern": ".crPChip.sec { background: #ef476f; color: #000000; }",
    "type": "grep_present"
   },
@@ -14427,6 +14431,7 @@
    "fix": "Beta 1.214 (PR #90, merge fb1845af; rollback: revert the merge -> Beta 1.213 at c2c246f0). Andrew (2026-11-16): 'Move it up beside the title, like the sample.' The selection card's note button (#selNote) moved out of the bottom action row into a new title-row wrapper (.selTop) - top-right beside the street name, vertically centred on the name+status block, in BOTH card forms (renderPanel drives it by ID; multi still hides it). The button's own rule is byte-identical (34px ghost circle, 16px icon - the brief said 40px tap target; the shipped rule and the approved sample are both 34px, and position-only was the operative instruction). 'Complete entire road' now spans the full inner width of the action row; .selActs keeps its 42px reserve. The card stays 342 x 112.2 in every state (one-size rule, Beta 1.34) - measured rendered at 390x844 and 430x932, day + night, single/multi, note/no-note; the longest name's box ends 10px before the button and a 46-char stress name ellipsizes clear of it. Gate round 1 caught two REAL defects, both fixed in-round: (1) the generated README drive-check counts went stale when drive128 gained the M13 checks (1381 -> 1384, then 1386) - regenerated by scripts/release.py; (2) Codex P2: in the GPS-on + follow-suspended state the re-centre button paints over the card's top-right corner (E-03's z-lift, decided when that corner was plain card surface) and covered 29 of the note button's 34 px, taking its centre tap - fixed by body.selOpen (toggled by renderPanel, the card's only show/hide path): #centreBtn drops below the card (top 267 = 144 + 112.2 + ~10 gap) while the card is open; rendered re-measurement: zero vertical overlap at 390/430, the note centre tap lands on #selNote, the re-centre button stays shown and tappable. Proof: tests/proof/proof-selcard-note-move.mjs (19 checks, wired into build-and-test; 10+ fail on Beta 1.213). Gate: all four contexts SUCCESS on head 3be152bc; drive128 23/23, drive199 26/26, drive148 42/42, drive194 39/39 name-checked in shard logs; merged tree == tested tree (264 blobs); live page byte-identical (sha256 82885e7d), reads Beta 1.214.",
    "fix_id": "selcard-note-move",
    "id": "selcard-note-move-seltxt-flex",
+   "note": "Re-pinned 2026-12-23 (garden pinned programme batch C, Andrew's order): pattern text unchanged - the seat now binds as the tail of the shared flex group (.m-togTxt, .crStripTxt, #selPop .selTxt); full computed-style census identical before/after.",
    "pattern": "#selPop .selTxt { flex: 1; min-width: 0; }",
    "type": "grep_present"
   },
@@ -16267,7 +16272,8 @@
    "fix": "Beta 1.209 (PR #84, merge 75d1f49f; rollback: revert the merge -> Beta 1.208 at 7920dabe). Five Andrew-directed fixes from his Beta 1.208 phone session: (1) the sector-trim glow covers only the still-picked sectors; (2) multi-select side arrows follow the driver's path through turns (groupSideMap, tap order = the drive, 20 m join band); (3) the class pills wear true black #000000; (4) the selection card wears Look 2 and its button reads 'Complete entire road'; (5) the progress pill's slot is permanently reserved (visibility toggle) so the dock never moves. Proof: tests/proof/proof-trim-glow-path-pills.mjs (48 checks); gate: all four contexts SUCCESS, key drives name-checked in shard logs (drive125 28/28, drive128 18/18, drive156 36/36, drive194 39/39, drive198 11/11); merged tree == tested tree; live page byte-identical. Scope 3: the review-stage PRIMARY pill wears true black.",
    "fix_id": "trim-glow-path-pills",
    "id": "tgp-pill-ink-crchip-primary",
-   "pattern": ".crChip.primary { background: #ffc233; color: #000000; }",
+   "note": "Re-pinned 2026-12-23 (garden pinned programme batch C, Andrew's order): the seat's solo rule is folded into the shared grouped rule; full computed-style census identical before/after.",
+   "pattern": ".crChip.primary, .crPChip.primary { background: #ffc233; color: #000000; }",
    "type": "grep_present"
   },
   {
@@ -16276,6 +16282,7 @@
    "fix": "Beta 1.209 (PR #84, merge 75d1f49f; rollback: revert the merge -> Beta 1.208 at 7920dabe). Five Andrew-directed fixes from his Beta 1.208 phone session: (1) the sector-trim glow covers only the still-picked sectors; (2) multi-select side arrows follow the driver's path through turns (groupSideMap, tap order = the drive, 20 m join band); (3) the class pills wear true black #000000; (4) the selection card wears Look 2 and its button reads 'Complete entire road'; (5) the progress pill's slot is permanently reserved (visibility toggle) so the dock never moves. Proof: tests/proof/proof-trim-glow-path-pills.mjs (48 checks); gate: all four contexts SUCCESS, key drives name-checked in shard logs (drive125 28/28, drive128 18/18, drive156 36/36, drive194 39/39, drive198 11/11); merged tree == tested tree; live page byte-identical. Scope 3: the pick-stage PRIMARY pill wears true black.",
    "fix_id": "trim-glow-path-pills",
    "id": "tgp-pill-ink-crpchip-primary",
+   "note": "Re-pinned 2026-12-23 (garden pinned programme batch C, Andrew's order): pattern text unchanged - the seat now binds as the tail of the shared grouped rule; full computed-style census identical before/after.",
    "pattern": ".crPChip.primary { background: #ffc233; color: #000000; }",
    "type": "grep_present"
   },

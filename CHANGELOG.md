@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- Garden pinned programme batch C (2026-12-23, Andrew's order):
+  the create flow's pinned clone pairs in head.html are grouped -
+  the two .crRowIn entrance rules, .crPSub with .crStripSub, the
+  two stages' pill colourways (.crChip/.crPChip primary and sec),
+  and #selPop .selTxt folded into the shared flex group. No
+  behaviour change - proven by a full computed-style census
+  driving each seat as the app builds it, day and night, diff
+  empty (the .crRowIn faces read at animation rest). Proofs 1229,
+  1234, 1242, create-class-pills, green-half-road and
+  trim-glow-path-pills plus seven registry probes re-pinned at
+  full strength, each convicted by its own mutation. Clone
+  baseline 42 -> 37 pairs.
 - Garden pinned programme batch B (2026-12-23, Andrew's order):
   the four solo display:none rules in head.html (#brandLayer.cut,
   the city-list arrow's .gone, #routeMenu:not(.tab) #rmClose,

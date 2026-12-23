@@ -87,10 +87,6 @@
       "parts/head.html/@keyframes splashIconIn/from"
     ],
     [
-      "parts/head.html/#crCityResults .crRowIn",
-      "parts/head.html/#createResults .crRowIn"
-    ],
-    [
       "parts/head.html/#mapNote.hidden, #spdPill.hidden, #selPop.hidden, #confirmPill.h~14b80ad3762f1f59",
       "parts/head.html/@media (prefers-reduced-motion: reduce)/#spdNum .subtleOld"
     ],
@@ -101,22 +97,6 @@
     [
       "parts/head.html/#selNote img",
       "parts/head.html/#selNote svg"
-    ],
-    [
-      "parts/head.html/#selPop .selTxt",
-      "parts/head.html/.m-togTxt, .crStripTxt"
-    ],
-    [
-      "parts/head.html/.crChip.primary",
-      "parts/head.html/.crPChip.primary"
-    ],
-    [
-      "parts/head.html/.crChip.sec",
-      "parts/head.html/.crPChip.sec"
-    ],
-    [
-      "parts/head.html/.crPSub",
-      "parts/head.html/.crStripSub"
     ],
     [
       "parts/head.html/.crPrimary:disabled",

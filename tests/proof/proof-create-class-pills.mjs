@@ -27,8 +27,9 @@ ok('chip text PRIMARY/SECONDARY at both sites', count(pick, "chip.textContent = 
 ok("'2ND' absent from create-pick.js", !pick.includes("'2ND'") && !pick.includes('PRIMARY/2ND'));
 
 // 2 — review chip colours
-ok('.crChip.sec is filled raspberry with dark ink (1.209S: Beta 1.209 superseded the 1.208 #4a3200 ink — Andrew picked TRUE BLACK #000000 (the 1.208 ink read faded on the raspberry))', head.includes('.crChip.sec { background: #ef476f; color: #000000; }'));
-ok('.crChip.primary unchanged (solid gold)', head.includes('.crChip.primary { background: #ffc233; color: #000000; }'));
+ok('.crChip.sec is filled raspberry with dark ink (1.209S: Beta 1.209 superseded the 1.208 #4a3200 ink — Andrew picked TRUE BLACK #000000 (the 1.208 ink read faded on the raspberry))',
+  head.includes('.crChip.sec, .crPChip.sec { background: #ef476f; color: #000000; }'));
+ok('.crChip.primary unchanged (solid gold)', head.includes('.crChip.primary, .crPChip.primary { background: #ffc233; color: #000000; }'));
 
 // 3 — pick chip = same pill design
 ok('.crPChip base wears the .crChip pill metrics', head.includes('.crPChip { border: none; border-radius: 999px; font-size: 12px; font-weight: 800; letter-spacing: .3px; padding: 6px 10px;'));

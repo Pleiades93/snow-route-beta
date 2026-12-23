@@ -86,9 +86,11 @@ const dataJs = readFileSync('parts/data.js', 'utf8');
 console.log('S3 - pill ink is true black, metrics unchanged');
 {
   const rule = sel => { const m = head.match(new RegExp(sel.replace(/\./g, '\\.') + ' \\{[^}]*\\}')); return m ? m[0] : ''; };
-  for (const sel of ['.crChip.primary', '.crChip.sec', '.crPChip.primary', '.crPChip.sec'])
-    check(sel + ' wears #000000', /color: #000000;/.test(rule(sel)), rule(sel).slice(0, 90));
-  check('no pill rule keeps #4a3200', !/\.cr(Chip|PChip)\.(primary|sec) \{[^}]*#4a3200/.test(head));
+  // both stages share one grouped rule per colourway: read each seat through its group
+  const groups = { '.crChip.primary': '.crChip.primary, .crPChip.primary', '.crChip.sec': '.crChip.sec, .crPChip.sec', '.crPChip.primary': '.crChip.primary, .crPChip.primary', '.crPChip.sec': '.crChip.sec, .crPChip.sec' };
+  for (const sel of Object.keys(groups))
+    check(sel + ' wears #000000', /color: #000000;/.test(rule(groups[sel])), rule(groups[sel]).slice(0, 90));
+  check('no pill rule keeps #4a3200', !/\.cr(Chip|PChip)\.(primary|sec)(, \.cr(Chip|PChip)\.(primary|sec))? \{[^}]*#4a3200/.test(head));
   for (const sel of ['.crChip', '.crPChip']) {
     const base = rule(sel);
     check(sel + ' base metrics unchanged', /font-size: 12px/.test(base) && /font-weight: 800/.test(base) && /letter-spacing: \.3px/.test(base) && /padding: 6px 10px/.test(base) && /border-radius: 999px/.test(base), base.slice(0, 120));

@@ -9729,6 +9729,69 @@
     "parts/head.html": "2d8148a6f7aa6dfb7980730189a264f9d109fe2ac23ef251ededd9f46a1a7ade"
    },
    "issued": "2026-12-23 garden-pinned-batch-b"
+  },
+  {
+   "id": "garden-pinned-batch-c-2026-12-22",
+   "kind": "cut",
+   "surface": "create-flow seats (parts/head.html): the result-row entrances, the pick panel and strip sub-labels, both stages' class pills, the selection card's text block",
+   "cut": "five clone pairs grouped: the two .crRowIn entrance rules into one, .crPSub with .crStripSub, the .crChip/.crPChip primary and sec colourways grouped per colour, #selPop .selTxt folded into the shared flex group",
+   "changed": [
+    "parts/head.html"
+   ],
+   "rows": [
+    {
+     "behaviour": "city search result rows settle in on the entrance animation (fade plus a small rise, staggered per row)",
+     "check": "tests/proof/proof-1234.mjs",
+     "case": "N1: entering rows ride the city search",
+     "observes": "check N1 re-pinned to the grouped rule text; the 261ms mutation reddened exactly N1 and proof-1229 check 3c; census cityRowIn face at animation rest identical before/after, day and night"
+    },
+    {
+     "behaviour": "pick-list result rows settle in on the same entrance animation as the city search rows",
+     "check": "tests/proof/proof-1229.mjs",
+     "case": "3c: result rows settle in (fade + small rise keyframes)",
+     "observes": "check 3c re-pinned to the grouped rule text; the 261ms mutation reddened exactly 3c; census resultsRowIn face at animation rest identical before/after, day and night"
+    },
+    {
+     "behaviour": "the pick panel's sub-labels and hint wear 13px in the dim ink token; the strip's sub-label matches",
+     "check": "tests/proof/proof-1242.mjs",
+     "case": "16: the hint styling is the original .crPSub (13px, the dim ink token) - wording only, no restyle",
+     "observes": "check 16 re-pinned to '.crPSub, .crStripSub { font-size: 13px; color: var(--ink-dim); }'; the 14px mutation reddened exactly check 16 and registry runner buttons1242-proof-runs; census sub faces identical before/after"
+    },
+    {
+     "behaviour": "the review-stage PRIMARY pill is solid gold with true black ink",
+     "check": "tests/proof/proof-create-class-pills.mjs",
+     "case": ".crChip.primary unchanged (solid gold)",
+     "observes": "the check re-pinned to the grouped text; the #ffc234 mutation reddened exactly this proof's two primary checks, green-half-road's R5 primary check and both tgp primary probes; census gold faces identical"
+    },
+    {
+     "behaviour": "the pick-stage PRIMARY pill wears the same gold and true black as the review stage's",
+     "check": "hidden_files/fix-checks.json",
+     "case": "tgp-pill-ink-crpchip-primary",
+     "observes": "probe pattern text unchanged - the seat now binds as the grouped rule's tail; the #ffc234 and #000001 mutations reddened it; census crPChipPrimary face identical before/after, day and night"
+    },
+    {
+     "behaviour": "both stages' SECONDARY pills are filled raspberry with true black ink",
+     "check": "tests/proof/proof-green-half-road.mjs",
+     "case": "R5: the review-stage SECONDARY chip (.crChip.sec) wears true black ink #000000",
+     "observes": "the R5 checks re-pinned to the grouped text; the #ef476e mutation reddened the two R5 sec checks, both sec checks in proof-create-class-pills and the four sec registry probes; census raspberry faces identical"
+    },
+    {
+     "behaviour": "the selection card's text block takes the row's free width, so the name ellipsizes against the note button",
+     "check": "tests/proof/proof-selcard-note-move.mjs",
+     "case": "C: .selTxt takes the free width (name ellipsizes against the button)",
+     "observes": "check C's pattern text unchanged - the seat binds as the shared flex group's tail; the flex:2 mutation reddened exactly check C and registry probe selcard-note-move-seltxt-flex; census selTxt face identical"
+    },
+    {
+     "behaviour": "the pill ink census (trim-glow S3) reads every pill seat's rule whole, both stages",
+     "check": "tests/proof/proof-trim-glow-path-pills.mjs",
+     "case": "wears #000000",
+     "observes": "S3's regex rule-reader re-pinned to read each seat through its grouped rule text; the #000001 ink mutation reddened exactly its two primary wears checks; census chip faces identical before/after, day and night"
+    }
+   ],
+   "files": {
+    "parts/head.html": "52f3959ced8867f28389067e7328440f43e50d4aed6984a5090b6e36bfab79e8"
+   },
+   "issued": "2026-12-23 garden-pinned-batch-c"
   }
  ]
 }
