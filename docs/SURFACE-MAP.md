@@ -6,6 +6,16 @@ and the rule that governs it. Seeded from the snow surface census of
 surface change - briefs reference this map when a change touches a
 surface.
 
+Garden pinned programme batch B (2026-12-23) — The four solo
+display:none rules folded into the shared display:none group under
+Andrew's order: the brand layer's cut, the city-list arrow's gone
+form, the routes menu's non-tab close suppression, the empty
+preload status line. A full computed-style census driving each
+hidden state as the app drives it (day and night) read every face
+identical before and after; four registry probes and proof-1241
+check 11 were re-pinned to the grouped text and mutation-convicted.
+No surface, element or behaviour changed.
+
 Garden pinned programme batch A (2026-12-22) — The seven proof-1226
 :active clone pairs folded into three grouped rules under Andrew's
 order: the centred pressables' composed shrink, the soft-fill hold

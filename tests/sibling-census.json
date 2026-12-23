@@ -21775,6 +21775,90 @@
     "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
    },
    "issued": "2026-12-22 garden-pinned-batch-a"
+  },
+  {
+   "id": "garden-pinned-batch-b",
+   "kind": "app",
+   "anchors": {
+    "elements": [
+     "brandLayer",
+     "crCityArrow",
+     "rmClose",
+     "xPreStat",
+     "routeMenu",
+     "rmCityListPane"
+    ],
+    "functions": [],
+    "guards": []
+   },
+   "changed": [
+    "parts/head.html"
+   ],
+   "rows": [
+    {
+     "id": "theme:brandLayer",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #brandLayer has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "its .cut seat folded into the shared display:none group (the .off/.parked seats were already group members); no night rule before or after. Census: rest/cut/off/parked faces identical before/after, day and night; registry probe beta-1178-intro-cut-rule re-pinned to the grouped tail, convicted by the display:block mutation."
+    },
+    {
+     "id": "theme:crCityArrow",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #crCityArrow has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "its .gone seat folded into the shared display:none group; no night rule before or after. Census: gone/plain/hide faces identical before/after, day and night; proof-1241 check 11 and registry probe citylist1241-arrow-gone re-pinned to the grouped tail, convicted by the display:block mutation."
+    },
+    {
+     "id": "theme:rmCityListPane",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #rmCityListPane has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "the pane itself is untouched; it is the selector context for the arrow's .gone seat, which folded into the shared group. Census faces on its arrow identical before/after, day and night."
+    },
+    {
+     "id": "theme:rmClose",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #rmClose has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "its :not(.tab) suppression seat folded into the shared display:none group; no night rule before or after. Census: routeMenu with and without .tab identical before/after, day and night; registry probe beta-route-badge-tab-only re-pinned to the grouped tail, convicted by the display:block mutation."
+    },
+    {
+     "id": "theme:routeMenu",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #routeMenu has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "the menu itself is untouched; it is the selector context for #rmClose's tab-only suppression seat. Census faces on its close button identical before/after, day and night."
+    },
+    {
+     "id": "theme:xPreStat",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #xPreStat has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "its :empty seat folded into the shared display:none group as the group's tail; no night rule before or after. Census: empty and with-text faces identical before/after, day and night; proof-1256 check 3 and registry probe auditr7-stat-empty keep their exact pattern text (now the group tail), convicted by the display:block mutation."
+    }
+   ],
+   "files": {
+    "parts/app1.js": "80cc7c1e0ec78162761c1a7c6f32abea74344d8fc823635f18702a00b181a056",
+    "parts/app2.js": "18198c9d819db2dff8fd4d37f87e01d34d958cb5b9253976e91cbb289b6abc02",
+    "parts/app3.js": "49c73e78e1706948bdaba6b53a488c7a75231b6e7c766338c04a988513c5a6ec",
+    "parts/app4.js": "a0ef6e236ac70a170d9513b2b1ab9b8ff4f9f12904c1ec6f25d86dca71b19bbf",
+    "parts/app5.js": "bbe4116aff9602bdd35dedc5c909b8a7d0e43a5b7fdff1bf8634914ea7978c44",
+    "parts/brand-snow.js": "d7dcfb02c2c72c64cfcf85b1d49b0acd52a9a98f8ac956d4faa5969527cbc42e",
+    "parts/create-cache.js": "8d0e79fe4756db53410a9e1ba75e3a95265630b2a0c919b41fa1f5ec905e5f23",
+    "parts/create-citydata.js": "b674f7b1b2066d46ac79cdf20658d5ba71ec4b5e0616f0ef92853486080248e1",
+    "parts/create-fetch.js": "7c3688ffd0e8a83f88377548654d4c65c5e43c49fdf81c1945a208a161e65f7a",
+    "parts/create-packs.js": "9eb60f690959dfd3cf1e388497697a8bb36e455cc957f2dd9e0a2aba60e5de8f",
+    "parts/create-pick.js": "743de2b6f89613fdf49340cee6bd94e428a1a96abde3fa7e0b46f996f704b935",
+    "parts/create-save.js": "91f0ff790df9215079d43e9bba642bf226acd4fed5dbe31f8a16a3e4231c48bf",
+    "parts/data.js": "b0ba66e297ee43e1caa4339ee607775ebf38cfeafd5c15bd8c0efcc0fae75545",
+    "parts/engine.js": "34b83cf2e246ea353c1d0c68ccbc380bf8a3d5ddbc6398f75d86350445f823c4",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "93e2fde2eebc1adf633b3b6d3cf785960ff99b962e1910b8243d8edbc8928739",
+    "parts/head.html": "2d8148a6f7aa6dfb7980730189a264f9d109fe2ac23ef251ededd9f46a1a7ade",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-12-23 garden-pinned-batch-b"
   }
  ]
 }

@@ -87,68 +87,16 @@
       "parts/head.html/@keyframes splashIconIn/from"
     ],
     [
-      "parts/head.html/#brandLayer.cut",
-      "parts/head.html/#mapNote.hidden, #spdPill.hidden, #selPop.hidden, #confirmPill.h~ef1576bdbc9a541b"
-    ],
-    [
-      "parts/head.html/#brandLayer.cut",
-      "parts/head.html/#rmCityListPane #crCityArrow.gone"
-    ],
-    [
-      "parts/head.html/#brandLayer.cut",
-      "parts/head.html/#routeMenu:not(.tab) #rmClose"
-    ],
-    [
-      "parts/head.html/#brandLayer.cut",
-      "parts/head.html/#xPreStat:empty"
-    ],
-    [
-      "parts/head.html/#brandLayer.cut",
-      "parts/head.html/@media (prefers-reduced-motion: reduce)/#spdNum .subtleOld"
-    ],
-    [
       "parts/head.html/#crCityResults .crRowIn",
       "parts/head.html/#createResults .crRowIn"
     ],
     [
-      "parts/head.html/#mapNote.hidden, #spdPill.hidden, #selPop.hidden, #confirmPill.h~ef1576bdbc9a541b",
-      "parts/head.html/#rmCityListPane #crCityArrow.gone"
-    ],
-    [
-      "parts/head.html/#mapNote.hidden, #spdPill.hidden, #selPop.hidden, #confirmPill.h~ef1576bdbc9a541b",
-      "parts/head.html/#routeMenu:not(.tab) #rmClose"
-    ],
-    [
-      "parts/head.html/#mapNote.hidden, #spdPill.hidden, #selPop.hidden, #confirmPill.h~ef1576bdbc9a541b",
-      "parts/head.html/#xPreStat:empty"
-    ],
-    [
-      "parts/head.html/#mapNote.hidden, #spdPill.hidden, #selPop.hidden, #confirmPill.h~ef1576bdbc9a541b",
-      "parts/head.html/@media (prefers-reduced-motion: reduce)/#spdNum .subtleOld"
-    ],
-    [
-      "parts/head.html/#rmCityListPane #crCityArrow.gone",
-      "parts/head.html/#routeMenu:not(.tab) #rmClose"
-    ],
-    [
-      "parts/head.html/#rmCityListPane #crCityArrow.gone",
-      "parts/head.html/#xPreStat:empty"
-    ],
-    [
-      "parts/head.html/#rmCityListPane #crCityArrow.gone",
+      "parts/head.html/#mapNote.hidden, #spdPill.hidden, #selPop.hidden, #confirmPill.h~14b80ad3762f1f59",
       "parts/head.html/@media (prefers-reduced-motion: reduce)/#spdNum .subtleOld"
     ],
     [
       "parts/head.html/#routeMenu.notrans, html.theme-swap *:not(.nbIco), html.theme-sw~a24a7c7b5a5f3e9d",
       "parts/head.html/@media (prefers-reduced-motion: reduce)/.nbIco"
-    ],
-    [
-      "parts/head.html/#routeMenu:not(.tab) #rmClose",
-      "parts/head.html/#xPreStat:empty"
-    ],
-    [
-      "parts/head.html/#routeMenu:not(.tab) #rmClose",
-      "parts/head.html/@media (prefers-reduced-motion: reduce)/#spdNum .subtleOld"
     ],
     [
       "parts/head.html/#selNote img",
@@ -157,10 +105,6 @@
     [
       "parts/head.html/#selPop .selTxt",
       "parts/head.html/.m-togTxt, .crStripTxt"
-    ],
-    [
-      "parts/head.html/#xPreStat:empty",
-      "parts/head.html/@media (prefers-reduced-motion: reduce)/#spdNum .subtleOld"
     ],
     [
       "parts/head.html/.crChip.primary",
