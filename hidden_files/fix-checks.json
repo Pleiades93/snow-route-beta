@@ -4,7 +4,7 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "324d81aa8e9c30efe328ef37181241e860fd595507da76c246874f139165c43c",
+  "subset_sha256": "15598ba89dbfecfa5081d6aa93eb76db139c7a43fffe47857d4ebf61a7cfecbb",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
@@ -1671,9 +1671,9 @@
   {
    "added": "2026-11-05",
    "file": "parts/head.html",
-   "fix": "Route rows give pressed feedback (the :active rule, Beta 1.105): a route row that doesn't react to the tap reads as a dead button on the phone. Re-pinned in Beta 1.226 (PR #104): the .28 :active flash is deliberately superseded - the press feedback is now the shrink (proof-1226) and the row HOLDS its rest soft fill (.18) on press; this probe now pins the hold form. Repointed 2026-11-23 (sweep round, coding-discipline rule 3): the rule now groups the Search online row beside the route rows; the pressed-fill claim is unchanged. Re-pinned in the popup-round2 round (Beta 1.296, fix 4): the Search online row is removed, so the hold rule names the route row alone; the pressed-fill claim is unchanged.",
+   "fix": "Route rows give pressed feedback (the :active rule, Beta 1.105): a route row that doesn't react to the tap reads as a dead button on the phone. Re-pinned in Beta 1.226 (PR #104): the .28 :active flash is deliberately superseded - the press feedback is now the shrink (proof-1226) and the row HOLDS its rest soft fill (.18) on press; this probe now pins the hold form. Repointed 2026-11-23 (sweep round, coding-discipline rule 3): the rule now groups the Search online row beside the route rows; the pressed-fill claim is unchanged. Re-pinned in the popup-round2 round (Beta 1.296, fix 4): the Search online row is removed, so the hold rule names the route row alone; the pressed-fill claim is unchanged. Re-pinned 2026-12-22 (garden pinned programme batch A, Andrew's order): the rule is grouped with its identical-body partners; the pinned claim is unchanged.",
    "id": "beta-1105-route-row-pressed",
-   "pattern": "#routeMenu .routeRow:active { background: rgba(255,255,255,.18); }",
+   "pattern": ".rmBtn:active, button.m-card:active, #routeMenu .routeRow:active { background: rgba(255,255,255,.18); }",
    "type": "grep_present"
   },
   {
@@ -12645,10 +12645,10 @@
   {
    "added": "2026-11-17",
    "file": "parts/head.html",
-   "fix": "Beta 1.226 (PR #104, merge c6518b6a). The centred pressables compose the shrink with their rest translateX(-50%) - no sideways jump mid-press.",
+   "fix": "Beta 1.226 (PR #104, merge c6518b6a). The centred pressables compose the shrink with their rest translateX(-50%) - no sideways jump mid-press. Re-pinned 2026-12-22 (garden pinned programme batch A, Andrew's order): the rule is grouped with its identical-body partners; the pinned claim is unchanged.",
    "fix_id": "press-shrink-1226",
    "id": "press1226-composed-cancel",
-   "pattern": "#cancelStartBtn:active { transform: translateX(-50%) scale(.97); }",
+   "pattern": "#cancelStartBtn:active, #rmClose:active, #setClose:active, #crHintBtn:active { transform: translateX(-50%) scale(.97); }",
    "type": "grep_present"
   },
   {
@@ -12693,10 +12693,10 @@
   {
    "added": "2026-11-17",
    "file": "parts/head.html",
-   "fix": "Beta 1.226 (PR #104, merge c6518b6a). The primary pill holds its rest fill on press.",
+   "fix": "Beta 1.226 (PR #104, merge c6518b6a). The primary pill holds its rest fill on press. Re-pinned 2026-12-22 (garden pinned programme batch A, Andrew's order): the rule is grouped with its identical-body partners; the pinned claim is unchanged.",
    "fix_id": "press-shrink-1226",
    "id": "press1226-primary-hold",
-   "pattern": ".rmBtn.primary:active { background: #fff; }",
+   "pattern": ".rmBtn.primary:active, .routeDrop .dropLoad:active { background: #fff; }",
    "type": "grep_present"
   },
   {

@@ -6,6 +6,16 @@ and the rule that governs it. Seeded from the snow surface census of
 surface change - briefs reference this map when a change touches a
 surface.
 
+Garden pinned programme batch A (2026-12-22) — The seven proof-1226
+:active clone pairs folded into three grouped rules under Andrew's
+order: the centred pressables' composed shrink, the soft-fill hold
+(menu pills, cards, route rows) and the solid hold (primary pill,
+dropdown load). A full computed-style census in the real pressed
+state (real pointer presses, day and night) read every affected
+face identical before and after; proof-1226 and three registry
+probes were re-pinned to the grouped texts and mutation-convicted.
+No surface, element or behaviour changed.
+
 Garden pinned pairs (2026-12-22) — Two clone-paired CSS rules folded
 into shared grouped rules under Andrew's order: the create search
 input's night white joins #filters button.on in one rule, and

@@ -9651,6 +9651,39 @@
     "parts/head.html": "35aa2dbaf4ce8e8597a2ca63b7c1fc87bc09863f5c47e7bcf89fc61cf6b54d42"
    },
    "issued": "2026-12-22 garden pinned-pairs round (Andrew's order)"
+  },
+  {
+   "id": "garden-pinned-batch-a-2026-12-22",
+   "kind": "cut",
+   "surface": "blue-menu press faces (parts/head.html): the centred start/hint/close buttons, menu pills, menu cards, route rows, the route dropdown's load pill",
+   "cut": "seven clone-paired :active rules folded into three grouped rules: the centred pressables' composed shrink (translateX(-50%) scale(.97)), the soft-fill hold rgba(255,255,255,.18), the solid hold #fff",
+   "changed": [
+    "parts/head.html"
+   ],
+   "rows": [
+    {
+     "behaviour": "the centred pressables compose the shrink with their rest transform on press (no sideways jump mid-press)",
+     "case": "1c: the centred pressables compose the shrink with their rest transform (no sideways jump mid-press)",
+     "check": "tests/proof/proof-1226.mjs",
+     "observes": "check 1c asserts the grouped rule text (re-pinned here); the scale(.96) mutation reddened exactly 1c and probe press1226-composed-cancel (2100/2101); census pressed transform identical day/night, before/after"
+    },
+    {
+     "behaviour": "menu pills, cards and route rows hold their rest soft fill on press",
+     "case": "1h: the :active holds wear the rest fills (menu pills, cards, rows, create results; Beta 1.243: the quiet door hold retires with the door)",
+     "check": "tests/proof/proof-1226.mjs",
+     "observes": "check 1h asserts the grouped rule text (re-pinned here); the rgba .19 mutation reddened exactly 1h and probe beta-1105-route-row-pressed; census: pressed background rgba(255,255,255,.18) identical day/night, before/after"
+    },
+    {
+     "behaviour": "the primary pill and the dropdown load pill hold their solid white fill on press",
+     "case": "1f: the primary flash is gone (the old #dbe4fd :active rule no longer exists)",
+     "check": "tests/proof/proof-1226.mjs",
+     "observes": "check 1f asserts the grouped rule text (re-pinned here); the #ffe mutation reddened exactly 1f and probe press1226-primary-hold; census: pressed background rgb(255,255,255) identical day/night, before/after"
+    }
+   ],
+   "files": {
+    "parts/head.html": "f391b0152ddf329440bbabd9c445e0badd0896a967f8edafb9bae3355c5dcda4"
+   },
+   "issued": "2026-12-22 garden-pinned-batch-a"
   }
  ]
 }
