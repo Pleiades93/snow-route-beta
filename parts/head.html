@@ -573,7 +573,6 @@
   /* #stDel wears the shared danger solid (menu block below), rest and press */
   #xOpts, #xRestoreOpts { display: flex; flex-direction: column; gap: 12px; width: 100%; } /* the backup pane's option groups stack at the pane's own rhythm */
   #xPreStat { font-size: 12.5px; color: rgba(255,255,255,.9); line-height: 1.5; text-align: center; }
-  #xPreStat:empty { display: none; } /* an empty status line takes no box, so the section label below keeps the same air in every state */
   /* the offline-download progress bar: shown only while a download runs; the track is translucent white for the blue pane */
   #xPreBar { display: none; height: 6px; border-radius: 3px; background: rgba(255,255,255,.25); width: 100%; overflow: hidden; }
   #xPreFill { height: 100%; width: 0%; background: #2ecc71; border-radius: 3px; }
@@ -645,8 +644,10 @@
   #bannerIco .pico, #bannerIco .xico { width: 18px; height: 18px; flex: none; display: block; }
   #bannerHead { display: block; font-size: 15px; line-height: 1.25; }
   #bannerLine { display: block; font-style: normal; font-size: 13px; line-height: 1.35; opacity: .72; margin-top: 1px; }
+  /* one shared no-box rule: every seat here is fully gone in its off state */
   #mapNote.hidden, #spdPill.hidden, #selPop.hidden, #confirmPill.hidden, #photoView.pvOff,
-  .modal.hidden, #centreBtn.hidden, #bannerIco:empty, #bannerLine:empty, #brandLayer.off, #brandLayer.parked { display: none; }
+  .modal.hidden, #centreBtn.hidden, #bannerIco:empty, #bannerLine:empty, #brandLayer.off, #brandLayer.parked,
+  #rmCityListPane #crCityArrow.gone, #routeMenu:not(.tab) #rmClose, #brandLayer.cut, #xPreStat:empty { display: none; }
   @keyframes bannerDrop { 0% { visibility: visible; transform: translateY(-130%); opacity: 0; } 55% { transform: translateY(3%); opacity: 1; }
     75% { transform: translateY(-1%); } 100% { visibility: visible; transform: translateY(0); opacity: 1; } }
   @keyframes bannerExit { from { visibility: visible; transform: translateY(0); opacity: 1; }
@@ -689,7 +690,6 @@
 #rmCityListPane #crCityArrow { height: 20px; margin: -8px 0; display: flex; align-items: center; justify-content: center; pointer-events: none; opacity: 1; visibility: visible; transition: opacity .18s ease, visibility 0s; }
 #rmCityListPane #crCityArrow span { display: block; font-size: 22px; line-height: 1; color: #fff; transform: rotate(90deg); } /* the rows' own chevron turned a quarter turn to point down, at full white so it reads at a glance */
 #rmCityListPane #crCityArrow.hide { opacity: 0; visibility: hidden; transition: opacity .18s ease, visibility 0s linear .18s; } /* scrolled: the arrow fades but KEEPS its seat - the centred block must not jump the moment a scroll starts */
-#rmCityListPane #crCityArrow.gone { display: none; } /* a list that fits without scrolling gets no seat: the block centres on its true height, no arrow */
 #rmCityListPane #rmCityListBack { height: 32px; } /* Back stands in the flow under the list; the gap above it is the scroll arrow's seat */
 /* vertical scroll only: the gutter margin gave the box sideways give and the names slid under the edge */
 #crCityList, #rmRoutes { max-height: calc(var(--vvh, 100dvh) * .52); overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
@@ -711,7 +711,6 @@ body.snow-scene #snowCv ~ #routeMenu, body.snow-scene #snowCv ~ #setMenu { backg
 #brandLayer { position: fixed; inset: 0; z-index: 10001; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; transition: opacity .3s var(--ease-open); }
 #brandBlock { display: flex; flex-direction: column; align-items: center; } /* no entrance of its own: entrances live on the children. One rigid unit, never reparented, and it no longer travels */
 #brandBlock > * { flex: none; }
-#brandLayer.cut { display: none; } /* the brand layer is gone in the flip's own frame: no fade, no drift; .cut is never removed this session */
 #brandLayer.bye { opacity: 0; transition: opacity .3s var(--ease-close); }
 #brandLayer.away { opacity: 0; } /* title lives only on the main pane: showRmPane carries .away on the layer whenever any other pane is active */
 /* the boot panes fade in beneath the title; visibility rides the same delay, so an invisible pane takes no tap */
@@ -720,7 +719,6 @@ body.snow-scene #snowCv ~ #routeMenu, body.snow-scene #snowCv ~ #setMenu { backg
 #routeMenu.boot.show, #routeMenu.open { opacity: 1; visibility: visible; transform: none; pointer-events: auto; }
 #routeMenu.open { transition: transform var(--anim-dur) var(--ease-open), opacity .3s var(--ease-open), visibility 0s; }
 #rmClose, #setClose { position: fixed; left: 50%; bottom: calc(26px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 2; width: 44px; height: 44px; border: none; background: none; color: #fff; font-size: 30px; font-weight: 800; text-shadow: 0 1px 8px rgba(8,12,40,.45); line-height: 1; padding: 0; display: flex; align-items: center; justify-content: center; cursor: pointer; } /* Beta 1.80 (Andrew, picked from six rendered options A-F): a BARE white X at bottom centre - no circle, no frosting (the translucent circle was 1.79's). The 44px box stays as the invisible touch target; the soft shadow keeps the glyph readable on the blue. Sweep re-run E-05: fixed, not absolute - inside the scrolling menus an absolute X rode the content up across the pane on short screens (measured: a 34px scroll moved it exactly 34px); fixed parks it at the screen's bottom, and the menus are full-screen so the resting spot is unchanged */
-#routeMenu:not(.tab) #rmClose { display: none; } /* the X exists only in tab mode - at boot there is nowhere to go back to */
 .rmPane { width: min(342px, 92vw); display: none; flex-direction: column; gap: 12px; }
 #rmCreatePane { padding-top: 6px; } /* 6px balances the pane around its pill pair: the pair drops 3px onto the boot pair's centre-line */
 /* the pill inherits the app's one font stack: as a bare button it computed the UA stack instead */

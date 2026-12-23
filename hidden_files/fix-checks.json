@@ -4,7 +4,7 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "15598ba89dbfecfa5081d6aa93eb76db139c7a43fffe47857d4ebf61a7cfecbb",
+  "subset_sha256": "efbb8b62e687fb567b39681f3a04b8b2d275f9210bae7f1daf1d8dcc6bffaedd",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
@@ -1441,6 +1441,7 @@
    "fix": "Beta 1.256 (b): an empty offline-maps status line takes no box, so the System Health section labels keep a uniform 18px of air in every state",
    "fix_id": "audit-r7-menus",
    "id": "auditr7-stat-empty",
+   "note": "Re-pinned 2026-12-23 (garden pinned programme batch B, Andrew's order): pattern text unchanged - the seat now binds as the tail of the shared display:none group; full computed-style census identical before/after.",
    "pattern": "#xPreStat:empty { display: none; }",
    "type": "grep_present"
   },
@@ -2508,7 +2509,8 @@
    "fix": "Beta 1.178 (variant A, 'Cut', Andrew's pick from the intro-transition demo): the brand layer's cut rule - when arm() adds .cut, the icon + SNOW ROUTE title are display:none in the same frame (no fade, no drift, no scale) and the doors menu stands solo. If this rule goes, the brand's menu pose comes back.",
    "fix_id": "beta-1178-ship",
    "id": "beta-1178-intro-cut-rule",
-   "pattern": "#brandLayer.cut { display: none; }",
+   "note": "Re-pinned 2026-12-23 (garden pinned programme batch B, Andrew's order): the seat's solo rule is folded into the shared display:none group; full computed-style census identical before/after.",
+   "pattern": "#brandLayer.cut, #xPreStat:empty { display: none; }",
    "type": "grep_present"
   },
   {
@@ -3497,7 +3499,8 @@
    "file": "parts/head.html",
    "fix": "The 'Currently loaded' badge's close-button suppression is TAB-mode only (#routeMenu:not(.tab) hides #rmClose's badge-era form) \u2014 at boot nothing is loaded yet, and the badge landing mid-exit read as a flicker (Andrew, live catch).",
    "id": "beta-route-badge-tab-only",
-   "pattern": "#routeMenu:not(.tab) #rmClose { display: none; }",
+   "note": "Re-pinned 2026-12-23 (garden pinned programme batch B, Andrew's order): the seat's solo rule is folded into the shared display:none group; full computed-style census identical before/after.",
+   "pattern": "#routeMenu:not(.tab) #rmClose, #brandLayer.cut, #xPreStat:empty { display: none; }",
    "type": "grep_present"
   },
   {
@@ -4896,7 +4899,8 @@
    "fix": "Beta 1.241 (Andrew): when the list fits without scrolling, the arrow takes no seat at all (display: none) - it never appears on a short list.",
    "fix_id": "citylist-1241",
    "id": "citylist1241-arrow-gone",
-   "pattern": "#rmCityListPane #crCityArrow.gone { display: none; }",
+   "note": "Re-pinned 2026-12-23 (garden pinned programme batch B, Andrew's order): the seat's solo rule is folded into the shared display:none group; full computed-style census identical before/after.",
+   "pattern": "#rmCityListPane #crCityArrow.gone, #routeMenu:not(.tab) #rmClose, #brandLayer.cut, #xPreStat:empty { display: none; }",
    "type": "grep_present"
   },
   {

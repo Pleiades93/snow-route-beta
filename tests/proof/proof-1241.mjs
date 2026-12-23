@@ -55,7 +55,7 @@ check('7: exactly one arrow element exists', (head.match(/id="crCityArrow"/g) ||
 check('8: the seat - 20px tall on -8px margins, flex-centred, never tappable', head.includes('#rmCityListPane #crCityArrow { height: 20px; margin: -8px 0; display: flex; align-items: center; justify-content: center; pointer-events: none;'));
 check('9: the glyph - the rows own chevron in plain white, turned a quarter turn down', head.includes('#rmCityListPane #crCityArrow span { display: block; font-size: 22px; line-height: 1; color: #fff; transform: rotate(90deg); }'));
 check('10: the scrolled form fades but keeps the seat', head.includes('#rmCityListPane #crCityArrow.hide { opacity: 0; visibility: hidden;'));
-check('11: the fits-without-scrolling form takes no seat at all', head.includes('#rmCityListPane #crCityArrow.gone { display: none; }'));
+check('11: the fits-without-scrolling form takes no seat at all', head.includes('#rmCityListPane #crCityArrow.gone, #routeMenu:not(.tab) #rmClose, #brandLayer.cut, #xPreStat:empty { display: none; }'));
 check('12: NO up arrow in any form (no counter-rotated glyph, no second element)', !head.includes('rotate(-90deg)') && !head.includes('crCityArrowUp'));
 
 // ---------- the owner ----------

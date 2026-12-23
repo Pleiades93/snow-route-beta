@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- Garden pinned programme batch B (2026-12-23, Andrew's order):
+  the four solo display:none rules in head.html (#brandLayer.cut,
+  the city-list arrow's .gone, #routeMenu:not(.tab) #rmClose,
+  #xPreStat:empty) now sit in the one shared display:none group.
+  No behaviour change - proven by a full computed-style census
+  driving each hidden state the way the app drives it, day and
+  night, diff empty. Four registry probes and proof-1241 check 11
+  re-pinned to the grouped text at full strength, convicted by
+  mutation. Clone baseline 56 -> 42 pairs (the fold also collapses
+  the media-gated .subtleOld entry's five partner pairs into one).
 - Garden pinned programme batch A (2026-12-22, Andrew's order):
   the seven proof-1226 :active clone pairs in head.html are now
   three grouped rules (the centred pressables' composed shrink,

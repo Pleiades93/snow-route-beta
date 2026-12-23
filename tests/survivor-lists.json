@@ -9684,6 +9684,51 @@
     "parts/head.html": "f391b0152ddf329440bbabd9c445e0badd0896a967f8edafb9bae3355c5dcda4"
    },
    "issued": "2026-12-22 garden-pinned-batch-a"
+  },
+  {
+   "id": "garden-pinned-batch-b-2026-12-22",
+   "kind": "cut",
+   "surface": "blue-menu hidden seats (parts/head.html): the brand layer, the city list's scroll arrow, the routes menu close button, the Settings preload status line",
+   "cut": "four solo display:none rules folded into the one shared display:none group (the batch-07 group extended by one selector line)",
+   "changed": [
+    "parts/head.html"
+   ],
+   "rows": [
+    {
+     "behaviour": "the brand layer cuts instantly at the splash floor - display:none in the flip's own frame, no fade, and .cut is never removed this session",
+     "check": "hidden_files/fix-checks.json",
+     "case": "beta-1178-intro-cut-rule",
+     "observes": "registry probe beta-1178-intro-cut-rule re-pinned to the grouped tail; the display:block mutation reddened it (2097/2101); census cut face display:none, identical before/after, day and night"
+    },
+    {
+     "behaviour": "when the city list fits without scrolling, the scroll arrow takes no seat at all (display:none)",
+     "check": "tests/proof/proof-1241.mjs",
+     "case": "11: the fits-without-scrolling form takes no seat at all",
+     "observes": "check 11 re-pinned to the grouped tail; the display:block mutation reddened exactly check 11 (15 pass, 1 fail) and probe citylist1241-arrow-gone; census gone face identical before/after"
+    },
+    {
+     "behaviour": "the routes menu's close X exists only in tab mode - at boot (no .tab) it takes no box",
+     "check": "hidden_files/fix-checks.json",
+     "case": "beta-route-badge-tab-only",
+     "observes": "registry probe beta-route-badge-tab-only re-pinned to the grouped tail; the display:block mutation reddened it; census rmClose none without .tab, flex with it, identical before/after"
+    },
+    {
+     "behaviour": "an empty offline-maps status line takes no box, so the System Health section labels keep the same air in every state",
+     "check": "tests/proof/proof-1256.mjs",
+     "case": "3 (b): an empty status line takes no box",
+     "observes": "check 3's pattern text unchanged - the seat now binds as the group's tail; the mutation reddened exactly check 3 and probe auditr7-stat-empty; census faces identical before/after; drive211 grades it live"
+    },
+    {
+     "behaviour": "the group's founding members keep their no-box behaviour (.modal.hidden, #brandLayer.off/.parked, #bannerIco:empty, #bannerLine:empty and the rest)",
+     "check": "tests/proof/proof-sweep-20261115-171048-e-01.mjs",
+     "case": "#crModal resting during html.boot should stay display:none",
+     "observes": "the sweep proof's cascade read of .modal.hidden rides the same declaration - it reddened under the mutation and passes on the final tree; census control faces identical before/after"
+    }
+   ],
+   "files": {
+    "parts/head.html": "2d8148a6f7aa6dfb7980730189a264f9d109fe2ac23ef251ededd9f46a1a7ade"
+   },
+   "issued": "2026-12-23 garden-pinned-batch-b"
   }
  ]
 }

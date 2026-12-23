@@ -9963,6 +9963,19 @@
    "red": "proof-1226 fails check 1f only (15/16); the full proof suite under the mutation fails no other proof (the local proof-rm-witnesses CHROME_BIN artefact aside); registry probe press1226-primary-hold fails (2100/2101)",
    "green": "proof-1226 16/16 and registry 2101/2101 on the final tree",
    "issued": "2026-12-22 garden-pinned-batch-a"
+  },
+  {
+   "id": "garden-batch-b-display-none-group",
+   "check": "tests/proof/proof-1241.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-1241.mjs": "d1b996dbfc0c8742cd25aad1c14d4d5a9f3c58115fcbaa0681ccca02cbd8e8d8",
+    "parts/head.html": "2d8148a6f7aa6dfb7980730189a264f9d109fe2ac23ef251ededd9f46a1a7ade"
+   },
+   "mutation": "the shared display:none group's declaration reads display: block instead of display: none",
+   "red": "proof-1241 fails check 11 only (15 pass, 1 fail); proof-1256 fails check 3 only (3 passed, 1 failed); the registry fails exactly the four re-pinned probes (2097/2101: auditr7-stat-empty, beta-1178-intro-cut-rule, beta-route-badge-tab-only, citylist1241-arrow-gone); the full proof suite under the mutation fails only proof-1241, proof-1256 and proof-sweep-20261115-171048-e-01 (its .modal.hidden cascade read rides the same shared declaration)",
+   "green": "proof-1241 16/16, proof-1256 4/4, proofs 132/132 and registry 2101/2101 on the final tree",
+   "issued": "2026-12-23 garden-pinned-batch-b"
   }
  ]
 }
