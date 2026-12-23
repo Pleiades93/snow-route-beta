@@ -6,6 +6,13 @@ and the rule that governs it. Seeded from the snow surface census of
 surface change - briefs reference this map when a change touches a
 surface.
 
+Garden close-out (2026-12-23) - The last 12 blocked clone-list
+entries exempted by name under Andrew's delegated judgment
+(keyframes, context mismatches, noop-seats, doorway residuals,
+stampTabIcon), recorded as named exemptions in the clone
+baseline with their reasons. No surface, element or behaviour
+changed.
+
 Garden strikes (2026-12-23) - Two clone-list entries struck as
 false pairs on Andrew's ruling (the segLenM pair and the
 () => res(null) callback triple), recorded as named strike

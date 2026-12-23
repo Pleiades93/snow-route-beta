@@ -2,6 +2,24 @@
 
 ## Unreleased
 
+- Garden close-out (2026-12-23, Andrew's delegated judgment):
+  the last 12 blocked clone-list entries are exempted by name -
+  the keyframe pairs (17 scanner pairs: CSS cannot share a
+  keyframe block body, and merging them means an animation
+  redesign that would change visible motion), the three
+  context-mismatch pairs (one seat unconditional, the other
+  media-gated; a shared rule would change when a rule applies),
+  the noop-seats pair (kept inline by design - a proof guards
+  it), the two doorway residuals (the engine keeps its own
+  copies behind the doorway by design) and the stampTabIcon
+  pair (extraction needs the boundary census's recognition
+  patterns widened). An exemption is not a fix: the code still
+  stands, each pair is recorded by name in the clone baseline
+  with its reason, and every scan logs it. Live remaining
+  25 -> 0, pairs done unchanged at 541; the census is
+  unchanged (29 pairs, all 29 now carrying a named record:
+  24 exempted here, 4 struck, 1 exempted earlier). No code
+  or behaviour change.
 - Garden strikes (2026-12-23, Andrew's ruling): two blocked
   entries are struck from the clone list as false pairs - the
   segLenM pair (its copies differ in behaviour: plain distM in

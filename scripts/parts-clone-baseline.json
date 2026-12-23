@@ -39,6 +39,198 @@
         "parts/create-packs.js/upIdbOpen/<callback>/<callback>@b46c1b64#2"
       ],
       "why": "Struck on Andrew's ruling, 2026-12-23: a false pair, not a fix, not done. The seats hold different resolvers (crPackResolveCity's race timeout; upIdbOpen's onerror/onblocked); the shared shape is a contrived factory."
+    },
+    {
+      "name": "EXEMPT 2026-12-23: noop / bootUpdateCheck catch (kept by design)",
+      "pair": [
+        "parts/app1.js/noop",
+        "parts/app5.js/bootUpdateCheck/<callback>@73477076"
+      ],
+      "why": "EXEMPT 2026-12-23 (kept by design): proof-noop-seats guards the bootUpdateCheck catch staying inline and visibly empty at its seat; extracting it onto the shared noop would defeat the guard's purpose, not just its text."
+    },
+    {
+      "name": "EXEMPT 2026-12-23: swapLatLng / engine GJ copy (doorway residual)",
+      "pair": [
+        "parts/app1.js/swapLatLng/<callback>@33767d65",
+        "parts/engine.js/<callback>/GJ/<callback>@33767d65"
+      ],
+      "why": "EXEMPT 2026-12-23 (doorway residual): the engine keeps its own copy behind the doorway by design - the boundary is deliberate architecture; the app-side seats already share the one helper."
+    },
+    {
+      "name": "EXEMPT 2026-12-23: stampTabIcon forEach (boundary surgery declined)",
+      "pair": [
+        "parts/app4.js/<callback>@24f541c8",
+        "parts/app4.js/renderIcons/<callback>@24f541c8"
+      ],
+      "why": "EXEMPT 2026-12-23 (boundary surgery declined): extraction moves innerHTML writes out of census contexts and needs the owners-file patterns widened; weakening gate recognition for one pair was declined. Reopen deliberately."
+    },
+    {
+      "name": "EXEMPT 2026-12-23: crPartIdxs / engine fragment copy (doorway residual)",
+      "pair": [
+        "parts/create-pick.js/crPartIdxs/<callback>@1c05fac9",
+        "parts/engine.js/<callback>/buildLocalFragmentComponents/<callback>@1c05fac9"
+      ],
+      "why": "EXEMPT 2026-12-23 (doorway residual): the engine keeps its own copy behind the doorway by design - the boundary is deliberate architecture; the app-side seats already share the one helper."
+    },
+    {
+      "name": "EXEMPT 2026-12-23: brandLayer away / menuFade from (keyframes)",
+      "pair": [
+        "parts/head.html/#brandLayer.away",
+        "parts/head.html/@keyframes menuFade/from"
+      ],
+      "why": "EXEMPT 2026-12-23 (keyframes): a normal selector cannot be grouped with a @keyframes block, and two @keyframes cannot share a block body; merging needs an animation redesign, declined under Andrew's delegated judgment."
+    },
+    {
+      "name": "EXEMPT 2026-12-23: brandLayer away / menuFadeOut to (keyframes)",
+      "pair": [
+        "parts/head.html/#brandLayer.away",
+        "parts/head.html/@keyframes menuFadeOut/to"
+      ],
+      "why": "EXEMPT 2026-12-23 (keyframes): a normal selector cannot be grouped with a @keyframes block, and two @keyframes cannot share a block body; merging needs an animation redesign, declined under Andrew's delegated judgment."
+    },
+    {
+      "name": "EXEMPT 2026-12-23: brandLayer away / splashBgOut 100% (keyframes)",
+      "pair": [
+        "parts/head.html/#brandLayer.away",
+        "parts/head.html/@keyframes splashBgOut/100%"
+      ],
+      "why": "EXEMPT 2026-12-23 (keyframes): a normal selector cannot be grouped with a @keyframes block, and two @keyframes cannot share a block body; merging needs an animation redesign, declined under Andrew's delegated judgment."
+    },
+    {
+      "name": "EXEMPT 2026-12-23: brandLayer away / splashIconIn from (keyframes)",
+      "pair": [
+        "parts/head.html/#brandLayer.away",
+        "parts/head.html/@keyframes splashIconIn/from"
+      ],
+      "why": "EXEMPT 2026-12-23 (keyframes): a normal selector cannot be grouped with a @keyframes block, and two @keyframes cannot share a block body; merging needs an animation redesign, declined under Andrew's delegated judgment."
+    },
+    {
+      "name": "EXEMPT 2026-12-23: subtleOld / display none group (context mismatch)",
+      "pair": [
+        "parts/head.html/#mapNote.hidden, #spdPill.hidden, #selPop.hidden, #confirmPill.h~14b80ad3762f1f59",
+        "parts/head.html/@media (prefers-reduced-motion: reduce)/#spdNum .subtleOld"
+      ],
+      "why": "EXEMPT 2026-12-23 (context mismatch): #spdNum .subtleOld is media-gated (reduced-motion); its display:none partners are unconditional and pinned. No shared rule can carry both contexts without changing when a rule applies."
+    },
+    {
+      "name": "EXEMPT 2026-12-23: theme-swap rule / nbIco (context mismatch)",
+      "pair": [
+        "parts/head.html/#routeMenu.notrans, html.theme-swap *:not(.nbIco), html.theme-sw~a24a7c7b5a5f3e9d",
+        "parts/head.html/@media (prefers-reduced-motion: reduce)/.nbIco"
+      ],
+      "why": "EXEMPT 2026-12-23 (context mismatch): theme-swap is unconditional; the .nbIco seat is media-gated (reduced-motion) and pinned by proof-1298. A shared rule changes when each applies - a behaviour change, not a cleanup."
+    },
+    {
+      "name": "EXEMPT 2026-12-23: crPrimary disabled / crSkelPulse (keyframes)",
+      "pair": [
+        "parts/head.html/.crPrimary:disabled",
+        "parts/head.html/@keyframes crSkelPulse/0%, 100%"
+      ],
+      "why": "EXEMPT 2026-12-23 (keyframes): a normal selector cannot be grouped with a @keyframes block, and two @keyframes cannot share a block body; merging needs an animation redesign, declined under Andrew's delegated judgment."
+    },
+    {
+      "name": "EXEMPT 2026-12-23: sheet dragging / reduced-motion family (context mismatch)",
+      "pair": [
+        "parts/head.html/.sheet.dragging, body.kb .sheet",
+        "parts/head.html/@media (prefers-reduced-motion: reduce)/#routeMenu, #routeMenu.b~ab1f43876fef8afc"
+      ],
+      "why": "EXEMPT 2026-12-23 (context mismatch): the drag-state rule is unconditional, the transition:none family media-gated under reduced-motion; no shared rule can carry both contexts without changing when a rule applies."
+    },
+    {
+      "name": "EXEMPT 2026-12-23: bannerDrop / bannerExit (keyframes)",
+      "pair": [
+        "parts/head.html/@keyframes bannerDrop/100%",
+        "parts/head.html/@keyframes bannerExit/from"
+      ],
+      "why": "EXEMPT 2026-12-23 (keyframes): CSS cannot share a keyframe block body across two @keyframes; merging needs an animation redesign, declined under Andrew's delegated judgment - visible motion would change for bookkeeping."
+    },
+    {
+      "name": "EXEMPT 2026-12-23: confirmIn / confirmOut (keyframes)",
+      "pair": [
+        "parts/head.html/@keyframes confirmIn/from",
+        "parts/head.html/@keyframes confirmOut/to"
+      ],
+      "why": "EXEMPT 2026-12-23 (keyframes): CSS cannot share a keyframe block body across two @keyframes; merging needs an animation redesign, declined under Andrew's delegated judgment - visible motion would change for bookkeeping."
+    },
+    {
+      "name": "EXEMPT 2026-12-23: crCardIn / crRowIn (keyframes)",
+      "pair": [
+        "parts/head.html/@keyframes crCardIn/to",
+        "parts/head.html/@keyframes crRowIn/to"
+      ],
+      "why": "EXEMPT 2026-12-23 (keyframes): CSS cannot share a keyframe block body across two @keyframes; merging needs an animation redesign, declined under Andrew's delegated judgment. The from blocks differ (4px vs 8px) by design."
+    },
+    {
+      "name": "EXEMPT 2026-12-23: menuFade / menuFadeOut (keyframes)",
+      "pair": [
+        "parts/head.html/@keyframes menuFade/from",
+        "parts/head.html/@keyframes menuFadeOut/to"
+      ],
+      "why": "EXEMPT 2026-12-23 (keyframes): CSS cannot share a keyframe block body across two @keyframes; merging needs an animation redesign, declined under Andrew's delegated judgment - visible motion would change for bookkeeping."
+    },
+    {
+      "name": "EXEMPT 2026-12-23: menuFade / splashBgOut (keyframes)",
+      "pair": [
+        "parts/head.html/@keyframes menuFade/from",
+        "parts/head.html/@keyframes splashBgOut/100%"
+      ],
+      "why": "EXEMPT 2026-12-23 (keyframes): CSS cannot share a keyframe block body across two @keyframes; merging needs an animation redesign, declined under Andrew's delegated judgment - visible motion would change for bookkeeping."
+    },
+    {
+      "name": "EXEMPT 2026-12-23: menuFade / splashIconIn (keyframes)",
+      "pair": [
+        "parts/head.html/@keyframes menuFade/from",
+        "parts/head.html/@keyframes splashIconIn/from"
+      ],
+      "why": "EXEMPT 2026-12-23 (keyframes): CSS cannot share a keyframe block body across two @keyframes; merging needs an animation redesign, declined under Andrew's delegated judgment - visible motion would change for bookkeeping."
+    },
+    {
+      "name": "EXEMPT 2026-12-23: menuFadeOut / splashBgOut (keyframes)",
+      "pair": [
+        "parts/head.html/@keyframes menuFadeOut/to",
+        "parts/head.html/@keyframes splashBgOut/100%"
+      ],
+      "why": "EXEMPT 2026-12-23 (keyframes): CSS cannot share a keyframe block body across two @keyframes; merging needs an animation redesign, declined under Andrew's delegated judgment - visible motion would change for bookkeeping."
+    },
+    {
+      "name": "EXEMPT 2026-12-23: menuFadeOut / splashIconIn (keyframes)",
+      "pair": [
+        "parts/head.html/@keyframes menuFadeOut/to",
+        "parts/head.html/@keyframes splashIconIn/from"
+      ],
+      "why": "EXEMPT 2026-12-23 (keyframes): CSS cannot share a keyframe block body across two @keyframes; merging needs an animation redesign, declined under Andrew's delegated judgment - visible motion would change for bookkeeping."
+    },
+    {
+      "name": "EXEMPT 2026-12-23: menuRise / menuRiseOut (keyframes)",
+      "pair": [
+        "parts/head.html/@keyframes menuRise/from",
+        "parts/head.html/@keyframes menuRiseOut/to"
+      ],
+      "why": "EXEMPT 2026-12-23 (keyframes): CSS cannot share a keyframe block body across two @keyframes; merging needs an animation redesign, declined under Andrew's delegated judgment - visible motion would change for bookkeeping."
+    },
+    {
+      "name": "EXEMPT 2026-12-23: menuRiseC / menuRiseCOut (keyframes)",
+      "pair": [
+        "parts/head.html/@keyframes menuRiseC/from",
+        "parts/head.html/@keyframes menuRiseCOut/to"
+      ],
+      "why": "EXEMPT 2026-12-23 (keyframes): CSS cannot share a keyframe block body across two @keyframes; merging needs an animation redesign, declined under Andrew's delegated judgment - visible motion would change for bookkeeping."
+    },
+    {
+      "name": "EXEMPT 2026-12-23: splashBgOut / splashIconIn to (keyframes)",
+      "pair": [
+        "parts/head.html/@keyframes splashBgOut/0%, 82%",
+        "parts/head.html/@keyframes splashIconIn/to"
+      ],
+      "why": "EXEMPT 2026-12-23 (keyframes): CSS cannot share a keyframe block body across two @keyframes; merging needs an animation redesign, declined under Andrew's delegated judgment - visible motion would change for bookkeeping."
+    },
+    {
+      "name": "EXEMPT 2026-12-23: splashBgOut / splashIconIn from (keyframes)",
+      "pair": [
+        "parts/head.html/@keyframes splashBgOut/100%",
+        "parts/head.html/@keyframes splashIconIn/from"
+      ],
+      "why": "EXEMPT 2026-12-23 (keyframes): CSS cannot share a keyframe block body across two @keyframes; merging needs an animation redesign, declined under Andrew's delegated judgment - visible motion would change for bookkeeping."
     }
   ],
   "pairs": [
