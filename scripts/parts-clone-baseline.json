@@ -1,12 +1,12 @@
 {
   "exemptions": [
     {
-      "name": "segLenM metrics",
+      "name": "STRUCK 2026-12-23: segLenM metrics (false pair)",
       "pair": [
         "parts/app1.js/segLenM",
         "parts/engine.js/<callback>/segLenM"
       ],
-      "why": "The app-global uses distM. The engine-local uses the junction-adjusted H.jDistM."
+      "why": "Struck on Andrew's ruling, 2026-12-23: a false pair, not a fix and not done. The copies differ - plain distM in the app, the junction-adjusted H.jDistM in the engine - so they are not duplicates and never were."
     },
     {
       "name": "transparent step-aside",
@@ -15,6 +15,30 @@
         "parts/head.html/body.snow-scene #snowCv ~ #routeMenu, body.snow-scene #snowCv ~ #setMenu"
       ],
       "why": "Each block is the single declaration background: transparent on an unrelated surface; no shared rule exists to compose."
+    },
+    {
+      "name": "STRUCK 2026-12-23: res(null) resolver callbacks (false pair)",
+      "pair": [
+        "parts/create-citydata.js/crPackResolveCity/<callback>/<callback>@b46c1b64",
+        "parts/create-packs.js/upIdbOpen/<callback>/<callback>@b46c1b64"
+      ],
+      "why": "Struck on Andrew's ruling, 2026-12-23: a false pair, not a fix, not done. The seats hold different resolvers (crPackResolveCity's race timeout; upIdbOpen's onerror/onblocked); the shared shape is a contrived factory."
+    },
+    {
+      "name": "STRUCK 2026-12-23: res(null) resolver callbacks (false pair)",
+      "pair": [
+        "parts/create-citydata.js/crPackResolveCity/<callback>/<callback>@b46c1b64",
+        "parts/create-packs.js/upIdbOpen/<callback>/<callback>@b46c1b64#2"
+      ],
+      "why": "Struck on Andrew's ruling, 2026-12-23: a false pair, not a fix, not done. The seats hold different resolvers (crPackResolveCity's race timeout; upIdbOpen's onerror/onblocked); the shared shape is a contrived factory."
+    },
+    {
+      "name": "STRUCK 2026-12-23: res(null) resolver callbacks (false pair)",
+      "pair": [
+        "parts/create-packs.js/upIdbOpen/<callback>/<callback>@b46c1b64",
+        "parts/create-packs.js/upIdbOpen/<callback>/<callback>@b46c1b64#2"
+      ],
+      "why": "Struck on Andrew's ruling, 2026-12-23: a false pair, not a fix, not done. The seats hold different resolvers (crPackResolveCity's race timeout; upIdbOpen's onerror/onblocked); the shared shape is a contrived factory."
     }
   ],
   "pairs": [
