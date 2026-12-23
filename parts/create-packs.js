@@ -146,8 +146,9 @@ async function refreshPickerFromStore() { // after a delete disagreement: the pi
   if (!stored) { if (typeof renderRouteLists === 'function') renderRouteLists(); return; }
   const legacy = readUserPacks() || {};
   userPackCache = { ...stored, ...legacy }; // boot precedence: a legacy copy wins its id in the cache too
-  const created = new Set([...Object.keys(stored), ...Object.keys(legacy)]);
-  for (let i = ROUTE_PACKS.length - 1; i >= 0; i--) if (created.has(/** @type {string} */ (ROUTE_PACKS[i].id))) ROUTE_PACKS.splice(i, 1);
+  for (let i = ROUTE_PACKS.length - 1; i >= 0; i--) { // every created row is rebuilt below: one absent from both homes stays gone
+    if (!SHIPPED_PACK_IDS.has(/** @type {string} */ (ROUTE_PACKS[i].id))) ROUTE_PACKS.splice(i, 1);
+  }
   for (const id of Object.keys(stored)) {
     if (SHIPPED_PACK_IDS.has(id)) continue;
     const v = normalizePack(stored[id], {});

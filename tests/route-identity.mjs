@@ -168,12 +168,24 @@ test('a stale picker delete leaves a replacement route and its data untouched', 
 
 test('a delete whose verification read fails is reported unverified, never as not-deleted', async () => {
   const {db,routes,slots,remove,banners} = scenario(1);
-  db.set('north',{id:'north',name:'Original'});
-  routes.push({id:'north',name:'Original'});
-  slots.set('legacy',JSON.stringify({north:{id:'north',name:'Original'}}));
+  const pack = {id:'north',name:'Original',roads:{'Main St':[[[43,-79],[43.001,-79]]]}};
+  db.set('north',pack);
+  routes.push({...pack});
+  slots.set('legacy',JSON.stringify({north:pack}));
   await remove('north');
   assert.equal(banners[0][0],'Delete not verified');
   assert.equal(db.has('north'),false);
+  assert.equal(routes.length,1); // the legacy home still holds the route: the refreshed row is its legacy copy
+});
+
+test('an unverified delete with no legacy copy leaves no row after the refresh', async () => {
+  const {db,routes,remove,banners} = scenario(1);
+  db.set('north',{id:'north',name:'Original'});
+  routes.push({id:'north',name:'Original'});
+  await remove('north');
+  assert.equal(banners[0][0],'Delete not verified');
+  assert.equal(db.has('north'),false);
+  assert.equal(routes.length,0);
 });
 
 test('deleting the exact stored definition still removes it and wipes its slots', async () => {

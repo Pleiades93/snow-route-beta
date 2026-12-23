@@ -10547,6 +10547,78 @@
    "red": "the 1.342 assessment verified from the build-and-test log that route-identity, session-integrity and device-audit never executed in CI",
    "green": "the workflow invokes node --test on all three suites in build-and-test; all three pass locally (14/14, 8/8, 1/1)",
    "issued": "2026-12-23 assessment-fixes-1344"
+  },
+  {
+   "id": "assess1344-audit07-photo-delete-order-r4",
+   "check": "tests/proof/proof-audit-07.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-audit-07.mjs": "b8fceaa90df62915d6d1fc20b1aa92b9a1b30f9aa85c5f8752209aa811012756",
+    "parts/app3.js": "06bf5aa8c7a74da231e2bd5a7c277d3ac78d928fd36220a5782b59e49bc9e8a1"
+   },
+   "mutation": "deleteLivePhoto deletes the photo bytes before saving the note change (the pre-1.344 order)",
+   "red": "'a failed save must not reach the byte delete' fails",
+   "green": "proof-audit-07 passes, including the delete-order block",
+   "issued": "2026-12-23 assessment-fixes-1344"
+  },
+  {
+   "id": "assess1344-ci-suites-wired-r3",
+   "check": ".github/workflows/checks.yml",
+   "kind": "historical",
+   "files": {
+    ".github/workflows/checks.yml": "e8eceb2f018081769dec2b313a9e5cf525ef48e0f257eab7b89958ae7a87cf8a",
+    "tests/route-identity.mjs": "ad52ce2a1210b5b57fab7971d00b66021ec68e6c58a2e847bc936d3f4aab2dbc",
+    "tests/session-integrity.mjs": "cdc7269d0f5528d3d3eb727580a635135d34db50ee30f56858fd0e06517e33d8",
+    "tests/device-audit.mjs": "fd6530c13dfe8c1a2131c5c9d874882d27fa240bfd0dc28d5ab567c267647055"
+   },
+   "mutation": "the battery runs the three suites nowhere (the pre-1.344 workflow)",
+   "red": "the 1.342 assessment verified from the build-and-test log that route-identity, session-integrity and device-audit never executed in CI",
+   "green": "the workflow invokes node --test on all three suites in build-and-test; all three pass locally (15/15, 8/8, 1/1)",
+   "issued": "2026-12-23 assessment-fixes-1344"
+  },
+  {
+   "id": "assess1344-1303-plan-photo-missing-r4",
+   "check": "tests/proof/proof-1303.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-1303.mjs": "0cc460e49d0f5b92e372c170a46cdfd958c9db1962a4617a97470a4d345d67d3",
+    "parts/app4.js": "b2c7db3923b7880a26064343323f8c837c50e8039c196b2b924e4491edeb46d5",
+    "parts/app1.js": "55c653c940804658808f4210b2edcd4327e6229d5afde10ad68669513622657a",
+    "parts/create-packs.js": "2ffc3397619f85be4693500406534687d6717891c370c325f7ed5b1fb8fad502"
+   },
+   "mutation": "RESTORE.plan signature reverts to plan(parsed, photos) (the pre-1.344 doorway)",
+   "red": "proof-1303 fails at extraction: 'plan(parsed, photos, photoMissing) { not found'",
+   "green": "proof-1303 passes: 30 passed, 0 failed",
+   "issued": "2026-12-23 assessment-fixes-1344"
+  },
+  {
+   "id": "assess1344-audit05-golden-records-r4",
+   "check": "tests/proof/proof-audit-05.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-audit-05.mjs": "53adb82c8a28651d4913d92dc9e308350214b54aa675ffdd00e3f4f93eb42d16",
+    "parts/create-packs.js": "2ffc3397619f85be4693500406534687d6717891c370c325f7ed5b1fb8fad502",
+    "tests/proof/golden-audit-05.json": "88178b1ec31af550c9235d8e1da6275d568e8fbbc9dcadb8feea3280c155d60b"
+   },
+   "mutation": "deadEndsFromBoundary body replaced with an immediate return {}",
+   "red": "'dead ends must equal the independent golden records' fails (before this round the same mutation passed the proof)",
+   "green": "proof-audit-05 passes against the golden records and the three hand-computed fixtures in both reuse modes",
+   "issued": "2026-12-23 assessment-fixes-1344"
+  },
+  {
+   "id": "assess1344-1271-boot-merge-pin-r2",
+   "check": "tests/proof/proof-1271.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-1271.mjs": "23253693bfddf539b4e42e39855c9eb4c2d72be23abd0be8b675ccd2d79ece6f",
+    "parts/create-packs.js": "2ffc3397619f85be4693500406534687d6717891c370c325f7ed5b1fb8fad502",
+    "parts/app5.js": "e557bca4700ba1a284a34795b246117b4a2e9ea40015658244ecc48c0d78738e",
+    "parts/app2.js": "5ea8f53cf7fb97d7fe9c5984ef95d6c92d0e21d25c54bb097c16a488ead8fdaa"
+   },
+   "mutation": "the boot mergeUserPacks() call moved above the shipped-tombstone splice in create-packs",
+   "red": "check 2d fails (14 pass, 1 fail): the tombstone no longer applies before the created-pack merge",
+   "green": "proof-1271 passes 15/15; the pin names the boot call site, since refreshPickerFromStore also calls mergeUserPacks",
+   "issued": "2026-12-23 assessment-fixes-1344"
   }
  ]
 }

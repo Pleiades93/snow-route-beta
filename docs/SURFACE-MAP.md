@@ -887,7 +887,9 @@ Review follow-up at the same head: the delete
 compare now uses the picker's own normalized form
 and the picker refresh reuses the boot merge, so
 legacy copies keep their boot precedence; still
-no surface change.
+no surface change. Second follow-up: the refresh
+rebuilds every created row, so a route deleted
+from both homes stays gone after a refresh.
 
 ## The snow rule (one rule, app-wide)
 

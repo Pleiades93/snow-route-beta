@@ -39,8 +39,7 @@ assert.equal(view.src,'new');
 
 console.log('PASS: out-of-order preview completions keep the newest photo');
 
-// live delete order: note change commits before the only copy of
-// the bytes is deleted; a failed save keeps both
+// Commit reference removal before deleting bytes; preserve both when saving fails.
 {
   const order = [], banners = [];
   let saveOk = false;
