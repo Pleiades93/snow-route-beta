@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+- drive257 quarantine (2026-12-23, Andrew's delegated
+  judgment): the two velocity-seeded spring checks (R-sheet
+  and R-pace) are quarantined in tests/quarantine.json under
+  the flake rule. Their offAt readings land at ~785 ms on
+  starved CI runners against the ~320 ms shape - garden
+  batches 14 and 17, the Dec 19 and Dec 22 nightlies, the
+  audit-series takeover, PR #375 - on trees with no path to
+  the sheet or pace code; the checks measure runner
+  throughput, not app behaviour. Every other drive257 check
+  still gates, and a quarantined failure still prints
+  (QUARANTINED-FAIL). The entry lifts when the pace-timing
+  floor question is answered and the named checks prove
+  the shape gone on repeated runs with the entry removed.
+  Test machinery only; no app code or behaviour change.
 - PR-limits judge (2026-12-23): tests/quarantine.json joins
   GENERATED_EXEMPT in scripts/check-pr-limits.py, on the
   mutation-receipts precedent. The quarantine record is a

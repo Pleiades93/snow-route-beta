@@ -1,4 +1,17 @@
 {
  "about": "Quarantine record for the checks.yml FLAKE RULE: run.mjs excuses only the named checks' failures (printed QUARANTINED); all other failure shapes still gate. Entries lift in the round that meets lifts_when.",
- "entries": []
+ "entries": [
+  {
+   "drive": "drive257",
+   "checks": [
+    "R-sheet a THROWN release rides the velocity-seeded spring: the spring writes the transform, the top edge crosses the handoff at the drag's own rate (no brake: post-release rate at least half the drag rate), over half the exit covered by ~100ms, fully off by ~320ms, closed and hidden after",
+    "R-pace a THROWN release rides the velocity-seeded spring the same way: no brake at the handoff, over half the exit by ~100ms, fully off by ~320ms, closed and hidden after"
+   ],
+   "quarantined": "2026-12-23",
+   "reason": "The two velocity-seeded spring checks read the spring's exit timing (offAt) against a ~320 ms shape; on starved CI runners the same readings land at ~785 ms. The checks measure runner throughput, not app behaviour: the failures recur on trees with no path to the sheet or pace code, and clear on the single focused re-run the flake rule allows.",
+   "evidence": "Verified occurrences of the identical shape: garden batches 14 and 17 (2026-12-18, PR CI, offAt ~785 ms and 785.3 ms); the Dec 19 nightly (run 50451635595, shard 5, both spring checks at offAt 785 ms, identified from the log); the audit-series takeover (2026-12-21, offAt 785.4 ms); the Dec 22 nightly (run 50985678936, shard 5, on pristine Beta 1.343); PR #375's CI (shard 5, R-pace at offAt 789.2 ms on a tree touching no pace code). FLAKE class under the checks.yml flake rule (a second flake prescribes quarantine). Andrew's delegated judgment, 2026-12-23 ('do what's best for the rest').",
+   "lifts_when": "The pace-timing floor question is answered - the floor redesign (the drive226 F9b sibling question, Andrew's call) or an equivalent measurement hardening ships - and the named checks prove the shape gone on repeated runs with this entry removed.",
+   "investigation": "beta1/work/garden-closeout-2026-12-23/RECORD.md"
+  }
+ ]
 }

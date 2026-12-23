@@ -4,12 +4,12 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "9a2ec38b1bc3c6eb91a09cd546bac5ef9eed7503330b1630c47efb4435e02587",
+  "subset_sha256": "1ee2e740d2c27bf80650f76b4f1aade435812aa317c62330d7292e388d709ef8",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "included": 2102
+   "included": 2104
   }
  },
  "checks": [
@@ -18811,6 +18811,24 @@
    "fix_id": "drive257-quarantine-2026-12-23",
    "id": "drive257-quarantine-pr-limits-exempt",
    "pattern": "\"tests/quarantine.json\"",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-23",
+   "file": "tests/quarantine.json",
+   "fix": "drive257 quarantine (2026-12-23, Andrew's delegated judgment): drive257's two velocity-seeded spring checks (R-sheet, R-pace) are quarantined under the checks.yml flake rule after the recorded starved-runner occurrences (garden batches 14/17, the Dec 19 and Dec 22 nightlies, the audit-series takeover, PR #375 - all offAt ~785 ms against the ~320 ms shape, none carrying signal about the tree under test). The record disappearing would silently re-gate the flake. This probe and its pair retire in the round that lifts the entry (the pace-timing floor question answered and the shape proven gone).",
+   "fix_id": "drive257-quarantine-2026-12-23",
+   "id": "drive257-quarantine-record",
+   "pattern": "\"drive257\"",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-23",
+   "file": "tests/browser/run.mjs",
+   "fix": "drive257 quarantine (2026-12-23): the runner must keep consulting tests/quarantine.json and printing QUARANTINED-FAIL for an excused failure - a quarantine record no runner reads is not a mechanism. This probe retires with the record probe when the round that meets lifts_when removes the entry.",
+   "fix_id": "drive257-quarantine-2026-12-23",
+   "id": "drive257-quarantine-runner-consults",
+   "pattern": "QUARANTINED-FAIL",
    "type": "grep_present"
   }
  ]
