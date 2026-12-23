@@ -63,11 +63,24 @@ const back = await upGet(id);
 if (back === UP_READ_FAILED && onUnverified) onUnverified();
 return !!back && back !== UP_READ_FAILED && upCanon(back) === upCanon(rec);
 } // a created-route write counts only when the record reads back content-equal - the gate every caller refuses on
-/** @param {string} id @returns {Promise<boolean>} */
-async function upDel(id) { const w = await upTx('readwrite', st => st.delete(id));
-if (w === UP_TX_FAILED) return false;
-return (await upGet(id)) === null;
-} // deletion likewise: verified absent before the caller may treat the route as gone
+/** @param {string} id @param {RoutePack} [expected] @returns {Promise<string>} */
+async function upDel(id, expected) { // with an expected pack, compare-and-delete in one transaction: a different stored record is never deleted
+const want = expected ? upCanon({ ...expected, id }) : null;
+const w = await upTx('readwrite', st => {
+  const check = st.get(id);
+  check.onsuccess = () => {
+    if (check.result === undefined) return;
+    if (want !== null && upCanon(check.result) !== want) return;
+    try { st.delete(id); } catch (e) { return; }
+  };
+  return check;
+});
+if (w === UP_TX_FAILED) return 'failed';
+const back = await upGet(id);
+if (back === UP_READ_FAILED) return 'unverified';
+if (back === null) return 'deleted';
+return want !== null && upCanon(back) !== want ? 'changed' : 'failed';
+} // outcomes: deleted, changed, unverified, failed - each names what the caller may claim happened
 // ===== photo files in the same database ===== one cached connection; every write verified by read-back, like the packs above
 let phDbPromise = /** @type {Promise<any>|null} */ (null);
 /** @returns {Promise<any>} */
@@ -121,6 +134,23 @@ async function initUserPacks() { // migration + boot registration; never blocks 
   upStatus = result;
   if (typeof renderRouteLists === 'function') renderRouteLists();
   return result;
+}
+/** @returns {Promise<void>} */
+async function refreshPickerFromStore() { // after a delete disagreement: the picker re-syncs with what is actually stored
+  const stored = await upGetAll();
+  if (!stored) { if (typeof renderRouteLists === 'function') renderRouteLists(); return; }
+  const legacy = readUserPacks() || {};
+  userPackCache = { ...stored, ...legacy };
+  for (let i = ROUTE_PACKS.length - 1; i >= 0; i--) { const pid = /** @type {string} */ (ROUTE_PACKS[i].id); if (!SHIPPED_PACK_IDS.has(pid) && !(pid in stored) && !(pid in legacy)) ROUTE_PACKS.splice(i, 1); }
+  for (const id of Object.keys(stored)) {
+    if (SHIPPED_PACK_IDS.has(id)) continue;
+    const v = normalizePack(stored[id], {});
+    if (!v.ok) continue;
+    v.pack.id = id;
+    const ix = ROUTE_PACKS.findIndex(idEq(id));
+    if (ix < 0) ROUTE_PACKS.push(v.pack); else ROUTE_PACKS[ix] = v.pack;
+  }
+  if (typeof renderRouteLists === 'function') renderRouteLists();
 }
 // ===== boundary ends ===== paint ends at the join, fading over the record's fadeM (15 m); junctions are never feathers
 const BOUNDARY_FADE_M = 15; // a boundary end's fade length, carried on each record (element 5): the length is per-record data

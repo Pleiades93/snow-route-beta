@@ -10261,6 +10261,233 @@
    "red": "gate fixtures at final bytes with the mutated sync script: 'push: an excluded-only canonical edit still pushes (registry sync gate decoupling)' got exit 1, want 0 - 212 pass, 1 fail",
    "green": "gate-fixtures suite at final bytes: 213 pass, 0 fail",
    "issued": "2026-12-23"
+  },
+  {
+   "id": "assess1344-audit03-status-verified-count",
+   "check": "tests/proof/proof-audit-03.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-audit-03.mjs": "b6c5fb474a7a4d7cbea038aab0ea76955227136a9fcc2d11454042d5d6c0129b",
+    "parts/app4.js": "b2c7db3923b7880a26064343323f8c837c50e8039c196b2b924e4491edeb46d5",
+    "parts/app5.js": "51a5c8ec78fb417757fe37c2f2385ee62bb7cf7b68d0e30d99dbea91c38ae9f6"
+   },
+   "mutation": "packState counts enumerated keys and treats failed body reads as zero bytes (the pre-1.344 form)",
+   "red": "the fault block fails: missing responses count as cached, rejected lookups and unreadable bodies do not report unverified",
+   "green": "proof-audit-03 passes, including 'status counts only bodies it actually read'",
+   "issued": "2026-12-23 assessment-fixes-1344"
+  },
+  {
+   "id": "assess1344-audit04-gps-confirm-margin",
+   "check": "tests/proof/proof-audit-04.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-audit-04.mjs": "e276b420b61dc155d2b710943cd7cb1d4180ead144e0d8935ca29119fa0e2913",
+    "parts/app3.js": "06bf5aa8c7a74da231e2bd5a7c277d3ac78d928fd36220a5782b59e49bc9e8a1",
+    "parts/app1.js": "55c653c940804658808f4210b2edcd4327e6229d5afde10ad68669513622657a",
+    "parts/app4.js": "b2c7db3923b7880a26064343323f8c837c50e8039c196b2b924e4491edeb46d5"
+   },
+   "mutation": "the recovery confirmation rule reverts to pending = stamp <= recovery.at (any later stamp confirms)",
+   "red": "the 1 ms case fails: 'a fix measured 1 ms after the candidate cannot confirm it'",
+   "green": "proof-audit-04 passes, including the 1 ms case asserting no distance and no Side credit",
+   "issued": "2026-12-23 assessment-fixes-1344"
+  },
+  {
+   "id": "assess1344-audit05-golden-records",
+   "check": "tests/proof/proof-audit-05.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-audit-05.mjs": "7a5a5df384f008d34de1ac3002ed2cf3180211a6654b9f977bbf4bbb05e83fca",
+    "parts/create-packs.js": "01a8c5cd400fb9aa69e21ea694ce28980d8106069fe2a0c9e570a638020d1460",
+    "tests/proof/golden-audit-05.json": "88178b1ec31af550c9235d8e1da6275d568e8fbbc9dcadb8feea3280c155d60b"
+   },
+   "mutation": "deadEndsFromBoundary body replaced with an immediate return {}",
+   "red": "'dead ends must equal the independent golden records' fails (before this round the same mutation passed the proof)",
+   "green": "proof-audit-05 passes against the golden records and the three hand-computed fixtures in both reuse modes",
+   "issued": "2026-12-23 assessment-fixes-1344"
+  },
+  {
+   "id": "assess1344-audit07-photo-delete-order",
+   "check": "tests/proof/proof-audit-07.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-audit-07.mjs": "95d0973d7631a5a1a3439b29e87d5d608de9d10ac593ec93ce8fff6b8555f817",
+    "parts/app3.js": "06bf5aa8c7a74da231e2bd5a7c277d3ac78d928fd36220a5782b59e49bc9e8a1"
+   },
+   "mutation": "deleteLivePhoto deletes the photo bytes before saving the note change (the pre-1.344 order)",
+   "red": "'a failed save must not reach the byte delete' fails",
+   "green": "proof-audit-07 passes, including the delete-order block",
+   "issued": "2026-12-23 assessment-fixes-1344"
+  },
+  {
+   "id": "assess1344-1303-plan-photo-missing",
+   "check": "tests/proof/proof-1303.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-1303.mjs": "0cc460e49d0f5b92e372c170a46cdfd958c9db1962a4617a97470a4d345d67d3",
+    "parts/app4.js": "b2c7db3923b7880a26064343323f8c837c50e8039c196b2b924e4491edeb46d5",
+    "parts/app1.js": "55c653c940804658808f4210b2edcd4327e6229d5afde10ad68669513622657a",
+    "parts/create-packs.js": "01a8c5cd400fb9aa69e21ea694ce28980d8106069fe2a0c9e570a638020d1460"
+   },
+   "mutation": "RESTORE.plan signature reverts to plan(parsed, photos) (the pre-1.344 doorway)",
+   "red": "proof-1303 fails at extraction: 'plan(parsed, photos, photoMissing) { not found'",
+   "green": "proof-1303 passes: 30 passed, 0 failed",
+   "issued": "2026-12-23 assessment-fixes-1344"
+  },
+  {
+   "id": "assess1344-noop-seats-restore-call",
+   "check": "tests/proof/proof-noop-seats.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-noop-seats.mjs": "a930a1571d328c0f370277029926d9abfda7d669fc6a0c85c4f56b29cd3dee7f",
+    "parts/app4.js": "b2c7db3923b7880a26064343323f8c837c50e8039c196b2b924e4491edeb46d5",
+    "parts/app3.js": "06bf5aa8c7a74da231e2bd5a7c277d3ac78d928fd36220a5782b59e49bc9e8a1",
+    "parts/app5.js": "51a5c8ec78fb417757fe37c2f2385ee62bb7cf7b68d0e30d99dbea91c38ae9f6"
+   },
+   "mutation": "importBackup calls restoreBackup(parsed, photos) without the missing-photo count (the pre-1.344 call)",
+   "red": "'restore refuses rejected imports silently and releases the lock' fails",
+   "green": "proof-noop-seats passes",
+   "issued": "2026-12-23 assessment-fixes-1344"
+  },
+  {
+   "id": "assess1344-req-url-seats-status-reader",
+   "check": "tests/proof/proof-req-url-seats.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-req-url-seats.mjs": "7f7983a16364882f3ccc5112de399a478155a7b25344cea424e5772ee07364f5",
+    "parts/app4.js": "b2c7db3923b7880a26064343323f8c837c50e8039c196b2b924e4491edeb46d5",
+    "parts/app5.js": "51a5c8ec78fb417757fe37c2f2385ee62bb7cf7b68d0e30d99dbea91c38ae9f6"
+   },
+   "mutation": "packState adds the request URL directly (verified.add(req.url)) instead of mapping through reqUrl",
+   "red": "'the status census maps requests through the reader' fails",
+   "green": "proof-req-url-seats passes",
+   "issued": "2026-12-23 assessment-fixes-1344"
+  },
+  {
+   "id": "assess1344-audit03-status-verified-count-r2",
+   "check": "tests/proof/proof-audit-03.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-audit-03.mjs": "cc13ca095d025b853e6ddfa44417aa681b1a5d41a269a623c775cbcf745d63c3",
+    "parts/app4.js": "b2c7db3923b7880a26064343323f8c837c50e8039c196b2b924e4491edeb46d5",
+    "parts/app5.js": "e557bca4700ba1a284a34795b246117b4a2e9ea40015658244ecc48c0d78738e"
+   },
+   "mutation": "packState counts enumerated keys and treats failed body reads as zero bytes (the pre-1.344 form)",
+   "red": "the fault block fails: missing responses count as cached, rejected lookups and unreadable bodies do not report unverified",
+   "green": "proof-audit-03 passes, including 'status counts only bodies it actually read'",
+   "issued": "2026-12-23 assessment-fixes-1344"
+  },
+  {
+   "id": "assess1344-audit05-golden-records-r2",
+   "check": "tests/proof/proof-audit-05.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-audit-05.mjs": "022301ef873450e0c232531eb5d6400876a9cbc2878f2e2e7eb204bcd4df3ae4",
+    "parts/create-packs.js": "0e99816ecdb8b241af44914b9c93d2123c0cf9b8556b5c7e666c7fe6986b7d8c",
+    "tests/proof/golden-audit-05.json": "88178b1ec31af550c9235d8e1da6275d568e8fbbc9dcadb8feea3280c155d60b"
+   },
+   "mutation": "deadEndsFromBoundary body replaced with an immediate return {}",
+   "red": "'dead ends must equal the independent golden records' fails (before this round the same mutation passed the proof)",
+   "green": "proof-audit-05 passes against the golden records and the three hand-computed fixtures in both reuse modes",
+   "issued": "2026-12-23 assessment-fixes-1344"
+  },
+  {
+   "id": "assess1344-audit07-photo-delete-order-r2",
+   "check": "tests/proof/proof-audit-07.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-audit-07.mjs": "b8d22e878a2f2817d00aa8d43103c23e1a89324627eb12b4014419677a50833c",
+    "parts/app3.js": "06bf5aa8c7a74da231e2bd5a7c277d3ac78d928fd36220a5782b59e49bc9e8a1"
+   },
+   "mutation": "deleteLivePhoto deletes the photo bytes before saving the note change (the pre-1.344 order)",
+   "red": "'a failed save must not reach the byte delete' fails",
+   "green": "proof-audit-07 passes, including the delete-order block",
+   "issued": "2026-12-23 assessment-fixes-1344"
+  },
+  {
+   "id": "assess1344-audit03-status-verified-count-r3",
+   "check": "tests/proof/proof-audit-03.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-audit-03.mjs": "556f04f219e6fe89bfe9365682ee4fed6378486d0cc6aff7e982f111034d7efb",
+    "parts/app4.js": "b2c7db3923b7880a26064343323f8c837c50e8039c196b2b924e4491edeb46d5",
+    "parts/app5.js": "e557bca4700ba1a284a34795b246117b4a2e9ea40015658244ecc48c0d78738e"
+   },
+   "mutation": "packState counts enumerated keys and treats failed body reads as zero bytes (the pre-1.344 form)",
+   "red": "the fault block fails: missing responses count as cached, rejected lookups and unreadable bodies do not report unverified",
+   "green": "proof-audit-03 passes, including 'status counts only bodies it actually read'",
+   "issued": "2026-12-23 assessment-fixes-1344"
+  },
+  {
+   "id": "assess1344-audit07-photo-delete-order-r3",
+   "check": "tests/proof/proof-audit-07.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-audit-07.mjs": "c45724f408bf11e7dc436d2ad2855a675626911a3a6f9634039e6b12587768a8",
+    "parts/app3.js": "06bf5aa8c7a74da231e2bd5a7c277d3ac78d928fd36220a5782b59e49bc9e8a1"
+   },
+   "mutation": "deleteLivePhoto deletes the photo bytes before saving the note change (the pre-1.344 order)",
+   "red": "'a failed save must not reach the byte delete' fails",
+   "green": "proof-audit-07 passes, including the delete-order block",
+   "issued": "2026-12-23 assessment-fixes-1344"
+  },
+  {
+   "id": "assess1344-ci-suites-wired",
+   "check": ".github/workflows/checks.yml",
+   "kind": "historical",
+   "files": {
+    ".github/workflows/checks.yml": "e8eceb2f018081769dec2b313a9e5cf525ef48e0f257eab7b89958ae7a87cf8a",
+    "tests/route-identity.mjs": "6f8606fc086411d93d747c047ad1c6844ff13a41d6270f56b605c2b31416739b",
+    "tests/session-integrity.mjs": "cdc7269d0f5528d3d3eb727580a635135d34db50ee30f56858fd0e06517e33d8",
+    "tests/device-audit.mjs": "fd6530c13dfe8c1a2131c5c9d874882d27fa240bfd0dc28d5ab567c267647055"
+   },
+   "mutation": "the battery runs the three suites nowhere (the pre-1.344 workflow)",
+   "red": "the 1.342 assessment verified from the build-and-test log that route-identity, session-integrity and device-audit never executed in CI",
+   "green": "the workflow invokes node --test on all three suites in build-and-test; all three pass locally (12/12, 8/8, 1/1)",
+   "issued": "2026-12-23 assessment-fixes-1344"
+  },
+  {
+   "id": "assess1344-1303-plan-photo-missing-r2",
+   "check": "tests/proof/proof-1303.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-1303.mjs": "0cc460e49d0f5b92e372c170a46cdfd958c9db1962a4617a97470a4d345d67d3",
+    "parts/app4.js": "b2c7db3923b7880a26064343323f8c837c50e8039c196b2b924e4491edeb46d5",
+    "parts/app1.js": "55c653c940804658808f4210b2edcd4327e6229d5afde10ad68669513622657a",
+    "parts/create-packs.js": "0e99816ecdb8b241af44914b9c93d2123c0cf9b8556b5c7e666c7fe6986b7d8c"
+   },
+   "mutation": "RESTORE.plan signature reverts to plan(parsed, photos) (the pre-1.344 doorway)",
+   "red": "proof-1303 fails at extraction: 'plan(parsed, photos, photoMissing) { not found'",
+   "green": "proof-1303 passes: 30 passed, 0 failed",
+   "issued": "2026-12-23 assessment-fixes-1344"
+  },
+  {
+   "id": "assess1344-noop-seats-restore-call-r2",
+   "check": "tests/proof/proof-noop-seats.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-noop-seats.mjs": "a930a1571d328c0f370277029926d9abfda7d669fc6a0c85c4f56b29cd3dee7f",
+    "parts/app4.js": "b2c7db3923b7880a26064343323f8c837c50e8039c196b2b924e4491edeb46d5",
+    "parts/app3.js": "06bf5aa8c7a74da231e2bd5a7c277d3ac78d928fd36220a5782b59e49bc9e8a1",
+    "parts/app5.js": "e557bca4700ba1a284a34795b246117b4a2e9ea40015658244ecc48c0d78738e"
+   },
+   "mutation": "importBackup calls restoreBackup(parsed, photos) without the missing-photo count (the pre-1.344 call)",
+   "red": "'restore refuses rejected imports silently and releases the lock' fails",
+   "green": "proof-noop-seats passes",
+   "issued": "2026-12-23 assessment-fixes-1344"
+  },
+  {
+   "id": "assess1344-req-url-seats-status-reader-r2",
+   "check": "tests/proof/proof-req-url-seats.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-req-url-seats.mjs": "7f7983a16364882f3ccc5112de399a478155a7b25344cea424e5772ee07364f5",
+    "parts/app4.js": "b2c7db3923b7880a26064343323f8c837c50e8039c196b2b924e4491edeb46d5",
+    "parts/app5.js": "e557bca4700ba1a284a34795b246117b4a2e9ea40015658244ecc48c0d78738e"
+   },
+   "mutation": "packState adds the request URL directly (verified.add(req.url)) instead of mapping through reqUrl",
+   "red": "'the status census maps requests through the reader' fails",
+   "green": "proof-req-url-seats passes",
+   "issued": "2026-12-23 assessment-fixes-1344"
   }
  ]
 }

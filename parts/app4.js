@@ -250,6 +250,7 @@ async function zipRead(blob) { // walks the central directory; every member's CR
     const lnLen = dv.getUint16(lOff + 26, true), lxLen = dv.getUint16(lOff + 28, true);
     const data = buf.subarray(lOff + 30 + lnLen + lxLen, lOff + 30 + lnLen + lxLen + size);
     if (method !== 0 || data.length !== size || zipCrc(data) !== crc) return null; // an unverifiable member refuses the package, never a partial restore
+    if (out.has(name)) return null; // a repeated member name refuses the package: keeping only the second copy would rewrite a photo silently
     out.set(name, new Blob([data], { type: name.endsWith('.jpg') ? 'image/jpeg' : 'application/octet-stream' }));
     p += 46 + nLen + xLen + cLen;
   }
@@ -598,7 +599,7 @@ function mergeRestoreEntries(entries, allPacks) {
 }
 // two halves: the planner validates and writes nothing; the coordinator transacts (fence, snapshot, writes, rollback, commit, report)
 const RESTORE = {
-  /** @param {*} parsed @param {Map<string,Blob>|null} [photos] @returns {any} */ plan(parsed, photos) {
+  /** @param {*} parsed @param {Map<string,Blob>|null} [photos] @param {number} [photoMissing] @returns {any} */ plan(parsed, photos, photoMissing) {
     if (!parsed || parsed.app !== 'snowroute-backup') { return null; }
     const FIELD_SHAPES = /** @type {Record<string,string>} */ ({ done: 'arr', times: 'obj', hist: 'arr', notes: 'obj', via: 'obj', trail: 'arr', cov: 'obj', sides: 'obj', sess: 'arr' });
     const entries = /** @type {[string,any][]} */ ([]); // validated backup candidates, before merge
@@ -682,7 +683,7 @@ const RESTORE = {
       let writes;
       try { writes = mergeRestoreEntries(entries, allPacks); }
       catch (e) { return null; }
-      const report = { snapDropped, droppedNames: countUnknownNames(parsed, allPacks), deadSkipped };
+      const report = { snapDropped, droppedNames: countUnknownNames(parsed, allPacks), deadSkipped, photoMissing: photoMissing || 0 };
       if (!writes.length && !restoredPacks) return null;
       const scope = allPacks.flatMap(p => [...slotKeys(/** @type {string} */ (p.id)), routeKeys(/** @type {string} */ (p.id)).finclean]);
       if (restoredPacks) scope.push(USERPACKS_KEY);
@@ -740,7 +741,7 @@ const RESTORE = {
     const packsWritten = /** @type {string[]} */ ([]);
     const rollbackPacks = async () => { // undo only verified store transactions owned by this restore, including inserts whose read-back failed
       let okBack = true;
-      for (const rid of packsWritten) { const r = packPriors[rid] === null ? await upDel(rid) : await upPut(rid, packPriors[rid]); if (!r) okBack = false; }
+      for (const rid of packsWritten) { const r = packPriors[rid] === null ? (await upDel(rid, restoredPacks[rid])) === 'deleted' : await upPut(rid, packPriors[rid]); if (!r) okBack = false; }
       return okBack;
     };
     if (restoredPacks) { // The created-route definitions still land before any localStorage write.
@@ -783,6 +784,7 @@ const RESTORE = {
     // the drop report reaches the user: a restore that dropped something says so, once, in one line
     const dropped = [];
     if (plan.photoDropped) dropped.push(plan.photoDropped + (plan.photoDropped === 1 ? ' photo' : ' photos') + ' could not be restored');
+    if (plan.photoMissing) dropped.push(plan.photoMissing + (plan.photoMissing === 1 ? ' photo was' : ' photos were') + ' not in the backup file');
     if (plan.snapDropped) dropped.push('a run snapshot was dropped (it did not validate)');
     if (plan.droppedNames) dropped.push('the file names ' + plan.droppedNames + (plan.droppedNames === 1 ? ' street' : ' streets') + ' the routes do not know');
     if (plan.deadSkipped && plan.deadSkipped.length) dropped.push(plan.deadSkipped.length + (plan.deadSkipped.length === 1 ? ' route this phone no longer has was' : ' routes this phone no longer has were') + ' skipped');
@@ -792,8 +794,8 @@ const RESTORE = {
     setTimeout(() => location.reload(), dropped.length ? 3000 : 600); // a shown banner gets its full stay before the reload
   },
 };
-/** @param {any} parsed @param {Map<string,Blob>|null} [photos] @returns {Promise<void>} */
-function restoreBackup(parsed, photos) { const planned = /** @type {Promise<any>} */ (RESTORE.plan(parsed, photos || null));
+/** @param {any} parsed @param {Map<string,Blob>|null} [photos] @param {number} [photoMissing] @returns {Promise<void>} */
+function restoreBackup(parsed, photos, photoMissing) { const planned = /** @type {Promise<any>} */ (RESTORE.plan(parsed, photos || null, photoMissing || 0));
 if (!planned) return Promise.resolve();
 if (typeof planned.then === 'function') return planned.then(plan => (plan ? RESTORE.execute(plan) : undefined));
 return RESTORE.execute(planned); } // the doorway: plan validates, execute transacts; a synchronous plan executes in the same tick
@@ -806,6 +808,7 @@ async function importBackup(file) {
   try {
     let text = $('xText').value;
     let photos = null;
+    let photoMissing = 0;
     if (file) {
       const head = new Uint8Array(await file.slice(0, 2).arrayBuffer());
       if (head[0] === 0x50 && head[1] === 0x4B) {
@@ -825,8 +828,13 @@ async function importBackup(file) {
     if (photos) {
       const referenced = new Set(backupPhotoIds(parsed));
       for (const id of photos.keys()) if (!referenced.has(id)) return; // unrelated photos refuse silently (Beta 1.296)
+      for (const id of referenced) { // a referenced photo with no member and no verified local copy is reported, never silently dropped
+        if (photos.has(id)) continue;
+        const local = await phGet(id);
+        if (local === null || (local && local !== UP_READ_FAILED && !local.blob)) photoMissing++;
+      }
     }
-    await restoreBackup(parsed, photos);
+    await restoreBackup(parsed, photos, photoMissing);
   } catch (e) { /* a backup that cannot be read or restored stays silent (Beta 1.296) */ }
   finally { restoreInFlight = false; }
 }
@@ -1335,12 +1343,17 @@ async function packState() { // Historical counts cannot verify the current URLs
     if ('caches' in window) {
       const oc = await caches.open('snowroute-offline-v1');
       const reqs = await oc.keys();
-      const have = new Set(reqs.map(reqUrl));
-      haveSet = have;
-      cached = 0;
-      for (const u of list) { let href = u; try { href = new URL(u).href; } catch (e) {} if (have.has(href)) cached++; }
-      bytes = 0; // the pack weighed as well as counted; renderStatus is only caller, so the reads happen once at open
-      for (const req of reqs) { try { const resp = await oc.match(req); if (resp) bytes += (await resp.blob()).size; } catch (e) {} }
+      const verified = new Set(); let unreadable = false; let sum = 0;
+      for (const req of reqs) { // one pass only: a URL counts as cached when its body reads back in this same pass
+        try { const resp = await oc.match(req); if (!resp) continue; sum += (await resp.blob()).size; verified.add(reqUrl(req)); }
+        catch (e) { unreadable = true; }
+      }
+      if (!unreadable) { // any unreadable body makes the whole census unverified: Status says so instead of counting keys
+        haveSet = verified;
+        bytes = sum;
+        cached = 0;
+        for (const u of list) { let href = u; try { href = new URL(u).href; } catch (e) {} if (verified.has(href)) cached++; }
+      }
     }
   } catch (e) { cached = -1; haveSet = null; bytes = -1; }
   const countsByRoute = ROUTE_PACKS.map(pk => {

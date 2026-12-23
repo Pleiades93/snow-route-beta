@@ -499,7 +499,13 @@ async function deleteRoute(id) { // order is the safety: definition first, verif
   } else {
     const legacy = readUserPacks(); // strict: an unreadable legacy record is never rewritten blind - one deletion must never cost every created route
     if (legacy === null) { showBanner('Route not deleted', 'It stays in your list'); return; }
-    if (!(await upDel(id))) { showBanner('Route not deleted', 'It stays in your list'); return; } // removal is verified before any wipe: a route whose definition survived keeps its data and its row
+    const del = await upDel(id, pack);
+    if (del === 'changed' || del === 'unverified') { // the stored route disagrees with this row (or the check failed): trust the store, claim nothing
+      await refreshPickerFromStore();
+      showBanner(del === 'changed' ? 'Route not deleted' : 'Delete not verified', 'Your list was refreshed from what is saved');
+      return;
+    }
+    if (del !== 'deleted') { showBanner('Route not deleted', 'It stays in your list'); return; } // removal is verified before any wipe: a route whose definition survived keeps its data and its row
     const current = readUserPacks();
     if (current === null || Object.prototype.hasOwnProperty.call(current, id)) {
       const shadow = { ...current }; delete shadow[id];

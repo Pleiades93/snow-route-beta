@@ -36,3 +36,28 @@ await Promise.resolve();
 pending[0]({blob:'old'});
 await Promise.resolve();
 assert.equal(view.src,'new');
+
+console.log('PASS: out-of-order preview completions keep the newest photo');
+
+// live delete order: note change commits before the only copy of
+// the bytes is deleted; a failed save keeps both
+{
+  const order = [], banners = [];
+  let saveOk = false;
+  const notes = { Velmar: [{ k: 'photo', id: 'p1', at: 'x', gps: null }] };
+  const del = Function('notes','phDel','saveAllWarned','showBanner',
+    extractFn(src,'function withoutPhoto(') + extractFn(src,'async function deleteLivePhoto(') + ';return deleteLivePhoto')(
+    notes,
+    async id => { order.push('bytes:' + id); },
+    () => { order.push('save'); return { ok: saveOk }; },
+    (...a) => banners.push(a));
+  await del('Velmar', 'p1');
+  assert.deepEqual(order, ['save'], 'a failed save must not reach the byte delete');
+  assert.equal(notes.Velmar.length, 1, 'the in-memory reference is restored');
+  assert.equal(banners[0][0], 'Delete not saved');
+  saveOk = true;
+  await del('Velmar', 'p1');
+  assert.deepEqual(order, ['save', 'save', 'bytes:p1'], 'the bytes go only after a committed save');
+  assert.equal(notes.Velmar, undefined, 'the reference is gone once the delete commits');
+  console.log('PASS: live photo delete saves the note change before deleting bytes');
+}

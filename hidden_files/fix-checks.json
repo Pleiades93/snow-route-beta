@@ -4,12 +4,12 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "1ee2e740d2c27bf80650f76b4f1aade435812aa317c62330d7292e388d709ef8",
+  "subset_sha256": "5b2d68c9730af1e6de7cc7a1cfff85b15e988be87236687484233ccc6cb3e653",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "included": 2104
+   "included": 2112
   }
  },
  "checks": [
@@ -553,10 +553,10 @@
   {
    "added": "2026-11-23",
    "file": "parts/app4.js",
-   "fix": "Architecture #8 (Beta 1.280): restoreBackup dispatches plan -> execute with NO intervening await of its own - a synchronously produced plan executes in the same tick, preserving the one-flow restore's suspension contract (it suspended only at the created-route store reads; the restore drives read the outcome toast synchronously). If this probe fails, check whether an unconditional await crept back into the doorway. Beta 1.324: the doorway gains the backup package's photo map as a second argument, threaded plan -> execute the same way; the same-tick contract is unchanged.",
+   "fix": "Architecture #8 (Beta 1.280): restoreBackup dispatches plan -> execute with NO intervening await of its own - a synchronously produced plan executes in the same tick, preserving the one-flow restore's suspension contract (it suspended only at the created-route store reads; the restore drives read the outcome toast synchronously). If this probe fails, check whether an unconditional await crept back into the doorway. Beta 1.324: the doorway gains the backup package's photo map as a second argument, threaded plan -> execute the same way; the same-tick contract is unchanged. Beta 1.344: the doorway gains the missing-photo count as a third argument, threaded the same way for the restore's drop report; the same-tick contract is unchanged.",
    "fix_id": "arch8-restore-1280",
    "id": "arch8-restore-doorway",
-   "pattern": "function restoreBackup(parsed, photos) { const planned = /** @type {Promise<any>} */ (RESTORE.plan(parsed, photos || null));",
+   "pattern": "function restoreBackup(parsed, photos, photoMissing) { const planned = /** @type {Promise<any>} */ (RESTORE.plan(parsed, photos || null, photoMissing || 0));",
    "type": "grep_present"
   },
   {
@@ -18829,6 +18829,78 @@
    "fix_id": "drive257-quarantine-2026-12-23",
    "id": "drive257-quarantine-runner-consults",
    "pattern": "QUARANTINED-FAIL",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-23",
+   "file": "parts/create-packs.js",
+   "fix": "Beta 1.344 (1.342 assessment F1): upDel with an expected pack is compare-and-delete inside one transaction - a stored record whose canonical form differs from the expected pack is never deleted, so a stale picker row cannot delete a route another tab replaced under the same id.",
+   "fix_id": "assessment-fixes-1344",
+   "id": "assess1344-updel-compare-delete",
+   "pattern": "if (want !== null && upCanon(check.result) !== want) return;",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-23",
+   "file": "parts/create-packs.js",
+   "fix": "Beta 1.344 (1.342 assessment F1): on a delete disagreement (changed or unverified) the picker reloads the authoritative list from the store instead of trusting the stale row - refreshPickerFromStore is that reload.",
+   "fix_id": "assessment-fixes-1344",
+   "id": "assess1344-picker-refresh",
+   "pattern": "async function refreshPickerFromStore()",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-23",
+   "file": "parts/app3.js",
+   "fix": "Beta 1.344 (1.342 assessment F2): deleteLivePhoto removes the reference and verifies the save BEFORE deleting the photo bytes, and restores the in-memory reference when the save fails - a failed save can no longer strand a note pointing at a deleted photo.",
+   "fix_id": "assessment-fixes-1344",
+   "id": "assess1344-photo-delete-save-first",
+   "pattern": "if (before.length) notes[n] = before; else delete notes[n];",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-23",
+   "file": "parts/app3.js",
+   "fix": "Beta 1.344 (1.342 assessment F3 residual): a GPS reacquisition candidate is confirmed only by a fix measured at least GPS_CONFIRM_MS (1000) after it - one measurement delivered twice (stamps 1 ms apart) stays pending and earns no coverage or distance.",
+   "fix_id": "assessment-fixes-1344",
+   "id": "assess1344-gps-confirm-margin",
+   "pattern": "pending = stamp - recovery.at < GPS_CONFIRM_MS;",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-23",
+   "file": "parts/app4.js",
+   "fix": "Beta 1.344 (1.342 assessment F4): packState counts a URL as cached only when its body read back successfully in the same single pass - enumerated keys alone no longer declare missing or unreadable files downloaded.",
+   "fix_id": "assessment-fixes-1344",
+   "id": "assess1344-packstate-verified-count",
+   "pattern": "if (verified.has(href)) cached++;",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-23",
+   "file": "parts/app4.js",
+   "fix": "Beta 1.344 (1.342 assessment F5): a backup package with a repeated member name is refused by zipRead instead of silently keeping the second copy.",
+   "fix_id": "assessment-fixes-1344",
+   "id": "assess1344-zipread-duplicate-refusal",
+   "pattern": "if (out.has(name)) return null;",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-23",
+   "file": "parts/app4.js",
+   "fix": "Beta 1.344 (1.342 assessment F5): a restore reports referenced photos that were in neither the backup package nor the phone, through the existing drop report - plan.photoMissing is counted at import and lands in that report.",
+   "fix_id": "assessment-fixes-1344",
+   "id": "assess1344-restore-missing-photo-report",
+   "pattern": "dropped.push(plan.photoMissing +",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-23",
+   "file": ".github/workflows/checks.yml",
+   "fix": "Beta 1.344 (1.342 assessment F7): the route-identity, session-integrity and device-audit suites run as an explicit step in the build-and-test job instead of being manual-only; iphone-launch stays out on Andrew's pending decision.",
+   "fix_id": "assessment-fixes-1344",
+   "id": "assess1344-ci-suites-wired",
+   "pattern": "node --test tests/route-identity.mjs tests/session-integrity.mjs tests/device-audit.mjs",
    "type": "grep_present"
   }
  ]

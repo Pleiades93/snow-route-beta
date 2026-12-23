@@ -9884,6 +9884,229 @@
     "parts/create-fetch.js": "74f049d7f8163aad48c7c4fc0e3e7112fddfa7be827b038a9a6ececf4a1203be"
    },
    "issued": "2026-12-23 garden-pinned-batch-e"
+  },
+  {
+   "id": "assessment-fixes-2026-12-23",
+   "kind": "cut",
+   "surface": "route deletion, photo deletion, GPS recording, offline status, backup restore",
+   "cut": "seven confirmed 1.342-assessment defects fixed at their seats; no behaviour removed",
+   "changed": [
+    "parts/app3.js,parts/app4.js,parts/app5.js,parts/create-packs.js,parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "behaviour": "deleting the route the picker actually shows still removes its definition, wipes its saved slots and drops the row, with no banner",
+     "case": "deleting the exact stored definition still removes it and wipes its slots",
+     "check": "tests/route-identity.mjs",
+     "observes": "route-identity 12/12 on the fixed tree; the stale-replacement and unverified cases sit beside it in the same suite"
+    },
+    {
+     "behaviour": "overlapping deletes of different routes still preserve the third route and both legacy removals",
+     "case": "overlapping deletes preserve the third row and both legacy removals",
+     "check": "tests/route-identity.mjs",
+     "observes": "pre-existing case, unchanged and passing under compare-and-delete"
+    },
+    {
+     "behaviour": "the archived photo delete keeps its save-first order and its deletion stands after reload",
+     "case": "C7c the archived delete removes the ref from the open clean",
+     "check": "tests/browser/drive253.mjs",
+     "observes": "drive253 41/41 on the fixed tree; only the live seat's order changed, to match this seat"
+    },
+    {
+     "behaviour": "a confirmed GPS reacquisition still splits the trail, prices only post-confirmation movement, and genuine slow travel still counts",
+     "case": "distant reacquisition needs independent confirmation and a durable trail break",
+     "check": "tests/proof/proof-audit-04.mjs",
+     "observes": "proof-audit-04 passes with the new 1 ms case added; stage-gps A/A2/D2/D3 outcomes identical to the adjudication run"
+    },
+    {
+     "behaviour": "offline Status still reports Downloaded with the true file count and byte size when the pack is genuinely complete",
+     "case": "status verifies current URLs and preserves historical dates",
+     "check": "tests/proof/proof-audit-03.mjs",
+     "observes": "the adjudicator's stage-status control is unchanged on the fixed tree (2/2, 6 bytes, complete); drive200 29/29 and drive232 20/20 pass"
+    },
+    {
+     "behaviour": "a backup whose photos all resolve restores with no drop report, and refused packages stay silent with the import lock released",
+     "case": "file acquisition locks before reading and isolates later paste",
+     "check": "tests/session-integrity.mjs",
+     "observes": "session-integrity 8/8; the new missing-photo test's local-copy case reports 0 missing and restores normally"
+    },
+    {
+     "behaviour": "the restore doorway keeps its same-tick contract: a synchronously produced plan executes in the same tick",
+     "case": "arch8-restore-doorway",
+     "check": "hidden_files/fix-checks.json",
+     "observes": "the probe fails on the pre-fix tree (old two-argument pattern) and passes on the fixed tree; drive136 26/26 and drive145 64/64 (synchronous toast reads) pass"
+    },
+    {
+     "behaviour": "a refused restore discharge still fails the restore honestly and the rollback leaves the original slot data intact",
+     "case": "P1 the rollback leaves the original slot data and the still-armed record intact",
+     "check": "tests/browser/drive176.mjs",
+     "observes": "drive176 passes on the fixed tree; rollbackPacks now compare-deletes the routes the restore inserted and counts only a verified deletion as success"
+    },
+    {
+     "behaviour": "the street-geometry outputs for Route 5W are byte-identical to the independently verified records",
+     "case": "end records match the independent golden set and hand-computed fixtures",
+     "check": "tests/proof/proof-audit-05.mjs",
+     "observes": "no app geometry code changed this round; the proof now asserts the golden set directly, and the emptied-helper mutation that passed before this round now fails it"
+    }
+   ],
+   "files": {
+    "parts/app3.js,parts/app4.js,parts/app5.js,parts/create-packs.js,parts/whatsnew.js": "absent"
+   },
+   "issued": "2026-12-23 assessment-fixes-1344"
+  },
+  {
+   "id": "assessment-fixes-2026-12-23-r2",
+   "kind": "cut",
+   "surface": "route deletion, photo deletion, GPS recording, offline status, backup restore",
+   "cut": "seven confirmed 1.342-assessment defects fixed at their seats; no behaviour removed",
+   "changed": [
+    "parts/app3.js",
+    "parts/app4.js",
+    "parts/app5.js",
+    "parts/create-packs.js",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "behaviour": "deleting the route the picker actually shows still removes its definition, wipes its saved slots and drops the row, with no banner",
+     "case": "deleting the exact stored definition still removes it and wipes its slots",
+     "check": "tests/route-identity.mjs",
+     "observes": "route-identity 12/12 on the fixed tree; the stale-replacement and unverified cases sit beside it in the same suite"
+    },
+    {
+     "behaviour": "overlapping deletes of different routes still preserve the third route and both legacy removals",
+     "case": "overlapping deletes preserve the third row and both legacy removals",
+     "check": "tests/route-identity.mjs",
+     "observes": "pre-existing case, unchanged and passing under compare-and-delete"
+    },
+    {
+     "behaviour": "the archived photo delete keeps its save-first order and its deletion stands after reload",
+     "case": "C7c the archived delete removes the ref from the open clean",
+     "check": "tests/browser/drive253.mjs",
+     "observes": "drive253 41/41 on the fixed tree; only the live seat's order changed, to match this seat"
+    },
+    {
+     "behaviour": "a confirmed GPS reacquisition still splits the trail, prices only post-confirmation movement, and genuine slow travel still counts",
+     "case": "distant reacquisition needs independent confirmation and a durable trail break",
+     "check": "tests/proof/proof-audit-04.mjs",
+     "observes": "proof-audit-04 passes with the new 1 ms case added; stage-gps A/A2/D2/D3 outcomes identical to the adjudication run"
+    },
+    {
+     "behaviour": "offline Status still reports Downloaded with the true file count and byte size when the pack is genuinely complete",
+     "case": "status verifies current URLs and preserves historical dates",
+     "check": "tests/proof/proof-audit-03.mjs",
+     "observes": "the adjudicator's stage-status control is unchanged on the fixed tree (2/2, 6 bytes, complete); drive200 29/29 and drive232 20/20 pass"
+    },
+    {
+     "behaviour": "a backup whose photos all resolve restores with no drop report, and refused packages stay silent with the import lock released",
+     "case": "file acquisition locks before reading and isolates later paste",
+     "check": "tests/session-integrity.mjs",
+     "observes": "session-integrity 8/8; the new missing-photo test's local-copy case reports 0 missing and restores normally"
+    },
+    {
+     "behaviour": "the restore doorway keeps its same-tick contract: a synchronously produced plan executes in the same tick",
+     "case": "arch8-restore-doorway",
+     "check": "hidden_files/fix-checks.json",
+     "observes": "the probe fails on the pre-fix tree (old two-argument pattern) and passes on the fixed tree; drive136 26/26 and drive145 64/64 (synchronous toast reads) pass"
+    },
+    {
+     "behaviour": "a refused restore discharge still fails the restore honestly and the rollback leaves the original slot data intact",
+     "case": "P1 the rollback leaves the original slot data and the still-armed record intact",
+     "check": "tests/browser/drive176.mjs",
+     "observes": "drive176 passes on the fixed tree; rollbackPacks now compare-deletes the routes the restore inserted and counts only a verified deletion as success"
+    },
+    {
+     "behaviour": "the street-geometry outputs for Route 5W are byte-identical to the independently verified records",
+     "case": "end records match the independent golden set and hand-computed fixtures",
+     "check": "tests/proof/proof-audit-05.mjs",
+     "observes": "no app geometry code changed this round; the proof now asserts the golden set directly, and the emptied-helper mutation that passed before this round now fails it"
+    }
+   ],
+   "files": {
+    "parts/app3.js": "06bf5aa8c7a74da231e2bd5a7c277d3ac78d928fd36220a5782b59e49bc9e8a1",
+    "parts/app4.js": "b2c7db3923b7880a26064343323f8c837c50e8039c196b2b924e4491edeb46d5",
+    "parts/app5.js": "51a5c8ec78fb417757fe37c2f2385ee62bb7cf7b68d0e30d99dbea91c38ae9f6",
+    "parts/create-packs.js": "01a8c5cd400fb9aa69e21ea694ce28980d8106069fe2a0c9e570a638020d1460",
+    "parts/whatsnew.js": "bceab476079973ffedf3a2c99b2448b1e78e16ffec85de21e6d127ed33dda7ab"
+   },
+   "issued": "2026-12-23 assessment-fixes-1344"
+  },
+  {
+   "id": "assessment-fixes-2026-12-23-r3",
+   "kind": "cut",
+   "surface": "route deletion, photo deletion, GPS recording, offline status, backup restore",
+   "cut": "seven confirmed 1.342-assessment defects fixed at their seats; no behaviour removed",
+   "changed": [
+    "parts/app3.js",
+    "parts/app4.js",
+    "parts/app5.js",
+    "parts/create-packs.js",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "behaviour": "deleting the route the picker actually shows still removes its definition, wipes its saved slots and drops the row, with no banner",
+     "case": "deleting the exact stored definition still removes it and wipes its slots",
+     "check": "tests/route-identity.mjs",
+     "observes": "route-identity 12/12 on the fixed tree; the stale-replacement and unverified cases sit beside it in the same suite"
+    },
+    {
+     "behaviour": "overlapping deletes of different routes still preserve the third route and both legacy removals",
+     "case": "overlapping deletes preserve the third row and both legacy removals",
+     "check": "tests/route-identity.mjs",
+     "observes": "pre-existing case, unchanged and passing under compare-and-delete"
+    },
+    {
+     "behaviour": "the archived photo delete keeps its save-first order and its deletion stands after reload",
+     "case": "C7c the archived delete removes the ref from the open clean",
+     "check": "tests/browser/drive253.mjs",
+     "observes": "drive253 41/41 on the fixed tree; only the live seat's order changed, to match this seat"
+    },
+    {
+     "behaviour": "a confirmed GPS reacquisition still splits the trail, prices only post-confirmation movement, and genuine slow travel still counts",
+     "case": "distant reacquisition needs independent confirmation and a durable trail break",
+     "check": "tests/proof/proof-audit-04.mjs",
+     "observes": "proof-audit-04 passes with the new 1 ms case added; stage-gps A/A2/D2/D3 outcomes identical to the adjudication run"
+    },
+    {
+     "behaviour": "offline Status still reports Downloaded with the true file count and byte size when the pack is genuinely complete",
+     "case": "status verifies current URLs and preserves historical dates",
+     "check": "tests/proof/proof-audit-03.mjs",
+     "observes": "the adjudicator's stage-status control is unchanged on the fixed tree (2/2, 6 bytes, complete); drive200 29/29 and drive232 20/20 pass"
+    },
+    {
+     "behaviour": "a backup whose photos all resolve restores with no drop report, and refused packages stay silent with the import lock released",
+     "case": "file acquisition locks before reading and isolates later paste",
+     "check": "tests/session-integrity.mjs",
+     "observes": "session-integrity 8/8; the new missing-photo test's local-copy case reports 0 missing and restores normally"
+    },
+    {
+     "behaviour": "the restore doorway keeps its same-tick contract: a synchronously produced plan executes in the same tick",
+     "case": "arch8-restore-doorway",
+     "check": "hidden_files/fix-checks.json",
+     "observes": "the probe fails on the pre-fix tree (old two-argument pattern) and passes on the fixed tree; drive136 26/26 and drive145 64/64 (synchronous toast reads) pass"
+    },
+    {
+     "behaviour": "a refused restore discharge still fails the restore honestly and the rollback leaves the original slot data intact",
+     "case": "P1 the rollback leaves the original slot data and the still-armed record intact",
+     "check": "tests/browser/drive176.mjs",
+     "observes": "drive176 passes on the fixed tree; rollbackPacks now compare-deletes the routes the restore inserted and counts only a verified deletion as success"
+    },
+    {
+     "behaviour": "the street-geometry outputs for Route 5W are byte-identical to the independently verified records",
+     "case": "end records match the independent golden set and hand-computed fixtures",
+     "check": "tests/proof/proof-audit-05.mjs",
+     "observes": "no app geometry code changed this round; the proof now asserts the golden set directly, and the emptied-helper mutation that passed before this round now fails it"
+    }
+   ],
+   "files": {
+    "parts/app3.js": "06bf5aa8c7a74da231e2bd5a7c277d3ac78d928fd36220a5782b59e49bc9e8a1",
+    "parts/app4.js": "b2c7db3923b7880a26064343323f8c837c50e8039c196b2b924e4491edeb46d5",
+    "parts/app5.js": "e557bca4700ba1a284a34795b246117b4a2e9ea40015658244ecc48c0d78738e",
+    "parts/create-packs.js": "0e99816ecdb8b241af44914b9c93d2123c0cf9b8556b5c7e666c7fe6986b7d8c",
+    "parts/whatsnew.js": "bceab476079973ffedf3a2c99b2448b1e78e16ffec85de21e6d127ed33dda7ab"
+   },
+   "issued": "2026-12-23 assessment-fixes-1344"
   }
  ]
 }

@@ -14,7 +14,7 @@ check the Beta label before each run.
 
 ## Local verification
 
-Run `node --test tests/device-audit.mjs` for synthetic validation only. Run `node tests/device-audit.mjs PRIVATE.json EXPECTED_FULL_SHA` for each measured build. Supply a JSON object with the following keys.
+Run `node --test tests/device-audit.mjs` for synthetic validation only (also a CI step). Run `node tests/device-audit.mjs PRIVATE.json EXPECTED_FULL_SHA` for each measured build. Supply a JSON object with the following keys.
 
 - Strings — sha, device, ios, beta, evidence
 - Millisecond arrays — coldMs, warmMs, markMs
