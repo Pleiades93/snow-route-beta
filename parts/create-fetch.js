@@ -98,10 +98,11 @@ async function crOverpassFetch(ql, budgetMs, attempt1Ms, sessionOk, op) {
     const cap = i === 0 ? Math.min(attempt1Ms, remain) : remain;
     const ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
     if (op) op.ctl = ctl; // the caller can stop THIS download (Cancel / exit / supersede - CG-PF-10)
-    const to = ctl ? setTimeout(() => { try { ctl.abort(); } catch (e) {} }, cap) : null;
+    const abortAttempt = () => { try { ctl.abort(); } catch (e) {} };
+    const to = ctl ? setTimeout(abortAttempt, cap) : null;
     // the attempt's silence timer beside its cap timer: armed at start, re-armed per chunk; clearTimers retires both together
     let /** @type {number|null} */ stallTo = null;
-    const armStall = () => { if (!ctl) return; if (stallTo) clearTimeout(stallTo); stallTo = setTimeout(() => { try { ctl.abort(); } catch (e) {} }, CR_TIMING.attemptStallMs); };
+    const armStall = () => { if (!ctl) return; if (stallTo) clearTimeout(stallTo); stallTo = setTimeout(abortAttempt, CR_TIMING.attemptStallMs); };
     const clearTimers = () => { if (to) clearTimeout(to); if (stallTo) clearTimeout(stallTo); };
     armStall();
     try {

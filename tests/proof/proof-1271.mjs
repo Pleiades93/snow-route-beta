@@ -73,7 +73,9 @@ check('3a the Clear ask stands, bound to its route, running clearAllMarks on the
   &&
   app3.includes("$('clearBtn').addEventListener('click', ev => { if (!tapGuard('clearBtn', ev)) return; if (boardHasMarks()) askClearAll(); });"));
 check('3b the board predicate is shared: the handler asks only over a marked board, clearAllMarks keeps the same first check',
-  app3.includes('function boardHasMarks() { return doneSet.size > 0 || STREETNAMES.some(n => pieces[n].some(v => v !== 0)) || Object.keys(coveredIdx).length > 0; }') &&
+  app3.includes('function boardHasMarks() { return doneSet.size > 0 || STREETNAMES.some(n => pieces[n].some(nonZero)) || Object.keys(coveredIdx).length > 0; }') &&
+  app2.includes('function streetHalf(n) { const p = pieces[n]; return Array.isArray(p) && !streetComplete(n) && p.some(nonZero); }') &&
+  app1.includes('function nonZero(v) { return v !== 0; }') &&
   app3.includes('const any = boardHasMarks();'));
 check('3c the stale question stands on the pill: Keep going left, Finish it right, the Finish click on the danger seat',
   app3.includes("showConfirm({ title: 'Finish this clean?', sub: 'It started ' + fmtClock(new Date(runStart)) + ', over 12 hours ago.', keep: 'Keep going', danger: 'Finish it', onDanger: () => { if (runStart === forRun) $('resetBtn').click(); } })") &&

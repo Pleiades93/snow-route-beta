@@ -6,6 +6,20 @@ and the rule that governs it. Seeded from the snow surface census of
 surface change - briefs reference this map when a change touches a
 surface.
 
+Garden pinned programme batch E (2026-12-23) - The JavaScript
+pinned clone pairs extracted under Andrew's order: one abort
+callback for the create fetch's cap and stall timers, one
+nonZero predicate for streetHalf and boardHasMarks, one
+threeNum fill for completeStreet and the restore derivation,
+the photo preview's Back and X registered straight on
+closePhotoPreview, one CLEAN.streetKeysOf for the clean count
+and detail order. A swept-input behaviour probe over the
+shipped functions (fetch timers, piece values, restore
+derivations, preview exits, clean histories) read identical
+output before and after; five proofs and four registry probes
+were re-pinned at full strength and mutation-convicted. No
+surface, element or behaviour changed.
+
 Garden pinned programme batch D (2026-12-23) - The selection
 pop-up and confirmation pill's pinned clone pairs grouped under
 Andrew's order: the note button's icon rules (svg and img forms),

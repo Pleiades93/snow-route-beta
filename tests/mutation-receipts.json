@@ -10168,6 +10168,73 @@
    "red": "proof-trim-glow-path-pills FAIL S4 title 16px/800, sub-line 12px in the Look 2 greys; suite 131/132 with only trim-glow red",
    "green": "proof-trim-glow-path-pills passes in full on the deduped tree; suite 132/132 (CHROME_BIN set)",
    "issued": "2026-12-23 garden-pinned-batch-d"
+  },
+  {
+   "id": "garden-batch-e-proof-1246",
+   "check": "tests/proof/proof-1246.mjs",
+   "kind": "mutation",
+   "files": {
+    "parts/create-fetch.js": "74f049d7f8163aad48c7c4fc0e3e7112fddfa7be827b038a9a6ececf4a1203be",
+    "tests/proof/proof-1246.mjs": "d097b96ac495d80498462b497f04b5c385938d2953445d90652fc4455297133e"
+   },
+   "mutation": "the shared abortAttempt in parts/create-fetch.js emptied (the ctl.abort() call removed)",
+   "red": "proof-1246: 9 passed, 1 failed - exactly check 5 red; behaviour probe E1 sections (silent2, throwing-abort) differ",
+   "green": "proof-1246: 10 passed, 0 failed on the deduped tree; full proof suite 132/132 (CHROME_BIN set)",
+   "issued": "2026-12-23 garden-pinned-batch-e"
+  },
+  {
+   "id": "garden-batch-e-proof-1271",
+   "check": "tests/proof/proof-1271.mjs",
+   "kind": "mutation",
+   "files": {
+    "parts/app1.js": "55c653c940804658808f4210b2edcd4327e6229d5afde10ad68669513622657a",
+    "tests/proof/proof-1271.mjs": "d314d6ce0bfac3e2b119fbe296af9a5873b924ebf69befd5147fffdfb43e41a2"
+   },
+   "mutation": "nonZero in parts/app1.js flipped to return v === 0",
+   "red": "proof-1271: 14 pass, 1 fail - exactly check 3b red; behaviour probe E2 sections differ",
+   "green": "proof-1271: 15 pass, 0 fail on the deduped tree; full proof suite 132/132 (CHROME_BIN set)",
+   "issued": "2026-12-23 garden-pinned-batch-e"
+  },
+  {
+   "id": "garden-batch-e-proof-1272",
+   "check": "tests/proof/proof-1272.mjs",
+   "kind": "mutation",
+   "files": {
+    "parts/app1.js": "55c653c940804658808f4210b2edcd4327e6229d5afde10ad68669513622657a",
+    "parts/app4.js": "8e1524571f8a4ba2c9e28cee265969a45a337e3fcf4b52653a2c7c844c012651",
+    "tests/proof/proof-1272.mjs": "2951fc492059ae3659575c53ecbdfc8b5f966b7e9d9fcd460747206122322397"
+   },
+   "mutation": "threeNum in parts/app1.js returns 2 instead of 3",
+   "red": "proof-1272: exactly 1 FAIL (the F06 side-derivation case); behaviour probe E3 sections differ",
+   "green": "proof-1272: 44 passed, 0 failed on the deduped tree; full proof suite 132/132 (CHROME_BIN set)",
+   "issued": "2026-12-23 garden-pinned-batch-e"
+  },
+  {
+   "id": "garden-batch-e-proof-1303",
+   "check": "tests/proof/proof-1303.mjs",
+   "kind": "mutation",
+   "files": {
+    "parts/app1.js": "55c653c940804658808f4210b2edcd4327e6229d5afde10ad68669513622657a",
+    "parts/app4.js": "8e1524571f8a4ba2c9e28cee265969a45a337e3fcf4b52653a2c7c844c012651",
+    "tests/proof/proof-1303.mjs": "5d00fbf365d36467f76640f1b327c2d02abf451cb4c846f542d8b023601f7dce"
+   },
+   "mutation": "threeNum in parts/app1.js returns 2 instead of 3",
+   "red": "proof-1303: 29 passed, 1 failed (the side-derivation case); behaviour probe E3 sections differ",
+   "green": "proof-1303: 30 passed, 0 failed on the deduped tree; full proof suite 132/132 (CHROME_BIN set)",
+   "issued": "2026-12-23 garden-pinned-batch-e"
+  },
+  {
+   "id": "garden-batch-e-proof-audit-08",
+   "check": "tests/proof/proof-audit-08.mjs",
+   "kind": "mutation",
+   "files": {
+    "parts/app3.js": "e66f62c00f1139459ee18d53323518089120b36055550f5b00fdfee968d17d97",
+    "tests/proof/proof-audit-08.mjs": "09c3b41406bac79f0a53ed59e7ff953388cf030825303349b07938ada0015f34"
+   },
+   "mutation": "CLEAN.streetKeysOf in parts/app3.js negated (keeps keys STREETSET does not have)",
+   "red": "proof-audit-08 assertion fails (actual 1, expected 2); selftest-judging-fixtures fails; behaviour probe E5 section differs",
+   "green": "proof-audit-08 passes on the deduped tree; full proof suite 132/132 (CHROME_BIN set)",
+   "issued": "2026-12-23 garden-pinned-batch-e"
   }
  ]
 }

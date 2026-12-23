@@ -6,7 +6,7 @@ const part = name => read('parts/' + name + '.js');
 
 const src = part('app3');
 const obj = Function('STREETSET','PRIMARIES','photoRefs',
-  'return {'+extractFn(src,'detail(h) {')+'}')(
+  'return {'+extractFn(src,'streetKeysOf(items) {')+','+extractFn(src,'detail(h) {')+'}')(
   new Set(['A','B']),new Set(),()=>[]);
 let calls = 0;
 Object.assign(obj,{dur:()=>null, workM:()=>0, paceKm:()=>null, noteLines:()=>[], count:()=>{calls++;return 2;}});

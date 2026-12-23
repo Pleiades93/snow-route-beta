@@ -22042,6 +22042,154 @@
     "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
    },
    "issued": "2026-12-23 garden-pinned-batch-d"
+  },
+  {
+   "id": "garden-pinned-batch-e-2026-12-22",
+   "kind": "app",
+   "anchors": {
+    "elements": [
+     "pvBack",
+     "pvClose",
+     "photoView"
+    ],
+    "functions": [
+     "crOverpassFetch",
+     "streetHalf",
+     "boardHasMarks",
+     "completeStreet",
+     "mergeRestoreBoard",
+     "closePhotoPreview"
+    ],
+    "guards": []
+   },
+   "changed": [
+    "parts/app1.js",
+    "parts/app2.js",
+    "parts/app3.js",
+    "parts/app4.js",
+    "parts/create-fetch.js"
+   ],
+   "rows": [
+    {
+     "id": "caller:boardHasMarks:parts/app3.js:clearAllMarks",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - boardHasMarks() is called from clearAllMarks in parts/app3.js",
+     "status": "covered",
+     "note": "clearAllMarks' first check is unchanged; boardHasMarks now reads pieces through the shared nonZero (app1). Probe E2 board sweeps identical before/after; proof-1271 check 3b re-pinned, convicted by the nonZero flip."
+    },
+    {
+     "id": "caller:boardHasMarks:parts/app3.js:clearBtn:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - boardHasMarks() is called from clearBtn:click in parts/app3.js",
+     "status": "covered",
+     "note": "the Clear ask still gates on boardHasMarks() before asking; the predicate was swept over 17 piece shapes plus doneSet/coverage variants in probe E2, identical before/after."
+    },
+    {
+     "id": "caller:closePhotoPreview:parts/app3.js:pvBack:click",
+     "kind": "caller",
+     "source": "derived: handler scan of parts/ - closePhotoPreview is registered by reference as the pvBack click handler in parts/app3.js; the event invokes it directly",
+     "status": "covered",
+     "note": "pvBack now registers closePhotoPreview by reference instead of an identical wrapper; the click reaches the same function with the same effects (probe E4 identical). Registry preview-x-exit re-pinned."
+    },
+    {
+     "id": "caller:closePhotoPreview:parts/app3.js:pvClose:click",
+     "kind": "caller",
+     "source": "derived: handler scan of parts/ - closePhotoPreview is registered by reference as the pvClose click handler in parts/app3.js; the event invokes it directly",
+     "status": "covered",
+     "note": "pvClose now registers closePhotoPreview by reference, the same exit as Back; effects identical in probe E4. Registry preview-x-exit re-pinned to the direct registration."
+    },
+    {
+     "id": "caller:closePhotoPreview:parts/app3.js:pvDel:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - closePhotoPreview() is called from pvDel:click in parts/app3.js",
+     "status": "covered",
+     "note": "the delete flow's internal call is untouched: closePhotoPreview's body did not change, only the two listener registrations changed form. Probe E4 effects identical at both seats."
+    },
+    {
+     "id": "caller:completeStreet:parts/app1.js:top-level",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - completeStreet() is called from top-level in parts/app1.js",
+     "status": "covered",
+     "note": "BOARD.completeStreet fills through the shared threeNum (app1); probe E3 swept 0/1/2/4-part streets - fills, stamp inheritance and the flipped report identical before/after."
+    },
+    {
+     "id": "caller:crOverpassFetch:parts/create-fetch.js:crSourceExtract",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - crOverpassFetch() is called from crSourceExtract in parts/create-fetch.js",
+     "status": "covered",
+     "note": "the seam's only caller, untouched. crOverpassFetch now shares one abortAttempt between its cap and stall timers; probe E1 timer traces identical; proof-1246 check 5 re-pinned, convicted by the emptied-helper mutation."
+    },
+    {
+     "id": "caller:mergeRestoreBoard:parts/app4.js:incoming",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - mergeRestoreBoard() is called from incoming in parts/app4.js",
+     "status": "covered",
+     "note": "mergeRestoreBoard derives through the shared threeNum; proofs 1272/1303 wire the real helper into their extraction contexts and pass; probe E3 derivation outputs identical."
+    },
+    {
+     "id": "caller:streetHalf:parts/app2.js:srowClass",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - streetHalf() is called from srowClass in parts/app2.js",
+     "status": "covered",
+     "note": "streetHalf reads the shared nonZero; probe E2 swept the predicate over raw values and piece arrays, identical before/after; proof-1271 check 3b re-pinned covers the helper and both seats."
+    },
+    {
+     "id": "caller:streetHalf:parts/app2.js:srowStatus",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - streetHalf() is called from srowStatus in parts/app2.js",
+     "status": "covered",
+     "note": "same seat family as srowClass: streetHalf's only change is the shared nonZero predicate; probe E2 identical."
+    },
+    {
+     "id": "caller:streetHalf:parts/app3.js:groupProgress",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - streetHalf() is called from groupProgress in parts/app3.js",
+     "status": "covered",
+     "note": "groupProgress consumes streetHalf unchanged; the predicate extraction is probe-proven identical (E2) and proof-1271 check 3b pins the shared form."
+    },
+    {
+     "id": "theme:photoView",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #photoView has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "no stylesheet change in this batch; the pvOff show/hide behaviour is unchanged - probe E4 records the class add at both exits, identical before/after."
+    },
+    {
+     "id": "theme:pvBack",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #pvBack has NO day rule and NO body.night rule",
+     "status": "covered",
+     "note": "no stylesheet change; only the click registration form changed (direct reference to closePhotoPreview)."
+    },
+    {
+     "id": "theme:pvClose",
+     "kind": "theme",
+     "source": "derived: stylesheet scan of parts/head.html - #pvClose has a day rule and NO body.night rule",
+     "status": "covered",
+     "note": "no stylesheet change; the white X's own rule is untouched, only its click registration form changed."
+    }
+   ],
+   "files": {
+    "parts/app1.js": "55c653c940804658808f4210b2edcd4327e6229d5afde10ad68669513622657a",
+    "parts/app2.js": "5ea8f53cf7fb97d7fe9c5984ef95d6c92d0e21d25c54bb097c16a488ead8fdaa",
+    "parts/app3.js": "e66f62c00f1139459ee18d53323518089120b36055550f5b00fdfee968d17d97",
+    "parts/app4.js": "8e1524571f8a4ba2c9e28cee265969a45a337e3fcf4b52653a2c7c844c012651",
+    "parts/app5.js": "bbe4116aff9602bdd35dedc5c909b8a7d0e43a5b7fdff1bf8634914ea7978c44",
+    "parts/brand-snow.js": "d7dcfb02c2c72c64cfcf85b1d49b0acd52a9a98f8ac956d4faa5969527cbc42e",
+    "parts/create-cache.js": "8d0e79fe4756db53410a9e1ba75e3a95265630b2a0c919b41fa1f5ec905e5f23",
+    "parts/create-citydata.js": "b674f7b1b2066d46ac79cdf20658d5ba71ec4b5e0616f0ef92853486080248e1",
+    "parts/create-fetch.js": "74f049d7f8163aad48c7c4fc0e3e7112fddfa7be827b038a9a6ececf4a1203be",
+    "parts/create-packs.js": "9eb60f690959dfd3cf1e388497697a8bb36e455cc957f2dd9e0a2aba60e5de8f",
+    "parts/create-pick.js": "743de2b6f89613fdf49340cee6bd94e428a1a96abde3fa7e0b46f996f704b935",
+    "parts/create-save.js": "91f0ff790df9215079d43e9bba642bf226acd4fed5dbe31f8a16a3e4231c48bf",
+    "parts/data.js": "b0ba66e297ee43e1caa4339ee607775ebf38cfeafd5c15bd8c0efcc0fae75545",
+    "parts/engine.js": "34b83cf2e246ea353c1d0c68ccbc380bf8a3d5ddbc6398f75d86350445f823c4",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "93e2fde2eebc1adf633b3b6d3cf785960ff99b962e1910b8243d8edbc8928739",
+    "parts/head.html": "6b743362237f0a2103ffdca3a08ed2b3cd0fd7aec8263c0acd29e3afbcbdce03",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-12-23 garden-pinned-batch-e"
   }
  ]
 }

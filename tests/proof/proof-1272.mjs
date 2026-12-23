@@ -72,6 +72,7 @@ const srcs = [
   extractFn(app1, 'trailWindow(points, runStartMs)'),
   extractFn(app1, 'cmpAsc(a, b)'),
   extractFn(app1, 'idEq(id)'),
+  extractFn(app1, 'threeNum()'),
   extractFn(app4, 'countUnknownNames(parsed, packs = ROUTE_PACKS)'),
   extractFn(app4, 'canonicalSettings(raw)'),
   extractFn(app4, 'canonicalFixLog(raw)'),
