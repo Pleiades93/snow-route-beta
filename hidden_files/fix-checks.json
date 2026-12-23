@@ -4,7 +4,7 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "5b2d68c9730af1e6de7cc7a1cfff85b15e988be87236687484233ccc6cb3e653",
+  "subset_sha256": "8b3949ad6526d27c2319e01581670b17341784b78f78c527b6e5d6b227c32a56",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
@@ -18834,10 +18834,10 @@
   {
    "added": "2026-12-23",
    "file": "parts/create-packs.js",
-   "fix": "Beta 1.344 (1.342 assessment F1): upDel with an expected pack is compare-and-delete inside one transaction - a stored record whose canonical form differs from the expected pack is never deleted, so a stale picker row cannot delete a route another tab replaced under the same id.",
+   "fix": "Beta 1.344 (1.342 assessment F1): upDel with an expected pack is compare-and-delete inside one transaction - a stored record whose picker-canonical form (upCanonPack: the record as normalizePack builds the row) differs from the expected pack is never deleted, so a stale picker row cannot delete a route another tab replaced under the same id, and a raw legacy record still matches its own normalized row.",
    "fix_id": "assessment-fixes-1344",
    "id": "assess1344-updel-compare-delete",
-   "pattern": "if (want !== null && upCanon(check.result) !== want) return;",
+   "pattern": "if (want !== null && upCanonPack(id, check.result) !== want) return;",
    "type": "grep_present"
   },
   {

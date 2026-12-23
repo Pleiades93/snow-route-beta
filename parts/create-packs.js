@@ -63,14 +63,19 @@ const back = await upGet(id);
 if (back === UP_READ_FAILED && onUnverified) onUnverified();
 return !!back && back !== UP_READ_FAILED && upCanon(back) === upCanon(rec);
 } // a created-route write counts only when the record reads back content-equal - the gate every caller refuses on
+/** @param {string} id @param {RoutePack} rec @returns {string} */
+function upCanonPack(id, rec) { // the compare form: the record as the picker builds its row, so a raw stored record matches its own row
+  const v = normalizePack(rec, {});
+  return v.ok ? upCanon({ ...v.pack, id }) : upCanon({ ...rec, id });
+}
 /** @param {string} id @param {RoutePack} [expected] @returns {Promise<string>} */
 async function upDel(id, expected) { // with an expected pack, compare-and-delete in one transaction: a different stored record is never deleted
-const want = expected ? upCanon({ ...expected, id }) : null;
+const want = expected ? upCanonPack(id, expected) : null;
 const w = await upTx('readwrite', st => {
   const check = st.get(id);
   check.onsuccess = () => {
     if (check.result === undefined) return;
-    if (want !== null && upCanon(check.result) !== want) return;
+    if (want !== null && upCanonPack(id, check.result) !== want) return;
     try { st.delete(id); } catch (e) { return; }
   };
   return check;
@@ -140,16 +145,17 @@ async function refreshPickerFromStore() { // after a delete disagreement: the pi
   const stored = await upGetAll();
   if (!stored) { if (typeof renderRouteLists === 'function') renderRouteLists(); return; }
   const legacy = readUserPacks() || {};
-  userPackCache = { ...stored, ...legacy };
-  for (let i = ROUTE_PACKS.length - 1; i >= 0; i--) { const pid = /** @type {string} */ (ROUTE_PACKS[i].id); if (!SHIPPED_PACK_IDS.has(pid) && !(pid in stored) && !(pid in legacy)) ROUTE_PACKS.splice(i, 1); }
+  userPackCache = { ...stored, ...legacy }; // boot precedence: a legacy copy wins its id in the cache too
+  const created = new Set([...Object.keys(stored), ...Object.keys(legacy)]);
+  for (let i = ROUTE_PACKS.length - 1; i >= 0; i--) if (created.has(/** @type {string} */ (ROUTE_PACKS[i].id))) ROUTE_PACKS.splice(i, 1);
   for (const id of Object.keys(stored)) {
     if (SHIPPED_PACK_IDS.has(id)) continue;
     const v = normalizePack(stored[id], {});
     if (!v.ok) continue;
     v.pack.id = id;
-    const ix = ROUTE_PACKS.findIndex(idEq(id));
-    if (ix < 0) ROUTE_PACKS.push(v.pack); else ROUTE_PACKS[ix] = v.pack;
+    ROUTE_PACKS.push(v.pack);
   }
+  mergeUserPacks(); // the boot merge itself: legacy rows replace same-id store rows, as at boot
   if (typeof renderRouteLists === 'function') renderRouteLists();
 }
 // ===== boundary ends ===== paint ends at the join, fading over the record's fadeM (15 m); junctions are never feathers

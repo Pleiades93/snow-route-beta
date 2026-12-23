@@ -883,6 +883,11 @@ existed), and a restore reports photos the backup
 did not contain in the same report the route skips
 already use. The GPS confirmation margin (1 s
 between measured fixes) changes no rendering.
+Review follow-up at the same head: the delete
+compare now uses the picker's own normalized form
+and the picker refresh reuses the boot merge, so
+legacy copies keep their boot precedence; still
+no surface change.
 
 ## The snow rule (one rule, app-wide)
 

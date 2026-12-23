@@ -29,8 +29,7 @@ for (let i=0; i<6; i++) {
 }
 console.log('Vaughan median milliseconds, separate and reused', times.map(a=>Math.round(a.sort((x,y)=>x-y)[2])));
 
-// independent expectations: golden records verified by the 1.342 assessment
-// against the pre-audit implementation; fixtures hand-computed from definitions
+// Pin geometry to independent golden records and hand-computed fixtures.
 const golden = JSON.parse(read('tests/proof/golden-audit-05.json'));
 for (const reuse of [0, 1]) {
   const [be, de] = compute(roads, city, reuse);
