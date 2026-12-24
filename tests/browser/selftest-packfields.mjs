@@ -65,21 +65,22 @@ let pass = 0, fail = 0;
 const t = (name, cond) => { if (cond) pass++; else { fail++; console.log('FAIL', name); } };
 const clone = o => JSON.parse(JSON.stringify(o));
 // ---- the list itself ----
-t('P1 PACK_FIELDS is exactly the pack format, in construction order',
-  JSON.stringify(PACK_FIELDS) === JSON.stringify(['name', 'area', 'primaries', 'spot', 'tileNames', 'box', 'roads', 'reference', 'ends'])); // Beta 1.259: 'ends' joined the format (last, matching the cleaned literal's construction order)
+t('P1 PACK_FIELDS is exactly the pack format, in construction order', // Beta 1.259: 'ends' joined the format, last in construction order; Beta 1.345: 'gen' joined after it
+  JSON.stringify(PACK_FIELDS) === JSON.stringify(['name', 'area', 'primaries', 'spot', 'tileNames', 'box', 'roads', 'reference', 'ends', 'gen']));
 t('P2 fence: snap is in neither PACK_FIELDS nor ROUTE_FIELDS (a slot field, hand-carried at restore scope by design)',
   !PACK_FIELDS.includes('snap') && !ROUTE_FIELDS.includes('snap') &&
   JSON.stringify(ROUTE_FIELDS) === JSON.stringify(['done', 'times', 'hist', 'notes', 'via', 'trail', 'cov', 'start', 'flip', 'sides', 'sess']));
 t('P3 the validator caps hold their product values (Beta 1.136: named in app1\'s rule block - a change here is a product decision, never a drift)',
   CAPS.PACK_NAME_MAX === 60 && CAPS.PACK_AREA_MAX === 60 && CAPS.PACK_STREET_NAME_MAX === 60 && CAPS.PACK_STREETS_MAX === 300 && CAPS.PACK_SEGS_MAX === 80 && CAPS.PACK_SEG_PTS_MAX === 4000 && CAPS.PACK_POINTS_MAX === 150000 && CAPS.PACK_TILENAME_MAX === 80 && CAPS.PACK_TILENAMES_MAX === 400);
 // ---- identity against the pristine 1.130 outputs ----
-const stripEnds = (pack) => { const p = clone(pack); delete p.ends; return p; }; // Beta 1.259: 'ends' is last in construction order, so the stripped form is the 1.130 serialization byte for byte
+const stripPost1130 = (pack) => { const p = clone(pack); delete p.ends; delete p.gen; return p; }; // Beta 1.259/1.345: 'ends' and 'gen' are the last two fields, so the stripped form is the 1.130 serialization byte-identical
 for (const c of cases) {
   const got = api.normalizePack(clone(c.raw), clone(c.opts));
   t('I-' + c.id + ' ok flag matches 1.130', got.ok === c.expected.ok);
   if (c.expected.ok && got.ok) {
-    t('I-' + c.id + ' pack is serialized-identical to 1.130 on the 1.130 field set (values AND key order)', JSON.stringify(stripEnds(got.pack)) === JSON.stringify(c.expected.pack));
+    t('I-' + c.id + ' pack is serialized-identical to 1.130 on the 1.130 field set (values AND key order)', JSON.stringify(stripPost1130(got.pack)) === JSON.stringify(c.expected.pack));
     t('I-' + c.id + ' ends defaults to {} (the 1.130 inputs carry no ends)', JSON.stringify(got.pack.ends) === '{}');
+    t('I-' + c.id + ' gen defaults to \'\' (the 1.130 inputs carry no gen)', got.pack.gen === '');
   }
   if (!c.expected.ok) t('I-' + c.id + ' error matches 1.130', got.error === c.expected.error);
 }
@@ -92,7 +93,7 @@ for (const c of cases) {
   t('T2 the same field, once listed, is carried through - the list is the source', after.ok && after.pack.zzzTestField === 'sentinel-1131' && !('snap' in after.pack));
   PACK_FIELDS.pop();
   const restored = api.normalizePack(clone(cases[0].raw), clone(cases[0].opts));
-  t('T3 list restored: the standard case is identical again (on the 1.130 field set)', JSON.stringify(stripEnds(restored.pack)) === JSON.stringify(cases[0].expected.pack));
+  t('T3 list restored: the standard case is identical again (on the 1.130 field set)', JSON.stringify(stripPost1130(restored.pack)) === JSON.stringify(cases[0].expected.pack));
 }
 // ---- Beta 1.259: the ends field's own cleaner contract (lenient by design) ----
 { const raw = clone(cases[0].raw); raw.ends = { Alpha: [[43.8152174, -79.5535312, 43.8151871, -79.5536773]], NotAStreet: [[43.8, -79.55, 43.8, -79.55]], Beta: [['x', -79.55, 43.8, -79.55]] };

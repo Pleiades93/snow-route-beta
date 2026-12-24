@@ -195,6 +195,10 @@ function backupPhotoIds(o) { // every photo id the built backup references, read
     const hist = typeof d.hist === 'string' ? parseJ(d.hist, []) : []; if (Array.isArray(hist)) for (const h of hist) scan(h && h.notes); }
   return [...ids];
 }
+/** @param {any} rec @returns {boolean} */
+function photoRecordUsable(rec) { // one judgement for export and import: a photo counts as present only as a readable record holding a non-empty file
+  return !!rec && rec !== UP_READ_FAILED && !!rec.blob && rec.blob.size > 0;
+}
 /** @param {string} json @returns {Promise<{blob: Blob, missing: number}|null>} */
 async function buildBackupPackage(json) { // null when the backup references no photos: the plain JSON hand-off stands exactly as before
   let o; try { o = JSON.parse(json); } catch (e) { return null; }
@@ -202,7 +206,7 @@ async function buildBackupPackage(json) { // null when the backup references no 
   if (!ids.length) return null;
   const members = [{ name: 'snowroute-backup.json', data: new Blob([json], { type: 'application/json' }) }];
   let missing = 0;
-  for (const id of ids) { const rec = await phGet(id); if (rec && rec !== UP_READ_FAILED && rec.blob) members.push({ name: 'photos/' + id + '.jpg', data: rec.blob }); else missing++; }
+  for (const id of ids) { const rec = await phGet(id); if (photoRecordUsable(rec)) members.push({ name: 'photos/' + id + '.jpg', data: rec.blob }); else missing++; }
   return { blob: await zipWrite(members), missing }; // a referenced photo whose file is gone is counted and reported, never silently dropped
 }
 const ZIP_CRC_TABLE = (() => { const t = []; for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1); t[n] = c >>> 0; } return t; })();
@@ -636,7 +640,7 @@ const RESTORE = {
           if (!/^[a-z0-9][a-z0-9-]{0,40}$/.test(rid) || SHIPPED_PACK_IDS.has(rid)) { return null; }
           const v = normalizePack(parsed.userpacks[rid], {});
           if (!v.ok) { return null; }
-          v.pack.id = rid; restoredPacks[rid] = v.pack;
+          v.pack.id = rid; v.pack.gen = newRouteGen(); restoredPacks[rid] = v.pack; // a restored route is a recreation on this phone: it takes a fresh generation, never the file's
         }
       }
     }
@@ -741,7 +745,8 @@ const RESTORE = {
     const packsWritten = /** @type {string[]} */ ([]);
     const rollbackPacks = async () => { // undo only verified store transactions owned by this restore, including inserts whose read-back failed
       let okBack = true;
-      for (const rid of packsWritten) { const r = packPriors[rid] === null ? (await upDel(rid, restoredPacks[rid])) === 'deleted' : await upPut(rid, packPriors[rid]); if (!r) okBack = false; }
+      for (const rid of packsWritten) { const r = packPriors[rid] === null // 'absent' completes the undo too: the inserted record is already gone
+        ? ['deleted', 'absent'].includes(await upDel(rid, restoredPacks[rid])) : await upPut(rid, packPriors[rid]); if (!r) okBack = false; }
       return okBack;
     };
     if (restoredPacks) { // The created-route definitions still land before any localStorage write.
@@ -831,7 +836,7 @@ async function importBackup(file) {
       for (const id of referenced) { // a referenced photo with no member and no verified local copy is reported, never silently dropped
         if (photos.has(id)) continue;
         const local = await phGet(id);
-        if (local === null || (local && local !== UP_READ_FAILED && !local.blob)) photoMissing++;
+        if (!photoRecordUsable(local)) photoMissing++; // unreadable and empty local copies count as missing, exactly as the export side counts them
       }
     }
     await restoreBackup(parsed, photos, photoMissing);
@@ -989,7 +994,11 @@ $('xPre').addEventListener('click', async ev => {
     const sweep = setInterval(() => { if (shown < done) { shown = Math.min(done, shown + Math.max(1, Math.ceil((done - shown) / 5))); paint(); } }, 30);
     // cache 'reload': a download must not be answered from the pack being refreshed (the worker honours it)
     /** @param {string} u @returns {Promise<void>} */
-    const preFetch = async (u) => { if (capHit) return; const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 30000); try { const res = await fetch(u, { mode: 'cors', signal: ctl.signal, cache: 'reload' }); if (res && res.ok && packCache) { let sz = -1; try { sz = (await res.clone().blob()).size; } catch (e) { sz = -1; } // Beta 1.183 (storage audit §3 item 4): the write is WEIGHED before it lands - a file that would carry the pack over OFFLINE_PACK_CAP_BYTES is refused and stops the download (capHit ends the workers below), so the pack can never grow past the cap through this, its only, write path; a GROWING file's extra bytes are RESERVED in packBytes synchronously before the write is awaited, so the five workers cannot all pass the check against the same stale total (Codex P2, PR #21), a failed write releases its reservation, and a SHRINKING replacement reserves nothing and frees its bytes only after its write succeeds - freeing them earlier would let another worker spend headroom that a failed shrink silently takes back; a file whose size cannot be read is stored unweighed rather than lost
+    const preFetch = async (u) => { if (capHit) return; const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 30000);
+      try { const res = await fetch(u, { mode: 'cors', signal: ctl.signal, cache: 'reload' });
+        const htmlRes = !!res && /text\/html/i.test((res.headers && res.headers.get && res.headers.get('content-type')) || ''); // a maintenance page is never stored: it would replace a tile with a page and certify it as a map
+        // writes are weighed before landing; a file that would push the pack past OFFLINE_PACK_CAP_BYTES is refused, stopping the download
+        if (res && res.ok && packCache && !htmlRes) { let sz = -1; try { sz = (await res.clone().blob()).size; } catch (e) { sz = -1; }
         let href = u; try { href = new URL(u).href; } catch (e) {}
         if (sz >= 0) { const prevSz = packSizes.get(href) || 0;
         const dSz = sz - prevSz;
@@ -1334,6 +1343,14 @@ $('swChime').addEventListener('click', () => { const prevChime = settings.chime;
 showBanner('Not saved'); return; } renderSwitch($('swChime'), settings.chime); renderJob(); }); // Beta 1.113 (round 112, CG-112-03): same save-honesty as the vibration switch - a failed save reverts and warns
 $('chimeBack').addEventListener('click', openJobPane);
 // ---- Status: maps + health, every value read live at pane open ----
+/** @param {Blob} blob @returns {Promise<boolean>} */
+async function bodyIsHtml(blob) { // a maintenance page is not a map file: type first, then opening bytes; an empty body is a valid tile
+  if (!blob) return false;
+  if (blob.type && blob.type.toLowerCase().includes('text/html')) return true;
+  if (!blob.size || typeof blob.slice !== 'function' || typeof blob.text !== 'function') return false;
+  try { const head = (await blob.slice(0, 256).text()).trimStart().toLowerCase(); return head.startsWith('<!doctype') || head.startsWith('<html') || head.startsWith('<head') || head.startsWith('<body'); }
+  catch (e) { return false; }
+}
 async function packState() { // Historical counts cannot verify the current URLs.
   const list = preloadUrlList(); const total = list.length;
   let cached = -1;
@@ -1344,8 +1361,8 @@ async function packState() { // Historical counts cannot verify the current URLs
       const oc = await caches.open('snowroute-offline-v1');
       const reqs = await oc.keys();
       const verified = new Set(); let unreadable = false; let sum = 0;
-      for (const req of reqs) { // one pass only: a URL counts as cached when its body reads back in this same pass
-        try { const resp = await oc.match(req); if (!resp) continue; sum += (await resp.blob()).size; verified.add(reqUrl(req)); }
+      for (const req of reqs) { // one pass: a URL counts as cached when its body reads back in this pass and matches the manifest kind
+        try { const resp = await oc.match(req); if (!resp) continue; const blob = await resp.blob(); if (await bodyIsHtml(blob)) continue; sum += blob.size; verified.add(reqUrl(req)); }
         catch (e) { unreadable = true; }
       }
       if (!unreadable) { // any unreadable body makes the whole census unverified: Status says so instead of counting keys

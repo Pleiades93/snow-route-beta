@@ -393,7 +393,7 @@ function createCleanDeleteControl() {
     const okDel = HIST.save();
     backToCleans();
     if (!okDel) showBanner('Delete not saved', 'The clean may come back on reload');
-    else goneRefs.forEach(r => { phDel(/** @type {string} */ (r.id)) /* write-safe: an undeleted file is unreferenced bytes, never a wrong record */; });
+    else goneRefs.forEach(r => { if (!allPhotoIds().has(/** @type {string} */ (r.id))) phDel(/** @type {string} */ (r.id)) /* write-safe: a shared file survives while any other reference does */; });
     updateCount();
   };
   return del;
@@ -775,7 +775,11 @@ function setNoteText(n, txt) {
   else if (i >= 0) { arr[i] = Object.assign({}, arr[i], { text: t, at: new Date().toISOString() }); }
   else arr.push({ k: 'note', at: new Date().toISOString(), text: t });
   if (arr.length) notes[n] = arr; else delete notes[n];
-  return saveAllWarned(); // callers announce from the result - the storage-outcome object
+  const r = saveAllWarned(); // callers announce from the result - the storage-outcome object
+  // a stale session's refused edit is quarantined as a recoverable draft: never merged into the current instance, never silently dropped
+  if (r.ok) { if (activeRoute) clearStaleNoteDraft(/** @type {string} */ (activeRoute.id), n); }
+  else if (t && activeRoute && activeInstanceStale()) stashStaleNoteDraft(/** @type {string} */ (activeRoute.id), n, t);
+  return r;
 }
 /** @param {any} f @returns {string} */
 function entryLine(f) { return f.k === 'note' ? ('📝 ' + (f.text || '')) : ((FLAGS[f.k] || f.k) + (f.at ? ' ' + fmtClock(new Date(f.at)) : '')); } // one text shape for an entry, shared by the detail lines and the exported log
@@ -785,7 +789,9 @@ function textOf(entries) { return (Array.isArray(entries) ? entries : []).filter
 function flagText(n) { return textOf(notes[n]).map(entryLine).join('; '); } // photo refs stay out of the text log: it carries words, not pictures
 let noteFor = /** @type {string|null} */ (null);
 /** @param {string} name @returns {void} */
-function openNote(name) { noteFor = name; $('noteTitle').textContent = dispName(name); $('noteText').value = noteTextOf(name);
+function openNote(name) { noteFor = name; $('noteTitle').textContent = dispName(name);
+  const stashed = activeRoute ? peekStaleNoteDraft(/** @type {string} */ (activeRoute.id), name) : null; // a quarantined stale-session draft reopens in the editor, ahead of the stored note
+  $('noteText').value = stashed !== null ? stashed : noteTextOf(name);
   const old = $('noteModal').querySelector('.phSec'); if (old) old.remove(); // the section rebuilds per open, for this street
   const card = $('noteModal').querySelector('.card'); if (card) card.insertBefore(buildPhotoSection(name), card.querySelector('.row'));
   showSurface($('noteModal')); }
@@ -801,6 +807,13 @@ $('noteYes').addEventListener('click', () => {
 function photoRefs(entries) { return (Array.isArray(entries) ? entries : []).filter(f => f && f.k === 'photo' && typeof f.id === 'string'); }
 /** @param {any[]} entries @param {string} id @returns {any[]} */
 function withoutPhoto(entries, id) { return entries.filter(f => !(f && f.k === 'photo' && f.id === id)); } // one removal shape for both seats' deletes
+/** @returns {Set<string>} */
+function allPhotoIds() { // every photo id referenced live or archived: a file is reclaimable when this set no longer names it
+  const used = new Set();
+  for (const src of [notes, notesAside]) for (const n of Object.keys(src)) for (const f of photoRefs(src[n])) used.add(f.id);
+  for (const h of history) if (h && h.notes) for (const n of Object.keys(h.notes)) for (const f of photoRefs(h.notes[n])) used.add(f.id);
+  return used;
+}
 /** @param {string} n @returns {NoteEntry[]} */
 function streetPhotos(n) { return photoRefs(notes[n]); }
 let phSeq = 0;
@@ -857,10 +870,11 @@ async function deleteLivePhoto(n, id) { // ref first, verified, then the bytes: 
   if (arr.length) notes[n] = arr; else delete notes[n];
   if (!saveAllWarned().ok) {
     if (before.length) notes[n] = before; else delete notes[n];
+    saveAllWarned() /* write-safe: the delete is already reported as not saved; memory holds the reference and the next landed save re-persists it */;
     showBanner('Delete not saved');
     return;
   }
-  await phDel(id) /* write-safe: unreferenced once the save has committed */;
+  if (!allPhotoIds().has(id)) await phDel(id) /* write-safe: the bytes go only when no live or archived reference survives */;
 }
 /** @param {HistoryEntry} h @param {string} n @param {string} id @returns {Promise<void>} */
 async function deleteArchivedPhoto(h, n, id) { // the same order against the archived entry; the history save is verified before it counts
@@ -870,7 +884,7 @@ async function deleteArchivedPhoto(h, n, id) { // the same order against the arc
   if (arr.length) h.notes[n] = arr; else if (h.notes) delete h.notes[n];
   HIST.syncNotes(h); // the edit joins the entry's raw twin before the save, or the save writes the ref back
   if (!HIST.save()) showBanner('Delete not saved', 'The photo may come back on reload');
-  else await phDel(id) /* write-safe: unreferenced after commit */;
+  else if (!allPhotoIds().has(id)) await phDel(id) /* write-safe: the bytes go only when no live or archived reference survives */;
 }
 const PHOTO_CAM_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" '
   + 'd="M9.2 3.5 10.4 2a1 1 0 0 1 .8-.4h1.6c.3 0 .6.1.8.4l1.2 1.5H19A2.5 2.5 0 0 1 21.5 6v11A2.5 2.5 0 0 1 19 19.5H5A2.5 2.5 0 0 1 2.5 17V6'
@@ -1586,7 +1600,10 @@ function northUp() { smHeading = null; camBVel = 0; if (!map) return; if (Math.a
 let kf = null; // {ox, oy, at, x:{p,v,a,b,c}, y:{...}} - a/b/c are the axis covariance terms
 const GPS_JUMP_M = 75;
 const GPS_CONFIRM_MS = 1000; // a confirming fix must be measured at least this long after the candidate: one measurement delivered twice confirms nothing
+const GPS_GAP_MS = 10000; // a far fix measured this long after the last one is a reacquisition, not travel: it must confirm like one
+const GPS_SPEED_MPS = 30; // faster than any real travel between fixes: a farther leg in less time is a jump, not a drive
 let recovery = /** @type {{run:number, origin:number[], candidate?:number[], at:number}|null} */ (null);
+let lastGoodTs = 0; // the last trusted fix's MEASUREMENT stamp: protection derives from measurement time, never from callback or display timers
 const KF_Q = 0.5; // process noise: how much real acceleration to expect between fixes
 /** @param {number} z @param {KfAxis} ax @param {number} dt @param {number} R @returns {void} */
 function kfAxis(z, ax, dt, R) {
@@ -1989,27 +2006,33 @@ function acceptFix(pos) {
   if (!Number.isFinite(ll[0]) || !Number.isFinite(ll[1]) || Math.abs(ll[0]) > 90 || Math.abs(ll[1]) > 180) return;
   // a delayed or out-of-order callback must not move the dot, trail or coverage backwards
   if (typeof pos.timestamp === 'number' && lastFixTs && pos.timestamp < lastFixTs) return;
-  if (acc > GPS_ACCURACY_M && lastGood && now - lastGood.at < 10000) return;
+  const stamp = Number.isFinite(pos.timestamp) ? pos.timestamp : now; // the fix's own measurement time: every protection judgement below reads it, never the delivery clock
   const recording = runStart && gpsFromRun;
   if (recovery && (!recording || recovery.run !== runStart)) recovery = null;
-  if (acc > GPS_ACCURACY_M && recording) {
+  if (acc > GPS_ACCURACY_M && recording) { // a weak fix arms recovery even when the display suppression below drops the fix: the uncertainty is real either way
     if (RUNDIST.cur.run !== runStart) RUNDIST.adopt();
     const origin = recovery?.origin || RUNDIST.cur.end || (lastGood && lastGood.ll);
     if (origin) recovery = { run: runStart, origin, at: 0 };
   }
+  if (acc > GPS_ACCURACY_M && lastGood && now - lastGood.at < 10000) return;
   let pending = false;
   if (acc <= GPS_ACCURACY_M) {
     if (gpsAccM > GPS_ACCURACY_M || recovery) kf = null;
+    if (!recovery && recording && RUNDIST.cur.run === runStart && RUNDIST.cur.end) {
+      // a far fix after a silent gap, on a repeated stamp, or faster than travel allows is a suspect reacquisition
+      const jumpM = distM(RUNDIST.cur.end, ll);
+      const dtMs = stamp - Math.max(lastGoodTs, RUNDIST.cur.end[2] * 1000);
+      if (jumpM > GPS_JUMP_M && (dtMs >= GPS_GAP_MS || dtMs <= 0 || jumpM * 1000 > GPS_SPEED_MPS * Math.max(dtMs, 1))) recovery = { run: runStart, origin: RUNDIST.cur.end, at: 0 };
+    }
     if (recovery && distM(recovery.origin, ll) > GPS_JUMP_M) {
       // A distant reacquisition needs a second, independently timed fix before it earns coverage.
-      const stamp = Number.isFinite(pos.timestamp) ? pos.timestamp : now;
       if (!recovery.candidate || distM(recovery.candidate, ll) > GPS_JUMP_M || stamp - recovery.at > 10000) {
         recovery.candidate = ll;
         recovery.at = stamp;
         pending = true;
       } else pending = stamp - recovery.at < GPS_CONFIRM_MS;
     } else recovery = null;
-    if (!pending && !recovery) lastGood = { ll, at: now };
+    if (!pending && !recovery) { lastGood = { ll, at: now }; lastGoodTs = stamp; }
   }
   const speed = pos.coords.speed;
   // a live fix clears any earlier denial; the tracked-speed credit refreshes here, past every refusal return
@@ -2048,7 +2071,7 @@ function acceptFix(pos) {
       const sec = Math.floor(now / 1000);
       if ((RUNDIST.cur.end && RUNDIST.cur.end[2] >= sec) || (trail.length && trail[trail.length - 1][2] >= sec)) return;
       if (!saveSess(sec).ok) return;
-      lastGood = { ll, at: now };
+      lastGood = { ll, at: now }; lastGoodTs = stamp;
       recovery = null;
     }
     // a stopped fix records nothing; coverage still runs, and the next fix measures from the last recorded point

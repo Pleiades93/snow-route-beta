@@ -47,8 +47,10 @@ async function saveDraftRoute() {
   const prior = crUnverified.has(id) ? await upGet(id) : null;
   if (prior === UP_READ_FAILED) { showBanner('Could not verify route', 'Try saving again'); return; }
   if (prior !== null) {
+    if (prior.gen) pack.gen = prior.gen; // a retry adopts the landed attempt's generation: the compare below judges the rest of the pack
     if (upCanon(prior) !== upCanon(pack)) { showBanner('Route not saved', 'This name is already in use'); return; }
   } else {
+    pack.gen = newRouteGen(); // the creation generation is minted on the insert path only: edits and retries never re-mint it
     crUnverified.delete(id);
     if (!(await upPut(id, pack, true, () => crUnverified.add(id)))) {
       if (crUnverified.has(id)) showBanner('Could not verify route', 'Try saving again');

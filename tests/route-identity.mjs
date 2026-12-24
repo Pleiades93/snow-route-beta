@@ -215,6 +215,88 @@ test('a raw legacy record deletes against its own normalized picker row', async 
   assert.equal(banners.length,0);
 });
 
+test('a legacy copy that disagrees with the row stops the delete before the store is touched', async () => {
+  const {db,routes,slots,remove,banners} = scenario();
+  const row = {id:'north',name:'North',roads:{'Main St':[[[43,-79],[43.001,-79]]]}};
+  const replacement = {id:'north',name:'North',roads:{'Main St':[[[43,-79],[43.002,-79]]]}};
+  db.set('north',structuredClone(row));
+  routes.push(structuredClone(row));
+  slots.set('legacy',JSON.stringify({north:replacement}));
+  slots.set('north.notes','replacement notes');
+  await remove('north');
+  assert.deepEqual(db.get('north'),row); // the store record is untouched: the delete stopped whole
+  assert.deepEqual(JSON.parse(slots.get('legacy')).north,replacement);
+  assert.equal(slots.get('north.notes'),'replacement notes');
+  assert.equal(banners[0][0],'Route not deleted');
+  assert.equal(routes.length,1);
+  assert.equal(routes[0].roads['Main St'][0][1][0],43.002); // the refresh shows the legacy instance, which wins its id
+});
+
+test('a route held only in the legacy store deletes when the legacy copy matches the row', async () => {
+  const {db,routes,slots,remove,banners} = scenario();
+  const pack = {id:'south',name:'South',roads:{'Main St':[[[43,-79],[43.001,-79]]]}};
+  routes.push(structuredClone(pack));
+  slots.set('legacy',JSON.stringify({south:pack}));
+  slots.set('south.notes','legacy notes');
+  await remove('south');
+  assert.equal(db.has('south'),false);
+  assert.equal(slots.has('legacy'),false); // the legacy home is emptied by the verified shadow removal, not by the absent store verdict
+  assert.equal(slots.has('south.notes'),false);
+  assert.equal(routes.length,0);
+  assert.equal(banners.length,0);
+});
+
+test('an absent store record with no legacy copy refuses the delete and claims nothing', async () => {
+  const {db,routes,slots,remove,banners} = scenario();
+  routes.push({id:'north',name:'North',roads:{'Main St':[[[43,-79],[43.001,-79]]]}});
+  slots.set('north.notes','orphaned notes');
+  await remove('north');
+  assert.equal(banners[0][0],'Route not deleted');
+  assert.equal(slots.get('north.notes'),'orphaned notes'); // no wipe rides an unvouched delete
+  assert.equal(routes.length,0); // the refresh drops a row no home holds
+});
+
+test('an identical recreation with a different generation survives a stale delete', async () => {
+  const {db,routes,slots,remove,banners} = scenario();
+  const base = {id:'north',name:'North',roads:{'Main St':[[[43,-79],[43.001,-79]]]}};
+  db.set('north',{...structuredClone(base),gen:'g2'});
+  routes.push({...structuredClone(base),gen:'g1'});
+  slots.set('legacy',JSON.stringify({north:{...base,gen:'g2'}}));
+  slots.set('north.notes','recreated instance notes');
+  await remove('north');
+  assert.equal(db.get('north').gen,'g2');
+  assert.equal(JSON.parse(slots.get('legacy')).north.gen,'g2');
+  assert.equal(slots.get('north.notes'),'recreated instance notes');
+  assert.equal(banners[0][0],'Route not deleted');
+});
+
+test('the same generation on an identical route still deletes', async () => {
+  const {db,routes,slots,remove,banners} = scenario();
+  const base = {id:'north',name:'North',roads:{'Main St':[[[43,-79],[43.001,-79]]]}};
+  db.set('north',{...structuredClone(base),gen:'g1'});
+  routes.push({...structuredClone(base),gen:'g1'});
+  slots.set('legacy',JSON.stringify({north:{...base,gen:'g1'}}));
+  await remove('north');
+  assert.equal(db.has('north'),false);
+  assert.equal(slots.has('legacy'),false);
+  assert.equal(routes.length,0);
+  assert.equal(banners.length,0);
+});
+
+test('a save mints a generation and a recreation under the same name gets a different one', async () => {
+  const {db,routes,remove,save} = scenario();
+  await save();
+  const first = db.get('north');
+  assert.ok(first && typeof first.gen === 'string' && first.gen.length > 0);
+  await remove('north');
+  assert.equal(db.has('north'),false);
+  assert.equal(routes.length,0);
+  await save();
+  const second = db.get('north');
+  assert.ok(second && typeof second.gen === 'string' && second.gen.length > 0);
+  assert.notEqual(second.gen,first.gen);
+});
+
 test('a picker refresh keeps the legacy definition where legacy and store differ', async () => {
   const {db,routes,slots,refresh} = scenario();
   db.set('dual',{id:'dual',name:'Store Copy',roads:{'Main St':[[[43,-79],[43.001,-79]]]}});

@@ -431,7 +431,7 @@ function resetSwitchSession() { // the reset a switch runs: everything naming th
 function loadRoute(id) {
   liftChromeHold(); // a pick is the splash reveal: the held chrome stands from here
   const pack = /** @type {IdentifiedRoutePack|undefined} */ (ROUTE_PACKS.find(idEq(id))); if (!pack) return;
-  if (routeLoaded && activeRoute && activeRoute.id === id) return; // picking the route already loaded changes nothing (the Routes tab handler guards this too)
+  if (routeLoaded && activeRoute && activeRoute.id === id && !activeInstanceStale()) return; // picking the loaded route changes nothing - unless the instance changed under it: then the pick loads the current instance
   loadInGen++; // every effective pick starts a new generation: a pending intro flight from an earlier pick retires on it
   hideConfirm(); // a switch clears any pending confirmation: its question belongs to the route asked over, never the new one
   // boot pick and live switch alike: an in-progress run persists whole in its slot, resuming on re-pick
@@ -499,14 +499,21 @@ async function deleteRoute(id) { // order is the safety: definition first, verif
   } else {
     const legacy = readUserPacks(); // strict: an unreadable legacy record is never rewritten blind - one deletion must never cost every created route
     if (legacy === null) { showBanner('Route not deleted', 'It stays in your list'); return; }
+    // both homes are judged before anything is deleted: a legacy copy of a different instance stops the delete
+    const legacyHas = Object.prototype.hasOwnProperty.call(legacy, id);
+    let legacyPack = null;
+    if (legacyHas) { const v = normalizePack(legacy[id], {}); legacyPack = v.ok ? v.pack : legacy[id]; }
+    if (legacyHas && packInstanceDiffers(id, pack, legacyPack)) { await refreshPickerFromStore(); showBanner('Route not deleted', 'Your list was refreshed from what is saved'); return; }
     const del = await upDel(id, pack);
     if (del === 'changed' || del === 'unverified') { // the stored route disagrees with this row (or the check failed): trust the store, claim nothing
       await refreshPickerFromStore();
       showBanner(del === 'changed' ? 'Route not deleted' : 'Delete not verified', 'Your list was refreshed from what is saved');
       return;
     }
-    if (del !== 'deleted') { showBanner('Route not deleted', 'It stays in your list'); return; } // removal is verified before any wipe: a route whose definition survived keeps its data and its row
-    const current = readUserPacks();
+    // neither home holds the record this row claims: nothing vouches for the delete
+    if (del === 'absent' && !legacyHas) { await refreshPickerFromStore(); showBanner('Route not deleted', 'Your list was refreshed from what is saved'); return; }
+    if (del !== 'deleted' && del !== 'absent') { showBanner('Route not deleted', 'It stays in your list'); return; } // removal is verified before any wipe: a surviving definition keeps its data and row
+    const current = readUserPacks(); // 'absent' with a matching legacy copy lands here: the shadow removal below deletes that copy
     if (current === null || Object.prototype.hasOwnProperty.call(current, id)) {
       const shadow = { ...current }; delete shadow[id];
       const wrote = current && (Object.keys(shadow).length ? lsSet(USERPACKS_KEY, JSON.stringify(shadow)) : lsDel(USERPACKS_KEY));
@@ -517,8 +524,9 @@ async function deleteRoute(id) { // order is the safety: definition first, verif
   }
   delete userPackCache[id]; // the backup picture joins the commit
   const wasActive = !!(activeRoute && activeRoute.id === id && routeLoaded);
-  const liveIndex = ROUTE_PACKS.indexOf(pack);
-  if (liveIndex >= 0) ROUTE_PACKS.splice(liveIndex, 1);
+  // the row is re-found by id at removal time: a recreated instance is never this delete's to remove
+  const liveIndex = ROUTE_PACKS.findIndex(idEq(id));
+  if (liveIndex >= 0 && !packInstanceDiffers(id, pack, ROUTE_PACKS[liveIndex])) ROUTE_PACKS.splice(liveIndex, 1);
   const rk = routeKeys(id); for (const k of Object.values(rk)) txDel(k); // the wipe is verified (txDel), every key attempted: residue would load as a later same-named route's state
   // nothing else keys on a route id (cache by city): removing the pack un-certifies the old union download
   if (wasActive) unloadRouteToBoot(); else renderRouteLists();

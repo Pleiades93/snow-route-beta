@@ -32,10 +32,10 @@ test('Finish describes the actual outcome for partial and short routes', () => {
 
 function setup() {
   const calls = [], warnings = [], text = {value:'{"id":"paste"}'};
-  const code = section(4,'let restoreInFlight = false;', "$('xImp').addEventListener");
-  const api = Function('$','PERSIST','showBanner','zipRead','restoreBackup','backupPhotoIds',code+';return {importBackup,doRestore}')(
+  const code = section(4,'let restoreInFlight = false;', "$('xImp').addEventListener") + section(4,'function photoRecordUsable(', '\n}') + '\n}';
+  const api = Function('$','PERSIST','showBanner','zipRead','restoreBackup','backupPhotoIds','UP_READ_FAILED',code+';return {importBackup,doRestore}')(
     ()=>text,{fenced:()=>false},(...args)=>warnings.push(args),async file=>file.members,
-    async (obj,photos)=>calls.push([obj.id,[...(photos?.keys() || [])]]),obj=>obj.ids || []);
+    async (obj,photos)=>calls.push([obj.id,[...(photos?.keys() || [])]]),obj=>obj.ids || [],{});
   return {...api,calls,warnings};
 }
 
@@ -106,7 +106,7 @@ test('refused plans stay silent, preserve the import lock and permit a later val
 
 test('a referenced photo missing from the package is counted for the restore report', async () => {
   const calls = [], warnings = [], text = {value:'{"id":"paste"}'};
-  const code = section(4,'let restoreInFlight = false;', "$('xImp').addEventListener");
+  const code = section(4,'let restoreInFlight = false;', "$('xImp').addEventListener") + section(4,'function photoRecordUsable(', '\n}') + '\n}';
   const api = Function('$','PERSIST','showBanner','zipRead','restoreBackup','backupPhotoIds','phGet','UP_READ_FAILED',code+';return {importBackup}')(
     ()=>text,{fenced:()=>false},(...args)=>warnings.push(args),async file=>file.members,
     async (obj,photos,missing)=>calls.push([obj.id,missing]),obj=>obj.ids || [],
@@ -116,6 +116,21 @@ test('a referenced photo missing from the package is counted for the restore rep
   await api.importBackup(pkg('z',['gone','kept','alsogone'],[['photos/kept.jpg',new Blob(['k'])]]));
   await api.importBackup(pkg('y',['kept'],[]));
   assert.deepEqual(calls,[['z',2],['y',0]]);
+  assert.equal(warnings.length,0);
+});
+
+test('unreadable and empty local photo copies count as missing for the restore report', async () => {
+  const calls = [], warnings = [], text = {value:'{"id":"paste"}'};
+  const code = section(4,'let restoreInFlight = false;', "$('xImp').addEventListener") + section(4,'function photoRecordUsable(', '\n}') + '\n}';
+  const FAILED = {};
+  const api = Function('$','PERSIST','showBanner','zipRead','restoreBackup','backupPhotoIds','phGet','UP_READ_FAILED',code+';return {importBackup}')(
+    ()=>text,{fenced:()=>false},(...args)=>warnings.push(args),async file=>file.members,
+    async (obj,photos,missing)=>calls.push([obj.id,missing]),obj=>obj.ids || [],
+    async id=> id === 'kept' ? {id, blob:new Blob(['x'])} : id === 'unreadable' ? FAILED : id === 'empty' ? {id, blob:new Blob([])} : null, FAILED);
+  const pkg = (id,ids) => { const f = new Blob(['PK']);
+    f.members = new Map([['snowroute-backup.json',new Blob([JSON.stringify({id,ids})])]]); return f; };
+  await api.importBackup(pkg('z',['kept','unreadable','empty','gone']));
+  assert.deepEqual(calls,[['z',3]]); // only the verified copy escapes the count: the sentinel and the empty file are missing, as the export counts them
   assert.equal(warnings.length,0);
 });
 

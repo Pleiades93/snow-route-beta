@@ -197,6 +197,46 @@
   clip axis factory), and seven CSS rule pairs ride grouped
   selectors. No behaviour change.
 
+## Beta 1.345 — 2026-12-24
+
+- Fixes from the 1.344 post-merge assessment, all confirmed
+  against the current build before fixing. Created routes
+  now carry a creation generation: recreating a route under
+  the same name makes a new instance, and a session still
+  holding the old instance can no longer save over the new
+  one's records - its saves are refused with "Reopen the
+  route", picking the route again loads the current
+  instance, and an edit that could not save is kept as a
+  draft that reopens in the note editor.
+- Deleting a route now checks both of the route's homes
+  (the app database and the older on-device record) before
+  anything is removed: if either holds a different instance
+  than the row shows, nothing is deleted and the list
+  refreshes; a store record that is simply absent no longer
+  reads back as "deleted". The picker row is removed by
+  identity at removal time, so a refresh during a delete
+  can no longer leave a ghost row.
+- GPS protection no longer depends on a weak fix arriving:
+  a weak fix inside the display-suppression window still
+  arms recovery, and a far fix after a silent gap, on a
+  repeated timestamp, or faster than real travel allows
+  must confirm like a reacquisition before it records -
+  on both legs of a bounce. Genuine slow travel still
+  counts, metre for metre.
+- Deleting a photo re-saves the restored reference when
+  the delete's save fails, so the stored notes and the
+  screen agree the photo stays; and a photo file is now
+  removed only when no live or archived reference to it
+  survives, so two entries sharing one photo keep the
+  file until the last reference goes.
+- Offline map status no longer certifies web pages as
+  maps: a cached body that is an HTML page counts as not
+  downloaded, the download itself refuses to store an
+  HTML response over a good file, and empty map tiles
+  still count. Restoring a backup counts a photo as
+  missing when its local copy cannot be read or is
+  empty - the same judgement the backup export makes.
+
 ## Beta 1.344 — 2026-12-23
 
 - Fixes from the 1.342 post-merge assessment, all confirmed

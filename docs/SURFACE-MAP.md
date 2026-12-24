@@ -6,6 +6,23 @@ and the rule that governs it. Seeded from the snow surface census of
 surface change - briefs reference this map when a change touches a
 surface.
 
+Assessment fixes round 2 (2026-12-24) - Beta 1.345 closes the
+eight confirmed findings of the 1.344 post-fix assessment. Route
+deletion compares both storage homes and a per-instance creation
+generation before removing anything; a stale session's saves are
+refused and its note edits are kept as recoverable drafts, which
+the note editor prefills for that street. GPS recovery is armed
+by measurement time rather than display timing, and a suspect
+reacquisition earns no distance or street credit until a later
+fix confirms it. Photo deletion re-saves the restored reference
+when a sibling write fails, and photo bytes are reclaimed only
+when no live or archived entry still references them. Offline
+status counts only response bodies that are not HTML, and the
+preload refuses an HTML response outright. Backup restore counts
+unreadable or empty photo copies as missing, through the same
+predicate the export path uses. No surface, element or layout
+changed.
+
 Garden close-out (2026-12-23) - The last 12 blocked clone-list
 entries exempted by name under Andrew's delegated judgment
 (keyframes, context mismatches, noop-seats, doorway residuals,

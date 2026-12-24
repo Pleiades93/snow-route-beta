@@ -52,6 +52,26 @@ assert(slow.meters > 0 && slow.meters < 6);
 
 console.log('PASS: weak reacquisition stays display only and slow travel resumes');
 
+// (1.345) protection no longer depends on the weak fix arriving: the uncertainty is judged from measurement stamps and plausible travel
+const suppressed = run([[0,44,5],[9999,44.001,180],[12000,44.001,5],[13000,44,5]]);
+assert.equal(suppressed.meters,0,'a weak fix inside the suppression window still arms protection');
+assert(!suppressed.coveredIdx.Side?.length);
+assert.equal(suppressed.trail.length,2);
+const silent = run([[0,44,5],[12000,44.001,5],[13000,44,5]]);
+assert.equal(silent.meters,0,'a far fix after silence with no weak callback must confirm before recording');
+assert(!silent.coveredIdx.Side?.length);
+const equalStamps = run([[0,44,5],[9999,44.001,180],[12000,44.001,5,null,11000],[13000,44,5,null,11000]]);
+assert.equal(equalStamps.meters,0,'equal measurement stamps cannot price a bounce on the unguarded path');
+assert(!equalStamps.coveredIdx.Side?.length);
+const confirmedReturn = run([[0,44,5],[11000,44.001,180],[12000,44.001,5],[13000,44.001,5],[14000,44,5]]);
+assert.equal(confirmedReturn.meters,0,'a one-second return after a confirmed reacquisition prices nothing');
+const anchoredSuppressed = run([[0,44,5],[9999,44.001,180],[12000,44.001,5],[13000,44,5]], false, [44,-79,1000]);
+assert.equal(anchoredSuppressed.meters,0,'a restored counter anchor gets the same protection');
+const midBand = run([[0,44,5],[5000,44.001,180],[9000,44.001,5],[10000,44,5]]);
+assert.equal(midBand.meters,0,'a suppressed weak fix arms protection even inside the plausible-travel band');
+assert(!midBand.coveredIdx.Side?.length);
+console.log('PASS: protection derives from measurement time, not from the weak fix arriving');
+
 const jump = [...weak,[12000,44.001,5,null,11001]];
 const bounce = run([...jump,[13000,44,5,null,11002]]);
 assert.equal(bounce.meters,0,'a single unreliable jump after weak GPS must not add distance');
