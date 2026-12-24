@@ -10946,6 +10946,55 @@
    "red": "FAIL 01 failed flush -> rebuilt editor says Not saved - Storage problem - selftest-round112: 16 passed, 1 failed",
    "green": "selftest-round112: 17 passed, 0 failed on the restored tree",
    "issued": "2026-12-24 assessment-fixes-1345"
+  },
+  {
+   "id": "assess1345-packfields-gen-field-r4",
+   "check": "tests/browser/selftest-packfields.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/selftest-packfields.mjs": "6b2ff6980d1e812d63949f9415b88c687bf5f87b8ee86703e8b057f9317ae5dd",
+    "parts/app1.js": "f24201aa5e0665478bc646e1a947b9b1ebea9503d248d5afd385c855dd1dff5b",
+    "parts/create-packs.js": "7fec9d0ce0c34c7e89690f57ed830f18975b184b9fbbc4038d49e52291f8aabb"
+   },
+   "mutation": "PACK_FIELDS without 'gen' (parts/app1.js): the format list drops the generation field",
+   "red": "FAIL P1 PACK_FIELDS is exactly the pack format, in construction order - selftest 25 pass, 1 fail",
+   "green": "selftest-packfields: 26 pass, 0 fail on the restored tree",
+   "issued": "2026-12-24 assessment-fixes-1345"
+  },
+  {
+   "id": "assess1345-proof1259-packfields-gen-r4",
+   "check": "tests/proof/proof-1259.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-1259.mjs": "22c5a84f123396de79ac2178af0e432ff05a62d49ebe02f799ec32d61258f356",
+    "parts/app1.js": "f24201aa5e0665478bc646e1a947b9b1ebea9503d248d5afd385c855dd1dff5b",
+    "parts/app2.js": "8d0027be9226300737bda073f221740d9d756adb7cc8973a81ec1fb488ba9dbd",
+    "parts/create-packs.js": "7fec9d0ce0c34c7e89690f57ed830f18975b184b9fbbc4038d49e52291f8aabb",
+    "parts/create-save.js": "c2cfcee191808c67821faff14c06ad093bd1bea3ef3f8f93bb634b69c66f9a74",
+    "parts/data.js": "5dacad451e9a92b127cfa7a9c77c757edb0b8e6fe6e2f1150c08f08701a5016a",
+    "parts/engine.js": "34b83cf2e246ea353c1d0c68ccbc380bf8a3d5ddbc6398f75d86350445f823c4",
+    "parts/whatsnew.js": "bceab476079973ffedf3a2c99b2448b1e78e16ffec85de21e6d127ed33dda7ab"
+   },
+   "mutation": "PACK_FIELDS without 'gen' (parts/app1.js): check 4's pinned field list no longer matches",
+   "red": "FAIL: 4: PACK_FIELDS carries ends, and buildGeometry attaches it to STRETCH - proof-1259: 12 passed, 1 failed",
+   "green": "proof-1259: 13 passed, 0 failed on the restored tree",
+   "issued": "2026-12-24 assessment-fixes-1345"
+  },
+  {
+   "id": "assess1345-round112-fence-sandbox-r3",
+   "check": "tests/browser/selftest-round112.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/selftest-round112.mjs": "a999aabafef6c91520a8ccfedba16b86f336578b3d13b2e7073c70b70cc5fa83",
+    "parts/app1.js": "f24201aa5e0665478bc646e1a947b9b1ebea9503d248d5afd385c855dd1dff5b",
+    "parts/app2.js": "8d0027be9226300737bda073f221740d9d756adb7cc8973a81ec1fb488ba9dbd",
+    "parts/app3.js": "e917afa3c3b5d1fe214cb55c1b48df907153aa9539c318c383c0c4873e772663",
+    "parts/app4.js": "59ebb964aa2b2ef781bd29775e45651f5e727761ca7e2c1ec23627427edee3b1"
+   },
+   "mutation": "NOTEEDIT.flushRebuild returns the setNoteText outcome object instead of its .ok (parts/app2.js): the pre-round-112 honesty bug",
+   "red": "FAIL 01 failed flush -> rebuilt editor says Not saved - Storage problem - selftest-round112: 16 passed, 1 failed",
+   "green": "selftest-round112: 17 passed, 0 failed on the restored tree",
+   "issued": "2026-12-24 assessment-fixes-1345"
   }
  ]
 }

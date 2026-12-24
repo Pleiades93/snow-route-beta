@@ -1127,7 +1127,7 @@ $('rmChoose').addEventListener('click', () => { renderRouteLists(); showRmPane('
 $('rmCreate').addEventListener('click', () => { crWarmCityLibrary(); showRmPane('rmCreatePane'); }); // this tap is the create gate for both entries: the catalogue starts downloading here
 ['rmBack', 'rmBack2'].forEach(id => $(id).addEventListener('click', backToRmMain));
 wireRouteRows($('rmRoutes'), id => {
-  if ($('routeMenu').classList.contains('tab')) { closeRouteMenu(); if (!activeRoute || id !== activeRoute.id) loadRoute(id); }
+  if ($('routeMenu').classList.contains('tab')) { closeRouteMenu(); loadRoute(id); } // loadRoute itself refuses a same-instance pick: a stale instance reloads instead
   else if (window.__bootPickRoute) window.__bootPickRoute(id);
 });
 $('streetsBtn').addEventListener('click', ev => { if (!tapGuard('streetsBtn', ev)) return; const open = $('sheet').classList.contains('open'); closeSheets();

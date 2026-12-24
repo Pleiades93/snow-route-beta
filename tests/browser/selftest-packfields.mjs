@@ -65,7 +65,7 @@ let pass = 0, fail = 0;
 const t = (name, cond) => { if (cond) pass++; else { fail++; console.log('FAIL', name); } };
 const clone = o => JSON.parse(JSON.stringify(o));
 // ---- the list itself ----
-t('P1 PACK_FIELDS is exactly the pack format, in construction order', // Beta 1.259: 'ends' joined the format, last in construction order; Beta 1.345: 'gen' joined after it
+t('P1 PACK_FIELDS is exactly the pack format, in construction order',
   JSON.stringify(PACK_FIELDS) === JSON.stringify(['name', 'area', 'primaries', 'spot', 'tileNames', 'box', 'roads', 'reference', 'ends', 'gen']));
 t('P2 fence: snap is in neither PACK_FIELDS nor ROUTE_FIELDS (a slot field, hand-carried at restore scope by design)',
   !PACK_FIELDS.includes('snap') && !ROUTE_FIELDS.includes('snap') &&
@@ -73,7 +73,7 @@ t('P2 fence: snap is in neither PACK_FIELDS nor ROUTE_FIELDS (a slot field, hand
 t('P3 the validator caps hold their product values (Beta 1.136: named in app1\'s rule block - a change here is a product decision, never a drift)',
   CAPS.PACK_NAME_MAX === 60 && CAPS.PACK_AREA_MAX === 60 && CAPS.PACK_STREET_NAME_MAX === 60 && CAPS.PACK_STREETS_MAX === 300 && CAPS.PACK_SEGS_MAX === 80 && CAPS.PACK_SEG_PTS_MAX === 4000 && CAPS.PACK_POINTS_MAX === 150000 && CAPS.PACK_TILENAME_MAX === 80 && CAPS.PACK_TILENAMES_MAX === 400);
 // ---- identity against the pristine 1.130 outputs ----
-const stripPost1130 = (pack) => { const p = clone(pack); delete p.ends; delete p.gen; return p; }; // Beta 1.259/1.345: 'ends' and 'gen' are the last two fields, so the stripped form is the 1.130 serialization byte-identical
+const stripPost1130 = (pack) => { const p = clone(pack); delete p.ends; delete p.gen; return p; }; // strip the newer fields to compare against the 1.130 serialized format
 for (const c of cases) {
   const got = api.normalizePack(clone(c.raw), clone(c.opts));
   t('I-' + c.id + ' ok flag matches 1.130', got.ok === c.expected.ok);

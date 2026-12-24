@@ -21,7 +21,11 @@ status counts only response bodies that are not HTML, and the
 preload refuses an HTML response outright. Backup restore counts
 unreadable or empty photo copies as missing, through the same
 predicate the export path uses. No surface, element or layout
-changed.
+changed. (Codex round, same day: the route picker's row pick now
+reaches loadRoute for a same-id pick, so a stale session reloads
+the current instance instead of sitting unrecoverable behind the
+closed menu - the picker's visible behaviour is otherwise
+unchanged.)
 
 Garden close-out (2026-12-23) - The last 12 blocked clone-list
 entries exempted by name under Andrew's delegated judgment

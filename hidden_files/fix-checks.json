@@ -4,12 +4,12 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "38766aba49145c15356048c1f70ac42c55482de70bd90b17e00f513293931b3b",
+  "subset_sha256": "5752b08c5073e85393d8774ac47efd770f3b5fb25f0fffbf317c40dfc6c2fbc7",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "included": 2137
+   "included": 2138
   }
  },
  "checks": [
@@ -19127,6 +19127,15 @@
    "id": "assess1345-note-draft-quarantine",
    "pattern": "else if (t && activeRoute && activeInstanceStale()) stashStaleNoteDraft(",
    "type": "grep_present"
+  },
+  {
+   "id": "assess1345-picker-row-reaches-loadroute",
+   "file": "parts/app2.js",
+   "pattern": "if ($('routeMenu').classList.contains('tab')) { closeRouteMenu(); loadRoute(id); }",
+   "fix": "Beta 1.345 (R1, Codex round on PR #384): the route-row pick reaches loadRoute for every id; loadRoute's own fence refuses a same-instance pick and reloads a stale one - a caller-side same-id skip made the reload branch unreachable from the picker.",
+   "type": "grep_present",
+   "added": "2026-12-24",
+   "fix_id": "assessment-fixes-1345"
   }
  ]
 }
