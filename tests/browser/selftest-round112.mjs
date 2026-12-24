@@ -42,7 +42,7 @@ const t = (name, cond) => { if (cond) pass++; else { fail++; console.log('FAIL',
   const runFlush = (saveOk) => {
     const fn = new Function('notes', 'saveAllWarned', 'activeRoute', 'activeInstanceStale', 'stashStaleNoteDraft', 'clearStaleNoteDraft', setNoteText + '; return setNoteText;')({},
       () => saveOk ? { ok: true, failedKey: null, retryPending: false } : { ok: false, failedKey: 'snowroute.5w.v2', retryPending: true },
-      { id: '5w' }, () => false, () => {}, () => {}); // Beta 1.345 (R1): the sandbox plants setNoteText's fence names, current instance only (the fence is proof-note-entry-seats' subject)
+      { id: '5w' }, () => false, () => {}, () => {}); // the sandbox plants setNoteText's fence names, current instance only (the fence is proof-note-entry-seats' subject)
     const hint = { textContent: 'Saves automatically' };
     const snippet = [
       ownerSrc,

@@ -25,7 +25,10 @@ changed. (Codex round, same day: the route picker's row pick now
 reaches loadRoute for a same-id pick, so a stale session reloads
 the current instance instead of sitting unrecoverable behind the
 closed menu - the picker's visible behaviour is otherwise
-unchanged.)
+unchanged. Codex round 2, same day: that reload no longer flushes
+the outgoing session's pending run records first - they belong to
+the superseded instance - so the recovery cannot overwrite the
+replacement instance's records on its way in.)
 
 Garden close-out (2026-12-23) - The last 12 blocked clone-list
 entries exempted by name under Andrew's delegated judgment

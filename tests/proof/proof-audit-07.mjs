@@ -67,16 +67,18 @@ console.log('PASS: out-of-order preview completions keep the newest photo');
   const ref = { k: 'photo', id: 'shared', at: 'x', gps: null };
   const notes = { One: [{ ...ref }], Two: [{ ...ref }] };
   const history = [{ notes: { Old: [{ ...ref }] } }];
-  const del = Function('notes','notesAside','history','phDel','saveAllWarned','showBanner',
-    extractFn(src,'function withoutPhoto(') + extractFn(src,'function photoRefs(') + extractFn(src,'function allPhotoIds(') + extractFn(src,'async function deleteLivePhoto(') + ';return deleteLivePhoto')(
+  const api = Function('notes','notesAside','history','phDel','saveAllWarned','showBanner',
+    extractFn(src,'function withoutPhoto(') + extractFn(src,'function photoRefs(') + extractFn(src,'function allPhotoIds(') + extractFn(src,'async function deleteLivePhoto(') + ';return { del: deleteLivePhoto, ids: allPhotoIds }')(
     notes, {}, history,
     async id => { gone.push(id); },
     () => ({ ok: true }),
     () => {});
-  await del('One', 'shared');
+  await api.del('One', 'shared');
   assert.deepEqual(gone, [], 'a second live reference keeps the file');
+  await api.del('Two', 'shared');
+  assert.deepEqual(gone, [], 'an archived-only reference keeps the file');
+  assert.equal(api.ids().has('shared'), true, 'the shared-id census still counts the archived reference');
   history[0].notes.Old = [];
-  await del('Two', 'shared');
-  assert.deepEqual(gone, ['shared'], 'the file goes when the last reference does');
+  assert.equal(api.ids().has('shared'), false, 'the file is reclaimable once the archived reference goes');
   console.log('PASS: shared photo files survive until the last reference is removed');
 }

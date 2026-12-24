@@ -10365,6 +10365,58 @@
     "parts/data.js": "5dacad451e9a92b127cfa7a9c77c757edb0b8e6fe6e2f1150c08f08701a5016a"
    },
    "issued": "2026-12-24 assessment-fixes-1345"
+  },
+  {
+   "id": "assessment-fixes-1345-r5",
+   "kind": "no-cut",
+   "reason": "Fix round, no cuts: the eight findings are hardened in place; every correct pre-round behaviour is preserved and pinned by the round's extended suites and assess1345 probes.",
+   "changed": [
+    "parts/app1.js",
+    "parts/app2.js",
+    "parts/app3.js",
+    "parts/app4.js",
+    "parts/app5.js",
+    "parts/create-packs.js",
+    "parts/create-save.js",
+    "parts/data.js"
+   ],
+   "files": {
+    "parts/app1.js": "f24201aa5e0665478bc646e1a947b9b1ebea9503d248d5afd385c855dd1dff5b",
+    "parts/app2.js": "8d0027be9226300737bda073f221740d9d756adb7cc8973a81ec1fb488ba9dbd",
+    "parts/app3.js": "e917afa3c3b5d1fe214cb55c1b48df907153aa9539c318c383c0c4873e772663",
+    "parts/app4.js": "59ebb964aa2b2ef781bd29775e45651f5e727761ca7e2c1ec23627427edee3b1",
+    "parts/app5.js": "704eddb493d68ba59e561121eac46b0a902ae75fdebded3b9f66bc0919f5616a",
+    "parts/create-packs.js": "7fec9d0ce0c34c7e89690f57ed830f18975b184b9fbbc4038d49e52291f8aabb",
+    "parts/create-save.js": "c2cfcee191808c67821faff14c06ad093bd1bea3ef3f8f93bb634b69c66f9a74",
+    "parts/data.js": "5dacad451e9a92b127cfa7a9c77c757edb0b8e6fe6e2f1150c08f08701a5016a"
+   },
+   "issued": "2026-12-24 assessment-fixes-1345"
+  },
+  {
+   "id": "assessment-fixes-1345-r6",
+   "kind": "no-cut",
+   "reason": "Fix round, no cuts: the eight findings are hardened in place; every correct pre-round behaviour is preserved and pinned by the round's extended suites and assess1345 probes.",
+   "changed": [
+    "parts/app1.js",
+    "parts/app2.js",
+    "parts/app3.js",
+    "parts/app4.js",
+    "parts/app5.js",
+    "parts/create-packs.js",
+    "parts/create-save.js",
+    "parts/data.js"
+   ],
+   "files": {
+    "parts/app1.js": "f24201aa5e0665478bc646e1a947b9b1ebea9503d248d5afd385c855dd1dff5b",
+    "parts/app2.js": "8d0027be9226300737bda073f221740d9d756adb7cc8973a81ec1fb488ba9dbd",
+    "parts/app3.js": "e917afa3c3b5d1fe214cb55c1b48df907153aa9539c318c383c0c4873e772663",
+    "parts/app4.js": "59ebb964aa2b2ef781bd29775e45651f5e727761ca7e2c1ec23627427edee3b1",
+    "parts/app5.js": "bd0256c3b2190fd0f1bb8dc121306346707514aaa7a1859754e3f9ec483a19fd",
+    "parts/create-packs.js": "7fec9d0ce0c34c7e89690f57ed830f18975b184b9fbbc4038d49e52291f8aabb",
+    "parts/create-save.js": "c2cfcee191808c67821faff14c06ad093bd1bea3ef3f8f93bb634b69c66f9a74",
+    "parts/data.js": "5dacad451e9a92b127cfa7a9c77c757edb0b8e6fe6e2f1150c08f08701a5016a"
+   },
+   "issued": "2026-12-24 assessment-fixes-1345"
   }
  ]
 }

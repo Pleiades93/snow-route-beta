@@ -431,14 +431,16 @@ function resetSwitchSession() { // the reset a switch runs: everything naming th
 function loadRoute(id) {
   liftChromeHold(); // a pick is the splash reveal: the held chrome stands from here
   const pack = /** @type {IdentifiedRoutePack|undefined} */ (ROUTE_PACKS.find(idEq(id))); if (!pack) return;
-  if (routeLoaded && activeRoute && activeRoute.id === id && !activeInstanceStale()) return; // picking the loaded route changes nothing - unless the instance changed under it: then the pick loads the current instance
+  const staleReload = !!(routeLoaded && activeRoute && activeRoute.id === id && activeInstanceStale());
+  if (routeLoaded && activeRoute && activeRoute.id === id && !staleReload) return; // picking the loaded route changes nothing - unless the instance changed under it: then the pick loads the current instance
   loadInGen++; // every effective pick starts a new generation: a pending intro flight from an earlier pick retires on it
   hideConfirm(); // a switch clears any pending confirmation: its question belongs to the route asked over, never the new one
   // boot pick and live switch alike: an in-progress run persists whole in its slot, resuming on re-pick
   const switching = routeLoaded;
   if (switching) {
     collapseNoteEditor(); // an open note draft finalizes against the OUTGOING street first (renderStreets' draft flush, through saveAllWarned)
-    PERSIST.flush(true); // F2: the outgoing route's pending trail/session/snapshot/start/coverage writes land in ITS slot before LS repoints
+    // a stale reload's pending writes belong to the superseded instance: they never flush over its records
+    if (!staleReload) PERSIST.flush(true); // F2: the outgoing route's pending trail/session/snapshot/start/coverage writes land in ITS slot before LS repoints
     // one verified retry of a failed save before the repoint; a failure is said out loud, never dropped
     if (writePending('primary')) { const okPrim = saveAll(); if (!okPrim.ok) showBanner('Changes not saved', 'Some changes on the route you left did not save'); }
     resetSwitchSession(); // F3/F4

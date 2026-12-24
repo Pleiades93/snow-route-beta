@@ -52,7 +52,7 @@ assert(slow.meters > 0 && slow.meters < 6);
 
 console.log('PASS: weak reacquisition stays display only and slow travel resumes');
 
-// (1.345) protection no longer depends on the weak fix arriving: the uncertainty is judged from measurement stamps and plausible travel
+// protection no longer depends on the weak fix arriving: the uncertainty is judged from measurement stamps and plausible travel
 const suppressed = run([[0,44,5],[9999,44.001,180],[12000,44.001,5],[13000,44,5]]);
 assert.equal(suppressed.meters,0,'a weak fix inside the suppression window still arms protection');
 assert(!suppressed.coveredIdx.Side?.length);

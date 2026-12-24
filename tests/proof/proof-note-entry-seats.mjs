@@ -53,7 +53,7 @@ setNoteText('C', 'first');
 check('setNoteText appends beside flags when no note entry exists',
   notesNow().C.length === 2 && notesNow().C[1].k === 'note' && notesNow().C[1].text === 'first');
 
-// Beta 1.345 (R1): a landed save clears the street's quarantined draft; a stale instance's refused save stashes it
+// a landed save clears the street's quarantined draft; a stale instance's refused save stashes it
 check('landed saves clear the street\'s quarantined stale draft',
   JSON.stringify(ctx.__clears()) === JSON.stringify([['5w', 'A'], ['5w', 'A'], ['5w', 'C']]));
 ctx.__save(false, true);

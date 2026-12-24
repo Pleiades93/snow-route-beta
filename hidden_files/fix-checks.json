@@ -4,12 +4,12 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "5752b08c5073e85393d8774ac47efd770f3b5fb25f0fffbf317c40dfc6c2fbc7",
+  "subset_sha256": "c8e5a9fa502ab08dd9c4f37f3306efff25fa2b88a13a7c46076199fd4688489a",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "included": 2138
+   "included": 2139
   }
  },
  "checks": [
@@ -18999,7 +18999,7 @@
    "fix": "Beta 1.345 (R1): loadRoute's same-id early return consults the generation fence, so reselecting a replaced route loads the current instance.",
    "fix_id": "assessment-fixes-1345",
    "id": "assess1345-loadroute-fence",
-   "pattern": "activeRoute.id === id && !activeInstanceStale()) return;",
+   "pattern": "activeRoute.id === id && !staleReload) return;",
    "type": "grep_present"
   },
   {
@@ -19136,6 +19136,15 @@
    "type": "grep_present",
    "added": "2026-12-24",
    "fix_id": "assessment-fixes-1345"
+  },
+  {
+   "added": "2026-12-24",
+   "file": "parts/app5.js",
+   "fix": "Beta 1.345 (R1, Codex round 2 on PR #384): a stale same-id reload skips the outgoing PERSIST.flush - the pending trail/session/coverage writes belong to the superseded instance and must not land over the replacement instance records it is about to load.",
+   "fix_id": "assessment-fixes-1345",
+   "id": "assess1345-stale-reload-skips-flush",
+   "pattern": "if (!staleReload) PERSIST.flush(true);",
+   "type": "grep_present"
   }
  ]
 }
