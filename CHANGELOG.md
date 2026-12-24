@@ -223,6 +223,17 @@
   must confirm like a reacquisition before it records -
   on both legs of a bounce. Genuine slow travel still
   counts, metre for metre.
+- The reacquisition test measures from the last trusted
+  fix itself, not from the smoothed recorded end of the
+  run: the smoothed point lags further behind with every
+  fix of a steady drive, until genuine travel presented
+  as a jump and was held back as a reacquisition. A
+  restored run with no trusted fix this session still
+  measures from its recorded end. The backup round-trip
+  check now judges a restored route's content
+  field-for-field and its generation as a fresh mint -
+  a restore is a recreation, so its generation is new
+  by design rather than a mismatch.
 - Deleting a photo re-saves the restored reference when
   the delete's save fails, so the stored notes and the
   screen agree the photo stays; and a photo file is now

@@ -11093,6 +11093,58 @@
    "red": "AssertionError: an HTML maintenance page must not count as a downloaded map file",
    "green": "proof-audit-03 PASS on the restored tree",
    "issued": "2026-12-24 assessment-fixes-1345"
+  },
+  {
+   "id": "assess1345-drive184-r2-content",
+   "check": "tests/browser/drive184.mjs",
+   "kind": "mutation",
+   "files": {
+    "parts/app4.js": "59ebb964aa2b2ef781bd29775e45651f5e727761ca7e2c1ec23627427edee3b1",
+    "tests/browser/drive184.mjs": "086f65073be3b4ceb1646c42a723f51f7646990f709268b752a3f0d8e9ba96fa"
+   },
+   "mutation": "parts/app4.js RESTORE.plan: the restored pack's name gains a suffix (' X') before it lands in restoredPacks - restored content differs from the seed while slots stay equal",
+   "red": "drive184 R2 FAIL on the mutated tree: slotsEq=true storeEq=false (the gen-aware content comparison catches the corrupted restored definitions)",
+   "green": "drive184 on the restored tree: 14/14 PASS, R2 slotsEq=true storeEq=true",
+   "issued": "2026-12-24 assessment-fixes-1345-rework"
+  },
+  {
+   "id": "assess1345-drive184-r2-mint",
+   "check": "tests/browser/drive184.mjs",
+   "kind": "mutation",
+   "files": {
+    "parts/app4.js": "59ebb964aa2b2ef781bd29775e45651f5e727761ca7e2c1ec23627427edee3b1",
+    "tests/browser/drive184.mjs": "086f65073be3b4ceb1646c42a723f51f7646990f709268b752a3f0d8e9ba96fa"
+   },
+   "mutation": "parts/app4.js RESTORE.plan: the fresh-generation mint (v.pack.gen = newRouteGen()) replaced by keeping the file's own gen - a restore no longer recreates the instance",
+   "red": "drive184 R2 FAIL on the mutated tree: slotsEq=true storeEq=false (restored records carry the seed's empty generation; the mint requirement catches it)",
+   "green": "drive184 on the restored tree: 14/14 PASS, R2 slotsEq=true storeEq=true",
+   "issued": "2026-12-24 assessment-fixes-1345-rework"
+  },
+  {
+   "id": "assess1345-drive184-r2-content-r2",
+   "check": "tests/browser/drive184.mjs",
+   "kind": "mutation",
+   "files": {
+    "parts/app4.js": "59ebb964aa2b2ef781bd29775e45651f5e727761ca7e2c1ec23627427edee3b1",
+    "tests/browser/drive184.mjs": "899e61a82629b1df176b0ae902f2f1d211ce5fc977ce6860c4c70f72278bf1ac"
+   },
+   "mutation": "parts/app4.js RESTORE.plan: the restored pack's name gains a suffix (' X') before it lands in restoredPacks - restored content differs from the seed while slots stay equal. r2: re-issued because the limits judge made the author wrap the edited lines; the check names and conditions are identical to r1's run",
+   "red": "drive184 R2 FAIL on the mutated tree: slotsEq=true storeEq=false (the gen-aware content comparison catches the corrupted restored definitions)",
+   "green": "drive184 on the restored tree: 14/14 PASS, R2 slotsEq=true storeEq=true",
+   "issued": "2026-12-24 assessment-fixes-1345-rework"
+  },
+  {
+   "id": "assess1345-drive184-r2-mint-r2",
+   "check": "tests/browser/drive184.mjs",
+   "kind": "mutation",
+   "files": {
+    "parts/app4.js": "59ebb964aa2b2ef781bd29775e45651f5e727761ca7e2c1ec23627427edee3b1",
+    "tests/browser/drive184.mjs": "899e61a82629b1df176b0ae902f2f1d211ce5fc977ce6860c4c70f72278bf1ac"
+   },
+   "mutation": "parts/app4.js RESTORE.plan: the fresh-generation mint (v.pack.gen = newRouteGen()) replaced by keeping the file's own gen - a restore no longer recreates the instance. r2: re-issued because the limits judge made the author wrap the edited lines; the check names and conditions are identical to r1's run",
+   "red": "drive184 R2 FAIL on the mutated tree: slotsEq=true storeEq=false (restored records carry the seed's empty generation; the mint requirement catches it)",
+   "green": "drive184 on the restored tree: 14/14 PASS, R2 slotsEq=true storeEq=true",
+   "issued": "2026-12-24 assessment-fixes-1345-rework"
   }
  ]
 }

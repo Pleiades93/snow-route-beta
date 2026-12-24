@@ -10417,6 +10417,58 @@
     "parts/data.js": "5dacad451e9a92b127cfa7a9c77c757edb0b8e6fe6e2f1150c08f08701a5016a"
    },
    "issued": "2026-12-24 assessment-fixes-1345"
+  },
+  {
+   "id": "assessment-fixes-1345-r7",
+   "kind": "no-cut",
+   "reason": "Fix round, no cuts: the eight findings are hardened in place; pre-round behaviour preserved and pinned. CI rework: reacquisition anchor on the last trusted raw fix; drive184 R2 judges restored generations as fresh mints.",
+   "changed": [
+    "parts/app1.js",
+    "parts/app2.js",
+    "parts/app3.js",
+    "parts/app4.js",
+    "parts/app5.js",
+    "parts/create-packs.js",
+    "parts/create-save.js",
+    "parts/data.js"
+   ],
+   "files": {
+    "parts/app1.js": "f24201aa5e0665478bc646e1a947b9b1ebea9503d248d5afd385c855dd1dff5b",
+    "parts/app2.js": "8d0027be9226300737bda073f221740d9d756adb7cc8973a81ec1fb488ba9dbd",
+    "parts/app3.js": "f21e7aae33c67f71176808b846aeba0cc4fec637fc12d12e02f802f4372c3ec1",
+    "parts/app4.js": "59ebb964aa2b2ef781bd29775e45651f5e727761ca7e2c1ec23627427edee3b1",
+    "parts/app5.js": "bd0256c3b2190fd0f1bb8dc121306346707514aaa7a1859754e3f9ec483a19fd",
+    "parts/create-packs.js": "7fec9d0ce0c34c7e89690f57ed830f18975b184b9fbbc4038d49e52291f8aabb",
+    "parts/create-save.js": "c2cfcee191808c67821faff14c06ad093bd1bea3ef3f8f93bb634b69c66f9a74",
+    "parts/data.js": "5dacad451e9a92b127cfa7a9c77c757edb0b8e6fe6e2f1150c08f08701a5016a"
+   },
+   "issued": "2026-12-24 assessment-fixes-1345-rework"
+  },
+  {
+   "id": "assessment-fixes-1345-r8",
+   "kind": "no-cut",
+   "reason": "Fix round, no cuts: the eight findings are hardened in place; pre-round behaviour preserved and pinned. CI rework: reacquisition anchor on the last trusted raw fix; drive184 R2 judges restored generations as fresh mints.",
+   "changed": [
+    "parts/app1.js",
+    "parts/app2.js",
+    "parts/app3.js",
+    "parts/app4.js",
+    "parts/app5.js",
+    "parts/create-packs.js",
+    "parts/create-save.js",
+    "parts/data.js"
+   ],
+   "files": {
+    "parts/app1.js": "f24201aa5e0665478bc646e1a947b9b1ebea9503d248d5afd385c855dd1dff5b",
+    "parts/app2.js": "8d0027be9226300737bda073f221740d9d756adb7cc8973a81ec1fb488ba9dbd",
+    "parts/app3.js": "0e8c64ab8feeb98dad2cce1c89c1112a97d80b1f7ea95d30a0a2c31f2c438e15",
+    "parts/app4.js": "59ebb964aa2b2ef781bd29775e45651f5e727761ca7e2c1ec23627427edee3b1",
+    "parts/app5.js": "bd0256c3b2190fd0f1bb8dc121306346707514aaa7a1859754e3f9ec483a19fd",
+    "parts/create-packs.js": "7fec9d0ce0c34c7e89690f57ed830f18975b184b9fbbc4038d49e52291f8aabb",
+    "parts/create-save.js": "c2cfcee191808c67821faff14c06ad093bd1bea3ef3f8f93bb634b69c66f9a74",
+    "parts/data.js": "5dacad451e9a92b127cfa7a9c77c757edb0b8e6fe6e2f1150c08f08701a5016a"
+   },
+   "issued": "2026-12-24 assessment-fixes-1345-rework"
   }
  ]
 }

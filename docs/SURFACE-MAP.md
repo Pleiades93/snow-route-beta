@@ -6,6 +6,19 @@ and the rule that governs it. Seeded from the snow surface census of
 surface change - briefs reference this map when a change touches a
 surface.
 
+Assessment fixes round 2, CI rework (2026-12-24) - the suspect-
+reacquisition test in acceptFix (parts/app3.js) now measures a
+far fix from the last trusted raw fix instead of the run's
+smoothed recorded end: the smoothed point lags further behind
+on every fix of a steady drive, so genuine travel eventually
+presented as a jump and was held back unrecorded (drive133 and
+drive168 under CI pacing). A restored run with no trusted fix
+this session still measures from its recorded end. The backup
+round-trip check (drive184) now judges a restored route's
+content field-for-field and its creation generation as a fresh
+mint, matching the restore contract. No surface, element or
+layout changed.
+
 Assessment fixes round 2 (2026-12-24) - Beta 1.345 closes the
 eight confirmed findings of the 1.344 post-fix assessment. Route
 deletion compares both storage homes and a per-instance creation

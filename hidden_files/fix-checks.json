@@ -4,12 +4,12 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "c8e5a9fa502ab08dd9c4f37f3306efff25fa2b88a13a7c46076199fd4688489a",
+  "subset_sha256": "f504979f72f7d6d1988ba3ffb4e6ae7662993fc9a4f681445d88decda432e574",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "included": 2139
+   "included": 2141
   }
  },
  "checks": [
@@ -19032,10 +19032,10 @@
   {
    "added": "2026-12-24",
    "file": "parts/app3.js",
-   "fix": "Beta 1.345 (G1): a far fix after a silent gap, on a non-advancing stamp, or faster than travel allows arms recovery from the recorded end and must confirm before recording.",
+   "fix": "Beta 1.345 (G1): a far fix after a silent gap, on a non-advancing stamp, or faster than travel allows arms recovery and must confirm before recording. The anchor is the last trusted raw fix (the recorded end only when no trusted fix exists this session): the first form anchored on the smoothed recorded end, whose filter lag grows during steady travel until genuine marches armed it themselves (the drive133/drive168 CI failures).",
    "fix_id": "assessment-fixes-1345",
    "id": "assess1345-gps-suspect-rule",
-   "pattern": "recovery = { run: runStart, origin: RUNDIST.cur.end, at: 0 };",
+   "pattern": "recovery = { run: runStart, origin: anchor, at: 0 };",
    "type": "grep_present"
   },
   {
@@ -19144,6 +19144,24 @@
    "fix_id": "assessment-fixes-1345",
    "id": "assess1345-stale-reload-skips-flush",
    "pattern": "if (!staleReload) PERSIST.flush(true);",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-24",
+   "file": "parts/app3.js",
+   "fix": "Beta 1.345 (G1 rework): the suspect-reacquisition test anchors on lastGood, the last trusted raw fix, falling back to the recorded end for a restored run with no trusted fix this session; dtMs reads the anchor's own measurement stamp.",
+   "fix_id": "assessment-fixes-1345",
+   "id": "assess1345-gps-suspect-anchor",
+   "pattern": "const anchor = lastGood ? lastGood.ll : RUNDIST.cur.end;",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-24",
+   "file": "tests/browser/drive184.mjs",
+   "fix": "Beta 1.345 (drive184 R2): the round-trip store comparison judges content field-for-field and treats the generation as instance identity - a restored record must carry a fresh mint, not the seed's generation. Convicted both ways: a corrupted restored name and a removed mint each turn R2 red.",
+   "fix_id": "assessment-fixes-1345",
+   "id": "assess1345-drive184-generation-r2",
+   "pattern": "if (typeof gy !== 'string' || gy === '' || gy === gx) return false;",
    "type": "grep_present"
   }
  ]

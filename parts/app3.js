@@ -2020,9 +2020,10 @@ function acceptFix(pos) {
     if (gpsAccM > GPS_ACCURACY_M || recovery) kf = null;
     if (!recovery && recording && RUNDIST.cur.run === runStart && RUNDIST.cur.end) {
       // a far fix after a silent gap, on a repeated stamp, or faster than travel allows is a suspect reacquisition
-      const jumpM = distM(RUNDIST.cur.end, ll);
-      const dtMs = stamp - Math.max(lastGoodTs, RUNDIST.cur.end[2] * 1000);
-      if (jumpM > GPS_JUMP_M && (dtMs >= GPS_GAP_MS || dtMs <= 0 || jumpM * 1000 > GPS_SPEED_MPS * Math.max(dtMs, 1))) recovery = { run: runStart, origin: RUNDIST.cur.end, at: 0 };
+      const anchor = lastGood ? lastGood.ll : RUNDIST.cur.end; // the last trusted raw fix: the smoothed recorded end lags further behind on every fix of a steady drive
+      const jumpM = distM(anchor, ll);
+      const dtMs = stamp - (lastGood ? lastGoodTs : RUNDIST.cur.end[2] * 1000);
+      if (jumpM > GPS_JUMP_M && (dtMs >= GPS_GAP_MS || dtMs <= 0 || jumpM * 1000 > GPS_SPEED_MPS * Math.max(dtMs, 1))) recovery = { run: runStart, origin: anchor, at: 0 };
     }
     if (recovery && distM(recovery.origin, ll) > GPS_JUMP_M) {
       // A distant reacquisition needs a second, independently timed fix before it earns coverage.
