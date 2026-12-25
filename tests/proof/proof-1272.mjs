@@ -80,6 +80,7 @@ const srcs = [
   app4.slice(app4.indexOf('const own = (o, k)'),
     app4.indexOf('function mergeRestoreEntries(entries, allPacks)') + extractFn(app4, 'mergeRestoreEntries(entries, allPacks)').length),
   extractFn(packsSrc, 'upCanon(v)'),
+  extractFn(packsSrc, 'newRouteGen()'),
   extractObj(app4, 'RESTORE'),
 ].join('\n');
 

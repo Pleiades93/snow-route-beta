@@ -71,10 +71,12 @@ function upCanonPack(id, rec) { // the compare form: the record as the picker bu
 /** @param {string} id @param {RoutePack} [expected] @returns {Promise<string>} */
 async function upDel(id, expected) { // with an expected pack, compare-and-delete in one transaction: a different stored record is never deleted
 const want = expected ? upCanonPack(id, expected) : null;
+let seen = false; // an expected record that was never present is 'absent', never 'deleted': the caller must vouch for the route's other home
 const w = await upTx('readwrite', st => {
   const check = st.get(id);
   check.onsuccess = () => {
     if (check.result === undefined) return;
+    seen = true;
     if (want !== null && upCanonPack(id, check.result) !== want) return;
     try { st.delete(id); } catch (e) { return; }
   };
@@ -83,9 +85,39 @@ const w = await upTx('readwrite', st => {
 if (w === UP_TX_FAILED) return 'failed';
 const back = await upGet(id);
 if (back === UP_READ_FAILED) return 'unverified';
-if (back === null) return 'deleted';
+if (back === null) return seen || want === null ? 'deleted' : 'absent';
 return want !== null && upCanon(back) !== want ? 'changed' : 'failed';
-} // outcomes: deleted, changed, unverified, failed - each names what the caller may claim happened
+} // outcomes: deleted, changed, unverified, failed, absent - each names what the caller may claim happened
+/** @returns {string} */
+function newRouteGen() { return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10); } // a creation generation: two instances of one route id never share one
+/** @param {string} id @param {any} a @param {any} b @returns {boolean} */
+function packInstanceDiffers(id, a, b) { // generation decides when both instances carry one; content decides for records written before generations existed
+  if (a && b && a.gen && b.gen) return a.gen !== b.gen;
+  return upCanonPack(id, a) !== upCanonPack(id, b);
+}
+/** @returns {boolean} */
+function activeInstanceStale() { // the loaded route's stored instance no longer matches the instance this session loaded: its saves must not land
+  if (!routeLoaded || !activeRoute) return false;
+  const id = /** @type {string} */ (activeRoute.id);
+  const row = ROUTE_PACKS.find(idEq(id));
+  if (row && row !== activeRoute && packInstanceDiffers(id, activeRoute, row)) return true;
+  const legacy = readUserPacks(); // the legacy home can shadow the store: a differing legacy copy is a different instance too
+  if (legacy && Object.prototype.hasOwnProperty.call(legacy, id)) {
+    const v = normalizePack(legacy[id], {});
+    if (v.ok && packInstanceDiffers(id, activeRoute, v.pack)) return true;
+  }
+  return false;
+}
+const STALE_DRAFT_KEY = 'snowroute.v2.staledraft'; // edits a stale session could not save, kept per route+street until the editor reopens them there
+/** @returns {Record<string,string>} */
+function staleDrafts() { const o = parseJ(lsGet(STALE_DRAFT_KEY), {}); return (o && typeof o === 'object' && !Array.isArray(o)) ? o : {}; }
+/** @param {string} id @param {string} n @param {string} txt @returns {void} */
+function stashStaleNoteDraft(id, n, txt) { const all = staleDrafts(); all[id + '\n' + n] = txt; lsSet(STALE_DRAFT_KEY, JSON.stringify(all)) /* write-safe: a lost draft loses words, never records */; }
+/** @param {string} id @param {string} n @returns {string|null} */
+function peekStaleNoteDraft(id, n) { const v = staleDrafts()[id + '\n' + n]; return typeof v === 'string' ? v : null; }
+/** @param {string} id @param {string} n @returns {void} */
+function clearStaleNoteDraft(id, n) { const all = staleDrafts(); const k = id + '\n' + n; if (!(k in all)) return; delete all[k];
+  if (Object.keys(all).length) lsSet(STALE_DRAFT_KEY, JSON.stringify(all)) /* write-safe: a failed clear is retried by the next landed save of the same street */; else lsDel(STALE_DRAFT_KEY); }
 // ===== photo files in the same database ===== one cached connection; every write verified by read-back, like the packs above
 let phDbPromise = /** @type {Promise<any>|null} */ (null);
 /** @returns {Promise<any>} */
@@ -367,6 +399,7 @@ function normalizePack(raw, opts) { // -> { ok: true, pack } | { ok: false, erro
   const pack = /** @type {RoutePack} */ ({});
   for (const f of PACK_FIELDS) { if (f in cleaned) pack[/** @type {keyof RoutePack} */ (f)] = cleaned[f];
   else if (raw[f] !== undefined) pack[/** @type {keyof RoutePack} */ (f)] = raw[f]; } // packs are built by walking PACK_FIELDS (app1): a listed field with no cleaner yet carries through, never drops
+  if (typeof pack.gen !== 'string') pack.gen = ''; // every normalized pack carries the field: '' names a pre-generation instance, a minted value names the instance
   return { ok: true, pack };
 }
 function mergeUserPacks() { // boot: shipped + created packs; a created pack wins an id collision (a collision means a hand-edited record)

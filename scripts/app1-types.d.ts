@@ -88,7 +88,7 @@ type HistoryEntry = { at: string, items: { [street: string]: string | null }, vi
 
 /** A route pack as validated/carried (schema, Beta 1.118 + PACK_FIELDS sections): the fields of PACK_FIELDS in app1. */
 type RoutePack = { id?: string, name: string, area: string, primaries: string[], spot: { [street: string]: number[] }, tileNames: string[],
-  box: RouteBox | null, roads: RoadsMap, reference: RoadsMap, ends: { [street: string]: number[][] } };
+  box: RouteBox | null, roads: RoadsMap, reference: RoadsMap, ends: { [street: string]: number[][] }, gen: string };
 
 /** The stored snowroute.v2.settings record: {vib, chime, chimeSound} (schema, global keys). */
 type SettingsRecord = { vib: boolean, chime: boolean, chimeSound: string };

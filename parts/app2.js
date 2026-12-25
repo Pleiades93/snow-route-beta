@@ -715,7 +715,9 @@ const NOTEEDIT = { // the note session owner: the editor's state and acts live h
   /** @returns {void} */
   reset() { this.openFor = null; this.edFor = null; if (this.saveTimer) { clearTimeout(this.saveTimer); this.saveTimer = 0; } },
   /** @param {string} n @param {string|null} draft @param {string|null} draftFor @returns {string} */
-  takeDraft(n, draft, draftFor) { this.edFor = n; return (draft !== null && draftFor === n) ? draft : noteTextOf(n); },
+  takeDraft(n, draft, draftFor) { this.edFor = n; if (draft !== null && draftFor === n) return draft;
+    const stashed = activeRoute ? peekStaleNoteDraft(/** @type {string} */ (activeRoute.id), n) : null; // a quarantined stale-session draft reopens in the editor, ahead of the stored note
+    return stashed !== null ? stashed : noteTextOf(n); },
   /** @returns {void} */
   detach() { this.edFor = null; }
 };
@@ -1125,7 +1127,7 @@ $('rmChoose').addEventListener('click', () => { renderRouteLists(); showRmPane('
 $('rmCreate').addEventListener('click', () => { crWarmCityLibrary(); showRmPane('rmCreatePane'); }); // this tap is the create gate for both entries: the catalogue starts downloading here
 ['rmBack', 'rmBack2'].forEach(id => $(id).addEventListener('click', backToRmMain));
 wireRouteRows($('rmRoutes'), id => {
-  if ($('routeMenu').classList.contains('tab')) { closeRouteMenu(); if (!activeRoute || id !== activeRoute.id) loadRoute(id); }
+  if ($('routeMenu').classList.contains('tab')) { closeRouteMenu(); loadRoute(id); } // loadRoute itself refuses a same-instance pick: a stale instance reloads instead
   else if (window.__bootPickRoute) window.__bootPickRoute(id);
 });
 $('streetsBtn').addEventListener('click', ev => { if (!tapGuard('streetsBtn', ev)) return; const open = $('sheet').classList.contains('open'); closeSheets();

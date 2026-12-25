@@ -34,6 +34,12 @@ const navigate = async () => { await send('Page.navigate', { url }, S); await sl
 // form, exactly as every restore before 1.166 wrote it into the record).
 const snapshot = async () => JSON.parse(await ev(`(async () => { const slots = {}; for (const id of ['5w', 'rt-alpha', 'rt-beta']) { const rk = routeKeys(id); const o = {}; for (const k of Object.values(rk)) { const v = localStorage.getItem(k); if (v !== null && !k.endsWith('.v5.preload')) o[k] = v; } slots[id] = o; } const rawStore = await upGetAll(); const store = {}; for (const id of Object.keys(rawStore || {})) { const v = normalizePack(rawStore[id], {}); store[id] = v.ok ? { ...v.pack, id } : { __invalid: id }; } return JSON.stringify({ slots, settings: localStorage.getItem('${SETKEY}'), night: localStorage.getItem('snowroute.v2.night'), nightExp: localStorage.getItem('snowroute.v2.nightExp'), store }); })()`));
 const slotsEq = (a, b) => { const ids = new Set([...Object.keys(a), ...Object.keys(b)]); for (const id of ids) { const ka = a[id] || {}, kb = b[id] || {}; const keys = new Set([...Object.keys(ka), ...Object.keys(kb)]); for (const k of keys) { if (!(k in ka) || !(k in kb) || !valEq(ka[k], kb[k])) return false; } } return true; };
+// Store records judge content field-for-field; generation is instance identity - a restore must mint fresh.
+const storeEq = (a, b) => { const ids = new Set([...Object.keys(a), ...Object.keys(b)]);
+  for (const id of ids) { const x = a[id], y = b[id]; if (!x || !y) return false;
+    const { gen: gx, ...cx } = x; const { gen: gy, ...cy } = y;
+    if (canon(cx) !== canon(cy)) return false;
+    if (typeof gy !== 'string' || gy === '' || gy === gx) return false; } return true; };
 
 await bootThrough(ev, poll); // 5w loaded
 ok('S0 app boots for the round-trip tests', await poll(`!!window.maplibregl && !!document.querySelector('#map canvas')`, 45000));
@@ -74,8 +80,9 @@ await sleep(3500); // the restore reloads
 await poll(`typeof upGet === 'function' && typeof buildBackup === 'function'`, 30000); // the bundle is the terminal signal: __userPacksReady reads undefined (no wait) before the parse
 await ev(`window.__userPacksReady`); // the reload's pack drain settles before the store snapshot (same repair as navigate)
 const seed2 = await snapshot();
-ok('R2 the restored state matches the seed FIELD-FOR-FIELD (every slot value, the night pair, every store record through the validator) | slotsEq=' + slotsEq(seed1.slots, seed2.slots) + ' storeEq=' + (canon(seed1.store) === canon(seed2.store)),
-  slotsEq(seed1.slots, seed2.slots) && canon(seed1.store) === canon(seed2.store) && seed1.night === seed2.night && seed1.nightExp === seed2.nightExp);
+ok('R2 the restored state matches the seed FIELD-FOR-FIELD (every slot value, the night pair, every store record through the validator; generations freshly minted by the restore) | slotsEq=' + slotsEq(seed1.slots, seed2.slots) +
+  ' storeEq=' + storeEq(seed1.store, seed2.store),
+  slotsEq(seed1.slots, seed2.slots) && storeEq(seed1.store, seed2.store) && seed1.night === seed2.night && seed1.nightExp === seed2.nightExp);
 ok('R2b the settings record is BYTE-exact after the round-trip | ' + seed2.settings, seed2.settings === '{"vib":true,"chime":true,"chimeSound":"bell"}' && seed1.settings === seed2.settings);
 await ev(`(() => { loadRoute('rt-alpha'); return true; })()`); await sleep(1200);
 const r3 = JSON.parse(await ev(`JSON.stringify({ loaded: typeof routeLoaded !== 'undefined' && routeLoaded === true && !!activeRoute && activeRoute.id === 'rt-alpha', complete: typeof streetComplete === 'function' ? streetComplete('Alpha Street') : null, vib: settings.vib, chime: settings.chime, chimeSound: settings.chimeSound })`));

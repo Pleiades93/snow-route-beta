@@ -50,6 +50,7 @@ assert.equal(releases, 4);
 console.log('PASS: migration preserves unproven tiles and prunes verified orphans');
 
 const packState = extractFn(a, 'async function packState(');
+const bodyIsHtml = extractFn(a, 'async function bodyIsHtml(');
 const status = a.slice(a.indexOf('async function renderStatus('), a.indexOf('  // HEALTH - each row')) + '}';
 const previous = JSON.stringify({at:1620000000000, saved:2, total:2, routeSaved:2});
 const element = () => ({textContent:'', innerHTML:'', style:{},classList:{remove(){}}});
@@ -62,7 +63,7 @@ const env = {
   reqUrl:r=>r.url, hrefOf:u=>u,activeRoute:route,ROUTE_PACKS:[route],LS:{pre:'saved'},routeKeys:()=>({pre:'saved'}),
   lsGet:()=>previous,parseJ:JSON.parse,fmtStoreSize:()=>'',preloadRunning:false,$:id=>nodes[id]
 };
-const ui = Function('env','with(env){'+packState+status+'; return {packState,renderStatus}}')(env);
+const ui = Function('env','with(env){'+bodyIsHtml+packState+status+'; return {packState,renderStatus}}')(env);
 assert.equal((await ui.packState()).complete, false, 'unavailable cache cannot verify a prior count');
 await ui.renderStatus(true);
 assert.match(nodes.stMapsLine.textContent,/Unverified/);
@@ -91,7 +92,7 @@ console.log('PASS: status verifies current URLs and preserves historical dates')
     window:{caches:faultCache},caches:faultCache,preloadUrlList:()=>[known,north],packTileUrls:()=>new Set([north]),
     reqUrl:r=>r.url, hrefOf:u=>u,ROUTE_PACKS:[route]
   };
-  const fui = Function('env','with(env){'+packState+'; return {packState}}')(fenv);
+  const fui = Function('env','with(env){'+bodyIsHtml+packState+'; return {packState}}')(fenv);
   mode = 'ok';
   const okState = await fui.packState();
   assert.equal(okState.complete, true); assert.equal(okState.bytes, 2);
@@ -103,6 +104,29 @@ console.log('PASS: status verifies current URLs and preserves historical dates')
   mode = 'unreadable';
   assert.equal((await fui.packState()).cached, -1, 'an unreadable body is unverified, never counted');
   console.log('PASS: status counts only bodies it actually read');
+}
+
+// a readable HTML page is not a downloaded map file, whatever its type header says; an empty body still counts
+{
+  let body = new Blob(['tile']);
+  const htmlCache = {open:async()=>({keys:async()=>[known,north].map(url=>({url})),
+    match:async()=>({blob:async()=>body})})};
+  const henv = {
+    window:{caches:htmlCache},caches:htmlCache,preloadUrlList:()=>[known,north],packTileUrls:()=>new Set([north]),
+    reqUrl:r=>r.url, hrefOf:u=>u,ROUTE_PACKS:[route]
+  };
+  const hui = Function('env','with(env){'+bodyIsHtml+packState+'; return {packState}}')(henv);
+  body = new Blob(['<!doctype html><html><head><title>Maintenance</title></head></html>'], {type:'text/html'});
+  const htmlState = await hui.packState();
+  assert.equal(htmlState.cached, 0, 'an HTML maintenance page must not count as a downloaded map file');
+  assert.equal(htmlState.complete, false);
+  body = new Blob(['<html><body>Service temporarily unavailable</body></html>']); // no declared type: the bytes themselves give it away
+  assert.equal((await hui.packState()).cached, 0, 'a typeless HTML body must not count either');
+  body = new Blob([]);
+  const emptyState = await hui.packState();
+  assert.equal(emptyState.cached, 2, 'an empty body is a valid empty tile and still counts');
+  assert.equal(emptyState.complete, true);
+  console.log('PASS: status refuses HTML bodies and still counts empty tiles');
 }
 
 const probe = extractFn(b,'async function bootUpdateCheck(');

@@ -34,7 +34,8 @@ const LS_GLOBAL = { night: 'snowroute.v2.night', nightExp: 'snowroute.v2.nightEx
 const LEGACY_KEYS = { done: 'snowroute.v2', times: 'snowroute.v2.times', hist: 'snowroute.v2.history', notes: 'snowroute.v4.notes', via: 'snowroute.v4.via', trail: 'snowroute.v4.trail', cov: 'snowroute.v4.cov', start: 'snowroute.v5.start', flip: 'snowroute.v5.flip', sides: 'snowroute.v5.sides', sess: 'snowroute.v5.sess', pre: 'snowroute.5w.v5.preload', snap: 'snowroute.v5.snap', finclean: 'snowroute.v5.finclean', rundist: 'snowroute.v5.rundist', rundist2: 'snowroute.v5.rundist2' }; // Beta 1.193: 'rundist2' rides here on rundist's terms - the counter's second copy (bankRunDistMirror, app3), written only by the trail-flush path in PERSIST.flush below, never backed up; adoption reads it when the primary is lost (RUNDIST.adopt, app3). snap rides here too so LS.snap is defined on a legacy-fallback boot (the pre-1.76 app never wrote one - the key is simply absent there, which the cancel path already treats as 'no snapshot'); finclean rides for the same reason (Beta 1.141); rundist rides for the same reason (Beta 1.167, B5). Beta 1.254 (O-01): 'pre' rides too, naming the LIVE slot (routeKeys('5w').pre) - through 1.253 a fallback boot had LS.pre undefined, so the preload writer stored its record under a localStorage key literally named "undefined" and the readers read it back from there; the fallback session's preload record now lands where a later migrated boot looks for it
 /** @type {(keyof BackupFields)[]} */
 const ROUTE_FIELDS = ['done', 'times', 'hist', 'notes', 'via', 'trail', 'cov', 'start', 'flip', 'sides', 'sess'];
-const PACK_FIELDS = ['name', 'area', 'primaries', 'spot', 'tileNames', 'box', 'roads', 'reference', 'ends']; // the one list of pack fields: normalizePack walks it; an absent field fails validation by construction
+// the one list of pack fields: normalizePack walks it; an absent field fails validation by construction
+const PACK_FIELDS = ['name', 'area', 'primaries', 'spot', 'tileNames', 'box', 'roads', 'reference', 'ends', 'gen']; // gen: the creation generation, telling two instances of one route id apart
 // ===== RULE CONSTANTS ===== every product-rule number lives here, named once; equal numbers for different policies stay separate constants
 const COV_SAMPLE_M = 15; // coverage samples are laid along a street every this many metres (samplesFor, app3)
 const COV_RADIUS_M = 22; // a GPS fix covers the samples within this radius of it (coverFix, app3)
@@ -867,6 +868,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 /** @returns {StorageOutcome} */ function saveAll() {
   if (PERSIST.fenced()) return storeFail('restoring', false); // while a restore pends, memory holds the pre-restore board: a save would resurrect it - fenced
   let failedKey = null;
+  if (activeInstanceStale()) return storeFail('Route changed. Reopen the route', false); // a session whose route instance was replaced writes nothing over the replacement's records
   if (!HIST.current()) return storeFail('History changed. Reopen the route', false);
   const ser = BOARD.serialiseLive(); // Arch-2: the board's stored strings are built once, in the module
   if (!lsSet(LS.sides, ser.sides)) failedKey = 'sides';

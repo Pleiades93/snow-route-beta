@@ -10261,6 +10261,266 @@
     "parts/whatsnew.js": "bceab476079973ffedf3a2c99b2448b1e78e16ffec85de21e6d127ed33dda7ab"
    },
    "issued": "2026-12-23 assessment-fixes-1344"
+  },
+  {
+   "id": "assessment-fixes-1345",
+   "kind": "no-cut",
+   "reason": "Fix round, no cuts: the eight findings are hardened in place; every correct pre-round behaviour is preserved and pinned by the round's extended suites and assess1345 probes.",
+   "changed": [
+    "parts/app1.js",
+    "parts/app2.js",
+    "parts/app3.js",
+    "parts/app4.js",
+    "parts/app5.js",
+    "parts/create-packs.js",
+    "parts/create-save.js",
+    "parts/data.js"
+   ],
+   "files": {
+    "parts/app1.js": "f87f46dceb372f32a0d448a9bd27a1b0f2c1cf57d36d025c7d2018ca3ff552a1",
+    "parts/app2.js": "6c28e456115658524e8c9018ce2f85e2ec800fbd55192f2de82d2d5bf060608a",
+    "parts/app3.js": "bc836f28335185f198226cf80e0bbba1ad445e4c8b1f1c90d652b77c5415fdb2",
+    "parts/app4.js": "161ebc4e19e85bd9f1282d3c9164d5b2d99dc7a3be4f4fd9692fc135a0fe8993",
+    "parts/app5.js": "e49b7ec09025df7cbc64be7f6a3afa7e17eb82b4511a3b6184322cf67765e16e",
+    "parts/create-packs.js": "0ce774a900df8fec5ee3e2ddcad77adb4be960994eaef6950d123b0d8aa6779a",
+    "parts/create-save.js": "c2cfcee191808c67821faff14c06ad093bd1bea3ef3f8f93bb634b69c66f9a74",
+    "parts/data.js": "fad7d7cb601fa479ec4b51c1d8d2c372497eaec958d81806f2116f29e8f6e150"
+   },
+   "issued": "2026-12-24 assessment-fixes-1345"
+  },
+  {
+   "id": "assessment-fixes-1345-r2",
+   "kind": "no-cut",
+   "reason": "Fix round, no cuts: the eight findings are hardened in place; every correct pre-round behaviour is preserved and pinned by the round's extended suites and assess1345 probes. Re-issue after write-safe comment annotations.",
+   "changed": [
+    "parts/app1.js",
+    "parts/app2.js",
+    "parts/app3.js",
+    "parts/app4.js",
+    "parts/app5.js",
+    "parts/create-packs.js",
+    "parts/create-save.js",
+    "parts/data.js"
+   ],
+   "files": {
+    "parts/app1.js": "f87f46dceb372f32a0d448a9bd27a1b0f2c1cf57d36d025c7d2018ca3ff552a1",
+    "parts/app2.js": "6c28e456115658524e8c9018ce2f85e2ec800fbd55192f2de82d2d5bf060608a",
+    "parts/app3.js": "48574c804e8e572a9fe648a59c30df42a489296a31d3a35b7ed8afcfb57613af",
+    "parts/app4.js": "161ebc4e19e85bd9f1282d3c9164d5b2d99dc7a3be4f4fd9692fc135a0fe8993",
+    "parts/app5.js": "e49b7ec09025df7cbc64be7f6a3afa7e17eb82b4511a3b6184322cf67765e16e",
+    "parts/create-packs.js": "58ee1abe1ce84551ee2149ba0d06b243f19efeb08e22be831b8cb2ff6383637f",
+    "parts/create-save.js": "c2cfcee191808c67821faff14c06ad093bd1bea3ef3f8f93bb634b69c66f9a74",
+    "parts/data.js": "fad7d7cb601fa479ec4b51c1d8d2c372497eaec958d81806f2116f29e8f6e150"
+   },
+   "issued": "2026-12-24 assessment-fixes-1345"
+  },
+  {
+   "id": "assessment-fixes-1345-r3",
+   "kind": "no-cut",
+   "reason": "Fix round, no cuts: the eight findings are hardened in place; every correct pre-round behaviour is preserved and pinned by the round's extended suites and assess1345 probes.",
+   "changed": [
+    "parts/app1.js",
+    "parts/app2.js",
+    "parts/app3.js",
+    "parts/app4.js",
+    "parts/app5.js",
+    "parts/create-packs.js",
+    "parts/create-save.js",
+    "parts/data.js"
+   ],
+   "files": {
+    "parts/app1.js": "f24201aa5e0665478bc646e1a947b9b1ebea9503d248d5afd385c855dd1dff5b",
+    "parts/app2.js": "6c28e456115658524e8c9018ce2f85e2ec800fbd55192f2de82d2d5bf060608a",
+    "parts/app3.js": "e917afa3c3b5d1fe214cb55c1b48df907153aa9539c318c383c0c4873e772663",
+    "parts/app4.js": "59ebb964aa2b2ef781bd29775e45651f5e727761ca7e2c1ec23627427edee3b1",
+    "parts/app5.js": "2c094dc23a70de6fff95011eab7f8853ed9e9f13348d6f79f2fbb5e5a2b3eca3",
+    "parts/create-packs.js": "7fec9d0ce0c34c7e89690f57ed830f18975b184b9fbbc4038d49e52291f8aabb",
+    "parts/create-save.js": "c2cfcee191808c67821faff14c06ad093bd1bea3ef3f8f93bb634b69c66f9a74",
+    "parts/data.js": "5dacad451e9a92b127cfa7a9c77c757edb0b8e6fe6e2f1150c08f08701a5016a"
+   },
+   "issued": "2026-12-24 assessment-fixes-1345"
+  },
+  {
+   "id": "assessment-fixes-1345-r4",
+   "kind": "no-cut",
+   "reason": "Fix round, no cuts: the eight findings are hardened in place; every correct pre-round behaviour is preserved and pinned by the round's extended suites and assess1345 probes.",
+   "changed": [
+    "parts/app1.js",
+    "parts/app2.js",
+    "parts/app3.js",
+    "parts/app4.js",
+    "parts/app5.js",
+    "parts/create-packs.js",
+    "parts/create-save.js",
+    "parts/data.js"
+   ],
+   "files": {
+    "parts/app1.js": "f24201aa5e0665478bc646e1a947b9b1ebea9503d248d5afd385c855dd1dff5b",
+    "parts/app2.js": "8d0027be9226300737bda073f221740d9d756adb7cc8973a81ec1fb488ba9dbd",
+    "parts/app3.js": "e917afa3c3b5d1fe214cb55c1b48df907153aa9539c318c383c0c4873e772663",
+    "parts/app4.js": "59ebb964aa2b2ef781bd29775e45651f5e727761ca7e2c1ec23627427edee3b1",
+    "parts/app5.js": "2c094dc23a70de6fff95011eab7f8853ed9e9f13348d6f79f2fbb5e5a2b3eca3",
+    "parts/create-packs.js": "7fec9d0ce0c34c7e89690f57ed830f18975b184b9fbbc4038d49e52291f8aabb",
+    "parts/create-save.js": "c2cfcee191808c67821faff14c06ad093bd1bea3ef3f8f93bb634b69c66f9a74",
+    "parts/data.js": "5dacad451e9a92b127cfa7a9c77c757edb0b8e6fe6e2f1150c08f08701a5016a"
+   },
+   "issued": "2026-12-24 assessment-fixes-1345"
+  },
+  {
+   "id": "assessment-fixes-1345-r5",
+   "kind": "no-cut",
+   "reason": "Fix round, no cuts: the eight findings are hardened in place; every correct pre-round behaviour is preserved and pinned by the round's extended suites and assess1345 probes.",
+   "changed": [
+    "parts/app1.js",
+    "parts/app2.js",
+    "parts/app3.js",
+    "parts/app4.js",
+    "parts/app5.js",
+    "parts/create-packs.js",
+    "parts/create-save.js",
+    "parts/data.js"
+   ],
+   "files": {
+    "parts/app1.js": "f24201aa5e0665478bc646e1a947b9b1ebea9503d248d5afd385c855dd1dff5b",
+    "parts/app2.js": "8d0027be9226300737bda073f221740d9d756adb7cc8973a81ec1fb488ba9dbd",
+    "parts/app3.js": "e917afa3c3b5d1fe214cb55c1b48df907153aa9539c318c383c0c4873e772663",
+    "parts/app4.js": "59ebb964aa2b2ef781bd29775e45651f5e727761ca7e2c1ec23627427edee3b1",
+    "parts/app5.js": "704eddb493d68ba59e561121eac46b0a902ae75fdebded3b9f66bc0919f5616a",
+    "parts/create-packs.js": "7fec9d0ce0c34c7e89690f57ed830f18975b184b9fbbc4038d49e52291f8aabb",
+    "parts/create-save.js": "c2cfcee191808c67821faff14c06ad093bd1bea3ef3f8f93bb634b69c66f9a74",
+    "parts/data.js": "5dacad451e9a92b127cfa7a9c77c757edb0b8e6fe6e2f1150c08f08701a5016a"
+   },
+   "issued": "2026-12-24 assessment-fixes-1345"
+  },
+  {
+   "id": "assessment-fixes-1345-r6",
+   "kind": "no-cut",
+   "reason": "Fix round, no cuts: the eight findings are hardened in place; every correct pre-round behaviour is preserved and pinned by the round's extended suites and assess1345 probes.",
+   "changed": [
+    "parts/app1.js",
+    "parts/app2.js",
+    "parts/app3.js",
+    "parts/app4.js",
+    "parts/app5.js",
+    "parts/create-packs.js",
+    "parts/create-save.js",
+    "parts/data.js"
+   ],
+   "files": {
+    "parts/app1.js": "f24201aa5e0665478bc646e1a947b9b1ebea9503d248d5afd385c855dd1dff5b",
+    "parts/app2.js": "8d0027be9226300737bda073f221740d9d756adb7cc8973a81ec1fb488ba9dbd",
+    "parts/app3.js": "e917afa3c3b5d1fe214cb55c1b48df907153aa9539c318c383c0c4873e772663",
+    "parts/app4.js": "59ebb964aa2b2ef781bd29775e45651f5e727761ca7e2c1ec23627427edee3b1",
+    "parts/app5.js": "bd0256c3b2190fd0f1bb8dc121306346707514aaa7a1859754e3f9ec483a19fd",
+    "parts/create-packs.js": "7fec9d0ce0c34c7e89690f57ed830f18975b184b9fbbc4038d49e52291f8aabb",
+    "parts/create-save.js": "c2cfcee191808c67821faff14c06ad093bd1bea3ef3f8f93bb634b69c66f9a74",
+    "parts/data.js": "5dacad451e9a92b127cfa7a9c77c757edb0b8e6fe6e2f1150c08f08701a5016a"
+   },
+   "issued": "2026-12-24 assessment-fixes-1345"
+  },
+  {
+   "id": "assessment-fixes-1345-r7",
+   "kind": "no-cut",
+   "reason": "Fix round, no cuts: the eight findings are hardened in place; pre-round behaviour preserved and pinned. CI rework: reacquisition anchor on the last trusted raw fix; drive184 R2 judges restored generations as fresh mints.",
+   "changed": [
+    "parts/app1.js",
+    "parts/app2.js",
+    "parts/app3.js",
+    "parts/app4.js",
+    "parts/app5.js",
+    "parts/create-packs.js",
+    "parts/create-save.js",
+    "parts/data.js"
+   ],
+   "files": {
+    "parts/app1.js": "f24201aa5e0665478bc646e1a947b9b1ebea9503d248d5afd385c855dd1dff5b",
+    "parts/app2.js": "8d0027be9226300737bda073f221740d9d756adb7cc8973a81ec1fb488ba9dbd",
+    "parts/app3.js": "f21e7aae33c67f71176808b846aeba0cc4fec637fc12d12e02f802f4372c3ec1",
+    "parts/app4.js": "59ebb964aa2b2ef781bd29775e45651f5e727761ca7e2c1ec23627427edee3b1",
+    "parts/app5.js": "bd0256c3b2190fd0f1bb8dc121306346707514aaa7a1859754e3f9ec483a19fd",
+    "parts/create-packs.js": "7fec9d0ce0c34c7e89690f57ed830f18975b184b9fbbc4038d49e52291f8aabb",
+    "parts/create-save.js": "c2cfcee191808c67821faff14c06ad093bd1bea3ef3f8f93bb634b69c66f9a74",
+    "parts/data.js": "5dacad451e9a92b127cfa7a9c77c757edb0b8e6fe6e2f1150c08f08701a5016a"
+   },
+   "issued": "2026-12-24 assessment-fixes-1345-rework"
+  },
+  {
+   "id": "assessment-fixes-1345-r8",
+   "kind": "no-cut",
+   "reason": "Fix round, no cuts: the eight findings are hardened in place; pre-round behaviour preserved and pinned. CI rework: reacquisition anchor on the last trusted raw fix; drive184 R2 judges restored generations as fresh mints.",
+   "changed": [
+    "parts/app1.js",
+    "parts/app2.js",
+    "parts/app3.js",
+    "parts/app4.js",
+    "parts/app5.js",
+    "parts/create-packs.js",
+    "parts/create-save.js",
+    "parts/data.js"
+   ],
+   "files": {
+    "parts/app1.js": "f24201aa5e0665478bc646e1a947b9b1ebea9503d248d5afd385c855dd1dff5b",
+    "parts/app2.js": "8d0027be9226300737bda073f221740d9d756adb7cc8973a81ec1fb488ba9dbd",
+    "parts/app3.js": "0e8c64ab8feeb98dad2cce1c89c1112a97d80b1f7ea95d30a0a2c31f2c438e15",
+    "parts/app4.js": "59ebb964aa2b2ef781bd29775e45651f5e727761ca7e2c1ec23627427edee3b1",
+    "parts/app5.js": "bd0256c3b2190fd0f1bb8dc121306346707514aaa7a1859754e3f9ec483a19fd",
+    "parts/create-packs.js": "7fec9d0ce0c34c7e89690f57ed830f18975b184b9fbbc4038d49e52291f8aabb",
+    "parts/create-save.js": "c2cfcee191808c67821faff14c06ad093bd1bea3ef3f8f93bb634b69c66f9a74",
+    "parts/data.js": "5dacad451e9a92b127cfa7a9c77c757edb0b8e6fe6e2f1150c08f08701a5016a"
+   },
+   "issued": "2026-12-24 assessment-fixes-1345-rework"
+  },
+  {
+   "id": "assessment-fixes-1345-r9",
+   "kind": "no-cut",
+   "reason": "Fix round, no cuts: the eight findings are hardened in place; pre-round behaviour preserved and pinned. CI rework: reacquisition anchor on the last trusted raw fix; restored generations judged as fresh mints.",
+   "changed": [
+    "parts/app1.js",
+    "parts/app2.js",
+    "parts/app3.js",
+    "parts/app4.js",
+    "parts/app5.js",
+    "parts/create-packs.js",
+    "parts/create-save.js",
+    "parts/data.js"
+   ],
+   "files": {
+    "parts/app1.js": "f24201aa5e0665478bc646e1a947b9b1ebea9503d248d5afd385c855dd1dff5b",
+    "parts/app2.js": "8d0027be9226300737bda073f221740d9d756adb7cc8973a81ec1fb488ba9dbd",
+    "parts/app3.js": "e5eb3910d16e47008ad7b4600cdaf08885706b449a93edad4626882805017727",
+    "parts/app4.js": "59ebb964aa2b2ef781bd29775e45651f5e727761ca7e2c1ec23627427edee3b1",
+    "parts/app5.js": "bd0256c3b2190fd0f1bb8dc121306346707514aaa7a1859754e3f9ec483a19fd",
+    "parts/create-packs.js": "7fec9d0ce0c34c7e89690f57ed830f18975b184b9fbbc4038d49e52291f8aabb",
+    "parts/create-save.js": "c2cfcee191808c67821faff14c06ad093bd1bea3ef3f8f93bb634b69c66f9a74",
+    "parts/data.js": "5dacad451e9a92b127cfa7a9c77c757edb0b8e6fe6e2f1150c08f08701a5016a"
+   },
+   "issued": "2026-12-24 assessment-fixes-1345 rework"
+  },
+  {
+   "id": "assessment-fixes-1345-r10",
+   "kind": "no-cut",
+   "reason": "Fix round, no cuts: the eight findings are hardened in place; pre-round behaviour preserved and pinned. CI rework: reacquisition anchor on the last trusted raw fix; restored generations judged as fresh mints.",
+   "changed": [
+    "parts/app1.js",
+    "parts/app2.js",
+    "parts/app3.js",
+    "parts/app4.js",
+    "parts/app5.js",
+    "parts/create-packs.js",
+    "parts/create-save.js",
+    "parts/data.js"
+   ],
+   "files": {
+    "parts/app1.js": "f24201aa5e0665478bc646e1a947b9b1ebea9503d248d5afd385c855dd1dff5b",
+    "parts/app2.js": "8d0027be9226300737bda073f221740d9d756adb7cc8973a81ec1fb488ba9dbd",
+    "parts/app3.js": "e5eb3910d16e47008ad7b4600cdaf08885706b449a93edad4626882805017727",
+    "parts/app4.js": "59ebb964aa2b2ef781bd29775e45651f5e727761ca7e2c1ec23627427edee3b1",
+    "parts/app5.js": "bd0256c3b2190fd0f1bb8dc121306346707514aaa7a1859754e3f9ec483a19fd",
+    "parts/create-packs.js": "7fec9d0ce0c34c7e89690f57ed830f18975b184b9fbbc4038d49e52291f8aabb",
+    "parts/create-save.js": "c2cfcee191808c67821faff14c06ad093bd1bea3ef3f8f93bb634b69c66f9a74",
+    "parts/data.js": "5dacad451e9a92b127cfa7a9c77c757edb0b8e6fe6e2f1150c08f08701a5016a"
+   },
+   "issued": "2026-12-24 assessment-fixes-1345 rework"
   }
  ]
 }

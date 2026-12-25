@@ -4,12 +4,12 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "8b3949ad6526d27c2319e01581670b17341784b78f78c527b6e5d6b227c32a56",
+  "subset_sha256": "c674c3429b73a0459c0f2996bf731c0a7318eae71b2b43dc4c4db0e78ac7615a",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "included": 2112
+   "included": 2142
   }
  },
  "checks": [
@@ -12804,10 +12804,10 @@
   {
    "added": "2026-11-15",
    "file": "parts/app1.js",
-   "fix": "Primaries storage completion (PR #65, merge cc0fd6796e97a105d136e24fed3fca66f756d742; rollback: revert the merge -> 70dd4572). Andrew's override (2026-11-15) of the Beta 1.205 persisted-field exception: the stored route-pack field is 'primaries' ONLY - no 'main'/'mains' aliases anywhere. These probes REPLACE primaries1205-stored-field-translation and primaries1205-normalizepack-aliases, which pinned the retired exception (buildGeometry translating pack.main; normalizePack accepting three keys). [Re-pinned 2026-11-20 by correct-phase3-a: Beta 1.259 added the 'ends' field (road-end feathers) to PACK_FIELDS - the pin follows it; the claim ('primaries' is the stored field, no aliases) is unchanged. Found by this round's new push-path registry gate on its first run - a seventh stale pattern the 1.258 list did not carry, because 1.259 post-dates that run.]",
+   "fix": "Primaries storage completion (PR #65, merge cc0fd6796e97a105d136e24fed3fca66f756d742; rollback: revert the merge -> 70dd4572). Andrew's override (2026-11-15) of the Beta 1.205 persisted-field exception: the stored route-pack field is 'primaries' ONLY - no 'main'/'mains' aliases anywhere. These probes REPLACE primaries1205-stored-field-translation and primaries1205-normalizepack-aliases, which pinned the retired exception (buildGeometry translating pack.main; normalizePack accepting three keys). [Re-pinned 2026-11-20 by correct-phase3-a: Beta 1.259 added the 'ends' field (road-end feathers) to PACK_FIELDS - the pin follows it; the claim ('primaries' is the stored field, no aliases) is unchanged. Found by this round's new push-path registry gate on its first run - a seventh stale pattern the 1.258 list did not carry, because 1.259 post-dates that run.] [Re-pinned 2026-12-24 by assessment-fixes-1345: Beta 1.345 added the 'gen' field (creation generation) to PACK_FIELDS - the pin follows it, same discipline as the 2026-11-20 re-pin.]",
    "fix_id": "primaries-rename-1205",
    "id": "primaries1205-packfields-primaries",
-   "pattern": "const PACK_FIELDS = ['name', 'area', 'primaries', 'spot', 'tileNames', 'box', 'roads', 'reference', 'ends'];",
+   "pattern": "const PACK_FIELDS = ['name', 'area', 'primaries', 'spot', 'tileNames', 'box', 'roads', 'reference', 'ends', 'gen'];",
    "type": "grep_present"
   },
   {
@@ -18901,6 +18901,276 @@
    "fix_id": "assessment-fixes-1344",
    "id": "assess1344-ci-suites-wired",
    "pattern": "node --test tests/route-identity.mjs tests/session-integrity.mjs tests/device-audit.mjs",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-24",
+   "file": "parts/app1.js",
+   "fix": "Beta 1.345 (1.344 assessment R1/R2): PACK_FIELDS carries 'gen', a created route's creation generation, so normalizePack carries it and two instances of one route id can be told apart.",
+   "fix_id": "assessment-fixes-1345",
+   "id": "assess1345-gen-pack-field",
+   "pattern": "'reference', 'ends', 'gen']",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-24",
+   "file": "parts/app1.js",
+   "fix": "Beta 1.345 (R1): saveAll refuses when the active route's stored instance no longer matches the session's instance - a stale writer writes nothing over the replacement's records.",
+   "fix_id": "assessment-fixes-1345",
+   "id": "assess1345-saveall-generation-fence",
+   "pattern": "if (activeInstanceStale()) return storeFail('Route changed. Reopen the route', false);",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-24",
+   "file": "parts/create-packs.js",
+   "fix": "Beta 1.345 (R1/R2): the creation-generation minter - two instances of one route id never share a generation.",
+   "fix_id": "assessment-fixes-1345",
+   "id": "assess1345-new-route-gen",
+   "pattern": "function newRouteGen()",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-24",
+   "file": "parts/create-packs.js",
+   "fix": "Beta 1.345 (R1): the stale-instance judge - picker-row and legacy-home checks against the loaded instance, generation first, content for pre-generation records.",
+   "fix_id": "assessment-fixes-1345",
+   "id": "assess1345-active-instance-stale",
+   "pattern": "function activeInstanceStale()",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-24",
+   "file": "parts/create-packs.js",
+   "fix": "Beta 1.345 (R2): upDel returns 'absent' when an expected record was never present - absence no longer reads back as a verified deletion.",
+   "fix_id": "assessment-fixes-1345",
+   "id": "assess1345-updel-absent",
+   "pattern": "return seen || want === null ? 'deleted' : 'absent';",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-24",
+   "file": "parts/app4.js",
+   "fix": "Beta 1.345 (R2): the restore rollback counts upDel's 'absent' as a completed undo - the inserted record is already gone, so the put-back claim stays honest.",
+   "fix_id": "assessment-fixes-1345",
+   "id": "assess1345-rollback-absent",
+   "pattern": "['deleted', 'absent'].includes(await upDel(rid, restoredPacks[rid]))",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-24",
+   "file": "parts/create-packs.js",
+   "fix": "Beta 1.345 (R1): a stale session's refused note edit is quarantined as a recoverable per-route+street draft, never merged or silently dropped.",
+   "fix_id": "assessment-fixes-1345",
+   "id": "assess1345-stale-draft-stash",
+   "pattern": "function stashStaleNoteDraft(",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-24",
+   "file": "parts/create-save.js",
+   "fix": "Beta 1.345 (R2): route creation mints the generation on the insert path only; a verified retry adopts the landed attempt's generation instead.",
+   "fix_id": "assessment-fixes-1345",
+   "id": "assess1345-create-mints-gen",
+   "pattern": "pack.gen = newRouteGen();",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-24",
+   "file": "parts/app4.js",
+   "fix": "Beta 1.345 (R2): a route inserted by a restore is a recreation on this phone and takes a fresh generation, never the backup file's.",
+   "fix_id": "assessment-fixes-1345",
+   "id": "assess1345-restore-mints-gen",
+   "pattern": "v.pack.gen = newRouteGen();",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-24",
+   "file": "parts/app5.js",
+   "fix": "Beta 1.345 (R2): deleteRoute compares the legacy home against the picker row before any deletion - a disagreeing legacy copy stops the delete whole.",
+   "fix_id": "assessment-fixes-1345",
+   "id": "assess1345-delete-legacy-precheck",
+   "pattern": "if (legacyHas && packInstanceDiffers(id, pack, legacyPack))",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-24",
+   "file": "parts/app5.js",
+   "fix": "Beta 1.345 (R1): loadRoute's same-id early return consults the generation fence, so reselecting a replaced route loads the current instance.",
+   "fix_id": "assessment-fixes-1345",
+   "id": "assess1345-loadroute-fence",
+   "pattern": "activeRoute.id === id && !staleReload) return;",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-24",
+   "file": "parts/app5.js",
+   "fix": "Beta 1.345 (R3): the picker row is re-found by id at removal time and removed only when it is still the deleted instance - a refresh during a delete can no longer leave a ghost row.",
+   "fix_id": "assessment-fixes-1345",
+   "id": "assess1345-delete-removal-by-id",
+   "pattern": "const liveIndex = ROUTE_PACKS.findIndex(idEq(id));",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-24",
+   "file": "parts/app3.js",
+   "fix": "Beta 1.345 (G1): the measurement-gap threshold - a far fix measured this long after the last trusted one is a reacquisition that must confirm.",
+   "fix_id": "assessment-fixes-1345",
+   "id": "assess1345-gps-gap-constant",
+   "pattern": "const GPS_GAP_MS = 10000;",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-24",
+   "file": "parts/app3.js",
+   "fix": "Beta 1.345 (G1): the last trusted fix's measurement stamp is tracked - GPS protection derives from measurement time, never callback or display timers.",
+   "fix_id": "assessment-fixes-1345",
+   "id": "assess1345-gps-last-good-ts",
+   "pattern": "let lastGoodTs = 0;",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-24",
+   "file": "parts/app3.js",
+   "fix": "Beta 1.345 (G1): a far fix after a silent gap, on a non-advancing stamp, or faster than travel allows arms recovery and must confirm before recording. The anchor is the last trusted raw fix (the recorded end only when no trusted fix exists this session): the first form anchored on the smoothed recorded end, whose filter lag grows during steady travel until genuine marches armed it themselves (the drive133/drive168 CI failures).",
+   "fix_id": "assessment-fixes-1345",
+   "id": "assess1345-gps-suspect-rule",
+   "pattern": "recovery = { run: runStart, origin: anchor, at: 0 };",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-24",
+   "file": "parts/app3.js",
+   "fix": "Beta 1.345 (G1): weak-fix recovery arming runs before the 10 s display-suppression return, so a suppressed weak fix still records the uncertainty.",
+   "fix_id": "assessment-fixes-1345",
+   "id": "assess1345-gps-arming-above-suppression",
+   "pattern": "if (acc > GPS_ACCURACY_M && recording) { // a weak fix arms recovery even when the display suppression below drops the fix",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-24",
+   "file": "parts/app3.js",
+   "fix": "Beta 1.345 (P1): a failed photo delete re-persists the restored reference before reporting, so the stored notes and memory agree the photo stays.",
+   "fix_id": "assessment-fixes-1345",
+   "id": "assess1345-photo-delete-resave",
+   "pattern": "saveAllWarned() /* write-safe: the delete is already reported as not saved; memory holds the reference and the next landed save re-persists it */;",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-24",
+   "file": "parts/app3.js",
+   "fix": "Beta 1.345 (P2): one reference census over live notes, aside notes and history entries - a photo file is reclaimable only when no reference survives.",
+   "fix_id": "assessment-fixes-1345",
+   "id": "assess1345-photo-refcount",
+   "pattern": "function allPhotoIds()",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-24",
+   "file": "parts/app3.js",
+   "fix": "Beta 1.345 (P2): the live photo delete reclaims the bytes only when the reference census reaches zero for that id.",
+   "fix_id": "assessment-fixes-1345",
+   "id": "assess1345-photo-live-refcount",
+   "pattern": "if (!allPhotoIds().has(id)) await phDel(id)",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-24",
+   "file": "parts/app4.js",
+   "fix": "Beta 1.345 (O1): the HTML judge for cached bodies - declared type first, then the body's own opening bytes; an empty body is a valid empty tile.",
+   "fix_id": "assessment-fixes-1345",
+   "id": "assess1345-offline-body-is-html",
+   "pattern": "async function bodyIsHtml(",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-24",
+   "file": "parts/app4.js",
+   "fix": "Beta 1.345 (O1): packState's census excludes HTML bodies from the verified set and the byte sum - a maintenance page never certifies as a downloaded map.",
+   "fix_id": "assessment-fixes-1345",
+   "id": "assess1345-offline-census-html",
+   "pattern": "if (await bodyIsHtml(blob)) continue;",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-24",
+   "file": "parts/app4.js",
+   "fix": "Beta 1.345 (O1): the preload write path refuses to store a text/html response, so a maintenance page never replaces a usable cached file.",
+   "fix_id": "assessment-fixes-1345",
+   "id": "assess1345-offline-prefetch-html",
+   "pattern": "const htmlRes = !!res && /text\\/html/i.test(",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-24",
+   "file": "parts/app4.js",
+   "fix": "Beta 1.345 (B1): one present-photo judgement for backup export and restore import - a readable record holding a non-empty file, nothing weaker.",
+   "fix_id": "assessment-fixes-1345",
+   "id": "assess1345-restore-photo-usable",
+   "pattern": "function photoRecordUsable(",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-24",
+   "file": "parts/app4.js",
+   "fix": "Beta 1.345 (B1): the restore's missing count uses the export side's judgement - unreadable and empty local copies count as missing and are reported.",
+   "fix_id": "assessment-fixes-1345",
+   "id": "assess1345-restore-missing-count",
+   "pattern": "if (!photoRecordUsable(local)) photoMissing++;",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-24",
+   "file": "parts/app3.js",
+   "fix": "Beta 1.345 (R1): setNoteText quarantines a stale session's refused edit into the draft store at the moment the fence refuses it; a refused empty edit clears the street's quarantined draft instead, so discarded text never resurrects (Codex rework round, 2026-12-24).",
+   "fix_id": "assessment-fixes-1345",
+   "id": "assess1345-note-draft-quarantine",
+   "pattern": "else if (activeRoute && activeInstanceStale()) {",
+   "type": "grep_present"
+  },
+  {
+   "id": "assess1345-picker-row-reaches-loadroute",
+   "file": "parts/app2.js",
+   "pattern": "if ($('routeMenu').classList.contains('tab')) { closeRouteMenu(); loadRoute(id); }",
+   "fix": "Beta 1.345 (R1, Codex round on PR #384): the route-row pick reaches loadRoute for every id; loadRoute's own fence refuses a same-instance pick and reloads a stale one - a caller-side same-id skip made the reload branch unreachable from the picker.",
+   "type": "grep_present",
+   "added": "2026-12-24",
+   "fix_id": "assessment-fixes-1345"
+  },
+  {
+   "added": "2026-12-24",
+   "file": "parts/app5.js",
+   "fix": "Beta 1.345 (R1, Codex round 2 on PR #384): a stale same-id reload skips the outgoing PERSIST.flush - the pending trail/session/coverage writes belong to the superseded instance and must not land over the replacement instance records it is about to load.",
+   "fix_id": "assessment-fixes-1345",
+   "id": "assess1345-stale-reload-skips-flush",
+   "pattern": "if (!staleReload) PERSIST.flush(true);",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-24",
+   "file": "parts/app3.js",
+   "fix": "Beta 1.345 (G1 rework): the suspect-reacquisition test anchors on lastGood, the last trusted raw fix, falling back to the recorded end for a restored run with no trusted fix this session; dtMs reads the anchor's own measurement stamp.",
+   "fix_id": "assessment-fixes-1345",
+   "id": "assess1345-gps-suspect-anchor",
+   "pattern": "const anchor = lastGood ? lastGood.ll : RUNDIST.cur.end;",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-24",
+   "file": "tests/browser/drive184.mjs",
+   "fix": "Beta 1.345 (drive184 R2): the round-trip store comparison judges content field-for-field and treats the generation as instance identity - a restored record must carry a fresh mint, not the seed's generation. Convicted both ways: a corrupted restored name and a removed mint each turn R2 red.",
+   "fix_id": "assessment-fixes-1345",
+   "id": "assess1345-drive184-generation-r2",
+   "pattern": "if (typeof gy !== 'string' || gy === '' || gy === gx) return false;",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-24",
+   "file": "parts/app3.js",
+   "fix": "Beta 1.345 (R1): inside the stale branch the stash is conditional on text - non-empty stashes, empty clears - so the quarantine always mirrors the user's latest edit.",
+   "fix_id": "assessment-fixes-1345",
+   "id": "assess1345-note-draft-empty-clear",
+   "pattern": "if (t) stashStaleNoteDraft(",
    "type": "grep_present"
   }
  ]

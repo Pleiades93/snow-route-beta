@@ -17,7 +17,7 @@
   "totals": {
     "expressions": 24,
     "member": 31,
-    "storage": 53,
+    "storage": 55,
     "idb": 2,
     "byFile": {
       "app1.js": {
@@ -793,8 +793,22 @@
     },
     {
       "file": "create-packs.js",
+      "fn": "clearStaleNoteDraft",
+      "name": "storage:STALE_DRAFT_KEY",
+      "owner": "app1.js",
+      "occ": 1
+    },
+    {
+      "file": "create-packs.js",
       "fn": "initUserPacks",
       "name": "storage:UP_MIG_KEY",
+      "owner": "app1.js",
+      "occ": 1
+    },
+    {
+      "file": "create-packs.js",
+      "fn": "stashStaleNoteDraft",
+      "name": "storage:STALE_DRAFT_KEY",
       "owner": "app1.js",
       "occ": 1
     },

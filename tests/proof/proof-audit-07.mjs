@@ -44,19 +44,41 @@ console.log('PASS: out-of-order preview completions keep the newest photo');
   const order = [], banners = [];
   let saveOk = false;
   const notes = { Velmar: [{ k: 'photo', id: 'p1', at: 'x', gps: null }] };
-  const del = Function('notes','phDel','saveAllWarned','showBanner',
-    extractFn(src,'function withoutPhoto(') + extractFn(src,'async function deleteLivePhoto(') + ';return deleteLivePhoto')(
-    notes,
+  const del = Function('notes','notesAside','history','phDel','saveAllWarned','showBanner',
+    extractFn(src,'function withoutPhoto(') + extractFn(src,'function photoRefs(') + extractFn(src,'function allPhotoIds(') + extractFn(src,'async function deleteLivePhoto(') + ';return deleteLivePhoto')(
+    notes, {}, [],
     async id => { order.push('bytes:' + id); },
     () => { order.push('save'); return { ok: saveOk }; },
     (...a) => banners.push(a));
   await del('Velmar', 'p1');
-  assert.deepEqual(order, ['save'], 'a failed save must not reach the byte delete');
+  assert.deepEqual(order, ['save', 'save'], 'a failed save re-persists the restored reference and never reaches the byte delete');
   assert.equal(notes.Velmar.length, 1, 'the in-memory reference is restored');
   assert.equal(banners[0][0], 'Delete not saved');
   saveOk = true;
   await del('Velmar', 'p1');
-  assert.deepEqual(order, ['save', 'save', 'bytes:p1'], 'the bytes go only after a committed save');
+  assert.deepEqual(order, ['save', 'save', 'save', 'bytes:p1'], 'the bytes go only after a committed save');
   assert.equal(notes.Velmar, undefined, 'the reference is gone once the delete commits');
   console.log('PASS: live photo delete saves the note change before deleting bytes');
+}
+
+// Shared photo ids: the file dies only with its last reference, live or archived.
+{
+  const gone = [];
+  const ref = { k: 'photo', id: 'shared', at: 'x', gps: null };
+  const notes = { One: [{ ...ref }], Two: [{ ...ref }] };
+  const history = [{ notes: { Old: [{ ...ref }] } }];
+  const api = Function('notes','notesAside','history','phDel','saveAllWarned','showBanner',
+    extractFn(src,'function withoutPhoto(') + extractFn(src,'function photoRefs(') + extractFn(src,'function allPhotoIds(') + extractFn(src,'async function deleteLivePhoto(') + ';return { del: deleteLivePhoto, ids: allPhotoIds }')(
+    notes, {}, history,
+    async id => { gone.push(id); },
+    () => ({ ok: true }),
+    () => {});
+  await api.del('One', 'shared');
+  assert.deepEqual(gone, [], 'a second live reference keeps the file');
+  await api.del('Two', 'shared');
+  assert.deepEqual(gone, [], 'an archived-only reference keeps the file');
+  assert.equal(api.ids().has('shared'), true, 'the shared-id census still counts the archived reference');
+  history[0].notes.Old = [];
+  assert.equal(api.ids().has('shared'), false, 'the file is reclaimable once the archived reference goes');
+  console.log('PASS: shared photo files survive until the last reference is removed');
 }

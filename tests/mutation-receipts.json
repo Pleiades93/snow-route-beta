@@ -10619,6 +10619,589 @@
    "red": "check 2d fails (14 pass, 1 fail): the tombstone no longer applies before the created-pack merge",
    "green": "proof-1271 passes 15/15; the pin names the boot call site, since refreshPickerFromStore also calls mergeUserPacks",
    "issued": "2026-12-23 assessment-fixes-1344"
+  },
+  {
+   "id": "assess1345-packfields-gen-field",
+   "check": "tests/browser/selftest-packfields.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/selftest-packfields.mjs": "9dc4f0fe735c8acc4221a967ea5ca22bf541e420aa62e1d3ee9d4e73a728b33e",
+    "parts/app1.js": "f87f46dceb372f32a0d448a9bd27a1b0f2c1cf57d36d025c7d2018ca3ff552a1",
+    "parts/create-packs.js": "0ce774a900df8fec5ee3e2ddcad77adb4be960994eaef6950d123b0d8aa6779a"
+   },
+   "mutation": "PACK_FIELDS without 'gen' (parts/app1.js): the format list drops the generation field",
+   "red": "FAIL P1 PACK_FIELDS is exactly the pack format, in construction order - selftest 25 pass, 1 fail",
+   "green": "selftest-packfields: 26 pass, 0 fail on the restored tree",
+   "issued": "2026-12-24 assessment-fixes-1345"
+  },
+  {
+   "id": "assess1345-proof1259-packfields-gen",
+   "check": "tests/proof/proof-1259.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-1259.mjs": "22c5a84f123396de79ac2178af0e432ff05a62d49ebe02f799ec32d61258f356",
+    "parts/app1.js": "f87f46dceb372f32a0d448a9bd27a1b0f2c1cf57d36d025c7d2018ca3ff552a1",
+    "parts/app2.js": "6c28e456115658524e8c9018ce2f85e2ec800fbd55192f2de82d2d5bf060608a",
+    "parts/create-packs.js": "0ce774a900df8fec5ee3e2ddcad77adb4be960994eaef6950d123b0d8aa6779a",
+    "parts/create-save.js": "c2cfcee191808c67821faff14c06ad093bd1bea3ef3f8f93bb634b69c66f9a74",
+    "parts/data.js": "fad7d7cb601fa479ec4b51c1d8d2c372497eaec958d81806f2116f29e8f6e150",
+    "parts/engine.js": "34b83cf2e246ea353c1d0c68ccbc380bf8a3d5ddbc6398f75d86350445f823c4",
+    "parts/whatsnew.js": "bceab476079973ffedf3a2c99b2448b1e78e16ffec85de21e6d127ed33dda7ab"
+   },
+   "mutation": "PACK_FIELDS without 'gen' (parts/app1.js): check 4's pinned field list no longer matches",
+   "red": "FAIL: 4: PACK_FIELDS carries ends, and buildGeometry attaches it to STRETCH - proof-1259: 12 passed, 1 failed",
+   "green": "proof-1259: 13 passed, 0 failed on the restored tree",
+   "issued": "2026-12-24 assessment-fixes-1345"
+  },
+  {
+   "id": "assess1345-proof1272-priors-refusals",
+   "check": "tests/proof/proof-1272.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-1272.mjs": "0e7e1609f48e3292a8ba50280ba08906c75e4a1e1f191bcb8098724857388f93",
+    "parts/app1.js": "f87f46dceb372f32a0d448a9bd27a1b0f2c1cf57d36d025c7d2018ca3ff552a1",
+    "parts/app4.js": "161ebc4e19e85bd9f1282d3c9164d5b2d99dc7a3be4f4fd9692fc135a0fe8993",
+    "parts/create-packs.js": "0ce774a900df8fec5ee3e2ddcad77adb4be960994eaef6950d123b0d8aa6779a"
+   },
+   "mutation": "RESTORE.plan's priors-snapshot read-failure refusals disabled (parts/app4.js): an unreadable created-route store no longer refuses the plan",
+   "red": "43 passed, 1 failed - the created-route store unreadable at the priors snapshot case no longer refuses",
+   "green": "proof-1272: 44 passed, 0 failed on the restored tree",
+   "issued": "2026-12-24 assessment-fixes-1345"
+  },
+  {
+   "id": "assess1345-audit03-body-is-html",
+   "check": "tests/proof/proof-audit-03.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-audit-03.mjs": "4d31770d70af82545aa0bdeaae05e7db29c623d8a43668475bf9db4557a4d3b7",
+    "parts/app4.js": "161ebc4e19e85bd9f1282d3c9164d5b2d99dc7a3be4f4fd9692fc135a0fe8993",
+    "parts/app5.js": "e49b7ec09025df7cbc64be7f6a3afa7e17eb82b4511a3b6184322cf67765e16e"
+   },
+   "mutation": "bodyIsHtml forced to false (parts/app4.js): HTML bodies count as downloaded tiles again",
+   "red": "AssertionError: an HTML maintenance page must not count as a downloaded map file",
+   "green": "proof-audit-03 PASS on the restored tree: status counts only bodies it actually read, HTML refused, empty tiles count",
+   "issued": "2026-12-24 assessment-fixes-1345"
+  },
+  {
+   "id": "assess1345-audit04-gps-jump-threshold",
+   "check": "tests/proof/proof-audit-04.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-audit-04.mjs": "f25bcd830cedbdff8da782ee3f7b57f3bca1bf7d62befd7ac75ca14fff2a4575",
+    "parts/app3.js": "bc836f28335185f198226cf80e0bbba1ad445e4c8b1f1c90d652b77c5415fdb2",
+    "parts/app1.js": "f87f46dceb372f32a0d448a9bd27a1b0f2c1cf57d36d025c7d2018ca3ff552a1",
+    "parts/app4.js": "161ebc4e19e85bd9f1282d3c9164d5b2d99dc7a3be4f4fd9692fc135a0fe8993"
+   },
+   "mutation": "GPS_JUMP_M raised to 1e9 (parts/app3.js): the suspect-reacquisition rule can never engage",
+   "red": "AssertionError: a weak fix inside the suppression window still arms protection",
+   "green": "proof-audit-04 PASS on the restored tree: distant reacquisition needs independent confirmation, recovery state does not leak",
+   "issued": "2026-12-24 assessment-fixes-1345"
+  },
+  {
+   "id": "assess1345-audit07-photo-resave",
+   "check": "tests/proof/proof-audit-07.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-audit-07.mjs": "6bd6c600d4acf23a5ca09ebfb160dc599313a87f7a5eb8dd2cdf5f0afbe42d3f",
+    "parts/app3.js": "bc836f28335185f198226cf80e0bbba1ad445e4c8b1f1c90d652b77c5415fdb2"
+   },
+   "mutation": "deleteLivePhoto's failure path without the re-save (parts/app3.js): the restored reference stays memory-only",
+   "red": "AssertionError: a failed save re-persists the restored reference and never reaches the byte delete",
+   "green": "proof-audit-07 PASS on the restored tree: live photo delete saves the note change before deleting bytes",
+   "issued": "2026-12-24 assessment-fixes-1345"
+  },
+  {
+   "id": "assess1345-note-entry-draft-quarantine",
+   "check": "tests/proof/proof-note-entry-seats.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-note-entry-seats.mjs": "fa3c4a365900421e9a765ffaee13eedb8c337b4b3a8e721542a1384bd85b593f",
+    "parts/app3.js": "bc836f28335185f198226cf80e0bbba1ad445e4c8b1f1c90d652b77c5415fdb2"
+   },
+   "mutation": "setNoteText without the draft-quarantine calls (parts/app3.js): landed saves clear nothing, refused stale saves stash nothing",
+   "red": "proof-note-entry-seats: 3 FAIL - the draft-quarantine checks (clear on landed save, stash on stale refusal, no stash on current refusal)",
+   "green": "proof-note-entry-seats: PASS on the restored tree",
+   "issued": "2026-12-24 assessment-fixes-1345"
+  },
+  {
+   "id": "assess1345-packfields-gen-field-r2",
+   "check": "tests/browser/selftest-packfields.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/selftest-packfields.mjs": "9dc4f0fe735c8acc4221a967ea5ca22bf541e420aa62e1d3ee9d4e73a728b33e",
+    "parts/app1.js": "f87f46dceb372f32a0d448a9bd27a1b0f2c1cf57d36d025c7d2018ca3ff552a1",
+    "parts/create-packs.js": "58ee1abe1ce84551ee2149ba0d06b243f19efeb08e22be831b8cb2ff6383637f"
+   },
+   "mutation": "PACK_FIELDS without 'gen' (parts/app1.js): the format list drops the generation field",
+   "red": "FAIL P1 PACK_FIELDS is exactly the pack format, in construction order - selftest 25 pass, 1 fail",
+   "green": "selftest-packfields: 26 pass, 0 fail on the restored tree",
+   "issued": "2026-12-24 assessment-fixes-1345"
+  },
+  {
+   "id": "assess1345-proof1259-packfields-gen-r2",
+   "check": "tests/proof/proof-1259.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-1259.mjs": "22c5a84f123396de79ac2178af0e432ff05a62d49ebe02f799ec32d61258f356",
+    "parts/app1.js": "f87f46dceb372f32a0d448a9bd27a1b0f2c1cf57d36d025c7d2018ca3ff552a1",
+    "parts/app2.js": "6c28e456115658524e8c9018ce2f85e2ec800fbd55192f2de82d2d5bf060608a",
+    "parts/create-packs.js": "58ee1abe1ce84551ee2149ba0d06b243f19efeb08e22be831b8cb2ff6383637f",
+    "parts/create-save.js": "c2cfcee191808c67821faff14c06ad093bd1bea3ef3f8f93bb634b69c66f9a74",
+    "parts/data.js": "fad7d7cb601fa479ec4b51c1d8d2c372497eaec958d81806f2116f29e8f6e150",
+    "parts/engine.js": "34b83cf2e246ea353c1d0c68ccbc380bf8a3d5ddbc6398f75d86350445f823c4",
+    "parts/whatsnew.js": "bceab476079973ffedf3a2c99b2448b1e78e16ffec85de21e6d127ed33dda7ab"
+   },
+   "mutation": "PACK_FIELDS without 'gen' (parts/app1.js): check 4's pinned field list no longer matches",
+   "red": "FAIL: 4: PACK_FIELDS carries ends, and buildGeometry attaches it to STRETCH - proof-1259: 12 passed, 1 failed",
+   "green": "proof-1259: 13 passed, 0 failed on the restored tree",
+   "issued": "2026-12-24 assessment-fixes-1345"
+  },
+  {
+   "id": "assess1345-proof1272-priors-refusals-r2",
+   "check": "tests/proof/proof-1272.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-1272.mjs": "0e7e1609f48e3292a8ba50280ba08906c75e4a1e1f191bcb8098724857388f93",
+    "parts/app1.js": "f87f46dceb372f32a0d448a9bd27a1b0f2c1cf57d36d025c7d2018ca3ff552a1",
+    "parts/app4.js": "161ebc4e19e85bd9f1282d3c9164d5b2d99dc7a3be4f4fd9692fc135a0fe8993",
+    "parts/create-packs.js": "58ee1abe1ce84551ee2149ba0d06b243f19efeb08e22be831b8cb2ff6383637f"
+   },
+   "mutation": "RESTORE.plan's priors-snapshot read-failure refusals disabled (parts/app4.js): an unreadable created-route store no longer refuses the plan",
+   "red": "43 passed, 1 failed - the created-route store unreadable at the priors snapshot case no longer refuses",
+   "green": "proof-1272: 44 passed, 0 failed on the restored tree",
+   "issued": "2026-12-24 assessment-fixes-1345"
+  },
+  {
+   "id": "assess1345-audit04-gps-jump-threshold-r2",
+   "check": "tests/proof/proof-audit-04.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-audit-04.mjs": "f25bcd830cedbdff8da782ee3f7b57f3bca1bf7d62befd7ac75ca14fff2a4575",
+    "parts/app3.js": "48574c804e8e572a9fe648a59c30df42a489296a31d3a35b7ed8afcfb57613af",
+    "parts/app1.js": "f87f46dceb372f32a0d448a9bd27a1b0f2c1cf57d36d025c7d2018ca3ff552a1",
+    "parts/app4.js": "161ebc4e19e85bd9f1282d3c9164d5b2d99dc7a3be4f4fd9692fc135a0fe8993"
+   },
+   "mutation": "GPS_JUMP_M raised to 1e9 (parts/app3.js): the suspect-reacquisition rule can never engage",
+   "red": "AssertionError: a weak fix inside the suppression window still arms protection",
+   "green": "proof-audit-04 PASS on the restored tree: distant reacquisition needs independent confirmation, recovery state does not leak",
+   "issued": "2026-12-24 assessment-fixes-1345"
+  },
+  {
+   "id": "assess1345-audit07-photo-resave-r2",
+   "check": "tests/proof/proof-audit-07.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-audit-07.mjs": "6bd6c600d4acf23a5ca09ebfb160dc599313a87f7a5eb8dd2cdf5f0afbe42d3f",
+    "parts/app3.js": "48574c804e8e572a9fe648a59c30df42a489296a31d3a35b7ed8afcfb57613af"
+   },
+   "mutation": "deleteLivePhoto's failure path without the re-save (parts/app3.js): the restored reference stays memory-only",
+   "red": "AssertionError: a failed save re-persists the restored reference and never reaches the byte delete",
+   "green": "proof-audit-07 PASS on the restored tree: live photo delete saves the note change before deleting bytes",
+   "issued": "2026-12-24 assessment-fixes-1345"
+  },
+  {
+   "id": "assess1345-note-entry-draft-quarantine-r2",
+   "check": "tests/proof/proof-note-entry-seats.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-note-entry-seats.mjs": "fa3c4a365900421e9a765ffaee13eedb8c337b4b3a8e721542a1384bd85b593f",
+    "parts/app3.js": "48574c804e8e572a9fe648a59c30df42a489296a31d3a35b7ed8afcfb57613af"
+   },
+   "mutation": "setNoteText without the draft-quarantine calls (parts/app3.js): landed saves clear nothing, refused stale saves stash nothing",
+   "red": "proof-note-entry-seats: 3 FAIL - the draft-quarantine checks (clear on landed save, stash on stale refusal, no stash on current refusal)",
+   "green": "proof-note-entry-seats: PASS on the restored tree",
+   "issued": "2026-12-24 assessment-fixes-1345"
+  },
+  {
+   "id": "assess1345-round112-fence-sandbox",
+   "check": "tests/browser/selftest-round112.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/selftest-round112.mjs": "0ada169eff7c3302fb22b8906b76c558827038d566b801bb8d2e7fa8a59c8617",
+    "parts/app1.js": "f87f46dceb372f32a0d448a9bd27a1b0f2c1cf57d36d025c7d2018ca3ff552a1",
+    "parts/app2.js": "6c28e456115658524e8c9018ce2f85e2ec800fbd55192f2de82d2d5bf060608a",
+    "parts/app3.js": "48574c804e8e572a9fe648a59c30df42a489296a31d3a35b7ed8afcfb57613af",
+    "parts/app4.js": "161ebc4e19e85bd9f1282d3c9164d5b2d99dc7a3be4f4fd9692fc135a0fe8993"
+   },
+   "mutation": "NOTEEDIT.flushRebuild returns the setNoteText outcome object instead of its .ok (parts/app2.js): the pre-round-112 honesty bug",
+   "red": "FAIL 01 failed flush -> rebuilt editor says Not saved - Storage problem - selftest-round112: 16 passed, 1 failed",
+   "green": "selftest-round112: 17 passed, 0 failed on the restored tree",
+   "issued": "2026-12-24 assessment-fixes-1345"
+  },
+  {
+   "id": "assess1345-packfields-gen-field-r3",
+   "check": "tests/browser/selftest-packfields.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/selftest-packfields.mjs": "3aa7a93978ce04aab26cf9d14538f2315433a7d467b995976dee30e57d353cc2",
+    "parts/app1.js": "f24201aa5e0665478bc646e1a947b9b1ebea9503d248d5afd385c855dd1dff5b",
+    "parts/create-packs.js": "7fec9d0ce0c34c7e89690f57ed830f18975b184b9fbbc4038d49e52291f8aabb"
+   },
+   "mutation": "PACK_FIELDS without 'gen' (parts/app1.js): the format list drops the generation field",
+   "red": "FAIL P1 PACK_FIELDS is exactly the pack format, in construction order - selftest 25 pass, 1 fail",
+   "green": "selftest-packfields: 26 pass, 0 fail on the restored tree",
+   "issued": "2026-12-24 assessment-fixes-1345"
+  },
+  {
+   "id": "assess1345-proof1259-packfields-gen-r3",
+   "check": "tests/proof/proof-1259.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-1259.mjs": "22c5a84f123396de79ac2178af0e432ff05a62d49ebe02f799ec32d61258f356",
+    "parts/app1.js": "f24201aa5e0665478bc646e1a947b9b1ebea9503d248d5afd385c855dd1dff5b",
+    "parts/app2.js": "6c28e456115658524e8c9018ce2f85e2ec800fbd55192f2de82d2d5bf060608a",
+    "parts/create-packs.js": "7fec9d0ce0c34c7e89690f57ed830f18975b184b9fbbc4038d49e52291f8aabb",
+    "parts/create-save.js": "c2cfcee191808c67821faff14c06ad093bd1bea3ef3f8f93bb634b69c66f9a74",
+    "parts/data.js": "5dacad451e9a92b127cfa7a9c77c757edb0b8e6fe6e2f1150c08f08701a5016a",
+    "parts/engine.js": "34b83cf2e246ea353c1d0c68ccbc380bf8a3d5ddbc6398f75d86350445f823c4",
+    "parts/whatsnew.js": "bceab476079973ffedf3a2c99b2448b1e78e16ffec85de21e6d127ed33dda7ab"
+   },
+   "mutation": "PACK_FIELDS without 'gen' (parts/app1.js): check 4's pinned field list no longer matches",
+   "red": "FAIL: 4: PACK_FIELDS carries ends, and buildGeometry attaches it to STRETCH - proof-1259: 12 passed, 1 failed",
+   "green": "proof-1259: 13 passed, 0 failed on the restored tree",
+   "issued": "2026-12-24 assessment-fixes-1345"
+  },
+  {
+   "id": "assess1345-proof1272-priors-refusals-r3",
+   "check": "tests/proof/proof-1272.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-1272.mjs": "0e7e1609f48e3292a8ba50280ba08906c75e4a1e1f191bcb8098724857388f93",
+    "parts/app1.js": "f24201aa5e0665478bc646e1a947b9b1ebea9503d248d5afd385c855dd1dff5b",
+    "parts/app4.js": "59ebb964aa2b2ef781bd29775e45651f5e727761ca7e2c1ec23627427edee3b1",
+    "parts/create-packs.js": "7fec9d0ce0c34c7e89690f57ed830f18975b184b9fbbc4038d49e52291f8aabb"
+   },
+   "mutation": "RESTORE.plan's priors-snapshot read-failure refusals disabled (parts/app4.js): an unreadable created-route store no longer refuses the plan",
+   "red": "43 passed, 1 failed - the created-route store unreadable at the priors snapshot case no longer refuses",
+   "green": "proof-1272: 44 passed, 0 failed on the restored tree",
+   "issued": "2026-12-24 assessment-fixes-1345"
+  },
+  {
+   "id": "assess1345-audit03-body-is-html-r2",
+   "check": "tests/proof/proof-audit-03.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-audit-03.mjs": "fd232c7d66df9051fa87d82afa8321ef42ab327c050287c55276fa6335bf2b82",
+    "parts/app4.js": "59ebb964aa2b2ef781bd29775e45651f5e727761ca7e2c1ec23627427edee3b1",
+    "parts/app5.js": "2c094dc23a70de6fff95011eab7f8853ed9e9f13348d6f79f2fbb5e5a2b3eca3"
+   },
+   "mutation": "bodyIsHtml forced to always return false (parts/app4.js): HTML bodies count as downloaded map files again",
+   "red": "AssertionError: an HTML maintenance page must not count as a downloaded map file",
+   "green": "proof-audit-03 PASS on the restored tree",
+   "issued": "2026-12-24 assessment-fixes-1345"
+  },
+  {
+   "id": "assess1345-audit04-gps-jump-threshold-r3",
+   "check": "tests/proof/proof-audit-04.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-audit-04.mjs": "04610603a9ac00d59d0ed28bcfd86aa4a89e9e6d57690edf29910b9bf9a24c5f",
+    "parts/app3.js": "e917afa3c3b5d1fe214cb55c1b48df907153aa9539c318c383c0c4873e772663",
+    "parts/app1.js": "f24201aa5e0665478bc646e1a947b9b1ebea9503d248d5afd385c855dd1dff5b",
+    "parts/app4.js": "59ebb964aa2b2ef781bd29775e45651f5e727761ca7e2c1ec23627427edee3b1"
+   },
+   "mutation": "GPS_JUMP_M raised to 1e9 (parts/app3.js): the suspect-reacquisition rule can never engage",
+   "red": "AssertionError: a weak fix inside the suppression window still arms protection",
+   "green": "proof-audit-04 PASS on the restored tree: distant reacquisition needs independent confirmation, recovery state does not leak",
+   "issued": "2026-12-24 assessment-fixes-1345"
+  },
+  {
+   "id": "assess1345-audit07-photo-resave-r3",
+   "check": "tests/proof/proof-audit-07.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-audit-07.mjs": "6bd6c600d4acf23a5ca09ebfb160dc599313a87f7a5eb8dd2cdf5f0afbe42d3f",
+    "parts/app3.js": "e917afa3c3b5d1fe214cb55c1b48df907153aa9539c318c383c0c4873e772663"
+   },
+   "mutation": "deleteLivePhoto's failure path without the re-save (parts/app3.js): the restored reference stays memory-only",
+   "red": "AssertionError: a failed save re-persists the restored reference and never reaches the byte delete",
+   "green": "proof-audit-07 PASS on the restored tree: live photo delete saves the note change before deleting bytes",
+   "issued": "2026-12-24 assessment-fixes-1345"
+  },
+  {
+   "id": "assess1345-note-entry-draft-quarantine-r3",
+   "check": "tests/proof/proof-note-entry-seats.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-note-entry-seats.mjs": "effcd1f3444ef8b4b6ce7f40c11559bc65f42f388c7a028c377674391258fc9d",
+    "parts/app3.js": "e917afa3c3b5d1fe214cb55c1b48df907153aa9539c318c383c0c4873e772663"
+   },
+   "mutation": "setNoteText without the draft-quarantine calls (parts/app3.js): landed saves clear nothing, refused stale saves stash nothing",
+   "red": "proof-note-entry-seats: 3 FAIL - the draft-quarantine checks (clear on landed save, stash on stale refusal, no stash on current refusal)",
+   "green": "proof-note-entry-seats: PASS on the restored tree",
+   "issued": "2026-12-24 assessment-fixes-1345"
+  },
+  {
+   "id": "assess1345-round112-fence-sandbox-r2",
+   "check": "tests/browser/selftest-round112.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/selftest-round112.mjs": "a999aabafef6c91520a8ccfedba16b86f336578b3d13b2e7073c70b70cc5fa83",
+    "parts/app1.js": "f24201aa5e0665478bc646e1a947b9b1ebea9503d248d5afd385c855dd1dff5b",
+    "parts/app2.js": "6c28e456115658524e8c9018ce2f85e2ec800fbd55192f2de82d2d5bf060608a",
+    "parts/app3.js": "e917afa3c3b5d1fe214cb55c1b48df907153aa9539c318c383c0c4873e772663",
+    "parts/app4.js": "59ebb964aa2b2ef781bd29775e45651f5e727761ca7e2c1ec23627427edee3b1"
+   },
+   "mutation": "NOTEEDIT.flushRebuild returns the setNoteText outcome object instead of its .ok (parts/app2.js): the pre-round-112 honesty bug",
+   "red": "FAIL 01 failed flush -> rebuilt editor says Not saved - Storage problem - selftest-round112: 16 passed, 1 failed",
+   "green": "selftest-round112: 17 passed, 0 failed on the restored tree",
+   "issued": "2026-12-24 assessment-fixes-1345"
+  },
+  {
+   "id": "assess1345-packfields-gen-field-r4",
+   "check": "tests/browser/selftest-packfields.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/selftest-packfields.mjs": "6b2ff6980d1e812d63949f9415b88c687bf5f87b8ee86703e8b057f9317ae5dd",
+    "parts/app1.js": "f24201aa5e0665478bc646e1a947b9b1ebea9503d248d5afd385c855dd1dff5b",
+    "parts/create-packs.js": "7fec9d0ce0c34c7e89690f57ed830f18975b184b9fbbc4038d49e52291f8aabb"
+   },
+   "mutation": "PACK_FIELDS without 'gen' (parts/app1.js): the format list drops the generation field",
+   "red": "FAIL P1 PACK_FIELDS is exactly the pack format, in construction order - selftest 25 pass, 1 fail",
+   "green": "selftest-packfields: 26 pass, 0 fail on the restored tree",
+   "issued": "2026-12-24 assessment-fixes-1345"
+  },
+  {
+   "id": "assess1345-proof1259-packfields-gen-r4",
+   "check": "tests/proof/proof-1259.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-1259.mjs": "22c5a84f123396de79ac2178af0e432ff05a62d49ebe02f799ec32d61258f356",
+    "parts/app1.js": "f24201aa5e0665478bc646e1a947b9b1ebea9503d248d5afd385c855dd1dff5b",
+    "parts/app2.js": "8d0027be9226300737bda073f221740d9d756adb7cc8973a81ec1fb488ba9dbd",
+    "parts/create-packs.js": "7fec9d0ce0c34c7e89690f57ed830f18975b184b9fbbc4038d49e52291f8aabb",
+    "parts/create-save.js": "c2cfcee191808c67821faff14c06ad093bd1bea3ef3f8f93bb634b69c66f9a74",
+    "parts/data.js": "5dacad451e9a92b127cfa7a9c77c757edb0b8e6fe6e2f1150c08f08701a5016a",
+    "parts/engine.js": "34b83cf2e246ea353c1d0c68ccbc380bf8a3d5ddbc6398f75d86350445f823c4",
+    "parts/whatsnew.js": "bceab476079973ffedf3a2c99b2448b1e78e16ffec85de21e6d127ed33dda7ab"
+   },
+   "mutation": "PACK_FIELDS without 'gen' (parts/app1.js): check 4's pinned field list no longer matches",
+   "red": "FAIL: 4: PACK_FIELDS carries ends, and buildGeometry attaches it to STRETCH - proof-1259: 12 passed, 1 failed",
+   "green": "proof-1259: 13 passed, 0 failed on the restored tree",
+   "issued": "2026-12-24 assessment-fixes-1345"
+  },
+  {
+   "id": "assess1345-round112-fence-sandbox-r3",
+   "check": "tests/browser/selftest-round112.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/selftest-round112.mjs": "a999aabafef6c91520a8ccfedba16b86f336578b3d13b2e7073c70b70cc5fa83",
+    "parts/app1.js": "f24201aa5e0665478bc646e1a947b9b1ebea9503d248d5afd385c855dd1dff5b",
+    "parts/app2.js": "8d0027be9226300737bda073f221740d9d756adb7cc8973a81ec1fb488ba9dbd",
+    "parts/app3.js": "e917afa3c3b5d1fe214cb55c1b48df907153aa9539c318c383c0c4873e772663",
+    "parts/app4.js": "59ebb964aa2b2ef781bd29775e45651f5e727761ca7e2c1ec23627427edee3b1"
+   },
+   "mutation": "NOTEEDIT.flushRebuild returns the setNoteText outcome object instead of its .ok (parts/app2.js): the pre-round-112 honesty bug",
+   "red": "FAIL 01 failed flush -> rebuilt editor says Not saved - Storage problem - selftest-round112: 16 passed, 1 failed",
+   "green": "selftest-round112: 17 passed, 0 failed on the restored tree",
+   "issued": "2026-12-24 assessment-fixes-1345"
+  },
+  {
+   "id": "assess1345-audit04-gps-jump-threshold-r4",
+   "check": "tests/proof/proof-audit-04.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-audit-04.mjs": "9573fb9478495ff45d9f551da292c81762ec9be91e3705e202f3d63cd5d4078e",
+    "parts/app3.js": "e917afa3c3b5d1fe214cb55c1b48df907153aa9539c318c383c0c4873e772663",
+    "parts/app1.js": "f24201aa5e0665478bc646e1a947b9b1ebea9503d248d5afd385c855dd1dff5b",
+    "parts/app4.js": "59ebb964aa2b2ef781bd29775e45651f5e727761ca7e2c1ec23627427edee3b1"
+   },
+   "mutation": "GPS_JUMP_M raised to 1e9 (parts/app3.js): the suspect-reacquisition rule can never engage",
+   "red": "AssertionError: a weak fix inside the suppression window still arms protection",
+   "green": "proof-audit-04 PASS on the restored tree: distant reacquisition needs independent confirmation, recovery state does not leak",
+   "issued": "2026-12-24 assessment-fixes-1345"
+  },
+  {
+   "id": "assess1345-audit07-photo-resave-r4",
+   "check": "tests/proof/proof-audit-07.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-audit-07.mjs": "0e0c6cf3f1414966f6e7f806b75a79cbcccc86e9f701d7d6f29233d21d893f6b",
+    "parts/app3.js": "e917afa3c3b5d1fe214cb55c1b48df907153aa9539c318c383c0c4873e772663"
+   },
+   "mutation": "deleteLivePhoto's failure path without the re-save (parts/app3.js): the restored reference stays memory-only",
+   "red": "AssertionError: a failed save re-persists the restored reference and never reaches the byte delete",
+   "green": "proof-audit-07 PASS on the restored tree: live photo delete saves the note change before deleting bytes",
+   "issued": "2026-12-24 assessment-fixes-1345"
+  },
+  {
+   "id": "assess1345-audit07-archived-reference",
+   "check": "tests/proof/proof-audit-07.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-audit-07.mjs": "0e0c6cf3f1414966f6e7f806b75a79cbcccc86e9f701d7d6f29233d21d893f6b",
+    "parts/app3.js": "e917afa3c3b5d1fe214cb55c1b48df907153aa9539c318c383c0c4873e772663"
+   },
+   "mutation": "allPhotoIds without the history scan (parts/app3.js): archived references no longer protect the file",
+   "red": "AssertionError: an archived-only reference keeps the file",
+   "green": "proof-audit-07 PASS on the restored tree: an archived-only reference keeps the file until it too is removed",
+   "issued": "2026-12-24 assessment-fixes-1345"
+  },
+  {
+   "id": "assess1345-note-entry-draft-quarantine-r4",
+   "check": "tests/proof/proof-note-entry-seats.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-note-entry-seats.mjs": "47fcbbe0edb1770d60c1e112aff125446cb8898a95b9aaddba36eb6af1cbf8a9",
+    "parts/app3.js": "e917afa3c3b5d1fe214cb55c1b48df907153aa9539c318c383c0c4873e772663"
+   },
+   "mutation": "setNoteText without the draft-quarantine calls (parts/app3.js): landed saves clear nothing, refused stale saves stash nothing",
+   "red": "proof-note-entry-seats: 3 FAIL - the draft-quarantine checks (clear on landed save, stash on stale refusal, no stash on current refusal)",
+   "green": "proof-note-entry-seats: PASS on the restored tree",
+   "issued": "2026-12-24 assessment-fixes-1345"
+  },
+  {
+   "id": "assess1345-round112-fence-sandbox-r4",
+   "check": "tests/browser/selftest-round112.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/selftest-round112.mjs": "660d74a430f47a12c6a3b203f9714dc08ece0129da98580c2167c5da80dbd70d",
+    "parts/app1.js": "f24201aa5e0665478bc646e1a947b9b1ebea9503d248d5afd385c855dd1dff5b",
+    "parts/app2.js": "8d0027be9226300737bda073f221740d9d756adb7cc8973a81ec1fb488ba9dbd",
+    "parts/app3.js": "e917afa3c3b5d1fe214cb55c1b48df907153aa9539c318c383c0c4873e772663",
+    "parts/app4.js": "59ebb964aa2b2ef781bd29775e45651f5e727761ca7e2c1ec23627427edee3b1"
+   },
+   "mutation": "NOTEEDIT.flushRebuild returns the setNoteText outcome object instead of its .ok (parts/app2.js): the pre-round-112 honesty bug",
+   "red": "FAIL 01 failed flush -> rebuilt editor says Not saved - Storage problem - selftest-round112: 16 passed, 1 failed",
+   "green": "selftest-round112: 17 passed, 0 failed on the restored tree",
+   "issued": "2026-12-24 assessment-fixes-1345"
+  },
+  {
+   "id": "assess1345-audit03-body-is-html-r3",
+   "check": "tests/proof/proof-audit-03.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-audit-03.mjs": "fd232c7d66df9051fa87d82afa8321ef42ab327c050287c55276fa6335bf2b82",
+    "parts/app4.js": "59ebb964aa2b2ef781bd29775e45651f5e727761ca7e2c1ec23627427edee3b1",
+    "parts/app5.js": "704eddb493d68ba59e561121eac46b0a902ae75fdebded3b9f66bc0919f5616a"
+   },
+   "mutation": "bodyIsHtml forced to always return false (parts/app4.js): HTML bodies count as downloaded map files again",
+   "red": "AssertionError: an HTML maintenance page must not count as a downloaded map file",
+   "green": "proof-audit-03 PASS on the restored tree",
+   "issued": "2026-12-24 assessment-fixes-1345"
+  },
+  {
+   "id": "assess1345-audit03-body-is-html-r4",
+   "check": "tests/proof/proof-audit-03.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-audit-03.mjs": "fd232c7d66df9051fa87d82afa8321ef42ab327c050287c55276fa6335bf2b82",
+    "parts/app4.js": "59ebb964aa2b2ef781bd29775e45651f5e727761ca7e2c1ec23627427edee3b1",
+    "parts/app5.js": "bd0256c3b2190fd0f1bb8dc121306346707514aaa7a1859754e3f9ec483a19fd"
+   },
+   "mutation": "bodyIsHtml forced to always return false (parts/app4.js): HTML bodies count as downloaded map files again",
+   "red": "AssertionError: an HTML maintenance page must not count as a downloaded map file",
+   "green": "proof-audit-03 PASS on the restored tree",
+   "issued": "2026-12-24 assessment-fixes-1345"
+  },
+  {
+   "id": "assess1345-drive184-r2-content",
+   "check": "tests/browser/drive184.mjs",
+   "kind": "mutation",
+   "files": {
+    "parts/app4.js": "59ebb964aa2b2ef781bd29775e45651f5e727761ca7e2c1ec23627427edee3b1",
+    "tests/browser/drive184.mjs": "086f65073be3b4ceb1646c42a723f51f7646990f709268b752a3f0d8e9ba96fa"
+   },
+   "mutation": "parts/app4.js RESTORE.plan: the restored pack's name gains a suffix (' X') before it lands in restoredPacks - restored content differs from the seed while slots stay equal",
+   "red": "drive184 R2 FAIL on the mutated tree: slotsEq=true storeEq=false (the gen-aware content comparison catches the corrupted restored definitions)",
+   "green": "drive184 on the restored tree: 14/14 PASS, R2 slotsEq=true storeEq=true",
+   "issued": "2026-12-24 assessment-fixes-1345-rework"
+  },
+  {
+   "id": "assess1345-drive184-r2-mint",
+   "check": "tests/browser/drive184.mjs",
+   "kind": "mutation",
+   "files": {
+    "parts/app4.js": "59ebb964aa2b2ef781bd29775e45651f5e727761ca7e2c1ec23627427edee3b1",
+    "tests/browser/drive184.mjs": "086f65073be3b4ceb1646c42a723f51f7646990f709268b752a3f0d8e9ba96fa"
+   },
+   "mutation": "parts/app4.js RESTORE.plan: the fresh-generation mint (v.pack.gen = newRouteGen()) replaced by keeping the file's own gen - a restore no longer recreates the instance",
+   "red": "drive184 R2 FAIL on the mutated tree: slotsEq=true storeEq=false (restored records carry the seed's empty generation; the mint requirement catches it)",
+   "green": "drive184 on the restored tree: 14/14 PASS, R2 slotsEq=true storeEq=true",
+   "issued": "2026-12-24 assessment-fixes-1345-rework"
+  },
+  {
+   "id": "assess1345-drive184-r2-content-r2",
+   "check": "tests/browser/drive184.mjs",
+   "kind": "mutation",
+   "files": {
+    "parts/app4.js": "59ebb964aa2b2ef781bd29775e45651f5e727761ca7e2c1ec23627427edee3b1",
+    "tests/browser/drive184.mjs": "899e61a82629b1df176b0ae902f2f1d211ce5fc977ce6860c4c70f72278bf1ac"
+   },
+   "mutation": "parts/app4.js RESTORE.plan: the restored pack's name gains a suffix (' X') before it lands in restoredPacks - restored content differs from the seed while slots stay equal. r2: re-issued because the limits judge made the author wrap the edited lines; the check names and conditions are identical to r1's run",
+   "red": "drive184 R2 FAIL on the mutated tree: slotsEq=true storeEq=false (the gen-aware content comparison catches the corrupted restored definitions)",
+   "green": "drive184 on the restored tree: 14/14 PASS, R2 slotsEq=true storeEq=true",
+   "issued": "2026-12-24 assessment-fixes-1345-rework"
+  },
+  {
+   "id": "assess1345-drive184-r2-mint-r2",
+   "check": "tests/browser/drive184.mjs",
+   "kind": "mutation",
+   "files": {
+    "parts/app4.js": "59ebb964aa2b2ef781bd29775e45651f5e727761ca7e2c1ec23627427edee3b1",
+    "tests/browser/drive184.mjs": "899e61a82629b1df176b0ae902f2f1d211ce5fc977ce6860c4c70f72278bf1ac"
+   },
+   "mutation": "parts/app4.js RESTORE.plan: the fresh-generation mint (v.pack.gen = newRouteGen()) replaced by keeping the file's own gen - a restore no longer recreates the instance. r2: re-issued because the limits judge made the author wrap the edited lines; the check names and conditions are identical to r1's run",
+   "red": "drive184 R2 FAIL on the mutated tree: slotsEq=true storeEq=false (restored records carry the seed's empty generation; the mint requirement catches it)",
+   "green": "drive184 on the restored tree: 14/14 PASS, R2 slotsEq=true storeEq=true",
+   "issued": "2026-12-24 assessment-fixes-1345-rework"
+  },
+  {
+   "id": "assess1345-audit04-gps-jump-threshold-r5",
+   "check": "tests/proof/proof-audit-04.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-audit-04.mjs": "9573fb9478495ff45d9f551da292c81762ec9be91e3705e202f3d63cd5d4078e",
+    "parts/app3.js": "e5eb3910d16e47008ad7b4600cdaf08885706b449a93edad4626882805017727",
+    "parts/app1.js": "f24201aa5e0665478bc646e1a947b9b1ebea9503d248d5afd385c855dd1dff5b",
+    "parts/app4.js": "59ebb964aa2b2ef781bd29775e45651f5e727761ca7e2c1ec23627427edee3b1"
+   },
+   "mutation": "GPS_JUMP_M raised to 1e9 (parts/app3.js): the suspect-reacquisition rule can never engage",
+   "red": "exit 1 under the mutation on the rework tree (run-receipt-mutations-rework.py audit04-gps-jump-threshold)",
+   "green": "proof-audit-04 PASS on the restored tree, app3 sha256 verified",
+   "issued": "2026-12-24 assessment-fixes-1345 rework"
+  },
+  {
+   "id": "assess1345-audit07-photo-resave-r5",
+   "check": "tests/proof/proof-audit-07.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-audit-07.mjs": "0e0c6cf3f1414966f6e7f806b75a79cbcccc86e9f701d7d6f29233d21d893f6b",
+    "parts/app3.js": "e5eb3910d16e47008ad7b4600cdaf08885706b449a93edad4626882805017727"
+   },
+   "mutation": "deleteLivePhoto's failure path without the re-save (parts/app3.js): the restored reference stays memory-only",
+   "red": "exit 1 under the mutation on the rework tree (run-receipt-mutations-rework.py audit07-photo-resave)",
+   "green": "proof-audit-07 PASS on the restored tree, app3 sha256 verified",
+   "issued": "2026-12-24 assessment-fixes-1345 rework"
+  },
+  {
+   "id": "assess1345-note-entry-empty-clear",
+   "check": "tests/proof/proof-note-entry-seats.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-note-entry-seats.mjs": "b58a757559b1ae1bebac546e21be5b1a67154038e810f0ee21e4d5a15107b1f9",
+    "parts/app3.js": "e5eb3910d16e47008ad7b4600cdaf08885706b449a93edad4626882805017727"
+   },
+   "mutation": "setNoteText's stale branch guarded by the text again (parts/app3.js): a refused empty edit leaves the older quarantined draft in place",
+   "red": "proof-note-entry-seats FAIL on exactly the empty-clear check under the mutation (run-receipt-mutations-rework.py note-entry-empty-clear)",
+   "green": "proof-note-entry-seats PASS on the restored tree, app3 sha256 verified",
+   "issued": "2026-12-24 assessment-fixes-1345 rework"
+  },
+  {
+   "id": "assess1345-round112-fence-sandbox-r5",
+   "check": "tests/browser/selftest-round112.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/selftest-round112.mjs": "660d74a430f47a12c6a3b203f9714dc08ece0129da98580c2167c5da80dbd70d",
+    "parts/app1.js": "f24201aa5e0665478bc646e1a947b9b1ebea9503d248d5afd385c855dd1dff5b",
+    "parts/app2.js": "8d0027be9226300737bda073f221740d9d756adb7cc8973a81ec1fb488ba9dbd",
+    "parts/app3.js": "e5eb3910d16e47008ad7b4600cdaf08885706b449a93edad4626882805017727",
+    "parts/app4.js": "59ebb964aa2b2ef781bd29775e45651f5e727761ca7e2c1ec23627427edee3b1"
+   },
+   "mutation": "NOTEEDIT.flushRebuild returns the setNoteText outcome object instead of its .ok (parts/app2.js): the pre-round-112 honesty bug",
+   "red": "selftest-round112 16 passed 1 failed under the mutation (run-receipt-mutations-rework.py round112-fence-sandbox)",
+   "green": "selftest-round112 17 passed 0 failed on the restored tree, app2 sha256 verified",
+   "issued": "2026-12-24 assessment-fixes-1345 rework"
   }
  ]
 }
