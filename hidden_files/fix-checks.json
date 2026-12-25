@@ -4,12 +4,12 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "f504979f72f7d6d1988ba3ffb4e6ae7662993fc9a4f681445d88decda432e574",
+  "subset_sha256": "c674c3429b73a0459c0f2996bf731c0a7318eae71b2b43dc4c4db0e78ac7615a",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "included": 2141
+   "included": 2142
   }
  },
  "checks": [
@@ -19122,10 +19122,10 @@
   {
    "added": "2026-12-24",
    "file": "parts/app3.js",
-   "fix": "Beta 1.345 (R1): setNoteText quarantines a stale session's refused edit into the draft store at the moment the fence refuses it.",
+   "fix": "Beta 1.345 (R1): setNoteText quarantines a stale session's refused edit into the draft store at the moment the fence refuses it; a refused empty edit clears the street's quarantined draft instead, so discarded text never resurrects (Codex rework round, 2026-12-24).",
    "fix_id": "assessment-fixes-1345",
    "id": "assess1345-note-draft-quarantine",
-   "pattern": "else if (t && activeRoute && activeInstanceStale()) stashStaleNoteDraft(",
+   "pattern": "else if (activeRoute && activeInstanceStale()) {",
    "type": "grep_present"
   },
   {
@@ -19162,6 +19162,15 @@
    "fix_id": "assessment-fixes-1345",
    "id": "assess1345-drive184-generation-r2",
    "pattern": "if (typeof gy !== 'string' || gy === '' || gy === gx) return false;",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-24",
+   "file": "parts/app3.js",
+   "fix": "Beta 1.345 (R1): inside the stale branch the stash is conditional on text - non-empty stashes, empty clears - so the quarantine always mirrors the user's latest edit.",
+   "fix_id": "assessment-fixes-1345",
+   "id": "assess1345-note-draft-empty-clear",
+   "pattern": "if (t) stashStaleNoteDraft(",
    "type": "grep_present"
   }
  ]

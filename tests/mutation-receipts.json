@@ -11145,6 +11145,63 @@
    "red": "drive184 R2 FAIL on the mutated tree: slotsEq=true storeEq=false (restored records carry the seed's empty generation; the mint requirement catches it)",
    "green": "drive184 on the restored tree: 14/14 PASS, R2 slotsEq=true storeEq=true",
    "issued": "2026-12-24 assessment-fixes-1345-rework"
+  },
+  {
+   "id": "assess1345-audit04-gps-jump-threshold-r5",
+   "check": "tests/proof/proof-audit-04.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-audit-04.mjs": "9573fb9478495ff45d9f551da292c81762ec9be91e3705e202f3d63cd5d4078e",
+    "parts/app3.js": "e5eb3910d16e47008ad7b4600cdaf08885706b449a93edad4626882805017727",
+    "parts/app1.js": "f24201aa5e0665478bc646e1a947b9b1ebea9503d248d5afd385c855dd1dff5b",
+    "parts/app4.js": "59ebb964aa2b2ef781bd29775e45651f5e727761ca7e2c1ec23627427edee3b1"
+   },
+   "mutation": "GPS_JUMP_M raised to 1e9 (parts/app3.js): the suspect-reacquisition rule can never engage",
+   "red": "exit 1 under the mutation on the rework tree (run-receipt-mutations-rework.py audit04-gps-jump-threshold)",
+   "green": "proof-audit-04 PASS on the restored tree, app3 sha256 verified",
+   "issued": "2026-12-24 assessment-fixes-1345 rework"
+  },
+  {
+   "id": "assess1345-audit07-photo-resave-r5",
+   "check": "tests/proof/proof-audit-07.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-audit-07.mjs": "0e0c6cf3f1414966f6e7f806b75a79cbcccc86e9f701d7d6f29233d21d893f6b",
+    "parts/app3.js": "e5eb3910d16e47008ad7b4600cdaf08885706b449a93edad4626882805017727"
+   },
+   "mutation": "deleteLivePhoto's failure path without the re-save (parts/app3.js): the restored reference stays memory-only",
+   "red": "exit 1 under the mutation on the rework tree (run-receipt-mutations-rework.py audit07-photo-resave)",
+   "green": "proof-audit-07 PASS on the restored tree, app3 sha256 verified",
+   "issued": "2026-12-24 assessment-fixes-1345 rework"
+  },
+  {
+   "id": "assess1345-note-entry-empty-clear",
+   "check": "tests/proof/proof-note-entry-seats.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-note-entry-seats.mjs": "b58a757559b1ae1bebac546e21be5b1a67154038e810f0ee21e4d5a15107b1f9",
+    "parts/app3.js": "e5eb3910d16e47008ad7b4600cdaf08885706b449a93edad4626882805017727"
+   },
+   "mutation": "setNoteText's stale branch guarded by the text again (parts/app3.js): a refused empty edit leaves the older quarantined draft in place",
+   "red": "proof-note-entry-seats FAIL on exactly the empty-clear check under the mutation (run-receipt-mutations-rework.py note-entry-empty-clear)",
+   "green": "proof-note-entry-seats PASS on the restored tree, app3 sha256 verified",
+   "issued": "2026-12-24 assessment-fixes-1345 rework"
+  },
+  {
+   "id": "assess1345-round112-fence-sandbox-r5",
+   "check": "tests/browser/selftest-round112.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/selftest-round112.mjs": "660d74a430f47a12c6a3b203f9714dc08ece0129da98580c2167c5da80dbd70d",
+    "parts/app1.js": "f24201aa5e0665478bc646e1a947b9b1ebea9503d248d5afd385c855dd1dff5b",
+    "parts/app2.js": "8d0027be9226300737bda073f221740d9d756adb7cc8973a81ec1fb488ba9dbd",
+    "parts/app3.js": "e5eb3910d16e47008ad7b4600cdaf08885706b449a93edad4626882805017727",
+    "parts/app4.js": "59ebb964aa2b2ef781bd29775e45651f5e727761ca7e2c1ec23627427edee3b1"
+   },
+   "mutation": "NOTEEDIT.flushRebuild returns the setNoteText outcome object instead of its .ok (parts/app2.js): the pre-round-112 honesty bug",
+   "red": "selftest-round112 16 passed 1 failed under the mutation (run-receipt-mutations-rework.py round112-fence-sandbox)",
+   "green": "selftest-round112 17 passed 0 failed on the restored tree, app2 sha256 verified",
+   "issued": "2026-12-24 assessment-fixes-1345 rework"
   }
  ]
 }

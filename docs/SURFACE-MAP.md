@@ -6,6 +6,15 @@ and the rule that governs it. Seeded from the snow surface census of
 surface change - briefs reference this map when a change touches a
 surface.
 
+Assessment fixes round 2, CI rework 2 (2026-12-24) - a stale
+session's kept note draft (parts/app3.js, setNoteText) now
+mirrors the user's latest edit exactly: clearing the note text
+in a session whose saves are refused clears the kept draft
+too, instead of bringing the discarded words back when the
+note reopens. The receipts the earlier rework staled were
+re-observed under their named mutations on the final tree.
+No surface, element or layout changed.
+
 Assessment fixes round 2, CI rework (2026-12-24) - the suspect-
 reacquisition test in acceptFix (parts/app3.js) now measures a
 far fix from the last trusted raw fix instead of the run's

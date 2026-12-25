@@ -778,7 +778,10 @@ function setNoteText(n, txt) {
   const r = saveAllWarned(); // callers announce from the result - the storage-outcome object
   // a stale session's refused edit is quarantined as a recoverable draft: never merged into the current instance, never silently dropped
   if (r.ok) { if (activeRoute) clearStaleNoteDraft(/** @type {string} */ (activeRoute.id), n); }
-  else if (t && activeRoute && activeInstanceStale()) stashStaleNoteDraft(/** @type {string} */ (activeRoute.id), n, t);
+  else if (activeRoute && activeInstanceStale()) {
+    if (t) stashStaleNoteDraft(/** @type {string} */ (activeRoute.id), n, t);
+    else clearStaleNoteDraft(/** @type {string} */ (activeRoute.id), n); // a cleared edit is the latest edit: the quarantine keeps no text the user discarded
+  }
   return r;
 }
 /** @param {any} f @returns {string} */

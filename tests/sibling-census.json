@@ -25562,6 +25562,344 @@
     "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
    },
    "issued": "2026-12-24 assessment-fixes-1345-rework"
+  },
+  {
+   "id": "assessment-fixes-1345-r9",
+   "kind": "app",
+   "anchors": {
+    "elements": [],
+    "guards": [],
+    "functions": [
+     "deleteRoute",
+     "upDel",
+     "packInstanceDiffers",
+     "newRouteGen",
+     "activeInstanceStale",
+     "refreshPickerFromStore",
+     "saveAll",
+     "loadRoute",
+     "setNoteText",
+     "stashStaleNoteDraft",
+     "clearStaleNoteDraft",
+     "deleteLivePhoto",
+     "deleteArchivedPhoto",
+     "allPhotoIds",
+     "acceptFix",
+     "packState",
+     "bodyIsHtml",
+     "preFetch",
+     "photoRecordUsable",
+     "importBackup",
+     "buildBackupPackage",
+     "saveDraftRoute"
+    ]
+   },
+   "changed": [
+    "parts/app3.js"
+   ],
+   "rows": [
+    {
+     "id": "caller:acceptFix:parts/app3.js:startGps",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - acceptFix() is called from startGps in parts/app3.js",
+     "status": "covered",
+     "note": "acceptFix's only caller; the G1 changes are internal to acceptFix (arming above the suppression return, suspect rule on measurement stamps). proof-audit-04's five G1 cases and the stage-gps-1344 rows run through this seat. Rework (CI gate): the suspect rule now anchors on the last trusted raw fix (lastGood), with the recorded end as the restored-run fallback - the smoothed recorded end lags further behind on every fix of a steady drive until genuine travel presented as a jump (drive133/drive168). stage-gps-1344 acceptance re-run identical; both drives pass on the fixed tree under the pacing that failed them."
+    },
+    {
+     "id": "caller:activeInstanceStale:parts/app1.js:saveAll",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - activeInstanceStale() is called from saveAll in parts/app1.js",
+     "status": "covered",
+     "note": "The fence itself: saveAll refuses a stale instance before any write. assess1345-saveall-generation-fence pins the line; stage-routes-1344 R1 lands the refusal end to end."
+    },
+    {
+     "id": "caller:activeInstanceStale:parts/app3.js:setNoteText",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - activeInstanceStale() is called from setNoteText in parts/app3.js",
+     "status": "covered",
+     "note": "proof-note-entry-seats' three draft checks plant this seam: stash on stale refusal, nothing on current refusal, clear on landed save (receipt assess1345-note-entry-draft-quarantine)."
+    },
+    {
+     "id": "caller:activeInstanceStale:parts/app5.js:loadRoute",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - activeInstanceStale() is called from loadRoute in parts/app5.js",
+     "status": "covered",
+     "note": "The same-id reselect consults the fence and loads the current instance: stage-routes-1344 R1 reselects after recreation and loads the replacement (buildGeometry called), its slots intact."
+    },
+    {
+     "id": "caller:allPhotoIds:parts/app3.js:createCleanDeleteControl",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - allPhotoIds() is called from createCleanDeleteControl in parts/app3.js",
+     "status": "covered",
+     "note": "The clean-delete seat consults the same allPhotoIds set (live notes, notesAside, history) before reclaiming bytes; the counting is pinned by assess1345-photo-refcount and staged at the live seat in stage-photos-1344 P2."
+    },
+    {
+     "id": "caller:allPhotoIds:parts/app3.js:deleteArchivedPhoto",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - allPhotoIds() is called from deleteArchivedPhoto in parts/app3.js",
+     "status": "covered",
+     "note": "Archived delete reclaims only at zero references: proof-audit-07's archived blocks and stage-photos-1344 P2 (first owner keeps the file, last owner removes it)."
+    },
+    {
+     "id": "caller:allPhotoIds:parts/app3.js:deleteLivePhoto",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - allPhotoIds() is called from deleteLivePhoto in parts/app3.js",
+     "status": "covered",
+     "note": "proof-audit-07's shared-id block: first owner's delete keeps the file, last owner's removes it; stage-photos-1344 P2 same result. assess1345-photo-live-refcount pins the guarded delete."
+    },
+    {
+     "id": "caller:bodyIsHtml:parts/app4.js:packState",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - bodyIsHtml() is called from packState in parts/app4.js",
+     "status": "covered",
+     "note": "proof-audit-03's HTML block (typed + typeless refused, empty tile counts) under receipt assess1345-audit03-body-is-html; stage-offline-1344: all-HTML cache reads 0/897, complete false."
+    },
+    {
+     "id": "caller:buildBackupPackage:parts/app4.js:downloadBackup",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - buildBackupPackage() is called from downloadBackup in parts/app4.js",
+     "status": "covered",
+     "note": "An export door into the builder; B1's shared predicate sits inside buildBackupPackage (assess1345-restore-photo-usable). The door itself is unchanged."
+    },
+    {
+     "id": "caller:buildBackupPackage:parts/app4.js:shareBackup",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - buildBackupPackage() is called from shareBackup in parts/app4.js",
+     "status": "covered",
+     "note": "Same builder, share door; the B1 predicate inside it is pinned by assess1345-restore-photo-usable."
+    },
+    {
+     "id": "caller:buildBackupPackage:parts/app4.js:shareRecovery",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - buildBackupPackage() is called from shareRecovery in parts/app4.js",
+     "status": "covered",
+     "note": "Same builder, recovery-share door; the B1 predicate inside it is pinned by assess1345-restore-photo-usable."
+    },
+    {
+     "id": "caller:clearStaleNoteDraft:parts/app3.js:setNoteText",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - clearStaleNoteDraft() is called from setNoteText in parts/app3.js",
+     "status": "covered",
+     "note": "proof-note-entry-seats: a landed save clears the street's quarantined draft (receipt assess1345-note-entry-draft-quarantine)."
+    },
+    {
+     "id": "caller:deleteArchivedPhoto:parts/app3.js:buildArchivedPhotoGrid",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - deleteArchivedPhoto() is called from buildArchivedPhotoGrid in parts/app3.js",
+     "status": "covered",
+     "note": "The archived grid's delete door routes through deleteArchivedPhoto (save-first order pre-existing, refcount added this round): proof-audit-07's archived blocks and stage-photos-1344."
+    },
+    {
+     "id": "caller:deleteLivePhoto:parts/app3.js:renderPhotoSection",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - deleteLivePhoto() is called from renderPhotoSection in parts/app3.js",
+     "status": "covered",
+     "note": "The live preview's delete door: proof-audit-07 (order, re-save, shared-id) and drives 253/254; receipt assess1345-audit07-photo-resave."
+    },
+    {
+     "id": "caller:deleteRoute:parts/app5.js:askDeleteRoute",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - deleteRoute() is called from askDeleteRoute in parts/app5.js",
+     "status": "covered",
+     "note": "The picker's confirmed delete door: route-identity (21 tests incl. legacy disagreement, absent, generation cases) and stage-routes-1344 R2/R3."
+    },
+    {
+     "id": "caller:importBackup:parts/app4.js:doRestore",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - importBackup() is called from doRestore in parts/app4.js",
+     "status": "covered",
+     "note": "The restore applier door: session-integrity's restore cases (missing-photo count, duplicate-name refusal, lock discipline) and proof-1272's plan refusals."
+    },
+    {
+     "id": "caller:importBackup:parts/app4.js:xFile:change",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - importBackup() is called from xFile:change in parts/app4.js",
+     "status": "covered",
+     "note": "The file-input door into the same importBackup; same coverage as the doRestore seat (session-integrity, proof-1272)."
+    },
+    {
+     "id": "caller:loadRoute:parts/app2.js:top-level",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - loadRoute() is called from top-level in parts/app2.js",
+     "status": "na",
+     "note": "Boot-time load: no prior session exists in the tab, so the fence's stale branch cannot engage at this seat and the same-id early return is inert here by construction. Boot legacy precedence is pinned by proof-1272 and route-identity's legacy cases."
+    },
+    {
+     "id": "caller:loadRoute:parts/create-save.js:top-level",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - loadRoute() is called from top-level in parts/create-save.js",
+     "status": "covered",
+     "note": "The create flow's post-save load of the created route; its generation is minted on the insert path (assess1345-create-mints-gen) and route-identity covers save and recreation."
+    },
+    {
+     "id": "caller:newRouteGen:parts/app4.js:deadSkipped",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - newRouteGen() is called from deadSkipped in parts/app4.js",
+     "status": "covered",
+     "note": "Restore-insert minting inside RESTORE.plan: assess1345-restore-mints-gen pins the assignment; proof-1272 runs the plan end to end (44 checks)."
+    },
+    {
+     "id": "caller:newRouteGen:parts/create-save.js:crSaveBtn:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - newRouteGen() is called from crSaveBtn:click in parts/create-save.js",
+     "status": "covered",
+     "note": "Creation minting at the create button: assess1345-create-mints-gen and route-identity's generation-minting-across-recreation cases."
+    },
+    {
+     "id": "caller:packInstanceDiffers:parts/app5.js:deleteRoute",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - packInstanceDiffers() is called from deleteRoute in parts/app5.js",
+     "status": "covered",
+     "note": "R2's compare at the delete seat: route-identity's legacy, identical-content and generation cases plus stage-routes-1344 L1/L2/L3."
+    },
+    {
+     "id": "caller:packInstanceDiffers:parts/create-packs.js:activeInstanceStale",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - packInstanceDiffers() is called from activeInstanceStale in parts/create-packs.js",
+     "status": "covered",
+     "note": "The fence's instance check: assess1345-active-instance-stale pins it; stage-routes-1344 R1 exercises the refusal it drives."
+    },
+    {
+     "id": "caller:packInstanceDiffers:parts/create-packs.js:id",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - packInstanceDiffers() is called from id in parts/create-packs.js",
+     "status": "covered",
+     "note": "An internal identity helper inside create-packs; the compare's behaviour is observed at its two named seats (deleteRoute, activeInstanceStale) by route-identity and stage-routes-1344."
+    },
+    {
+     "id": "caller:packState:parts/app4.js:renderStatus",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - packState() is called from renderStatus in parts/app4.js",
+     "status": "covered",
+     "note": "The Status surface renders packState's verdict; the computation is what changed. proof-audit-03 and stage-offline-1344 read the same values renderStatus displays."
+    },
+    {
+     "id": "caller:photoRecordUsable:parts/app4.js:buildBackupPackage",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - photoRecordUsable() is called from buildBackupPackage in parts/app4.js",
+     "status": "covered",
+     "note": "assess1345-restore-photo-usable pins the one predicate; stage-offline-1344 B1 counts through it (absent 1 / valid 0 / sentinel 1 / empty 1)."
+    },
+    {
+     "id": "caller:photoRecordUsable:parts/app4.js:importBackup",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - photoRecordUsable() is called from importBackup in parts/app4.js",
+     "status": "covered",
+     "note": "session-integrity: unreadable and empty local copies count as missing through the real importBackup; stage-offline-1344 B1 same counts."
+    },
+    {
+     "id": "caller:preFetch:parts/app4.js:xPre:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - preFetch() is called from xPre:click in parts/app4.js",
+     "status": "covered",
+     "note": "The preload button door; preFetch now refuses an HTML response before storing: proof-audit-03's write-path cases (typed and typeless HTML refused). assess1345-offline-prefetch-html pins the seat."
+    },
+    {
+     "id": "caller:refreshPickerFromStore:parts/app5.js:deleteRoute",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - refreshPickerFromStore() is called from deleteRoute in parts/app5.js",
+     "status": "covered",
+     "note": "R3's seat: after a refused or completed delete the picker re-syncs and removal re-finds by id and instance (assess1345-delete-removal-by-id). stage-routes-1344 R3: both completion orders end picker [a] = store [a], no ghost."
+    },
+    {
+     "id": "caller:saveAll:parts/app1.js:f",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - saveAll() is called from f in parts/app1.js",
+     "status": "covered",
+     "note": "An internal saveAll caller inside app1; the fence is inside saveAll itself, so this caller's outcome object carries the refusal. The refusal is staged end to end in stage-routes-1344 R1 and pinned by assess1345-saveall-generation-fence."
+    },
+    {
+     "id": "caller:saveAll:parts/app2.js:saveAllWarned",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - saveAll() is called from saveAllWarned in parts/app2.js",
+     "status": "covered",
+     "note": "The warned wrapper the note and photo seats save through: proof-note-entry-seats plants this seam; proof-audit-07 pins the photo seats' outcomes through it."
+    },
+    {
+     "id": "caller:saveAll:parts/app3.js:finishRun",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - saveAll() is called from finishRun in parts/app3.js",
+     "status": "covered",
+     "note": "Finish saves through the same fence: a stale session's Finish is refused rather than overwriting the replacement's state. The fence is inside saveAll; its refusal is staged in stage-routes-1344 R1 and pinned by assess1345-saveall-generation-fence."
+    },
+    {
+     "id": "caller:saveAll:parts/app4.js:top-level",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - saveAll() is called from top-level in parts/app4.js",
+     "status": "covered",
+     "note": "A top-level saveAll call in app4 (the restore/settings save family); the fence is inside saveAll itself and this caller's outcome carries the refusal, as staged in stage-routes-1344 R1."
+    },
+    {
+     "id": "caller:saveAll:parts/app5.js:pack",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - saveAll() is called from pack in parts/app5.js",
+     "status": "covered",
+     "note": "The picker's pack saves route through saveAll; the fence is inside saveAll, so a stale picker's save refuses instead of overwriting. Staged in stage-routes-1344 R1; pinned by assess1345-saveall-generation-fence."
+    },
+    {
+     "id": "caller:saveDraftRoute:parts/create-save.js:crSaveBtn:click",
+     "kind": "caller",
+     "source": "derived: handler scan of parts/ - saveDraftRoute is registered by reference as the crSaveBtn click handler in parts/create-save.js; the event invokes it directly",
+     "status": "covered",
+     "note": "The create door; its insert path mints the generation (assess1345-create-mints-gen) and route-identity covers save and recreation through it."
+    },
+    {
+     "id": "caller:setNoteText:parts/app2.js:top-level",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - setNoteText() is called from top-level in parts/app2.js",
+     "status": "covered",
+     "note": "The note editor's flush seats (NOTEEDIT.flushSwitch/flushRebuild call setNoteText) and takeDraft's prefill of a quarantined draft (app2:719): proof-note-entry-seats pins setNoteText's outcomes; stage-routes-1344 R1 recovers the draft after reselect."
+    },
+    {
+     "id": "caller:setNoteText:parts/app3.js:noteYes:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - setNoteText() is called from noteYes:click in parts/app3.js",
+     "status": "covered",
+     "note": "The note pop-up's confirm button: proof-note-entry-seats observes this seat's function; the note drives cover the pop-up end to end."
+    },
+    {
+     "id": "caller:stashStaleNoteDraft:parts/app3.js:setNoteText",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - stashStaleNoteDraft() is called from setNoteText in parts/app3.js",
+     "status": "covered",
+     "note": "proof-note-entry-seats' stash checks (receipt assess1345-note-entry-draft-quarantine); assess1345-stale-draft-stash pins the seat."
+    },
+    {
+     "id": "caller:upDel:parts/app4.js:packsWritten",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - upDel() is called from packsWritten in parts/app4.js",
+     "status": "covered",
+     "note": "rollbackPacks, the restore rollback - this round's census catch: its undo verdict now counts 'absent' as complete (assess1345-rollback-absent). stage-rollback-1345 passes all seven outcome cases and fails only the 'absent' case against the base line."
+    },
+    {
+     "id": "caller:upDel:parts/app5.js:deleteRoute",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - upDel() is called from deleteRoute in parts/app5.js",
+     "status": "covered",
+     "note": "The delete seat itself: route-identity's absent, legacy and generation cases plus stage-routes-1344 R2; assess1345-updel-absent pins the outcome."
+    }
+   ],
+   "files": {
+    "parts/app1.js": "f24201aa5e0665478bc646e1a947b9b1ebea9503d248d5afd385c855dd1dff5b",
+    "parts/app2.js": "8d0027be9226300737bda073f221740d9d756adb7cc8973a81ec1fb488ba9dbd",
+    "parts/app3.js": "e5eb3910d16e47008ad7b4600cdaf08885706b449a93edad4626882805017727",
+    "parts/app4.js": "59ebb964aa2b2ef781bd29775e45651f5e727761ca7e2c1ec23627427edee3b1",
+    "parts/app5.js": "bd0256c3b2190fd0f1bb8dc121306346707514aaa7a1859754e3f9ec483a19fd",
+    "parts/brand-snow.js": "d7dcfb02c2c72c64cfcf85b1d49b0acd52a9a98f8ac956d4faa5969527cbc42e",
+    "parts/create-cache.js": "8d0e79fe4756db53410a9e1ba75e3a95265630b2a0c919b41fa1f5ec905e5f23",
+    "parts/create-citydata.js": "b674f7b1b2066d46ac79cdf20658d5ba71ec4b5e0616f0ef92853486080248e1",
+    "parts/create-fetch.js": "74f049d7f8163aad48c7c4fc0e3e7112fddfa7be827b038a9a6ececf4a1203be",
+    "parts/create-packs.js": "7fec9d0ce0c34c7e89690f57ed830f18975b184b9fbbc4038d49e52291f8aabb",
+    "parts/create-pick.js": "743de2b6f89613fdf49340cee6bd94e428a1a96abde3fa7e0b46f996f704b935",
+    "parts/create-save.js": "c2cfcee191808c67821faff14c06ad093bd1bea3ef3f8f93bb634b69c66f9a74",
+    "parts/data.js": "5dacad451e9a92b127cfa7a9c77c757edb0b8e6fe6e2f1150c08f08701a5016a",
+    "parts/engine.js": "34b83cf2e246ea353c1d0c68ccbc380bf8a3d5ddbc6398f75d86350445f823c4",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "bceab476079973ffedf3a2c99b2448b1e78e16ffec85de21e6d127ed33dda7ab",
+    "parts/head.html": "6b743362237f0a2103ffdca3a08ed2b3cd0fd7aec8263c0acd29e3afbcbdce03",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-12-24 assessment-fixes-1345 rework"
   }
  ]
 }

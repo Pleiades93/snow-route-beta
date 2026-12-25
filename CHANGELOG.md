@@ -234,6 +234,11 @@
   field-for-field and its generation as a fresh mint -
   a restore is a recreation, so its generation is new
   by design rather than a mismatch.
+- A stale session's kept draft now mirrors the user's
+  latest edit exactly: clearing the note text in a session
+  whose saves are refused clears the kept draft too,
+  instead of bringing the discarded words back when the
+  note reopens.
 - Deleting a photo re-saves the restored reference when
   the delete's save fails, so the stored notes and the
   screen agree the photo stays; and a photo file is now

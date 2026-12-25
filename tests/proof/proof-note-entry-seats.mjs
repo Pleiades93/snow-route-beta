@@ -65,6 +65,11 @@ ctx.__save(false, false);
 setNoteText('D', 'another edit');
 check('a refused save on the current instance stashes nothing',
   ctx.__stashes().length === 1);
+ctx.__save(false, true);
+setNoteText('D', '');
+check('a refused empty edit on a stale instance clears the street\'s quarantined draft',
+  JSON.stringify(ctx.__clears().slice(-1)) === JSON.stringify([['5w', 'D']])
+  && ctx.__stashes().length === 1);
 ctx.__save(true, false);
 
 console.log(fails ? `proof-note-entry-seats: ${fails} FAIL` : 'proof-note-entry-seats: PASS');
