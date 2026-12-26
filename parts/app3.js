@@ -771,10 +771,18 @@ const FLAGS = /** @type {Record<string,string>} */ ({ car: 'Car blocking', hazar
 function noteEntry(n) { return (Array.isArray(notes[n]) ? notes[n] : []).find(isNoteEntry); }
 /** @param {string} n @returns {string} */
 function noteTextOf(n) { const e = noteEntry(n); return e && typeof e.text === 'string' ? e.text : ''; }
+/** @param {string} n @returns {string|null} */
+function persistedNoteText(n) { // the street's text as the slot actually holds it: null when the slot cannot be read or parsed
+  if (!activeRoute) return noteTextOf(n);
+  const v = parseJ(lsGet(routeKeys(/** @type {string} */ (activeRoute.id)).notes), null);
+  if (!v || typeof v !== 'object') return null;
+  const e = (Array.isArray(v[n]) ? v[n] : []).find(isNoteEntry);
+  return e && typeof e.text === 'string' ? e.text : '';
+}
 /** @param {string} n @param {string} txt @returns {StorageOutcome} */
 function setNoteText(n, txt) {
   const t = (txt || '').trim();
-  if (t === noteTextOf(n)) return storeOk(); // no change is no commit: opening an editor, blurring it, or rendering over it writes nothing and disturbs no draft
+  if (t === noteTextOf(n) && t === persistedNoteText(n)) return storeOk(); // no change is no commit, only when the persisted note agrees: a failed save is retried
   const arr = Array.isArray(notes[n]) ? notes[n].slice() : [];
   const i = arr.findIndex(isNoteEntry);
   if (!t) { if (i >= 0) arr.splice(i, 1); }
@@ -887,7 +895,8 @@ function photoOpRefPersisted(routeId, raw, op) { // does the persisted record st
     return true;
   };
   for (const p of ROUTE_PACKS) { const rk = routeKeys(/** @type {string} */ (p.id)); if (!scanRaw(rawRead(rk.notes), false) || !scanRaw(rawRead(rk.hist), true)) return null; }
-  if (lsGet(UP_MIG_KEY) === null) { if (!scanRaw(rawRead(LEGACY_KEYS.notes), false) || !scanRaw(rawRead(LEGACY_KEYS.hist), true)) return null; } // the legacy slot still owns its references until the drain's marker lands
+  if (lsGet(routeKeys('5w').mig) === null) { // the legacy slot owns its references until 5W's STATE migration lands (its own marker)
+    if (!scanRaw(rawRead(LEGACY_KEYS.notes), false) || !scanRaw(rawRead(LEGACY_KEYS.hist), true)) return null; }
   for (const f of allPhotoIds()) owners.add(f);
   for (const op of photoOps()) owners.add(op.photo); // a pending operation's image is owned until the operation resolves
   return owners;
@@ -898,12 +907,16 @@ let photoReclaimRunning = false;
   photoReclaimRunning = true;
   try {
     await recoverPhotoOps(); // pending operations resolve before any file is judged
+    /** @type {Map<string,Blob>|null} */ let all = null;
+    if (sweep) { all = await phGetAll(); if (!all) return; } // the inventory is taken FIRST: a file attached after it is never targeted this round
     const owners = await photoOwnersScan();
     if (!owners) return; // an incomplete scan defers everything: nothing is deleted on partial evidence
+    const owners2 = await photoOwnersScan(); // ownership is proven twice, back to back: a reference persisted between the scans keeps its file
+    if (!owners2) return;
     const targets = new Set(photoOrphanQueue());
-    if (sweep) { const all = await phGetAll(); if (!all) return; for (const id of all.keys()) targets.add(id); } // the boot sweep judges every stored file, not just the queued ones
+    if (all) for (const id of all.keys()) targets.add(id); // the boot sweep judges every stored file, not just the queued ones
     const done = /** @type {string[]} */ ([]);
-    for (const id of targets) { if (!owners.has(id)) { if (await phDel(id)) done.push(id); } }
+    for (const id of targets) { if (!owners.has(id) && !owners2.has(id)) { if (await phDel(id)) done.push(id); } }
     if (done.length) { const left = photoOrphanQueue().filter(id => !done.includes(id));
       if (left.length) { if (!lsSet(PHOTO_ORPHANS_KEY, JSON.stringify(left))) { /* the unpruned queue is re-judged next run */ } } else lsDel(PHOTO_ORPHANS_KEY); }
   } finally { photoReclaimRunning = false; }
@@ -1706,7 +1719,7 @@ const GPS_JUMP_M = 75;
 const GPS_CONFIRM_MS = 1000; // a confirming fix must be measured at least this long after the candidate: one measurement delivered twice confirms nothing
 const GPS_GAP_MS = 10000; // a far fix measured this long after the last one is a reacquisition, not travel: it must confirm like one
 const GPS_SPEED_MPS = 30; // faster than any real travel between fixes: a farther leg in less time is a jump, not a drive
-let recCand = /** @type {{ll:number[], stamp:number}|null} */ (null); // a displaced position awaiting independent confirmation: it earns nothing until a later fix agrees with it
+let recCand = /** @type {{ll:number[], stamp:number, acc:number}|null} */ (null); // a displaced position awaiting independent confirmation: it earns nothing until a later fix agrees with it
 let gpsRunSeen = 0; // the run the anchor and pending evidence belong to: a different run lapses both at its first fix
 let recUnc = false; // uncertainty from a weak fix or suspect leg: while it stands, displacement must prove itself
 let lastGoodAcc = 0; // the committed anchor's reported accuracy: the return envelope reads both fixes' accuracy, not one
@@ -2146,19 +2159,19 @@ function acceptFix(pos) {
         const commit = () => { lastGood = { ll, at: now }; lastGoodTs = stamp; lastGoodAcc = acc; };
         if (recCand) {
           if (dA <= envelope) { recCand = null; recUnc = false; commit(); } // a return to the anchor cancels the excursion: nothing it touched is recorded
-          else if (distM(recCand.ll, ll) > GPS_JUMP_M || stamp - recCand.stamp > 10000) { recCand = { ll, stamp }; pending = true; } // a different or stale candidate replaces the old one, still unproven
-          else if (distM(recCand.ll, ll) <= GPS_JUMP_M && stamp > recCand.stamp) {
-            if (stamp - recCand.stamp >= GPS_CONFIRM_MS) boundary = true; // timed agreement: the position is real, the path is not; the commit lands after the segment save
-            else pending = true; // one measurement delivered twice confirms nothing
-          }
-          else pending = true;
+          else if (stamp <= recCand.stamp) pending = true; // a duplicate or backward stamp confirms nothing and replaces nothing
+          else if (stamp - recCand.stamp > 10000) { recCand = { ll, stamp, acc }; pending = true; } // a stale candidate is replaced, still unproven
+          else if (stamp - recCand.stamp >= GPS_CONFIRM_MS
+            && distM(recCand.ll, ll) <= GPS_SPEED_MPS * (stamp - recCand.stamp) / 1000 + acc + recCand.acc) boundary = true; // reachable from the candidate at a plausible speed: real travel, confirmed
+          else if (distM(recCand.ll, ll) > GPS_SPEED_MPS * (stamp - recCand.stamp) / 1000 + acc + recCand.acc) { recCand = { ll, stamp, acc }; pending = true; } // unreachable from the candidate: a new displacement to prove
+          else pending = true; // reachable but too soon: agreement needs its own second
         }
         else if (dA <= envelope) {
           if (dtA > 0) { recUnc = false; commit(); }
           else { lastGood = { ll, at: now }; lastGoodAcc = acc; } // a stale-stamped fix at the anchor confirms the position; it never rewinds the measurement clock
         }
         else if (recUnc || dA > GPS_JUMP_M || dA * 1000 > GPS_SPEED_MPS * dtA || (dtA >= GPS_GAP_MS && dA > envelope)) {
-          recCand = { ll, stamp }; recUnc = true; pending = true; } // displacement under doubt, past the radius, at impossible speed, or across a gap must prove itself
+          recCand = { ll, stamp, acc }; recUnc = true; pending = true; } // displacement under doubt, past the radius, at impossible speed, or across a gap must prove itself
         else commit();
       }
     }
@@ -2195,13 +2208,21 @@ function acceptFix(pos) {
   if (inB) offRouteArmed = true;
   // route data is recorded ONLY by a clean's GPS - the Locate view-only watch never writes trail or coverage
   if (runStart && gpsFromRun && acc <= GPS_ACCURACY_M && !pending) {
-    if (boundary) {
-      // Commit the export/reload boundary before appending a point on the far side of the gap.
-      const sec = Math.floor(now / 1000);
-      if ((RUNDIST.cur.end && RUNDIST.cur.end[2] >= sec) || (trail.length && trail[trail.length - 1][2] >= sec)) return;
-      if (!saveSess(sec).ok) return; // the candidate stays uncommitted on either refusal: the next agreeing fix retries the boundary whole
+    if (boundary && recCand) {
+      // The boundary sits at the candidate's own second: the confirmed candidate opens the new segment as its first point.
+      const cand = recCand;
+      const taken = (/** @type {number} */ s) => (RUNDIST.cur.end && RUNDIST.cur.end[2] >= s) || (trail.length && trail[trail.length - 1][2] >= s);
+      let sec = Math.floor(cand.stamp / 1000), startAtCand = true;
+      if (taken(sec)) { sec = Math.floor(now / 1000); startAtCand = false; } // the candidate's second is already recorded: the segment opens at the confirming fix instead
+      if (taken(sec)) { recCand = { ll, stamp, acc }; return; } // both seconds taken: the confirming fix becomes the new candidate
+      if (!saveSess(sec).ok) return; // the candidate stays uncommitted on a failed save: the next agreeing fix retries the boundary whole
       recCand = null; recUnc = false; kfRec = null;
-      lastGood = { ll, at: now }; lastGoodTs = stamp; lastGoodAcc = acc; // the deferred commit: the anchor moves only with the saved boundary behind it; the filter re-seeds at the confirming fix
+      lastGood = { ll, at: now }; lastGoodTs = stamp; lastGoodAcc = acc; // the deferred commit: the anchor moves only with the saved boundary behind it
+      if (startAtCand) {
+        const crec = kfStep(null, cand.ll, cand.acc, cand.stamp); kfRec = crec.st; // the filter re-seeds at the candidate: its point is the measured position, never a blend
+        const cPt = /** @type {TrailPoint} */ ([+crec.est[0].toFixed(6), +crec.est[1].toFixed(6), sec]);
+        RUNDIST.record(cPt); trail.push(cPt); markDirty('trail'); coverFix(crec.est);
+      }
     }
     // a stopped fix records nothing; coverage still runs, and the next fix measures from the last recorded point
     const stillFix = typeof speed === 'number' && speed >= 0 && speed < GPS_STILL_MPS;

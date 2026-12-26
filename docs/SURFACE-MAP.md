@@ -26,9 +26,12 @@ commits a draft. Everything else is below the surface: route
 generation + revision fencing on every durable writer (the
 cross-tab witness reconciles only against a fresh store read,
 and photo reclamation defers while the route inventory is
-incomplete), durable
+incomplete; the sweep inventories files before scanning and
+proves ownership twice), durable
 photo-delete operations with a global ownership reclaimer,
-the GPS recording decision (display smoothing unchanged), and
+the GPS recording decision (display smoothing unchanged;
+a confirmed displacement opens its segment at the candidate
+fix itself, and sustained fast travel keeps recording), and
 the offline pack assessment (the download completion line now
 also names refreshed vs kept-from-before counts, in the same
 line and style; the download also refuses a response declared

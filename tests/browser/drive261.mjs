@@ -241,6 +241,10 @@ await ev2(`(async () => {
   return true;
 })()`);
 
+ok('R1 setup: the replacement is visible in the stale tab before it acts',
+  await poll(`(() => { try { const p = JSON.parse(lsGet(routeKeys('tabtest').notes) || '{}'); const t = ((p['Main St'] || [])[0] || {}).text;
+    return t === 'replacement note' && (JSON.parse(lsGet('snowroute.v2.instreg') || '{}')).tabtest === 'genB'; } catch { return false; } })()`, 15000));
+
 const r1a = await J(`(() => {
   const stale = activeInstanceStale();
   const r = setNoteText('Main St', 'tab1 stale edit');

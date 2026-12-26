@@ -11685,6 +11685,30 @@
    "red": "drive261 FAILs on the baseline tree (BROWSER TESTS: FAIL; the detailed earlier run of the same drive read 9/29 - no B1 disclosure, the local photo zeroed, the stale tab's edit and flush landing over the replacement, the O1 maintenance page replacing the working pack entry)",
    "green": "drive261 passes 29/29 on the repaired tree, including a run under a 3-worker CPU load",
    "issued": "2026-12-26 repair-plan-1347 receipts refresh"
+  },
+  {
+   "id": "repair1347-drive261-historical-r3",
+   "check": "tests/browser/drive261.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/drive261.mjs": "5604af94ec5e243517974c3b08f92a36b1d9efc194a59403487cc9f5dc851288"
+   },
+   "mutation": "the current drive261 file (with the cross-tab settle poll) copied unchanged into the pre-fix tree (91b11428, Beta 1.346, assembled from its own parts)",
+   "red": "drive261 FAILs on the baseline tree (BROWSER TESTS: FAIL, 21 failed-check lines of 30): no B1 disclosure, the local photo zeroed, the stale tab's edit and flush landing over the replacement, the O1 maintenance page replacing the working pack entry, and the R1 setup poll itself timing out (no witness registry exists there)",
+   "green": "drive261 passes 30/30 on the repaired tree in three consecutive runs",
+   "issued": "2026-12-26 repair-plan-1347 receipts refresh 2"
+  },
+  {
+   "id": "repair1347-note-entry-seats-historical",
+   "check": "tests/proof/proof-note-entry-seats.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/proof/proof-note-entry-seats.mjs": "e9f1a9ad9703665c4f6a9496d16d4b7578e2b6cbd7a126e24de39fb2161a3e03"
+   },
+   "mutation": "the current proof file copied unchanged into the pre-fix tree (91b11428, Beta 1.346)",
+   "red": "proof-note-entry-seats cannot run on the baseline tree: setNoteText there has no persistedNoteText seat, so the extraction the proof now composes is absent - and the behaviour it pins (a failed edit being blessed by a later no-change commit) is exactly the pre-fix shape",
+   "green": "proof-note-entry-seats passes on the repaired tree, including the four persisted-note checks: a true no-change writes nothing, a failed save reports failure, re-committing the failed edit retries, and the retry lands when the store recovers",
+   "issued": "2026-12-26 repair-plan-1347 receipts refresh 2"
   }
  ]
 }

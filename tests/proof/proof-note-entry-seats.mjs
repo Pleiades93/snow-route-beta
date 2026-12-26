@@ -14,10 +14,14 @@ const app3 = readFileSync('parts/app3.js', 'utf8');
 
 const ctx = vm.createContext({});
 vm.runInContext('let notes = {};\n'
-  + 'let __saveOk = true, __stale = false;\n'
-  + 'const saveAllWarned = () => __saveOk ? { ok: true, failedKey: null, retryPending: false } : { ok: false, failedKey: \'k.notes\', retryPending: false };\n'
+  + 'let __saveOk = true, __stale = false, __saveCalls = 0;\n'
+  + 'const saveAllWarned = () => { __saveCalls++; return __saveOk ? { ok: true, failedKey: null, retryPending: false } : { ok: false, failedKey: \'k.notes\', retryPending: false }; };\n'
   + 'let activeRoute = { id: \'5w\' };\n'
   + 'const activeInstanceStale = () => __stale;\n'
+  + 'const __slots = new Map();\n'
+  + 'const lsGet = k => __slots.has(k) ? __slots.get(k) : null;\n'
+  + 'const routeKeys = id => ({ notes: \'k.notes\' });\n'
+  + 'const parseJ = (s, d) => { try { const v = JSON.parse(s); return v == null ? d : v; } catch { return d; } };\n'
   + 'const __clears = [], __stashes = [];\n'
   + 'const clearStaleNoteDraft = (id, n) => { __clears.push([id, n]); };\n'
   + 'const stashStaleNoteDraft = (id, n, t) => { __stashes.push([id, n, t]); };\n'
@@ -25,10 +29,13 @@ vm.runInContext('let notes = {};\n'
   + extractFn(app3, 'function isNoteEntry(') + '\n'
   + extractFn(app3, 'function noteEntry(') + '\n'
   + extractFn(app3, 'function noteTextOf(') + '\n'
+  + extractFn(app3, 'function persistedNoteText(') + '\n'
   + extractFn(app3, 'function setNoteText(') + '\n'
   + 'this.__seat = (n, v) => { notes = { [n]: v }; };\n'
   + 'this.__notes = () => notes;\n'
   + 'this.__save = (ok, stale) => { __saveOk = ok; __stale = stale; };\n'
+  + 'this.__persist = (n, text) => { __slots.set(\'k.notes\', JSON.stringify(text == null ? {} : { [n]: [{ k: \'note\', at: \'2026-01-05T09:05:00.000Z\', text }] })); };\n'
+  + 'this.__saveCalls = () => __saveCalls;\n'
   + 'this.__clears = () => __clears; this.__stashes = () => __stashes;\n'
   + 'this.__entry = noteEntry; this.__set = setNoteText;', ctx);
 const seat = ctx.__seat, notesNow = ctx.__notes;
@@ -73,6 +80,21 @@ check('a refused empty edit on a stale instance clears nothing and stashes nothi
   JSON.stringify(ctx.__clears()) === JSON.stringify([])
   && ctx.__stashes().length === 1);
 ctx.__save(true, false);
+
+// 1.347 (Codex round): the no-change shortcut reads the PERSISTED note, not memory alone
+seat('E', [{ k: 'note', at: '2026-01-05T09:05:00.000Z', text: 'old' }]);
+ctx.__persist('E', 'old');
+const callsBefore = ctx.__saveCalls();
+check('a true no-change commit writes nothing and reports success',
+  setNoteText('E', 'old').ok === true && ctx.__saveCalls() === callsBefore);
+ctx.__save(false, false);
+check('a failed save reports failure', setNoteText('E', 'edited').ok === false);
+const callsAfterFail = ctx.__saveCalls();
+const retry = setNoteText('E', 'edited'); // memory agrees with the text; the slot does not
+check('re-committing a failed edit retries the save instead of blessing it',
+  retry.ok === false && ctx.__saveCalls() === callsAfterFail + 1);
+ctx.__save(true, false);
+check('the retry lands when the store recovers', setNoteText('E', 'edited').ok === true);
 
 console.log(fails ? `proof-note-entry-seats: ${fails} FAIL` : 'proof-note-entry-seats: PASS');
 process.exit(fails ? 1 : 0);

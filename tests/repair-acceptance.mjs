@@ -105,6 +105,8 @@ test('G1.3 trace families: slow plowing, stop-and-go, turning, gap, sustained dr
   assert.ok(gap.meters > 12 && gap.meters < 20, 'gap: no bridge across the silence, got ' + gap.meters);
   const drive = gpsRun(seq(0.00009, 20), 44.01); // ~10 m/s sustained
   assert.ok(drive.meters > 150, 'sustained driving: ' + drive.meters);
+  const fast = gpsRun(Array.from({ length: 11 }, (_, i) => [i * 5000, 44 + 0.0009 * i, 5]), 44.01); // ~100 m legs every 5 s: plausible speed, supra-threshold legs
+  assert.ok(fast.meters > 350 && fast.trail.length >= 6, 'sustained supra-threshold travel keeps recording: ' + fast.meters + ' m over ' + fast.trail.length + ' points');
   const jitter = []; for (let i = 0; i <= 20; i++) jitter.push([i * 1000, 44 + 0.000018 * i + (i % 2 ? 0.000135 : 0), 5]); // progress plus a 15 m side-to-side jitter
   const par = gpsRun(jitter, 44.01);
   assert.ok(par.meters > 20 && par.meters < 100, 'parallel jitter stays near the true path, got ' + par.meters);
