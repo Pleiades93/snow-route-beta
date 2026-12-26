@@ -1054,17 +1054,19 @@ $('xPre').addEventListener('click', async ev => {
     let packCache = null; try { packCache = await caches.open('snowroute-offline-v1'); } catch (e) { packCache = null; }
     let done = 0, nextU = 0;
     // budgeted at its only write path: weigh stored files per URL first, so re-downloads replace weight, never double-count
-    let capHit = false, packBytes = 0; const packSizes = new Map(); const storedSizes = packSizesLoad();
+    let capHit = false, packBytes = 0; const packSizes = new Map(); const keptSizes = new Map(); const storedSizes = packSizesLoad();
     if (packCache) { try { for (const req of await packCache.keys()) { // the weigh pass judges by the shared assessment: invalid is deleted and re-targeted; unreadable is kept and re-targeted
       let verdict = 'unreadable', sz0 = storedSizes.get(req.url);
       try { const r0 = await packCache.match(req); if (r0) { const b0 = await r0.blob(); verdict = await assessPackBody(req.url, b0);
         if (verdict === 'usable') sz0 = b0.size; } } catch (e) {} // a usable body is re-measured in hand: it outranks the persisted map
       if (verdict === 'invalid') { try { await packCache.delete(req.url); } catch (e) {} continue; }
-      if (verdict === 'usable' && sz0 !== undefined) { packSizes.set(req.url, sz0); packBytes += sz0; } } } catch (e) {} }
+      if (sz0 !== undefined) packBytes += sz0; // an unreadable entry keeps its persisted weight in the budget: its body still occupies the cache
+      if (verdict === 'usable' && sz0 !== undefined) packSizes.set(req.url, sz0);
+      else if (verdict === 'unreadable' && sz0 !== undefined) keptSizes.set(req.url, sz0); } } catch (e) {} }
     // prune what the manifest no longer names: orphans' weighed bytes otherwise block later downloads
     if (packCache && pruneProven) { const want = new Set(list.map(hrefOf));
-    try { for (const req of await packCache.keys()) { if (!want.has(req.url)) { try { if (await packCache.delete(req.url)) { packBytes -= packSizes.get(req.url) || 0;
-    packSizes.delete(req.url);
+    try { for (const req of await packCache.keys()) { if (!want.has(req.url)) { try { if (await packCache.delete(req.url)) { packBytes -= packSizes.get(req.url) ?? keptSizes.get(req.url) ?? 0;
+    packSizes.delete(req.url); keptSizes.delete(req.url);
     } } catch (e) {} } } } catch (e) {} } // the prune runs only under the pruneProven gate computed above the manifest: an unproven registration read preserves the cache whole
     // a retry fetches only census-missing entries; a complete pack's press stays the full refresh
     const missing = list.filter(u => !packSizes.has(hrefOf(u)));

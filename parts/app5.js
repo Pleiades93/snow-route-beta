@@ -233,7 +233,8 @@ async function migratePack() { let migRelease = noop; // the move, honestly: onl
     for (const u of list) { // presence is not possession: an entry counts only when the shared assessment calls it usable
       const existing = await oc.match(u);
       if (existing && (await assessPackBody(u, await existing.blob())) === 'usable') continue;
-      if (existing) { try { await oc.delete(u); } catch (e) {} liveUrls.delete(hrefOf(u)); sizeMap.delete(hrefOf(u)); } // an invalid entry is removed before its replacement is judged
+      if (existing) { try { await oc.delete(u); } catch (e) {} const exSz = sizeMap.get(hrefOf(u)); if (exSz !== undefined) migBytes -= exSz;
+        liveUrls.delete(hrefOf(u)); sizeMap.delete(hrefOf(u)); } // an invalid entry is removed before its replacement is judged, and its weight leaves the budget with it
       const hit = await tc.match(u);
       if (!hit) continue; // exists in neither cache - nothing to migrate (a re-download rebuilds the pack directly)
       let hSz = -1, hitBlob = null;

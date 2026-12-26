@@ -11745,6 +11745,42 @@
    "red": "drive261 FAILs on the baseline tree (BROWSER TESTS: FAIL): no B1 disclosure, the local photo zeroed, the stale tab's edit and flush landing over the replacement, the lost photo NOT recovered by its backup (staged beside the resident reference and dropped by the merge), the O1 maintenance page replacing the working pack entry",
    "green": "drive261 passes 33/33 on the repaired tree",
    "issued": "2026-12-26 repair-plan-1347 receipts refresh 5"
+  },
+  {
+   "id": "repair1347-c01-budget-historical",
+   "check": "tests/proof/proof-pack-cache-c01.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/proof/proof-pack-cache-c01.mjs": "1d552c431d535bd9700cc082df3e4b2433095a6c29c5c2f2948de70bd870b164"
+   },
+   "mutation": "the current proof file copied unchanged into the pre-fix tree (91b11428, Beta 1.346)",
+   "red": "proof-pack-cache-c01 crashes on the baseline tree (its worlds extract assessPackBody, which does not exist there); on the round's own first head the new scenario 7 also fails behaviourally - an unreadable entry's retained weight did not bind the budget, so the newcomer was stored past the cap",
+   "green": "proof-pack-cache-c01 passes on the repaired tree, including scenario 7: the unreadable entry is retained and its persisted weight keeps the 200-byte newcomer out",
+   "issued": "2026-12-26 repair-plan-1347 receipts refresh 6"
+  },
+  {
+   "id": "repair1347-audit03-migration-historical",
+   "check": "tests/proof/proof-audit-03.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/proof/proof-audit-03.mjs": "a7a8bea6c87577d8bbd7436db4886c24b4e5f219bc9487cf4735254155c3c997"
+   },
+   "mutation": "the current proof file copied unchanged into the pre-fix tree (91b11428, Beta 1.346)",
+   "red": "proof-audit-03 crashes on the baseline tree (assessPackBody extraction absent); on the round's own first head its new migration scenario also fails - the deleted invalid entry kept charging the budget and the usable replacement was refused",
+   "green": "proof-audit-03 passes on the repaired tree, including the weight-release scenario (600 valid + 250 invalid deleted + 250 replacement fits the 1000 cap)",
+   "issued": "2026-12-26 repair-plan-1347 receipts refresh 6"
+  },
+  {
+   "id": "repair1347-audit03-migration-historical-r2",
+   "check": "tests/proof/proof-audit-03.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/proof/proof-audit-03.mjs": "8380490ccafcb4c43f5cb5b5194b0fd5df40ea4a6fff8980b6d5d1f73b4ee40d"
+   },
+   "mutation": "the current proof file copied unchanged into the pre-fix tree (91b11428, Beta 1.346)",
+   "red": "proof-audit-03 crashes on the baseline tree (assessPackBody extraction absent); on the round's own first head its migration weight-release scenario also fails - the deleted invalid entry kept charging the budget and the usable replacement was refused",
+   "green": "proof-audit-03 passes on the repaired tree, including the weight-release scenario (600 valid + 250 invalid deleted + 250 replacement fits the 1000 cap)",
+   "issued": "2026-12-26 repair-plan-1347 receipts refresh 7"
   }
  ]
 }

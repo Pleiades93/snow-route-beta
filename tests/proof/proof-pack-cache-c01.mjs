@@ -285,4 +285,24 @@ async function runScenario(stored, seeds = [A, G, ORPHAN]) {
   storedMapRaw = null; failBlobFor = null;
 }
 
+// Scenario 7 (1.347, Codex round 7): an entry unreadable at the weigh pass keeps its persisted weight in the budget
+{
+  stores.clear();
+  const pack = await fakeCaches.open('snowroute-offline-v1');
+  const unreadable = { size: 1000, clone() { return unreadable; }, async blob() { throw new Error('rig: body unreadable'); } };
+  await pack.put(A, unreadable); // a 1000-byte entry (cap 1200) whose body cannot be read this press
+  await pack.put(G, makeResponse(SIZES[new URL(G).href]));
+  storedMapRaw = JSON.stringify({ [new URL(A).href]: 1000, [new URL(G).href]: 50 });
+  failBlobFor = new URL(A).href; // the refresh of A also fails to produce a readable body
+  lsWrites.length = 0; lsDels.length = 0; callOrder.length = 0; elements.xPreStat.textContent = '';
+  sandbox.preloadRunning = false;
+  sandbox.upGetAll = async () => ({ 'route-a': { __tiles: [A, G, C] } });
+  opsLog.length = 0;
+  await harness.click();
+  const remaining = (await pack.keys()).map(r => r.url);
+  check('the unreadable entry is retained, never replaced by its failed refresh', remaining.includes(new URL(A).href));
+  check('the retained weight binds the budget: the 200-byte newcomer does not fit beside it and is not stored', !remaining.includes(new URL(C).href));
+  storedMapRaw = null; failBlobFor = null;
+}
+
 if (failures > 0) process.exit(1);

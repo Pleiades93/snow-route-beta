@@ -50,6 +50,29 @@ assert.equal(releases, 4);
 
 console.log('PASS: migration preserves unproven tiles and prunes verified orphans');
 
+// 1.347 (Codex round 7): deleting an invalid entry releases its weight before the replacement is judged
+{
+  const BAD = 'https://example.org/bad';
+  const goodBody = new Blob([new Uint8Array(250).fill(2)]);
+  const badBody = new Blob(['<html>' + 'x'.repeat(236) + '</html>']); // 250 bytes of maintenance page
+  const knownBody = new Blob([new Uint8Array(600).fill(1)]);
+  boot.state = 'done';
+  stored = { 'route-a': { url: known }, 'route-b': { url: BAD } };
+  registered = [known, BAD];
+  tiles.clear(); tiles.add(known); tiles.add(BAD);
+  let badReads = 0;
+  const puts = [];
+  cache.put = async (url) => { puts.push(url.url || url); };
+  cache.match = async url => { const u = url.url || url;
+    if (u === BAD) { badReads++; return new Response(badReads <= 2 ? badBody : goodBody); } // census + existing-check reads see the pack's invalid copy; the tiles-cache read sees the usable replacement
+    if (u === known) return new Response(knownBody);
+    return undefined; };
+  const healed = await run();
+  assert.equal(healed.ok, true, 'the replacement fits once the deleted entry stops charging the budget: ' + JSON.stringify(healed));
+  assert.deepEqual(puts, [BAD], 'the usable replacement was promoted into the pack: ' + JSON.stringify(puts));
+  console.log('PASS: migration releases a deleted entry\'s weight before judging its replacement');
+}
+
 const packState = extractFn(a, 'async function packState(');
 const bodyIsHtml = extractFn(a, 'async function bodyIsHtml(');
 const status = a.slice(a.indexOf('async function renderStatus('), a.indexOf('  // HEALTH - each row')) + '}';
