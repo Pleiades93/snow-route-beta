@@ -4,7 +4,7 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "4ae2a9cae14930c244b87f85f13e7caf2bc0eff0d65d0c6ba4763feaa90a5d45",
+  "subset_sha256": "4decf5833039eb956b8a0b90efd406654c3d95839877dff47629587448bfa002",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
@@ -19140,10 +19140,10 @@
   {
    "added": "2026-12-26",
    "file": "tests/browser/drive257.mjs",
-   "fix": "CI determinism round (2026-12-26): drive257's thrown-release springs are judged on a virtual rAF clock stepped in-page (__vstep in dragAndSettle), not on wall-clock setInterval sampling - the sampling was the 785 ms flake shape. If this fails, the spring checks are back on runner throughput.",
+   "fix": "CI determinism round (2026-12-26): drive257's thrown-release springs are judged on a virtual rAF clock stepped in-page (__vstep in dragAndSettle), not on wall-clock setInterval sampling - the sampling was the 785 ms flake shape. If this fails, the spring checks are back on runner throughput. The clock itself is the shared virtual-clock.mjs helper since the Codex fix on PR #385, and the recorder reads the rendered (computed) transform, not the inline target.",
    "fix_id": "ci-determinism-1346",
    "id": "determinism257-virtual-clock",
-   "pattern": "__vstep",
+   "pattern": "__vclock",
    "type": "grep_present"
   },
   {
@@ -19203,10 +19203,10 @@
   {
    "added": "2026-12-26",
    "file": "tests/browser/drive156.mjs",
-   "fix": "CI determinism round (2026-12-26): drive156's create-sheet transitions are sampled on a virtual rAF clock (__vstep156) - the real sampler read 5 frames over 1.17 s with zero intermediate heights on a starved rig. If this fails, frame witnessing is back.",
+   "fix": "CI determinism round (2026-12-26): drive156's create-sheet transitions are sampled on a virtual rAF clock (__vstep156) - the real sampler read 5 frames over 1.17 s with zero intermediate heights on a starved rig. If this fails, frame witnessing is back. The clock itself is the shared virtual-clock.mjs helper since the Codex fix on PR #385.",
    "fix_id": "ci-determinism-1346",
    "id": "determinism156-virtual-clock",
-   "pattern": "__vstep156",
+   "pattern": "__vclock",
    "type": "grep_present"
   },
   {

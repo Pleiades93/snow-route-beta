@@ -1,5 +1,6 @@
 import { launchDrive, finish, bootThrough, tapById } from './harness.mjs';
 import { scrubTransition } from './anim-clock.mjs';
+import { VIRTUAL_CLOCK_JS } from './virtual-clock.mjs';
 const { proc, send, S, ev, poll, sleep, consoleLog } = await launchDrive();
 await bootThrough(ev, poll);
 
@@ -92,22 +93,17 @@ const dragAndSettle = async (id, openExpr) => {
     return true; })()`);
   for (let i = 1; i <= 6; i++) { await touch('touchMove', [{ x: pt.x, y: pt.y + 60 + 35 * i, id: 31 }]); await sleep(16); }
   const frozenH = await J(`$('${id}').offsetHeight`);
-  // Virtual rAF: the spring is stepped on its own clock in exact 60 fps steps.
-  await ev(`(() => { const el = $('${id}'); const v = { q: [], now: performance.now(), rec: [] };
-    window.__vraf = v; window.__realRaf = window.requestAnimationFrame.bind(window); window.__realCancelRaf = window.cancelAnimationFrame.bind(window);
-    window.requestAnimationFrame = cb => { v.q.push(cb); return v.q.length; };
-    window.cancelAnimationFrame = id => { if (id >= 1 && id <= v.q.length) v.q[id - 1] = null; };
-    window.__vstep = (steps) => { const dt = 1000 / 60;
-      for (let k = 1; k <= steps; k++) { v.now += dt; const cbs = v.q.splice(0).filter(Boolean); for (const cb of cbs) cb(v.now);
-        const rawT = String(el.style.transform || '');
-        const ty = rawT.endsWith('px)') ? parseFloat(rawT.slice(11)) : (!el._spring && rawT.endsWith('%)') ? 1.05 * el.offsetHeight : 0);
-        v.rec.push({ st: (k - 1) * dt, ty, spr: !!el._spring, fin: !el._spring && rawT.endsWith('%)') }); }
-      return v.rec.length; };
+  // Virtual rAF, exact 60 fps steps: the recorder reads the
+  // RENDERED position (computed transform), never the inline target.
+  await ev(`(() => { const el = $('${id}'); window.__vrec = [];
+    window.__vclockSample = (k) => { const cs = getComputedStyle(el); const parts = cs.transform && cs.transform.startsWith('matrix(') ? cs.transform.slice(7, -1).split(',').map(Number) : null;
+      window.__vrec.push({ st: (k - 1) * (1000 / 60), ty: parts ? (parts[5] || 0) : 0, spr: !!el._spring, fin: !el._spring && cs.visibility === 'hidden' }); };
     return true; })()`);
+  await ev(VIRTUAL_CLOCK_JS);
   await touch('touchEnd', []);
   const tRel = await J(`performance.now()`);
-  await ev(`(() => { window.__vstep(80); window.requestAnimationFrame = window.__realRaf; window.cancelAnimationFrame = window.__realCancelRaf; return true; })()`);
-  const vrec = await J(`window.__vraf.rec`);
+  await ev(`(() => { window.__vclock.step(80); window.__vclock.restore(); return true; })()`);
+  const vrec = await J(`window.__vrec`);
   await poll(`!$('${id}').classList.contains('open') && getComputedStyle($('${id}')).visibility === 'hidden'`, 5000);
   await ev(`clearInterval(window.__srecT); true`);
   const rec = await J(`window.__srec`);

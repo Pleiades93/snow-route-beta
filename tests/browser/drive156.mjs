@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { startCreateRig, serveRepo, makeResults, finishCreate, sleep } from './harness-create.mjs';
+import { VIRTUAL_CLOCK_JS } from './virtual-clock.mjs';
 
 // Test-suite restructure (2026-11-09): drive157 + drive158 are absorbed
 // as appended own-rig segments at the tail of this file (see markers).
@@ -610,12 +611,6 @@ ok('158-A5 DESELECT REMOVES THE ROAD ENTIRELY (Beta 1.269): with a trim edit liv
 await ev2(`exitCreate()`);
 
 // ================= B: the one-object animation, frame by frame =================
-await ev2(`(() => { // the in-page frame sampler: records the ONE surface's box + background + opacity on every rAF while armed
-  window.__anim = { on: false, frames: [] };
-  window.__animStart = () => { const a = window.__anim; a.frames = []; a.on = true; const el = document.getElementById('createSheet'); const probe = document.createElement('div'); probe.style.background = 'var(--card-solid)'; document.body.appendChild(probe); const token = getComputedStyle(probe).backgroundColor; probe.remove(); const step = () => { if (!a.on) return; const r = el.getBoundingClientRect(); const cs = getComputedStyle(el); a.frames.push({ l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height, bg: cs.backgroundColor, op: parseFloat(cs.opacity), token, tm: performance.now() }); requestAnimationFrame(step); }; requestAnimationFrame(step); return true; };
-  window.__animStop = () => { window.__anim.on = false; return window.__anim.frames; };
-  return true;
-})()`);
 const verdict156 = (an, cond) => an.diag === 'INSUFFICIENT OBSERVATION' ? 'UNSETTLED' : cond; // a discontinuity stays a measured failure; a starved sampler is not one
 const analyse = (frames, from, to) => {
   const edges = ['l', 't', 'r', 'b'];
@@ -644,17 +639,14 @@ const analyse = (frames, from, to) => {
 const runTransition = async (trigger) => {
   await ev2(`(() => { const el = document.getElementById('createSheet'); const probe = document.createElement('div'); probe.style.background = 'var(--card-solid)';
     document.body.appendChild(probe); const token = getComputedStyle(probe).backgroundColor; probe.remove();
-    const v = { q: [], now: 0, rec: [] }; window.__v156 = v;
-    v.realRaf = window.requestAnimationFrame.bind(window); v.realCancel = window.cancelAnimationFrame.bind(window);
-    window.requestAnimationFrame = cb => { v.q.push(cb); return v.q.length; };
-    window.cancelAnimationFrame = id => { if (id >= 1 && id <= v.q.length) v.q[id - 1] = null; };
-    window.__vstep156 = (steps) => { const dt = 1000 / 60; for (let k = 1; k <= steps; k++) { v.now += dt; const cbs = v.q.splice(0).filter(Boolean); for (const cb of cbs) cb(v.now);
-      const r = el.getBoundingClientRect(); const cs = getComputedStyle(el);
-      v.rec.push({ l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height, bg: cs.backgroundColor, op: parseFloat(cs.opacity), token, tm: (k - 1) * dt }); }
-      window.requestAnimationFrame = v.realRaf; window.cancelAnimationFrame = v.realCancel; return v.rec; };
+    window.__v156rec = [];
+    window.__vclockSample = (k) => { const r = el.getBoundingClientRect(); const cs = getComputedStyle(el);
+      window.__v156rec.push({ l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height, bg: cs.backgroundColor, op: parseFloat(cs.opacity), token, tm: (k - 1) * (1000 / 60) }); };
     return true; })()`);
+  await ev2(VIRTUAL_CLOCK_JS);
   await trigger();
-  const frames = await J(`window.__vstep156(90)`);
+  await ev2(`(() => { window.__vclock.step(90); window.__vclock.restore(); return true; })()`);
+  const frames = await J(`window.__v156rec`);
   await settled();
   return frames;
 };

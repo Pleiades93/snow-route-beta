@@ -11493,6 +11493,42 @@
    "red": "with only the everHeld latch, that shape passes both A8e assertions - observed by inspection of the stub semantics on the first head; the observation that distinguishes it (held while fetches land) did not exist",
    "green": "drive123 19/19 PASS with the heldWhileRunning latch (the download fetch stub latches it whenever a fetch lands with the lock held and preloadRunning true, and A8e asserts it); the r4 re-pin differs from r3 only by a line wrap for the 240-char cap",
    "issued": "2026-12-26 ci-determinism-1346 codex-fix re-pin r4"
+  },
+  {
+   "id": "determinism257-rendered-clock-r4",
+   "check": "tests/browser/drive257.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive257.mjs": "5f781ddfc366ee5d1f8c39bdcfe4b46bb7ab8ab463dee3f3e31fd478df93ecfb"
+   },
+   "mutation": "SHEET_OMEGA 30 -> 12 in parts/app2.js (a slower spring than the shipped shape), rebuilt",
+   "red": "drive257 R-sheet and R-pace FAIL under the mutation (offAt 367 ms on the virtual clock against the 320 ms bound)",
+   "green": "drive257 17/17 PASS on the final tree with the shared virtual clock (virtual-clock.mjs) and the recorder reading the rendered computed transform, so a transform the sheet does not display cannot pass",
+   "issued": "2026-12-26 ci-determinism-1346 codex-fix-2 re-pin"
+  },
+  {
+   "id": "determinism156-virtual-clock-r4",
+   "check": "tests/browser/drive156.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive156.mjs": "59c20db8fe7975fe13da143d6c8693f9a4f5bdbcdc568960f8853db3c931ce09"
+   },
+   "mutation": "transitions judged by the pre-redesign real-rAF frame sampler (runTransition before this round)",
+   "red": "drive156 158-B3/B4 UNSETTLED-FAIL on this rig under the old sampler: 5 frames over 1.17 s with zero intermediate heights - the sampler starved, the app did not jump",
+   "green": "drive156 41/41 PASS on the final tree with the shared virtual clock (virtual-clock.mjs) stepping the morph in-page",
+   "issued": "2026-12-26 ci-determinism-1346 codex-fix-2 re-pin"
+  },
+  {
+   "id": "determinism257-rendered-clock-r5",
+   "check": "tests/browser/drive257.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive257.mjs": "1713f2238742f1761bc96468f3fa102151faa95c8eb7f47a86854ba50f5b1358"
+   },
+   "mutation": "SHEET_OMEGA 30 -> 12 in parts/app2.js (a slower spring than the shipped shape), rebuilt",
+   "red": "drive257 R-sheet and R-pace FAIL under the mutation (offAt 367 ms on the virtual clock against the 320 ms bound)",
+   "green": "drive257 17/17 PASS with the shared virtual clock and the rendered-position recorder; the r5 re-pin differs from r4 only by a comment trim for the 20-word cap",
+   "issued": "2026-12-26 ci-determinism-1346 codex-fix-2 re-pin r5"
   }
  ]
 }
