@@ -40,9 +40,9 @@ let runSnap=null,histOpen=false,cleanIdx=null,cleanDelArmed=false,cleanDelArmedA
 const $=()=>({classList:{add:noop}});
 const RUN={${extractFn(app3src, 'switchReset() {')}};
 for(const st of points){
-  const [dt,latitude,accuracy,speed=null,fixTime=dt]=st;
+  const [dt,latitude,accuracy,speed=null,fixTime=dt,lng=-79]=st;
   clock=1000000+dt;
-  acceptFix({timestamp:1000000+fixTime,coords:{latitude,longitude:-79,accuracy,speed,heading:null}});
+  acceptFix({timestamp:1000000+fixTime,coords:{latitude,longitude:lng,accuracy,speed,heading:null}});
 }
 trailSessions=saved;
 const meters=RUNDIST.cur.m;
@@ -75,6 +75,13 @@ test('G1.2 the verdict survives the no-weak-callback, duplicate-stamp and backwa
   assert.equal(+back.meters.toFixed(2), 0); assert.equal(side(back), false);
 });
 
+test('G1.2 a confirmed sub-threshold relocation opens its segment at the measured position, never a blend', () => {
+  const r = gpsRun([START, [1000, 44, 180], [2000, 44.0006, 5], [3500, 44.0006, 5]], 44.0003); // weak fix, then two agreeing fixes 1.5 s apart
+  assert.equal(+r.meters.toFixed(2), 0, 'the relocation leg is never priced');
+  assert.equal(side(r), false, 'no coverage at the never-measured intermediate latitude');
+  assert.ok(r.trail.some(p => p[0] === 44.0006), 'the new segment records the confirming fix itself');
+});
+
 test('G1.2 a genuine relocation confirms as a new segment: post-move travel counts, the jump never does', () => {
   const dLat = 44.0006;
   const r = gpsRun([START, [12000, dLat, 5], [13500, dLat, 5], [14500, dLat + 0.00004, 5], [15500, dLat + 0.00004, 5]], dLat + 0.001);
@@ -88,10 +95,12 @@ test('G1.3 trace families: slow plowing, stop-and-go, turning, gap, sustained dr
   assert.ok(plow.meters > 25 && plow.meters < 36, 'plowing: ' + plow.meters);
   const stopGo = gpsRun([[0, 44, 5], [1000, 44.000045, 5], [2000, 44.000045, 5], [12000, 44.000045, 5, 0], [13000, 44.00009, 5], [14000, 44.00009, 5]], 44.01);
   assert.ok(stopGo.meters > 7 && stopGo.meters < 13, 'stop-and-go: ' + stopGo.meters);
-  const turnPts = []; for (let i = 0; i <= 10; i++) turnPts.push([i * 1000, 44 + 0.000018 * i, 5]);
-  for (let i = 1; i <= 10; i++) turnPts.push([(10 + i) * 1000, 44.00018, 5]); // east then north, ~2 m steps
+  const turnPts = []; for (let i = 0; i <= 10; i++) turnPts.push([i * 1000, 44, 5, null, i * 1000, -79 + 0.000025 * i]); // leg 1: east, ~2 m steps
+  for (let i = 1; i <= 10; i++) turnPts.push([(10 + i) * 1000, 44 + 0.000018 * i, 5, null, (10 + i) * 1000, -78.99975]); // leg 2: north from the corner
   const turn = gpsRun(turnPts, 44.01);
-  assert.ok(turn.meters > 15 && turn.meters < 26, 'turning: ' + turn.meters);
+  assert.ok(turn.meters > 30 && turn.meters < 48, 'turning: both legs count, got ' + turn.meters);
+  const lastPt = turn.trail[turn.trail.length - 1];
+  assert.ok(lastPt && lastPt[0] > 44.00015 && lastPt[1] > -78.9998, 'the recorded path ends past the corner on both axes: ' + JSON.stringify(lastPt));
   const gap = gpsRun([[0, 44, 5], [5000, 44.00009, 5], [40000, 44.00027, 5], [41500, 44.00027, 5], [42500, 44.00031, 5], [43500, 44.00031, 5]], 44.01);
   assert.ok(gap.meters > 12 && gap.meters < 20, 'gap: no bridge across the silence, got ' + gap.meters);
   const drive = gpsRun(seq(0.00009, 20), 44.01); // ~10 m/s sustained
@@ -351,6 +360,19 @@ test('R1.3 a no-change commit writes nothing, a landed save keeps the draft, a f
   assert.ok(d2 && d2.text === 'fenced words' && d2.gen === 'g1', 'the draft carries the generation it was written against');
 });
 
+test('R1.5 a re-run of initUserPacks never overwrites a newer witness with a stale in-memory generation', async () => {
+  const w = makeRoutesWorld();
+  const G1 = { ...structuredClone(OLD_PACK), gen: 'g1' };
+  w.db.set('north', structuredClone(G1));
+  await w.init();
+  assert.equal(JSON.parse(w.slots.get('snowroute.v2.instreg') || '{}').north, 'g1', 'the first boot reconciles the witness to g1');
+  const G2 = { ...structuredClone(NEW_PACK), gen: 'g2' };
+  w.db.set('north', structuredClone(G2)); // another tab replaced the route and announced g2
+  w.slots.set('snowroute.v2.instreg', JSON.stringify({ north: 'g2' }));
+  await w.init(); // this tab re-runs boot registration; its in-memory pack is still g1
+  assert.equal(JSON.parse(w.slots.get('snowroute.v2.instreg') || '{}').north, 'g2', 'the re-run leaves the newer witness standing');
+});
+
 // ================= Photos world (the stage-photos shape, fault-injectable) =================
 function photoMachinerySeg() { // on the pre-fix tree the machinery is absent: inert stubs keep the controls runnable
   const source = readFileSync('parts/app3.js', 'utf8');
@@ -374,6 +396,7 @@ function makePhotosWorld(shared, shouldFault) {
     const flagStorage = () => {}, showBanner = (...a) => banners.push(a);
     const markDirty = () => {}, markClean = () => {};
     const PERSIST = { fenced: () => false };
+    let upStoreComplete = true; // the world models a boot whose store read completed
     const activeInstanceStale = () => false;
     const HIST = { current: () => true, pending: false, save: () => true };
     const BOARD = { serialiseLive: () => ({ sides: 's', done: 'd', times: 't', via: 'v', cov: 'c' }) };
@@ -404,6 +427,7 @@ function makePhotosWorld(shared, shouldFault) {
     ${photoMachinerySeg()}
     ${section('app3', 'async function deleteLivePhoto(')}
     return { del: deleteLivePhoto, recover: recoverPhotoOps, reclaim: runPhotoReclaim, LS, phDelCalls,
+      setStoreComplete: v => { upStoreComplete = v; },
       setNotes: o => { notes = o; }, getNotes: () => notes };
   `);
   return init(slots, banners, photoStore, shouldFault);
@@ -479,4 +503,18 @@ test('P1.2 recovery is idempotent across ops and never touches another operation
   await w3.reclaim();
   assert.equal(JSON.stringify([...shared.slots.entries()].sort()), slotsAfter, 'a second recovery changes nothing');
   assert.equal(w3.phDelCalls.length, 0, 'a second recovery deletes nothing');
+});
+
+test('P2.3 an incomplete route inventory defers reclamation: nothing is deleted on partial evidence', async () => {
+  const { shared, w } = seededPhotos(() => () => false);
+  shared.photoStore.set('orphan', new Blob(['x']));
+  shared.slots.set('snowroute.v2.photoorphans', JSON.stringify(['orphan']));
+  w.setStoreComplete(false); // the boot store read failed: store-only routes are unlisted and unscanned
+  await w.reclaim(true);
+  assert.equal(shared.photoStore.has('orphan'), true, 'the ownerless file is kept while the inventory is incomplete');
+  assert.equal(w.phDelCalls.length, 0, 'no deletion is attempted on partial evidence');
+  w.setStoreComplete(true);
+  await w.reclaim(true);
+  assert.equal(shared.photoStore.has('orphan'), false, 'once the inventory is complete the ownerless file is reclaimed');
+  assert.equal(shared.photoStore.has('p1'), true, 'the referenced file survives both passes');
 });

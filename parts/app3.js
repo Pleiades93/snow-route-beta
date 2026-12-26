@@ -787,7 +787,7 @@ function setNoteText(n, txt) {
   return r;
 }
 /** @param {string} n @param {AppElement} ta @returns {AppElement|null} */
-function buildDraftRecovery(n, ta) { // the draft's one seat in the editor: shown, never seated; Use draft is explicit
+function buildDraftRecovery(n, ta) { // the draft's one seat in the editor: shown, never seated
   if (!activeRoute) return null;
   const d = peekStaleNoteDraft(/** @type {string} */ (activeRoute.id), n);
   if (!d) return null;
@@ -810,7 +810,7 @@ function flagText(n) { return textOf(notes[n]).map(entryLine).join('; '); } // p
 let noteFor = /** @type {string|null} */ (null);
 /** @param {string} name @returns {void} */
 function openNote(name) { noteFor = name; $('noteTitle').textContent = dispName(name);
-  $('noteText').value = noteTextOf(name); // the editor opens on the saved note: a quarantined draft is offered below, never seated
+  $('noteText').value = noteTextOf(name); // the editor opens on the saved note; the draft is offered below
   const old = $('noteModal').querySelector('.phSec'); if (old) old.remove(); // the section rebuilds per open, for this street
   const oldRec = $('noteModal').querySelector('.draftRec'); if (oldRec) oldRec.remove();
   const card = $('noteModal').querySelector('.card');
@@ -836,7 +836,7 @@ function allPhotoIds() { // every photo id referenced live or archived: a file i
   for (const h of history) if (h && h.notes) for (const n of Object.keys(h.notes)) for (const f of photoRefs(h.notes[n])) used.add(f.id);
   return used;
 }
-const PHOTO_ORPHANS_KEY = 'snowroute.v2.photoorphans'; // ids whose last known reference is gone: their bytes wait here for a global ownership proof, never an edit-path guess
+const PHOTO_ORPHANS_KEY = 'snowroute.v2.photoorphans'; // ids awaiting a global ownership proof, never an edit-path guess
 const PHOTO_OPS_KEY = 'snowroute.v2.photoops'; // photo deletions in flight: the durable record a restart reconciles before any cleanup runs
 /** @returns {string[]} */
 function photoOrphanQueue() { const v = parseJ(lsGet(PHOTO_ORPHANS_KEY), []); return Array.isArray(v) ? v.filter(isStrVal) : []; }
@@ -874,6 +874,7 @@ function photoOpRefPersisted(routeId, raw, op) { // does the persisted record st
   if (keep.length !== ops.length || true) savePhotoOps(keep) /* write-safe: re-running recovery is idempotent, so a lost write only repeats it */;
 }
 /** @returns {Promise<Set<string>|null>} */ async function photoOwnersScan() { // every reference on the phone, or null when any read fails
+  if (!upStoreComplete) return null; // a failed boot store read leaves store-only routes unlisted: their slots are unscanned, so nothing is provable
   const owners = new Set();
   /** @param {any} notesObj @returns {void} */
   const scanNotes = (notesObj) => { if (notesObj && typeof notesObj === 'object') for (const n of Object.keys(notesObj)) for (const f of photoRefs(notesObj[n])) owners.add(f.id); };
@@ -2199,7 +2200,8 @@ function acceptFix(pos) {
       const sec = Math.floor(now / 1000);
       if ((RUNDIST.cur.end && RUNDIST.cur.end[2] >= sec) || (trail.length && trail[trail.length - 1][2] >= sec)) return;
       if (!saveSess(sec).ok) return; // the candidate stays uncommitted on either refusal: the next agreeing fix retries the boundary whole
-      recCand = null; recUnc = false; lastGood = { ll, at: now }; lastGoodTs = stamp; lastGoodAcc = acc; // the deferred commit: the anchor moves only with the saved boundary behind it
+      recCand = null; recUnc = false; kfRec = null;
+      lastGood = { ll, at: now }; lastGoodTs = stamp; lastGoodAcc = acc; // the deferred commit: the anchor moves only with the saved boundary behind it; the filter re-seeds at the confirming fix
     }
     // a stopped fix records nothing; coverage still runs, and the next fix measures from the last recorded point
     const stillFix = typeof speed === 'number' && speed >= 0 && speed < GPS_STILL_MPS;

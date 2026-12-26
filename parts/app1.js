@@ -869,7 +869,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
   return s; }
 /** @returns {number} */ function totalWorkM() { let s = 0; for (const n of STREETNAMES) s += STRETCH[n].total * 2; return s; }
 /** @returns {string} */ function serialiseNotes() { return JSON.stringify({ ...notesAside, ...notes }); }
-let slotRevSeen = 0; // the slot revision this session loaded: saveAll writes only on top of it, never blindly over another session's write
+let slotRevSeen = 0; // the revision this session loaded: saveAll writes only on top of it
 /** @type {Record<string,any>} */ let slotBaseNotes = {}; // the load-time notes: the merge base for conflicts
 /** @type {Record<string,string|null>|null} */ let slotBaseBoard = null; // the load-time board strings: any movement is a conflict
 /** @returns {void} */ function captureSlotBase() { // the conflict baseline, taken where the slot was just read whole
@@ -889,7 +889,7 @@ let slotRevSeen = 0; // the slot revision this session loaded: saveAll writes on
   if (activeInstanceStale()) return storeFail('Route changed. Reopen the route', false); // a session whose route instance was replaced writes nothing over the replacement's records
   if (!HIST.current()) return storeFail('History changed. Reopen the route', false);
   const revRaw = lsGet(LS.rev); const storedRev = revRaw === null ? 0 : (+revRaw || 0);
-  if (storedRev !== slotRevSeen) { // the same instance, written by another session since this one loaded: notes merge street by street, board state never merges
+  if (storedRev !== slotRevSeen) { // written by another session since this one loaded: merge disjoint note edits; refuse concurrent board changes
     const storedNotes = parseJ(lsGet(LS.notes), null);
     const boardMoved = !slotBaseBoard || ['done', 'times', 'sides', 'via', 'cov'].some(k => lsGet(LS[/** @type {'done'|'times'|'sides'|'via'|'cov'} */ (k)]) !== slotBaseBoard[k]);
     const mine = parseJ(serialiseNotes(), {});

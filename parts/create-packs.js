@@ -175,9 +175,11 @@ const map = new Map(); for (const rec of all) if (rec && typeof rec.id === 'stri
 /** @returns {Promise<UserPacksStatus>} */
 async function initUserPacks() { // migration + boot registration; never blocks boot: on failure the app runs on legacy data and the drain retries
   const result = { state: 'done', fromStore: 0, fromLegacy: 0, drained: 0, migrated: false, legacyDeleted: false };
+  /** @type {Record<string,any>|null} */ let legacy = null;
+  /** @type {Record<string,any>|null} */ let stored = null;
   try {
-    const legacy = readUserPacks(); // null = corrupt: left exactly as it stands, never deleted blind; its routes sit out this boot
-    const stored = await upGetAll();
+    legacy = readUserPacks(); // null = corrupt: left exactly as it stands, never deleted blind; its routes sit out this boot
+    stored = await upGetAll();
     if (stored) {
       upStoreComplete = true;
       userPackCache = { ...stored };
@@ -185,18 +187,27 @@ async function initUserPacks() { // migration + boot registration; never blocks 
       for (const id of Object.keys(stored)) { if (ROUTE_PACKS.some(idEq(id))) continue; const v = normalizePack(stored[id], {}); if (!v.ok) continue; v.pack.id = id; ROUTE_PACKS.push(v.pack); result.fromStore++; }
     }
     if (legacy) {
-      userPackCache = { ...userPackCache, ...legacy };
-      result.fromLegacy = Object.keys(legacy).length;
+      const leg = legacy; // a const alias: the drain's callbacks keep the narrowing the hoisted let cannot
+      userPackCache = { ...userPackCache, ...leg };
+      result.fromLegacy = Object.keys(leg).length;
       if (stored && result.fromLegacy) { // the drain: every legacy route lands in the store, verified, before the marker may commit
         let drainedAll = true;
-        for (const id of Object.keys(legacy)) { if (id in stored) continue; if (await upPut(id, legacy[id], true)) { result.drained++; stored[id] = legacy[id]; } else { drainedAll = false; break; } }
-        if (drainedAll) { const check = await upGetAll(); if (check && Object.keys(legacy).every(id => id in check && upCanon(check[id]) === upCanon({ ...legacy[id], id }))) { if (lsSet(UP_MIG_KEY, '1') && lsGet(UP_MIG_KEY) === '1') { result.migrated = true; if (lsDel(USERPACKS_KEY) && localStorage.getItem(USERPACKS_KEY) === null) result.legacyDeleted = true; } } } // parity re-checked against a FRESH full read before the marker commits (never delete the only copy; the marker write is itself verified; a failed legacy delete is inert - the record simply drains again next boot against an already-complete store). The expected form carries the id: a stored record is the pack WITH its key as its id field (upPut's shape), while a legacy value may or may not embed it - app-written ones do, planted ones need not, and parity judges the route's content, not the envelope
+        for (const id of Object.keys(leg)) { if (id in stored) continue; if (await upPut(id, leg[id], true)) { result.drained++; stored[id] = leg[id]; } else { drainedAll = false; break; } }
+        if (drainedAll) { const check = await upGetAll();
+          if (check && Object.keys(leg).every(id => id in check && upCanon(check[id]) === upCanon({ ...leg[id], id }))) {
+            if (lsSet(UP_MIG_KEY, '1') && lsGet(UP_MIG_KEY) === '1') { result.migrated = true;
+              if (lsDel(USERPACKS_KEY) && localStorage.getItem(USERPACKS_KEY) === null) result.legacyDeleted = true; } } } // parity re-checked against a FRESH full read before the marker commits (never delete the only copy)
       }
     }
   } catch (e) { result.state = 'failed'; }
-  { // the witness reconciles to the boot-resolved instances before any session trusts it
+  { // the witness reconciles against a FRESH store read, never this run's earlier snapshot
     const reg = instReg(); let dirty = false;
-    for (const p of ROUTE_PACKS) { const g = /** @type {any} */ (p).gen; if (typeof g === 'string' && g && reg[/** @type {string} */ (p.id)] !== g) { reg[/** @type {string} */ (p.id)] = g; dirty = true; } }
+    const fresh = await upGetAll().catch(/** @returns {null} */ () => null);
+    const storeNow = fresh || stored;
+    /** @type {Map<string,string>} */ const seen = new Map();
+    if (legacy) for (const id of Object.keys(legacy)) { const g = /** @type {any} */ (legacy[id]).gen; if (typeof g === 'string' && g) seen.set(id, g); }
+    if (storeNow) for (const id of Object.keys(storeNow)) { const g = /** @type {any} */ (storeNow[id]).gen; if (typeof g === 'string' && g && !seen.has(id)) seen.set(id, g); }
+    for (const [id, g] of seen) if (reg[id] !== g) { reg[id] = g; dirty = true; }
     if (dirty) lsSet(INSTREG_KEY, JSON.stringify(reg)) /* write-safe: a lost reconcile repeats next boot; the picker-row checks still stand */;
   }
   upStatus = result;
@@ -207,6 +218,7 @@ async function initUserPacks() { // migration + boot registration; never blocks 
 async function refreshPickerFromStore() { // after a delete disagreement: the picker re-syncs with what is actually stored
   const stored = await upGetAll();
   if (!stored) { if (typeof renderRouteLists === 'function') renderRouteLists(); return; }
+  upStoreComplete = true; // this full read + the rebuild below make the route inventory provably complete again
   const legacy = readUserPacks() || {};
   userPackCache = { ...stored, ...legacy }; // boot precedence: a legacy copy wins its id in the cache too
   for (let i = ROUTE_PACKS.length - 1; i >= 0; i--) { // every created row is rebuilt below: one absent from both homes stays gone

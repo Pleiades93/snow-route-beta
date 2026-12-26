@@ -23,7 +23,10 @@ dashed row under the editor shows the draft text with Use
 draft and Discard buttons; the editor itself now always opens
 on the saved note, and opening, leaving or re-rendering never
 commits a draft. Everything else is below the surface: route
-generation + revision fencing on every durable writer, durable
+generation + revision fencing on every durable writer (the
+cross-tab witness reconciles only against a fresh store read,
+and photo reclamation defers while the route inventory is
+incomplete), durable
 photo-delete operations with a global ownership reclaimer,
 the GPS recording decision (display smoothing unchanged), and
 the offline pack assessment (the download completion line now
