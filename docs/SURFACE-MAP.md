@@ -23,7 +23,10 @@ dashed row under the editor shows the draft text with Use
 draft and Discard buttons; the editor itself now always opens
 on the saved note, and opening, leaving or re-rendering never
 commits a draft. Everything else is below the surface: route
-generation + revision fencing on every durable writer (the
+generation + revision fencing on every durable writer (a
+restore advances the slot revision past live sessions and
+re-checks scoped storage after its staged photo writes, so a
+concurrent save aborts it), the
 cross-tab witness reconciles only against a fresh store read,
 and photo reclamation defers while the route inventory is
 incomplete; the sweep inventories files before scanning and

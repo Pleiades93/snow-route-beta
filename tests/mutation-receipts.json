@@ -11709,6 +11709,18 @@
    "red": "proof-note-entry-seats cannot run on the baseline tree: setNoteText there has no persistedNoteText seat, so the extraction the proof now composes is absent - and the behaviour it pins (a failed edit being blessed by a later no-change commit) is exactly the pre-fix shape",
    "green": "proof-note-entry-seats passes on the repaired tree, including the four persisted-note checks: a true no-change writes nothing, a failed save reports failure, re-committing the failed edit retries, and the retry lands when the store recovers",
    "issued": "2026-12-26 repair-plan-1347 receipts refresh 2"
+  },
+  {
+   "id": "repair1347-proof-1303-historical-r2",
+   "check": "tests/proof/proof-1303.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/proof/proof-1303.mjs": "b7930345f0d29477136b914eebcfc8b03be93a9faebe12e7ffee224e80eff9b3"
+   },
+   "mutation": "the current proof file copied unchanged into the pre-fix tree (91b11428, Beta 1.346)",
+   "red": "proof-1303 fails on the baseline tree: its RESTORE.plan extraction (photoMissing/photoKept parameters) does not exist there, and the merge write sets carry no revision advance - a restore there leaves a zero-loaded session able to overwrite restored records silently",
+   "green": "proof-1303 passes 31/31 on the repaired tree, including the revision-advance checks (zero becomes one, seven becomes eight)",
+   "issued": "2026-12-26 repair-plan-1347 receipts refresh 3"
   }
  ]
 }

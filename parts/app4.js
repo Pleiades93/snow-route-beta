@@ -634,8 +634,8 @@ function mergeRestoreEntries(entries, allPacks) {
     // boot. Discharge only an armed obligation for a slot actually changed.
     const slotChanged = [...ROUTE_FIELDS, 'snap'].some(f => merged.has(/** @type {Record<string,string>} */ (rk)[f]));
     if (slotChanged && read(rk.finclean) !== null) merged.set(rk.finclean, null);
-    // a restore-changed slot loses its revision counter: open sessions then meet the conflict path, never blind overwrite
-    if (slotChanged) merged.set(rk.rev, null);
+    // the revision ADVANCES past every live session's seen value: its next save meets the conflict path, never a blind overwrite
+    if (slotChanged) merged.set(rk.rev, String((parseInt(read(rk.rev) || '0', 10) || 0) + 1));
   }
 
   if (incoming.has(SETTINGS_KEY)) {
@@ -831,13 +831,13 @@ const RESTORE = {
         restoreFenceDown();
         return;
       }
-      // If scoped storage changed during the IDB await, another writer landed: abort before any localStorage write.
-      if (SCOPE.some(k => rawRead(k) !== snap[k])) {
-        const restored = await rollbackPacks();
-        restoreFenceDown();
-        if (!restored) showBanner('Restore failed', 'The new routes could not be fully removed');
-        return;
-      }
+    }
+    // If scoped storage changed during the awaits above (staged photos, pack writes), another writer landed: abort before any localStorage write.
+    if (SCOPE.some(k => rawRead(k) !== snap[k])) {
+      const restored = restoredPacks ? await rollbackPacks() : true;
+      restoreFenceDown();
+      if (!restored) showBanner('Restore failed', 'The new routes could not be fully removed');
+      return;
     }
     for (const pair of entries) {
       const k = pair[0], v = pair[1];
