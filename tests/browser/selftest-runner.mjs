@@ -60,6 +60,7 @@ const FIXTURES = {
   'fixture-fatal': `console.log('__SNOW_RESULT_BEGIN__'); console.log(JSON.stringify({ checks: [['a', true], ['b', true]], exceptions: 0, fatal: 'fixture mid-scenario boom' })); console.log('__SNOW_RESULT_END__');`,
   'fixture-hang': `setInterval(() => {}, 1000);`,
   'fixture-truthy': BLOCK([['a', 1], ['b', true]], 0),
+  'fixture-unsettled': BLOCK([['a', 'UNSETTLED'], ['b', true]], 0),
   'fixture-throw': [
     "import { launchDrive, finish, PATTERNS_GITHUB_IO } from './harness.mjs';",
     'const { proc, ev } = await launchDrive({ patterns: PATTERNS_GITHUB_IO });',
@@ -90,6 +91,28 @@ try {
     check(`${name}: runner printed exactly one DRIVE_TIME line`, timeLines.length === 1);
     if (name === 'fixture-hang') check('fixture-hang: killed promptly by the runner timeout', elapsed < 30000);
     if (name === 'fixture-fatal') check('fixture-fatal: the recorded fatal is printed in the drive summary', /FATAL: fixture mid-scenario boom/.test(r.stdout || ''));
+  }
+  // UNSETTLED gets exactly one in-process retry; a retry that settles passes, a still-unsettled drive fails.
+  const retryName = 'fixture-unsettled-retry';
+  const retryMarker = path.join(HERE, retryName + '.marker');
+  try { fs.unlinkSync(retryMarker); } catch {}
+  fs.writeFileSync(path.join(HERE, retryName + '.mjs'), [
+    "import fs from 'node:fs';",
+    "const marker = 'fixture-unsettled-retry.marker';",
+    "const settled = fs.existsSync(marker);",
+    "if (!settled) fs.writeFileSync(marker, '1'); else fs.unlinkSync(marker);",
+    "console.log('__SNOW_RESULT_BEGIN__');",
+    "console.log(JSON.stringify({ checks: [['a', settled ? true : 'UNSETTLED']], exceptions: 0 }));",
+    "console.log('__SNOW_RESULT_END__');",
+  ].join('\n') + '\n');
+  try {
+    const rr = spawnSync(process.execPath, [path.join(HERE, 'run.mjs'), retryName], { cwd: HERE, env: { ...process.env, RUNNER_TIMEOUT_MS: '2500' }, encoding: 'utf8', timeout: 60000 });
+    check('unsettled: one in-process retry can settle and pass', rr.status === 0 && /fixture-unsettled-retry:.*PASS/.test(rr.stdout || '') && /UNSETTLED - retrying once in-process/.test(rr.stdout || ''));
+    const ru = spawnSync(process.execPath, [path.join(HERE, 'run.mjs'), 'fixture-unsettled'], { cwd: HERE, env: { ...process.env, RUNNER_TIMEOUT_MS: '2500' }, encoding: 'utf8', timeout: 60000 });
+    check('unsettled: a still-unsettled retry fails as UNSETTLED-FAIL', ru.status === 1 && /UNSETTLED-FAIL: a/.test(ru.stdout || ''));
+  } finally {
+    try { fs.unlinkSync(path.join(HERE, retryName + '.mjs')); } catch {}
+    try { fs.unlinkSync(retryMarker); } catch {}
   }
   // Beta 1.96 (deep audit SR-195-09): browser STARTUP failures get a bounded
   // retry in the harness - a cold runner's first Chrome launch can die with

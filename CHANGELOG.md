@@ -197,6 +197,66 @@
   clip axis factory), and seven CSS rule pairs ride grouped
   selectors. No behaviour change.
 
+## Beta 1.346 — 2026-12-26
+
+- CI determinism round (Andrew's order, 2026-12-26: build
+  Class A plus the four rulings). One app change: the update
+  check's probe fetch now carries a 30 s timeout (the same
+  bound the pack prefetch already used), so a server that
+  never answers lands the row on "could not check" instead
+  of leaving the check running forever. Everything else is
+  test machinery, below.
+- UNSETTLED outcome (ruling 3): a check that cannot observe
+  the settled state it judges now reports UNSETTLED; the
+  runner retries the drive once in-process and the check
+  goes red if it is still unsettled - never a passing amber,
+  never a silent pass. The runner self-test proves the
+  accounting both ways (a retry that settles passes; one
+  that does not fails).
+- drive257 springs judged on a virtual animation clock
+  stepped in-page (the spring is a closed form on rAF
+  timestamps), and the sibling S-* curve checks report
+  UNSETTLED when their spec never lands. The quarantine on
+  the R-sheet/R-pace checks LIFTS (ruling 2): the entry is
+  removed from tests/quarantine.json and the redesigned
+  checks gate again, proven on repeated idle and loaded
+  runs with the entry removed.
+- drive226: the Routes menu open is judged on the animation
+  clock (duration and curve fractions at the transition's
+  own 100/210/300 ms), the close on its settled state. The
+  uncontrolled wall-clock frame floors are retired
+  (ruling 1); the one surviving frame-rate check (F9b)
+  runs only in the new controlled-throttle CI lane
+  (SNOW_CPU_THROTTLE=4), which also carries drive133,
+  drive168, drive175, drive219 and drive257.
+- drive175 P1/P2 poll on the outcome condition with
+  UNSETTLED instead of a fixed 15 s verdict, and a new P4
+  case proves the never-answered probe lands on the app
+  timeout. drive117 W6/W10 wait for the service-worker
+  handoff's own completion condition with UNSETTLED.
+- Hermetic fixtures (ruling 4): the pinned map and PDF
+  libraries the drives serve are mirrored in the repo
+  (tests/browser/fixtures/lib, still SRI-verified against
+  sw.js on every run), and the offline end-to-end suite
+  serves the protomaps sprites from mirrored fixtures
+  (tests/browser/fixtures/protomaps) - the gate no longer
+  depends on live downloads for either.
+- drive123 A8e judges the wake-lock grant state latched by
+  the stub at the download's settled end instead of
+  sampling inside a window; A8f reports UNSETTLED when the
+  weigh-in never starts. drive219's insufficient-observation
+  branches report UNSETTLED (a measured nameless map still
+  fails). drive156's create-sheet transitions are judged on
+  the same virtual animation clock as drive257, and an
+  insufficient-observation diagnosis reports UNSETTLED
+  while an observed discontinuity still fails.
+- drive180 NOTILE2 bands re-based on the measured
+  signatures: 18 or below passes (healthy noise reached
+  17-18), 25 or above fails (the tile-era navy square's
+  signature), 19-24 reports UNSETTLED for a recapture, and
+  fewer than 3 usable screenshots is a harness UNSETTLED,
+  never an app failure.
+
 ## Beta 1.345 — 2026-12-24
 
 - Fixes from the 1.344 post-merge assessment, all confirmed

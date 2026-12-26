@@ -4,12 +4,12 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "c674c3429b73a0459c0f2996bf731c0a7318eae71b2b43dc4c4db0e78ac7615a",
+  "subset_sha256": "4f51c5b01369459d1ebade8bc86e6ef4b3424aadcd70a8b71942e42562e83c7c",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "included": 2142
+   "included": 2148
   }
  },
  "checks": [
@@ -11315,28 +11315,10 @@
   {
    "added": "2026-11-26",
    "file": "tests/browser/drive180.mjs",
-   "fix": "NOTILE2 fresh look: the verdict is the pooled median against the bound (24 since 2026-12-01; 14 before) - persistent tile paint (every point, every shot) still convicts; transient flakes are outvoted. Re-pinned 2026-11-30 (fix:nightly-samplers): the claim was checked at the new text and holds - the sampler changed shape, the claim did not. The sample floor moved from >=5 pooled readings to >=3 hold shots (>=15 readings), so a thin sample fails as insufficient instead of judging paint. Re-pinned 2026-12-01 (fix:notile2-bound-24): Andrew raised the bound 14 -> 24 after the calibration look (healthy CI medians reached 15 and 18 at bound 14 - 2 false fails in 25 attempts; tile paint medians 38 with every reading >=25, so 24 still convicts by construction; re-proven live the same day: mutant median 38 FAILS, healthy medians 5-6 PASS, both over 30 readings).",
+   "fix": "NOTILE2 fresh look: the verdict is the pooled median against the bound (24 since 2026-12-01; 14 before) - persistent tile paint (every point, every shot) still convicts; transient flakes are outvoted. Re-pinned 2026-11-30 (fix:nightly-samplers): the claim was checked at the new text and holds - the sampler changed shape, the claim did not. The sample floor moved from >=5 pooled readings to >=3 hold shots (>=15 readings), so a thin sample fails as insufficient instead of judging paint. Re-pinned 2026-12-01 (fix:notile2-bound-24): Andrew raised the bound 14 -> 24 after the calibration look (healthy CI medians reached 15 and 18 at bound 14 - 2 false fails in 25 attempts; tile paint medians 38 with every reading >=25, so 24 still convicts by construction; re-proven live the same day: mutant median 38 FAILS, healthy medians 5-6 PASS, both over 30 readings). Re-pinned 2026-12-26 (CI determinism round): the single bound became measured bands - median <= 18 passes, 19-24 reports UNSETTLED for a recapture, >= 25 (the tile signature) fails, and fewer than 3 usable shots is UNSETTLED; the pooled-median verdict and the sample floor are unchanged.",
    "fix_id": "notile2-median-sampler",
    "id": "notile2-median-verdict",
-   "pattern": "notileShots.length >= 3 && notileDiff >= 0 && notileDiff <= 24",
-   "type": "grep_present"
-  },
-  {
-   "added": "2026-12-01",
-   "file": "tests/browser/drive180.mjs",
-   "fix": "NOTILE2 bound 14 -> 24 (Andrew's decision, 2026-12-01, after the calibration look in work/notile2-calibration-2026-12-01): the assertion at the bound's one home judges the pooled median against 24. Healthy CI paint reached 15 and 18 at bound 14 (2 false fails in 25 attempts, app bytes identical to main); tile paint medians 38 with every reading >=25, so 24 still convicts by construction - re-proven live 2026-12-01 (mutant median 38 over 30 readings FAILS; healthy medians 5 and 6 over 30 readings PASS). Nothing else about the check moved: >=3 shots / >=15 readings, lower median, five points, 60px reference.",
-   "fix_id": "notile2-bound-24",
-   "id": "notile2-bound-24-assertion",
-   "pattern": "notileDiff >= 0 && notileDiff <= 24",
-   "type": "grep_present"
-  },
-  {
-   "added": "2026-12-01",
-   "file": "tests/browser/drive180.mjs",
-   "fix": "NOTILE2 bound 14 -> 24: the check's own name text cites the new bound, so a failure line read in a CI log states the bound it was judged against.",
-   "fix_id": "notile2-bound-24",
-   "id": "notile2-bound-24-name",
-   "pattern": "(bound 24 - the smooth gradient alone accounts",
+   "pattern": "notileDiff <= 18 ? true : (notileDiff < 25 ? 'UNSETTLED' : false)",
    "type": "grep_present"
   },
   {
@@ -18322,10 +18304,10 @@
   {
    "added": "2026-12-15",
    "file": "tests/browser/drive257.mjs",
-   "fix": "Drive257 S-spec hardening round (2026-12-15; Andrew's order after this drive's style-read race held PR #325's merge for days - five failed battery attempts on that head plus an unmodified-main control battery, all S-sheet + S-pacePanel at the UA default {\"dur\":\"0s\",\"tim\":\"ease\"}; diagnosis in beta1/work/drive257-hardening-2026-12-15/RECORD.md): the S checks read the closed sheets' computed transition once, immediately after boot, and never waited for the stylesheet to apply, so a slow style pass convicted a healthy build as a spec mismatch - the third drive in the fixed-read species (drive219 PR #324, E20 PR #325). The base-spec read now polls (specPoll, every 200 ms, 30 s bound per element) until the authored transition is present in the computed style (dur !== '0s'; the UA default is a bare '0s'), and the judged spec is the landing read itself. A genuinely wrong spec still convicts as a MEASURED failure (staged 0.5 s duration legs and staged wrong easing legs both convict on the final bytes); a window where the spec never lands fails as INSUFFICIENT OBSERVATION naming the window stats (polls, ms, last read) instead of a fabricated spec mismatch. The T pause-and-scrub profile method and every other section are untouched; the S loop keeps one ok() site per element, so the README assertion count does not move.",
+   "fix": "Drive257 S-spec hardening round (2026-12-15; Andrew's order after this drive's style-read race held PR #325's merge for days - five failed battery attempts on that head plus an unmodified-main control battery, all S-sheet + S-pacePanel at the UA default {\"dur\":\"0s\",\"tim\":\"ease\"}; diagnosis in beta1/work/drive257-hardening-2026-12-15/RECORD.md): the S checks read the closed sheets' computed transition once, immediately after boot, and never waited for the stylesheet to apply, so a slow style pass convicted a healthy build as a spec mismatch - the third drive in the fixed-read species (drive219 PR #324, E20 PR #325). The base-spec read now polls (specPoll, every 200 ms, 30 s bound per element) until the authored transition is present in the computed style (dur !== '0s'; the UA default is a bare '0s'), and the judged spec is the landing read itself. A genuinely wrong spec still convicts as a MEASURED failure (staged 0.5 s duration legs and staged wrong easing legs both convict on the final bytes); a window where the spec never lands fails as INSUFFICIENT OBSERVATION naming the window stats (polls, ms, last read) instead of a fabricated spec mismatch. The T pause-and-scrub profile method and every other section are untouched; the S loop keeps one ok() site per element, so the README assertion count does not move. Re-pinned 2026-12-26 (CI determinism round): the no-land outcome now records UNSETTLED under ruling 3 instead of a false mismatch verdict; the claim - a spec that never lands is named as an observation failure, never judged as a spec mismatch - is unchanged.",
    "fix_id": "drive257-spec-poll",
    "id": "drive257-spec-poll-insufficient",
-   "pattern": "INSUFFICIENT OBSERVATION: the authored transition never landed in the computed style",
+   "pattern": "UNSETTLED: the authored transition never landed in the computed style",
    "type": "grep_present"
   },
   {
@@ -18815,24 +18797,6 @@
   },
   {
    "added": "2026-12-23",
-   "file": "tests/quarantine.json",
-   "fix": "drive257 quarantine (2026-12-23, Andrew's delegated judgment): drive257's two velocity-seeded spring checks (R-sheet, R-pace) are quarantined under the checks.yml flake rule after the recorded starved-runner occurrences (garden batches 14/17, the Dec 19 and Dec 22 nightlies, the audit-series takeover, PR #375 - all offAt ~785 ms against the ~320 ms shape, none carrying signal about the tree under test). The record disappearing would silently re-gate the flake. This probe and its pair retire in the round that lifts the entry (the pace-timing floor question answered and the shape proven gone).",
-   "fix_id": "drive257-quarantine-2026-12-23",
-   "id": "drive257-quarantine-record",
-   "pattern": "\"drive257\"",
-   "type": "grep_present"
-  },
-  {
-   "added": "2026-12-23",
-   "file": "tests/browser/run.mjs",
-   "fix": "drive257 quarantine (2026-12-23): the runner must keep consulting tests/quarantine.json and printing QUARANTINED-FAIL for an excused failure - a quarantine record no runner reads is not a mechanism. This probe retires with the record probe when the round that meets lifts_when removes the entry.",
-   "fix_id": "drive257-quarantine-2026-12-23",
-   "id": "drive257-quarantine-runner-consults",
-   "pattern": "QUARANTINED-FAIL",
-   "type": "grep_present"
-  },
-  {
-   "added": "2026-12-23",
    "file": "parts/create-packs.js",
    "fix": "Beta 1.344 (1.342 assessment F1): upDel with an expected pack is compare-and-delete inside one transaction - a stored record whose picker-canonical form (upCanonPack: the record as normalizePack builds the row) differs from the expected pack is never deleted, so a stale picker row cannot delete a route another tab replaced under the same id, and a raw legacy record still matches its own normalized row.",
    "fix_id": "assessment-fixes-1344",
@@ -19171,6 +19135,96 @@
    "fix_id": "assessment-fixes-1345",
    "id": "assess1345-note-draft-empty-clear",
    "pattern": "if (t) stashStaleNoteDraft(",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-26",
+   "file": "tests/browser/drive257.mjs",
+   "fix": "CI determinism round (2026-12-26): drive257's thrown-release springs are judged on a virtual rAF clock stepped in-page (__vstep in dragAndSettle), not on wall-clock setInterval sampling - the sampling was the 785 ms flake shape. If this fails, the spring checks are back on runner throughput.",
+   "fix_id": "ci-determinism-1346",
+   "id": "determinism257-virtual-clock",
+   "pattern": "__vstep",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-26",
+   "file": "tests/quarantine.json",
+   "fix": "CI determinism round (2026-12-26, Andrew's ruling 2): the drive257 quarantine entry is REMOVED - the redesigned R-sheet/R-pace checks gate again and proved the 785 ms shape gone on repeated idle and loaded runs with the entry removed (idle 17/17, loaded 3/3 in-round). If this fails, a lifted quarantine crept back in.",
+   "fix_id": "ci-determinism-1346",
+   "id": "determinism257-quarantine-lifted",
+   "pattern": "\"drive257\"",
+   "type": "grep_absent"
+  },
+  {
+   "added": "2026-12-26",
+   "file": "tests/browser/drive226.mjs",
+   "fix": "CI determinism round (2026-12-26): drive226 judges the Routes menu open on the animation clock (animProfile pauses the transition at the class flip and scrubs its own currentTime). If this fails, wall-clock frame budgets are back in the main battery.",
+   "fix_id": "ci-determinism-1346",
+   "id": "determinism226-animation-clock",
+   "pattern": "animProfile",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-26",
+   "file": "tests/browser/drive226.mjs",
+   "fix": "CI determinism round (2026-12-26, Andrew's ruling 1): the ONE surviving frame-rate check (drive226 F9b) exists only when SNOW_CPU_THROTTLE is set - the controlled-throttle CI lane. If this fails, an uncontrolled frame floor may be gating the main battery again.",
+   "fix_id": "ci-determinism-1346",
+   "id": "determinism226-lane-frame-check",
+   "pattern": "SNOW_CPU_THROTTLE",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-26",
+   "file": ".github/workflows/checks.yml",
+   "fix": "CI determinism round (2026-12-26): checks.yml carries the controlled-throttle lane job (SNOW_CPU_THROTTLE=4; drive133 168 175 219 226 257). If this fails, the pacing-sensitive set lost its defined-throttle home.",
+   "fix_id": "ci-determinism-1346",
+   "id": "determinism-lane-job",
+   "pattern": "throttle-lane",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-26",
+   "file": "parts/app4.js",
+   "fix": "CI determinism round (2026-12-26): probeServedVer bounds itself with a 30 s abort for every caller - a server that never answers lands the update row on could-not-check instead of hanging the check forever. If this fails, the unbounded probe is back (drive175 P4 is its conviction).",
+   "fix_id": "ci-determinism-1346",
+   "id": "determinism175-probe-timeout",
+   "pattern": "bound the probe",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-26",
+   "file": "tests/browser/drive175.mjs",
+   "fix": "CI determinism round (2026-12-26): drive175's P4 case stages a probe the server never answers (shellHang) and requires the fail state through the app timeout. If this fails, the hang case is gone and the timeout is unproven.",
+   "fix_id": "ci-determinism-1346",
+   "id": "determinism175-hang-case",
+   "pattern": "shellHang",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-26",
+   "file": "tests/browser/drive156.mjs",
+   "fix": "CI determinism round (2026-12-26): drive156's create-sheet transitions are sampled on a virtual rAF clock (__vstep156) - the real sampler read 5 frames over 1.17 s with zero intermediate heights on a starved rig. If this fails, frame witnessing is back.",
+   "fix_id": "ci-determinism-1346",
+   "id": "determinism156-virtual-clock",
+   "pattern": "__vstep156",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-26",
+   "file": "tests/browser/drive180.mjs",
+   "fix": "CI determinism round (2026-12-26): drive180 NOTILE2 judges bands from the measured signatures (pass <= 18, UNSETTLED 19-24, fail >= 25) and a capture with fewer than 3 usable shots is a harness UNSETTLED, never an app failure. If this fails, the marginal flat bound or the null-screenshot failure is back.",
+   "fix_id": "ci-determinism-1346",
+   "id": "determinism180-notile-bands",
+   "pattern": "notileDiff <= 18",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-26",
+   "file": "tests/browser/run.mjs",
+   "fix": "CI determinism round (2026-12-26, Andrew's ruling 3): run.mjs implements the UNSETTLED outcome - one in-process retry, then UNSETTLED-FAIL gates; never a passing amber. If this fails, checks that cannot observe their settled state may be passing or failing silently again.",
+   "fix_id": "ci-determinism-1346",
+   "id": "determinism-runner-unsettled",
+   "pattern": "UNSETTLED - retrying",
    "type": "grep_present"
   }
  ]

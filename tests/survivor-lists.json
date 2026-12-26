@@ -10521,6 +10521,76 @@
     "parts/data.js": "5dacad451e9a92b127cfa7a9c77c757edb0b8e6fe6e2f1150c08f08701a5016a"
    },
    "issued": "2026-12-24 assessment-fixes-1345 rework"
+  },
+  {
+   "id": "ci-determinism-1346-r1",
+   "kind": "no-cut",
+   "reason": "No behaviour is cut: probeServedVer gains an internal 30 s abort bound for signal-less callers (the Settings check); the boot caller already passed its own 1500 ms signal. All row states and outcomes are unchanged.",
+   "changed": [
+    "parts/app4.js",
+    "parts/whatsnew.js"
+   ],
+   "files": {
+    "parts/app4.js": "9829f8da37ec41c44bc841838f921c1a903bcbb5713bb41060f3fe57c814b0ef",
+    "parts/whatsnew.js": "fc3ec6671b3a6ae9ee26340f2c1ad84d900b6e6ed882623da9d34d9f3a16aa5c"
+   },
+   "issued": "2026-12-26 ci-determinism-1346"
+  },
+  {
+   "id": "ci-determinism-1346-r2",
+   "kind": "no-cut",
+   "reason": "No behaviour is cut: probeServedVer gains an internal 30 s abort bound for signal-less callers (the Settings check); the boot caller already passed its own 1500 ms signal. All row states and outcomes are unchanged.",
+   "changed": [
+    "parts/app4.js",
+    "parts/whatsnew.js"
+   ],
+   "files": {
+    "parts/app4.js": "20e160793c581406ba875a8261b10733f7481eb43677d076c5d735923245aec5",
+    "parts/whatsnew.js": "3da69ab58324052fa751db2c2828bcaa716604fdee5c284a6d84122262f3abbd"
+   },
+   "issued": "2026-12-26 ci-determinism-1346 r2"
+  },
+  {
+   "id": "ci-determinism-1346-r3",
+   "kind": "no-cut",
+   "reason": "No behaviour is cut: probeServedVer gains an internal 30 s abort bound for signal-less callers (the Settings check); the boot caller already passed its own 1500 ms signal. All row states and outcomes are unchanged.",
+   "changed": [
+    "parts/app4.js",
+    "parts/whatsnew.js"
+   ],
+   "files": {
+    "parts/app4.js": "140699fab7bf1d5814ba447f683d303f06f7145c0b7a1c6e1fb5b7f1d6220ea9",
+    "parts/whatsnew.js": "3da69ab58324052fa751db2c2828bcaa716604fdee5c284a6d84122262f3abbd"
+   },
+   "issued": "2026-12-26 ci-determinism-1346 r3"
+  },
+  {
+   "id": "ci-determinism-1346-r5",
+   "kind": "no-cut",
+   "reason": "No behaviour is cut: probeServedVer gains an internal 30 s abort bound for signal-less callers (the Settings check); the boot caller already passed its own 1500 ms signal. All row states and outcomes are unchanged.",
+   "changed": [
+    "parts/app4.js",
+    "parts/whatsnew.js"
+   ],
+   "files": {
+    "parts/app4.js": "cb24532f8518cb7f781c3a6c7fc1f679358d83d7a3ae70207445833538640b67",
+    "parts/whatsnew.js": "3da69ab58324052fa751db2c2828bcaa716604fdee5c284a6d84122262f3abbd"
+   },
+   "issued": "2026-12-26 ci-determinism-1346 r5"
+  },
+  {
+   "id": "ci-determinism-1346-r6",
+   "kind": "no-cut",
+   "reason": "No behaviour is cut: probeServedVer gains an internal 30 s abort bound for signal-less callers (the Settings check); the boot caller already passed its own 1500 ms signal. All row states and outcomes are unchanged.",
+   "changed": [
+    "parts/app4.js",
+    "parts/whatsnew.js"
+   ],
+   "files": {
+    "parts/app4.js": "cb24532f8518cb7f781c3a6c7fc1f679358d83d7a3ae70207445833538640b67",
+    "parts/whatsnew.js": "3da69ab58324052fa751db2c2828bcaa716604fdee5c284a6d84122262f3abbd"
+   },
+   "issued": "2026-12-26 ci-determinism-1346 r6 (short reason for the line cap)"
   }
  ]
 }

@@ -192,7 +192,24 @@ function parseResults(out) {
 let allPass = true;
 for (const name of names) {
   const driveT0 = performance.now();
-  const r = await runOne(name);
+  let r = null;
+  let R = null;
+  let attempt = 0;
+  while (true) {
+    attempt++;
+    r = await runOne(name);
+    R = parseResults(r.out);
+    if (!R || !Array.isArray(R.checks) || r.timedOut) break;
+    const qNames = quarantinedNames(name);
+    const unsettled = R.checks.filter(c => c[1] === 'UNSETTLED' && !qNames.has(checkName(c[0])));
+    const otherFailed = R.checks.filter(c => c[1] !== true && c[1] !== 'UNSETTLED' && !qNames.has(checkName(c[0])));
+    const exc0 = Array.isArray(R.exceptions) ? R.exceptions.length : (R.exceptions ?? 0);
+    if (attempt === 1 && unsettled.length && otherFailed.length === 0 && exc0 === 0 && !R.fatal && r.code === 0 && R.checks.length > 0) {
+      console.log(`${name}: UNSETTLED - retrying once in-process: ${unsettled.map(c => checkName(c[0])).join('; ')}`);
+      continue;
+    }
+    break;
+  }
   // Machinery tidy (2026-11-23): one machine-readable timing line per
   // drive, printed on EVERY outcome path (pass, fail, no result block,
   // timeout) - CI job logs timestamp every line, so these lines are the
@@ -210,7 +227,6 @@ for (const name of names) {
     allPass = false;
     continue;
   }
-  const R = parseResults(r.out);
   if (!R || !Array.isArray(R.checks)) {
     console.log(`${name}: FAIL - no result block (exit ${r.code})` + (r.err ? `\n  stderr: ${r.err}` : '')); // full stderr (testing-efficiency rollout, 2026-11-23): the 300-char cut hid the actual error on exactly the failures that needed diagnosing
     allPass = false;
@@ -220,15 +236,17 @@ for (const name of names) {
   // Quarantine excuses only named failed checks - nothing else about the drive.
   const qNames = quarantinedNames(name);
   const isQuarantined = (n) => qNames.has(checkName(n));
-  const gatingFailed = failed.filter(([n]) => !isQuarantined(n));
-  const quarantinedFailed = failed.filter(([n]) => isQuarantined(n));
+  const unsettledFailed = failed.filter(([n, v]) => v === 'UNSETTLED' && !isQuarantined(n));
+  const gatingFailed = failed.filter(([n, v]) => v !== 'UNSETTLED' && !isQuarantined(n));
+  const quarantinedFailed = failed.filter(([n, v]) => v !== 'UNSETTLED' && isQuarantined(n));
   const quarantinedPassed = R.checks.filter(c => c[1] === true && isQuarantined(c[0]));
   const exc = Array.isArray(R.exceptions) ? R.exceptions.length : (R.exceptions ?? 0);
   const empty = R.checks.length === 0; // Beta 1.94 (deep audit SR-193-06): an empty checks array used to PASS - a drive that ran nothing proved nothing, and a harness break that swallowed a drive's checks would have shipped as green. Zero checks is a failure, named as such.
-  const pass = r.code === 0 && !empty && gatingFailed.length === 0 && exc === 0 && !R.fatal;
+  const pass = r.code === 0 && !empty && gatingFailed.length === 0 && unsettledFailed.length === 0 && exc === 0 && !R.fatal;
   if (!pass) allPass = false;
   console.log(`${name}: ${R.checks.length - failed.length}/${R.checks.length} checks, ${exc} exceptions - ${pass ? 'PASS' : 'FAIL'}` + (r.code !== 0 ? ` (child exit ${r.code})` : '') + (empty ? ' (no checks ran)' : '') + (R.fatal ? ` FATAL: ${String(R.fatal)}` : ''));
   for (const [n] of gatingFailed) console.log(`  FAILED: ${n}`);
+  for (const [n] of unsettledFailed) console.log(`  UNSETTLED-FAIL: ${n}`);
   for (const [n] of quarantinedFailed) console.log(`  QUARANTINED-FAIL (not gating - tests/quarantine.json): ${n}`);
   for (const [n] of quarantinedPassed) console.log(`  QUARANTINED-PASS: ${n}`);
   if (Array.isArray(R.exceptions)) for (const x of R.exceptions) console.log(`  EXC: ${x}`);

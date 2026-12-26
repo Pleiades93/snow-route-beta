@@ -1041,6 +1041,7 @@ function parseVerLabel(s) { const m = typeof s === 'string' ? s.trim().match(/^B
 // the one version probe: the worker answers updprobe from the network itself, never its cached shell
 /** @param {any} [signal] @returns {Promise<string|null>} */
 async function probeServedVer(signal) {
+  if (!signal) { const ctl = new AbortController(); setTimeout(ctl.abort.bind(ctl), 30000); signal = ctl.signal; } // bound the probe: a hung fetch becomes the caller's fail state
   const r = await fetch(location.pathname + '?updprobe=1&v=' + Date.now(), { cache: 'no-store', signal });
   if (!r.ok) return null;
   const m = (await r.text()).match(/id="ver">([^<]+)</);

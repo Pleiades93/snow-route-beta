@@ -18,7 +18,7 @@ await send('Emulation.setDeviceMetricsOverride', { width: 420, height: 900, devi
 // count, V the handover journey, G instant fit, H unload mid-dwell,
 // I create mode, J unload mid-flight, Z forced off state.
 const R = { checks: [] };
-const ok = (name, cond) => R.checks.push([name, cond === true]);
+const ok = (name, cond) => R.checks.push([name, cond === 'UNSETTLED' ? 'UNSETTLED' : cond === true]);
 const J = async (expr) => { const raw = await ev(`(() => { try { return JSON.stringify((${expr})); } catch (e) { return JSON.stringify({ __err: String(e && e.message || e) }); } })()`); return typeof raw === 'string' ? JSON.parse(raw) : {}; };
 
 // ---------- pre-pick boot (bootThrough's own first steps, split so the
@@ -247,7 +247,7 @@ if (aMeasuredNameless) {
     + 'NOT a measured desync, and it is citable only as that shape. A group truly placing no names would be a nameless map; '
     + 'a sampler that never caught it placing any is a blind window; this drive cannot tell them apart, so it fails naming the shape'
     + ' (hardened window: ' + aSettledSlice.length + ' settled-slice samples over ' + Math.round(aSlSpan) + ' ms, ' + A.samples.length + ' samples in the full stream, after re-armed reads)',
-    false);
+    'UNSETTLED');
 } else ok('A6 THE SYNC AT THE SETTLED FRAME: titles and basemap road names complete in the same WAVE once the flight lands - '
   + 'the gap between their completion times no larger than the longer group\'s own streaming span, floored at 3000 ms (titles complete at +'
   + Math.round((aSync.completeAtA ?? A.moveEndAt) - A.moveEndAt) + ' ms, road names at +' + Math.round((aSync.completeAtB ?? A.moveEndAt) - A.moveEndAt)
@@ -288,8 +288,8 @@ if (!fGate) {
   const fStableSeen = typeof F.panStableAt === 'number';
   ok('F1 INSUFFICIENT OBSERVATION after the pan: the post-pan window never became judgeable (post-moveend samples: ' + fPostMove.length
     + ', a stable settled set at 25+ titles held for 500 ms: ' + fStableSeen + ', final titles: ' + (fPostMove.length ? fPostMove[fPostMove.length - 1].titles.length : 0)
-    + ') - the lane was not judged across the placement reshuffle or on a starved sampler; this failure names the observation, not a blink',
-    false);
+    + ') - the lane was not judged across the placement reshuffle or on a starved sampler; this outcome names the observation, not a blink',
+    'UNSETTLED');
 } else ok('F1 a pan after the load-in settles with NO teardown, the SAME source object, and no appeared title returning to zero across the pan\'s settled frame - judged over the stretch after the post-pan placement completes '
   + '(judged samples: ' + fJudged.length
   + ' over ' + (fJudged.length ? Math.round(fJudged[fJudged.length - 1].t - fJudged[0].t) : 0)

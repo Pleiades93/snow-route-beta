@@ -195,6 +195,8 @@ export async function launchDrive({ patterns = PATTERNS_DEFAULT, page = process.
   };
   const { send, sessionId } = await connectCDP(wsUrl, onEvent);
   const S = sessionId;
+  const throttle = Number(process.env.SNOW_CPU_THROTTLE);
+  if (throttle > 0) await send('Emulation.setCPUThrottlingRate', { rate: throttle }, S);
 
   async function handlePaused(p) {
     const url = p.request.url;

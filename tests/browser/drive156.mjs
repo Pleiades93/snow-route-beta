@@ -616,6 +616,7 @@ await ev2(`(() => { // the in-page frame sampler: records the ONE surface's box 
   window.__animStop = () => { window.__anim.on = false; return window.__anim.frames; };
   return true;
 })()`);
+const verdict156 = (an, cond) => an.diag === 'INSUFFICIENT OBSERVATION' ? 'UNSETTLED' : cond; // a discontinuity stays a measured failure; a starved sampler is not one
 const analyse = (frames, from, to) => {
   const edges = ['l', 't', 'r', 'b'];
   const travel = {}; for (const e of edges) travel[e] = Math.abs(to[e] - from[e]);
@@ -637,7 +638,26 @@ const analyse = (frames, from, to) => {
   const diag = discontinuity ? 'OBSERVED DISCONTINUITY' : ((frames.length < 5 || intermediates < needInter) ? 'INSUFFICIENT OBSERVATION' : 'CONTINUOUS, FULLY OBSERVED');
   return { n: frames.length, worst, travel, jumpOk, present, startOk, endOk, mono, intermediates, big, diag };
 };
-const runTransition = async (trigger) => { await ev2(`window.__animStart()`); await trigger(); await settled(); await sleep(150); return await J(`window.__animStop()`); };
+// Judged on a virtual rAF clock (drive257's technique):
+// the morph spring's closed form makes stepped frames
+// observe every intermediate.
+const runTransition = async (trigger) => {
+  await ev2(`(() => { const el = document.getElementById('createSheet'); const probe = document.createElement('div'); probe.style.background = 'var(--card-solid)';
+    document.body.appendChild(probe); const token = getComputedStyle(probe).backgroundColor; probe.remove();
+    const v = { q: [], now: 0, rec: [] }; window.__v156 = v;
+    v.realRaf = window.requestAnimationFrame.bind(window); v.realCancel = window.cancelAnimationFrame.bind(window);
+    window.requestAnimationFrame = cb => { v.q.push(cb); return v.q.length; };
+    window.cancelAnimationFrame = id => { if (id >= 1 && id <= v.q.length) v.q[id - 1] = null; };
+    window.__vstep156 = (steps) => { const dt = 1000 / 60; for (let k = 1; k <= steps; k++) { v.now += dt; const cbs = v.q.splice(0).filter(Boolean); for (const cb of cbs) cb(v.now);
+      const r = el.getBoundingClientRect(); const cs = getComputedStyle(el);
+      v.rec.push({ l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height, bg: cs.backgroundColor, op: parseFloat(cs.opacity), token, tm: (k - 1) * dt }); }
+      window.requestAnimationFrame = v.realRaf; window.cancelAnimationFrame = v.realCancel; return v.rec; };
+    return true; })()`);
+  await trigger();
+  const frames = await J(`window.__vstep156(90)`);
+  await settled();
+  return frames;
+};
 
 const inB = await enterPickWithExtract();
 await ev2(`pickStreet('Long Road', { lat: 43.8, lng: -79.574 })`);
@@ -652,13 +672,13 @@ const frB1 = await runTransition(async () => { await headTap(); });
 const restStrip = await restRect();
 const anB1 = analyse(frB1, restPanel, restStrip);
 ok('158-B1 COLLAPSE - ONE OBJECT, EVERY FRAME: ' + anB1.n + ' frames sampled; the surface is visibly present (real size, opacity, the --card-solid background) in EVERY frame; continuity = monotonic edges + distinct intermediate heights (per-frame steps REPORTED, not asserted - worst steps ' + JSON.stringify(anB1.worst) + ' vs travel ' + JSON.stringify(anB1.travel) + '), and the motion runs from the panel\'s rest box to the bar\'s | entered: ' + inB + ' | panel rest ' + JSON.stringify(restPanel) + ' | bar rest ' + JSON.stringify(restStrip) + ' | evidence class: ' + anB1.diag,
-  inB === true && anB1.n >= 5 && anB1.present === true && anB1.jumpOk === true && anB1.startOk === true && anB1.endOk === true);
+  verdict156(anB1, inB === true && anB1.n >= 5 && anB1.present === true && anB1.jumpOk === true && anB1.startOk === true && anB1.endOk === true));
 // B2 expand (bar -> panel) via Review
 const frB2 = await runTransition(async () => { await ev2(`document.getElementById('crReviewBtn').click()`); });
 const restPanel2 = await restRect();
 const anB2 = analyse(frB2, restStrip, restPanel2);
 ok('158-B2 EXPAND - THE SAME OBJECT BACK: ' + anB2.n + ' frames; present in every frame, monotonic with distinct intermediate heights (per-frame steps reported, not asserted: worst steps ' + JSON.stringify(anB2.worst) + '), lands back on the panel\'s rest box | panel rest ' + JSON.stringify(restPanel2) + ' | evidence class: ' + anB2.diag,
-  anB2.n >= 5 && anB2.present === true && anB2.jumpOk === true && anB2.startOk === true && anB2.endOk === true);
+  verdict156(anB2, anB2.n >= 5 && anB2.present === true && anB2.jumpOk === true && anB2.startOk === true && anB2.endOk === true));
 // B0 the three resting geometries are the approved ones
 const frB3 = await runTransition(async () => { await rowClick(); });
 const restBar = await restRect();
@@ -671,13 +691,13 @@ ok('158-B0 THE RESTING BOXES ARE THE APPROVED GEOMETRIES: panel flush (left 0, r
 // B3 panel -> sector bar was the transition sampled above (frB3), analysed against the rests
 const anB3 = analyse(frB3, restPanel2, restBar);
 ok('158-B3 PANEL TO SECTOR BAR - THE SECOND-TAP ENTRY ANDREW NAMED: ' + anB3.n + ' frames; the surface never leaves the screen, no edge reverses and the height passes through distinct intermediates (per-frame steps reported, not asserted: worst ' + JSON.stringify(anB3.worst) + ' vs travel ' + JSON.stringify(anB3.travel) + '), panel rest to sector-bar rest | legs ' + JSON.stringify({ present: anB3.present, jumpOk: anB3.jumpOk, mono: anB3.mono, inter: anB3.intermediates, big: anB3.big, startOk: anB3.startOk, endOk: anB3.endOk, badBg: frB3.filter(f => f.bg !== f.token).length }) + ' | from ' + JSON.stringify(restPanel2) + ' to ' + JSON.stringify(restBar) + ' f0 ' + JSON.stringify(frB3[0]) + ' fN ' + JSON.stringify(frB3[frB3.length - 1]) + ' | evidence class: ' + anB3.diag,
-  anB3.n >= 5 && anB3.present === true && anB3.jumpOk === true && anB3.startOk === true && anB3.endOk === true);
+  verdict156(anB3, anB3.n >= 5 && anB3.present === true && anB3.jumpOk === true && anB3.startOk === true && anB3.endOk === true));
 // B4 sector bar -> panel via Done
 const frB4 = await runTransition(async () => { await ev2(`document.getElementById('crSbDone').click()`); });
 const restPanel3 = await restRect();
 const anB4 = analyse(frB4, restBar, restPanel3);
 ok('158-B4 SECTOR BAR BACK TO PANEL: ' + anB4.n + ' frames; present in every frame, monotonic with distinct intermediate heights (per-frame steps reported, not asserted: worst steps ' + JSON.stringify(anB4.worst) + '), lands on the panel rest' + ' | evidence class: ' + anB4.diag,
-  anB4.n >= 5 && anB4.present === true && anB4.jumpOk === true && anB4.startOk === true && anB4.endOk === true);
+  verdict156(anB4, anB4.n >= 5 && anB4.present === true && anB4.jumpOk === true && anB4.startOk === true && anB4.endOk === true));
 
 // ================= C: the same at night =================
 await ev2(`(() => { setThemeOverride(true); applyNight(); return true; })()`); // pin NIGHT through the same seam - a bare body.night class would fight the app's own theme state
@@ -686,11 +706,11 @@ const frC1 = await runTransition(async () => { await headTap(); });
 const restStripN = await restRect();
 const anC1 = analyse(frC1, restPanel3, restStripN);
 ok('158-C1 COLLAPSE AT NIGHT: ' + anC1.n + ' frames; the surface wears the NIGHT --card-solid (' + (frC1[0] ? frC1[0].token : 'none') + ') in every frame and the continuity predicate holds (per-frame steps reported, not asserted: worst steps ' + JSON.stringify(anC1.worst) + ') | legs ' + JSON.stringify({ present: anC1.present, jumpOk: anC1.jumpOk, mono: anC1.mono, inter: anC1.intermediates, endOk: anC1.endOk, badBg: frC1.filter(f => f.bg !== f.token).length, badOp: frC1.filter(f => !(f.op > 0)).length, tokDiff: frC1[0] && frB1[0] ? frC1[0].token !== frB1[0].token : 'na' }) + ' | stripN ' + JSON.stringify(restStripN) + ' | evidence class: ' + anC1.diag,
-  anC1.n >= 5 && anC1.present === true && anC1.jumpOk === true && anC1.endOk === true && !!frC1[0] && frC1[0].token !== frB1[0].token);
+  verdict156(anC1, anC1.n >= 5 && anC1.present === true && anC1.jumpOk === true && anC1.endOk === true && !!frC1[0] && frC1[0].token !== frB1[0].token));
 const frC2 = await runTransition(async () => { await ev2(`document.getElementById('crReviewBtn').click()`); });
 const anC2 = analyse(frC2, restStripN, await restRect());
 ok('158-C2 EXPAND AT NIGHT: ' + anC2.n + ' frames; night token in every frame, monotonic with distinct intermediate heights (per-frame steps reported, not asserted: worst steps ' + JSON.stringify(anC2.worst) + '), lands on the panel rest' + ' | evidence class: ' + anC2.diag,
-  anC2.n >= 5 && anC2.present === true && anC2.jumpOk === true && anC2.endOk === true);
+  verdict156(anC2, anC2.n >= 5 && anC2.present === true && anC2.jumpOk === true && anC2.endOk === true));
 await ev2(`(() => { setThemeOverride(false); applyNight(); return true; })()`);
 await ev2(`exitCreate()`);
 

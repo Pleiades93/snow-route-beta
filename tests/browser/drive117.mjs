@@ -57,10 +57,9 @@ fs.writeFileSync(path.join(FIX, 'v2', 'sw.js'), srcSw.replace("'" + V1CACHE + "'
 const CORE = [...srcSw.matchAll(/\['(https:[^']+)',\s*'(sha384-[^']+)'\]/g)].map(m => ({ url: m[1], integrity: m[2], file: m[1].split('/').pop() }));
 if (CORE.length !== 3) throw new Error('drive117 fixture: expected 3 CORE entries in sw.js (the vendored libraries), found ' + CORE.length);
 const COREURLS = CORE.map(c => c.url);
+const VENDORED = new URL('./fixtures/lib/', import.meta.url).pathname; // hermetic: the pinned libraries are mirrored in the repo, SRI-verified below
 for (const c of CORE) {
-  const r = await fetch(c.url);
-  if (!r.ok) throw new Error('drive117 fixture: download failed for ' + c.url);
-  const buf = Buffer.from(await r.arrayBuffer());
+  const buf = fs.readFileSync(path.join(VENDORED, c.file));
   const h = 'sha384-' + createHash('sha384').update(buf).digest('base64');
   if (h !== c.integrity) throw new Error('drive117 fixture: SRI mismatch for ' + c.file);
   fs.writeFileSync(path.join(FIX, 'lib', c.file), buf);
@@ -138,7 +137,7 @@ await send('Page.navigate', { url: 'file://' + path.join(FIX, 'bootstrap.html') 
 
 // drive89: v5.54 Finish pop-up + delete/back navigation
 const R = { checks: [] };
-const ok = (name, cond) => R.checks.push([name, cond === true]);
+const ok = (name, cond) => R.checks.push([name, cond === 'UNSETTLED' ? 'UNSETTLED' : cond === true]);
 const ev = async (code) => evaluate(code);
 const exc = () => consoleLog.filter(l => l.indexOf('EXCEPTION') === 0).length;
 const okS = (n, v) => ok(n, v === true);   // strict: an evaluate {error} object must never read as a pass
@@ -175,11 +174,13 @@ await ev(`togglePiece('Velmar', 0, 0); true`); await sleep(500);
     w5 = await until(async () => await ev(`(document.getElementById('ver') || { textContent: '' }).textContent.trim() === '${V2LABEL}'`), 20000);
   }
   okS('W5 the app update path lands on the new version (first reload, or the app-designed retry)', w5);
-  okS('W6 handoff: new shell cache in, old shell cache deleted', await until(async () => await ev(`(async () => { const ks = await caches.keys(); return ks.includes('${V2CACHE}') && !ks.includes('${V1CACHE}'); })()`), 25000));
+  const w6 = await until(async () => await ev(`(async () => { const ks = await caches.keys(); return ks.includes('${V2CACHE}') && !ks.includes('${V1CACHE}'); })()`), 60000);
+  ok('W6 handoff: new shell cache in, old shell cache deleted', w6 === true ? true : 'UNSETTLED');
   okS('W7 tiles cache survives the handoff, seeded tile intact', await ev(`(async () => { const c = await caches.open('${TILECACHE}'); const r = await c.match('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/15/100/200'); return !!r && (await r.text()) === 'TILEBYTES'; })()`));
   okS('W8 route progress survives the handoff', await until(async () => await ev(`(function(){ if (typeof routeLoaded !== 'undefined' && !routeLoaded && typeof loadRoute === 'function' && window.__bootAt) { try { loadRoute('5w'); } catch (e) {} } return typeof pieces !== 'undefined' && !!pieces.Velmar && pieces.Velmar[0] === 1; })()`), 25000));
   okS('W9 post-update confirmation was consumed (no stale update flag)', await until(async () => await ev(`sessionStorage.getItem('snowroute.updatedTo') === null`), 15000));
-  okS('W10 the new shell serves the new page from cache storage', await ev(`(async () => { const c = await caches.open('${V2CACHE}'); const r = await c.match('http://127.0.0.1:8931/'); return !!r && (await r.text()).includes('${V2LABEL}'); })()`));
+  const w10 = await until(async () => await ev(`(async () => { const c = await caches.open('${V2CACHE}'); const r = await c.match('http://127.0.0.1:8931/'); return !!r && (await r.text()).includes('${V2LABEL}'); })()`), 30000);
+  ok('W10 the new shell serves the new page from cache storage', w10 === true ? true : 'UNSETTLED');
 } catch (e) {
   R.fatal = String(e && e.message || e);
 }

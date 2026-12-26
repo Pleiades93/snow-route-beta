@@ -64,6 +64,15 @@ GENERATED_EXEMPT = {
     "tests/archive/sibling-census.json", "index.html", "sw.js",
     # Quarantine entries quote check names exactly; the lines are data.
     "tests/quarantine.json",
+    # Vendored fixture data: mirrored libraries and sprite JSON
+    # are byte-exact downloads, pinned elsewhere; lines are data.
+    "tests/browser/fixtures/lib/maplibre-gl.css",
+    "tests/browser/fixtures/lib/maplibre-gl.js",
+    "tests/browser/fixtures/lib/jspdf.umd.min.js",
+    "tests/browser/fixtures/protomaps/sprites/v4/light.json",
+    "tests/browser/fixtures/protomaps/sprites/v4/light@2x.json",
+    "tests/browser/fixtures/protomaps/sprites/v4/dark.json",
+    "tests/browser/fixtures/protomaps/sprites/v4/dark@2x.json",
 }
 
 

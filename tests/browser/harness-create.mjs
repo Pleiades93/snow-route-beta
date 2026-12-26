@@ -53,7 +53,7 @@ export const CHROME = process.env.CHROME_BIN || (fs.existsSync('/opt/meta-chromi
 // The family's result block: R + ok, identical in all nine drives.
 export function makeResults() {
   const R = { checks: [] };
-  const ok = (name, cond) => R.checks.push([name, cond === true]);
+  const ok = (name, cond) => R.checks.push([name, cond === 'UNSETTLED' ? 'UNSETTLED' : cond === true]);
   return { R, ok };
 }
 
@@ -152,6 +152,8 @@ export async function startCreateRig({ profile, fulfil = null, jsonMode = 'coded
   await send('Page.enable', {}, PAGE_S);
   await send('Runtime.enable', {}, PAGE_S);
   await send('Emulation.setDeviceMetricsOverride', { width: 420, height: 900, deviceScaleFactor: 2, mobile: true }, PAGE_S);
+  const throttle = Number(process.env.SNOW_CPU_THROTTLE);
+  if (throttle > 0) await send('Emulation.setCPUThrottlingRate', { rate: throttle }, PAGE_S);
   async function evaluate(expr) {
     const r = await send('Runtime.evaluate', { expression: expr, returnByValue: true, awaitPromise: true }, PAGE_S);
     if (evaluateMode === 'returnError') {
