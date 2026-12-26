@@ -11781,6 +11781,42 @@
    "red": "proof-audit-03 crashes on the baseline tree (assessPackBody extraction absent); on the round's own first head its migration weight-release scenario also fails - the deleted invalid entry kept charging the budget and the usable replacement was refused",
    "green": "proof-audit-03 passes on the repaired tree, including the weight-release scenario (600 valid + 250 invalid deleted + 250 replacement fits the 1000 cap)",
    "issued": "2026-12-26 repair-plan-1347 receipts refresh 7"
+  },
+  {
+   "id": "repair1347-proof-1303-historical-r3",
+   "check": "tests/proof/proof-1303.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/proof/proof-1303.mjs": "2d57ef2ef90f4b9c6281901435e57c8e485b21bfe1313b97b81550bff2155e8b"
+   },
+   "mutation": "the current proof file copied unchanged into the pre-fix tree (91b11428, Beta 1.346)",
+   "red": "proof-1303 cannot run on the baseline tree: RESTORE.plan there has no recoveredIds parameter (nor the photoMissing/photoKept pair), so the extraction fails - and the restore there leaves a zero-loaded session able to overwrite restored records silently",
+   "green": "proof-1303 passes 31/31 on the repaired tree, including the revision-advance checks",
+   "issued": "2026-12-26 repair-plan-1347 receipts refresh 8"
+  },
+  {
+   "id": "repair1347-noop-seats-historical",
+   "check": "tests/proof/proof-noop-seats.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/proof/proof-noop-seats.mjs": "3e80e2b0ba7707f68260027ea94f886450a515343c6d9a4e7c5fc0bec5d4f093"
+   },
+   "mutation": "the current proof file copied unchanged into the pre-fix tree (91b11428, Beta 1.346)",
+   "red": "proof-noop-seats fails on the baseline tree: the pinned importBackup shape is the pre-disclosure form (no staged restore call carrying the recovered set, no pending-confirm release)",
+   "green": "proof-noop-seats passes on the repaired tree",
+   "issued": "2026-12-26 repair-plan-1347 receipts refresh 8"
+  },
+  {
+   "id": "repair1347-drive261-historical-r5",
+   "check": "tests/browser/drive261.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/drive261.mjs": "26e813db366776a6397469f1f5df25d997b27543dbd9c5affbb9fa38bf010e51"
+   },
+   "mutation": "the current drive261 file (36 checks, incl. B1.5 recovery and B1.6 concurrent-save protection) copied unchanged into the pre-fix tree (91b11428, Beta 1.346, assembled from its own parts)",
+   "red": "drive261 FAILs on the baseline tree (BROWSER TESTS: FAIL): no B1 disclosure, the local photo zeroed, the stale tab's edit and flush landing over the replacement, the lost photo not recovered by its backup, the O1 maintenance page replacing the working pack entry",
+   "green": "drive261 passes 36/36 on the repaired tree",
+   "issued": "2026-12-26 repair-plan-1347 receipts refresh 8"
   }
  ]
 }

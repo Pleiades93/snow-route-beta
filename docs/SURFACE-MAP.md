@@ -34,7 +34,9 @@ homes after its last await, so a recreation landing in any
 window of the delete survives whole; a photo file lost from
 the phone is recovered by its backup under the original id,
 and a generation-stale re-pick reloads the stored route
-definition), the
+definition; a recovered photo id is written create-only, so
+a copy saved by another tab during the restore is never
+overwritten), the
 cross-tab witness reconciles only against a fresh store read,
 and photo reclamation defers while the route inventory is
 incomplete; the sweep inventories files before scanning and

@@ -165,6 +165,12 @@ if (w === UP_TX_FAILED) return false;
 const back = await phGet(id);
 return !!back && back !== UP_READ_FAILED && !!back.blob && back.blob.size === blob.size && back.blob.type === blob.type;
 } // a photo counts as stored only when it reads back the same size and type
+/** @param {string} id @param {Blob} blob @returns {Promise<boolean|'occupied'>} */
+async function phPutNew(id, blob) { const w = await phTx('readwrite', st => st.add({ id, blob }));
+if (w === UP_TX_FAILED) { const back = await phGet(id); return (back && back !== UP_READ_FAILED) ? 'occupied' : false; } // the add refused: a record that landed meanwhile stands, never overwritten
+const back = await phGet(id);
+return !!back && back !== UP_READ_FAILED && !!back.blob && back.blob.size === blob.size && back.blob.type === blob.type ? true : false;
+} // create-only, verified like phPut: the absence a restore plan judged is re-proven at the write itself
 /** @param {string} id @returns {Promise<boolean>} */
 async function phDel(id) { const w = await phTx('readwrite', st => { return st.delete(id); });
 return w !== UP_TX_FAILED && (await phGet(id)) === null;

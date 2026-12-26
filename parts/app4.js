@@ -214,9 +214,9 @@ async function blobsEqual(a, b) { // byte identity decides reuse: same size alon
   return true;
 }
 /** @param {Map<string, Blob>} members @param {Set<string>} referenced
- * @returns {Promise<{staged: Map<string, Blob>, remap: Map<string, string>, missing: number, substituted: number, unknown: number}>} */
+ * @returns {Promise<any>} */
 async function planRestorePhotos(members, referenced) { // the photo decision, before any record moves: local bytes never replaced
-  const staged = new Map(), remap = new Map();
+  const staged = new Map(), remap = new Map(), recovered = new Set();
   let missing = 0, substituted = 0, unknown = 0;
   for (const id of referenced) {
     const inc = members.get(id);
@@ -225,7 +225,7 @@ async function planRestorePhotos(members, referenced) { // the photo decision, b
     const localState = local === UP_READ_FAILED ? 'unknown' : (local === null ? 'absent' : (photoRecordUsable(local) ? 'valid' : 'broken'));
     if (incOk && inc) {
       if (localState === 'valid' && await blobsEqual(inc, /** @type {any} */ (local).blob)) continue; // identical bytes: reuse the local file, references keep their id
-      if (localState === 'absent') { staged.set(id, inc); continue; } // no local file at all: the recovered copy takes the original id, so resident references heal as they stand
+      if (localState === 'absent') { staged.set(id, inc); recovered.add(id); continue; } // no local file at all: the recovered copy takes the original id, so resident references heal as they stand
       if (localState === 'unknown') unknown++; // an unreadable local record is never permission to overwrite: stage beside it and disclose
       const nid = newPhotoId();
       remap.set(id, nid); staged.set(nid, inc);
@@ -233,7 +233,7 @@ async function planRestorePhotos(members, referenced) { // the photo decision, b
     else if (localState === 'unknown') unknown++;
     else missing++; // absent, or a present-but-unusable husk: no usable copy exists anywhere
   }
-  return { staged, remap, missing, substituted, unknown };
+  return { staged, remap, recovered, missing, substituted, unknown };
 }
 /** @param {any} notes @param {Map<string, string>} remap @returns {void} */
 function remapNotesPhotoRefs(notes, remap) { // imported references move to the staged ids; local ones never touched
@@ -663,8 +663,8 @@ function mergeRestoreEntries(entries, allPacks) {
 }
 // two halves: the planner validates and writes nothing; the coordinator transacts (fence, snapshot, writes, rollback, commit, report)
 const RESTORE = {
-  /** @param {*} parsed @param {Map<string,Blob>|null} [photos] @param {number} [photoMissing] @param {number} [photoKept]
-   * @returns {any} */ plan(parsed, photos, photoMissing, photoKept) {
+  /** @param {*} parsed @param {Map<string,Blob>|null} [photos] @param {number} [photoMissing] @param {number} [photoKept] @param {Set<string>} [recoveredIds]
+   * @returns {any} */ plan(parsed, photos, photoMissing, photoKept, recoveredIds) {
     if (!parsed || parsed.app !== 'snowroute-backup') { return null; }
     const FIELD_SHAPES = /** @type {Record<string,string>} */ ({ done: 'arr', times: 'obj', hist: 'arr', notes: 'obj', via: 'obj', trail: 'arr', cov: 'obj', sides: 'obj', sess: 'arr' });
     const entries = /** @type {[string,any][]} */ ([]); // validated backup candidates, before merge
@@ -753,7 +753,7 @@ const RESTORE = {
       const scope = allPacks.flatMap(p => [...slotKeys(/** @type {string} */ (p.id)), routeKeys(/** @type {string} */ (p.id)).finclean]);
       if (restoredPacks) scope.push(USERPACKS_KEY);
       scope.push(LS_GLOBAL.night, LS_GLOBAL.nightExp, SETTINGS_KEY, LS.fixlog);
-      return { entries: writes, restoredPacks, packPriors, scope, photos: photos || null, ...report }; // the package's staged photos ride the plan; execute lands them first, under ids nothing references yet
+      return { entries: writes, restoredPacks, packPriors, scope, photos: photos || null, recoveredIds: recoveredIds || null, ...report }; // the staged photos ride the plan; execute lands them first
     };
     const packIds = Object.keys(restoredPacks || {});
     if (packIds.length) return (async () => {
@@ -801,7 +801,10 @@ const RESTORE = {
     // the staged photos land first, under unreferenced ids: a failed save aborts before any record moves
     if (plan.photos && plan.photos.size) {
       let phFailed = 0;
-      for (const [pid, pblob] of plan.photos) { if (!(await phPut(pid, pblob))) phFailed++; }
+      for (const [pid, pblob] of plan.photos) {
+        if (plan.recoveredIds && plan.recoveredIds.has(pid)) { const r = await phPutNew(pid, pblob); if (r === false) phFailed++; } // a recovered id is written create-only: a copy that landed meanwhile stands
+        else if (!(await phPut(pid, pblob))) phFailed++;
+      }
       if (phFailed) { restoreFenceDown(); showBanner('Restore failed', 'A photo could not be saved, so the restore stopped before changing anything'); return; }
     }
     const rollback = () => { // the restore-all rollback on the verified primitives - every scoped key put back (or removed) and read back
@@ -865,9 +868,9 @@ const RESTORE = {
     setTimeout(() => location.reload(), dropped.length ? 3000 : 600); // a shown banner gets its full stay before the reload
   },
 };
-/** @param {any} parsed @param {Map<string,Blob>|null} [photos] @param {number} [photoMissing] @param {number} [photoKept]
+/** @param {any} parsed @param {Map<string,Blob>|null} [photos] @param {number} [photoMissing] @param {number} [photoKept] @param {Set<string>} [recoveredIds]
  * @returns {Promise<void>} */
-function restoreBackup(parsed, photos, photoMissing, photoKept) { const planned = /** @type {Promise<any>} */ (RESTORE.plan(parsed, photos || null, photoMissing || 0, photoKept || 0));
+function restoreBackup(parsed, photos, photoMissing, photoKept, recoveredIds) { const planned = /** @type {Promise<any>} */ (RESTORE.plan(parsed, photos || null, photoMissing || 0, photoKept || 0, recoveredIds || undefined));
 if (!planned) return Promise.resolve();
 if (typeof planned.then === 'function') return planned.then(plan => (plan ? RESTORE.execute(plan) : undefined));
 return RESTORE.execute(planned); } // the doorway: plan validates, execute transacts; a synchronous plan executes in the same tick
@@ -912,11 +915,11 @@ async function importBackup(file) {
         if (pp.unknown) bits.push(pp.unknown + (pp.unknown === 1 ? " photo's" : " photos'") + ' copy on this phone could not be read');
         pendingRestoreConfirm = true;
         showConfirm({ title: 'Some photos cannot be restored as-is', sub: bits.join('; ') + '.', keep: 'Cancel', danger: 'Restore anyway',
-          onDanger: () => { pendingRestoreConfirm = false; restoreBackup(parsed, pp.staged, pp.missing, pp.substituted).finally(() => { restoreInFlight = false; }); },
+          onDanger: () => { pendingRestoreConfirm = false; restoreBackup(parsed, pp.staged, pp.missing, pp.substituted, pp.recovered).finally(() => { restoreInFlight = false; }); },
           onKeep: () => { pendingRestoreConfirm = false; restoreInFlight = false; } });
         return;
       }
-      await restoreBackup(parsed, pp.staged, pp.missing, pp.substituted);
+      await restoreBackup(parsed, pp.staged, pp.missing, pp.substituted, pp.recovered);
       return;
     }
     await restoreBackup(parsed, null, 0);

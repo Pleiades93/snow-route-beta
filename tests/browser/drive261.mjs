@@ -152,6 +152,42 @@ ok('B1.5 after reopen the lost photo is back under its original id and its note 
 await ev(`(() => { for (const st of Object.keys(notes)) notes[st] = (notes[st] || []).filter(e => !(e && e.k === 'photo' && e.id === 'b1heal')); saveAllWarned(); return true; })()`);
 await ev(`(async () => { await phDel('b1heal'); return true; })()`);
 
+// B1.6: a copy of the recovered id landing during the disclosure wait is never overwritten by the restore
+const b1occ = await J(`(async () => {
+  const street = STREETNAMES[0];
+  const mk = async (color) => { const cv = document.createElement('canvas'); cv.width = 32; cv.height = 24;
+    const cx = cv.getContext('2d'); cx.fillStyle = color; cx.fillRect(0, 0, 32, 24);
+    return new Promise(r => cv.toBlob(r, 'image/jpeg', 0.9)); };
+  const blob = await mk('#2266aa');
+  await phPut('b1heal2', blob);
+  const ghostBlob = await mk('#aa6622');
+  await phPut('b1occ', ghostBlob);
+  notes[street] = [...(notes[street] || []), { k: 'photo', id: 'b1heal2', at: new Date().toISOString(), gps: null }, { k: 'photo', id: 'b1occ', at: new Date().toISOString(), gps: null }];
+  saveAllWarned();
+  const pkg = await buildBackupPackage(buildBackup());
+  const entries = await zipRead(pkg.blob);
+  const members = [...entries].map(([name, data]) => ({ name, data: name === 'photos/b1occ.jpg' ? new Blob([]) : new Blob([data]) }));
+  window.__b1occ = await zipWrite(members); // b1occ's member is emptied: the import must disclose and wait
+  const conc = await mk('#11cc33');
+  window.__b1conc = conc;
+  await phDel('b1heal2'); await phDel('b1occ'); // both files lost before the import; the references remain
+  return { bytes: blob.size, concBytes: conc.size };
+})()`);
+ok('B1.6 setup: two lost photos, one valid member, one emptied member', b1occ.bytes > 500 && b1occ.concBytes > 500 && b1occ.bytes !== b1occ.concBytes);
+const b1markO = await bootMark();
+await ev(`(() => { window.__banners = []; importBackup(window.__b1occ); return true; })()`);
+ok('B1.6 the import discloses and waits (the window the concurrent save lands in)', await confirmVisible());
+await ev(`(async () => { await phPut('b1heal2', window.__b1conc); return true; })()`); // another tab saves its own copy under the recovered id during the wait
+await ev(`(() => { $('cfDanger').click(); return true; })()`);
+await waitReload(b1markO);
+await bootSettled();
+await wrapBanners();
+await reload5w();
+const b1occAfter = await J(`(async () => { const rec = await phGet('b1heal2'); return { bytes: rec && rec.blob ? rec.blob.size : null }; })()`);
+ok('B1.6 after reopen the concurrent copy stands: the restore never overwrote it | ' + JSON.stringify({ after: b1occAfter, setup: b1occ }), b1occAfter.bytes === b1occ.concBytes);
+await ev(`(() => { for (const st of Object.keys(notes)) notes[st] = (notes[st] || []).filter(e => !(e && e.k === 'photo' && (e.id === 'b1heal2' || e.id === 'b1occ'))); saveAllWarned(); return true; })()`);
+await ev(`(async () => { await phDel('b1heal2'); return true; })()`);
+
 // B1.3: differing valid bytes keep BOTH copies; the imported note remaps to the staged one
 const b1c = await J(`(async () => {
   const street = STREETNAMES[0];

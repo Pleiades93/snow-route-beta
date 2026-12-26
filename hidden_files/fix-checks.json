@@ -4,7 +4,7 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "25d36902daad49391072cb2bab95e01479c6a806e35683fbc6aebfa051b47a25",
+  "subset_sha256": "1ba7824e2a5ea03840178f9fb4e8fbe2a36f967b2c4bc54e878aa691074781fe",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
@@ -553,10 +553,10 @@
   {
    "added": "2026-11-23",
    "file": "parts/app4.js",
-   "fix": "Architecture #8 (Beta 1.280): restoreBackup dispatches plan -> execute with NO intervening await of its own - a synchronously produced plan executes in the same tick, preserving the one-flow restore's suspension contract (it suspended only at the created-route store reads; the restore drives read the outcome toast synchronously). If this probe fails, check whether an unconditional await crept back into the doorway. Beta 1.324: the doorway gains the backup package's photo map as a second argument, threaded plan -> execute the same way; the same-tick contract is unchanged. Beta 1.344: the doorway gains the missing-photo count as a third argument, threaded the same way for the restore's drop report; the same-tick contract is unchanged. Beta 1.347: the doorway gains the kept-photo count as a fourth argument, threaded the same way for the restore report; the same-tick contract is unchanged.",
+   "fix": "Architecture #8 (Beta 1.280): restoreBackup dispatches plan -> execute with NO intervening await of its own - a synchronously produced plan executes in the same tick, preserving the one-flow restore's suspension contract (it suspended only at the created-route store reads; the restore drives read the outcome toast synchronously). If this probe fails, check whether an unconditional await crept back into the doorway. Beta 1.324: the doorway gains the backup package's photo map as a second argument, threaded plan -> execute the same way; the same-tick contract is unchanged. Beta 1.344: the doorway gains the missing-photo count as a third argument, threaded the same way for the restore's drop report; the same-tick contract is unchanged. Beta 1.347: the doorway gains the kept-photo count as a fourth argument, threaded the same way for the restore report; the same-tick contract is unchanged. Beta 1.347 (Codex round 8): the doorway gains the recovered-id set as a fifth argument, threaded the same way so execute can write those ids create-only; the same-tick contract is unchanged.",
    "fix_id": "arch8-restore-1280",
    "id": "arch8-restore-doorway",
-   "pattern": "function restoreBackup(parsed, photos, photoMissing, photoKept) { const planned = /** @type {Promise<any>} */ (RESTORE.plan(parsed, photos || null, photoMissing || 0, photoKept || 0));",
+   "pattern": "function restoreBackup(parsed, photos, photoMissing, photoKept, recoveredIds) { const planned = /** @type {Promise<any>} */ (RESTORE.plan(parsed, photos || null, photoMissing || 0, photoKept || 0, recoveredIds || undefined));",
    "type": "grep_present"
   },
   {
