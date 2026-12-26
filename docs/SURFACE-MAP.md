@@ -28,7 +28,9 @@ photo-delete operations with a global ownership reclaimer,
 the GPS recording decision (display smoothing unchanged), and
 the offline pack assessment (the download completion line now
 also names refreshed vs kept-from-before counts, in the same
-line and style).
+line and style; the download also refuses a response declared
+as HTML before reading its body, so a maintenance page is
+never weighed as a map file).
 
 CI determinism round (2026-12-26) - Beta 1.346 bounds the
 Settings update check's version probe (parts/app4.js,

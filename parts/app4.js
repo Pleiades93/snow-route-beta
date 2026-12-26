@@ -1081,8 +1081,9 @@ $('xPre').addEventListener('click', async ev => {
     /** @param {string} u @returns {Promise<void>} */
     const preFetch = async (u) => { if (capHit) return; const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 30000);
       try { const res = await fetch(u, { mode: 'cors', signal: ctl.signal, cache: 'reload' });
+        const htmlRes = !!res && /text\/html/i.test((res.headers && res.headers.get && res.headers.get('content-type')) || ''); // declared HTML is refused before its body is read: a maintenance page is never a map file
         // the fetched body is judged before it may replace anything: an invalid body is never stored
-        if (res && res.ok && packCache) { let blob = null; try { blob = await res.clone().blob(); } catch (e) { blob = null; }
+        if (!htmlRes && res && res.ok && packCache) { let blob = null; try { blob = await res.clone().blob(); } catch (e) { blob = null; }
         const verdict = blob ? await assessPackBody(u, blob) : 'unreadable';
         if (verdict === 'usable' && blob) { const sz = blob.size;
         let href = u; try { href = new URL(u).href; } catch (e) {}
