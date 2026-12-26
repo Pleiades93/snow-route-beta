@@ -230,18 +230,24 @@ async function migratePack() { let migRelease = noop; // the move, honestly: onl
       if (sz === undefined) { try { const r0 = await oc.match(req); if (r0) sz = (await r0.blob()).size; } catch (e) {} if (sz !== undefined) sizeMap.set(req.url, sz); }
       if (sz !== undefined) migBytes += sz; } } catch (e) {}
     lsDel(PACKSIZE_KEY); // the heal replaces bodies from here: the persisted map must not outlive a termination mid-heal
-    for (const u of list) {
-      if (await oc.match(u)) continue;
+    for (const u of list) { // presence is not possession: an entry counts only when the shared assessment calls it usable
+      const existing = await oc.match(u);
+      if (existing && (await assessPackBody(u, await existing.blob())) === 'usable') continue;
+      if (existing) { try { await oc.delete(u); } catch (e) {} liveUrls.delete(hrefOf(u)); sizeMap.delete(hrefOf(u)); } // an invalid entry is removed before its replacement is judged
       const hit = await tc.match(u);
       if (!hit) continue; // exists in neither cache - nothing to migrate (a re-download rebuilds the pack directly)
-      let hSz = -1;
-      try { hSz = (await hit.clone().blob()).size; } catch (e) {} if (hSz >= 0 && migBytes + hSz > OFFLINE_PACK_CAP_BYTES) failed++;
+      let hSz = -1, hitBlob = null;
+      try { hitBlob = await hit.clone().blob(); hSz = hitBlob.size; } catch (e) {}
+      if (hitBlob && (await assessPackBody(u, hitBlob)) !== 'usable') continue; // a bad browsing copy is never promoted into the pack
+      if (hSz >= 0 && migBytes + hSz > OFFLINE_PACK_CAP_BYTES) failed++;
       else { try { await oc.put(u, hit); if (hSz >= 0) { migBytes += hSz; let href = u; try { href = new URL(u).href; } catch (e) {} sizeMap.set(href, hSz); liveUrls.add(href); } else unweighed = true; } catch (e) { failed++; } }
     }
     for (const k of [...sizeMap.keys()]) if (!liveUrls.has(k)) sizeMap.delete(k);
     packSizesSave(sizeMap); // the sizes this pass learned ride to the next press, pruned to the pack's live keys
     if (failed > 0) return { ok: false, failed };
-    for (const u of list) { if (!(await oc.match(u)) && (await tc.match(u))) return { ok: false, why: 'verify' }; } // verify BEFORE the flag: everything recoverable must be in the pack cache
+    for (const u of list) { const ocNow = await oc.match(u);
+      const ocOk = ocNow ? (await assessPackBody(u, await ocNow.blob())) === 'usable' : false;
+      if (!ocOk && (await tc.match(u))) return { ok: false, why: 'verify' }; } // verify BEFORE the flag: a usable body, not merely a present key
     const flagOk = lsSet(PACKMIG_KEY, fp); // the flag write is checked: the fast path believes it, so an unpersisted flag must not report complete
     if (flagOk) { // A still-partial pack persists its census for recognition; a completed pack deletes it; an unweighed copy persists nothing
       try {
@@ -450,6 +456,7 @@ function loadRoute(id) {
   pickOpeningFilter(); // the Streets opening group follows the incoming pack, not the outgoing one
   loadRouteState(id);
   activeRoute = pack; routeLoaded = true;
+  noteSessionRouteGen(typeof pack.gen === 'string' ? pack.gen : ''); // the instance witness judges this session against the generation it actually loaded
   renderRouteLists();
   if (map) {
     if (window.GLP) window.GLP.rebuildRoute(); // geometry + CUR follow the pack on every load via rebuildRoute, safe pre-style (its map touches are source-guarded)
@@ -517,6 +524,9 @@ async function deleteRoute(id) { // order is the safety: definition first, verif
     if (del !== 'deleted' && del !== 'absent') { showBanner('Route not deleted', 'It stays in your list'); return; } // removal is verified before any wipe: a surviving definition keeps its data and row
     const current = readUserPacks(); // 'absent' with a matching legacy copy lands here: the shadow removal below deletes that copy
     if (current === null || Object.prototype.hasOwnProperty.call(current, id)) {
+      // the copy is re-judged at removal: a later replacement is not this delete's to remove
+      if (current && Object.prototype.hasOwnProperty.call(current, id)) { const cv = normalizePack(current[id], {});
+        if (packInstanceDiffers(id, pack, cv.ok ? cv.pack : current[id])) { await refreshPickerFromStore(); showBanner('Route not deleted', 'A newer copy of this route was saved'); return; } }
       const shadow = { ...current }; delete shadow[id];
       const wrote = current && (Object.keys(shadow).length ? lsSet(USERPACKS_KEY, JSON.stringify(shadow)) : lsDel(USERPACKS_KEY));
       const back = wrote && readUserPacks();
@@ -524,12 +534,21 @@ async function deleteRoute(id) { // order is the safety: definition first, verif
       if (!okShadow) { await upPut(id, pack, true) /* write-safe: the legacy record still holds the route and re-drains on boot */; showBanner('Route not deleted', 'It stays in your list'); return; }
     }
   }
+  // the last word before the wipe: a replacement landed in any window of this delete survives whole
+  const legacyNow = readUserPacks();
+  if (legacyNow === null) { await refreshPickerFromStore(); showBanner('Route not deleted', 'Your list was refreshed from what is saved'); return; }
+  let shadowDiffers = false;
+  if (Object.prototype.hasOwnProperty.call(legacyNow, id)) { const v = normalizePack(legacyNow[id], {}); shadowDiffers = packInstanceDiffers(id, pack, v.ok ? v.pack : legacyNow[id]); }
+  const storedNow = SHIPPED_PACK_IDS.has(id) ? null : await upGet(id);
+  if (storedNow === UP_READ_FAILED) { await refreshPickerFromStore(); showBanner('Delete not verified', 'Your list was refreshed from what is saved'); return; }
+  if (shadowDiffers || (storedNow && packInstanceDiffers(id, pack, storedNow))) { await refreshPickerFromStore(); showBanner('Route not deleted', 'A newer copy of this route was saved'); return; }
   delete userPackCache[id]; // the backup picture joins the commit
   const wasActive = !!(activeRoute && activeRoute.id === id && routeLoaded);
   // the row is re-found by id at removal time: a recreated instance is never this delete's to remove
   const liveIndex = ROUTE_PACKS.findIndex(idEq(id));
   if (liveIndex >= 0 && !packInstanceDiffers(id, pack, ROUTE_PACKS[liveIndex])) ROUTE_PACKS.splice(liveIndex, 1);
   const rk = routeKeys(id); for (const k of Object.values(rk)) txDel(k); // the wipe is verified (txDel), every key attempted: residue would load as a later same-named route's state
+  instRegForget(id); // the deleted instance leaves the witness: a later recreation announces its own generation
   // nothing else keys on a route id (cache by city): removing the pack un-certifies the old union download
   if (wasActive) unloadRouteToBoot(); else renderRouteLists();
   } finally { deletingRouteIds.delete(id); }

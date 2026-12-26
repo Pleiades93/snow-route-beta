@@ -17,7 +17,7 @@
   "totals": {
     "expressions": 24,
     "member": 31,
-    "storage": 55,
+    "storage": 62,
     "idb": 2,
     "byFile": {
       "app1.js": {
@@ -549,6 +549,13 @@
     {
       "file": "app1.js",
       "fn": "saveAll",
+      "name": "storage:LS.rev",
+      "owner": "app1.js",
+      "occ": 1
+    },
+    {
+      "file": "app1.js",
+      "fn": "saveAll",
       "name": "storage:LS.sides",
       "owner": "app1.js",
       "occ": 1
@@ -660,8 +667,29 @@
     },
     {
       "file": "app3.js",
+      "fn": "queuePhotoReclaim",
+      "name": "storage:PHOTO_ORPHANS_KEY",
+      "owner": "app1.js",
+      "occ": 1
+    },
+    {
+      "file": "app3.js",
+      "fn": "runPhotoReclaim",
+      "name": "storage:PHOTO_ORPHANS_KEY",
+      "owner": "app1.js",
+      "occ": 1
+    },
+    {
+      "file": "app3.js",
       "fn": "saveFixLog",
       "name": "storage:LS.fixlog",
+      "owner": "app1.js",
+      "occ": 1
+    },
+    {
+      "file": "app3.js",
+      "fn": "savePhotoOps",
+      "name": "storage:PHOTO_OPS_KEY",
       "owner": "app1.js",
       "occ": 1
     },
@@ -801,7 +829,28 @@
     {
       "file": "create-packs.js",
       "fn": "initUserPacks",
+      "name": "storage:INSTREG_KEY",
+      "owner": "app1.js",
+      "occ": 1
+    },
+    {
+      "file": "create-packs.js",
+      "fn": "initUserPacks",
       "name": "storage:UP_MIG_KEY",
+      "owner": "app1.js",
+      "occ": 1
+    },
+    {
+      "file": "create-packs.js",
+      "fn": "instRegForget",
+      "name": "storage:INSTREG_KEY",
+      "owner": "app1.js",
+      "occ": 1
+    },
+    {
+      "file": "create-packs.js",
+      "fn": "instRegNote",
+      "name": "storage:INSTREG_KEY",
       "owner": "app1.js",
       "occ": 1
     },

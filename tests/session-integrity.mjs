@@ -32,10 +32,12 @@ test('Finish describes the actual outcome for partial and short routes', () => {
 
 function setup() {
   const calls = [], warnings = [], text = {value:'{"id":"paste"}'};
-  const code = section(4,'let restoreInFlight = false;', "$('xImp').addEventListener") + section(4,'function photoRecordUsable(', '\n}') + '\n}';
-  const api = Function('$','PERSIST','showBanner','zipRead','restoreBackup','backupPhotoIds','UP_READ_FAILED',code+';return {importBackup,doRestore}')(
+  const code = section(4,'let restoreInFlight = false;', "$('xImp').addEventListener") + section(4,'function photoRecordUsable(', 'async function buildBackupPackage');
+  let seq = 0;
+  const api = Function('$','PERSIST','showBanner','zipRead','restoreBackup','backupPhotoIds','UP_READ_FAILED','phGet','decodePhoto','newPhotoId','showConfirm',code+';return {importBackup,doRestore}')(
     ()=>text,{fenced:()=>false},(...args)=>warnings.push(args),async file=>file.members,
-    async (obj,photos)=>calls.push([obj.id,[...(photos?.keys() || [])]]),obj=>obj.ids || [],{});
+    async (obj,photos)=>calls.push([obj.id,photos ? photos.size : 0]),obj=>obj.ids || [],{},
+    async () => null, async b => (b && b.size ? {src:{}} : null), () => 'newid-' + (++seq), () => {});
   return {...api,calls,warnings};
 }
 
@@ -51,7 +53,7 @@ test('file acquisition locks before reading and isolates later paste',async()=>{
   doRestore();
   await Promise.all([first,importBackup(zip('b',['b']))]);
   await importBackup(null);
-  assert.deepEqual(calls,[['a',['a']],['paste',[]]]);
+  assert.deepEqual(calls,[['a',1],['paste',0]]); // the one valid member reaches the restore staged under a fresh id (the B1 staging contract), the paste carries none
 });
 
 test('bad files and unrelated photos release lock silently without restoring',async()=>{
@@ -59,15 +61,15 @@ test('bad files and unrelated photos release lock silently without restoring',as
   for(const file of [zip('a',['b']),new Blob(['PK']),new Blob(['{']),{slice(){throw Error('read');}}]) await importBackup(file);
   await importBackup(new Blob(['{"id":"plain"}']));
   assert.equal(warnings.length,0);
-  assert.deepEqual(calls,[['plain',[]]]);
+  assert.deepEqual(calls,[['plain',0]]);
 });
 
 test('a failed history edit retries while stale writers are refused',()=>{
   const code = section(1,'const HIST = {','\n};')+'\n};';
   const stored = new Map(), writes = [];
-  const hist = Function('rawRead','lsSet','LS','markDirty','history','parseJ',code+';return HIST')(
+  const hist = Function('rawRead','lsSet','LS','markDirty','history','parseJ','activeInstanceStale',code+';return HIST')(
     k=>stored.get(k)??null,(k,v)=>{writes.push(v);if(writes.length===1)return false;stored.set(k,v);return true;},
-    {hist:'h'},()=>{},[],JSON.parse);
+    {hist:'h'},()=>{},[],JSON.parse,()=>false);
   hist.loadFrom('[]');
   stored.set('h','[]');
   assert.equal(hist.save(),false);
@@ -106,31 +108,35 @@ test('refused plans stay silent, preserve the import lock and permit a later val
 
 test('a referenced photo missing from the package is counted for the restore report', async () => {
   const calls = [], warnings = [], text = {value:'{"id":"paste"}'};
-  const code = section(4,'let restoreInFlight = false;', "$('xImp').addEventListener") + section(4,'function photoRecordUsable(', '\n}') + '\n}';
-  const api = Function('$','PERSIST','showBanner','zipRead','restoreBackup','backupPhotoIds','phGet','UP_READ_FAILED',code+';return {importBackup}')(
+  const code = section(4,'let restoreInFlight = false;', "$('xImp').addEventListener") + section(4,'function photoRecordUsable(', 'async function buildBackupPackage');
+  let seq = 0;
+  const api = Function('$','PERSIST','showBanner','zipRead','restoreBackup','backupPhotoIds','phGet','UP_READ_FAILED','decodePhoto','newPhotoId','showConfirm',code+';return {importBackup}')(
     ()=>text,{fenced:()=>false},(...args)=>warnings.push(args),async file=>file.members,
-    async (obj,photos,missing)=>calls.push([obj.id,missing]),obj=>obj.ids || [],
-    async id=> id === 'kept' ? {id, blob:new Blob(['x'])} : null, {});
+    async (obj,photos,missing,kept)=>calls.push([obj.id,missing,kept]),obj=>obj.ids || [],
+    async id=> id === 'kept' ? {id, blob:new Blob(['x'])} : null, {},
+    async b => (b && b.size ? {src:{}} : null), () => 'newid-' + (++seq), o => o.onDanger()); // the confirm stub answers Restore anyway: disclosure happened, the restore then proceeds
   const pkg = (id,ids,members) => { const f = new Blob(['PK']);
     f.members = new Map([['snowroute-backup.json',new Blob([JSON.stringify({id,ids})])],...members]); return f; };
   await api.importBackup(pkg('z',['gone','kept','alsogone'],[['photos/kept.jpg',new Blob(['k'])]]));
   await api.importBackup(pkg('y',['kept'],[]));
-  assert.deepEqual(calls,[['z',2],['y',0]]);
+  assert.deepEqual(calls,[['z',2,0],['y',0,1]]); // z: two photos have no usable copy anywhere; y: the verified local copy counts as kept
   assert.equal(warnings.length,0);
 });
 
-test('unreadable and empty local photo copies count as missing for the restore report', async () => {
+test('unreadable and empty local photo copies are judged distinctly for the restore report', async () => {
   const calls = [], warnings = [], text = {value:'{"id":"paste"}'};
-  const code = section(4,'let restoreInFlight = false;', "$('xImp').addEventListener") + section(4,'function photoRecordUsable(', '\n}') + '\n}';
+  const code = section(4,'let restoreInFlight = false;', "$('xImp').addEventListener") + section(4,'function photoRecordUsable(', 'async function buildBackupPackage');
   const FAILED = {};
-  const api = Function('$','PERSIST','showBanner','zipRead','restoreBackup','backupPhotoIds','phGet','UP_READ_FAILED',code+';return {importBackup}')(
+  let seq = 0;
+  const api = Function('$','PERSIST','showBanner','zipRead','restoreBackup','backupPhotoIds','phGet','UP_READ_FAILED','decodePhoto','newPhotoId','showConfirm',code+';return {importBackup}')(
     ()=>text,{fenced:()=>false},(...args)=>warnings.push(args),async file=>file.members,
-    async (obj,photos,missing)=>calls.push([obj.id,missing]),obj=>obj.ids || [],
-    async id=> id === 'kept' ? {id, blob:new Blob(['x'])} : id === 'unreadable' ? FAILED : id === 'empty' ? {id, blob:new Blob([])} : null, FAILED);
+    async (obj,photos,missing,kept)=>calls.push([obj.id,missing,kept]),obj=>obj.ids || [],
+    async id=> id === 'kept' ? {id, blob:new Blob(['x'])} : id === 'unreadable' ? FAILED : id === 'empty' ? {id, blob:new Blob([])} : null, FAILED,
+    async b => (b && b.size ? {src:{}} : null), () => 'newid-' + (++seq), o => o.onDanger());
   const pkg = (id,ids) => { const f = new Blob(['PK']);
     f.members = new Map([['snowroute-backup.json',new Blob([JSON.stringify({id,ids})])]]); return f; };
   await api.importBackup(pkg('z',['kept','unreadable','empty','gone']));
-  assert.deepEqual(calls,[['z',3]]); // only the verified copy escapes the count: the sentinel and the empty file are missing, as the export counts them
+  assert.deepEqual(calls,[['z',2,1]]); // kept (1), missing (2: empty and absent), and the unreadable copy disclosed as unknown
   assert.equal(warnings.length,0);
 });
 

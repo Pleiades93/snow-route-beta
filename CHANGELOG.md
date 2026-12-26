@@ -197,6 +197,63 @@
   clip axis factory), and seven CSS rule pairs ride grouped
   selectors. No behaviour change.
 
+## Beta 1.347 — 2026-12-26
+
+- Repair round for the 1.345 assessment (Andrew's order,
+  2026-12-26): the seven confirmed areas fixed at their
+  architectural causes, each reproduced on 1.346 first and
+  verified against the plan's 23-row acceptance matrix
+  (extraction suite tests/repair-acceptance.mjs, browser
+  drive261; the defect rows fail on 1.346 and pass here).
+- Restore (B1): every photo in a backup is judged before any
+  record moves - present, non-empty and decodable, or it does
+  not count. A valid photo already on the phone is never
+  overwritten; a different valid incoming photo is stored
+  under a fresh id and the imported notes point at it; a
+  photo that cannot be restored as-is is disclosed in a
+  decision pop-up before the restore commits, and the restore
+  report says which photos were kept from the phone and
+  which could not be restored.
+- Route ownership (R1/R2): a route carries a generation and
+  each slot a revision. Every durable writer (note saves,
+  trail/session flushes, history, restore, delete) is fenced
+  by instance ownership: a tab holding a replaced route
+  cannot write over the replacement - its edit survives as a
+  recoverable draft instead. Two sessions editing different
+  streets of one route merge; the same street refuses with
+  the draft kept. Delete re-verifies ownership at the last
+  cleanup step, so a replacement arriving mid-delete keeps
+  its definition and its data. The note editor opens on the
+  saved note; a stale draft is offered for explicit recovery,
+  never committed by opening or leaving the editor.
+- Photos (P1/P2): deleting a photo first writes a durable
+  operation record; startup recovery reconciles reference,
+  file and record so a deletion interrupted by two storage
+  failures still lands one consistent outcome. Photo files
+  are reclaimed only by a global ownership scan across every
+  route (loaded or not), archives, aside notes and pending
+  operations; the edit path never deletes a file eagerly,
+  and an unreadable record defers cleanup.
+- GPS (G1): the recording decision is rebuilt around the
+  last committed measurement: every fix is judged (elapsed
+  time, accuracy, displacement, implied speed) before the
+  recording filter, a return to the committed anchor within
+  the accuracy envelope cancels an isolated excursion,
+  duplicate or backward stamps confirm nothing, and a gap
+  starts a new segment without bridging distance or credit.
+  A stationary bounce below the old 75 m threshold no longer
+  earns distance or coverage; the slow-travel controls are
+  unchanged. Display smoothing is untouched.
+- Offline maps (O1): one resource assessment (usable /
+  invalid / missing / unreadable) is shared by download
+  targeting, the write path, post-write verification,
+  Status and pack migration. A maintenance page is invalid
+  whether it is labelled HTML or sniffed as HTML, and never
+  replaces a working entry; the download result now
+  distinguishes refreshed files from ones kept from before,
+  and Status agrees with it. The service worker no longer
+  serves an HTML-bodied pack entry as map data.
+
 ## Beta 1.346 — 2026-12-26
 
 - CI determinism round (Andrew's order, 2026-12-26: build

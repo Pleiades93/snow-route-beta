@@ -7,6 +7,7 @@ const part = name => read('parts/' + name + '.js');
 const a = part('app4'), b = part('app5');
 const manifest = extractFn(a, 'async function freshPackManifest(');
 const migrate = extractFn(b, 'async function migratePack(');
+const assess = extractFn(a, 'async function bodyIsHtml(') + '\n' + extractFn(a, 'async function assessPackBody('); // 1.347: migratePack judges bodies through the shared assessment, so the world carries it like the handler's other helpers
 const known = 'https://example.org/5w', north = 'https://example.org/north';
 const tiles = new Set([known, north]);
 let stored = null, releases = 0, flags = 0, locked = false, registered = [known];
@@ -16,7 +17,7 @@ const cache = {
 };
 let initCalls = 0;
 const boot = {state:'done', fromLegacy:3, drained:3, migrated:true, legacyDeleted:true};
-const run = Function('env', 'with(env){' + manifest + migrate + ';return migratePack}')({
+const run = Function('env', 'with(env){' + manifest + assess + migrate + ';return migratePack}')({
   window: { caches: {}, __userPacksReady: Promise.resolve(boot) }, caches: {open: async () => cache}, noop(){},
   takePackWriteTurn: async () => { locked = true; return () => { locked = false; releases++; }; },
   initUserPacks: async () => { initCalls++; return {state:'done'}; },
@@ -63,7 +64,7 @@ const env = {
   reqUrl:r=>r.url, hrefOf:u=>u,activeRoute:route,ROUTE_PACKS:[route],LS:{pre:'saved'},routeKeys:()=>({pre:'saved'}),
   lsGet:()=>previous,parseJ:JSON.parse,fmtStoreSize:()=>'',preloadRunning:false,$:id=>nodes[id]
 };
-const ui = Function('env','with(env){'+bodyIsHtml+packState+status+'; return {packState,renderStatus}}')(env);
+const ui = Function('env','with(env){'+bodyIsHtml+extractFn(a, 'async function assessPackBody(')+packState+status+'; return {packState,renderStatus}}')(env); // 1.347: packState judges through the shared assessment too
 assert.equal((await ui.packState()).complete, false, 'unavailable cache cannot verify a prior count');
 await ui.renderStatus(true);
 assert.match(nodes.stMapsLine.textContent,/Unverified/);
@@ -92,7 +93,7 @@ console.log('PASS: status verifies current URLs and preserves historical dates')
     window:{caches:faultCache},caches:faultCache,preloadUrlList:()=>[known,north],packTileUrls:()=>new Set([north]),
     reqUrl:r=>r.url, hrefOf:u=>u,ROUTE_PACKS:[route]
   };
-  const fui = Function('env','with(env){'+bodyIsHtml+packState+'; return {packState}}')(fenv);
+  const fui = Function('env','with(env){'+bodyIsHtml+extractFn(a, 'async function assessPackBody(')+packState+'; return {packState}}')(fenv);
   mode = 'ok';
   const okState = await fui.packState();
   assert.equal(okState.complete, true); assert.equal(okState.bytes, 2);
@@ -115,7 +116,7 @@ console.log('PASS: status verifies current URLs and preserves historical dates')
     window:{caches:htmlCache},caches:htmlCache,preloadUrlList:()=>[known,north],packTileUrls:()=>new Set([north]),
     reqUrl:r=>r.url, hrefOf:u=>u,ROUTE_PACKS:[route]
   };
-  const hui = Function('env','with(env){'+bodyIsHtml+packState+'; return {packState}}')(henv);
+  const hui = Function('env','with(env){'+bodyIsHtml+extractFn(a, 'async function assessPackBody(')+packState+'; return {packState}}')(henv);
   body = new Blob(['<!doctype html><html><head><title>Maintenance</title></head></html>'], {type:'text/html'});
   const htmlState = await hui.packState();
   assert.equal(htmlState.cached, 0, 'an HTML maintenance page must not count as a downloaded map file');

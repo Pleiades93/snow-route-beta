@@ -6,6 +6,30 @@ and the rule that governs it. Seeded from the snow surface census of
 surface change - briefs reference this map when a change touches a
 surface.
 
+Repair-plan round (2026-12-26) - Beta 1.347 fixes the seven
+confirmed 1.345-assessment areas at their causes. Two surface
+notes, no new surface and no layout change. (1) The restore
+flow gains a question it did not have: when a backup photo
+cannot be restored as-is (missing, empty, undecodable, or the
+phone's own copy unreadable), the existing two-button decision
+pop-up (the shared #confirmPill, Cancel / Restore anyway)
+discloses the counts BEFORE the restore commits, and the
+existing restore report banner gains two possible lines -
+photos kept from the phone and photos that could not be
+restored. A fully usable backup shows no pop-up, exactly as
+before. (2) The note editor gains a draft-recovery row inside
+its existing card: when a kept draft exists for the street, a
+dashed row under the editor shows the draft text with Use
+draft and Discard buttons; the editor itself now always opens
+on the saved note, and opening, leaving or re-rendering never
+commits a draft. Everything else is below the surface: route
+generation + revision fencing on every durable writer, durable
+photo-delete operations with a global ownership reclaimer,
+the GPS recording decision (display smoothing unchanged), and
+the offline pack assessment (the download completion line now
+also names refreshed vs kept-from-before counts, in the same
+line and style).
+
 CI determinism round (2026-12-26) - Beta 1.346 bounds the
 Settings update check's version probe (parts/app4.js,
 probeServedVer): the probe now bounds itself with a 30 s

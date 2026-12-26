@@ -21,8 +21,10 @@ vm.runInContext('let notes = {};\n'
   + 'const __clears = [], __stashes = [];\n'
   + 'const clearStaleNoteDraft = (id, n) => { __clears.push([id, n]); };\n'
   + 'const stashStaleNoteDraft = (id, n, t) => { __stashes.push([id, n, t]); };\n'
+  + 'const storeOk = () => ({ ok: true, failedKey: null, retryPending: false });\n'
   + extractFn(app3, 'function isNoteEntry(') + '\n'
   + extractFn(app3, 'function noteEntry(') + '\n'
+  + extractFn(app3, 'function noteTextOf(') + '\n'
   + extractFn(app3, 'function setNoteText(') + '\n'
   + 'this.__seat = (n, v) => { notes = { [n]: v }; };\n'
   + 'this.__notes = () => notes;\n'
@@ -53,9 +55,9 @@ setNoteText('C', 'first');
 check('setNoteText appends beside flags when no note entry exists',
   notesNow().C.length === 2 && notesNow().C[1].k === 'note' && notesNow().C[1].text === 'first');
 
-// a landed save clears the street's quarantined draft; a stale instance's refused save stashes it
-check('landed saves clear the street\'s quarantined stale draft',
-  JSON.stringify(ctx.__clears()) === JSON.stringify([['5w', 'A'], ['5w', 'A'], ['5w', 'C']]));
+// 1.347 draft isolation: a commit never clears the quarantined draft; a refused save stashes instead
+check('landed saves leave the street\'s quarantined draft untouched',
+  JSON.stringify(ctx.__clears()) === JSON.stringify([]));
 ctx.__save(false, true);
 seat('D', [{ k: 'note', at: '2026-01-05T09:05:00.000Z', text: 'old' }]);
 setNoteText('D', 'stranded edit');
@@ -67,8 +69,8 @@ check('a refused save on the current instance stashes nothing',
   ctx.__stashes().length === 1);
 ctx.__save(false, true);
 setNoteText('D', '');
-check('a refused empty edit on a stale instance clears the street\'s quarantined draft',
-  JSON.stringify(ctx.__clears().slice(-1)) === JSON.stringify([['5w', 'D']])
+check('a refused empty edit on a stale instance clears nothing and stashes nothing',
+  JSON.stringify(ctx.__clears()) === JSON.stringify([])
   && ctx.__stashes().length === 1);
 ctx.__save(true, false);
 

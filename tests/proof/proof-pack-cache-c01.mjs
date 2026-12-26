@@ -108,7 +108,7 @@ if (!handlerSrc.includes('takePackWriteTurn') || !handlerSrc.includes('packCache
 
 // ---- Stub Cache Storage: keys are URL-normalized, as the real one stores them.
 function makeResponse(size) {
-  return { size, clone() { return makeResponse(size); }, async blob() { return { size }; } };
+  return { size, clone() { return makeResponse(size); }, async blob() { return new Blob([new Uint8Array(size).fill(7)]); } }; // a real Blob: the assessor reads bodies before judging them
 }
 class FakeCache {
   constructor() { this.map = new Map(); }
@@ -182,7 +182,8 @@ const sandbox = {
 };
 sandbox.window = sandbox;
 const ctx = vm.createContext(sandbox);
-vm.runInContext(turnLine + '\n' + fingerprintSrc + '\n' + sizesSrc + '\n' + hrefSrc + '\n' + swWaitSrc + '\n' + extractFn('async function freshPackManifest(') + '\n' + handlerSrc, ctx);
+vm.runInContext(turnLine + '\n' + fingerprintSrc + '\n' + sizesSrc + '\n' + hrefSrc + '\n' + swWaitSrc + '\n' + extractFn('async function freshPackManifest(')
+  + '\n' + extractFn('async function bodyIsHtml(') + '\n' + extractFn('async function assessPackBody(') + '\n' + handlerSrc, ctx); // the handler judges through the shared assessment, so the world carries it
 if (typeof harness.click !== 'function') throw new Error('xPre click handler was not registered');
 
 let failures = 0;
@@ -271,15 +272,16 @@ async function runScenario(stored, seeds = [A, G, ORPHAN]) {
   failSizeSave = false;
 }
 
-// Scenario 6: an unweighed replacement lands but keeps no stale measurement in the persisted map.
+// Scenario 6 (re-judged for 1.347): an unreadable refresh never replaces the working entry
 {
   storedMapRaw = JSON.stringify({ [new URL(A).href]: 999, [new URL(G).href]: 50, [new URL(C).href]: 200 });
   failBlobFor = new URL(A).href;
   const pack = await runScenario({ 'route-a': { __tiles: [A, G, C] } }, [A, G, C]); // a complete pack: the press is the full refresh, so the measured A is re-fetched
   const savedMaps = lsWrites.filter(([k]) => k === 'snowroute.v5.packsizes');
   const finalMap = savedMaps.length ? JSON.parse(savedMaps[savedMaps.length - 1][1]) : {};
-  check('the unweighed replacement landed in the pack', !!(await pack.match(A)));
-  check('the unweighed replacement keeps no old measurement in the persisted map', !(new URL(A).href in finalMap));
+  const standingA = await pack.match(A);
+  check('the unreadable refresh never replaced the working entry', !!standingA && (await standingA.blob()).size === SIZES[new URL(A).href]);
+  check('the persisted map re-measures the standing body, never the stale 999', finalMap[new URL(A).href] === SIZES[new URL(A).href]);
   storedMapRaw = null; failBlobFor = null;
 }
 

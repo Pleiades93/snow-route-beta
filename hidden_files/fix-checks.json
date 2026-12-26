@@ -4,12 +4,12 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "4decf5833039eb956b8a0b90efd406654c3d95839877dff47629587448bfa002",
+  "subset_sha256": "25d36902daad49391072cb2bab95e01479c6a806e35683fbc6aebfa051b47a25",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "included": 2149
+   "included": 2158
   }
  },
  "checks": [
@@ -553,10 +553,10 @@
   {
    "added": "2026-11-23",
    "file": "parts/app4.js",
-   "fix": "Architecture #8 (Beta 1.280): restoreBackup dispatches plan -> execute with NO intervening await of its own - a synchronously produced plan executes in the same tick, preserving the one-flow restore's suspension contract (it suspended only at the created-route store reads; the restore drives read the outcome toast synchronously). If this probe fails, check whether an unconditional await crept back into the doorway. Beta 1.324: the doorway gains the backup package's photo map as a second argument, threaded plan -> execute the same way; the same-tick contract is unchanged. Beta 1.344: the doorway gains the missing-photo count as a third argument, threaded the same way for the restore's drop report; the same-tick contract is unchanged.",
+   "fix": "Architecture #8 (Beta 1.280): restoreBackup dispatches plan -> execute with NO intervening await of its own - a synchronously produced plan executes in the same tick, preserving the one-flow restore's suspension contract (it suspended only at the created-route store reads; the restore drives read the outcome toast synchronously). If this probe fails, check whether an unconditional await crept back into the doorway. Beta 1.324: the doorway gains the backup package's photo map as a second argument, threaded plan -> execute the same way; the same-tick contract is unchanged. Beta 1.344: the doorway gains the missing-photo count as a third argument, threaded the same way for the restore's drop report; the same-tick contract is unchanged. Beta 1.347: the doorway gains the kept-photo count as a fourth argument, threaded the same way for the restore report; the same-tick contract is unchanged.",
    "fix_id": "arch8-restore-1280",
    "id": "arch8-restore-doorway",
-   "pattern": "function restoreBackup(parsed, photos, photoMissing) { const planned = /** @type {Promise<any>} */ (RESTORE.plan(parsed, photos || null, photoMissing || 0));",
+   "pattern": "function restoreBackup(parsed, photos, photoMissing, photoKept) { const planned = /** @type {Promise<any>} */ (RESTORE.plan(parsed, photos || null, photoMissing || 0, photoKept || 0));",
    "type": "grep_present"
   },
   {
@@ -782,15 +782,6 @@
    "fix_id": "audit-fixes-phase-2",
    "id": "audit-p2-274-sizemap-delete-on-fail",
    "pattern": "if (!lsSet(PACKSIZE_KEY, JSON.stringify(o))) lsDel(PACKSIZE_KEY);",
-   "type": "grep_present"
-  },
-  {
-   "added": "2026-11-29",
-   "file": "parts/app4.js",
-   "fix": "Audit fixes Phase 2 (Data Guardian, Beta 1.312, 2026-11-29): #274 (Codex round-5 finding on PR #294) - a refresh replacement whose size cannot be read is stored unweighed and its previous size measurement is deleted in the same step, so the persisted map never describes a body it did not measure.",
-   "fix_id": "audit-fixes-phase-2",
-   "id": "audit-p2-274-unweighed-drops-measurement",
-   "pattern": "await packCache.put(u, res.clone()); packSizes.delete(href);",
    "type": "grep_present"
   },
   {
@@ -18693,15 +18684,6 @@
    "file": "parts/app3.js",
    "fix": "Beta 1.343 GPS recovery (PR: feature/gps-recovery-segments, 2026-12-21): after weak (over-accuracy) fixes during a run, a distant (>75 m) reacquisition is held as a candidate and needs a second independently-timed good fix near it before anything records; on confirmation a durable segment boundary is committed via saveSess(sec) first (a failed write drops the fix). Recovery state clears on run mismatch and on a route switch (RUN.switchReset). Pinned by tests/proof/proof-audit-04.mjs (incl. cross-run, route-switch and cancelStart checks, each mutation-staged) and tests/browser/selftest-gps-package.mjs S7/S8. If a probe here fails, the round has regressed - restore the shipped form.",
    "fix_id": "gps-recovery-1343",
-   "id": "gps-recovery-candidate-hold",
-   "pattern": "recovery.candidate = ll;",
-   "type": "grep_present"
-  },
-  {
-   "added": "2026-12-21",
-   "file": "parts/app3.js",
-   "fix": "Beta 1.343 GPS recovery (PR: feature/gps-recovery-segments, 2026-12-21): after weak (over-accuracy) fixes during a run, a distant (>75 m) reacquisition is held as a candidate and needs a second independently-timed good fix near it before anything records; on confirmation a durable segment boundary is committed via saveSess(sec) first (a failed write drops the fix). Recovery state clears on run mismatch and on a route switch (RUN.switchReset). Pinned by tests/proof/proof-audit-04.mjs (incl. cross-run, route-switch and cancelStart checks, each mutation-staged) and tests/browser/selftest-gps-package.mjs S7/S8. If a probe here fails, the round has regressed - restore the shipped form.",
-   "fix_id": "gps-recovery-1343",
    "id": "gps-recovery-boundary-commit",
    "pattern": "if (!saveSess(sec).ok) return;",
    "type": "grep_present"
@@ -18713,15 +18695,6 @@
    "fix_id": "gps-recovery-1343",
    "id": "gps-recovery-savesess-transactional",
    "pattern": "function saveSess(boundary) {",
-   "type": "grep_present"
-  },
-  {
-   "added": "2026-12-21",
-   "file": "parts/app3.js",
-   "fix": "Beta 1.343 GPS recovery (PR: feature/gps-recovery-segments, 2026-12-21): after weak (over-accuracy) fixes during a run, a distant (>75 m) reacquisition is held as a candidate and needs a second independently-timed good fix near it before anything records; on confirmation a durable segment boundary is committed via saveSess(sec) first (a failed write drops the fix). Recovery state clears on run mismatch and on a route switch (RUN.switchReset). Pinned by tests/proof/proof-audit-04.mjs (incl. cross-run, route-switch and cancelStart checks, each mutation-staged) and tests/browser/selftest-gps-package.mjs S7/S8. If a probe here fails, the round has regressed - restore the shipped form.",
-   "fix_id": "gps-recovery-1343",
-   "id": "gps-recovery-switch-clear",
-   "pattern": "recovery = null; // a pending GPS recovery candidate belongs to the outgoing route's session",
    "type": "grep_present"
   },
   {
@@ -18820,15 +18793,6 @@
    "fix_id": "assessment-fixes-1344",
    "id": "assess1344-photo-delete-save-first",
    "pattern": "if (before.length) notes[n] = before; else delete notes[n];",
-   "type": "grep_present"
-  },
-  {
-   "added": "2026-12-23",
-   "file": "parts/app3.js",
-   "fix": "Beta 1.344 (1.342 assessment F3 residual): a GPS reacquisition candidate is confirmed only by a fix measured at least GPS_CONFIRM_MS (1000) after it - one measurement delivered twice (stamps 1 ms apart) stays pending and earns no coverage or distance.",
-   "fix_id": "assessment-fixes-1344",
-   "id": "assess1344-gps-confirm-margin",
-   "pattern": "pending = stamp - recovery.at < GPS_CONFIRM_MS;",
    "type": "grep_present"
   },
   {
@@ -18996,24 +18960,6 @@
   {
    "added": "2026-12-24",
    "file": "parts/app3.js",
-   "fix": "Beta 1.345 (G1): a far fix after a silent gap, on a non-advancing stamp, or faster than travel allows arms recovery and must confirm before recording. The anchor is the last trusted raw fix (the recorded end only when no trusted fix exists this session): the first form anchored on the smoothed recorded end, whose filter lag grows during steady travel until genuine marches armed it themselves (the drive133/drive168 CI failures).",
-   "fix_id": "assessment-fixes-1345",
-   "id": "assess1345-gps-suspect-rule",
-   "pattern": "recovery = { run: runStart, origin: anchor, at: 0 };",
-   "type": "grep_present"
-  },
-  {
-   "added": "2026-12-24",
-   "file": "parts/app3.js",
-   "fix": "Beta 1.345 (G1): weak-fix recovery arming runs before the 10 s display-suppression return, so a suppressed weak fix still records the uncertainty.",
-   "fix_id": "assessment-fixes-1345",
-   "id": "assess1345-gps-arming-above-suppression",
-   "pattern": "if (acc > GPS_ACCURACY_M && recording) { // a weak fix arms recovery even when the display suppression below drops the fix",
-   "type": "grep_present"
-  },
-  {
-   "added": "2026-12-24",
-   "file": "parts/app3.js",
    "fix": "Beta 1.345 (P1): a failed photo delete re-persists the restored reference before reporting, so the stored notes and memory agree the photo stays.",
    "fix_id": "assessment-fixes-1345",
    "id": "assess1345-photo-delete-resave",
@@ -19031,15 +18977,6 @@
   },
   {
    "added": "2026-12-24",
-   "file": "parts/app3.js",
-   "fix": "Beta 1.345 (P2): the live photo delete reclaims the bytes only when the reference census reaches zero for that id.",
-   "fix_id": "assessment-fixes-1345",
-   "id": "assess1345-photo-live-refcount",
-   "pattern": "if (!allPhotoIds().has(id)) await phDel(id)",
-   "type": "grep_present"
-  },
-  {
-   "added": "2026-12-24",
    "file": "parts/app4.js",
    "fix": "Beta 1.345 (O1): the HTML judge for cached bodies - declared type first, then the body's own opening bytes; an empty body is a valid empty tile.",
    "fix_id": "assessment-fixes-1345",
@@ -19050,46 +18987,10 @@
   {
    "added": "2026-12-24",
    "file": "parts/app4.js",
-   "fix": "Beta 1.345 (O1): packState's census excludes HTML bodies from the verified set and the byte sum - a maintenance page never certifies as a downloaded map.",
-   "fix_id": "assessment-fixes-1345",
-   "id": "assess1345-offline-census-html",
-   "pattern": "if (await bodyIsHtml(blob)) continue;",
-   "type": "grep_present"
-  },
-  {
-   "added": "2026-12-24",
-   "file": "parts/app4.js",
-   "fix": "Beta 1.345 (O1): the preload write path refuses to store a text/html response, so a maintenance page never replaces a usable cached file.",
-   "fix_id": "assessment-fixes-1345",
-   "id": "assess1345-offline-prefetch-html",
-   "pattern": "const htmlRes = !!res && /text\\/html/i.test(",
-   "type": "grep_present"
-  },
-  {
-   "added": "2026-12-24",
-   "file": "parts/app4.js",
    "fix": "Beta 1.345 (B1): one present-photo judgement for backup export and restore import - a readable record holding a non-empty file, nothing weaker.",
    "fix_id": "assessment-fixes-1345",
    "id": "assess1345-restore-photo-usable",
    "pattern": "function photoRecordUsable(",
-   "type": "grep_present"
-  },
-  {
-   "added": "2026-12-24",
-   "file": "parts/app4.js",
-   "fix": "Beta 1.345 (B1): the restore's missing count uses the export side's judgement - unreadable and empty local copies count as missing and are reported.",
-   "fix_id": "assessment-fixes-1345",
-   "id": "assess1345-restore-missing-count",
-   "pattern": "if (!photoRecordUsable(local)) photoMissing++;",
-   "type": "grep_present"
-  },
-  {
-   "added": "2026-12-24",
-   "file": "parts/app3.js",
-   "fix": "Beta 1.345 (R1): setNoteText quarantines a stale session's refused edit into the draft store at the moment the fence refuses it; a refused empty edit clears the street's quarantined draft instead, so discarded text never resurrects (Codex rework round, 2026-12-24).",
-   "fix_id": "assessment-fixes-1345",
-   "id": "assess1345-note-draft-quarantine",
-   "pattern": "else if (activeRoute && activeInstanceStale()) {",
    "type": "grep_present"
   },
   {
@@ -19112,29 +19013,11 @@
   },
   {
    "added": "2026-12-24",
-   "file": "parts/app3.js",
-   "fix": "Beta 1.345 (G1 rework): the suspect-reacquisition test anchors on lastGood, the last trusted raw fix, falling back to the recorded end for a restored run with no trusted fix this session; dtMs reads the anchor's own measurement stamp.",
-   "fix_id": "assessment-fixes-1345",
-   "id": "assess1345-gps-suspect-anchor",
-   "pattern": "const anchor = lastGood ? lastGood.ll : RUNDIST.cur.end;",
-   "type": "grep_present"
-  },
-  {
-   "added": "2026-12-24",
    "file": "tests/browser/drive184.mjs",
    "fix": "Beta 1.345 (drive184 R2): the round-trip store comparison judges content field-for-field and treats the generation as instance identity - a restored record must carry a fresh mint, not the seed's generation. Convicted both ways: a corrupted restored name and a removed mint each turn R2 red.",
    "fix_id": "assessment-fixes-1345",
    "id": "assess1345-drive184-generation-r2",
    "pattern": "if (typeof gy !== 'string' || gy === '' || gy === gx) return false;",
-   "type": "grep_present"
-  },
-  {
-   "added": "2026-12-24",
-   "file": "parts/app3.js",
-   "fix": "Beta 1.345 (R1): inside the stale branch the stash is conditional on text - non-empty stashes, empty clears - so the quarantine always mirrors the user's latest edit.",
-   "fix_id": "assessment-fixes-1345",
-   "id": "assess1345-note-draft-empty-clear",
-   "pattern": "if (t) stashStaleNoteDraft(",
    "type": "grep_present"
   },
   {
@@ -19234,6 +19117,204 @@
    "fix_id": "ci-determinism-1346",
    "id": "determinism-anim-clock-shared",
    "pattern": "scrubTransition",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-26",
+   "file": "parts/app4.js",
+   "fix": "Beta 1.347 (B1): the restore decides every photo before any record moves - usable incoming bytes stage under fresh ids, valid local bytes are never replaced, and every anomaly is counted for disclosure.",
+   "fix_id": "repair-plan-1347",
+   "id": "repair1347-restore-photo-plan",
+   "pattern": "async function planRestorePhotos(",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-26",
+   "file": "parts/app4.js",
+   "fix": "Beta 1.347 (B1): an incoming backup member counts as usable only when it is non-empty AND decodes as a picture on this device - a filename or a byte count alone proves nothing.",
+   "fix_id": "repair-plan-1347",
+   "id": "repair1347-restore-photo-decode",
+   "pattern": "async function photoBlobUsable(",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-26",
+   "file": "parts/app4.js",
+   "fix": "Beta 1.347 (B1): when a photo cannot be restored as-is, the restore waits on the decision pop-up before committing, and the single-flight flag is held across the wait.",
+   "fix_id": "repair-plan-1347",
+   "id": "repair1347-restore-disclosure",
+   "pattern": "pendingRestoreConfirm = true;",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-26",
+   "file": "parts/app4.js",
+   "fix": "Beta 1.347 (B1): staged photos land before any record write in RESTORE.execute; a failed photo save aborts the restore with nothing changed.",
+   "fix_id": "repair-plan-1347",
+   "id": "repair1347-restore-photos-first",
+   "pattern": "if (plan.photos && plan.photos.size) {",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-26",
+   "file": "parts/create-packs.js",
+   "fix": "Beta 1.347 (R1): the instance witness - a durable per-route generation record that survives in the store, so a stale tab detects a replacement it never refreshed to.",
+   "fix_id": "repair-plan-1347",
+   "id": "repair1347-instreg-witness",
+   "pattern": "const INSTREG_KEY = 'snowroute.v2.instreg';",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-26",
+   "file": "parts/app1.js",
+   "fix": "Beta 1.347 (R1): PERSIST.flush is fenced by instance ownership - a superseded instance\u2019s buffered writes never land on the replacement, on any flush trigger.",
+   "fix_id": "repair-plan-1347",
+   "id": "repair1347-flush-instance-fence",
+   "pattern": "if (activeInstanceStale()) return; // a superseded instance's buffered writes never land on the replacement, on any flush",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-26",
+   "file": "parts/app1.js",
+   "fix": "Beta 1.347 (R1): HIST.save is fenced by instance ownership like every other durable writer.",
+   "fix_id": "repair-plan-1347",
+   "id": "repair1347-hist-instance-fence",
+   "pattern": "if (activeInstanceStale()) return false; // history is a durable writer too: a superseded instance's archive never lands on the replacement",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-26",
+   "file": "parts/app1.js",
+   "fix": "Beta 1.347 (R1): every route slot carries a revision counter beside the generation, so same-generation writes from two sessions are detected instead of silently overwriting.",
+   "fix_id": "repair-plan-1347",
+   "id": "repair1347-slot-revision-key",
+   "pattern": "rev: p + 'v5.rev'",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-26",
+   "file": "parts/create-packs.js",
+   "fix": "Beta 1.347 (R1): a quarantined note draft is a record carrying its generation, so recovery can tell a stale draft from a current one. This probe replaces assess1345-note-draft-quarantine and assess1345-note-draft-empty-clear, whose contract (an emptied edit clears the draft) 1.347 deliberately supersedes: a landed save and an emptied edit both leave the draft for explicit recovery.",
+   "fix_id": "repair-plan-1347",
+   "id": "repair1347-draft-generation-tag",
+   "pattern": "= { text: txt, gen, at: Date.now() };",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-26",
+   "file": "parts/app3.js",
+   "fix": "Beta 1.347 (R1): the editor shows the saved note by default and offers a stale draft only as an explicit recovery row - never seated, never committed by open or blur.",
+   "fix_id": "repair-plan-1347",
+   "id": "repair1347-draft-recovery-builder",
+   "pattern": "function buildDraftRecovery(",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-26",
+   "file": "parts/app5.js",
+   "fix": "Beta 1.347 (R2): deleteRoute re-verifies ownership immediately before the slot wipe - a replacement arriving in the post-removal window survives with definition and data.",
+   "fix_id": "repair-plan-1347",
+   "id": "repair1347-delete-final-recheck",
+   "pattern": "if (shadowDiffers || (storedNow && packInstanceDiffers(id, pack, storedNow))) { await refreshPickerFromStore(); showBanner('Route not deleted', 'A newer copy of this route was saved'); return; }",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-26",
+   "file": "parts/app5.js",
+   "fix": "Beta 1.347 (R2): a completed delete removes the route from the instance witness; a later recreation announces its own generation.",
+   "fix_id": "repair-plan-1347",
+   "id": "repair1347-delete-instreg-forget",
+   "pattern": "instRegForget(id); // the deleted instance leaves the witness: a later recreation announces its own generation",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-26",
+   "file": "parts/app3.js",
+   "fix": "Beta 1.347 (P1): photo deletions carry a durable operation record, written before the multi-store delete begins and reconciled at startup.",
+   "fix_id": "repair-plan-1347",
+   "id": "repair1347-photo-ops-key",
+   "pattern": "const PHOTO_OPS_KEY = 'snowroute.v2.photoops';",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-26",
+   "file": "parts/app3.js",
+   "fix": "Beta 1.347 (P1): if the operation record cannot be persisted, the photo removal never begins.",
+   "fix_id": "repair-plan-1347",
+   "id": "repair1347-photo-op-gate",
+   "pattern": "if (!photoOpBegin(op)) { showBanner('Delete not saved', 'The photo stays until the delete can be recorded'); return; }",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-26",
+   "file": "parts/create-packs.js",
+   "fix": "Beta 1.347 (P1/P2): the boot sweep reconciles pending photo operations first, then judges every stored file against the global ownership proof.",
+   "fix_id": "repair-plan-1347",
+   "id": "repair1347-photo-sweep-boot",
+   "pattern": "window.__userPacksReady.then(() => { runPhotoReclaim(true); });",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-26",
+   "file": "parts/app3.js",
+   "fix": "Beta 1.347 (P2): an incomplete or corrupt ownership read defers all photo cleanup - nothing is deleted on partial evidence.",
+   "fix_id": "repair-plan-1347",
+   "id": "repair1347-photo-scan-defer",
+   "pattern": "if (!owners) return; // an incomplete scan defers everything: nothing is deleted on partial evidence",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-26",
+   "file": "parts/app3.js",
+   "fix": "Beta 1.347 (G1): the recording filter is fed only by committed fixes, separately from the display filter - a rejected point can never leak into a recorded one. This probe and the two below replace the 1.345 recovery-variable probes (assess1345-gps-suspect-rule, assess1345-gps-suspect-anchor, assess1345-gps-arming-above-suppression), whose mechanism 1.347 rebuilds.",
+   "fix_id": "repair-plan-1347",
+   "id": "repair1347-gps-recording-filter",
+   "pattern": "let kfRec = null;",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-26",
+   "file": "parts/app3.js",
+   "fix": "Beta 1.347 (G1): a displaced fix becomes a pending candidate that earns nothing until an independent later fix confirms it; a return to the committed anchor cancels it.",
+   "fix_id": "repair-plan-1347",
+   "id": "repair1347-gps-candidate",
+   "pattern": "let recCand = ",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-26",
+   "file": "parts/app3.js",
+   "fix": "Beta 1.347 (G1): pending GPS evidence clears whole at Finish, cancel, switch and stop boundaries.",
+   "fix_id": "repair-plan-1347",
+   "id": "repair1347-gps-reset",
+   "pattern": "function gpsRecReset()",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-26",
+   "file": "parts/app4.js",
+   "fix": "Beta 1.347 (O1): one resource assessment (usable / invalid / unreadable) shared by download targeting, the write path, post-write verification, Status and migration; declared or sniffed HTML is invalid regardless of label. This probe replaces assess1345-offline-prefetch-html and assess1345-offline-census-html, whose split judges it unifies.",
+   "fix_id": "repair-plan-1347",
+   "id": "repair1347-offline-assessment",
+   "pattern": "async function assessPackBody(",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-26",
+   "file": "parts/app4.js",
+   "fix": "Beta 1.347 (O1): the download completion line counts a file as refreshed only when its fresh body actually landed this press - a failed refresh of a retained file is never reported as a refresh.",
+   "fix_id": "repair-plan-1347",
+   "id": "repair1347-offline-refreshed-count",
+   "pattern": "fetchedOk.add(href);",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-26",
+   "file": "src/sw.js",
+   "fix": "Beta 1.347 (O1): the service worker serves a pack entry only when it is not declared HTML (and, for JSON entries, does not sniff as HTML) - a maintenance page in the pack never serves as map data.",
+   "fix_id": "repair-plan-1347",
+   "id": "repair1347-sw-html-guard",
+   "pattern": "if (!ct.includes('text/html')) {",
    "type": "grep_present"
   }
  ]

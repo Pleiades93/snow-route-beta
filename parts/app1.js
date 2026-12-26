@@ -28,7 +28,11 @@ const FIXLOG_MAX_CHARS = 200000; // the character cap: 200,000 (this log), sized
 // null-prototype: a '__proto__' street must land as an entry, not run the prototype setter and vanish
 /** @type {RoadsMap} */ const ROADS = Object.create(null);
 /** @type {RoadsMap} */ const REFERENCE = Object.create(null);
-/** @param {string} id @returns {RouteKeys} */ function routeKeys(id) { const p = 'snowroute.' + id + '.'; return { done: p + 'v2', times: p + 'v2.times', hist: p + 'v2.history', notes: p + 'v4.notes', via: p + 'v4.via', trail: p + 'v4.trail', cov: p + 'v4.cov', start: p + 'v5.start', flip: p + 'v5.flip', sides: p + 'v5.sides', sess: p + 'v5.sess', pre: p + 'v5.preload', snap: p + 'v5.snap', mig: p + 'v2.migrated', migfill: p + 'v2.migfill', finclean: p + 'v5.finclean', rundist: p + 'v5.rundist', rundist2: p + 'v5.rundist2' }; } // Beta 1.94 (deep audit SR-193-02/03): two slot-local records join the layout - 'snap' is the running clean's persisted pre-Start board (Start writes it, Finish/Cancel delete it; transient, and not a ROUTE_FIELDS member - it rides backups only in normalized form, via snapForExport in app4, since Beta 1.96/1.97) and 'mig' is the legacy migration's explicit completion marker (see migrateLegacyRoute) and never a backup field. Beta 1.141 (Package A, DA-10): 'finclean' joins them on the same terms - the durable finish-cleanup obligation (finishRun's transaction writes it, saveAll's success discharges it, completeFinishCleanup completes it at load); transient, never backed up, not in ROUTE_FIELDS. Beta 1.150 (security-audit fix round): 'migfill' joins them on the same terms - the migration's per-field fill record (see migrateLegacyRoute); written only while a migration is incomplete, deleted when its marker commits. Beta 1.167 (run/pace fix round, B5): 'rundist' joins on the finclean terms WITHOUT any backup ride - the running clean's accumulated-distance record (app3's runDist), genuinely never backed up: Finish bakes its value into the archive entry's km, and a lost record re-derives from the surviving trail (RUNDIST.adopt, app3).
+/** @param {string} id @returns {RouteKeys} */ function routeKeys(id) { const p = 'snowroute.' + id + '.';
+  return { done: p + 'v2', times: p + 'v2.times', hist: p + 'v2.history', notes: p + 'v4.notes', via: p + 'v4.via',
+    trail: p + 'v4.trail', cov: p + 'v4.cov', start: p + 'v5.start', flip: p + 'v5.flip', sides: p + 'v5.sides',
+    sess: p + 'v5.sess', pre: p + 'v5.preload', snap: p + 'v5.snap', mig: p + 'v2.migrated', migfill: p + 'v2.migfill',
+    finclean: p + 'v5.finclean', rundist: p + 'v5.rundist', rundist2: p + 'v5.rundist2', rev: p + 'v5.rev' }; } // rev: the slot revision counter; snap/mig/migfill/finclean/rundist stay transient, never backed up
 // lastArea pre-fills the area; fixlog + dp are device records (global, spanning routes); dp is never backed up
 const LS_GLOBAL = { night: 'snowroute.v2.night', nightExp: 'snowroute.v2.nightExp', exp: 'snowroute.v5.export', lastArea: 'snowroute.v2.lastarea', fixlog: 'snowroute.v1.fixlog', dp: 'snowroute.v1.dp' };
 const LEGACY_KEYS = { done: 'snowroute.v2', times: 'snowroute.v2.times', hist: 'snowroute.v2.history', notes: 'snowroute.v4.notes', via: 'snowroute.v4.via', trail: 'snowroute.v4.trail', cov: 'snowroute.v4.cov', start: 'snowroute.v5.start', flip: 'snowroute.v5.flip', sides: 'snowroute.v5.sides', sess: 'snowroute.v5.sess', pre: 'snowroute.5w.v5.preload', snap: 'snowroute.v5.snap', finclean: 'snowroute.v5.finclean', rundist: 'snowroute.v5.rundist', rundist2: 'snowroute.v5.rundist2' }; // Beta 1.193: 'rundist2' rides here on rundist's terms - the counter's second copy (bankRunDistMirror, app3), written only by the trail-flush path in PERSIST.flush below, never backed up; adoption reads it when the primary is lost (RUNDIST.adopt, app3). snap rides here too so LS.snap is defined on a legacy-fallback boot (the pre-1.76 app never wrote one - the key is simply absent there, which the cancel path already treats as 'no snapshot'); finclean rides for the same reason (Beta 1.141); rundist rides for the same reason (Beta 1.167, B5). Beta 1.254 (O-01): 'pre' rides too, naming the LIVE slot (routeKeys('5w').pre) - through 1.253 a fallback boot had LS.pre undefined, so the preload writer stored its record under a localStorage key literally named "undefined" and the readers read it back from there; the fallback session's preload record now lands where a later migrated boot looks for it
@@ -508,6 +512,7 @@ const HIST = { // the history repository: the one owner of the record's load, pr
   // the delete handler branches on this; no trim on the way out: history writes whole
   /** @returns {boolean} */ save() {
     if (!this.current()) return false;
+    if (activeInstanceStale()) return false; // history is a durable writer too: a superseded instance's archive never lands on the replacement
     const next = this.serialise();
     this.pending = !lsSet(LS.hist, next);
     if (this.pending) { markDirty('primary'); return false; }
@@ -758,6 +763,7 @@ BOARD.loadSides();
   if (HIST.current()) reconcileInterruptedFinish(rawHistory); // resolve a finish that died between gates using raw history
   completeFinishCleanup(); // complete a committed finish's metadata cleanup if its writes failed and a reload outlived the in-memory retry
   maybeSeedDemoClean() /* write-safe: the seed verifies every write itself and stays silent on failure */; // the one-time demo clean (app3), planted only into an empty cleans store
+  captureSlotBase(); // the revision baseline is the stored state this load just read: later saves judge movement against exactly this
 }
 // every side of every street untouched: the cleared-board test both finish paths judge by
 /** @returns {boolean} */ function boardIsClear() { return STREETNAMES.every(n => pieces[n].every(v => v === 0)); }
@@ -863,6 +869,18 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
   return s; }
 /** @returns {number} */ function totalWorkM() { let s = 0; for (const n of STREETNAMES) s += STRETCH[n].total * 2; return s; }
 /** @returns {string} */ function serialiseNotes() { return JSON.stringify({ ...notesAside, ...notes }); }
+let slotRevSeen = 0; // the slot revision this session loaded: saveAll writes only on top of it, never blindly over another session's write
+/** @type {Record<string,any>} */ let slotBaseNotes = {}; // the load-time notes: the merge base for conflicts
+/** @type {Record<string,string|null>|null} */ let slotBaseBoard = null; // the load-time board strings: any movement is a conflict
+/** @returns {void} */ function captureSlotBase() { // the conflict baseline, taken where the slot was just read whole
+  const rv = lsGet(LS.rev); slotRevSeen = rv === null ? 0 : (+rv || 0);
+  const nb = parseJ(lsGet(LS.notes), {}); slotBaseNotes = (nb && typeof nb === 'object' && !Array.isArray(nb)) ? nb : {};
+  slotBaseBoard = { done: lsGet(LS.done), times: lsGet(LS.times), sides: lsGet(LS.sides), via: lsGet(LS.via), cov: lsGet(LS.cov) };
+}
+/** @param {Record<string,any>} mine @returns {void} */ function quarantineNoteDrafts(mine) { // a refused save keeps its changed notes as drafts
+  if (!activeRoute) return;
+  for (const n of Object.keys(mine)) if (JSON.stringify(slotBaseNotes[n]) !== JSON.stringify(mine[n])) stashStaleNoteDraft(/** @type {string} */ (activeRoute.id), n, noteTextOf(n));
+}
 // the sides record is the authority for completion, so it writes first: on failure the earlier coherent state survives
 // returns the result (failedKey names the first failure; the primary flag arms a retry); storage never speaks
 /** @returns {StorageOutcome} */ function saveAll() {
@@ -870,6 +888,23 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
   let failedKey = null;
   if (activeInstanceStale()) return storeFail('Route changed. Reopen the route', false); // a session whose route instance was replaced writes nothing over the replacement's records
   if (!HIST.current()) return storeFail('History changed. Reopen the route', false);
+  const revRaw = lsGet(LS.rev); const storedRev = revRaw === null ? 0 : (+revRaw || 0);
+  if (storedRev !== slotRevSeen) { // the same instance, written by another session since this one loaded: notes merge street by street, board state never merges
+    const storedNotes = parseJ(lsGet(LS.notes), null);
+    const boardMoved = !slotBaseBoard || ['done', 'times', 'sides', 'via', 'cov'].some(k => lsGet(LS[/** @type {'done'|'times'|'sides'|'via'|'cov'} */ (k)]) !== slotBaseBoard[k]);
+    const mine = parseJ(serialiseNotes(), {});
+    if (!storedNotes || typeof storedNotes !== 'object' || Array.isArray(storedNotes) || boardMoved) { quarantineNoteDrafts(mine); return storeFail('Changed in another tab. Reopen the route', false); }
+    const streets = new Set([...Object.keys(slotBaseNotes), ...Object.keys(storedNotes), ...Object.keys(mine)]);
+    const changedStored = new Set(), changedMine = new Set();
+    for (const n of streets) { if (JSON.stringify(slotBaseNotes[n]) !== JSON.stringify(storedNotes[n])) changedStored.add(n); if (JSON.stringify(slotBaseNotes[n]) !== JSON.stringify(mine[n])) changedMine.add(n); }
+    for (const n of changedStored) if (changedMine.has(n)) { quarantineNoteDrafts(mine); return storeFail('Changed in another tab. Reopen the route', false); } // both sessions touched one street: no silent last-writer loss
+    for (const n of changedStored) { // disjoint: the other session's streets join memory, this session's write then carries both
+      if (storedNotes[n] === undefined) { delete notes[n]; delete notesAside[n]; }
+      else if (n in notes || !(n in notesAside)) notes[n] = storedNotes[n];
+      else notesAside[n] = storedNotes[n];
+    }
+    slotRevSeen = storedRev; slotBaseNotes = storedNotes;
+  }
   const ser = BOARD.serialiseLive(); // Arch-2: the board's stored strings are built once, in the module
   if (!lsSet(LS.sides, ser.sides)) failedKey = 'sides';
   else {
@@ -883,6 +918,9 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
   }
   if (failedKey) { markDirty('primary'); return storeFail(failedKey, true); }
   markClean('primary');
+  if (lsSet(LS.rev, String(storedRev + 1))) slotRevSeen = storedRev + 1; // the revision advances with the landed write; a failed counter write leaves the seen value honest
+  slotBaseNotes = parseJ(serialiseNotes(), {});
+  slotBaseBoard = { done: ser.done, times: ser.times, sides: ser.sides, via: ser.via, cov: ser.cov }; // the baseline follows the write: the next conflict judges from what this session landed
   if (lsGet(LS.finclean) !== null) lsDel(LS.finclean); // a landed save discharges the cleanup obligation: stored notes/coverage are the in-memory ones now
   return storeOk();
 }
@@ -904,6 +942,7 @@ const PERSIST = {
   /** @param {string} kind @returns {void} */ noteWrite(kind) { if (kind === 'trail') this.windows.trail = Date.now(); }, // a writer that landed its own write outside the flush (clearTrailAll, app4) restarts the kind's throttle window here
   /** @param {boolean} [force] @returns {void} */ flush(force) {
     if (this.fence) return;
+    if (activeInstanceStale()) return; // a superseded instance's buffered writes never land on the replacement, on any flush
     if (this.flags.aux && (force || Date.now() - this.windows.cov >= COV_SAVE_MS)) { if (lsSet(LS.cov, BOARD.serialiseCov())) this.flags.aux = false; this.windows.cov = Date.now(); }
     if (this.flags.trail && (force || Date.now() - this.windows.trail > TRAIL_FLUSH_MS)) { if (saveTrail().ok) this.flags.trail = false; this.windows.trail = Date.now(); }
     // a failed write retries on the heartbeat cadence, never per GPS fix; forced flushes always write

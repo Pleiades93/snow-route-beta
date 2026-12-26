@@ -2,9 +2,11 @@
 const USERPACKS_KEY = 'snowroute.v2.userpacks'; // the on-device record of created routes: { <id>: <pack> }. Shipped packs live in data.js; created packs live here.
 const SHIPPED_PACK_IDS = new Set(ROUTE_PACKS.map(p => p.id)); // captured at eval, BEFORE any user pack merges - data.js holds shipped packs only
 const SHIPPED_DELETED_KEY = 'snowroute.v2.shippeddeleted'; // tombstones for deleted shipped packs: their definition lives in code, so deletion writes this record; device-only, never backed up
+/** @param {any} x @returns {boolean} */
+function isStrVal(x) { return typeof x === 'string'; }
 /** @returns {string[]|null} */
 function readShippedDeleted() { // the stored tombstone list, or null when unreadable (strict writers treat null as failure, never rewrite blind)
-  try { const raw = localStorage.getItem(SHIPPED_DELETED_KEY); if (raw == null) return []; const o = JSON.parse(raw); return Array.isArray(o) ? o.filter(x => typeof x === 'string') : null; } catch (e) { return null; }
+  try { const raw = localStorage.getItem(SHIPPED_DELETED_KEY); if (raw == null) return []; const o = JSON.parse(raw); return Array.isArray(o) ? o.filter(isStrVal) : null; } catch (e) { return null; }
 }
 function loadShippedDeleted() { const r = readShippedDeleted(); return r || []; }
 function readUserPacks() { // the stored record, or null when unreadable (strict callers treat null as failure; lenient ones use loadUserPacks)
@@ -95,10 +97,29 @@ function packInstanceDiffers(id, a, b) { // generation decides when both instanc
   if (a && b && a.gen && b.gen) return a.gen !== b.gen;
   return upCanonPack(id, a) !== upCanonPack(id, b);
 }
+const INSTREG_KEY = 'snowroute.v2.instreg'; // the synchronous instance witness: the one store every tab reads and writes in the same tick
+/** @param {string} key @returns {Record<string,any>} */
+function lsGetObj(key) { const o = parseJ(lsGet(key), {}); return (o && typeof o === 'object' && !Array.isArray(o)) ? o : {}; }
+/** @returns {Record<string,string>} */
+function instReg() { return lsGetObj(INSTREG_KEY); }
+/** @param {string} id @param {string} gen @returns {void} */
+function instRegNote(id, gen) { // a verified replacement announces itself here at once
+  if (!id || typeof gen !== 'string' || !gen) return;
+  const all = instReg(); if (all[id] === gen) return; all[id] = gen;
+  lsSet(INSTREG_KEY, JSON.stringify(all)) /* write-safe: a lost note only weakens detection back to the picker-row checks below */;
+}
+/** @param {string} id @returns {void} */
+function instRegForget(id) { const all = instReg(); if (!(id in all)) return; delete all[id];
+  if (Object.keys(all).length) { if (!lsSet(INSTREG_KEY, JSON.stringify(all))) { /* boot reconciliation rewrites the witness */ } } else lsDel(INSTREG_KEY); }
+let sessionRouteGen = ''; // the generation this session loaded its route under: the witness compares against it
+/** @param {string} gen @returns {void} */
+function noteSessionRouteGen(gen) { sessionRouteGen = gen; } // the witness state is written only through its owner
 /** @returns {boolean} */
 function activeInstanceStale() { // the loaded route's stored instance no longer matches the instance this session loaded: its saves must not land
   if (!routeLoaded || !activeRoute) return false;
   const id = /** @type {string} */ (activeRoute.id);
+  const reg = instReg()[id];
+  if (typeof reg === 'string' && reg !== sessionRouteGen) return true; // a replacement registered synchronously: stale in the same tick it landed, before any async store read could notice
   const row = ROUTE_PACKS.find(idEq(id));
   if (row && row !== activeRoute && packInstanceDiffers(id, activeRoute, row)) return true;
   const legacy = readUserPacks(); // the legacy home can shadow the store: a differing legacy copy is a different instance too
@@ -108,13 +129,18 @@ function activeInstanceStale() { // the loaded route's stored instance no longer
   }
   return false;
 }
-const STALE_DRAFT_KEY = 'snowroute.v2.staledraft'; // edits a stale session could not save, kept per route+street until the editor reopens them there
-/** @returns {Record<string,string>} */
-function staleDrafts() { const o = parseJ(lsGet(STALE_DRAFT_KEY), {}); return (o && typeof o === 'object' && !Array.isArray(o)) ? o : {}; }
+const STALE_DRAFT_KEY = 'snowroute.v2.staledraft'; // fenced edits kept per route+street as {text, gen, at}: gen names their instance
+/** @returns {Record<string,any>} */
+function staleDrafts() { return lsGetObj(STALE_DRAFT_KEY); }
 /** @param {string} id @param {string} n @param {string} txt @returns {void} */
-function stashStaleNoteDraft(id, n, txt) { const all = staleDrafts(); all[id + '\n' + n] = txt; lsSet(STALE_DRAFT_KEY, JSON.stringify(all)) /* write-safe: a lost draft loses words, never records */; }
-/** @param {string} id @param {string} n @returns {string|null} */
-function peekStaleNoteDraft(id, n) { const v = staleDrafts()[id + '\n' + n]; return typeof v === 'string' ? v : null; }
+function stashStaleNoteDraft(id, n, txt) { const all = staleDrafts();
+  const gen = (activeRoute && activeRoute.id === id && typeof activeRoute.gen === 'string') ? activeRoute.gen : '';
+  all[id + '\n' + n] = { text: txt, gen, at: Date.now() };
+  lsSet(STALE_DRAFT_KEY, JSON.stringify(all)) /* write-safe: a lost draft loses words, never records */; }
+/** @param {string} id @param {string} n @returns {{text: string, gen: string, at: number}|null} */
+function peekStaleNoteDraft(id, n) { const v = staleDrafts()[id + '\n' + n]; // a draft is evidence, never an editor value: callers offer it for explicit recovery only
+  if (typeof v === 'string') return { text: v, gen: '', at: 0 }; // records written before generations rode along read as their bare text
+  return (v && typeof v === 'object' && typeof v.text === 'string') ? { text: v.text, gen: typeof v.gen === 'string' ? v.gen : '', at: +v.at || 0 } : null; }
 /** @param {string} id @param {string} n @returns {void} */
 function clearStaleNoteDraft(id, n) { const all = staleDrafts(); const k = id + '\n' + n; if (!(k in all)) return; delete all[k];
   if (Object.keys(all).length) lsSet(STALE_DRAFT_KEY, JSON.stringify(all)) /* write-safe: a failed clear is retried by the next landed save of the same street */; else lsDel(STALE_DRAFT_KEY); }
@@ -168,6 +194,11 @@ async function initUserPacks() { // migration + boot registration; never blocks 
       }
     }
   } catch (e) { result.state = 'failed'; }
+  { // the witness reconciles to the boot-resolved instances before any session trusts it
+    const reg = instReg(); let dirty = false;
+    for (const p of ROUTE_PACKS) { const g = /** @type {any} */ (p).gen; if (typeof g === 'string' && g && reg[/** @type {string} */ (p.id)] !== g) { reg[/** @type {string} */ (p.id)] = g; dirty = true; } }
+    if (dirty) lsSet(INSTREG_KEY, JSON.stringify(reg)) /* write-safe: a lost reconcile repeats next boot; the picker-row checks still stand */;
+  }
   upStatus = result;
   if (typeof renderRouteLists === 'function') renderRouteLists();
   return result;
@@ -418,6 +449,7 @@ mergeUserPacks(); // the legacy half of boot: the app is fully usable on legacy 
 window.__userPacksReady = initUserPacks(); // the store half + drain, exposed for the battery; fire-and-forget, an incomplete drain reruns next boot
 window.__userPacksStatus = () => upStatus;
 window.__userPacksReady.then(() => { migratePack(); }); // chained on the packs settle so the manifest is the full union; migratePack self-gates when nothing was downloaded
+window.__userPacksReady.then(() => { runPhotoReclaim(true); }); // the photo sweep rides the same settle: pending ops reconcile first, then every stored file faces the global ownership proof
 /** @param {string} name @returns {string} */
 function uniqueRouteId(name) { // a slug from the name, uniqueness-checked against shipped + created ids
   let base = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 32) || 'route';
