@@ -1093,13 +1093,13 @@ $('xPre').addEventListener('click', async ev => {
         const verdict = blob ? await assessPackBody(u, blob) : 'unreadable';
         if (verdict === 'usable' && blob) { const sz = blob.size;
         let href = u; try { href = new URL(u).href; } catch (e) {}
-        const prevSz = packSizes.get(href) || 0;
+        const prevSz = packSizes.get(href) ?? keptSizes.get(href) ?? 0; // a retained unreadable entry's weighed size is the replacement's baseline: only the delta charges the budget
         const dSz = sz - prevSz;
         if (dSz > 0 && packBytes + dSz > OFFLINE_PACK_CAP_BYTES) capHit = true;
         else { if (dSz > 0) packBytes += dSz;
         try { await packCache.put(u, res.clone());
         fetchedOk.add(href);
-        packSizes.set(href, sz);
+        packSizes.set(href, sz); keptSizes.delete(href);
         if (dSz < 0) packBytes += dSz;
         } catch (e) { if (dSz > 0) packBytes -= dSz;
         } } } } } catch (e) { /* a failed write releases its reservation; failures never confirm */ } clearTimeout(to); }; // one stalled file gives up at 30 s

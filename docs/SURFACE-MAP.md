@@ -53,7 +53,8 @@ also names refreshed vs kept-from-before counts, in the same
 line and style; the download also refuses a response declared
 as HTML before reading its body, so a maintenance page is
 never weighed as a map file; the 250 MB budget now counts a
-retained unreadable entry at its persisted weight, and
+retained unreadable entry at its persisted weight (and
+replacing one charges only the size delta), and
 migration stops charging for an entry it just deleted).
 
 CI determinism round (2026-12-26) - Beta 1.346 bounds the

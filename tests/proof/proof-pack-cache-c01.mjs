@@ -305,4 +305,27 @@ async function runScenario(stored, seeds = [A, G, ORPHAN]) {
   storedMapRaw = null; failBlobFor = null;
 }
 
+// Scenario 8 (1.347, Codex round 11): replacing the retained unreadable entry charges only the size delta
+{
+  stores.clear();
+  const pack = await fakeCaches.open('snowroute-offline-v1');
+  const unreadable = { size: 1000, clone() { return unreadable; }, async blob() { throw new Error('rig: body unreadable'); } };
+  await pack.put(A, unreadable); // the same retained entry, but this press the network copy reads fine
+  await pack.put(G, makeResponse(SIZES[new URL(G).href]));
+  storedMapRaw = JSON.stringify({ [new URL(A).href]: 1000, [new URL(G).href]: 50 });
+  lsWrites.length = 0; lsDels.length = 0; callOrder.length = 0; elements.xPreStat.textContent = '';
+  sandbox.preloadRunning = false;
+  sandbox.upGetAll = async () => ({ 'route-a': { __tiles: [A, G, C] } });
+  const realFetch = sandbox.fetch; // this scenario's network copy of A is a readable 1000 bytes, the retained entry's own size
+  sandbox.fetch = async u => { if (new URL(u).href === new URL(A).href) return { ok: true, clone() { return makeResponse(1000); } }; return realFetch(u); };
+  opsLog.length = 0;
+  await harness.click();
+  sandbox.fetch = realFetch;
+  const standingA = await pack.match(A);
+  let readBack = -1;
+  try { readBack = (await standingA.blob()).size; } catch (e) { readBack = -1; }
+  check('the same-size readable replacement lands: only the delta was charged, so the cap never refused it', readBack === 1000);
+  storedMapRaw = null; failBlobFor = null;
+}
+
 if (failures > 0) process.exit(1);
