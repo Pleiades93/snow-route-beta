@@ -11460,6 +11460,85 @@
     "parts/whatsnew.js": "7148980221163298544878bbddccce50cd1240be8f956df061b97ee66dd69fc9"
    },
    "issued": "2026-12-26 repair-plan-1347-r11 (Beta 1.347, final re-issue on the frozen tree)"
+  },
+  {
+   "id": "repair-plan-1347-r12",
+   "kind": "cut",
+   "surface": "restore photo handling, route instance ownership and note drafts, photo deletion and reclamation, the GPS recording decision, and the offline pack assessment",
+   "cut": "the pre-1.347 shapes are replaced across restore photos, route ownership and drafts, photo deletion, the GPS recording decision, and pack assessment",
+   "changed": [
+    "parts/app1.js",
+    "parts/app2.js",
+    "parts/app3.js",
+    "parts/app4.js",
+    "parts/app5.js",
+    "parts/create-packs.js",
+    "parts/create-save.js",
+    "parts/head.html",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "behaviour": "Slow genuine travel still records its distance: the 4.79 m and 4.01 m slow controls stay exact after the recording-decision rebuild",
+     "case": "G1.4 every recording consumer reads the same accepted decision, and the slow controls stay exact",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the recorded meters of the two slow-travel control traces"
+    },
+    {
+     "behaviour": "Overlapping route deletes leave no ghost row and keep the third route (the 1.345 R3 fix is preserved exactly)",
+     "case": "R3.1 overlapping deletes: no ghost row, the third route intact, both orders",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "picker and store contents after both delete orders"
+    },
+    {
+     "behaviour": "An ordinary route delete still removes the route, its records and its picker row",
+     "case": "R2.2 a store replacement with a fresh generation arriving mid-delete survives; the early-arrival control still refuses",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the store, slots and picker after the ordinary-delete control inside the same test"
+    },
+    {
+     "behaviour": "A single storage fault during a photo delete keeps the photo, its reference and its file together (the pre-existing compensation behaviour)",
+     "case": "P1.1 controls: single faults keep the photo, its reference and its file together",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "persisted reference and file presence after recovery, for each single fault"
+    },
+    {
+     "behaviour": "A valid backup restores without a disclosure prompt and round-trips its photos byte-identically",
+     "case": "B1.4 a valid backup shows no disclosure prompt",
+     "check": "tests/browser/drive261.mjs",
+     "observes": "the confirm pill's hidden state during a clean import, and the round-tripped photo size after reopen"
+    },
+    {
+     "behaviour": "After a reopen, the current route instance accepts note edits normally",
+     "case": "R1.1 after reopen the current instance edits normally",
+     "check": "tests/browser/drive261.mjs",
+     "observes": "the save result and note text on the replacement after reload"
+    },
+    {
+     "behaviour": "The offline pack download still completes on a healthy server and Status reports the same saved count",
+     "case": "O1 press 1 (all good): both resources saved and Status agrees",
+     "check": "tests/browser/drive261.mjs",
+     "observes": "packState cached/total against the download completion line"
+    },
+    {
+     "behaviour": "A stale draft is never committed by a no-change edit; the saved note stands and a landed save leaves the draft recoverable",
+     "case": "R1.3 a no-change commit writes nothing, a landed save keeps the draft, a fenced edit quarantines with its generation",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the persisted notes slot after a no-change commit, and the draft record after a fenced edit"
+    }
+   ],
+   "files": {
+    "parts/app1.js": "4bf417e003776e980e449a9de88d8adee280078738f24441c6c0cf4938569587",
+    "parts/app2.js": "77ad77b1bbdf142d9ff8413927e53f0afa0118d748a469bf56362baafc0346d2",
+    "parts/app3.js": "d3ff4b3a495ab8b19cafb16b66fe57cf315ea4f0667a9ba61633c6facf3018ba",
+    "parts/app4.js": "e625de10c56fbb5e01be219e7a0fb0d16f0e9555c8602c29b16885b03ac67bc0",
+    "parts/app5.js": "9742587dcbf9f925fc47fbf4bcaf8cb16dfbec894b63e7419825dd6217521f1d",
+    "parts/create-packs.js": "170523595a6d3e4c3925c316f989cb123ab3def5f589c0e4c72e6c354638dadf",
+    "parts/create-save.js": "fa9625bfbaadde5086b8f7d3674cf893254f5d7fe2f87b156d7666493a64e12f",
+    "parts/head.html": "6392483386a89e498009fbd9f1574e80bf02eaf3e21d7ed51d393a6ea1c798b2",
+    "parts/whatsnew.js": "7148980221163298544878bbddccce50cd1240be8f956df061b97ee66dd69fc9"
+   },
+   "issued": "2026-12-26 repair-plan-1347-r12 (Beta 1.347, re-issue after the fifth Codex round)"
   }
  ]
 }

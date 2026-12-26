@@ -137,6 +137,7 @@ function makeRoutesWorld(shared = {}) {
     const $ = () => ({ value: 'North', classList: { add(){}, remove(){} }, style: {} });
     const lsSet = (k, v) => { slots.set(k, String(v)); return true; }, lsDel = k => slots.delete(k), lsGet = k => slots.get(k) ?? null;
     const localStorage = { getItem: k => { if (hook.arrival && k === 'snowroute.v2.userpacks') { const a = hook.arrival; hook.arrival = null; a(); }
+        if (hook.stageArrival && hook.getDone && k === 'snowroute.v2.userpacks') { const a = hook.stageArrival; hook.stageArrival = null; a(); }
         return slots.get(k) ?? null; }, setItem: (k, v) => slots.set(k, String(v)), removeItem: k => slots.delete(k) };
     const rawRead = localStorage.getItem, RAW_READ_FAILED = {};
     const parseJ = (s, d) => { try { const v = JSON.parse(s); return v == null ? d : v; } catch { return d; } };
@@ -161,7 +162,7 @@ function makeRoutesWorld(shared = {}) {
         add: r => db.has(r.id) ? UP_TX_FAILED : db.set(r.id, r),
         put: r => db.set(r.id, r),
         delete: k => { const r = db.delete(k); if (hook.onStoreDelete) { const h = hook.onStoreDelete; hook.onStoreDelete = null; queueMicrotask(h); } return r; },
-        get: k => { lastKey = k; return mode === 'readwrite' ? { result: db.get(k) } : db.get(k); }
+        get: k => { lastKey = k; const r = mode === 'readwrite' ? { result: db.get(k) } : db.get(k); hook.getDone = true; return r; }
       };
       const req = f(store);
       if (req && req.onsuccess) {
@@ -251,6 +252,21 @@ test('R2.2 a store replacement with a fresh generation arriving mid-delete survi
   assert.equal(c.db.has('north'), false);
   assert.equal(c.slots.get(c.LS.notes) ?? null, null);
   assert.equal(c.routes.length, 0);
+});
+
+test('R2.4 a legacy recreation landing during the final store read survives with definition and data', async () => {
+  const w = makeRoutesWorld();
+  w.db.set('north', structuredClone(OLD_PACK));
+  w.routes.push(structuredClone(OLD_PACK));
+  w.slots.set(w.LS.notes, 'old notes');
+  w.hook.stageArrival = () => { // the recreation lands while the final upGet is in flight: that read still returns absent
+    w.slots.set('snowroute.v2.userpacks', JSON.stringify({ north: NEW_PACK }));
+    w.slots.set(w.LS.notes, 'final-window replacement notes');
+  };
+  await w.remove('north');
+  const legacy = JSON.parse(w.slots.get('snowroute.v2.userpacks') || '{}');
+  assert.equal('north' in legacy, true, 'the replacement definition survives');
+  assert.equal(w.slots.get(w.LS.notes), 'final-window replacement notes', 'the replacement data survives the wipe decision');
 });
 
 test('R2.3 legacy migration drains once with parity, is idempotent, and leaves a conflict intact', async () => {

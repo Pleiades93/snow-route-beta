@@ -29,7 +29,9 @@ re-checks scoped storage after its staged photo writes, so a
 concurrent save aborts it; after a revision conflict the
 banner's recovery action - re-picking the route - now truly
 reloads it, and a kept draft retires only against the
-persisted note), the
+persisted note; a route delete re-reads both definition
+homes after its last await, so a recreation landing in any
+window of the delete survives whole), the
 cross-tab witness reconciles only against a fresh store read,
 and photo reclamation defers while the route inventory is
 incomplete; the sweep inventories files before scanning and
