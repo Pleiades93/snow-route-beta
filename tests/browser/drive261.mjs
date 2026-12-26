@@ -116,6 +116,42 @@ await ev(`(() => { for (const st of Object.keys(notes)) notes[st] = (notes[st] |
 await poll(`(() => { const ns = JSON.parse(lsGet(routeKeys('5w').notes) || '{}');
   return !Object.values(ns).some(list => (list || []).some(e => e && e.k === 'photo' && e.id === 'b1ghost')); })()`, 10000);
 
+// B1.5: a photo file lost from the phone is recovered under its ORIGINAL id by a valid backup
+const b1heal = await J(`(async () => {
+  const street = STREETNAMES[0];
+  const cv = document.createElement('canvas'); cv.width = 32; cv.height = 24;
+  const cx = cv.getContext('2d'); cx.fillStyle = '#33aa66'; cx.fillRect(0, 0, 32, 24);
+  const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.9));
+  await phPut('b1heal', blob);
+  notes[street] = [...(notes[street] || []), { k: 'photo', id: 'b1heal', at: new Date().toISOString(), gps: null }];
+  saveAllWarned();
+  const pkg = await buildBackupPackage(buildBackup());
+  window.__b1heal = pkg.blob;
+  await phDel('b1heal'); // the file is lost; the reference stays in the notes - the recovery case
+  const gone = await phGet('b1heal');
+  return { bytes: blob.size, gone: gone === null };
+})()`);
+ok('B1.5 setup: the backup holds the photo, the phone lost the file, the reference remains', b1heal.bytes > 500 && b1heal.gone === true);
+const b1markH = await bootMark();
+await ev(`(() => { window.__banners = []; importBackup(window.__b1heal); return true; })()`);
+let b1healPill = false;
+for (let i = 0; i < 24 && !b1healPill; i++) { await sleep(250);
+  b1healPill = await J(`(() => { const p = document.getElementById('confirmPill'); return !!p && !p.classList.contains('hidden'); })()`);
+  if ((await bootMark()) !== b1markH) break; }
+ok('B1.5 a clean recovery asks no disclosure question', b1healPill === false);
+if (b1healPill) await ev(`(() => { $('cfDanger').click(); return true; })()`); // let the flow finish so the state checks below read the outcome either way
+await waitReload(b1markH);
+await bootSettled();
+await wrapBanners();
+await reload5w();
+const b1healAfter = await J(`(async () => { const rec = await phGet('b1heal');
+  const ns = JSON.parse(lsGet(routeKeys('5w').notes) || '{}');
+  const ref = Object.values(ns).some(list => (list || []).some(e => e && e.k === 'photo' && e.id === 'b1heal'));
+  return { bytes: rec && rec.blob ? rec.blob.size : null, ref }; })()`);
+ok('B1.5 after reopen the lost photo is back under its original id and its note references it | ' + JSON.stringify({ after: b1healAfter, setup: b1heal }), b1healAfter.bytes === b1heal.bytes && b1healAfter.ref === true);
+await ev(`(() => { for (const st of Object.keys(notes)) notes[st] = (notes[st] || []).filter(e => !(e && e.k === 'photo' && e.id === 'b1heal')); saveAllWarned(); return true; })()`);
+await ev(`(async () => { await phDel('b1heal'); return true; })()`);
+
 // B1.3: differing valid bytes keep BOTH copies; the imported note remaps to the staged one
 const b1c = await J(`(async () => {
   const street = STREETNAMES[0];

@@ -148,6 +148,7 @@ function makeRoutesWorld(shared = {}) {
     const window = {};
     let notes = {}, notesAside = {};
     let loadInGen = 0; const map = null;
+    const staleRefreshTried = new Set();
     let runStart = 0, watchId = null, gpsFromRun = false;
     const writePending = () => false, resetSwitchSession = noop, renderIcons = noop, collapseNoteEditor = noop;
     const PERSIST = { fenced: () => false, flush: noop };
@@ -377,6 +378,25 @@ test('R1.6 after a revision conflict, re-picking the route reloads it and saves 
   A.setSessionNotes(JSON.parse(shared.slots.get(rk.notes)));
   A.captureSlotBase(); // the reload's own baseline capture, as loadRouteState performs it
   assert.equal(A.setNote('Main St', 'A post-reload edit').ok, true, 'after the reload the session saves on the fresh baseline');
+});
+
+test('R1.7 re-picking a generation-replaced route reloads the STORED definition, not the stale entry', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const G1 = { ...structuredClone(OLD_PACK), gen: 'g1' };
+  const G2 = { ...structuredClone(NEW_PACK), gen: 'g2' };
+  shared.db.set('north', structuredClone(G1));
+  const A = makeRoutesWorld(shared); // built before the pack registers: the world's shipped-id capture must not mistake it for a shipped route
+  shared.routes.push(structuredClone(G1));
+  A.load('north');
+  assert.equal(A.getActive().gen, 'g1');
+  assert.equal(A.stale(), false);
+  shared.db.set('north', structuredClone(G2)); // another tab recreates the route in the store and announces g2
+  shared.slots.set('snowroute.v2.instreg', JSON.stringify({ north: 'g2' }));
+  assert.equal(A.stale(), true, 'the witness fences the old session');
+  A.load('north'); // the recovery action: re-pick the route
+  for (let i = 0; i < 50 && A.getActive().gen !== 'g2'; i++) await new Promise(r => setImmediate(r));
+  assert.equal(A.getActive().gen, 'g2', 'the reload took the stored definition, not the stale entry');
+  assert.equal(A.stale(), false, 'the session is current again after the reload');
 });
 
 test('R1.3 a no-change commit writes nothing, a landed save keeps the draft, a fenced edit quarantines with its generation', async () => {

@@ -222,15 +222,16 @@ async function planRestorePhotos(members, referenced) { // the photo decision, b
     const inc = members.get(id);
     const incOk = inc ? await photoBlobUsable(inc) : false;
     const local = await phGet(id);
-    const localState = local === UP_READ_FAILED ? 'unknown' : (photoRecordUsable(local) ? 'valid' : 'absent');
+    const localState = local === UP_READ_FAILED ? 'unknown' : (local === null ? 'absent' : (photoRecordUsable(local) ? 'valid' : 'broken'));
     if (incOk && inc) {
       if (localState === 'valid' && await blobsEqual(inc, /** @type {any} */ (local).blob)) continue; // identical bytes: reuse the local file, references keep their id
+      if (localState === 'absent') { staged.set(id, inc); continue; } // no local file at all: the recovered copy takes the original id, so resident references heal as they stand
       if (localState === 'unknown') unknown++; // an unreadable local record is never permission to overwrite: stage beside it and disclose
       const nid = newPhotoId();
       remap.set(id, nid); staged.set(nid, inc);
     } else if (localState === 'valid') substituted++; // the backup's copy is unusable, the phone's is good: keep the phone's and say so
     else if (localState === 'unknown') unknown++;
-    else missing++;
+    else missing++; // absent, or a present-but-unusable husk: no usable copy exists anywhere
   }
   return { staged, remap, missing, substituted, unknown };
 }
@@ -748,7 +749,7 @@ const RESTORE = {
       try { writes = mergeRestoreEntries(entries, allPacks); }
       catch (e) { return null; }
       const report = { snapDropped, droppedNames: countUnknownNames(parsed, allPacks), deadSkipped, photoMissing: photoMissing || 0, photoKept: photoKept || 0 };
-      if (!writes.length && !restoredPacks) return null;
+      if (!writes.length && !restoredPacks && !(photos && photos.size)) return null; // staged photos alone still make a plan: a file-only recovery changes no record but must land its photos
       const scope = allPacks.flatMap(p => [...slotKeys(/** @type {string} */ (p.id)), routeKeys(/** @type {string} */ (p.id)).finclean]);
       if (restoredPacks) scope.push(USERPACKS_KEY);
       scope.push(LS_GLOBAL.night, LS_GLOBAL.nightExp, SETTINGS_KEY, LS.fixlog);

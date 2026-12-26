@@ -425,6 +425,7 @@ function introToRoute() { // a pick opens wide and flies in slowly as the splash
   setTimeout(() => { if (!map || liGen !== loadInGen) return; try { map.flyTo({ center: fit.center, zoom: fit.zoom, pitch: 45, duration: 3000, curve: 1.2, essential: false }); } catch (e) {} }, 800);
 }
 let loadInGen = 0;
+const staleRefreshTried = new Set(); // a generation-stale re-pick refreshes the definition from the store once, never in a loop
 
 /** @returns {void} */
 function resetSwitchSession() { // the reset a switch runs: everything naming the outgoing route's session dies here, before the new pack exists
@@ -441,6 +442,13 @@ function loadRoute(id) {
   if (routeLoaded && activeRoute && activeRoute.id === id && !staleReload) return; // picking the loaded route changes nothing - unless the instance changed under it: then the pick loads the current instance
   loadInGen++; // every effective pick starts a new generation: a pending intro flight from an earlier pick retires on it
   hideConfirm(); // a switch clears any pending confirmation: its question belongs to the route asked over, never the new one
+  const announced = instReg()[id];
+  if (staleReload && activeInstanceStale() && !staleRefreshTried.has(id)
+    && typeof announced === 'string' && !!announced && pack.gen !== announced) { // the witness names a newer generation than this tab's entry: reload from the stored definition, not the stale entry
+    staleRefreshTried.add(id);
+    refreshPickerFromStore().then(() => loadRoute(id));
+    return;
+  }
   // boot pick and live switch alike: an in-progress run persists whole in its slot, resuming on re-pick
   const switching = routeLoaded;
   if (switching) {
@@ -456,6 +464,7 @@ function loadRoute(id) {
   pickOpeningFilter(); // the Streets opening group follows the incoming pack, not the outgoing one
   loadRouteState(id);
   activeRoute = pack; routeLoaded = true;
+  staleRefreshTried.delete(id); // a completed load re-arms the refresh for the next replacement
   noteSessionRouteGen(typeof pack.gen === 'string' ? pack.gen : ''); // the instance witness judges this session against the generation it actually loaded
   renderRouteLists();
   if (map) {
