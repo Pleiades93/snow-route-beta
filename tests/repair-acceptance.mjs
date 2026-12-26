@@ -135,7 +135,7 @@ function makeRoutesWorld(shared = {}) {
     let activeRoute = session.active, routeLoaded = session.loaded;
     const showBanner = (...args) => banners.push(args);
     const $ = () => ({ value: 'North', classList: { add(){}, remove(){} }, style: {} });
-    const lsSet = (k, v) => { slots.set(k, String(v)); return true; }, lsDel = k => slots.delete(k), lsGet = k => slots.get(k) ?? null;
+    const lsSet = (k, v) => { if (hook.failKeys && hook.failKeys.has(k)) return false; slots.set(k, String(v)); return true; }, lsDel = k => slots.delete(k), lsGet = k => slots.get(k) ?? null;
     const localStorage = { getItem: k => { if (hook.arrival && k === 'snowroute.v2.userpacks') { const a = hook.arrival; hook.arrival = null; a(); }
         if (hook.stageArrival && hook.getDone && k === 'snowroute.v2.userpacks') { const a = hook.stageArrival; hook.stageArrival = null; a(); }
         return slots.get(k) ?? null; }, setItem: (k, v) => slots.set(k, String(v)), removeItem: k => slots.delete(k) };
@@ -150,7 +150,8 @@ function makeRoutesWorld(shared = {}) {
     let loadInGen = 0; const map = null;
     const staleRefreshTried = new Set();
     let runStart = 0, watchId = null, gpsFromRun = false;
-    const writePending = () => false, resetSwitchSession = noop, renderIcons = noop, collapseNoteEditor = noop;
+    let __writePending = false;
+    const writePending = () => __writePending, resetSwitchSession = noop, renderIcons = noop, collapseNoteEditor = noop;
     const PERSIST = { fenced: () => false, flush: noop };
     const HIST = { current: () => true, pending: false, save: () => true, unload: noop };
     const BOARD = { serialiseLive: () => ({ sides: 's', done: 'd', times: 't', via: 'v', cov: 'c' }), emptyBoard: noop };
@@ -204,6 +205,7 @@ function makeRoutesWorld(shared = {}) {
     ${seg('app5', 'function loadRoute(', 'function unloadRouteToBoot')}
     ${section('app5', 'function unloadRouteToBoot', 'function askDeleteRoute')}
     return { remove: deleteRoute, refresh: refreshPickerFromStore, upPut, upDel, init: initUserPacks, load: loadRoute,
+      setWritePending: v => { __writePending = v; },
       setNote: setNoteText, saveAll, captureSlotBase: typeof captureSlotBase === 'function' ? captureSlotBase : () => {}, peekDraft: peekStaleNoteDraft, stale: activeInstanceStale,
       setSessionNotes: o => { notes = o; }, getSessionNotes: () => notes,
       setActive: (pack, loaded) => { activeRoute = pack; routeLoaded = loaded; },
@@ -414,6 +416,35 @@ test('R1.8 a newer pick during the stale-route refresh retires the refresh\'s re
   A.load('south'); // the user picks another route before the refresh lands
   for (let i = 0; i < 10; i++) await new Promise(r => setImmediate(r));
   assert.equal(A.getActive().id, 'south', 'the newer selection stands: the stale refresh never loads its route over it');
+});
+
+test('R1.9 a save whose revision write fails reports failure, and the retry completes the commit', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const rk = makeRoutesWorld().LS;
+  const seedNotes = { 'Main St': [{ k: 'note', at: '2026-12-20T00:00:00.000Z', text: 'base main' }], 'Second St': [{ k: 'note', at: '2026-12-20T00:00:00.000Z', text: 'base second' }] };
+  shared.slots.set(rk.notes, JSON.stringify(seedNotes));
+  for (const k of ['done', 'times', 'sides', 'via', 'cov']) shared.slots.set(rk[k], { done: 'd', times: 't', sides: 's', via: 'v', cov: 'c' }[k]);
+  const pack = { ...structuredClone(OLD_PACK), gen: 'g1' };
+  shared.routes.push(pack);
+  const A = makeRoutesWorld(shared), B = makeRoutesWorld(shared);
+  A.setActive(pack, true); B.setActive(pack, true);
+  A.setSessionNotes(structuredClone(seedNotes)); B.setSessionNotes(structuredClone(seedNotes));
+  A.captureSlotBase(); B.captureSlotBase();
+  A.hook.failKeys = new Set([rk.rev]); // only the counter write fails: the notes themselves land
+  const r1 = A.setNote('Main St', 'A edit under a failing counter');
+  assert.equal(r1.ok, false, 'a commit whose revision never advanced is reported as failed, never blessed');
+  A.setWritePending(true); // the failed commit leaves the primary write armed (the real markDirty does this in saveAll)
+  const r1b = A.setNote('Main St', 'A edit under a failing counter'); // same words again: the incomplete commit must not be blessed by the no-change shortcut
+  assert.equal(r1b.ok, false, 're-committing while the counter is still failing retries and reports failure again');
+  A.hook.failKeys = new Set();
+  const r2 = A.setNote('Main St', 'A edit under a failing counter');
+  assert.equal(r2.ok, true, 'the retry completes the commit once the counter write lands');
+  assert.equal(shared.slots.get(rk.rev), '1', 'the shared revision advanced exactly once');
+  const rb = B.setNote('Second St', 'B disjoint edit');
+  assert.equal(rb.ok, true, 'the other session still merges against the advanced revision');
+  const stored = JSON.parse(shared.slots.get(rk.notes));
+  assert.equal(stored['Main St'][0].text, 'A edit under a failing counter');
+  assert.equal(stored['Second St'][0].text, 'B disjoint edit', 'both edits survive: no silent overwrite');
 });
 
 test('R1.3 a no-change commit writes nothing, a landed save keeps the draft, a fenced edit quarantines with its generation', async () => {

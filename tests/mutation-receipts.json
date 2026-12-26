@@ -11817,6 +11817,18 @@
    "red": "drive261 FAILs on the baseline tree (BROWSER TESTS: FAIL): no B1 disclosure, the local photo zeroed, the stale tab's edit and flush landing over the replacement, the lost photo not recovered by its backup, the O1 maintenance page replacing the working pack entry",
    "green": "drive261 passes 36/36 on the repaired tree",
    "issued": "2026-12-26 repair-plan-1347 receipts refresh 8"
+  },
+  {
+   "id": "repair1347-note-entry-seats-historical-r3",
+   "check": "tests/proof/proof-note-entry-seats.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/proof/proof-note-entry-seats.mjs": "0f45f241e153012f199e5e374765071e4da0ff50349640f21b4b4c3b4bfaccab"
+   },
+   "mutation": "the current proof file copied unchanged into the pre-fix tree (91b11428, Beta 1.346)",
+   "red": "proof-note-entry-seats cannot run on the baseline tree: persistedNoteText does not exist there, and the draft-retirement seat compares against in-memory text - the refused edit's draft is deleted by the very editor rebuild that should offer it",
+   "green": "proof-note-entry-seats passes on the repaired tree, including the persisted-note shortcut checks and the draft-retirement pair",
+   "issued": "2026-12-26 repair-plan-1347 receipts refresh 9"
   }
  ]
 }

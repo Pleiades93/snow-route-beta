@@ -24,6 +24,8 @@ draft and Discard buttons; the editor itself now always opens
 on the saved note, and opening, leaving or re-rendering never
 commits a draft. Everything else is below the surface: route
 generation + revision fencing on every durable writer (a
+save counts as saved only once the revision counter itself
+has landed, and a
 restore advances the slot revision past live sessions and
 re-checks scoped storage after its staged photo writes, so a
 concurrent save aborts it; after a revision conflict the

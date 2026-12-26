@@ -923,8 +923,9 @@ function slotRevisionMoved() { // the stored revision no longer matches this ses
     if (!lsSet(LS.cov, ser.cov) && !failedKey) failedKey = 'coverage';
   }
   if (failedKey) { markDirty('primary'); return storeFail(failedKey, true); }
+  if (!lsSet(LS.rev, String(storedRev + 1))) { markDirty('primary'); return storeFail('rev', true); } // the commit is incomplete until the counter lands: success without it disarms every other tab's conflict detection
+  slotRevSeen = storedRev + 1;
   markClean('primary');
-  if (lsSet(LS.rev, String(storedRev + 1))) slotRevSeen = storedRev + 1; // the revision advances with the landed write; a failed counter write leaves the seen value honest
   slotBaseNotes = parseJ(serialiseNotes(), {});
   slotBaseBoard = { done: ser.done, times: ser.times, sides: ser.sides, via: ser.via, cov: ser.cov }; // the baseline follows the write: the next conflict judges from what this session landed
   if (lsGet(LS.finclean) !== null) lsDel(LS.finclean); // a landed save discharges the cleanup obligation: stored notes/coverage are the in-memory ones now

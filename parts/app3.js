@@ -782,7 +782,7 @@ function persistedNoteText(n) { // the street's text as the slot actually holds 
 /** @param {string} n @param {string} txt @returns {StorageOutcome} */
 function setNoteText(n, txt) {
   const t = (txt || '').trim();
-  if (t === noteTextOf(n) && t === persistedNoteText(n)) return storeOk(); // no change is no commit, only when the persisted note agrees: a failed save is retried
+  if (t === noteTextOf(n) && t === persistedNoteText(n) && !writePending('primary')) return storeOk(); // no change is no commit, only when the persisted note agrees and no earlier commit is still incomplete
   const arr = Array.isArray(notes[n]) ? notes[n].slice() : [];
   const i = arr.findIndex(isNoteEntry);
   if (!t) { if (i >= 0) arr.splice(i, 1); }
