@@ -4,12 +4,12 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "4f51c5b01369459d1ebade8bc86e6ef4b3424aadcd70a8b71942e42562e83c7c",
+  "subset_sha256": "4ae2a9cae14930c244b87f85f13e7caf2bc0eff0d65d0c6ba4763feaa90a5d45",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "included": 2148
+   "included": 2149
   }
  },
  "checks": [
@@ -13316,10 +13316,10 @@
   {
    "added": "2026-11-14",
    "file": ".github/workflows/checks.yml",
-   "fix": "Adjudicated Codex-retro fix list (Andrew approved 2026-11-14), landed as one maintenance PR (PR #48, merge dc70a2950db0570f1b5be6be56ad3a9f0bc8d47d; no Beta bump): (1) tier-drives-gate in .github/workflows/checks.yml now needs offline-e2e - its failure/cancellation fails the gate, its legitimate skip (plan flag false) is ignored; proven by a 64-combination truth-table run of the verbatim aggregation script. (2) DEVELOPMENT_RULES.md's superseded three-flake text replaced by a pointer to the operative FLAKE RULE in the checks.yml header. (3) Type check expanded to parts/data.js + app1.js + pmstyles.js (tsconfig include) with shared declaration fixes in scripts/app1-types.d.ts; engine.js expansion is blocked by ONE checker-proven defect - mergeStrands' dead score comparison (parts/engine.js:694, the winner object never stores score) - a judged follow-up round, not forced. (4) Root AGENTS.md is pointers only. (5) docs/DEPLOYMENT.md Build opens with the assemble step. (6) drive126 F2h asserts stopGps itself detaches the compass listeners (behavioural). If a probe fails, the named piece has regressed or been reverted - restore the shipped form. [Re-pinned 2026-11-23, testing-efficiency rollout: the roster/manifest homes moved - see RECORD.] The aggregator needs list lost the deleted tier-drives job.",
+   "fix": "Adjudicated Codex-retro fix list (Andrew approved 2026-11-14), landed as one maintenance PR (PR #48, merge dc70a2950db0570f1b5be6be56ad3a9f0bc8d47d; no Beta bump): (1) tier-drives-gate in .github/workflows/checks.yml now needs offline-e2e - its failure/cancellation fails the gate, its legitimate skip (plan flag false) is ignored; proven by a 64-combination truth-table run of the verbatim aggregation script. (2) DEVELOPMENT_RULES.md's superseded three-flake text replaced by a pointer to the operative FLAKE RULE in the checks.yml header. (3) Type check expanded to parts/data.js + app1.js + pmstyles.js (tsconfig include) with shared declaration fixes in scripts/app1-types.d.ts; engine.js expansion is blocked by ONE checker-proven defect - mergeStrands' dead score comparison (parts/engine.js:694, the winner object never stores score) - a judged follow-up round, not forced. (4) Root AGENTS.md is pointers only. (5) docs/DEPLOYMENT.md Build opens with the assemble step. (6) drive126 F2h asserts stopGps itself detaches the compass listeners (behavioural). If a probe fails, the named piece has regressed or been reverted - restore the shipped form. [Re-pinned 2026-11-23, testing-efficiency rollout: the roster/manifest homes moved - see RECORD.] The aggregator needs list lost the deleted tier-drives job. [Re-pinned 2026-12-26, CI determinism round: the aggregate also needs the throttle-lane job on the same terms (Codex P1 on PR #385) - its failure or cancellation fails the gate; the claim is unchanged in kind.]",
    "fix_id": "retro-fixes-20261114",
    "id": "retro-gate-offline-needs",
-   "pattern": "needs: [browser-tests, offline-e2e]",
+   "pattern": "needs: [browser-tests, offline-e2e, throttle-lane]",
    "type": "grep_present"
   },
   {
@@ -19225,6 +19225,15 @@
    "fix_id": "ci-determinism-1346",
    "id": "determinism-runner-unsettled",
    "pattern": "UNSETTLED - retrying",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-26",
+   "file": "tests/browser/anim-clock.mjs",
+   "fix": "CI determinism round (2026-12-26; Codex P1 on PR #385): the animation-clock scrubber is ONE shared helper (scrubTransition) used by drive226 and drive257 - the two drives had grown parallel copies of the pause-and-scrub machinery. If this fails, a drive is back to its own copy or the helper is gone.",
+   "fix_id": "ci-determinism-1346",
+   "id": "determinism-anim-clock-shared",
+   "pattern": "scrubTransition",
    "type": "grep_present"
   }
  ]

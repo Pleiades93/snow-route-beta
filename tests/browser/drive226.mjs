@@ -1,4 +1,5 @@
 import { launchDrive, finish, bootThrough, tapById } from './harness.mjs';
+import { scrubTransition } from './anim-clock.mjs';
 const { proc, send, S, ev, consoleLog, sleep, poll } = await launchDrive();
 await bootThrough(ev, poll);
 
@@ -67,28 +68,10 @@ const judgeSpan = (rec, mark, fPre, clickAt) => {
   return { snowMs: firstSnow >= 0 ? Math.round(rec.times[firstSnow] - t0) : -1, moveMs: firstMove >= 0 ? Math.round(rec.times[moveIdx] - t0) : -1, n: ivals.length, p95, max };
 };
 
-// Animation-clock profile: pause the menu's transform transition at
-// the class flip and scrub its own currentTime (drive257's technique).
+// Animation-clock profile of the Routes open, on the shared scrubber.
 const animProfile = async (trigger) => {
-  const startTy = await J(`(() => { const cs = getComputedStyle(document.getElementById('routeMenu')).transform;
-    if (!cs || cs === 'none') return 0; const v = cs.slice(7, -1).split(',').map(Number); return v[5] || 0; })()`);
-  await ev(`(() => { window.__a226 = null; window.__w226 = true; const el = document.getElementById('routeMenu');
-    const grab = () => { if (!window.__w226) return; const a = el.getAnimations().filter(x => x.transitionProperty === 'transform' && x.playState === 'running').pop();
-      if (a) { a.pause(); window.__a226 = a; window.__w226 = false; if (window.__o226) window.__o226.disconnect(); } };
-    window.__o226 = new MutationObserver(grab); window.__o226.observe(el, { attributes: true, attributeFilter: ['class'] });
-    const step = () => { if (!window.__w226) return; grab(); if (window.__w226) requestAnimationFrame(step); };
-    requestAnimationFrame(step); return true; })()`);
-  await trigger();
-  const caught = await poll(`!!window.__a226`, 4000);
-  if (!caught) { await ev(`(() => { window.__w226 = false; if (window.__o226) window.__o226.disconnect(); return true; })()`); return null; }
-  return await J(`(() => { const el = document.getElementById('routeMenu'); const a = window.__a226;
-    const ty = () => { const cs = getComputedStyle(el).transform; if (!cs || cs === 'none') return 0; const v = cs.slice(7, -1).split(',').map(Number); return v[5] || 0; };
-    const frac = () => ${'START'} ? 1 - ty() / ${'START'} : 0;
-    const dur = a.effect.getComputedTiming().duration;
-    a.currentTime = 100; const f100 = frac();
-    a.currentTime = 210; const f210 = frac();
-    a.currentTime = 300; const f300 = frac();
-    a.play(); return { dur, f100, f210, f300 }; })()`.replaceAll('START', String(startTy)));
+  const r = await scrubTransition({ ev, poll, J }, 'routeMenu', trigger, [100, 210, 300]);
+  return r ? { dur: r.dur, f100: r.fracs[100], f210: r.fracs[210], f300: r.fracs[300] } : null;
 };
 
 // ---------- F1: parked on the map ----------

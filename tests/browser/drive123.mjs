@@ -137,7 +137,7 @@ ok('A8d retry on a partial pack fetches exactly the census-missing set - the 4 d
 
 // A8e (#176): the download holds its own wake lock while it runs, released at the end.
 await ev(`(async () => { await caches.delete('snowroute-offline-v1'); return true; })()`);
-await ev(`(() => { window.__wake = { reqs: 0, rels: 0, held: false, everHeld: false };
+await ev(`(() => { window.__wake = { reqs: 0, rels: 0, held: false, everHeld: false, heldWhileRunning: false };
   Object.defineProperty(navigator, 'wakeLock', { configurable: true, value: {
     request: async () => { window.__wake.reqs++; window.__wake.held = true; window.__wake.everHeld = true;
     const lk = { released: false, __fn: null, addEventListener: (t, fn) => { lk.__fn = fn; },
@@ -145,12 +145,14 @@ await ev(`(() => { window.__wake = { reqs: 0, rels: 0, held: false, everHeld: fa
 const wakeIdle = JSON.parse(await ev(`(() => JSON.stringify(window.__wake))()`));
 ok('A8e no wake lock is requested while no download runs | ' + JSON.stringify(wakeIdle), wakeIdle.reqs === 0 && wakeIdle.held === false);
 await poll(`performance.now() - (tapLast.xPre ?? -1e4) >= 450`, 10000); // wait out the app's 400 ms double-tap guard first: A8d's fast retry can land this click inside it, refused silently
-await ev(`(() => { window.__preSeen = []; window.fetch = (u) => { window.__preSeen.push(String(u)); return new Promise(res => setTimeout(() => res(new Response('{}', { status: 200 })), 15)); }; $('xPre').click(); return true; })()`);
+await ev(`(() => { window.__preSeen = []; window.fetch = (u) => { window.__preSeen.push(String(u));
+    if (preloadRunning === true && window.__wake.held === true) window.__wake.heldWhileRunning = true;
+    return new Promise(res => setTimeout(() => res(new Response('{}', { status: 200 })), 15)); }; $('xPre').click(); return true; })()`);
 let stat8e = '';
 for (let i = 0; i < 90; i++) { stat8e = await ev(`$('xPreStat').textContent`); if (/Offline maps: saved/.test(stat8e)) break; await sleep(250); }
 const A8e = JSON.parse(await ev(`(() => { const seen = window.__preSeen || []; window.fetch = window.__realFetch; return JSON.stringify({ total: seen.length, wake: window.__wake, running: preloadRunning }); })()`));
-ok('A8e wake lock requested and HELD while the download runs (the stub latches everHeld at grant - the grant state itself is judged at the settled end '
-  + 'of the download, not sampled inside a window) | ' + JSON.stringify(A8e.wake), A8e.wake.everHeld === true && A8e.wake.reqs >= 1);
+ok('A8e wake lock requested and HELD while the download runs (the download fetch stub latches heldWhileRunning whenever a fetch lands while the lock is held - '
+  + 'the grant state is judged from inside the running download, not sampled from outside it) | ' + JSON.stringify(A8e.wake), A8e.wake.heldWhileRunning === true && A8e.wake.reqs >= 1);
 ok('A8e wake lock released when the download ended, and the empty-pack press fetched the full manifest | ' + JSON.stringify(A8e) + ' | ' + stat8e,
   A8e.wake.held === false && A8e.wake.rels >= 1 && A8e.running === false && A8e.total === OFFLINE.count);
 

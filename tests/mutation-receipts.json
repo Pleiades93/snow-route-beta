@@ -11433,6 +11433,66 @@
    "red": "drive226 FAIL 10/14 under the mutation: F2, F3 and F9 read duration 900 on the animation clock and go red (F8 collateral)",
    "green": "drive226 14/14 PASS idle, 14/14 loaded, 15/15 in the throttle lane on the final tree",
    "issued": "2026-12-26 ci-determinism-1346 re-pin (line/comment wraps only since the observed convictions)"
+  },
+  {
+   "id": "determinism-lane-aggregate-r3",
+   "check": ".github/workflows/checks.yml",
+   "kind": "mutation",
+   "files": {
+    ".github/workflows/checks.yml": "04118a348178f198d08c4f53dc696633712c30997a9efe6624c2c701258dbbe1"
+   },
+   "mutation": "the throttle lane left out of the tier drives aggregate (the state Codex P1 caught on PR #385's first head)",
+   "red": "on the first head the required tier drives aggregate depended only on browser-tests and offline-e2e: a throttle-lane failure - the sole frame-rate check failing - would have left the required gate green",
+   "green": "the aggregate now needs throttle-lane and fails closed on its failure or cancellation, on the offline-e2e terms; the full lane set passes locally (133 21/21, 168 8/8, 175 7/7, 219 38/38, 226 15/15, 257 17/17)",
+   "issued": "2026-12-26 ci-determinism-1346 codex-fix re-pin"
+  },
+  {
+   "id": "determinism123-wakelock-latch-r3",
+   "check": "tests/browser/drive123.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive123.mjs": "1de47258c60d7450f330fc26fdc5f32ff7b1823e08c805b5b9c22f833e916a9b"
+   },
+   "mutation": "a wake lock requested and immediately released while the download continues (the shape Codex P1 named on PR #385: everHeld alone cannot tell it from a held lock)",
+   "red": "with only the everHeld latch, that shape passes both A8e assertions - observed by inspection of the stub semantics on the first head; the observation that distinguishes it (held while fetches land) did not exist",
+   "green": "drive123 19/19 PASS on the final tree: the download fetch stub latches heldWhileRunning whenever a fetch lands with the lock held and preloadRunning true, and A8e asserts it",
+   "issued": "2026-12-26 ci-determinism-1346 codex-fix re-pin"
+  },
+  {
+   "id": "determinism226-animation-clock-r3",
+   "check": "tests/browser/drive226.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive226.mjs": "dabd6ff19e454c4c4e1017178329443d92d75463bf97b8150e7f4edcc41b729c"
+   },
+   "mutation": "--anim-dur 420ms -> 900ms in parts/head.html (the menu open runs more than twice its shipped duration), rebuilt",
+   "red": "drive226 FAIL 10/14 under the mutation: F2, F3 and F9 read duration 900 on the animation clock and go red (F8 collateral)",
+   "green": "drive226 14/14 PASS idle and 15/15 in the throttle lane on the final tree, judging through the shared scrubTransition helper (anim-clock.mjs)",
+   "issued": "2026-12-26 ci-determinism-1346 codex-fix re-pin"
+  },
+  {
+   "id": "determinism257-spring-virtual-clock-r3",
+   "check": "tests/browser/drive257.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive257.mjs": "84806d2e8e7940a96b22b6950334edeacab727e6a4f1d08660a606d5d1a19e52"
+   },
+   "mutation": "SHEET_OMEGA 30 -> 12 in parts/app2.js (a slower spring than the shipped shape), rebuilt",
+   "red": "drive257 R-sheet and R-pace FAIL under the mutation (offAt 367 ms on the virtual clock against the 320 ms bound)",
+   "green": "drive257 17/17 PASS on the final tree (idle, loaded 3/3, lane), with scrubOpen judging through the shared scrubTransition helper",
+   "issued": "2026-12-26 ci-determinism-1346 codex-fix re-pin"
+  },
+  {
+   "id": "determinism123-wakelock-latch-r4",
+   "check": "tests/browser/drive123.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive123.mjs": "5696c54324ac57b5dda557d5903710247f16ada522f0def3bc815cd49a3c323f"
+   },
+   "mutation": "a wake lock requested and immediately released while the download continues (the shape Codex P1 named on PR #385: everHeld alone cannot tell it from a held lock)",
+   "red": "with only the everHeld latch, that shape passes both A8e assertions - observed by inspection of the stub semantics on the first head; the observation that distinguishes it (held while fetches land) did not exist",
+   "green": "drive123 19/19 PASS with the heldWhileRunning latch (the download fetch stub latches it whenever a fetch lands with the lock held and preloadRunning true, and A8e asserts it); the r4 re-pin differs from r3 only by a line wrap for the 240-char cap",
+   "issued": "2026-12-26 ci-determinism-1346 codex-fix re-pin r4"
   }
  ]
 }

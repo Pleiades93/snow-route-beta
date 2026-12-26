@@ -1,4 +1,5 @@
 import { launchDrive, finish, bootThrough, tapById } from './harness.mjs';
+import { scrubTransition } from './anim-clock.mjs';
 const { proc, send, S, ev, poll, sleep, consoleLog } = await launchDrive();
 await bootThrough(ev, poll);
 
@@ -56,23 +57,11 @@ ok('O1 both menus OPEN on the identical spec: 420ms slide and 300ms fade on the 
   JSON.stringify(rmOpen) === JSON.stringify(smOpen) && rmOpen.dur === '0.42s, 0.3s, 0s' && rmOpen.tim === OPEN + ', ' + OPEN + ', ease' && rmOpen.del === '0s, 0s, 0s');
 
 const scrubOpen = async (btn, closeId, menuId) => {
-  const base = await J(`(() => { const cs = getComputedStyle(document.getElementById('${menuId}')).transform;
-    if (!cs || cs === 'none') return 0; const v = cs.slice(7, -1).split(',').map(Number); return v[5] || 0; })()`);
-  await ev(`(() => { window.__o2a = null; window.__o2w = true; const el = document.getElementById('${menuId}');
-    const grab = () => { if (!window.__o2w) return; const a = el.getAnimations().filter(x => x.transitionProperty === 'transform' && x.playState === 'running').pop();
-      if (a) { a.pause(); window.__o2a = a; window.__o2w = false; if (window.__o2o) window.__o2o.disconnect(); } };
-    window.__o2o = new MutationObserver(grab); window.__o2o.observe(el, { attributes: true, attributeFilter: ['class'] });
-    const step = () => { if (!window.__o2w) return; grab(); if (window.__o2w) requestAnimationFrame(step); };
-    requestAnimationFrame(step); return true; })()`);
-  await tapById(ev, btn);
-  const caught = await poll(`!!window.__o2a`, 4000);
-  if (!caught) { await ev(`(() => { window.__o2w = false; if (window.__o2o) window.__o2o.disconnect(); return true; })()`); await tapById(ev, closeId); await sleep(300); return null; }
-  const f = await J(`(() => { const el = document.getElementById('${menuId}'); const a = window.__o2a; a.currentTime = 200;
-    const cs = getComputedStyle(el).transform; const ty = (!cs || cs === 'none') ? 0 : (cs.slice(7, -1).split(',').map(Number)[5] || 0);
-    a.play(); return ${'BASE'} ? 1 - ty / ${'BASE'} : null; })()`.replaceAll('BASE', String(base)));
+  const r = await scrubTransition({ ev, poll, J }, menuId, async () => { await tapById(ev, btn); }, [200]);
+  if (!r) { await tapById(ev, closeId); await sleep(300); return null; }
   await sleep(600);
   await tapById(ev, closeId); await sleep(400);
-  return f;
+  return r.fracs[200];
 };
 await scrubOpen('routesBtn', 'rmClose', 'routeMenu'); // cold pass, unjudged
 await scrubOpen('setBtn', 'setClose', 'setMenu');
