@@ -799,7 +799,7 @@ function buildDraftRecovery(n, ta) { // the draft's one seat in the editor: show
   if (!activeRoute) return null;
   const d = peekStaleNoteDraft(/** @type {string} */ (activeRoute.id), n);
   if (!d) return null;
-  if (d.text === noteTextOf(n)) { clearStaleNoteDraft(/** @type {string} */ (activeRoute.id), n); return null; } // a draft that matches the saved note carries nothing: it retires itself
+  if (d.text === persistedNoteText(n)) { clearStaleNoteDraft(/** @type {string} */ (activeRoute.id), n); return null; } // a draft that matches the PERSISTED note carries nothing: it retires itself - memory alone never retires it
   const row = document.createElement('div'); row.className = 'draftRec';
   const lbl = document.createElement('div'); lbl.className = 'draftRecTxt'; lbl.textContent = 'Unsaved draft from an earlier session: ' + d.text; row.appendChild(lbl);
   const use = document.createElement('button'); use.className = 'draftRecUse'; use.textContent = 'Use draft';

@@ -11721,6 +11721,18 @@
    "red": "proof-1303 fails on the baseline tree: its RESTORE.plan extraction (photoMissing/photoKept parameters) does not exist there, and the merge write sets carry no revision advance - a restore there leaves a zero-loaded session able to overwrite restored records silently",
    "green": "proof-1303 passes 31/31 on the repaired tree, including the revision-advance checks (zero becomes one, seven becomes eight)",
    "issued": "2026-12-26 repair-plan-1347 receipts refresh 3"
+  },
+  {
+   "id": "repair1347-note-entry-seats-historical-r2",
+   "check": "tests/proof/proof-note-entry-seats.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/proof/proof-note-entry-seats.mjs": "a7d43ea386c2eb9b66f0c5430fe41bc8383cb9b0ce40df41418c0ae83eab24c8"
+   },
+   "mutation": "the current proof file copied unchanged into the pre-fix tree (91b11428, Beta 1.346)",
+   "red": "proof-note-entry-seats cannot run on the baseline tree: persistedNoteText does not exist there, and the draft-retirement seat compares against in-memory text - the refused edit's draft is deleted by the very editor rebuild that should offer it",
+   "green": "proof-note-entry-seats passes on the repaired tree, including the persisted-note shortcut checks and the draft-retirement pair (a draft matching only memory is offered; one matching the persisted note retires)",
+   "issued": "2026-12-26 repair-plan-1347 receipts refresh 4"
   }
  ]
 }

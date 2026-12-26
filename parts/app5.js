@@ -437,7 +437,7 @@ function resetSwitchSession() { // the reset a switch runs: everything naming th
 function loadRoute(id) {
   liftChromeHold(); // a pick is the splash reveal: the held chrome stands from here
   const pack = /** @type {IdentifiedRoutePack|undefined} */ (ROUTE_PACKS.find(idEq(id))); if (!pack) return;
-  const staleReload = !!(routeLoaded && activeRoute && activeRoute.id === id && activeInstanceStale());
+  const staleReload = !!(routeLoaded && activeRoute && activeRoute.id === id && (activeInstanceStale() || slotRevisionMoved()));
   if (routeLoaded && activeRoute && activeRoute.id === id && !staleReload) return; // picking the loaded route changes nothing - unless the instance changed under it: then the pick loads the current instance
   loadInGen++; // every effective pick starts a new generation: a pending intro flight from an earlier pick retires on it
   hideConfirm(); // a switch clears any pending confirmation: its question belongs to the route asked over, never the new one

@@ -96,5 +96,41 @@ check('re-committing a failed edit retries the save instead of blessing it',
 ctx.__save(true, false);
 check('the retry lands when the store recovers', setNoteText('E', 'edited').ok === true);
 
+// 1.347 (Codex round 4): the recovery row retires a draft only against the PERSISTED note
+const ctx2 = vm.createContext({});
+vm.runInContext('let notes = {};\n'
+  + 'let activeRoute = { id: \'5w\' };\n'
+  + 'const __slots2 = new Map();\n'
+  + 'const lsGet = k => __slots2.has(k) ? __slots2.get(k) : null;\n'
+  + 'const routeKeys = id => ({ notes: \'k.notes\' });\n'
+  + 'const parseJ = (s, d) => { try { const v = JSON.parse(s); return v == null ? d : v; } catch { return d; } };\n'
+  + 'let __draft = null;\n'
+  + 'const peekStaleNoteDraft = (id, n) => __draft;\n'
+  + 'const __cleared2 = [];\n'
+  + 'const clearStaleNoteDraft = (id, n) => { __cleared2.push([id, n]); __draft = null; };\n'
+  + 'const __el = () => ({ className: \'\', textContent: \'\', children: [], appendChild(c) { this.children.push(c); }, addEventListener() {}, remove() {} });\n'
+  + 'const document = { createElement: __el };\n'
+  + 'class Event { constructor(type) { this.type = type; } }\n'
+  + extractFn(app3, 'function isNoteEntry(') + '\n'
+  + extractFn(app3, 'function noteEntry(') + '\n'
+  + extractFn(app3, 'function noteTextOf(') + '\n'
+  + extractFn(app3, 'function persistedNoteText(') + '\n'
+  + extractFn(app3, 'function buildDraftRecovery(') + '\n'
+  + 'this.__seat2 = (n, v) => { notes = { [n]: v }; };\n'
+  + 'this.__persist2 = (n, text) => { __slots2.set(\'k.notes\', JSON.stringify({ [n]: [{ k: \'note\', at: \'2026-01-05T09:05:00.000Z\', text }] })); };\n'
+  + 'this.__draft = (d) => { __draft = d; };\n'
+  + 'this.__cleared2 = () => __cleared2;\n'
+  + 'this.__row = buildDraftRecovery;', ctx2);
+ctx2.__seat2('F', [{ k: 'note', at: '2026-01-05T09:05:00.000Z', text: 'refused words' }]); // memory holds the refused edit
+ctx2.__persist2('F', 'old'); // the slot still holds the old text: the edit never landed
+ctx2.__draft({ text: 'refused words', gen: 'g1', at: 1 });
+const row = ctx2.__row('F', { value: '' });
+check('a draft matching only the in-memory text is offered, never retired',
+  !!row && ctx2.__cleared2().length === 0);
+ctx2.__persist2('F', 'refused words'); // now the slot agrees: the draft truly carries nothing
+ctx2.__draft({ text: 'refused words', gen: 'g1', at: 1 });
+check('a draft matching the persisted note retires itself',
+  ctx2.__row('F', { value: '' }) === null && ctx2.__cleared2().length === 1);
+
 console.log(fails ? `proof-note-entry-seats: ${fails} FAIL` : 'proof-note-entry-seats: PASS');
 process.exit(fails ? 1 : 0);

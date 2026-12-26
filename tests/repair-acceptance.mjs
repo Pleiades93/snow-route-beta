@@ -146,6 +146,9 @@ function makeRoutesWorld(shared = {}) {
     const document = { documentElement: { classList: { remove(){} } } };
     const window = {};
     let notes = {}, notesAside = {};
+    let loadInGen = 0; const map = null;
+    let runStart = 0, watchId = null, gpsFromRun = false;
+    const writePending = () => false, resetSwitchSession = noop, renderIcons = noop, collapseNoteEditor = noop;
     const PERSIST = { fenced: () => false, flush: noop };
     const HIST = { current: () => true, pending: false, save: () => true, unload: noop };
     const BOARD = { serialiseLive: () => ({ sides: 's', done: 'd', times: 't', via: 'v', cov: 'c' }), emptyBoard: noop };
@@ -331,6 +334,33 @@ test('R1.4 disjoint note edits in two sessions merge; a same-street conflict ref
   assert.equal(stored2['Main St'][0].text, 'D main overwrite', 'the stored note is the landed one');
   const draft = C.peekDraft('north', 'Main St');
   assert.ok(draft && draft.text === 'C conflicting edit', 'the refused words wait as a recoverable draft');
+});
+
+test('R1.6 after a revision conflict, re-picking the route reloads it and saves work again', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const rk = makeRoutesWorld().LS;
+  const seedNotes = { 'Main St': [{ k: 'note', at: '2026-12-20T00:00:00.000Z', text: 'base main' }] };
+  shared.slots.set(rk.notes, JSON.stringify(seedNotes));
+  for (const k of ['done', 'times', 'sides', 'via', 'cov']) shared.slots.set(rk[k], { done: 'd', times: 't', sides: 's', via: 'v', cov: 'c' }[k]);
+  const pack = { ...structuredClone(OLD_PACK), gen: 'g1' };
+  shared.routes.push(pack);
+  const A = makeRoutesWorld(shared), B = makeRoutesWorld(shared);
+  A.load('north');
+  A.setSessionNotes(structuredClone(seedNotes));
+  A.captureSlotBase();
+  B.setActive(pack, true);
+  B.setSessionNotes(structuredClone(seedNotes));
+  B.captureSlotBase();
+  assert.equal(B.setNote('Main St', 'B overwrite').ok, true, 'the other session saves first');
+  const ra = A.setNote('Main St', 'A conflicting edit');
+  assert.equal(ra.ok, false, 'the conflict refuses and tells the user to reopen the route');
+  const loadsBefore = A.calls.filter(c => c === 'loadRouteState').length;
+  A.load('north'); // the advertised recovery action: re-pick the route
+  const loadsAfter = A.calls.filter(c => c === 'loadRouteState').length;
+  assert.ok(loadsAfter > loadsBefore, 'the re-pick actually reloads the route instead of no-oping');
+  A.setSessionNotes(JSON.parse(shared.slots.get(rk.notes)));
+  A.captureSlotBase(); // the reload's own baseline capture, as loadRouteState performs it
+  assert.equal(A.setNote('Main St', 'A post-reload edit').ok, true, 'after the reload the session saves on the fresh baseline');
 });
 
 test('R1.3 a no-change commit writes nothing, a landed save keeps the draft, a fenced edit quarantines with its generation', async () => {

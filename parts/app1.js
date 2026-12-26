@@ -872,6 +872,12 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 let slotRevSeen = 0; // the revision this session loaded: saveAll writes only on top of it
 /** @type {Record<string,any>} */ let slotBaseNotes = {}; // the load-time notes: the merge base for conflicts
 /** @type {Record<string,string|null>|null} */ let slotBaseBoard = null; // the load-time board strings: any movement is a conflict
+/** @returns {boolean} */
+function slotRevisionMoved() { // the stored revision no longer matches this session's baseline: a re-pick must reload
+  if (!activeRoute) return false;
+  const rv = lsGet(routeKeys(/** @type {string} */ (activeRoute.id)).rev);
+  return (rv === null ? 0 : (+rv || 0)) !== slotRevSeen;
+}
 /** @returns {void} */ function captureSlotBase() { // the conflict baseline, taken where the slot was just read whole
   const rv = lsGet(LS.rev); slotRevSeen = rv === null ? 0 : (+rv || 0);
   const nb = parseJ(lsGet(LS.notes), {}); slotBaseNotes = (nb && typeof nb === 'object' && !Array.isArray(nb)) ? nb : {};
