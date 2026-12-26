@@ -434,6 +434,24 @@ jobs:
           for i in $(seq 1 30); do curl -sf http://127.0.0.1:8077/ >/dev/null && break; sleep 0.5; done
           curl -sf http://127.0.0.1:8077/ >/dev/null
           node tests/browser/e2e-offline.mjs
+  throttle-lane:
+    # Keep the remaining frame-rate check in the controlled x4 throttle lane.
+    needs: [plan, build-and-test]
+    if: needs.plan.outputs.drives == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5 (node24 runtime; issue #180 - the v4 pins declare node20)
+      - name: Generate assembled source (generated, never tracked)
+        run: python3 scripts/assemble.py
+      - name: Set up Node
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5 (node24 runtime; issue #180)
+        with:
+          node-version: '22'
+      - name: Locate Chrome
+        run: echo "CHROME_BIN=$(command -v google-chrome || command -v chromium || command -v chromium-browser)" >> "$GITHUB_ENV"
+      - name: Throttle lane (pacing-sensitive drives under x4 CPU throttle)
+        run: SNOW_CPU_THROTTLE=4 node tests/browser/run.mjs drive133 drive168 drive175 drive219 drive226 drive257
   tier-drives-gate:
     # Audit gate (2026-11-11, Andrew approved): fixed-name aggregate of the
     # drive gates. The tier job's own check name carries a variable tier
@@ -456,7 +474,7 @@ jobs:
     # condition, so main pushes (browser-smoke reports there) and the
     # nightly battery (shards report there) are completely untouched.
     name: tier drives
-    needs: [browser-tests, offline-e2e]
+    needs: [browser-tests, offline-e2e, throttle-lane]
     if: always() && (github.event_name == 'pull_request' || github.event_name == 'merge_group')
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -465,11 +483,17 @@ jobs:
         env:
           SHARDS_RESULT: ${{ needs.browser-tests.result }}
           OFFLINE_RESULT: ${{ needs.offline-e2e.result }}
+          LANE_RESULT: ${{ needs.throttle-lane.result }}
         run: |
           echo "browser-tests (full-battery shards) result: ${SHARDS_RESULT}"
           echo "offline-e2e result: ${OFFLINE_RESULT}"
+          echo "throttle-lane result: ${LANE_RESULT}"
           if [ "${OFFLINE_RESULT}" = "failure" ] || [ "${OFFLINE_RESULT}" = "cancelled" ]; then
             echo "::error::The offline end-to-end gate failed or was cancelled."
+            exit 1
+          fi
+          if [ "${LANE_RESULT}" = "failure" ] || [ "${LANE_RESULT}" = "cancelled" ]; then
+            echo "::error::The throttle lane failed or was cancelled."
             exit 1
           fi
           if [ "${SHARDS_RESULT}" = "failure" ] || [ "${SHARDS_RESULT}" = "cancelled" ]; then

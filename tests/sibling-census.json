@@ -26245,6 +26245,266 @@
     "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
    },
    "issued": "2026-12-24 assessment-fixes-1345 rework"
+  },
+  {
+   "id": "ci-determinism-1346-r1",
+   "kind": "app",
+   "anchors": {
+    "elements": [],
+    "functions": [
+     "probeServedVer"
+    ],
+    "guards": []
+   },
+   "changed": [
+    "parts/app4.js",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "id": "caller:probeServedVer:parts/app4.js:updBtn:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - probeServedVer() is called from updBtn:click in parts/app4.js",
+     "status": "covered",
+     "note": "The changed seat: the 30 s bound now lives inside probeServedVer, so this caller is bounded by construction. drive175 P1/P2 judge its outcomes on the settled state and the new P4 case proves a never-answered probe lands on could-not-check through the timeout (mutation-proven in-round: removing the bound reddens P4 as UNSETTLED-FAIL)."
+    },
+    {
+     "id": "caller:probeServedVer:parts/app5.js:bootUpdateCheck",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - probeServedVer() is called from bootUpdateCheck in parts/app5.js",
+     "status": "covered",
+     "note": "Sibling caller, unchanged text: it calls probeServedVer() with no signal, so the function's new internal AbortController bounds the boot check exactly as it bounds the Settings check. The bound is exercised end-to-end by drive175 P4 through the shared function; no boot-specific staging exists or is needed - the failure mode (a hung fetch) is identical at both seats."
+    }
+   ],
+   "files": {
+    "parts/app1.js": "f24201aa5e0665478bc646e1a947b9b1ebea9503d248d5afd385c855dd1dff5b",
+    "parts/app2.js": "8d0027be9226300737bda073f221740d9d756adb7cc8973a81ec1fb488ba9dbd",
+    "parts/app3.js": "e5eb3910d16e47008ad7b4600cdaf08885706b449a93edad4626882805017727",
+    "parts/app4.js": "9829f8da37ec41c44bc841838f921c1a903bcbb5713bb41060f3fe57c814b0ef",
+    "parts/app5.js": "bd0256c3b2190fd0f1bb8dc121306346707514aaa7a1859754e3f9ec483a19fd",
+    "parts/brand-snow.js": "d7dcfb02c2c72c64cfcf85b1d49b0acd52a9a98f8ac956d4faa5969527cbc42e",
+    "parts/create-cache.js": "8d0e79fe4756db53410a9e1ba75e3a95265630b2a0c919b41fa1f5ec905e5f23",
+    "parts/create-citydata.js": "b674f7b1b2066d46ac79cdf20658d5ba71ec4b5e0616f0ef92853486080248e1",
+    "parts/create-fetch.js": "74f049d7f8163aad48c7c4fc0e3e7112fddfa7be827b038a9a6ececf4a1203be",
+    "parts/create-packs.js": "7fec9d0ce0c34c7e89690f57ed830f18975b184b9fbbc4038d49e52291f8aabb",
+    "parts/create-pick.js": "743de2b6f89613fdf49340cee6bd94e428a1a96abde3fa7e0b46f996f704b935",
+    "parts/create-save.js": "c2cfcee191808c67821faff14c06ad093bd1bea3ef3f8f93bb634b69c66f9a74",
+    "parts/data.js": "5dacad451e9a92b127cfa7a9c77c757edb0b8e6fe6e2f1150c08f08701a5016a",
+    "parts/engine.js": "34b83cf2e246ea353c1d0c68ccbc380bf8a3d5ddbc6398f75d86350445f823c4",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "fc3ec6671b3a6ae9ee26340f2c1ad84d900b6e6ed882623da9d34d9f3a16aa5c",
+    "parts/head.html": "6b743362237f0a2103ffdca3a08ed2b3cd0fd7aec8263c0acd29e3afbcbdce03",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-12-26 ci-determinism-1346"
+  },
+  {
+   "id": "ci-determinism-1346-r2",
+   "kind": "app",
+   "anchors": {
+    "elements": [],
+    "functions": [
+     "probeServedVer"
+    ],
+    "guards": []
+   },
+   "changed": [
+    "parts/app4.js",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "id": "caller:probeServedVer:parts/app4.js:updBtn:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - probeServedVer() is called from updBtn:click in parts/app4.js",
+     "status": "covered",
+     "note": "The changed seat: the 30 s bound now lives inside probeServedVer, so this caller is bounded by construction. drive175 P1/P2 judge its outcomes on the settled state and the new P4 case proves a never-answered probe lands on could-not-check through the timeout (mutation-proven in-round: removing the bound reddens P4 as UNSETTLED-FAIL)."
+    },
+    {
+     "id": "caller:probeServedVer:parts/app5.js:bootUpdateCheck",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - probeServedVer() is called from bootUpdateCheck in parts/app5.js",
+     "status": "covered",
+     "note": "Sibling caller, unchanged text: it calls probeServedVer() with no signal, so the function's new internal AbortController bounds the boot check exactly as it bounds the Settings check. The bound is exercised end-to-end by drive175 P4 through the shared function; no boot-specific staging exists or is needed - the failure mode (a hung fetch) is identical at both seats."
+    }
+   ],
+   "files": {
+    "parts/app1.js": "f24201aa5e0665478bc646e1a947b9b1ebea9503d248d5afd385c855dd1dff5b",
+    "parts/app2.js": "8d0027be9226300737bda073f221740d9d756adb7cc8973a81ec1fb488ba9dbd",
+    "parts/app3.js": "e5eb3910d16e47008ad7b4600cdaf08885706b449a93edad4626882805017727",
+    "parts/app4.js": "20e160793c581406ba875a8261b10733f7481eb43677d076c5d735923245aec5",
+    "parts/app5.js": "bd0256c3b2190fd0f1bb8dc121306346707514aaa7a1859754e3f9ec483a19fd",
+    "parts/brand-snow.js": "d7dcfb02c2c72c64cfcf85b1d49b0acd52a9a98f8ac956d4faa5969527cbc42e",
+    "parts/create-cache.js": "8d0e79fe4756db53410a9e1ba75e3a95265630b2a0c919b41fa1f5ec905e5f23",
+    "parts/create-citydata.js": "b674f7b1b2066d46ac79cdf20658d5ba71ec4b5e0616f0ef92853486080248e1",
+    "parts/create-fetch.js": "74f049d7f8163aad48c7c4fc0e3e7112fddfa7be827b038a9a6ececf4a1203be",
+    "parts/create-packs.js": "7fec9d0ce0c34c7e89690f57ed830f18975b184b9fbbc4038d49e52291f8aabb",
+    "parts/create-pick.js": "743de2b6f89613fdf49340cee6bd94e428a1a96abde3fa7e0b46f996f704b935",
+    "parts/create-save.js": "c2cfcee191808c67821faff14c06ad093bd1bea3ef3f8f93bb634b69c66f9a74",
+    "parts/data.js": "5dacad451e9a92b127cfa7a9c77c757edb0b8e6fe6e2f1150c08f08701a5016a",
+    "parts/engine.js": "34b83cf2e246ea353c1d0c68ccbc380bf8a3d5ddbc6398f75d86350445f823c4",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "3da69ab58324052fa751db2c2828bcaa716604fdee5c284a6d84122262f3abbd",
+    "parts/head.html": "6b743362237f0a2103ffdca3a08ed2b3cd0fd7aec8263c0acd29e3afbcbdce03",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-12-26 ci-determinism-1346 r2 (re-pin after SNC typing fix + whatsnew cap)"
+  },
+  {
+   "id": "ci-determinism-1346-r3",
+   "kind": "app",
+   "anchors": {
+    "elements": [],
+    "functions": [
+     "probeServedVer"
+    ],
+    "guards": []
+   },
+   "changed": [
+    "parts/app4.js",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "id": "caller:probeServedVer:parts/app4.js:updBtn:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - probeServedVer() is called from updBtn:click in parts/app4.js",
+     "status": "covered",
+     "note": "The changed seat: the 30 s bound now lives inside probeServedVer, so this caller is bounded by construction. drive175 P1/P2 judge its outcomes on the settled state and the new P4 case proves a never-answered probe lands on could-not-check through the timeout (mutation-proven in-round: removing the bound reddens P4 as UNSETTLED-FAIL)."
+    },
+    {
+     "id": "caller:probeServedVer:parts/app5.js:bootUpdateCheck",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - probeServedVer() is called from bootUpdateCheck in parts/app5.js",
+     "status": "covered",
+     "note": "Sibling caller, unchanged text: it calls probeServedVer() with no signal, so the function's new internal AbortController bounds the boot check exactly as it bounds the Settings check. The bound is exercised end-to-end by drive175 P4 through the shared function; no boot-specific staging exists or is needed - the failure mode (a hung fetch) is identical at both seats."
+    }
+   ],
+   "files": {
+    "parts/app1.js": "f24201aa5e0665478bc646e1a947b9b1ebea9503d248d5afd385c855dd1dff5b",
+    "parts/app2.js": "8d0027be9226300737bda073f221740d9d756adb7cc8973a81ec1fb488ba9dbd",
+    "parts/app3.js": "e5eb3910d16e47008ad7b4600cdaf08885706b449a93edad4626882805017727",
+    "parts/app4.js": "140699fab7bf1d5814ba447f683d303f06f7145c0b7a1c6e1fb5b7f1d6220ea9",
+    "parts/app5.js": "bd0256c3b2190fd0f1bb8dc121306346707514aaa7a1859754e3f9ec483a19fd",
+    "parts/brand-snow.js": "d7dcfb02c2c72c64cfcf85b1d49b0acd52a9a98f8ac956d4faa5969527cbc42e",
+    "parts/create-cache.js": "8d0e79fe4756db53410a9e1ba75e3a95265630b2a0c919b41fa1f5ec905e5f23",
+    "parts/create-citydata.js": "b674f7b1b2066d46ac79cdf20658d5ba71ec4b5e0616f0ef92853486080248e1",
+    "parts/create-fetch.js": "74f049d7f8163aad48c7c4fc0e3e7112fddfa7be827b038a9a6ececf4a1203be",
+    "parts/create-packs.js": "7fec9d0ce0c34c7e89690f57ed830f18975b184b9fbbc4038d49e52291f8aabb",
+    "parts/create-pick.js": "743de2b6f89613fdf49340cee6bd94e428a1a96abde3fa7e0b46f996f704b935",
+    "parts/create-save.js": "c2cfcee191808c67821faff14c06ad093bd1bea3ef3f8f93bb634b69c66f9a74",
+    "parts/data.js": "5dacad451e9a92b127cfa7a9c77c757edb0b8e6fe6e2f1150c08f08701a5016a",
+    "parts/engine.js": "34b83cf2e246ea353c1d0c68ccbc380bf8a3d5ddbc6398f75d86350445f823c4",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "3da69ab58324052fa751db2c2828bcaa716604fdee5c284a6d84122262f3abbd",
+    "parts/head.html": "6b743362237f0a2103ffdca3a08ed2b3cd0fd7aec8263c0acd29e3afbcbdce03",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-12-26 ci-determinism-1346 r3 (probe bound reshaped to proof-1274 pinned form)"
+  },
+  {
+   "id": "ci-determinism-1346-r4",
+   "kind": "app",
+   "anchors": {
+    "elements": [],
+    "functions": [
+     "probeServedVer"
+    ],
+    "guards": []
+   },
+   "changed": [
+    "parts/app4.js",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "id": "caller:probeServedVer:parts/app4.js:updBtn:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - probeServedVer() is called from updBtn:click in parts/app4.js",
+     "status": "covered",
+     "note": "The changed seat: the updBtn handler calls probeServedVer() with no signal, and the helper now bounds that call itself with a 30 s abort. drive175 P1/P2 judge its outcomes on the settled state and the new P4 case proves a never-answered probe lands on could-not-check through the timeout (mutation-proven in-round: removing the bound reddens P4 as UNSETTLED-FAIL)."
+    },
+    {
+     "id": "caller:probeServedVer:parts/app5.js:bootUpdateCheck",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - probeServedVer() is called from bootUpdateCheck in parts/app5.js",
+     "status": "covered",
+     "note": "Sibling caller, unchanged text: bootUpdateCheck passes its own 1500 ms abort signal (pinned by proof-1274 checks 3/6/7), so it was already bounded and the helper's new internal default never fires for it. The census point stands answered either way: every caller of the one probe is bounded - the boot caller by its own signal, the Settings caller by the helper's default."
+    }
+   ],
+   "files": {
+    "parts/app1.js": "f24201aa5e0665478bc646e1a947b9b1ebea9503d248d5afd385c855dd1dff5b",
+    "parts/app2.js": "8d0027be9226300737bda073f221740d9d756adb7cc8973a81ec1fb488ba9dbd",
+    "parts/app3.js": "e5eb3910d16e47008ad7b4600cdaf08885706b449a93edad4626882805017727",
+    "parts/app4.js": "140699fab7bf1d5814ba447f683d303f06f7145c0b7a1c6e1fb5b7f1d6220ea9",
+    "parts/app5.js": "bd0256c3b2190fd0f1bb8dc121306346707514aaa7a1859754e3f9ec483a19fd",
+    "parts/brand-snow.js": "d7dcfb02c2c72c64cfcf85b1d49b0acd52a9a98f8ac956d4faa5969527cbc42e",
+    "parts/create-cache.js": "8d0e79fe4756db53410a9e1ba75e3a95265630b2a0c919b41fa1f5ec905e5f23",
+    "parts/create-citydata.js": "b674f7b1b2066d46ac79cdf20658d5ba71ec4b5e0616f0ef92853486080248e1",
+    "parts/create-fetch.js": "74f049d7f8163aad48c7c4fc0e3e7112fddfa7be827b038a9a6ececf4a1203be",
+    "parts/create-packs.js": "7fec9d0ce0c34c7e89690f57ed830f18975b184b9fbbc4038d49e52291f8aabb",
+    "parts/create-pick.js": "743de2b6f89613fdf49340cee6bd94e428a1a96abde3fa7e0b46f996f704b935",
+    "parts/create-save.js": "c2cfcee191808c67821faff14c06ad093bd1bea3ef3f8f93bb634b69c66f9a74",
+    "parts/data.js": "5dacad451e9a92b127cfa7a9c77c757edb0b8e6fe6e2f1150c08f08701a5016a",
+    "parts/engine.js": "34b83cf2e246ea353c1d0c68ccbc380bf8a3d5ddbc6398f75d86350445f823c4",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "3da69ab58324052fa751db2c2828bcaa716604fdee5c284a6d84122262f3abbd",
+    "parts/head.html": "6b743362237f0a2103ffdca3a08ed2b3cd0fd7aec8263c0acd29e3afbcbdce03",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-12-26 ci-determinism-1346 r4 (boot-caller mark corrected: it already carried its own 1500 ms signal)"
+  },
+  {
+   "id": "ci-determinism-1346-r5",
+   "kind": "app",
+   "anchors": {
+    "elements": [],
+    "functions": [
+     "probeServedVer"
+    ],
+    "guards": []
+   },
+   "changed": [
+    "parts/app4.js",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "id": "caller:probeServedVer:parts/app4.js:updBtn:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - probeServedVer() is called from updBtn:click in parts/app4.js",
+     "status": "covered",
+     "note": "The changed seat: the updBtn handler calls probeServedVer() with no signal, and the helper now bounds that call itself with a 30 s abort. drive175 P1/P2 judge its outcomes on the settled state and the new P4 case proves a never-answered probe lands on could-not-check through the timeout (mutation-proven in-round: removing the bound reddens P4 as UNSETTLED-FAIL)."
+    },
+    {
+     "id": "caller:probeServedVer:parts/app5.js:bootUpdateCheck",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - probeServedVer() is called from bootUpdateCheck in parts/app5.js",
+     "status": "covered",
+     "note": "Sibling caller, unchanged text: bootUpdateCheck passes its own 1500 ms abort signal (pinned by proof-1274 checks 3/6/7), so it was already bounded and the helper's new internal default never fires for it. The census point stands answered either way: every caller of the one probe is bounded - the boot caller by its own signal, the Settings caller by the helper's default."
+    }
+   ],
+   "files": {
+    "parts/app1.js": "f24201aa5e0665478bc646e1a947b9b1ebea9503d248d5afd385c855dd1dff5b",
+    "parts/app2.js": "8d0027be9226300737bda073f221740d9d756adb7cc8973a81ec1fb488ba9dbd",
+    "parts/app3.js": "e5eb3910d16e47008ad7b4600cdaf08885706b449a93edad4626882805017727",
+    "parts/app4.js": "cb24532f8518cb7f781c3a6c7fc1f679358d83d7a3ae70207445833538640b67",
+    "parts/app5.js": "bd0256c3b2190fd0f1bb8dc121306346707514aaa7a1859754e3f9ec483a19fd",
+    "parts/brand-snow.js": "d7dcfb02c2c72c64cfcf85b1d49b0acd52a9a98f8ac956d4faa5969527cbc42e",
+    "parts/create-cache.js": "8d0e79fe4756db53410a9e1ba75e3a95265630b2a0c919b41fa1f5ec905e5f23",
+    "parts/create-citydata.js": "b674f7b1b2066d46ac79cdf20658d5ba71ec4b5e0616f0ef92853486080248e1",
+    "parts/create-fetch.js": "74f049d7f8163aad48c7c4fc0e3e7112fddfa7be827b038a9a6ececf4a1203be",
+    "parts/create-packs.js": "7fec9d0ce0c34c7e89690f57ed830f18975b184b9fbbc4038d49e52291f8aabb",
+    "parts/create-pick.js": "743de2b6f89613fdf49340cee6bd94e428a1a96abde3fa7e0b46f996f704b935",
+    "parts/create-save.js": "c2cfcee191808c67821faff14c06ad093bd1bea3ef3f8f93bb634b69c66f9a74",
+    "parts/data.js": "5dacad451e9a92b127cfa7a9c77c757edb0b8e6fe6e2f1150c08f08701a5016a",
+    "parts/engine.js": "34b83cf2e246ea353c1d0c68ccbc380bf8a3d5ddbc6398f75d86350445f823c4",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "3da69ab58324052fa751db2c2828bcaa716604fdee5c284a6d84122262f3abbd",
+    "parts/head.html": "6b743362237f0a2103ffdca3a08ed2b3cd0fd7aec8263c0acd29e3afbcbdce03",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-12-26 ci-determinism-1346 r5 (timer callback de-cloned for the parts scanner)"
   }
  ]
 }

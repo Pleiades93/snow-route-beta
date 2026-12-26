@@ -1,4 +1,6 @@
 import { launchDrive, finish, bootThrough, tapById } from './harness.mjs';
+import { scrubTransition } from './anim-clock.mjs';
+import { VIRTUAL_CLOCK_JS } from './virtual-clock.mjs';
 const { proc, send, S, ev, poll, sleep, consoleLog } = await launchDrive();
 await bootThrough(ev, poll);
 
@@ -7,7 +9,7 @@ await bootThrough(ev, poll);
 // the velocity-seeded spring.
 
 const R = { checks: [] };
-const ok = (name, cond) => R.checks.push([name, cond === true]);
+const ok = (name, cond) => R.checks.push([name, cond === 'UNSETTLED' ? 'UNSETTLED' : cond === true]);
 const J = async (expr) => JSON.parse(await ev(`JSON.stringify((() => { return (${expr}); })())`));
 const touch = (type, pts) => send('Input.dispatchTouchEvent', { type, touchPoints: pts }, S);
 const OPEN = 'cubic-bezier(0.22, 0.9, 0.28, 1)';
@@ -31,12 +33,13 @@ const specPoll = async (id) => {
 };
 for (const id of ['sheet', 'pacePanel']) {
   const p = await specPoll(id);
-  ok('S-' + id + (p.landed
-    ? ' the CLOSED (base) transition runs the sheet-close curve: 420ms ease-in-out, every leg | ' + JSON.stringify(p.spec)
-    : ' INSUFFICIENT OBSERVATION: the authored transition never landed in the computed style inside the poll window ('
-      + p.n + ' polls over ' + p.ms + ' ms; last read ' + JSON.stringify(p.spec) + ') - the style pass never completed, '
-      + 'so no spec was measured; this failure names the blind window, not a spec mismatch'),
-    p.landed && legs(p.spec) && p.spec.del === '0s, 0s, 0s, 0.42s');
+  if (!p.landed) { // no spec was observed: UNSETTLED, not a mismatch verdict
+    ok('S-' + id + ' UNSETTLED: the authored transition never landed in the computed style inside the poll window ('
+      + p.n + ' polls over ' + p.ms + ' ms; last read ' + JSON.stringify(p.spec) + ')', 'UNSETTLED');
+    continue;
+  }
+  ok('S-' + id + ' the CLOSED (base) transition runs the sheet-close curve: 420ms ease-in-out, every leg | ' + JSON.stringify(p.spec),
+    legs(p.spec) && p.spec.del === '0s, 0s, 0s, 0.42s');
 }
 await ev(`SHEETS.open($('sheet'), renderStreets); true`); await sleep(600);
 const openSpec = await specOf('sheet');
@@ -54,36 +57,19 @@ await ev(`$('setMenu').classList.remove('open'); true`); await sleep(200);
 ok('O1 both menus OPEN on the identical spec: 420ms slide and 300ms fade on the open curve | ' + JSON.stringify({ rmOpen, smOpen }),
   JSON.stringify(rmOpen) === JSON.stringify(smOpen) && rmOpen.dur === '0.42s, 0.3s, 0s' && rmOpen.tim === OPEN + ', ' + OPEN + ', ease' && rmOpen.del === '0s, 0s, 0s');
 
-await ev(`(() => { window.__orec = []; window.__orecOn = false;
-  const step = () => { if (!window.__orecOn) return;
-    const ty = (id) => { const m = /matrix\\(1, 0, 0, 1, 0, ([-\\d.]+)\\)/.exec(getComputedStyle(document.getElementById(id)).transform); return m ? parseFloat(m[1]) : 0; };
-    window.__orec.push({ t: Math.round(performance.now()), rTy: ty('routeMenu'), sTy: ty('setMenu') });
-    requestAnimationFrame(step); };
-  window.__startOrec = () => { window.__orec = []; window.__orecOn = true; requestAnimationFrame(step); };
-  window.__stopOrec = () => { window.__orecOn = false; };
-  return true; })()`);
-const sampledOpen = async (btn, closeId, key) => {
-  await ev(`window.__startOrec(); true`);
-  await tapById(ev, btn);
-  await sleep(1000);
-  await ev(`window.__stopOrec(); true`);
-  const rec = await J(`window.__orec`);
-  await tapById(ev, closeId); await sleep(500);
-  if (!rec.length) return null;
-  const base = rec[0][key];
-  let firstMove = null;
-  for (const s of rec) { if (Math.abs(s[key] - base) >= 0.5) { firstMove = s.t; break; } }
-  if (firstMove === null) return null;
-  let best = null;
-  for (const s of rec) { if (best === null || Math.abs(s.t - (firstMove + 200)) < Math.abs(best.t - (firstMove + 200))) best = s; }
-  return best ? 1 - best[key] / base : null;
+const scrubOpen = async (btn, closeId, menuId) => {
+  const r = await scrubTransition({ ev, poll, J }, menuId, async () => { await tapById(ev, btn); }, [200]);
+  if (!r) { await tapById(ev, closeId); await sleep(300); return null; }
+  await sleep(600);
+  await tapById(ev, closeId); await sleep(400);
+  return r.fracs[200];
 };
-await sampledOpen('routesBtn', 'rmClose', 'rTy'); // cold pass, unjudged
-await sampledOpen('setBtn', 'setClose', 'sTy');
-const fR = await sampledOpen('routesBtn', 'rmClose', 'rTy');
-const fS = await sampledOpen('setBtn', 'setClose', 'sTy');
-ok('O2 sampled warm opens: both menus are ~90% travelled at +200ms and within 0.06 of each other (one motion, sampled) | ' + JSON.stringify({ fR, fS }),
-  fR !== null && fS !== null && fR >= 0.85 && fS >= 0.85 && Math.abs(fR - fS) <= 0.06);
+await scrubOpen('routesBtn', 'rmClose', 'routeMenu'); // cold pass, unjudged
+await scrubOpen('setBtn', 'setClose', 'setMenu');
+const fR = await scrubOpen('routesBtn', 'rmClose', 'routeMenu');
+const fS = await scrubOpen('setBtn', 'setClose', 'setMenu');
+ok('O2 warm opens judged on the animation clock: both menus are ~90% travelled at the transition own 200 ms and within 0.06 of each other (one motion) | ' + JSON.stringify({ fR, fS }),
+  (fR === null || fS === null) ? 'UNSETTLED' : (fR >= 0.85 && fS >= 0.85 && Math.abs(fR - fS) <= 0.06));
 
 // ---------- D + R: drag tracking, then the release settles on the spec ----------
 const grabPt = async (id) => J(`(() => { const g = $('${id}').querySelector('.grab'); const r = g.getBoundingClientRect();
@@ -107,23 +93,35 @@ const dragAndSettle = async (id, openExpr) => {
     return true; })()`);
   for (let i = 1; i <= 6; i++) { await touch('touchMove', [{ x: pt.x, y: pt.y + 60 + 35 * i, id: 31 }]); await sleep(16); }
   const frozenH = await J(`$('${id}').offsetHeight`);
+  // Virtual rAF, exact 60 fps steps: the recorder reads the
+  // RENDERED position (computed transform), never the inline target.
+  await ev(`(() => { const el = $('${id}'); window.__vrec = [];
+    window.__vclockSample = (k) => { const cs = getComputedStyle(el); const parts = cs.transform && cs.transform.startsWith('matrix(') ? cs.transform.slice(7, -1).split(',').map(Number) : null;
+      window.__vrec.push({ st: (k - 1) * (1000 / 60), ty: parts ? (parts[5] || 0) : 0, spr: !!el._spring, fin: !el._spring && cs.visibility === 'hidden' }); };
+    return true; })()`);
+  await ev(VIRTUAL_CLOCK_JS);
   await touch('touchEnd', []);
   const tRel = await J(`performance.now()`);
+  await ev(`(() => { window.__vclock.step(80); window.__vclock.restore(); return true; })()`);
+  const vrec = await J(`window.__vrec`);
   await poll(`!$('${id}').classList.contains('open') && getComputedStyle($('${id}')).visibility === 'hidden'`, 5000);
   await ev(`clearInterval(window.__srecT); true`);
   const rec = await J(`window.__srec`);
   const endState = await J(`({ open: $('${id}').classList.contains('open'), vis: getComputedStyle($('${id}')).visibility })`);
-  return { pt, h0, mid, frozenH, rec, tRel, endState };
+  return { pt, h0, mid, frozenH, rec, vrec, tRel, endState };
 };
 const nearT = (rec, t) => rec.reduce((a, b) => Math.abs(b.t - t) < Math.abs(a.t - t) ? b : a, rec[0]);
 const rateIn = (rec, t0, t1) => { const w = rec.filter(s => s.t >= t0 && s.t <= t1);
   return w.length > 1 ? (w[w.length - 1].top - w[0].top) / (w[w.length - 1].t - w[0].t) : null; };
 const thrownProfile = (r) => {
-  const fAt = (t) => { const s = r.rec.length ? nearT(r.rec, r.tRel + t) : null; return s ? s.ty / (1.05 * r.frozenH) : null; };
+  const v = r.vrec || [];
+  const fAt = (t) => { const s = v.find(x => x.st >= t); return s ? s.ty / (1.05 * r.frozenH) : null; };
   let offAt = null;
-  for (const s of r.rec) { if (s.t > r.tRel && s.ty / (1.05 * r.frozenH) >= 0.95) { offAt = s.t - r.tRel; break; } }
-  return { sprung: r.rec.some(s => s.spr || s.inline !== ''), pre: rateIn(r.rec, r.tRel - 170, r.tRel - 25),
-    post: rateIn(r.rec, r.tRel + 10, r.tRel + 140), f100: fAt(100), offAt };
+  for (const s of v) { if (s.ty / (1.05 * r.frozenH) >= 0.95 || s.fin) { offAt = Math.round(s.st); break; } }
+  const w = v.filter(x => x.st <= 100);
+  const post = w.length > 1 ? (w[w.length - 1].ty - w[0].ty) / (w[w.length - 1].st - w[0].st) : null;
+  return { sprung: v.some(x => x.spr), pre: rateIn(r.rec, r.tRel - 170, r.tRel - 25),
+    post, f100: fAt(100), offAt, n: v.length };
 };
 
 const st = await dragAndSettle('sheet', `SHEETS.open($('sheet'), renderStreets); true`);
@@ -133,7 +131,7 @@ const stp = thrownProfile(st);
 ok('R-sheet a THROWN release rides the velocity-seeded spring: the spring writes the transform, the top edge crosses the handoff at the drag\'s own rate '
   + '(no brake: post-release rate at least half the drag rate), over half the exit covered by ~100ms, fully off by ~320ms, closed and hidden after | '
   + JSON.stringify({ p: stp, end: st.endState }),
-  st.rec.length > 5 && stp.sprung === true && stp.pre !== null && stp.pre > 0.3 && stp.post !== null && stp.post >= 0.5 * stp.pre &&
+  st.vrec.length > 5 && stp.sprung === true && stp.pre !== null && stp.pre > 0.3 && stp.post !== null && stp.post >= 0.5 * stp.pre &&
   stp.f100 !== null && stp.f100 >= 0.45 && stp.offAt !== null && stp.offAt <= 320 &&
   st.endState.open === false && st.endState.vis === 'hidden');
 
@@ -143,7 +141,7 @@ ok('D-pace DURING a staged drag the Pace sheet tracks the finger the same way | 
 const pcp = thrownProfile(pc);
 ok('R-pace a THROWN release rides the velocity-seeded spring the same way: no brake at the handoff, over half the exit by ~100ms, fully off by ~320ms, closed and hidden after | '
   + JSON.stringify({ p: pcp, end: pc.endState }),
-  pc.rec.length > 5 && pcp.sprung === true && pcp.pre !== null && pcp.pre > 0.3 && pcp.post !== null && pcp.post >= 0.5 * pcp.pre &&
+  pc.vrec.length > 5 && pcp.sprung === true && pcp.pre !== null && pcp.pre > 0.3 && pcp.post !== null && pcp.post >= 0.5 * pcp.pre &&
   pcp.f100 !== null && pcp.f100 >= 0.45 && pcp.offAt !== null && pcp.offAt <= 320 &&
   pc.endState.open === false && pc.endState.vis === 'hidden');
 
@@ -275,8 +273,9 @@ for (let i = 1; i <= 6; i++) { await touch('touchMove', [{ x: yPt.x, y: yPt.y + 
 await ev(`(() => { const el = $('sheet'); const grab = el.querySelector('.grab');
   window.__yCatch = null;
   const step = () => { if (window.__yCatch) return;
-    if (!el._spring) { requestAnimationFrame(step); return; }
-    setTimeout(() => { const r0 = el.getBoundingClientRect();
+    if (!el._spring) return;
+    clearInterval(window.__yPoll);
+    { const r0 = el.getBoundingClientRect();
       const opts = y => ({ bubbles: true, pointerId: 77, clientX: Math.round(r0.left + r0.width / 2), clientY: y, isPrimary: true, pointerType: 'touch' });
       const y0 = Math.round(r0.top + 24);
       grab.dispatchEvent(new PointerEvent('pointerdown', opts(y0)));
@@ -287,8 +286,8 @@ await ev(`(() => { const el = $('sheet'); const grab = el.querySelector('.grab')
           setTimeout(() => { grab.dispatchEvent(new PointerEvent('pointermove', opts(y0 - 110))); // a settling sample at the same spot: the release velocity reads ~0, not the drag's average
             setTimeout(() => { grab.dispatchEvent(new PointerEvent('pointerup', opts(y0 - 110)));
               window.__yCatch = { topBefore: Math.round(r0.top), topAfterCatch }; }, 60); }, 120); }, 60); }, 150);
-    }, 25); };
-  requestAnimationFrame(step); return true; })()`);
+    } };
+  window.__yPoll = setInterval(step, 5); return true; })()`);
 await touch('touchEnd', [{ x: yPt.x, y: yPt.y + 210, id: 5 }]);
 await poll(`!!window.__yCatch`, 5000);
 await poll(`!$('sheet')._spring && $('sheet').classList.contains('open')`, 5000);

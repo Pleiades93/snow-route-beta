@@ -6,6 +6,16 @@ and the rule that governs it. Seeded from the snow surface census of
 surface change - briefs reference this map when a change touches a
 surface.
 
+CI determinism round (2026-12-26) - Beta 1.346 bounds the
+Settings update check's version probe (parts/app4.js,
+probeServedVer): the probe now bounds itself with a 30 s
+abort for every caller (the Settings check and the boot
+check), so a server that never answers lands the System
+Health version row on its existing "could not check" state
+instead of leaving the check running forever. No surface,
+element or layout changed; the row's states and wording are
+the ones already mapped.
+
 Assessment fixes round 2, CI rework 2 (2026-12-24) - a stale
 session's kept note draft (parts/app3.js, setNoteText) now
 mirrors the user's latest edit exactly: clearing the note text

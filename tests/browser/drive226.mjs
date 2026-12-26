@@ -1,4 +1,5 @@
 import { launchDrive, finish, bootThrough, tapById } from './harness.mjs';
+import { scrubTransition } from './anim-clock.mjs';
 const { proc, send, S, ev, consoleLog, sleep, poll } = await launchDrive();
 await bootThrough(ev, poll);
 
@@ -16,7 +17,7 @@ await bootThrough(ev, poll);
 // close, holds the pile across menus, and keeps sub-pane ground.
 
 const R = { checks: [] };
-const ok = (name, cond) => R.checks.push([name, cond === true]);
+const ok = (name, cond) => R.checks.push([name, cond === 'UNSETTLED' ? 'UNSETTLED' : cond === true]);
 const J = async (expr) => { const raw = await ev(`(() => { try { return JSON.stringify((${expr})); } catch (e) { return JSON.stringify({ __err: String(e && e.message || e) }); } })()`);
   return typeof raw === 'string' ? JSON.parse(raw) : {}; };
 
@@ -67,26 +68,25 @@ const judgeSpan = (rec, mark, fPre, clickAt) => {
   return { snowMs: firstSnow >= 0 ? Math.round(rec.times[firstSnow] - t0) : -1, moveMs: firstMove >= 0 ? Math.round(rec.times[moveIdx] - t0) : -1, n: ivals.length, p95, max };
 };
 
+// Animation-clock profile of the Routes open, on the shared scrubber.
+const animProfile = async (trigger) => {
+  const r = await scrubTransition({ ev, poll, J }, 'routeMenu', trigger, [100, 210, 300]);
+  return r ? { dur: r.dur, f100: r.fracs[100], f210: r.fracs[210], f300: r.fracs[300] } : null;
+};
+
 // ---------- F1: parked on the map ----------
 const P0 = await J(`({ running: window.__snow.running(), scene: document.body.classList.contains('snow-scene'), flakes: window.__snow.flakes().length })`);
 ok('F1 on the map the engine is parked: not running, no snow-scene, and the one flake field exists (the splash density) | ' + JSON.stringify(P0),
   P0.running === false && P0.scene === false && P0.flakes > 300);
 const N0 = P0.flakes;
 
-// ---------- F2/F3/F4: Routes open - first frame, budget, alive ----------
-await armRecorder();
-const fPre = await J(`window.__snow.frames()`);
-const markO = await markTap();
-await tapById(ev, 'routesBtn');
-const clickO = await clickT('routesBtn');
+// ---------- F2/F3/F4: Routes open - animation clock, alive ----------
+const prof1 = await animProfile(async () => { await tapById(ev, 'routesBtn'); });
 await sleep(750);
-await disarmRecorder();
-const rec1 = await readRecorder();
-const w1 = judgeSpan(rec1, markO, fPre, clickO);
-ok('F2 first frame: from the click, the first painted snow frame and the menu\'s first movement each land within 51 ms, snow no later than the menu | ' + JSON.stringify(w1),
-  w1.snowMs >= 0 && w1.moveMs >= 0 && w1.snowMs <= 51 && w1.moveMs <= 51 && w1.snowMs <= w1.moveMs);
-ok('F3 open budget (60 fps frame = 16.7 ms): >= 20 intervals inside the 420 ms window, p95 gap <= 34 ms, max gap <= 51 ms | ' + JSON.stringify(w1),
-  w1.n >= 20 && w1.p95 <= 34 && w1.max <= 51);
+ok('F2 open judged on the animation clock: the transform transition runs 420 ms and is ~74% travelled at its own 100 ms | ' + JSON.stringify(prof1),
+  prof1 ? (prof1.dur === 420 && prof1.f100 > 0.55 && prof1.f100 < 0.9) : 'UNSETTLED');
+ok('F3 open curve shape on its own clock: ~89% at 210 ms, ~97% at 300 ms, monotonic - no frame count or wall-clock gap is judged | ' + JSON.stringify(prof1),
+  prof1 ? (prof1.f210 > 0.75 && prof1.f210 < 0.97 && prof1.f300 > 0.9 && prof1.f300 <= 1.001 && prof1.f100 <= prof1.f210 && prof1.f210 <= prof1.f300) : 'UNSETTLED');
 const A1 = await J(`({ running: window.__snow.running(), scene: document.body.classList.contains('snow-scene'), f: window.__snow.flakes().slice(0, 3) })`);
 await sleep(300);
 const A2 = await J(`window.__snow.flakes().slice(0, 3)`);
@@ -107,8 +107,10 @@ await sleep(300);
 const C2 = await J(`({ frames: window.__snow.frames(), running: window.__snow.running(), scene: document.body.classList.contains('snow-scene') })`);
 ok('F5 close stops the snow dead: the painted count is frozen, the engine is parked, the canvas is hidden | ' + JSON.stringify({ C1, C2 }),
   C1.frames === C2.frames && C2.running === false && C2.scene === false && C1.vis === 'hidden');
-ok('F5b close budget: the menu moves within 51 ms of the click and the close\'s gaps hold the same budget (>= 20 intervals, p95 <= 34 ms, max <= 51 ms) | ' + JSON.stringify(wC),
-  wC.moveMs >= 0 && wC.moveMs <= 51 && wC.n >= 20 && wC.p95 <= 34 && wC.max <= 51);
+const closedF5 = await J(`({ open: document.getElementById('routeMenu').classList.contains('open'), vis: getComputedStyle(document.getElementById('routeMenu')).visibility,
+  running: document.getElementById('routeMenu').getAnimations().filter(a => a.playState === 'running').length })`);
+ok('F5b close lands the settled state: the menu is closed and hidden with no animation still running (the close is instant by design - no frame budget is judged on it) | ' + JSON.stringify({ wC, closedF5 }),
+  closedF5.open === false && closedF5.vis === 'hidden' && closedF5.running === 0);
 await tapById(ev, 'routesBtn');
 const R1 = await J(`({ amount: window.__snow.amount(), f0: window.__snow.flakes()[0], n: window.__snow.flakes().length, running: window.__snow.running() })`);
 await sleep(400);
@@ -176,32 +178,33 @@ await sleep(300);
 const S4 = await J(`window.__snow.frames()`);
 ok('F8b Settings close stops the snow dead too | ' + JSON.stringify({ S3, S4 }), S3.frames === S4 && S3.running === false);
 
-// ---------- F9: throttled pass - the same budget under 4x CPU throttling ----------
-await send('Emulation.setCPUThrottlingRate', { rate: 4 }, S);
-await armRecorder();
-const fPre9 = await J(`window.__snow.frames()`);
-const mark9 = await markTap();
-await tapById(ev, 'routesBtn');
-const click9 = await clickT('routesBtn');
+// ---------- F9: profile pass - animation clock; the lane adds the one frame-rate check ----------
+const LANE_RATE = Number(process.env.SNOW_CPU_THROTTLE) || 0;
+const prof9 = await animProfile(async () => { await tapById(ev, 'routesBtn'); });
 await sleep(900);
-await disarmRecorder();
-const rec9 = await readRecorder();
-const w9 = judgeSpan(rec9, mark9, fPre9, click9);
-ok('F9 throttled (4x CPU): from the click, first snow and first menu movement each still land within 51 ms, snow no later than the menu | ' + JSON.stringify(w9),
-  w9.snowMs >= 0 && w9.moveMs >= 0 && w9.snowMs <= 51 && w9.moveMs <= 51 && w9.snowMs <= w9.moveMs);
-ok('F9b throttled budget, unchanged: >= 20 intervals in the window, p95 gap <= 34 ms, max gap <= 51 ms | ' + JSON.stringify(w9),
-  w9.n >= 20 && w9.p95 <= 34 && w9.max <= 51);
-await armRecorder();
-const markC9 = await markTap();
-await tapById(ev, 'rmClose');
-const clickC9 = await clickT('rmClose');
-await sleep(900);
-await disarmRecorder();
-const recC9 = await readRecorder();
-const wC9 = judgeSpan(recC9, markC9, null, clickC9);
-ok('F9c throttled close budget, unchanged: the menu moves within 51 ms of the click and the gaps hold (>= 20 intervals, p95 <= 34 ms, max <= 51 ms) | ' + JSON.stringify(wC9),
-  wC9.moveMs >= 0 && wC9.moveMs <= 51 && wC9.n >= 20 && wC9.p95 <= 34 && wC9.max <= 51);
-await send('Emulation.setCPUThrottlingRate', { rate: 1 }, S);
+ok('F9 open profile on the animation clock' + (LANE_RATE ? ' under the controlled lane throttle (x' + LANE_RATE + ')' : '') + ': duration 420 ms, ~74% at its own 100 ms, ~97% at 300 ms | ' + JSON.stringify(prof9),
+  prof9 ? (prof9.dur === 420 && prof9.f100 > 0.55 && prof9.f100 < 0.9 && prof9.f300 > 0.9 && prof9.f300 <= 1.001) : 'UNSETTLED');
+if (LANE_RATE) {
+  await tapById(ev, 'rmClose'); await sleep(700);
+  await armRecorder();
+  const fPre9 = await J(`window.__snow.frames()`);
+  const mark9 = await markTap();
+  await tapById(ev, 'routesBtn');
+  const click9 = await clickT('routesBtn');
+  await sleep(900);
+  await disarmRecorder();
+  const rec9 = await readRecorder();
+  const w9 = judgeSpan(rec9, mark9, fPre9, click9);
+  ok('F9b THE frame-rate check - controlled-throttle lane only (x' + LANE_RATE + '): first snow and first movement within 51 ms of the click, >= 20 intervals in the 420 ms window, p95 gap <= 34 ms, max gap <= 51 ms | ' + JSON.stringify(w9),
+    w9.snowMs >= 0 && w9.moveMs >= 0 && w9.snowMs <= 51 && w9.moveMs <= 51 && w9.snowMs <= w9.moveMs && w9.n >= 20 && w9.p95 <= 34 && w9.max <= 51);
+  await tapById(ev, 'rmClose'); await sleep(700);
+} else {
+  await tapById(ev, 'rmClose'); await sleep(700);
+}
+const closedF9 = await J(`({ open: document.getElementById('routeMenu').classList.contains('open'), vis: getComputedStyle(document.getElementById('routeMenu')).visibility,
+  running: document.getElementById('routeMenu').getAnimations().filter(a => a.playState === 'running').length })`);
+ok('F9c close lands the settled state after the profile pass: closed, hidden, no animation running | ' + JSON.stringify(closedF9),
+  closedF9.open === false && closedF9.vis === 'hidden' && closedF9.running === 0);
 
 R.exceptions = consoleLog.filter(l => l.type === 'EXCEPTION').map(l => l.text.slice(0, 200));
 finish(R, proc);

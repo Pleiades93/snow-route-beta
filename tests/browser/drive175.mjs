@@ -49,10 +49,9 @@ writeRoot('vOld', vOldLabel, V1CACHE + 'o');
 writeRoot('vNew', vNewLabel, V1CACHE + 'n');
 const CORE = [...srcSw.matchAll(/\['(https:[^']+)',\s*'(sha384-[^']+)'\]/g)].map(m => ({ url: m[1], integrity: m[2], file: m[1].split('/').pop() }));
 if (CORE.length !== 3) throw new Error('drive175 fixture: expected 3 CORE entries in sw.js, found ' + CORE.length);
+const VENDORED = new URL('./fixtures/lib/', import.meta.url).pathname; // hermetic: the pinned libraries are mirrored in the repo, SRI-verified below
 for (const c of CORE) {
-  const r = await fetch(c.url);
-  if (!r.ok) throw new Error('drive175 fixture: download failed for ' + c.url);
-  const buf = Buffer.from(await r.arrayBuffer());
+  const buf = fs.readFileSync(path.join(VENDORED, c.file));
   const h = 'sha384-' + createHash('sha384').update(buf).digest('base64');
   if (h !== c.integrity) throw new Error('drive175 fixture: SRI mismatch for ' + c.file);
   fs.writeFileSync(path.join(FIX, 'lib', c.file), buf);
@@ -61,11 +60,13 @@ execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-keyout', path.
 fs.writeFileSync(path.join(FIX, 'bootstrap.html'), '<!doctype html><meta charset="utf-8"><title>boot</title><script>location.replace(\'http://127.0.0.1:' + PORT + '/\');</' + 'script>');
 let current = 'v1';
 let shellErr = false;
+let shellHang = false;
 const appServer = http.createServer((req, res) => {
   try {
     const u = new URL(req.url, 'http://127.0.0.1:' + PORT);
     const root = path.join(FIX, current);
     if (u.pathname === '/' || u.pathname === '/index.html') {
+      if (shellHang && u.searchParams.has('updprobe')) return; // P4: the probe request is never answered
       if (shellErr) { res.writeHead(503, { 'Content-Type': 'text/plain' }); res.end('down'); return; }
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
       res.end(fs.readFileSync(path.join(root, 'index.html')));
@@ -118,7 +119,7 @@ async function handlePaused(p, H) { // drive117's handler, verbatim: remote requ
 await send('Page.navigate', { url: 'file://' + path.join(FIX, 'bootstrap.html') }, S);
 
 const R = { checks: [] };
-const ok = (name, cond) => R.checks.push([name, cond === true]);
+const ok = (name, cond) => R.checks.push([name, cond === 'UNSETTLED' ? 'UNSETTLED' : cond === true]);
 const ev = async (code) => evaluate(code);
 const okS = (n, v) => ok(n, v === true);
 const waitBoot = async () => { for (let i = 0; i < 25; i++) { try { if (await ev(`!!document.getElementById('ver')`)) return true; } catch (e) {} await sleep(400); } return false; };
@@ -127,15 +128,17 @@ const readState = async () => { const raw = await ev(`(() => { try { const t = d
   try { return typeof raw === 'string' ? JSON.parse(raw) : { err: 'nonstring' }; } catch (e) { return { err: 'parse' }; } };
 const clickCheck = async () => { await ev(`(function(){ const b = document.getElementById('updBtn'); if (b) b.click(); return !!b; })()`); };
 const VERDICT = /new version found/i; // Beta 1.221: the found-update pill is the check's only surviving pill - the fail/older/up-to-date outcomes now settle in the version-row state (updState) alone
-const settleCheck = async (ms) => { const before = (await readState()).state; const t0 = Date.now(); let st = {};
+const settleCheck = async (ms) => { const before = (await readState()).state; const t0 = Date.now(); let st = {}; let landed = false;
   while (Date.now() - t0 < (ms || 20000)) { st = await readState();
-    if (st.label && st.label.trim() !== v1Label) break; // a navigation is itself the settled outcome
-    if (st.state && st.state !== before) break; // the outcome landed in the row state
-    if (VERDICT.test(st.toast || '')) break;
+    if (st.label && st.label.trim() !== v1Label) { landed = true; break; } // a navigation is itself the settled outcome
+    if (st.state && st.state !== before) { landed = true; break; } // the outcome landed in the row state
+    if (VERDICT.test(st.toast || '')) { landed = true; break; }
     await sleep(250); }
   await sleep(1800); // let a pending update navigation (900 ms timer) fire and land before the final read
   const fin = await readState();
-  return fin.label ? fin : st; };
+  const out = fin.label ? fin : st;
+  out.unsettled = !landed && !(out.state && out.state !== before) && !((out.label || '').trim() !== v1Label);
+  return out; };
 
 try {
   await waitBoot(); await sleep(1500);
@@ -145,23 +148,33 @@ try {
   // check, never "Up to date", and must not reload
   shellErr = true;
   await clickCheck();
-  const p1 = await settleCheck(15000);
+  const p1 = await settleCheck(90000);
   shellErr = false;
   ok('P1 a 503 shell is reported as could-not-check in the row state, never up-to-date, and no pill fires since Beta 1.221 | ' + JSON.stringify(p1),
-    p1.state === 'fail' && p1.shown === false);
+    p1.unsettled ? 'UNSETTLED' : (p1.state === 'fail' && p1.shown === false));
   ok('P1 the failed check neither navigates nor reloads (label unchanged)', (p1.label || '').trim() === v1Label);
 
   // P2 (finding 6): the server serves an OLDER build - reported as older,
   // never installed as an update
   current = 'vOld';
   await clickCheck();
-  const p2 = await settleCheck(15000);
+  const p2 = await settleCheck(90000);
   const p2label = (p2.label || '').trim();
   ok('P2 an older server build is reported as older in the row state, not as a new version, and no pill fires since Beta 1.221 | ' + JSON.stringify(p2),
-    p2.state === 'older' && p2.shown === false);
+    p2.unsettled ? 'UNSETTLED' : (p2.state === 'older' && p2.shown === false));
   ok('P2 the older build is NOT installed (page still runs ' + v1Label + ')', p2label === v1Label);
   current = 'v1';
   if (p2label !== v1Label) { await ev(`location.reload(); true`); await sleep(2500); await waitBoot(); await sleep(1500); }
+
+  // P4: a never-answered probe lands as could-not-check
+  // through the app's own 30 s timeout, never silence
+  current = 'v1';
+  shellHang = true;
+  await clickCheck();
+  const p4 = await settleCheck(90000);
+  shellHang = false;
+  ok('P4 a never-answered probe reaches the fail state through the app probe timeout (30 s abort), with no pill and no navigation | ' + JSON.stringify(p4),
+    p4.unsettled ? 'UNSETTLED' : (p4.state === 'fail' && p4.shown === false && (p4.label || '').trim() === v1Label));
 
   // P3 (control): a genuinely newer build still takes the update path
   current = 'vNew';

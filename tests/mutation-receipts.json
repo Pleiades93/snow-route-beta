@@ -11202,6 +11202,333 @@
    "red": "selftest-round112 16 passed 1 failed under the mutation (run-receipt-mutations-rework.py round112-fence-sandbox)",
    "green": "selftest-round112 17 passed 0 failed on the restored tree, app2 sha256 verified",
    "issued": "2026-12-24 assessment-fixes-1345 rework"
+  },
+  {
+   "id": "determinism257-spring-virtual-clock",
+   "check": "tests/browser/drive257.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive257.mjs": "d11c04c5a6516795ab5c0c11dba260db399fe343ac60d1df1d27ec32112687b9"
+   },
+   "mutation": "SHEET_OMEGA 30 -> 12 in parts/app2.js (a slower spring than the shipped shape), rebuilt",
+   "red": "drive257 R-sheet and R-pace FAIL under the mutation (offAt 367 ms on the virtual clock against the 320 ms bound), printed QUARANTINED-FAIL while the entry still stood",
+   "green": "drive257 17/17 PASS on the final tree, idle and loaded (3/3 loaded), quarantine entry removed",
+   "issued": "2026-12-26 ci-determinism-1346"
+  },
+  {
+   "id": "determinism226-animation-clock",
+   "check": "tests/browser/drive226.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive226.mjs": "cf51c8b486fd48725947f0da16cdbdb7794f51f62ffc627b3486d77093230c31"
+   },
+   "mutation": "--anim-dur 420ms -> 900ms in parts/head.html (the menu open runs more than twice its shipped duration), rebuilt",
+   "red": "drive226 FAIL 10/14 under the mutation: F2, F3 and F9 read duration 900 on the animation clock and go red (F8 collateral)",
+   "green": "drive226 14/14 PASS idle and 15/15 in the throttle lane (SNOW_CPU_THROTTLE=4, F9b present) on the final tree",
+   "issued": "2026-12-26 ci-determinism-1346"
+  },
+  {
+   "id": "determinism175-probe-timeout",
+   "check": "tests/browser/drive175.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive175.mjs": "c07e70e5acccecef0fb32c7cea2c477dd98f98ab2a8b0f4d2599c01f47f01721",
+    "parts/app4.js": "20e160793c581406ba875a8261b10733f7481eb43677d076c5d735923245aec5"
+   },
+   "mutation": "the probe bound removed from probeServedVer in parts/app4.js (the pre-round unbounded fetch), rebuilt",
+   "red": "drive175 P4 goes UNSETTLED-FAIL under the mutation: the never-answered probe never lands, both attempts expire unsettled, exit 1",
+   "green": "drive175 7/7 PASS on the final tree, idle and loaded, P4 landing on the fail state through the app's own 30 s abort",
+   "issued": "2026-12-26 ci-determinism-1346"
+  },
+  {
+   "id": "determinism-lane-throttle",
+   "check": ".github/workflows/checks.yml",
+   "kind": "mutation",
+   "files": {
+    ".github/workflows/checks.yml": "0f1194f1c79e4f14ab783b70a6fb82696f88e638f5add82345a8c3ed93e62bb2"
+   },
+   "mutation": "the lane's drives run without SNOW_CPU_THROTTLE=4 (the throttle env the lane job sets)",
+   "red": "drive226 runs 14 checks with the env unset: the frame-rate check F9b does not exist outside the defined throttle",
+   "green": "with SNOW_CPU_THROTTLE=4, drive226 runs 15 checks incl. F9b and passes; the checks.yml throttle-lane job sets the env for drive133 168 175 219 226 257",
+   "issued": "2026-12-26 ci-determinism-1346"
+  },
+  {
+   "id": "determinism-runner-unsettled",
+   "check": "tests/browser/selftest-runner.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/selftest-runner.mjs": "b859d6f36666bbd3c70469155bb7df3643bb53db7701a4856f2111cc3ff255cd"
+   },
+   "mutation": "the pre-round runner: a check that could not observe its settled state recorded a plain boolean failure, indistinguishable from a measured defect",
+   "red": "the investigation census (beta1/work/ci-determinism-2026-12-26) is that shape at scale: 140 failed shard logs where observation starvation and real defects wore the same verdict",
+   "green": "selftest-runner PASS on the final tree incl. fixture-unsettled (runner exit 1, UNSETTLED-FAIL) and the unsettled-retry fixture (settles on the retry and passes)",
+   "issued": "2026-12-26 ci-determinism-1346"
+  },
+  {
+   "id": "determinism117-sw-handoff",
+   "check": "tests/browser/drive117.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/drive117.mjs": "cc53d0e2e3d48c3d4c2fdf6a1e74a20ee5f7eaf7b44f74292da1bcc0e0b4ea6e"
+   },
+   "mutation": "W6/W10 judged inside fixed waits on the historical tree (pre-round drive117)",
+   "red": "investigation census: W6 x4 and W10 x4 intermittent CI failures in the 30-day window, all on trees with no path to the handoff code",
+   "green": "drive117 10/10 PASS on the final tree: W6 polls the handoff completion condition (UNSETTLED on expiry), W10 polls the new cache content, fixtures hermetic",
+   "issued": "2026-12-26 ci-determinism-1346"
+  },
+  {
+   "id": "determinism123-wakelock-latch",
+   "check": "tests/browser/drive123.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/drive123.mjs": "00951045b0159902d06f65aed094dd7b0a32ec5168b95b9d384dac457c4bf312"
+   },
+   "mutation": "A8e judged by sampling window.__wake.held inside a fixed 6 s window on the historical tree (pre-round drive123)",
+   "red": "investigation census: A8e x8 and A8f x3 intermittent CI failures while the same downloads completed 897/897",
+   "green": "drive123 19/19 PASS on the final tree, idle and loaded: the stub latches everHeld at grant and the judgement reads it at the download's settled end",
+   "issued": "2026-12-26 ci-determinism-1346"
+  },
+  {
+   "id": "determinism219-settled-observation",
+   "check": "tests/browser/drive219.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/drive219.mjs": "608480897e443e3c79ad10dd1c0b909472a58ad90b2dd299128ef2c91f2069ec"
+   },
+   "mutation": "F1/A6 insufficient-observation outcomes recorded as plain failures on the historical tree (pre-round drive219)",
+   "red": "investigation census: F1 x10 and A6 x5 intermittent CI failures - the sampler never observed the settled frame, and the verdict wore the same shape as a measured desync",
+   "green": "drive219 38/38 PASS on the final tree: the insufficient-observation branches report UNSETTLED (retry, then red), a measured nameless map still fails",
+   "issued": "2026-12-26 ci-determinism-1346"
+  },
+  {
+   "id": "determinism156-virtual-clock",
+   "check": "tests/browser/drive156.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive156.mjs": "8ef7d0d6c135c399a79839221e5f5f1b831fc8440fa24c7bde871a8f449c44e4"
+   },
+   "mutation": "transitions judged by the pre-redesign real-rAF frame sampler (runTransition before this round)",
+   "red": "drive156 158-B3/B4 UNSETTLED-FAIL on this rig under the old sampler: 5 frames over 1.17 s with zero intermediate heights - the sampler starved, the app did not jump",
+   "green": "drive156 PASS on the final tree with virtual-clock sampling (__vstep156): every intermediate height observed on the spring's own timeline",
+   "issued": "2026-12-26 ci-determinism-1346"
+  },
+  {
+   "id": "determinism180-notile-bands",
+   "check": "tests/browser/drive180.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/drive180.mjs": "85cb4643b558e8688477583125f2a6e4eca7dfbcc7976f009aed2a9d1e01999c"
+   },
+   "mutation": "NOTILE2 judged against the flat bound with too-few-shots recorded as an app failure on the historical tree (pre-round drive180)",
+   "red": "investigation census: NOTILE2 x18 intermittent CI failures (healthy readings 17-18 against the then bound, null captures judged as app failures); locally the pristine tree failed NOTILE2 at median 5 with a single usable shot - a sample-floor failure, not paint",
+   "green": "on the final tree the same local capture starvation reports UNSETTLED and retries (observed in-round); the bands (pass <= 18, UNSETTLED 19-24, fail >= 25) are pinned by registry probe determinism180-notile-bands",
+   "issued": "2026-12-26 ci-determinism-1346"
+  },
+  {
+   "id": "determinism175-probe-timeout-r3",
+   "check": "tests/browser/drive175.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive175.mjs": "c07e70e5acccecef0fb32c7cea2c477dd98f98ab2a8b0f4d2599c01f47f01721",
+    "parts/app4.js": "140699fab7bf1d5814ba447f683d303f06f7145c0b7a1c6e1fb5b7f1d6220ea9"
+   },
+   "mutation": "the internal probe bound removed from probeServedVer in parts/app4.js (the pre-round unbounded fetch for signal-less callers), rebuilt",
+   "red": "drive175 P4 goes UNSETTLED-FAIL under the mutation: the never-answered probe never lands, both attempts expire unsettled, exit 1 (observed on the handler-side form of the bound; the bound now sits inside the helper in the same 30 s shape)",
+   "green": "drive175 7/7 PASS on the final tree after the reshape, P4 landing on the fail state through the app's own 30 s abort; proof-1274 ALL PASS",
+   "issued": "2026-12-26 ci-determinism-1346 r3"
+  },
+  {
+   "id": "determinism175-probe-timeout-r5",
+   "check": "tests/browser/drive175.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive175.mjs": "c07e70e5acccecef0fb32c7cea2c477dd98f98ab2a8b0f4d2599c01f47f01721",
+    "parts/app4.js": "cb24532f8518cb7f781c3a6c7fc1f679358d83d7a3ae70207445833538640b67"
+   },
+   "mutation": "the internal probe bound removed from probeServedVer in parts/app4.js (the pre-round unbounded fetch for signal-less callers), rebuilt",
+   "red": "drive175 P4 goes UNSETTLED-FAIL under the mutation: the never-answered probe never lands, both attempts expire unsettled, exit 1 (observed in-round on the bound's earlier form; the final form is the same 30 s abort inside the helper)",
+   "green": "drive175 7/7 PASS and proof-1274 ALL PASS on the final tree, P4 landing on the fail state through the app's own 30 s abort",
+   "issued": "2026-12-26 ci-determinism-1346 r5"
+  },
+  {
+   "id": "determinism-lane-throttle-r2",
+   "check": ".github/workflows/checks.yml",
+   "kind": "mutation",
+   "files": {
+    ".github/workflows/checks.yml": "1f89da12795dbd4652fa133d71682296210e4f228a1f628ec631b5c2b7eb6fcc"
+   },
+   "mutation": "the lane's drives run without SNOW_CPU_THROTTLE=4 (the throttle env the lane job sets)",
+   "red": "drive226 runs 14 checks with the env unset: the frame-rate check F9b does not exist outside the defined throttle",
+   "green": "full lane set PASS on the final tree (SNOW_CPU_THROTTLE=4): drive133 21/21, drive168 8/8, drive175 7/7, drive219 38/38, drive226 15/15 incl. F9b, drive257 17/17",
+   "issued": "2026-12-26 ci-determinism-1346 re-pin (line/comment wraps only since the observed convictions)"
+  },
+  {
+   "id": "determinism-pr-limits-fixture-exempt",
+   "check": "scripts/check-pr-limits.py",
+   "kind": "mutation",
+   "files": {
+    "scripts/check-pr-limits.py": "38310d0fc239a23dcd4ed0ad5cd0fc69b06041297d86594a0b0442c4bc4bf826"
+   },
+   "mutation": "the push diff without the vendored-fixture entries in GENERATED_EXEMPT (the state at this round's first push plan)",
+   "red": "push plan REFUSED at the first attempt: the mirrored library and sprite files tripped the line and comment limits as if they were hand-written code (dozens of refusals naming tests/browser/fixtures paths)",
+   "green": "push plan PASS on the final tree (LIMITS GATE: 37 files within the limits); the exempt entries name the seven vendored files exactly, on the tests/quarantine.json precedent, and the quarantine probe drive257-quarantine-pr-limits-exempt still passes",
+   "issued": "2026-12-26 ci-determinism-1346"
+  },
+  {
+   "id": "determinism123-wakelock-latch-r2",
+   "check": "tests/browser/drive123.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/drive123.mjs": "00703ae18c6653dfca59af3d6779890ad041f7ca1c719287d1b327002f622bf6"
+   },
+   "mutation": "A8e judged by sampling window.__wake.held inside a fixed 6 s window on the historical tree (pre-round drive123)",
+   "red": "investigation census: A8e x8 and A8f x3 intermittent CI failures while the same downloads completed 897/897",
+   "green": "drive123 19/19 PASS on the final tree, idle and under the clean loaded batch: the stub latches everHeld at grant and the judgement reads it at the download's settled end",
+   "issued": "2026-12-26 ci-determinism-1346 re-pin (line/comment wraps only since the observed convictions)"
+  },
+  {
+   "id": "determinism156-virtual-clock-r2",
+   "check": "tests/browser/drive156.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive156.mjs": "e85809d68f835f89370fb062fb2b2468c0acb10dd0707427238adf37e122cf07"
+   },
+   "mutation": "transitions judged by the pre-redesign real-rAF frame sampler (runTransition before this round)",
+   "red": "drive156 158-B3/B4 UNSETTLED-FAIL on this rig under the old sampler: 5 frames over 1.17 s with zero intermediate heights - the sampler starved, the app did not jump",
+   "green": "drive156 PASS idle (41/41) and loaded (41/41) on the final tree with virtual-clock sampling (__vstep156)",
+   "issued": "2026-12-26 ci-determinism-1346 re-pin (line/comment wraps only since the observed convictions)"
+  },
+  {
+   "id": "determinism175-settle-poll-r2",
+   "check": "tests/browser/drive175.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/drive175.mjs": "682c61083486821d2c3264c5bc32b802b7e826446706fb96e4296f6a440435d9"
+   },
+   "mutation": "P1/P2 judged inside a fixed 15 s wall-clock settle window on the historical tree (pre-round drive175)",
+   "red": "investigation reproduction on the current tree: idle 6/6 PASS in 21.1 s, under CPU load 4/6 FAIL in 70.9 s with a byte-identical state-empty payload - the window measured runner throughput",
+   "green": "drive175 7/7 PASS idle, loaded, and in the throttle lane on the final tree: settleCheck polls the outcome condition and reports UNSETTLED on expiry",
+   "issued": "2026-12-26 ci-determinism-1346 re-pin (line/comment wraps only since the observed convictions)"
+  },
+  {
+   "id": "determinism180-notile-bands-r2",
+   "check": "tests/browser/drive180.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/drive180.mjs": "4a26a3b429f9e3756dd086fdf116a78cf5405c795ed8f6ec2aedabd0c0403fb8"
+   },
+   "mutation": "NOTILE2 judged against the flat bound with too-few-shots recorded as an app failure on the historical tree (pre-round drive180)",
+   "red": "investigation census: NOTILE2 x18 intermittent CI failures; locally the pristine tree failed NOTILE2 at median 5 with a single usable shot - a sample-floor failure, not paint",
+   "green": "on the final tree the same local capture starvation reports UNSETTLED and retries (observed in-round); the bands (pass <= 18, UNSETTLED 19-24, fail >= 25) are pinned by registry probe determinism180-notile-bands",
+   "issued": "2026-12-26 ci-determinism-1346 re-pin (line/comment wraps only since the observed convictions)"
+  },
+  {
+   "id": "determinism226-animation-clock-r2",
+   "check": "tests/browser/drive226.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive226.mjs": "929778580ac95d8c4f03b6f7d4e564613ee31da533e3ff2d431cd74c3b7b3649"
+   },
+   "mutation": "--anim-dur 420ms -> 900ms in parts/head.html (the menu open runs more than twice its shipped duration), rebuilt",
+   "red": "drive226 FAIL 10/14 under the mutation: F2, F3 and F9 read duration 900 on the animation clock and go red (F8 collateral)",
+   "green": "drive226 14/14 PASS idle, 14/14 loaded, 15/15 in the throttle lane on the final tree",
+   "issued": "2026-12-26 ci-determinism-1346 re-pin (line/comment wraps only since the observed convictions)"
+  },
+  {
+   "id": "determinism-lane-aggregate-r3",
+   "check": ".github/workflows/checks.yml",
+   "kind": "mutation",
+   "files": {
+    ".github/workflows/checks.yml": "04118a348178f198d08c4f53dc696633712c30997a9efe6624c2c701258dbbe1"
+   },
+   "mutation": "the throttle lane left out of the tier drives aggregate (the state Codex P1 caught on PR #385's first head)",
+   "red": "on the first head the required tier drives aggregate depended only on browser-tests and offline-e2e: a throttle-lane failure - the sole frame-rate check failing - would have left the required gate green",
+   "green": "the aggregate now needs throttle-lane and fails closed on its failure or cancellation, on the offline-e2e terms; the full lane set passes locally (133 21/21, 168 8/8, 175 7/7, 219 38/38, 226 15/15, 257 17/17)",
+   "issued": "2026-12-26 ci-determinism-1346 codex-fix re-pin"
+  },
+  {
+   "id": "determinism123-wakelock-latch-r3",
+   "check": "tests/browser/drive123.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive123.mjs": "1de47258c60d7450f330fc26fdc5f32ff7b1823e08c805b5b9c22f833e916a9b"
+   },
+   "mutation": "a wake lock requested and immediately released while the download continues (the shape Codex P1 named on PR #385: everHeld alone cannot tell it from a held lock)",
+   "red": "with only the everHeld latch, that shape passes both A8e assertions - observed by inspection of the stub semantics on the first head; the observation that distinguishes it (held while fetches land) did not exist",
+   "green": "drive123 19/19 PASS on the final tree: the download fetch stub latches heldWhileRunning whenever a fetch lands with the lock held and preloadRunning true, and A8e asserts it",
+   "issued": "2026-12-26 ci-determinism-1346 codex-fix re-pin"
+  },
+  {
+   "id": "determinism226-animation-clock-r3",
+   "check": "tests/browser/drive226.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive226.mjs": "dabd6ff19e454c4c4e1017178329443d92d75463bf97b8150e7f4edcc41b729c"
+   },
+   "mutation": "--anim-dur 420ms -> 900ms in parts/head.html (the menu open runs more than twice its shipped duration), rebuilt",
+   "red": "drive226 FAIL 10/14 under the mutation: F2, F3 and F9 read duration 900 on the animation clock and go red (F8 collateral)",
+   "green": "drive226 14/14 PASS idle and 15/15 in the throttle lane on the final tree, judging through the shared scrubTransition helper (anim-clock.mjs)",
+   "issued": "2026-12-26 ci-determinism-1346 codex-fix re-pin"
+  },
+  {
+   "id": "determinism257-spring-virtual-clock-r3",
+   "check": "tests/browser/drive257.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive257.mjs": "84806d2e8e7940a96b22b6950334edeacab727e6a4f1d08660a606d5d1a19e52"
+   },
+   "mutation": "SHEET_OMEGA 30 -> 12 in parts/app2.js (a slower spring than the shipped shape), rebuilt",
+   "red": "drive257 R-sheet and R-pace FAIL under the mutation (offAt 367 ms on the virtual clock against the 320 ms bound)",
+   "green": "drive257 17/17 PASS on the final tree (idle, loaded 3/3, lane), with scrubOpen judging through the shared scrubTransition helper",
+   "issued": "2026-12-26 ci-determinism-1346 codex-fix re-pin"
+  },
+  {
+   "id": "determinism123-wakelock-latch-r4",
+   "check": "tests/browser/drive123.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive123.mjs": "5696c54324ac57b5dda557d5903710247f16ada522f0def3bc815cd49a3c323f"
+   },
+   "mutation": "a wake lock requested and immediately released while the download continues (the shape Codex P1 named on PR #385: everHeld alone cannot tell it from a held lock)",
+   "red": "with only the everHeld latch, that shape passes both A8e assertions - observed by inspection of the stub semantics on the first head; the observation that distinguishes it (held while fetches land) did not exist",
+   "green": "drive123 19/19 PASS with the heldWhileRunning latch (the download fetch stub latches it whenever a fetch lands with the lock held and preloadRunning true, and A8e asserts it); the r4 re-pin differs from r3 only by a line wrap for the 240-char cap",
+   "issued": "2026-12-26 ci-determinism-1346 codex-fix re-pin r4"
+  },
+  {
+   "id": "determinism257-rendered-clock-r4",
+   "check": "tests/browser/drive257.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive257.mjs": "5f781ddfc366ee5d1f8c39bdcfe4b46bb7ab8ab463dee3f3e31fd478df93ecfb"
+   },
+   "mutation": "SHEET_OMEGA 30 -> 12 in parts/app2.js (a slower spring than the shipped shape), rebuilt",
+   "red": "drive257 R-sheet and R-pace FAIL under the mutation (offAt 367 ms on the virtual clock against the 320 ms bound)",
+   "green": "drive257 17/17 PASS on the final tree with the shared virtual clock (virtual-clock.mjs) and the recorder reading the rendered computed transform, so a transform the sheet does not display cannot pass",
+   "issued": "2026-12-26 ci-determinism-1346 codex-fix-2 re-pin"
+  },
+  {
+   "id": "determinism156-virtual-clock-r4",
+   "check": "tests/browser/drive156.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive156.mjs": "59c20db8fe7975fe13da143d6c8693f9a4f5bdbcdc568960f8853db3c931ce09"
+   },
+   "mutation": "transitions judged by the pre-redesign real-rAF frame sampler (runTransition before this round)",
+   "red": "drive156 158-B3/B4 UNSETTLED-FAIL on this rig under the old sampler: 5 frames over 1.17 s with zero intermediate heights - the sampler starved, the app did not jump",
+   "green": "drive156 41/41 PASS on the final tree with the shared virtual clock (virtual-clock.mjs) stepping the morph in-page",
+   "issued": "2026-12-26 ci-determinism-1346 codex-fix-2 re-pin"
+  },
+  {
+   "id": "determinism257-rendered-clock-r5",
+   "check": "tests/browser/drive257.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive257.mjs": "1713f2238742f1761bc96468f3fa102151faa95c8eb7f47a86854ba50f5b1358"
+   },
+   "mutation": "SHEET_OMEGA 30 -> 12 in parts/app2.js (a slower spring than the shipped shape), rebuilt",
+   "red": "drive257 R-sheet and R-pace FAIL under the mutation (offAt 367 ms on the virtual clock against the 320 ms bound)",
+   "green": "drive257 17/17 PASS with the shared virtual clock and the rendered-position recorder; the r5 re-pin differs from r4 only by a comment trim for the 20-word cap",
+   "issued": "2026-12-26 ci-determinism-1346 codex-fix-2 re-pin r5"
   }
  ]
 }

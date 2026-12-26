@@ -32,8 +32,17 @@ const tileX = (lng, z) => Math.floor((lng + 180) / 360 * Math.pow(2, z));
 const tileY = (lat, z) => { const r = lat * Math.PI / 180; return Math.floor((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * Math.pow(2, z)); };
 const inBox = (t) => t.x >= tileX(-79.75, t.z) && t.x <= tileX(-79.35, t.z) && t.y >= tileY(44.05, t.z) && t.y <= tileY(43.70, t.z); // the preload box (Vaughan + nearby): tiles outside it were never promised
 const inPreload = (t) => t.z >= 8 && t.z <= 14 && inBox(t); // the preload contract: box tiles at z8-14 (probe-verified: the map also asks for edge tiles outside the box and z7 parents below the app's own min zoom - those render blank offline by design and are not failures)
+const SPRITE_DIR = new URL('./fixtures/protomaps/sprites/v4/', import.meta.url).pathname; // hermetic: the protomaps sprites are mirrored in the repo
+const spriteFile = (url) => { const m = /^https:\/\/protomaps\.github\.io\/basemaps-assets\/sprites\/v4\/([A-Za-z0-9@.]+)$/.exec(url); if (!m) return null; const f = SPRITE_DIR + m[1]; return fs.existsSync(f) ? f : null; };
 async function fulfil(sessionId, p) {
   const url = p.request.url;
+  const local = spriteFile(url);
+  if (local && !netOff) {
+    const buf = fs.readFileSync(local);
+    const ct = local.endsWith('.png') ? 'image/png' : 'application/json';
+    await send('Fetch.fulfillRequest', { requestId: p.requestId, responseCode: 200, responseHeaders: [{ name: 'Content-Type', value: ct }, { name: 'Access-Control-Allow-Origin', value: '*' }], body: buf.toString('base64') }, sessionId);
+    return;
+  }
   if (tileDelayMs && url.includes('cartocdn')) await sleep(tileDelayMs); // on BOTH paths: a dead-network burst must not burn the whole list at full speed either (E15)
   if (netOff) { noteTile(url, true); await send('Fetch.failRequest', { requestId: p.requestId, errorReason: 'InternetDisconnected' }, sessionId); return; }
   try {
@@ -147,7 +156,7 @@ await sleep(2000);
 // lets the REAL worker run, and proves the download actually stores files.
 // Requires a server on 127.0.0.1:8077 serving the repo root (CI starts one).
 const R = { checks: [] };
-const ok = (name, cond) => R.checks.push([name, cond === true]);
+const ok = (name, cond) => R.checks.push([name, cond === 'UNSETTLED' ? 'UNSETTLED' : cond === true]);
 console.log('boot glOk:', await poll(`typeof glOk !== 'undefined' && glOk === true`, 90000));
 ok('E1 app boots with the map active (http, real worker present)', await poll(`typeof glOk !== 'undefined' && glOk === true`, 5000));
 ok('E2 service worker controls the page', await poll(`!!navigator.serviceWorker.controller`, 30000));
@@ -714,7 +723,7 @@ try {
 } catch (e) { ok('E25 the pack download stops at the storage cap (Beta 1.183) | threw ' + String(e).slice(0, 150), false); }
 
 ok('E13 no page exceptions across the whole run', consoleLog.filter(c => String(c).startsWith('EXCEPTION')).length === 0);
-const fails = R.checks.filter(c => !c[1]);
-for (const c of R.checks) console.log((c[1] ? 'PASS ' : 'FAIL ') + c[0]);
+const fails = R.checks.filter(c => c[1] !== true);
+for (const c of R.checks) console.log((c[1] === true ? 'PASS ' : (c[1] === 'UNSETTLED' ? 'UNSETTLED-FAIL ' : 'FAIL ')) + c[0]);
 console.log('e2e-offline:', R.checks.length - fails.length + '/' + R.checks.length);
 proc.kill('SIGKILL'); process.exit(fails.length ? 1 : 0);
