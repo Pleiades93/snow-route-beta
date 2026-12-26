@@ -399,6 +399,23 @@ test('R1.7 re-picking a generation-replaced route reloads the STORED definition,
   assert.equal(A.stale(), false, 'the session is current again after the reload');
 });
 
+test('R1.8 a newer pick during the stale-route refresh retires the refresh\'s re-dispatch', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const G1 = { ...structuredClone(OLD_PACK), gen: 'g1' };
+  const G2 = { ...structuredClone(NEW_PACK), gen: 'g2' };
+  const SOUTH = { id: 'south', name: 'South', roads: { 'Main St': [[[43, -79], [43.001, -79]]] } };
+  shared.db.set('north', structuredClone(G1));
+  const A = makeRoutesWorld(shared);
+  shared.routes.push(structuredClone(G1), structuredClone(SOUTH));
+  A.load('north');
+  shared.db.set('north', structuredClone(G2));
+  shared.slots.set('snowroute.v2.instreg', JSON.stringify({ north: 'g2' }));
+  A.load('north'); // generation-stale: the store refresh starts, its re-dispatch pending
+  A.load('south'); // the user picks another route before the refresh lands
+  for (let i = 0; i < 10; i++) await new Promise(r => setImmediate(r));
+  assert.equal(A.getActive().id, 'south', 'the newer selection stands: the stale refresh never loads its route over it');
+});
+
 test('R1.3 a no-change commit writes nothing, a landed save keeps the draft, a fenced edit quarantines with its generation', async () => {
   const w = makeRoutesWorld();
   const pack = { ...structuredClone(OLD_PACK), gen: 'g1' };

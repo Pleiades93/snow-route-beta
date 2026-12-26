@@ -447,7 +447,8 @@ function loadRoute(id) {
   if (staleReload && activeInstanceStale() && !staleRefreshTried.has(id)
     && typeof announced === 'string' && !!announced && pack.gen !== announced) { // the witness names a newer generation than this tab's entry: reload from the stored definition, not the stale entry
     staleRefreshTried.add(id);
-    refreshPickerFromStore().then(() => loadRoute(id));
+    const genAtPick = loadInGen;
+    refreshPickerFromStore().then(() => { if (loadInGen === genAtPick) loadRoute(id); }); // a newer pick during the refresh retires this re-dispatch
     return;
   }
   // boot pick and live switch alike: an in-progress run persists whole in its slot, resuming on re-pick
