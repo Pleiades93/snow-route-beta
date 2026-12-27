@@ -143,7 +143,12 @@ coverage flush now moves the flushing session's own
 conflict baseline with it: after another tab's note
 save, the recording tab's disjoint note edit still
 merges, instead of its own flushed coverage reading as
-a foreign board change that refused the save.
+a foreign board change that refused the save. Photo ids
+now carry a random tail, so two tabs cannot mint the
+same id in the same millisecond; and a restore's
+remapped photos reserve their fresh ids create-only -
+a mint that collides with a resident photo is
+re-rolled, never written over it.
 
 CI determinism round (2026-12-26) - Beta 1.346 bounds the
 Settings update check's version probe (parts/app4.js,

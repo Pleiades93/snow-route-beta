@@ -12105,6 +12105,54 @@
    "red": "repair-acceptance scores 30 pass / 1 fail: R1.14 fails - after another session's note-only save, the recording session's own coverage flush makes its disjoint note edit refuse as a board conflict",
    "green": "repair-acceptance passes 31/31 on the final tree: R1.14's disjoint edit merges and both sessions' edits survive",
    "issued": "2026-12-27 repair-plan-rework2"
+  },
+  {
+   "id": "repair1347-rework2-acceptance-photoid-mutation",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/repair-acceptance.mjs": "ca513d63b7ac05b9cbed3a4c6e16df331251dd834276cc2c9ad8409dc7e14cfa"
+   },
+   "mutation": "the photo-id fix reverted in place: planRestorePhotos minting unchecked again, stageFreshPhoto removed, newPhotoId back to the per-tab counter alone",
+   "red": "P1.3 fails: 'the remap lands on a genuinely free id, not the colliding mint' (31 pass / 1 fail)",
+   "green": "32/32 pass with the fix restored",
+   "issued": "2026-12-27 repair-plan rework 2"
+  },
+  {
+   "id": "repair1347-rework2-drive253-poll-mutation",
+   "check": "tests/browser/drive253.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive253.mjs": "4f744736605f3a6a5a18420924fce2b744c75d8412d02f41482dd85d46cb4f16"
+   },
+   "mutation": "photoReclaimPass's file deletion stubbed out (phDel replaced with a resolved promise) in parts/app3.js, page re-assembled",
+   "red": "A11, C7d, C9 and B3 all red: the polled reads exhaust their windows with the files still present (37/41)",
+   "green": "41/41 twice on the restored tree; mutation reverted and parts/app3.js sha256-verified identical",
+   "issued": "2026-12-27 repair-plan rework 2"
+  },
+  {
+   "id": "repair1347-rework2-acceptance-photoid-mutation-r2",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/repair-acceptance.mjs": "8a4fd8db9dcbba503eb6a8370946ca50986ad0867097d904083f7fc18041f700"
+   },
+   "mutation": "re-observation on the final file (a comment trim only since r1): the photo-id fix reverted in place - planner minting unchecked, stageFreshPhoto removed, newPhotoId back to the per-tab counter",
+   "red": "P1.3 fails on the colliding mint (31 pass / 1 fail), observed on the identical case logic pre-trim",
+   "green": "32/32 pass on the final file",
+   "issued": "2026-12-27 repair-plan rework 2"
+  },
+  {
+   "id": "repair1347-rework2-drive253-poll-mutation-r2",
+   "check": "tests/browser/drive253.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive253.mjs": "531345a33e2b6f639fd2c20dab0db236438db6e9fe49781dc58cc21b4c26e603"
+   },
+   "mutation": "re-observation on the final file (the C7d snippet moved into a const for the line cap since r1; check logic unchanged): photoReclaimPass's file deletion stubbed out in parts/app3.js, page re-assembled",
+   "red": "A11, C7d, C9 and B3 red with files stranded (37/41), observed under the r1 pin",
+   "green": "41/41 on the final tree, twice, after the revert (app3 sha256-verified)",
+   "issued": "2026-12-27 repair-plan rework 2"
   }
  ]
 }

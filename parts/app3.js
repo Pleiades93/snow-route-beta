@@ -969,7 +969,7 @@ let photoReclaimTask = /** @type {Promise<void>|null} */ (null), photoReclaimOwe
 function streetPhotos(n) { return photoRefs(notes[n]); }
 let phSeq = 0;
 /** @returns {string} */
-function newPhotoId() { phSeq++; return 'ph-' + Date.now().toString(36) + '-' + phSeq.toString(36); }
+function newPhotoId() { phSeq++; return 'ph-' + Date.now().toString(36) + '-' + phSeq.toString(36) + '-' + Math.random().toString(36).slice(2, 8); } // a random tail: the counter alone is per-tab, so two tabs can mint alike
 /** @returns {number[]|null} */
 function photoFix() { return (lastGood && Array.isArray(lastGood.ll)) ? [lastGood.ll[0], lastGood.ll[1]] : null; } // the watch's last good fix at the capture moment, or the explicit no-fix marker
 const PHOTO_MAX_EDGE = 1600; // the stored photo's long edge: proof-sized, a few hundred KB, never the raw 5-10 MB

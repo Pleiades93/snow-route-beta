@@ -4,12 +4,12 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "e49db1a8112978e7a827e8f9f46f5243592f5d46fd7da77ace510168788cbd00",
+  "subset_sha256": "feb532931a5aad50842b51a30b7c065864f96fb8b8b654d74f259cb8e2c9c4b9",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "included": 2182
+   "included": 2185
   }
  },
  "checks": [
@@ -19531,6 +19531,33 @@
    "fix_id": "repair-plan-1347-rework2",
    "id": "repair1347-rework2-cov-flush-baseline",
    "pattern": "slotBaseBoard.cov = covStr",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-27",
+   "file": "parts/app3.js",
+   "fix": "Rework 2 (Codex P2 on PR #386 head 95e3b985): photo ids carry a random tail - the per-tab counter alone lets two tabs mint the same id in the same millisecond, and a remap staging under that id overwrote the resident photo.",
+   "fix_id": "repair-plan-1347-rework2",
+   "id": "repair1347-rework2-photo-id-random",
+   "pattern": "Math.random().toString(36).slice(2, 8)",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-27",
+   "file": "parts/app4.js",
+   "fix": "Rework 2 (Codex P2 on PR #386 head 95e3b985): remapped photos reserve their fresh ids create-only - stageFreshPhoto re-rolls occupied mints, the planner proves a fresh id free before staging, and the commit writes planned ids create-only with the late-remap judgement. A colliding mint never overwrites a resident photo.",
+   "fix_id": "repair-plan-1347-rework2",
+   "id": "repair1347-rework2-remap-create-only",
+   "pattern": "async function stageFreshPhoto(",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-27",
+   "file": "tests/browser/drive253.mjs",
+   "fix": "Rework 2 (CI runs 52100286445 + 52102306635, shard 8): drive253's post-delete store reads (A11, C7d, C9) poll the store to empty on a bounded window instead of sampling once - file removal is reclaim-scan-mediated and lands after the reference is already gone, so a single read convicts a healthy delete on runner pacing. The polls still convict a delete that strands its files (mutation-verified).",
+   "fix_id": "repair-plan-1347-rework2",
+   "id": "repair1347-rework2-253-store-polls",
+   "pattern": "A11 !== 0; i++)",
    "type": "grep_present"
   }
  ]

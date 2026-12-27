@@ -75,7 +75,8 @@ ok('A9 the first Delete tap only arms (the photo is still there) | ' + JSON.stri
 await sleep(900);
 await ev(`$('pvDel').click(); true`);
 ok('A10 the armed second tap deletes: preview closed and the ref is gone', await poll(`$('photoView').classList.contains('pvOff') && streetPhotos('Velmar').length === 0`, 10000));
-const A11 = await JA(`(async () => { const all = await phGetAll(); return all ? all.size : -1; })()`);
+let A11 = -1;
+for (let i = 0; i < 50 && A11 !== 0; i++) { A11 = await JA(`(async () => { const all = await phGetAll(); return all ? all.size : -1; })()`); if (A11 !== 0) await sleep(200); }
 ok('A11 delete removed the FILE with the ref (the photo store is empty again) | size=' + A11, A11 === 0);
 await ev(`(() => { const b = document.querySelector('.noteEd .nedDone'); if (b) b.click(); return true; })()`);
 await sleep(300);
@@ -189,7 +190,9 @@ await ev(`$('pvDel').click(); true`);
 ok('C7c the archived delete removes the ref from the open clean', await poll(`photoRefs(history[0].notes.Velmar).length === 2`, 10000));
 await send('Page.reload', {}, S);
 await bootThrough(ev, poll); // the reload lands at the route picker: walk the same door in again
-const C7d = await JA(`(async () => { const rec = await phGet('seed-velmar-1142'); return { refs: photoRefs(history[0].notes.Velmar).length, file: rec ? 1 : 0 }; })()`);
+const C7D_SNIP = `(async () => { const rec = await phGet('seed-velmar-1142'); return { refs: photoRefs(history[0].notes.Velmar).length, file: rec ? 1 : 0 }; })()`;
+let C7d = { refs: -1, file: -1 };
+for (let i = 0; i < 50 && !(C7d.refs === 2 && C7d.file === 0); i++) { C7d = await JA(C7D_SNIP); if (!(C7d.refs === 2 && C7d.file === 0)) await sleep(200); }
 ok('C7d after a reload the archived deletion STANDS (2 refs, deleted file gone - no unavailable tile returns) | ' + JSON.stringify(C7d),
   C7d.refs === 2 && C7d.file === 0);
 await ev(`openClean(0); true`);
@@ -200,7 +203,8 @@ const C8 = await J(`(() => document.querySelector('#cleanView .cvDel').textConte
 await sleep(900);
 await ev(`(() => { document.querySelector('#cleanView .cvDel').click(); return true; })()`);
 ok('C8 deleting the seeded clean removes it from Previous cleans | armed text was: ' + C8, await poll(`history.length === 0`, 10000));
-const C9 = await JA(`(async () => { const all = await phGetAll(); return all ? all.size : -1; })()`);
+let C9 = -1;
+for (let i = 0; i < 50 && C9 !== 0; i++) { C9 = await JA(`(async () => { const all = await phGetAll(); return all ? all.size : -1; })()`); if (C9 !== 0) await sleep(200); }
 ok('C9 the clean delete took its photo files with it (the store is empty) | size=' + C9, C9 === 0);
 await ev(`(async () => { await maybeSeedDemoClean(); return true; })()`);
 await sleep(400);

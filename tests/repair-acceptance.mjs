@@ -787,6 +787,59 @@ test('P2.5 a fresh restore lease defers reclamation; an expired one does not', a
   assert.equal(s2.shared.photoStore.has('kept2'), true, 'no further file is deleted once the lease lands');
 });
 
+// ---- the restore photo planner world: planner and mint extracted
+// whole; the mint's clock, counter and random are scripted.
+const plannerWorld = () => {
+  const app3 = readFileSync(new URL('../parts/app3.js', import.meta.url), 'utf8');
+  const app4 = readFileSync(new URL('../parts/app4.js', import.meta.url), 'utf8');
+  const mintState = { ms: 1000, rand: 0.5 };
+  let stageFreshSrc = 'const stageFreshPhoto = null;';
+  try { stageFreshSrc = extractFn(app4, 'async function stageFreshPhoto('); } catch (e) { /* absent pre-fix: the case reports it */ }
+  const script = `
+    const UP_READ_FAILED = { failed: true };
+    let phSeq = 0;
+    const store = new Map();
+    const phGet = async id => store.has(id) ? store.get(id) : null;
+    const phPut = async (id, blob) => { store.set(id, { id, blob }); return true; };
+    const phPutNew = async (id, blob) => { if (store.has(id)) return 'occupied'; store.set(id, { id, blob }); return true; };
+    const decodePhoto = async blob => (blob && blob.size ? { src: {} } : null);
+    ${extractFn(app3, 'function newPhotoId(')}
+    ${extractFn(app4, 'function photoRecordUsable(')}
+    ${extractFn(app4, 'async function photoBlobUsable(')}
+    ${extractFn(app4, 'async function blobsEqual(')}
+    ${extractFn(app4, 'async function planRestorePhotos(')}
+    ${stageFreshSrc}
+    return { store,
+      setSeq: s => { phSeq = s; },
+      mint: () => newPhotoId(),
+      plan: (members, referenced) => planRestorePhotos(members, referenced),
+      stageFresh: typeof stageFreshPhoto === 'function' ? stageFreshPhoto : null };`;
+  const DateShim = { now: () => mintState.ms };
+  const MathShim = Object.create(Math); MathShim.random = () => mintState.rand;
+  const factory = new Function('Date', 'Math', script);
+  const w = factory(DateShim, MathShim);
+  w.mintState = mintState;
+  return w;
+};
+
+test('P1.3 a remapped photo never stages over a resident one: a colliding fresh id is re-rolled', async () => {
+  const w = plannerWorld();
+  const clash = w.mint(); // the id this tab's next mint repeats: another tab already holds a photo under it
+  w.store.set(clash, { id: clash, blob: new Blob(['resident-bytes']) });
+  w.store.set('ph-orig', { id: 'ph-orig', blob: new Blob(['local-bytes']) });
+  w.setSeq(0); // replay the mint inputs (same clock, counter and random): the planner's first fresh id IS the clash
+  const plan = await w.plan(new Map([['ph-orig', new Blob(['imported-bytes'])]]), ['ph-orig']);
+  const target = plan.remap.get('ph-orig');
+  assert.ok(target && target !== clash && target !== 'ph-orig', 'the remap lands on a genuinely free id, not the colliding mint');
+  assert.equal(plan.staged.has(clash), false, 'nothing is staged under the resident photo\'s id');
+  assert.equal(await plan.staged.get(target).text(), 'imported-bytes');
+  assert.equal(await w.store.get(clash).blob.text(), 'resident-bytes', 'the resident photo is untouched');
+  assert.ok(w.stageFresh, 'the create-only fresh staging exists');
+  const fresh = await w.stageFresh(new Blob(['late-bytes']));
+  assert.ok(fresh && fresh !== clash, 'the create-only staging reserves a free id');
+  assert.equal(await w.store.get(fresh).blob.text(), 'late-bytes');
+});
+
 test('P2.4 the sweep refreshes the route inventory first: a route created after boot keeps its photos', async () => {
   const { shared, w, LS } = seededPhotos(() => () => false);
   const lateNotesKey = LS.notes.replace('north', 'late');

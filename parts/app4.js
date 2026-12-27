@@ -213,6 +213,11 @@ async function blobsEqual(a, b) { // byte identity decides reuse: same size alon
   for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return false;
   return true;
 }
+/** @param {Blob} blob @returns {Promise<string|null>} */
+async function stageFreshPhoto(blob) { // a fresh id, reserved create-only: an occupied mint is re-rolled, never overwritten
+  for (let tries = 0; tries < 5; tries++) { const cand = newPhotoId(); const r = await phPutNew(cand, blob); if (r === true) return cand; if (r === false) return null; }
+  return null;
+}
 /** @param {Map<string, Blob>} members @param {Set<string>} referenced
  * @returns {Promise<any>} */
 async function planRestorePhotos(members, referenced) { // the photo decision, before any record moves: local bytes never replaced
@@ -228,7 +233,11 @@ async function planRestorePhotos(members, referenced) { // the photo decision, b
       if (localState === 'valid' && await blobsEqual(inc, /** @type {any} */ (local).blob)) { reused.set(id, inc); continue; } // identical bytes: reuse the local file (the member rides along for the commit's re-proof)
       if (localState === 'absent') { staged.set(id, inc); recovered.add(id); continue; } // no local file at all: the recovered copy takes the original id, so resident references heal as they stand
       if (localState === 'unknown') unknown++; // an unreadable local record is never permission to overwrite: stage beside it and disclose
-      const nid = newPhotoId();
+      let nid = null;
+      for (let tries = 0; tries < 5 && !nid; tries++) { const cand = newPhotoId(); // the fresh id is proven free before anything stages under it
+        if (staged.has(cand) || [...remap.values()].includes(cand)) continue;
+        if ((await phGet(cand)) === null) nid = cand; }
+      if (!nid) { if (localState === 'valid') substituted++; else if (localState === 'broken') missing++; continue; } // no provably free id: the reference stays as it stands, and the report says so
       remap.set(id, nid); staged.set(nid, inc);
     } else if (localState === 'valid') { substituted++; reused.set(id, /** @type {any} */ (local).blob); } // the phone's copy is good: keep it and say so; its bytes ride along for the re-proof
     else if (localState === 'unknown') unknown++;
@@ -812,12 +821,16 @@ const RESTORE = {
         if (plan.recoveredIds && plan.recoveredIds.has(pid)) { const r = await phPutNew(pid, pblob); // a recovered id is written create-only: a copy that landed meanwhile is judged before it stands
           if (r === 'occupied') { const occ = await phGet(pid);
             const occOk = (occ && occ !== UP_READ_FAILED && photoRecordUsable(occ)) ? await photoBlobUsable(/** @type {any} */ (occ).blob) : false;
-            if (occOk && !(await blobsEqual(/** @type {any} */ (occ).blob, pblob))) { const nid = newPhotoId(); // a DIFFERENT usable photo holds the id: stage fresh and remap, as a planned conflict does
-              if (await phPut(nid, pblob)) lateRemap.set(pid, nid); else phFailed++; }
+            if (occOk && !(await blobsEqual(/** @type {any} */ (occ).blob, pblob))) { const nid = await stageFreshPhoto(pblob); // a DIFFERENT usable photo holds the id: stage fresh and remap, as a planned conflict does
+              if (nid) lateRemap.set(pid, nid); else phFailed++; }
             else if (!occOk && occ !== UP_READ_FAILED) { if (!(await phPut(pid, pblob))) phFailed++; } // the occupying copy cannot be displayed: the recovery copy replaces it
             else if (!occOk) phFailed++; }
           else if (r === false) phFailed++; }
-        else if (!(await phPut(pid, pblob))) phFailed++;
+        else { const r = await phPutNew(pid, pblob); // a planned fresh id is written create-only too: a copy that landed since the plan is judged, never overwritten
+          if (r === false) phFailed++;
+          else if (r === 'occupied') { const occ = await phGet(pid);
+            const same = (occ && occ !== UP_READ_FAILED && photoRecordUsable(occ)) ? await blobsEqual(/** @type {any} */ (occ).blob, pblob) : false;
+            if (!same) { const nid = await stageFreshPhoto(pblob); if (nid) lateRemap.set(pid, nid); else phFailed++; } } }
       }
       if (phFailed) { restoreFenceDown(); showBanner('Restore failed', 'A photo could not be saved, so the restore stopped before changing anything'); return; }
       // the revalidation below proves the FRESH ids: their staged copies are what the remapped references will name
@@ -874,9 +887,18 @@ const RESTORE = {
     if ((plan.photos && plan.photos.size) || (plan.reusedPhotos && plan.reusedPhotos.size)) { // every staged or reused photo is re-proven before any reference commits
       let phGone = 0;
       if (plan.photos) for (const [pid, pblob] of plan.photos) { const rec = await phGet(pid);
-        if (!photoRecordUsable(rec)) { const okW = (plan.recoveredIds && plan.recoveredIds.has(pid)) ? (await phPutNew(pid, pblob)) !== false : await phPut(pid, pblob); if (!okW) phGone++; } }
+        if (!photoRecordUsable(rec)) { let okW; // the re-stage is create-only: an occupant with the same bytes serves; a different one stops the restore
+          if (plan.recoveredIds && plan.recoveredIds.has(pid)) okW = (await phPutNew(pid, pblob)) !== false;
+          else { const r = await phPutNew(pid, pblob);
+            if (r === true) okW = true;
+            else if (r === 'occupied') { const occ = await phGet(pid); okW = (occ && occ !== UP_READ_FAILED && photoRecordUsable(occ)) ? await blobsEqual(/** @type {any} */ (occ).blob, pblob) : false; }
+            else okW = false; }
+          if (!okW) phGone++; } }
       if (plan.reusedPhotos) for (const [pid, pblob] of plan.reusedPhotos) { const rec = await phGet(pid);
-        if (!photoRecordUsable(rec) && !(await phPut(pid, pblob))) phGone++; } // a reused file swept mid-restore is re-staged from the member the planner kept
+        if (!photoRecordUsable(rec)) { const r = await phPutNew(pid, pblob); // a reused file swept mid-restore is re-staged from the member the planner kept, create-only like the rest
+          let okW = r === true;
+          if (r === 'occupied') { const occ = await phGet(pid); okW = (occ && occ !== UP_READ_FAILED && photoRecordUsable(occ)) ? await blobsEqual(/** @type {any} */ (occ).blob, pblob) : false; }
+          if (!okW) phGone++; } }
       if (phGone) { await abortRestoreWithPacks('A photo could not be saved, so the restore stopped before changing anything'); return; }
     }
     if (scopeMoved()) { await abortRestoreWithPacks(''); return; } // Abort if another writer changed scoped storage during staging.
