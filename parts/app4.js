@@ -796,11 +796,12 @@ const RESTORE = {
     const entries = plan.entries, restoredPacks = plan.restoredPacks, packPriors = plan.packPriors, SCOPE = /** @type {string[]} */ (plan.scope);
     PERSIST.fenceUp(); // the fence rises before the snapshot: a flush landing unfenced writes records rollback would silently discard
     // failure exits end here: fence down, flags re-armed - fenced work lives only in memory until flushed
-    const restoreFenceDown = () => { PERSIST.fenceDown(); markDirty('trail'); markDirty('sess'); markDirty('aux'); markDirty('primary'); markDirty('fixlog'); };
+    const restoreFenceDown = () => { lsDel(RESTORE_LEASE_KEY); PERSIST.fenceDown(); markDirty('trail'); markDirty('sess'); markDirty('aux'); markDirty('primary'); markDirty('fixlog'); };
     const snap = /** @type {Record<string,any>} */ ({}); let snapOk = true;
     for (const k of SCOPE) { const v = rawRead(k); if (v === RAW_READ_FAILED) snapOk = false; else snap[k] = v; }
     if (!snapOk) { restoreFenceDown(); return; }
     // the staged photos land first, under unreferenced ids: a failed save aborts before any record moves
+    if (!lsSet(RESTORE_LEASE_KEY, String(Date.now()))) { /* the lease is a courtesy to other tabs: its failure never weakens this restore's own fence */ } // other tabs' reclamation defers while this restore stages
     if (plan.photos && plan.photos.size) {
       let phFailed = 0;
       for (const [pid, pblob] of plan.photos) {
@@ -860,6 +861,7 @@ const RESTORE = {
         return;
       }
     }
+    lsDel(RESTORE_LEASE_KEY); // the records have landed: staged photos are referenced now, the lease's work is done
     if (restoredPacks) for (const rid of Object.keys(restoredPacks)) { // the cache joins the commit, and the witness notes each recreated instance
       userPackCache[rid] = restoredPacks[rid]; instRegNote(rid, restoredPacks[rid].gen); }
     // the drop report reaches the user: a restore that dropped something says so, once, in one line

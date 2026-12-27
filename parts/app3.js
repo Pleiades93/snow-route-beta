@@ -846,6 +846,7 @@ function allPhotoIds() { // every photo id referenced live or archived: a file i
 }
 const PHOTO_ORPHANS_KEY = 'snowroute.v2.photoorphans'; // ids awaiting a global ownership proof, never an edit-path guess
 const PHOTO_OPS_KEY = 'snowroute.v2.photoops'; // photo deletions in flight: the durable record a restart reconciles before any cleanup runs
+const RESTORE_LEASE_KEY = 'snowroute.v2.restorelease'; // a restore staging photos in ANY tab: reclamation defers while the lease is fresh
 /** @returns {string[]} */
 function photoOrphanQueue() { const v = parseJ(lsGet(PHOTO_ORPHANS_KEY), []); return Array.isArray(v) ? v.filter(isStrVal) : []; }
 /** @param {string} id @returns {void} */ function queuePhotoReclaim(id) { // the edit path only queues; the scan decides
@@ -908,6 +909,8 @@ let photoReclaimRunning = false;
   try {
     await recoverPhotoOps(); // pending operations resolve before any file is judged
     if (sweep) { await refreshPickerFromStore(); if (!upStoreComplete) return; } // the sweep judges from a CURRENT inventory: a route another tab created since boot is listed and scanned first
+    const leaseAt = +(lsGet(RESTORE_LEASE_KEY) || 0);
+    if (leaseAt && Date.now() - leaseAt < 120000) return; // a restore in another tab is staging photos whose references have not landed: nothing is reclaimed under its lease
     /** @type {Map<string,Blob>|null} */ let all = null;
     if (sweep) { all = await phGetAll(); if (!all) return; } // the inventory is taken FIRST: a file attached after it is never targeted this round
     const owners = await photoOwnersScan();

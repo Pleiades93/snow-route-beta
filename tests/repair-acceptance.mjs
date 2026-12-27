@@ -659,6 +659,19 @@ test('P2.3 an incomplete route inventory defers reclamation: nothing is deleted 
   assert.equal(shared.photoStore.has('p1'), true, 'the referenced file survives both passes');
 });
 
+test('P2.5 a fresh restore lease defers reclamation; an expired one does not', async () => {
+  const { shared, w } = seededPhotos(() => () => false);
+  shared.photoStore.set('staged', new Blob(['x']));
+  shared.slots.set('snowroute.v2.photoorphans', JSON.stringify(['staged']));
+  shared.slots.set('snowroute.v2.restorelease', String(Date.now())); // another tab is mid-restore: its staged photos have no references yet
+  await w.reclaim(true);
+  assert.equal(shared.photoStore.has('staged'), true, 'nothing is reclaimed under a fresh restore lease');
+  assert.equal(w.phDelCalls.length, 0);
+  shared.slots.set('snowroute.v2.restorelease', String(Date.now() - 121000)); // the lease expired: a crashed restore never blocks reclamation forever
+  await w.reclaim(true);
+  assert.equal(shared.photoStore.has('staged'), false, 'once the lease expires the ownerless file is reclaimed');
+});
+
 test('P2.4 the sweep refreshes the route inventory first: a route created after boot keeps its photos', async () => {
   const { shared, w, LS } = seededPhotos(() => () => false);
   const lateNotesKey = LS.notes.replace('north', 'late');

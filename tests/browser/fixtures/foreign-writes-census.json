@@ -17,7 +17,7 @@
   "totals": {
     "expressions": 24,
     "member": 31,
-    "storage": 62,
+    "storage": 63,
     "idb": 2,
     "byFile": {
       "app1.js": {
@@ -753,6 +753,13 @@
       "file": "app4.js",
       "fn": "<top-level>",
       "name": "storage:PACKMIG_KEY",
+      "owner": "app1.js",
+      "occ": 1
+    },
+    {
+      "file": "app4.js",
+      "fn": "execute",
+      "name": "storage:RESTORE_LEASE_KEY",
       "owner": "app1.js",
       "occ": 1
     },
