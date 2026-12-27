@@ -156,7 +156,15 @@ this separation are not honoured - the first boot
 re-verifies the pack once. A session that falls back
 to the legacy keys keeps its revision counter on the
 live slot's key, so its own saves are not misread as
-another tab's move. Finishing a clean now resolves another tab's save first: a disjoint change is merged before the finish commits, and a real board conflict stops the finish before anything is archived.
+another tab's move. Finishing a clean now resolves
+another tab's save first: a disjoint change is merged
+before the finish commits, and a real board conflict
+stops the finish before anything is archived. Photo
+reclamation now also watches a lease epoch: a restore
+that takes its lease, commits a reference and releases
+it while a reclaim pass is proving ownership defers
+the rest of that pass, instead of losing the newly
+referenced file.
 
 CI determinism round (2026-12-26) - Beta 1.346 bounds the
 Settings update check's version probe (parts/app4.js,

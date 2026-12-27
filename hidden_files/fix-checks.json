@@ -4,12 +4,12 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "369be61adebc340b78508fdcb0e32ecbb46ac3288c58782c1ffddfd2b7c115ed",
+  "subset_sha256": "f449655da6eaa04499fb87e4bfd3cc3a210c2928f40aa32153b9fb587d9dfdc7",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "included": 2189
+   "included": 2191
   }
  },
  "checks": [
@@ -19594,6 +19594,24 @@
    "fix_id": "repair-plan-1347-rework2",
    "id": "repair1347-rework2-finish-revision-first",
    "pattern": "if (slotRevisionMoved()) { const pre = saveAll();",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-27",
+   "file": "parts/app3.js",
+   "fix": "Rework 2 (Codex P1 on PR #386 head 4f053fb8): a lease epoch counter, bumped on every photo-lease take and release, guards the reclaim pass - a restore that takes its lease, commits a reference and releases it inside the pass's proof window moves the epoch, and the pass defers at its scan, post-scan and per-deletion checks instead of deleting the newly referenced file.",
+   "fix_id": "repair-plan-1347-rework2",
+   "id": "repair1347-rework2-lease-epoch",
+   "pattern": "PHOTO_LEASE_EPOCH_KEY",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-27",
+   "file": "parts/app4.js",
+   "fix": "Rework 2 (Codex P2 on PR #386 head 4f053fb8): the restore's final revalidation judges an occupied id by byte identity in every arm (restageBeside) - the recovered arm previously accepted 'occupied' unchecked, so a different photo landing in the phGet-to-phPutNew window would have taken the imported reference.",
+   "fix_id": "repair-plan-1347-rework2",
+   "id": "repair1347-rework2-revalidate-byte-identity",
+   "pattern": "const restageBeside = async",
    "type": "grep_present"
   }
  ]

@@ -886,18 +886,14 @@ const RESTORE = {
     renewPhotoLease(leaseTok); // the commit itself is protected: the lease is fresh at the moment the references land
     if ((plan.photos && plan.photos.size) || (plan.reusedPhotos && plan.reusedPhotos.size)) { // every staged or reused photo is re-proven before any reference commits
       let phGone = 0;
+      const restageBeside = async (/** @type {string} */ pid, /** @type {Blob} */ blob) => { const r = await phPutNew(pid, blob); // create-only, every arm alike: an occupant serves only when its bytes are the photo's own
+        if (r === true) return true;
+        if (r === 'occupied') { const occ = await phGet(pid); return (occ && occ !== UP_READ_FAILED && photoRecordUsable(occ)) ? await blobsEqual(/** @type {any} */ (occ).blob, blob) : false; }
+        return false; };
       if (plan.photos) for (const [pid, pblob] of plan.photos) { const rec = await phGet(pid);
-        if (!photoRecordUsable(rec)) { let okW; // the re-stage is create-only: an occupant with the same bytes serves; a different one stops the restore
-          if (plan.recoveredIds && plan.recoveredIds.has(pid)) okW = (await phPutNew(pid, pblob)) !== false;
-          else { const r = await phPutNew(pid, pblob);
-            if (r === true) okW = true;
-            else if (r === 'occupied') { const occ = await phGet(pid); okW = (occ && occ !== UP_READ_FAILED && photoRecordUsable(occ)) ? await blobsEqual(/** @type {any} */ (occ).blob, pblob) : false; }
-            else okW = false; }
-          if (!okW) phGone++; } }
+        if (!photoRecordUsable(rec)) { const okW = await restageBeside(pid, pblob); if (!okW) phGone++; } }
       if (plan.reusedPhotos) for (const [pid, pblob] of plan.reusedPhotos) { const rec = await phGet(pid);
-        if (!photoRecordUsable(rec)) { const r = await phPutNew(pid, pblob); // a reused file swept mid-restore is re-staged from the member the planner kept, create-only like the rest
-          let okW = r === true;
-          if (r === 'occupied') { const occ = await phGet(pid); okW = (occ && occ !== UP_READ_FAILED && photoRecordUsable(occ)) ? await blobsEqual(/** @type {any} */ (occ).blob, pblob) : false; }
+        if (!photoRecordUsable(rec)) { const okW = await restageBeside(pid, pblob); // a reused file swept mid-restore is re-staged from the member the planner kept
           if (!okW) phGone++; } }
       if (phGone) { await abortRestoreWithPacks('A photo could not be saved, so the restore stopped before changing anything'); return; }
     }

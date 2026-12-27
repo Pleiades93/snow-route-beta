@@ -17,7 +17,7 @@
   "totals": {
     "expressions": 28,
     "member": 31,
-    "storage": 65,
+    "storage": 66,
     "idb": 2,
     "byFile": {
       "app1.js": {
@@ -662,6 +662,13 @@
       "file": "app3.js",
       "fn": "bank",
       "name": "storage:LS.rundist",
+      "owner": "app1.js",
+      "occ": 1
+    },
+    {
+      "file": "app3.js",
+      "fn": "bumpPhotoLeaseEpoch",
+      "name": "storage:PHOTO_LEASE_EPOCH_KEY",
       "owner": "app1.js",
       "occ": 1
     },

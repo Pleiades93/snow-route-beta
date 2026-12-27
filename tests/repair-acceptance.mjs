@@ -1004,3 +1004,19 @@ test('R3.2 a persisted size is not proof of a body: migration assesses an unprov
   assert.equal(w.slots.get(w.packMigKey) != null, true, 'the migration flag landed only after the healed pack verified');
   if (w.proof) { const p = w.proof(); assert.ok(p.has(A) && p.has(B), 'both bodies now carry an actual usability proof'); }
 });
+
+test('P2.6 a reference committed inside the reclaim proof keeps its file: the lease epoch defers the rest of the pass', async () => {
+  const { shared, w, LS } = seededPhotos(() => () => false);
+  shared.photoStore.set('decoy', new Blob(['x']));
+  shared.photoStore.set('victim', new Blob(['x']));
+  shared.slots.set('snowroute.v2.photoorphans', JSON.stringify(['decoy', 'victim']));
+  w.setPhDelHook(id => { if (id !== 'decoy') return;
+    shared.slots.set('snowroute.v2.lease.tokB', String(Date.now())); // the other tab's writer takes its lease
+    shared.slots.set(LS.notes, JSON.stringify({ 'Main St': [{ k: 'photo', id: 'victim', at: '2026-12-23T00:00:00.000Z', gps: null }] })); // its reference commits
+    shared.slots.delete('snowroute.v2.lease.tokB'); // and the lease is released, all inside this pass's proof window
+    shared.slots.set('snowroute.v2.leaseepoch', '1'); });
+  await w.reclaim(false);
+  assert.equal(shared.photoStore.has('decoy'), false, 'the genuinely orphaned file is still reclaimed');
+  assert.equal(shared.photoStore.has('victim'), true, 'the file whose reference committed mid-pass survives');
+  assert.equal(w.phDelCalls.filter(id => id === 'victim').length, 0);
+});

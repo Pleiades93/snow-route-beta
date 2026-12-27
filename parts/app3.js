@@ -851,13 +851,16 @@ const PHOTO_ORPHANS_KEY = 'snowroute.v2.photoorphans'; // ids awaiting a global 
 const PHOTO_OPS_KEY = 'snowroute.v2.photoops'; // photo deletions in flight: the durable record a restart reconciles before any cleanup runs
 const RESTORE_LEASE_PREFIX = 'snowroute.v2.lease.'; // one key per in-flight photo writer (restores, attachments, the demo seed): takes never collide across tabs
 /** @returns {string} */
-function takePhotoLease() { const tok = Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+const PHOTO_LEASE_EPOCH_KEY = 'snowroute.v2.leaseepoch'; // bumped on every lease take and release: a commit that begins and ends inside a reclaim proof still moves it
+/** @returns {void} */
+function bumpPhotoLeaseEpoch() { const n = +(lsGet(PHOTO_LEASE_EPOCH_KEY) || 0); if (!lsSet(PHOTO_LEASE_EPOCH_KEY, String(n + 1))) { /* a failed bump leaves the count standing: the lease checks still guard */ } }
+function takePhotoLease() { bumpPhotoLeaseEpoch(); const tok = Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
   return lsSet(RESTORE_LEASE_PREFIX + tok, String(Date.now())) ? tok : ''; } // no landed lease, no token: the caller must not stage unprotected
 /** @param {string} tok @returns {void} */
 function renewPhotoLease(tok) { if (!tok) return;
   if (!lsSet(RESTORE_LEASE_PREFIX + tok, String(Date.now()))) { /* a failed renewal leaves the original timestamp standing: expiry still bounds it */ } }
 /** @param {string} tok @returns {void} */
-function releasePhotoLease(tok) { if (tok) lsDel(RESTORE_LEASE_PREFIX + tok); }
+function releasePhotoLease(tok) { if (tok) { bumpPhotoLeaseEpoch(); lsDel(RESTORE_LEASE_PREFIX + tok); } }
 /** @returns {string[]} */
 function photoOrphanQueue() { const v = parseJ(lsGet(PHOTO_ORPHANS_KEY), []); return Array.isArray(v) ? v.filter(isStrVal) : []; }
 /** @param {string} id @returns {void} */ function queuePhotoReclaim(id) { // the edit path only queues; the scan decides
@@ -937,6 +940,8 @@ let photoReclaimTask = /** @type {Promise<void>|null} */ (null), photoReclaimOwe
     const leaseLive = () => { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i);
       if (k && k.startsWith(RESTORE_LEASE_PREFIX)) { const at = +(localStorage.getItem(k) || 0); if (at && Date.now() - at < 120000) return true; } } return false; };
     if (leaseLive()) return; // a restore in another tab is staging photos whose references have not landed: nothing is reclaimed under its lease
+    const epoch0 = lsGet(PHOTO_LEASE_EPOCH_KEY);
+    const epochMoved = () => lsGet(PHOTO_LEASE_EPOCH_KEY) !== epoch0; // a lease taken AND released since the proof began means a reference may have committed unseen
     /** @type {Map<string,Blob>|null} */ let all = null;
     if (sweep) { all = await phGetAll(); if (!all) return; } // the inventory is taken FIRST: a file attached after it is never targeted this round
     /** @type {Set<string>[]|null} */ let proven = null;
@@ -945,13 +950,14 @@ let photoReclaimTask = /** @type {Promise<void>|null} */ (null), photoReclaimOwe
       if (!owners) return; // an incomplete scan defers everything: nothing is deleted on partial evidence
       const owners2 = await photoOwnersScan(); // ownership is proven twice, back to back: a reference persisted between the scans keeps its file
       if (!owners2) return;
-      if (leaseLive()) return; // a restore that began during the scans holds the same lease: the judgement restarts next run
+      if (leaseLive() || epochMoved()) return; // a restore that began during the scans holds the same lease: the judgement restarts next run
       const storedNow = await upGetAll(); const legacyNow = readUserPacks(); // the definition inventory is re-proven after the awaits: a route committed meanwhile restarts the proof
       if (!storedNow || !legacyNow) return;
       const nowCanon = upCanon({ ...storedNow, ...legacyNow });
       if (nowCanon !== invCanon) { invCanon = nowCanon; userPackCache = { ...storedNow, ...legacyNow }; continue; }
       const owners3 = await photoOwnersScan(); // ownership is re-proven after the inventory read too: a reference committed during it keeps its file
       if (!owners3) return;
+      if (leaseLive() || epochMoved()) return;
       proven = [owners, owners2, owners3];
     }
     if (!proven) return;
@@ -959,7 +965,7 @@ let photoReclaimTask = /** @type {Promise<void>|null} */ (null), photoReclaimOwe
     if (all) for (const id of all.keys()) targets.add(id); // the boot sweep judges every stored file, not just the queued ones
     const issued = /** @type {string[]} */ ([]);
     const pending = /** @type {Promise<boolean>[]} */ ([]);
-    for (const id of targets) { if (leaseLive()) break; // a lease landing mid-loop stops the remaining deletions: files already gone were judged before it existed
+    for (const id of targets) { if (leaseLive() || epochMoved()) break; // a lease landing mid-loop stops the remaining deletions: files already gone were judged before it existed
       if (!proven[0].has(id) && !proven[1].has(id) && !proven[2].has(id)) { issued.push(id); pending.push(phDel(id)); } } // issued together, awaited together: a later read never judges a half-reclaimed store
     const results = await Promise.all(pending);
     const done = issued.filter((id, i) => results[i]);

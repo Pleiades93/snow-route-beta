@@ -12273,6 +12273,18 @@
    "red": "CI run 52109767116 shard 6: B3 fails - the manifest fingerprint reads v2:897:mm56ak against the v1 fixture",
    "green": "drive149 21/21 locally after the contract v2 bump and fixture regeneration (the check compares against the fixture, never a hardcoded value)",
    "issued": "2026-12-27 repair-plan rework 2"
+  },
+  {
+   "id": "repair1347-rework2-acceptance-leaseepoch-mutation",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/repair-acceptance.mjs": "beb1f528c17a09f09a15d1a29e6bed98540ee44d404c3454607e168ae91aa7e1"
+   },
+   "mutation": "the lease-epoch mechanism stripped from photoReclaimPass and the lease functions (takes and releases no longer move a counter the pass can check)",
+   "red": "P2.6 fails: 'the file whose reference committed mid-pass survives' - the pass deletes a file whose reference committed and whose lease released inside its proof window (36 pass / 1 fail)",
+   "green": "37/37 pass with the epoch guarding the scan, post-scan and per-deletion checks; parts/app3.js sha256-verified after the revert",
+   "issued": "2026-12-27 repair-plan rework 2"
   }
  ]
 }
