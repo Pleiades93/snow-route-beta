@@ -4,12 +4,12 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "feb532931a5aad50842b51a30b7c065864f96fb8b8b654d74f259cb8e2c9c4b9",
+  "subset_sha256": "3eeea241a1021a8c41e1eb8fa2246b1359dca2c33cc41585bbbb10833721f5ac",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "included": 2185
+   "included": 2186
   }
  },
  "checks": [
@@ -19558,6 +19558,15 @@
    "fix_id": "repair-plan-1347-rework2",
    "id": "repair1347-rework2-253-store-polls",
    "pattern": "A11 !== 0; i++)",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-27",
+   "file": "parts/app1.js",
+   "fix": "Rework 2 (Codex P2 on PR #386 head 6bd1c074): a legacy-fallback session's LS carries the live slot's revision key (loadRouteState adopts routeKeys(id).rev) and slotRevisionMoved reads the session's resolved LS.rev - LEGACY_KEYS has no rev member, so fallback saves wrote the counter under the literal key 'undefined' while the movement check read the slot key and reported the session's own save as a foreign move.",
+   "fix_id": "repair-plan-1347-rework2",
+   "id": "repair1347-rework2-fallback-rev-key",
+   "pattern": "rev: routeKeys(id).rev",
    "type": "grep_present"
   }
  ]

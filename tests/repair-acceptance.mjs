@@ -128,13 +128,13 @@ test('G1.4 every recording consumer reads the same accepted decision, and the sl
 });
 
 // ================= Routes world (the stage-routes shape, shareable stores) =================
-function makeRoutesWorld(shared = {}) {
+function makeRoutesWorld(shared = {}, opts = {}) {
   const db = shared.db || new Map(), slots = shared.slots || new Map(), routes = shared.routes || [], banners = [];
   const calls = [];
   const session = { active: null, loaded: false };
   const hook = { onStoreDelete: null, arrival: null }; // the R2 interleaving: arrival fires inside the first legacy read after the IDB step
   const gateRef = { current: null };
-  const init = Function('db', 'slots', 'ROUTE_PACKS', 'banners', 'session', 'calls', 'gateRef', 'hook', `
+  const init = Function('db', 'slots', 'ROUTE_PACKS', 'banners', 'session', 'calls', 'gateRef', 'hook', 'LEGACY_MODE', `
     let activeRoute = session.active, routeLoaded = session.loaded;
     const showBanner = (...args) => banners.push(args);
     const $ = () => ({ value: 'North', classList: { add(){}, remove(){} }, style: {} });
@@ -185,7 +185,8 @@ function makeRoutesWorld(shared = {}) {
     ${seg('app1', 'function idEq(', 'function routeKeys(')}
     ${seg('app1', 'function routeKeys(', 'const LS_GLOBAL')}
     const LS_GLOBAL = { night: 'snowroute.v2.night', nightExp: 'snowroute.v2.nightExp', exp: 'snowroute.v5.export', lastArea: 'snowroute.v2.lastarea', fixlog: 'snowroute.v1.fixlog', dp: 'snowroute.v1.dp' };
-    let LS = routeKeys('north');
+    ${section('app1', 'const LEGACY_KEYS', '\n')}
+    let LS = LEGACY_MODE ? { ...LEGACY_KEYS, ...LS_GLOBAL, rev: routeKeys('5w').rev } : routeKeys('north');
     ${section('app1', 'const PACK_FIELDS', '\n')}
     ${section('app1', 'const PACK_NAME_MAX', '\n')}
     ${section('app1', 'const PACK_STREETS_MAX', '\n')}
@@ -216,9 +217,10 @@ function makeRoutesWorld(shared = {}) {
       setNote: setNoteText, saveAll, captureSlotBase: typeof captureSlotBase === 'function' ? captureSlotBase : () => {}, peekDraft: peekStaleNoteDraft, stale: activeInstanceStale,
       setSessionNotes: o => { notes = o; }, getSessionNotes: () => notes,
       setActive: (pack, loaded) => { activeRoute = pack; routeLoaded = loaded; },
+      moved: () => slotRevisionMoved(), LSactual: () => LS,
       getActive: () => activeRoute, LS: routeKeys('north') };
   `);
-  const api = init(db, slots, routes, banners, session, calls, gateRef, hook);
+  const api = init(db, slots, routes, banners, session, calls, gateRef, hook, !!opts.legacy);
   return { db, slots, routes, banners, calls, session, gateRef, hook, ...api };
 }
 const OLD_PACK = { id: 'north', name: 'North', roads: { 'Main St': [[[43, -79], [43.001, -79]]] } };
@@ -401,6 +403,24 @@ test('R1.14 a session\'s own coverage flush is not a board conflict: a disjoint 
   const stored = JSON.parse(shared.slots.get(rk.notes));
   assert.equal(stored['Main St'][0].text, 'A main edit');
   assert.equal(stored['Second St'][0].text, 'B second edit', 'both edits survive');
+});
+
+test('R1.15 a legacy-fallback session keeps its revision on the live slot key: its own save is not a foreign move', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const lk = makeRoutesWorld(shared, { legacy: true }).LSactual(); // the fallback key set, as loadRouteState builds it
+  const board0 = { done: '{"a":1}', times: '{"a":2}', sides: '{"a":3}', via: '{"a":4}', cov: '{"a":5}' };
+  for (const k of ['done', 'times', 'sides', 'via', 'cov']) shared.slots.set(lk[k], board0[k]);
+  shared.slots.set(lk.notes, JSON.stringify({ 'Main St': [{ k: 'note', at: '2026-12-20T00:00:00.000Z', text: 'base main' }] }));
+  const w = makeRoutesWorld(shared, { legacy: true });
+  w.setActive({ id: '5w', name: '5W', gen: 'g1' }, true);
+  w.setSessionNotes({ 'Main St': [{ k: 'note', at: '2026-12-20T00:00:00.000Z', text: 'base main' }] });
+  w.captureSlotBase();
+  w.hook.boardSer = { ...board0 };
+  const r = w.setNote('Main St', 'fallback edit');
+  assert.equal(r.ok, true, 'the fallback session\'s save lands');
+  assert.equal(w.moved(), false, 'its own save does not read back as a foreign revision move');
+  assert.equal(shared.slots.get('snowroute.5w.v5.rev'), '1', 'the revision landed on the live slot key, where a later migrated boot reads it');
+  assert.equal([...shared.slots.keys()].some(k => k === 'undefined' || k === undefined), false, 'nothing was written under an undefined key');
 });
 
 test('R1.6 after a revision conflict, re-picking the route reloads it and saves work again', async () => {

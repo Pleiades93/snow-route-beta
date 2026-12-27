@@ -12153,6 +12153,18 @@
    "red": "A11, C7d, C9 and B3 red with files stranded (37/41), observed under the r1 pin",
    "green": "41/41 on the final tree, twice, after the revert (app3 sha256-verified)",
    "issued": "2026-12-27 repair-plan rework 2"
+  },
+  {
+   "id": "repair1347-rework2-acceptance-fallbackrev-mutation",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/repair-acceptance.mjs": "47298043e64df9d7d0eb1e0b5a5835d4f7e044e2179cae2409c4206e492ed946"
+   },
+   "mutation": "the fallback revision fix reverted: the acceptance routes world models the pre-fix fallback LS (LEGACY_KEYS with no rev adopted) against the pre-fix slotRevisionMoved key",
+   "red": "R1.15 fails: 'its own save does not read back as a foreign revision move' (32 pass / 1 fail)",
+   "green": "33/33 pass with loadRouteState adopting routeKeys(id).rev and slotRevisionMoved reading LS.rev",
+   "issued": "2026-12-27 repair-plan rework 2"
   }
  ]
 }

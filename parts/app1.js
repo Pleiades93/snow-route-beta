@@ -728,7 +728,7 @@ const BOARD = {
 };
 let routeLoaded = false, activeRoute = /** @type {IdentifiedRoutePack | null} */ (null); // set by loadRoute (app4) once a pack is chosen; app2's paint/render gates read them
 /** @param {string} id @returns {void} */ function loadRouteState(id) {
-  LS = migrateLegacyRoute(id) ? { ...routeKeys(id), ...LS_GLOBAL } : { ...LEGACY_KEYS, ...LS_GLOBAL };
+  LS = migrateLegacyRoute(id) ? { ...routeKeys(id), ...LS_GLOBAL } : { ...LEGACY_KEYS, ...LS_GLOBAL, rev: routeKeys(id).rev }; // a fallback session's revision lives on the live slot key: LEGACY_KEYS has none of its own
 BOARD.loadDoneMeta(); // Arch-2: the board's load-repair lives in the module (BOARD.loadDoneMeta / loadCoverage / loadSides)
 notes = parseJ(lsGet(LS.notes), {});
 // notes normalize at load: non-arrays dropped; entries keep object shapes, string kinds and parseable dates only
@@ -885,7 +885,7 @@ function boardStrEqual(a, b) { if (a === b) return true; const pa = a === null ?
 /** @returns {boolean} */
 function slotRevisionMoved() { // the stored revision no longer matches this session's baseline: a re-pick must reload
   if (!activeRoute) return false;
-  const rv = lsGet(routeKeys(/** @type {string} */ (activeRoute.id)).rev);
+  const rv = lsGet(LS.rev); // the session's resolved key: writer, baseline and this check all read the same one
   return (rv === null ? 0 : (+rv || 0)) !== slotRevSeen;
 }
 /** @returns {void} */ function captureSlotBase() { // the conflict baseline, taken where the slot was just read whole
