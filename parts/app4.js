@@ -855,6 +855,12 @@ const RESTORE = {
       return;
     }
     renewPhotoLease(leaseTok); // the commit itself is protected: the lease is fresh at the moment the references land
+    if (plan.photos && plan.photos.size) { // a suspension gap may have let a sweep take a staged file: each is re-proven before any reference commits
+      let phGone = 0;
+      for (const [pid, pblob] of plan.photos) { const rec = await phGet(pid);
+        if (!photoRecordUsable(rec)) { const okW = (plan.recoveredIds && plan.recoveredIds.has(pid)) ? (await phPutNew(pid, pblob)) !== false : await phPut(pid, pblob); if (!okW) phGone++; } }
+      if (phGone) { restoreFenceDown(); showBanner('Restore failed', 'A photo could not be saved, so the restore stopped before changing anything'); return; }
+    }
     for (const pair of entries) {
       const k = pair[0], v = pair[1];
       const wr = v === null ? txDel(k) : txSet(k, v); // a null entry discharges an armed finish-cleanup obligation - every entry written and verified by the same primitives
