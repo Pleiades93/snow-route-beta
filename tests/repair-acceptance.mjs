@@ -614,6 +614,7 @@ function makePhotosWorld(shared, shouldFault) {
     const stashStaleNoteDraft = () => {}, noteTextOf = () => '';
     const activeRoute = { id: 'north', gen: 'g1' };
     const ROUTE_PACKS = [{ id: 'north' }];
+    const userPackCache = {}; // the world's definition cache holds no unregistered definitions; the scan still enumerates it
     let refreshHook = null;
     const refreshPickerFromStore = async () => { if (refreshHook) await refreshHook(); };
     const restoreInFlight = false;

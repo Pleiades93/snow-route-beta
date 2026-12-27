@@ -4,12 +4,12 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "0e3e9929758dcbda28ee71145cc6d2d57d778e66e0dd742d2ce8118ac4c064a7",
+  "subset_sha256": "d68ee1078312aa71321868abdf1c089acaee3aa5e4396ee83e729b7cfb49efdd",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "included": 2171
+   "included": 2173
   }
  },
  "checks": [
@@ -19432,6 +19432,24 @@
    "fix_id": "repair-plan-1347-rework",
    "id": "repair1347-rework-remap-revalidate-fresh",
    "pattern": "plan.photos.set(to, /** @type {Blob} */ (plan.photos.get(from))); plan.photos.delete(from);",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-27",
+   "file": "parts/app3.js",
+   "fix": "Beta 1.347 rework (Codex P1 on a2f9c3d8): the photo ownership scan covers every route ID in the merged definition cache (userPackCache), not only registered packs. A stored definition that fails normalizePack never registers, but its state slots persist - scanning only ROUTE_PACKS let the boot sweep delete photos that route still references while the store reported complete. Reproduced in-page (nameless stored definition, referenced photo deleted by the sweep); after the fix the photo survives and drive253's reclamation contracts still pass.",
+   "fix_id": "repair-plan-1347-rework",
+   "id": "repair1347-rework-owners-scan-all-definitions",
+   "pattern": "for (const id of Object.keys(userPackCache)) packIds.add(id);",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-27",
+   "file": "parts/app4.js",
+   "fix": "Beta 1.347 rework (Codex P2 on a2f9c3d8): the download weigh pass keeps charging an invalid entry's measured size until its deletion is confirmed - the same retained-weight rule migratePack already had, in the Download handler's own accounting. Before, a failed delete left the bytes cached but uncharged in packBytes and the persisted size map, so later downloads could exceed OFFLINE_PACK_CAP_BYTES. A successful replacement already charges only the size delta downstream.",
+   "fix_id": "repair-plan-1347-rework",
+   "id": "repair1347-rework-weigh-retains-failed-delete",
+   "pattern": "if (gone) continue;",
    "type": "grep_present"
   }
  ]

@@ -904,7 +904,9 @@ function photoOpRefPersisted(routeId, raw, op) { // does the persisted record st
     else scanNotes(v);
     return true;
   };
-  for (const p of ROUTE_PACKS) { const rk = routeKeys(/** @type {string} */ (p.id)); if (!scanRaw(rawRead(rk.notes), false) || !scanRaw(rawRead(rk.hist), true)) return null; }
+  const packIds = new Set(); for (const p of ROUTE_PACKS) packIds.add(p.id);
+  for (const id of Object.keys(userPackCache)) packIds.add(id); // a definition that fails to register still owns its slots: its references are scanned, never assumed away
+  for (const id of packIds) { const rk = routeKeys(id); if (!scanRaw(rawRead(rk.notes), false) || !scanRaw(rawRead(rk.hist), true)) return null; }
   if (lsGet(routeKeys('5w').mig) === null) { // the legacy slot owns its references until 5W's STATE migration lands (its own marker)
     if (!scanRaw(rawRead(LEGACY_KEYS.notes), false) || !scanRaw(rawRead(LEGACY_KEYS.hist), true)) return null; }
   for (const f of allPhotoIds()) owners.add(f);

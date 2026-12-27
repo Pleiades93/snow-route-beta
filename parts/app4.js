@@ -1103,8 +1103,10 @@ $('xPre').addEventListener('click', async ev => {
       if (sz0 !== undefined) { packSizes.set(req.url, sz0); packBytes += sz0; continue; }
       let verdict = 'unreadable';
       try { const r0 = await packCache.match(req); if (r0) { const b0 = await r0.blob(); verdict = await assessPackBody(req.url, b0);
-        if (verdict === 'usable') sz0 = b0.size; } } catch (e) {}
-      if (verdict === 'invalid') { try { await packCache.delete(req.url); } catch (e) {} continue; }
+        if (verdict === 'usable' || verdict === 'invalid') sz0 = b0.size; } } catch (e) {}
+      if (verdict === 'invalid') { let gone = false; try { gone = await packCache.delete(req.url); } catch (e) {}
+        if (gone) continue;
+        if (sz0 !== undefined) { packSizes.set(req.url, sz0); packBytes += sz0; } continue; } // an entry whose deletion failed stays cached, so its weight stays charged until a deletion lands
       if (verdict === 'usable' && sz0 !== undefined) { packSizes.set(req.url, sz0); packBytes += sz0; } } } catch (e) {} }
     // prune what the manifest no longer names: orphans' weighed bytes otherwise block later downloads
     if (packCache && pruneProven) { const want = new Set(list.map(hrefOf));

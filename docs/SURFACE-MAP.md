@@ -113,7 +113,12 @@ to the fresh ID - a reference the phone already had keeps
 naming the photo now under the taken ID - and the fresh
 copy is re-proven before the references land, so a copy
 swept mid-restore is staged again rather than left
-dangling.
+dangling. The photo ownership scan also covers routes
+whose stored definition cannot currently render: their
+saved references still protect their photos from
+reclamation. And an invalid file whose deletion fails
+during a download's weigh-in keeps its weight charged
+against the storage cap until a deletion lands.
 
 CI determinism round (2026-12-26) - Beta 1.346 bounds the
 Settings update check's version probe (parts/app4.js,

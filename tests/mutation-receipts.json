@@ -12045,6 +12045,18 @@
    "red": "proof-audit-07 fails: 'a failed save re-persists the restored reference and never reaches the byte delete' - the hand-off fires on an uncommitted delete",
    "green": "proof-audit-07 passes whole on the repaired tree (rework head, 2026-12-27); the rework also added runPhotoReclaim to the proof's injected dependency lists, assertions unchanged",
    "issued": "2026-12-27 repair-plan-rework"
+  },
+  {
+   "id": "repair1347-acceptance-historical-r9",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/repair-acceptance.mjs": "e81096034891b9d76496612520d17ba33dfc39de91380fedbf32fe81e8af9939"
+   },
+   "mutation": "the current suite file copied unchanged into the pre-round tree (91b11428, Beta 1.346)",
+   "red": "the suite scores 7/30 on the pre-round tree: the round's machinery (photo ops, reclaimer, generation witness, GPS decision, pack assessment) does not exist there",
+   "green": "the suite scores 30/30 within the wired 62/62 on the repaired tree (rework head, 2026-12-27); the rework's only edit adds the userPackCache name to the photos world's environment, assertions unchanged",
+   "issued": "2026-12-27 repair-plan-rework"
   }
  ]
 }
