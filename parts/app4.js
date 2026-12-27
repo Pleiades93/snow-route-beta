@@ -230,7 +230,7 @@ async function planRestorePhotos(members, referenced) { // the photo decision, b
       if (localState === 'unknown') unknown++; // an unreadable local record is never permission to overwrite: stage beside it and disclose
       const nid = newPhotoId();
       remap.set(id, nid); staged.set(nid, inc);
-    } else if (localState === 'valid') substituted++; // the backup's copy is unusable, the phone's is good: keep the phone's and say so
+    } else if (localState === 'valid') { substituted++; reused.set(id, /** @type {any} */ (local).blob); } // the phone's copy is good: keep it and say so; its bytes ride along for the re-proof
     else if (localState === 'unknown') unknown++;
     else missing++; // absent, or a present-but-unusable husk: no usable copy exists anywhere
   }

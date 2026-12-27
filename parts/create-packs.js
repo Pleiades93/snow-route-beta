@@ -103,8 +103,9 @@ const INSTREG_PREFIX = 'snowroute.v2.instreg.'; // one key per route: announceme
 function lsGetObj(key) { const o = parseJ(lsGet(key), {}); return (o && typeof o === 'object' && !Array.isArray(o)) ? o : {}; }
 /** @returns {Record<string,string>} */
 function instReg() { const all = lsGetObj(INSTREG_KEY);
-  for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i);
-    if (k && k.startsWith(INSTREG_PREFIX)) { const g = lsGet(k); if (typeof g === 'string' && g) all[k.slice(INSTREG_PREFIX.length)] = g; } }
+  try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i);
+    if (k && k.startsWith(INSTREG_PREFIX)) { const g = lsGet(k); if (typeof g === 'string' && g) all[k.slice(INSTREG_PREFIX.length)] = g; } } }
+  catch (e) { /* storage enumeration denied: the legacy map stands as the fallback, exactly as the guarded helpers behave */ }
   return all; }
 /** @param {string} id @param {string} gen @returns {void} */
 function instRegNote(id, gen) { // a verified replacement announces itself here at once, on its own key
