@@ -226,6 +226,8 @@ async function migratePack() { let migRelease = noop; // the move, honestly: onl
     for (const rq of await oc.keys()) { if (!want.has(rq.url)) { try { await oc.delete(rq.url); } catch (e) { pruneOk = false; /* a stray that will not delete is inert - the pack still serves the manifest; Beta 1.96 (SR-195-07): the failure is REPORTED in the status now, not swallowed - copies are the readiness question, the prune is maintenance */ } } } // Beta 1.183 (Codex P2, PR #21): the prune runs FIRST - obsolete entries counted toward the heal budget below could refuse every copy and return before this loop ever ran, leaving their space unreclaimable on every boot; freed space counts toward the budget
     // the budget binds here too: a copy crossing OFFLINE_PACK_CAP_BYTES counts as failed (flag unset, next boot retries)
     let failed = 0, migBytes = 0, unweighed = false; const sizeMap = packSizesLoad(); const liveUrls = new Set();
+    // mappedAtStart: the sizes a judging pass persisted BEFORE this one - this pass's own census learnings earn no skip
+    const mappedAtStart = new Set(sizeMap.keys());
     try { for (const req of await oc.keys()) { liveUrls.add(req.url); let sz = sizeMap.get(req.url);
       if (sz === undefined) { try { const r0 = await oc.match(req); if (r0) sz = (await r0.blob()).size; } catch (e) {} if (sz !== undefined) sizeMap.set(req.url, sz); }
       if (sz !== undefined) migBytes += sz; } } catch (e) {}
@@ -233,7 +235,8 @@ async function migratePack() { let migRelease = noop; // the move, honestly: onl
     for (const u of list) { // presence is not possession: an entry counts only when the shared assessment calls it usable
       const existing = await oc.match(u);
       let existingUsable = false;
-      if (existing) { try { existingUsable = (await assessPackBody(u, await existing.blob())) === 'usable'; } catch (e) { existingUsable = false; } } // an unreadable body is judged like any invalid one, never an abort
+      if (existing) { if (mappedAtStart.has(hrefOf(u))) existingUsable = true; // a mapped entry weighs from its persisted size with no body read: its judging pass already proved it
+        else { try { existingUsable = (await assessPackBody(u, await existing.blob())) === 'usable'; } catch (e) { existingUsable = false; } } } // an unreadable body is judged like any invalid one, never an abort
       if (existingUsable) continue;
       let exSz = 0, deleted = false;
       if (existing) { try { deleted = await oc.delete(u); } catch (e) {} exSz = sizeMap.get(hrefOf(u)) || 0;
@@ -251,7 +254,8 @@ async function migratePack() { let migRelease = noop; // the move, honestly: onl
     packSizesSave(sizeMap); // the sizes this pass learned ride to the next press, pruned to the pack's live keys
     if (failed > 0) return { ok: false, failed };
     for (const u of list) { const ocNow = await oc.match(u);
-      const ocOk = ocNow ? (await assessPackBody(u, await ocNow.blob())) === 'usable' : false;
+      // mapped entries verify from the same persisted proof, unmapped ones by their body
+      const ocOk = ocNow ? (mappedAtStart.has(hrefOf(u)) || (await assessPackBody(u, await ocNow.blob())) === 'usable') : false;
       if (!ocOk) { const tcHit = await tc.match(u); // the exemption: no pack entry at all and the only browsing copy proven invalid - nothing exists migration could land
         if (tcHit && (ocNow || (await assessPackBody(u, await tcHit.blob())) !== 'invalid')) return { ok: false, why: 'verify' }; } } // verify BEFORE the flag: a usable body, not merely a present key
     const flagOk = lsSet(PACKMIG_KEY, fp); // the flag write is checked: the fast path believes it, so an unpersisted flag must not report complete

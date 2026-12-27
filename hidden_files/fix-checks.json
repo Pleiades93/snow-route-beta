@@ -4,12 +4,12 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "2df5e02026c3c7b3928e9179e0ef462d6bcc00b3a8cd2e7389b6b1410728d41f",
+  "subset_sha256": "77462263d7fe11ab6f0ba2015a2cec895dcc1263acb873f153fb7a748989bf50",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "included": 2167
+   "included": 2169
   }
  },
  "checks": [
@@ -19396,6 +19396,24 @@
    "fix_id": "repair-plan-1347-rework",
    "id": "repair1347-rework-migrate-verify-usable",
    "pattern": "if (tcHit && (ocNow || (await assessPackBody(u, await tcHit.blob())) !== 'invalid')) return { ok: false, why: 'verify' }; }",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-27",
+   "file": "parts/app5.js",
+   "fix": "Beta 1.347 rework (offline-e2e E26c, red in the original CI run too): migratePack's copy loop skips the body read for an entry whose size a judging pass persisted before this pass (mappedAtStart). The round's rewrite body-judged every existing entry in both loops, so a full pass over a fully mapped pack weighed everything twice (892 entries, 1784 blob reads), breaking the Beta 1.312 contract E26c pins. Sizes this pass's own census learns earn no skip - they were weighed, not judged (proof-audit-03's replacement scenarios guard that side).",
+   "fix_id": "repair-plan-1347-rework",
+   "id": "repair1347-rework-migrate-mapped-skip",
+   "pattern": "if (mappedAtStart.has(hrefOf(u))) existingUsable = true;",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-27",
+   "file": "parts/app5.js",
+   "fix": "Beta 1.347 rework (offline-e2e E26c): migratePack's verify likewise accepts a pre-mapped entry from its persisted size and body-judges only unmapped entries, so the fully mapped full pass weighs nothing end to end.",
+   "fix_id": "repair-plan-1347-rework",
+   "id": "repair1347-rework-migrate-verify-mapped",
+   "pattern": "mappedAtStart.has(hrefOf(u)) || (await assessPackBody(u, await ocNow.blob())) === 'usable'",
    "type": "grep_present"
   }
  ]

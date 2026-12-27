@@ -101,7 +101,12 @@ no longer seats out a pack that exists only in memory. And
 pack migration's completion check exempts one case: an
 entry absent from the pack whose only browsing-cache copy
 is proven invalid cannot block completion, since only a
-fresh download can cure it.
+fresh download can cure it. Pack migration also honours
+the size map again: an entry whose size an earlier judging
+pass persisted is counted from that record without
+re-reading its body, in the copy loop and the completion
+check alike; only entries with no persisted size are
+body-judged, as the repair round designed.
 
 CI determinism round (2026-12-26) - Beta 1.346 bounds the
 Settings update check's version probe (parts/app4.js,
