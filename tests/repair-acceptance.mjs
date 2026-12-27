@@ -546,7 +546,8 @@ function makePhotosWorld(shared, shouldFault) {
     const restoreInFlight = false;
     let notes = {}, notesAside = {}, history = [];
     const phDelCalls = [];
-    const phDel = async id => { phDelCalls.push(id); photoStore.delete(id); return true; };
+    let phDelHook = null;
+    const phDel = async id => { phDelCalls.push(id); if (phDelHook) phDelHook(id); photoStore.delete(id); return true; };
     const phGetAll = async () => new Map([...photoStore.entries()].map(([id, blob]) => [id, blob]));
     ${section('app1', 'function lsGet(', '\n')}
     ${section('app1', 'function lsSet(', '\n')}
@@ -566,7 +567,7 @@ function makePhotosWorld(shared, shouldFault) {
     ${photoMachinerySeg()}
     ${section('app3', 'async function deleteLivePhoto(')}
     return { del: deleteLivePhoto, recover: recoverPhotoOps, reclaim: runPhotoReclaim, LS, phDelCalls,
-      packs: ROUTE_PACKS, setRefreshHook: fn => { refreshHook = fn; },
+      packs: ROUTE_PACKS, setRefreshHook: fn => { refreshHook = fn; }, setPhDelHook: fn => { phDelHook = fn; },
       setStoreComplete: v => { upStoreComplete = v; },
       setNotes: o => { notes = o; }, getNotes: () => notes };
   `);
@@ -670,6 +671,15 @@ test('P2.5 a fresh restore lease defers reclamation; an expired one does not', a
   shared.slots.set('snowroute.v2.restorelease', String(Date.now() - 121000)); // the lease expired: a crashed restore never blocks reclamation forever
   await w.reclaim(true);
   assert.equal(shared.photoStore.has('staged'), false, 'once the lease expires the ownerless file is reclaimed');
+  // a lease landing MID-LOOP stops the remaining deletions
+  const s2 = seededPhotos(() => () => false);
+  s2.shared.photoStore.set('gone1', new Blob(['x']));
+  s2.shared.photoStore.set('kept2', new Blob(['x']));
+  s2.shared.slots.set('snowroute.v2.photoorphans', JSON.stringify(['gone1', 'kept2']));
+  s2.w.setPhDelHook(() => { s2.shared.slots.set('snowroute.v2.restorelease', String(Date.now())); });
+  await s2.w.reclaim(true);
+  assert.equal(s2.shared.photoStore.has('gone1'), false, 'the file judged before the lease landed was already reclaimed');
+  assert.equal(s2.shared.photoStore.has('kept2'), true, 'no further file is deleted once the lease lands');
 });
 
 test('P2.4 the sweep refreshes the route inventory first: a route created after boot keeps its photos', async () => {

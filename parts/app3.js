@@ -909,18 +909,20 @@ let photoReclaimRunning = false;
   try {
     await recoverPhotoOps(); // pending operations resolve before any file is judged
     if (sweep) { await refreshPickerFromStore(); if (!upStoreComplete) return; } // the sweep judges from a CURRENT inventory: a route another tab created since boot is listed and scanned first
-    const leaseAt = +(lsGet(RESTORE_LEASE_KEY) || 0);
-    if (leaseAt && Date.now() - leaseAt < 120000) return; // a restore in another tab is staging photos whose references have not landed: nothing is reclaimed under its lease
+    const leaseLive = () => { const at = +(lsGet(RESTORE_LEASE_KEY) || 0); return !!at && Date.now() - at < 120000; };
+    if (leaseLive()) return; // a restore in another tab is staging photos whose references have not landed: nothing is reclaimed under its lease
     /** @type {Map<string,Blob>|null} */ let all = null;
     if (sweep) { all = await phGetAll(); if (!all) return; } // the inventory is taken FIRST: a file attached after it is never targeted this round
     const owners = await photoOwnersScan();
     if (!owners) return; // an incomplete scan defers everything: nothing is deleted on partial evidence
     const owners2 = await photoOwnersScan(); // ownership is proven twice, back to back: a reference persisted between the scans keeps its file
     if (!owners2) return;
+    if (leaseLive()) return; // a restore that began during the scans holds the same lease: the judgement restarts next run
     const targets = new Set(photoOrphanQueue());
     if (all) for (const id of all.keys()) targets.add(id); // the boot sweep judges every stored file, not just the queued ones
     const done = /** @type {string[]} */ ([]);
-    for (const id of targets) { if (!owners.has(id) && !owners2.has(id)) { if (await phDel(id)) done.push(id); } }
+    for (const id of targets) { if (leaseLive()) break; // a lease landing mid-loop stops the deletions: files already gone were judged before it existed
+      if (!owners.has(id) && !owners2.has(id)) { if (await phDel(id)) done.push(id); } }
     if (done.length) { const left = photoOrphanQueue().filter(id => !done.includes(id));
       if (left.length) { if (!lsSet(PHOTO_ORPHANS_KEY, JSON.stringify(left))) { /* the unpruned queue is re-judged next run */ } } else lsDel(PHOTO_ORPHANS_KEY); }
   } finally { photoReclaimRunning = false; }

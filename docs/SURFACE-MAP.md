@@ -49,7 +49,8 @@ cross-tab witness reconciles only against a fresh store read,
 and photo reclamation defers while the route inventory is
 incomplete; the sweep inventories files before scanning and
 proves ownership twice, refreshes the route inventory from
-the store first, defers to any tab's fresh restore lease,
+the store first, defers to any tab's fresh restore lease
+(re-checked after the scans and before every deletion),
 and runs 8 s after boot so it never
 contends with the intro), durable
 photo-delete operations with a global ownership reclaimer,
