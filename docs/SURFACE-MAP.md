@@ -58,7 +58,8 @@ contends with the intro), durable
 photo-delete operations with a global ownership reclaimer,
 the GPS recording decision (display smoothing unchanged;
 a confirmed displacement opens its segment at the candidate
-fix itself, and sustained fast travel keeps recording), and
+fix itself, plausible-speed travel commits outright at any
+radius, and sustained fast travel keeps recording), and
 the offline pack assessment (the download completion line now
 also names refreshed vs kept-from-before counts, in the same
 line and style; the download also refuses a response declared

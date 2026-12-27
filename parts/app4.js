@@ -797,6 +797,7 @@ const RESTORE = {
     PERSIST.fenceUp(); // the fence rises before the snapshot: a flush landing unfenced writes records rollback would silently discard
     // failure exits end here: fence down, flags re-armed - fenced work lives only in memory until flushed
     const leaseTok = takePhotoLease(); // this restore's lease: only its owner releases it, and overlapping restores hold theirs beside it
+    if (!leaseTok) { PERSIST.fenceDown(); showBanner('Restore failed', 'The restore could not be protected while saving'); return; } // no landed lease, no staging: the photos would be unprotected
     const clearRestoreLease = () => { releasePhotoLease(leaseTok); };
     const restoreFenceDown = () => { clearRestoreLease(); PERSIST.fenceDown(); markDirty('trail'); markDirty('sess'); markDirty('aux'); markDirty('primary'); markDirty('fixlog'); };
     const snap = /** @type {Record<string,any>} */ ({}); let snapOk = true;

@@ -851,8 +851,7 @@ const RESTORE_LEASE_KEY = 'snowroute.v2.restorelease'; // photo writes in flight
 function takePhotoLease() { const tok = Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
   const v = parseJ(lsGet(RESTORE_LEASE_KEY), null); const map = (v && typeof v === 'object' && !Array.isArray(v)) ? v : {};
   map[tok] = Date.now();
-  if (!lsSet(RESTORE_LEASE_KEY, JSON.stringify(map))) { /* a failed lease write leaves this writer unprotected: its own fences still stand */ }
-  return tok; }
+  return lsSet(RESTORE_LEASE_KEY, JSON.stringify(map)) ? tok : ''; } // no landed lease, no token: the caller must not stage unprotected
 /** @param {string} tok @returns {void} */
 function releasePhotoLease(tok) { const v = parseJ(lsGet(RESTORE_LEASE_KEY), null); if (!v || typeof v !== 'object' || !(tok in v)) return;
   delete v[tok]; if (Object.keys(v).length) { if (!lsSet(RESTORE_LEASE_KEY, JSON.stringify(v))) { /* a lingering entry expires on its own: the sweep judges freshness, never presence */ } } else lsDel(RESTORE_LEASE_KEY); }
@@ -978,6 +977,7 @@ async function landPhoto(n, file) { // store first, ref second: a ref never poin
   if (!blob) { showBanner('Photo not saved', 'The picture could not be prepared'); return false; }
   const id = newPhotoId();
   const leaseTok = takePhotoLease(); // the bytes land before their reference: reclamation defers while this attachment is in flight
+  if (!leaseTok) { showBanner('Photo not saved', 'The picture could not be protected while saving'); return false; }
   if (!(await phPut(id, blob))) { releasePhotoLease(leaseTok); showBanner('Photo not saved', 'The picture is not on this phone'); return false; }
   if (notes !== homeNotes || runStart !== homeRun) { releasePhotoLease(leaseTok); showBanner('Photo not saved', 'The route or clean changed while the photo was saving');
     return false; } // the file stays as unreferenced bytes; the ref never lands in another route or clean
@@ -2188,8 +2188,8 @@ function acceptFix(pos) {
           if (dtA > 0) { recUnc = false; commit(); }
           else { lastGood = { ll, at: now }; lastGoodAcc = acc; } // a stale-stamped fix at the anchor confirms the position; it never rewinds the measurement clock
         }
-        else if (recUnc || dA > GPS_JUMP_M || (dtA >= GPS_CONFIRM_MS && dA * 1000 > GPS_SPEED_MPS * dtA) || (dtA >= GPS_GAP_MS && dA > envelope)) {
-          recCand = { ll, stamp, acc }; recUnc = true; pending = true; } // displacement under doubt, past the radius, at impossible speed over a measurable interval, or across a gap must prove itself
+        else if (recUnc || (dtA >= GPS_CONFIRM_MS && dA * 1000 > GPS_SPEED_MPS * dtA) || (dtA >= GPS_GAP_MS && dA > envelope)) {
+          recCand = { ll, stamp, acc }; recUnc = true; pending = true; } // displacement under doubt, at impossible speed, or across a gap must prove itself
         else commit();
       }
     }
