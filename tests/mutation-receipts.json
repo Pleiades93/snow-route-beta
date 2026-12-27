@@ -12381,6 +12381,18 @@
    "red": "H1 red with five neighbours (16/22), observed under the r1 pin on identical check logic",
    "green": "drive154 22/22 on the final tree",
    "issued": "2026-12-27 repair-plan rework 2"
+  },
+  {
+   "id": "repair1347-rework2-drive226-scrub-mutation",
+   "check": "tests/browser/drive226.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive226.mjs": "dabd6ff19e454c4c4e1017178329443d92d75463bf97b8150e7f4edcc41b729c"
+   },
+   "mutation": "the sheet transition duration cut from 420 ms to 200 ms in parts/head.html (--anim-dur), page re-assembled",
+   "red": "F2, F3 and F9 red: the scrubber reads the shortened duration and curve (dur 200) - the widened catch still convicts a real curve change (11/14)",
+   "green": "drive226 14/14 idle and under host CPU load on the restored tree; mutation reverted and parts/head.html sha256-verified identical",
+   "issued": "2026-12-27 repair-plan rework 2"
   }
  ]
 }
