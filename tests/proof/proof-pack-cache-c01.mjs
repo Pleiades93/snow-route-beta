@@ -115,7 +115,7 @@ class FakeCache {
   norm(u) { return new URL(typeof u === 'string' ? u : u.url).href; }
   async put(u, res) { opsLog.push(['put', this.norm(u)]); this.map.set(this.norm(u), res); }
   async match(u) { return this.map.get(this.norm(u)); }
-  async delete(u) { return this.map.delete(this.norm(u)); }
+  async delete(u) { if (failDeleteFor && this.norm(u) === failDeleteFor) throw new Error('rig: delete fails'); return this.map.delete(this.norm(u)); }
   async keys() { return [...this.map.keys()].map(url => ({ url })); }
 }
 const stores = new Map();
@@ -138,7 +138,7 @@ const LIST = [A, G, C];
 
 const lsWrites = [];
 const lsDels = []; let failSizeSave = false;
-const opsLog = []; let storedMapRaw = null; let failBlobFor = null;
+const opsLog = []; let storedMapRaw = null; let failBlobFor = null; let failDeleteFor = null;
 const callOrder = [];
 const harness = { click: null };
 const elements = {
@@ -336,6 +336,27 @@ async function runScenario(stored, seeds = [A, G, ORPHAN]) {
   try { readBack = (await standingA.blob()).size; } catch (e) { readBack = -1; }
   check('the same-size readable replacement lands: only the delta was charged, so the cap never refused it', readBack === 1000);
   storedMapRaw = null; failBlobFor = null;
+}
+
+// Scenario 9 (1.347, Codex round 13): an invalid entry whose deletion FAILS keeps its weight in the budget
+{
+  stores.clear();
+  const pack = await fakeCaches.open('snowroute-offline-v1');
+  const htmlBody = { size: 1000, clone() { return htmlBody; }, async blob() { return new Blob(['<html>' + 'x'.repeat(987) + '</html>']); } };
+  await pack.put(A, htmlBody); // a 1000-byte maintenance page (cap 1200): invalid, and this press cannot delete it
+  await pack.put(G, makeResponse(SIZES[new URL(G).href]));
+  storedMapRaw = JSON.stringify({ [new URL(A).href]: 1000, [new URL(G).href]: 50 });
+  failDeleteFor = new URL(A).href;
+  failBlobFor = new URL(A).href; // the refresh of A also fails: the invalid body stays
+  lsWrites.length = 0; lsDels.length = 0; callOrder.length = 0; elements.xPreStat.textContent = '';
+  sandbox.preloadRunning = false;
+  sandbox.upGetAll = async () => ({ 'route-a': { __tiles: [A, G, C] } });
+  opsLog.length = 0;
+  await harness.click();
+  const remaining = (await pack.keys()).map(r => r.url);
+  check('the undeletable invalid entry remains stored', remaining.includes(new URL(A).href));
+  check('its weight still binds the budget: the 200-byte newcomer is not stored past the cap', !remaining.includes(new URL(C).href));
+  storedMapRaw = null; failBlobFor = null; failDeleteFor = null;
 }
 
 if (failures > 0) process.exit(1);

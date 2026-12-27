@@ -11853,6 +11853,30 @@
    "red": "scenario 7's persistence checks fail on the round-7 head: the retained unreadable weight lived only in the press-local keptSizes map, never reached the persisted size map, and the next press charged nothing for the still-stored body; the proof also crashes on the original baseline (assessPackBody extraction absent)",
    "green": "proof-pack-cache-c01 passes in full on the repaired tree, scenarios 7 and 8 included, with the retained weight persisting across presses",
    "issued": "2026-12-26 repair-plan-1347 receipts refresh 11"
+  },
+  {
+   "id": "repair1347-c01-budget-historical-r4",
+   "check": "tests/proof/proof-pack-cache-c01.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/proof/proof-pack-cache-c01.mjs": "e3293179c9cb8d0fc6afa5d58310d5f5bc62f35210d964e3b985404fa6d3ac88"
+   },
+   "mutation": "the current proof file run against the round-12 head (7d167d6c, fetched from the PR branch)",
+   "red": "scenario 9 fails on the round-12 head: an invalid entry whose deletion throws was dropped from the budget while its body stayed stored, so the newcomer was stored past the cap; the proof also crashes on the original baseline (assessPackBody extraction absent)",
+   "green": "proof-pack-cache-c01 passes in full on the repaired tree, scenarios 7, 8 and 9 included",
+   "issued": "2026-12-26 repair-plan-1347 receipts refresh 12"
+  },
+  {
+   "id": "repair1347-session-integrity-historical",
+   "check": "tests/session-integrity.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/session-integrity.mjs": "4143af394241eeb40b81433e7ce3508d63869de8f62f03e01d6432dd5c260fc3"
+   },
+   "mutation": "the current suite file run against the round-12 head (7d167d6c, fetched from the PR branch)",
+   "red": "the new substitution test fails on the round-12 head: a resident copy with nonempty but undecodable bytes was judged valid by size alone and offered as a substitution (kept 1, missing 0) for a photo no device could display",
+   "green": "tests/session-integrity.mjs passes in full on the repaired tree, including the decodability test (missing 1, kept 0)",
+   "issued": "2026-12-26 repair-plan-1347 receipts refresh 12"
   }
  ]
 }

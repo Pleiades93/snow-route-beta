@@ -56,7 +56,10 @@ never weighed as a map file; the 250 MB budget now counts a
 retained unreadable entry at its persisted weight (the
 weight itself persists across presses, and
 replacing one charges only the size delta), and
-migration stops charging for an entry it just deleted).
+migration stops charging for an entry it just deleted;
+an invalid entry whose deletion fails keeps its weight,
+and a backup photo counts as kept on the phone only when
+the phone can actually decode it).
 
 CI determinism round (2026-12-26) - Beta 1.346 bounds the
 Settings update check's version probe (parts/app4.js,

@@ -140,6 +140,23 @@ test('unreadable and empty local photo copies are judged distinctly for the rest
   assert.equal(warnings.length,0);
 });
 
+test('a resident copy that cannot be decoded is never offered as a substitution', async () => {
+  const calls = [], warnings = [], text = {value:'{"id":"paste"}'};
+  const code = section(4,'let restoreInFlight = false;', "$('xImp').addEventListener") + section(4,'function photoRecordUsable(', 'async function buildBackupPackage');
+  const FAILED = {};
+  let seq = 0;
+  const api = Function('$','PERSIST','showBanner','zipRead','restoreBackup','backupPhotoIds','phGet','UP_READ_FAILED','decodePhoto','newPhotoId','showConfirm',code+';return {importBackup}')(
+    ()=>text,{fenced:()=>false},(...args)=>warnings.push(args),async file=>file.members,
+    async (obj,photos,missing,kept)=>calls.push([obj.id,missing,kept]),obj=>obj.ids || [],
+    async id=> id === 'badjpeg' ? {id, blob:new Blob(['BAD'])} : null, FAILED,
+    async b => { if (!b || !b.size) return null; const t = await b.text(); return t === 'BAD' ? null : {src:{}}; }, () => 'newid-' + (++seq), o => o.onDanger());
+  const pkg = (id,ids) => { const f = new Blob(['PK']);
+    f.members = new Map([['snowroute-backup.json',new Blob([JSON.stringify({id,ids})])]]); return f; };
+  await api.importBackup(pkg('z2',['badjpeg']));
+  assert.deepEqual(calls,[['z2',1,0]]); // missing (1), kept (0): the undecodable resident copy is not a substitution
+  assert.equal(warnings.length,0);
+});
+
 test('the backup reader refuses a package with a repeated member name', async () => {
   const source = readFileSync('parts/app4.js','utf8');
   const table = source.slice(source.indexOf('const ZIP_CRC_TABLE'), source.indexOf('function zipCrc('));

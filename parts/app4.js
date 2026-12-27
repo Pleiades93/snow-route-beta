@@ -222,7 +222,8 @@ async function planRestorePhotos(members, referenced) { // the photo decision, b
     const inc = members.get(id);
     const incOk = inc ? await photoBlobUsable(inc) : false;
     const local = await phGet(id);
-    const localState = local === UP_READ_FAILED ? 'unknown' : (local === null ? 'absent' : (photoRecordUsable(local) ? 'valid' : 'broken'));
+    const localOk = (local && local !== UP_READ_FAILED && photoRecordUsable(local)) ? await photoBlobUsable(/** @type {any} */ (local).blob) : false; // a resident copy counts only if this device can decode it
+    const localState = local === UP_READ_FAILED ? 'unknown' : (local === null ? 'absent' : (localOk ? 'valid' : 'broken'));
     if (incOk && inc) {
       if (localState === 'valid' && await blobsEqual(inc, /** @type {any} */ (local).blob)) continue; // identical bytes: reuse the local file, references keep their id
       if (localState === 'absent') { staged.set(id, inc); recovered.add(id); continue; } // no local file at all: the recovered copy takes the original id, so resident references heal as they stand
@@ -1062,7 +1063,9 @@ $('xPre').addEventListener('click', async ev => {
       let verdict = 'unreadable', sz0 = storedSizes.get(req.url);
       try { const r0 = await packCache.match(req); if (r0) { const b0 = await r0.blob(); verdict = await assessPackBody(req.url, b0);
         if (verdict === 'usable') sz0 = b0.size; } } catch (e) {} // a usable body is re-measured in hand: it outranks the persisted map
-      if (verdict === 'invalid') { try { await packCache.delete(req.url); } catch (e) {} continue; }
+      if (verdict === 'invalid') { let gone = false; try { gone = await packCache.delete(req.url); } catch (e) {}
+        if (gone) continue;
+        if (sz0 !== undefined) { packBytes += sz0; keptSizes.set(req.url, sz0); } continue; } // a failed delete leaves the body stored: it keeps its weight and stays a refresh target
       if (sz0 !== undefined) packBytes += sz0; // an unreadable entry keeps its persisted weight in the budget: its body still occupies the cache
       if (verdict === 'usable' && sz0 !== undefined) packSizes.set(req.url, sz0);
       else if (verdict === 'unreadable' && sz0 !== undefined) keptSizes.set(req.url, sz0); } } catch (e) {} }
