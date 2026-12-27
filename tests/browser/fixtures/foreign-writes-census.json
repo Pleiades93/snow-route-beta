@@ -17,7 +17,7 @@
   "totals": {
     "expressions": 28,
     "member": 31,
-    "storage": 64,
+    "storage": 65,
     "idb": 2,
     "byFile": {
       "app1.js": {
@@ -851,6 +851,13 @@
       "file": "app5.js",
       "fn": "migratePack",
       "name": "storage:PACKMIG_KEY",
+      "owner": "app1.js",
+      "occ": 1
+    },
+    {
+      "file": "app5.js",
+      "fn": "packProofSave",
+      "name": "storage:PACKPROOF_KEY",
       "owner": "app1.js",
       "occ": 1
     },

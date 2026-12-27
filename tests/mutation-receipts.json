@@ -12165,6 +12165,54 @@
    "red": "R1.15 fails: 'its own save does not read back as a foreign revision move' (32 pass / 1 fail)",
    "green": "33/33 pass with loadRouteState adopting routeKeys(id).rev and slotRevisionMoved reading LS.rev",
    "issued": "2026-12-27 repair-plan rework 2"
+  },
+  {
+   "id": "repair1347-rework2-acceptance-packproof-mutation",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/repair-acceptance.mjs": "a9cb52cce76284c9a47d85360ca1a06bde6b06ff330ed0401822620aaccba323"
+   },
+   "mutation": "the pack-proof fix reverted: migratePack trusting the persisted size map again (mappedAtStart), no packproof set, flag key back at packmig",
+   "red": "R3.2 fails: 'the unproven entry was assessed, found invalid and healed from the browsing cache' - migration reports ok and writes its flag over a size-mapped maintenance page (33 pass / 1 fail)",
+   "green": "34/34 pass with proof-based skips in migration and the weigh pass",
+   "issued": "2026-12-27 repair-plan rework 2"
+  },
+  {
+   "id": "repair1347-rework2-proof-audit03-env-r2",
+   "check": "tests/proof/proof-audit-03.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-audit-03.mjs": "230d6a76dd377aa67114e323f23cc3c44f8592b4ce8bba9fe9e56fe0746357c5"
+   },
+   "mutation": "migratePack's prune delete stubbed to a no-op in parts/app5.js (the proof's env worlds gained the packProofLoad/packProofSave/PACKPROOF_KEY stubs the proof-separated migration now requires)",
+   "red": "first scenario's deep-equal fails: the verified orphan survives the migration",
+   "green": "all scenarios pass on the restored tree (proofs 132/132); mutation reverted, parts/app5.js sha256-verified",
+   "issued": "2026-12-27 repair-plan rework 2"
+  },
+  {
+   "id": "repair1347-rework2-proof-c01-env-r2",
+   "check": "tests/proof/proof-pack-cache-c01.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-pack-cache-c01.mjs": "b5ec813e9cab153e728764c2faba197f762679edff5481a175197f51fb6ae742"
+   },
+   "mutation": "the Download press's prune gate dropped in parts/app4.js (pruneProven condition removed, prune runs unproven)",
+   "red": "4 FAIL lines: orphans outside the manifest are deleted on unproven registrations (legacy route, failed store read, stored route scenarios)",
+   "green": "all scenarios pass on the restored tree (proofs 132/132); mutation reverted, parts/app4.js sha256-verified",
+   "issued": "2026-12-27 repair-plan rework 2"
+  },
+  {
+   "id": "repair1347-rework2-proof-c01-env-r3",
+   "check": "tests/proof/proof-pack-cache-c01.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-pack-cache-c01.mjs": "405dc5055e4dc287d8bfbcfb3b236a38e660c1e612ca9de23969c1b9a7956a73"
+   },
+   "mutation": "re-observation after a comment trim on the final file: the Download press's prune gate dropped in parts/app4.js (pruneProven condition removed)",
+   "red": "4 FAIL lines: orphans outside the manifest deleted on unproven registrations (observed under the r2 pin on identical scenario logic)",
+   "green": "all scenarios pass on the final tree (proofs 132/132)",
+   "issued": "2026-12-27 repair-plan rework 2"
   }
  ]
 }

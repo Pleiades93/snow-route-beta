@@ -1119,24 +1119,24 @@ $('xPre').addEventListener('click', async ev => {
     let packCache = null; try { packCache = await caches.open('snowroute-offline-v1'); } catch (e) { packCache = null; }
     let done = 0, nextU = 0;
     // budgeted at its only write path: weigh stored files per URL first, so re-downloads replace weight, never double-count
-    let capHit = false, packBytes = 0; const packSizes = new Map(); const storedSizes = packSizesLoad();
-    if (packCache) { try { for (const req of await packCache.keys()) { // the weigh pass: a mapped entry weighs from its persisted size; only an unmapped entry is body-judged
-      let sz0 = storedSizes.get(req.url);
-      if (sz0 !== undefined) { packSizes.set(req.url, sz0); packBytes += sz0; continue; }
+    let capHit = false, packBytes = 0; const packSizes = new Map(); const storedSizes = packSizesLoad(); const storedProof = packProofLoad(); const heldProof = new Set(storedProof);
+    if (packCache) { try { for (const req of await packCache.keys()) { // the weigh pass: a proven entry weighs from its persisted size; anything else is body-judged
+      let sz0 = storedSizes.get(req.url); let charged = 0;
+      if (sz0 !== undefined) { packSizes.set(req.url, sz0); packBytes += sz0; charged = sz0; if (storedProof.has(req.url)) continue; }
       let verdict = 'unreadable';
       try { const r0 = await packCache.match(req); if (r0) { const b0 = await r0.blob(); verdict = await assessPackBody(req.url, b0);
         if (verdict === 'usable' || verdict === 'invalid') sz0 = b0.size; } } catch (e) {}
       if (verdict === 'invalid') { let gone = false; try { gone = await packCache.delete(req.url); } catch (e) {}
-        if (gone) continue;
-        if (sz0 !== undefined) { packSizes.set(req.url, sz0); packBytes += sz0; } continue; } // an entry whose deletion failed stays cached, so its weight stays charged until a deletion lands
-      if (verdict === 'usable' && sz0 !== undefined) { packSizes.set(req.url, sz0); packBytes += sz0; } } } catch (e) {} }
+        if (gone) { if (charged) { packSizes.delete(req.url); packBytes -= charged; } continue; }
+        if (!charged && sz0 !== undefined) { packSizes.set(req.url, sz0); packBytes += sz0; } continue; } // an entry whose deletion failed stays cached: its weight stays charged, but it earns no proof
+      if (verdict === 'usable') { heldProof.add(req.url); if (!charged && sz0 !== undefined) { packSizes.set(req.url, sz0); packBytes += sz0; } } } } catch (e) {} }
     // prune what the manifest no longer names: orphans' weighed bytes otherwise block later downloads
     if (packCache && pruneProven) { const want = new Set(list.map(hrefOf));
     try { for (const req of await packCache.keys()) { if (!want.has(req.url)) { try { if (await packCache.delete(req.url)) { packBytes -= packSizes.get(req.url) || 0;
     packSizes.delete(req.url);
     } } catch (e) {} } } } catch (e) {} } // the prune runs only under the pruneProven gate computed above the manifest: an unproven registration read preserves the cache whole
-    // a retry fetches only census-missing entries; a complete pack's press stays the full refresh
-    const missing = list.filter(u => !packSizes.has(hrefOf(u)));
+    // a retry fetches only entries without a usability proof; a complete pack's press stays the full refresh
+    const missing = list.filter(u => !heldProof.has(hrefOf(u)));
     const targets = missing.length ? missing : list;
     done = list.length - targets.length; // entries already held count toward the progress below from the start
     // the count sweeps up to the real number (30ms easing): workers finish in clusters, so per-200 repaints leapt
@@ -1168,6 +1168,7 @@ $('xPre').addEventListener('click', async ev => {
         } catch (e) { if (dSz > 0) packBytes -= dSz;
         } } } } } catch (e) { /* a failed write releases its reservation; failures never confirm */ } clearTimeout(to); }; // one stalled file gives up at 30 s
     if (packCache) lsDel(PACKSIZE_KEY); // the refresh replaces bodies from here: the persisted map must not outlive a termination mid-refresh
+    if (packCache) lsDel(PACKPROOF_KEY); // proof drops with the sizes, for the same reason
     const preWorker = async () => { while (nextU < targets.length && !capHit) { const u = targets[nextU++]; await preFetch(u); done++; } }; // five at a time: one at a time was the slowest wait; a cap stop ends workers too
     await Promise.all([preWorker(), preWorker(), preWorker(), preWorker(), preWorker()]);
     clearInterval(sweep); shown = done; paint();
@@ -1185,6 +1186,7 @@ $('xPre').addEventListener('click', async ev => {
     if (activeRoute) { const sub = packTileUrls(activeRoute); const confSet = new Set(confirmed); routeTotal = sub.size; routeSaved = 0; for (const u of sub) if (confSet.has(u)) routeSaved++; }
     lsSet(LS.pre, JSON.stringify({ at: Date.now(), saved, total: list.length, routeSaved, routeTotal })) /* write-safe: historical only, never proves current coverage */;
     if (packCache) packSizesSave(packSizes); // the press's weighed sizes persist for the next press (live keys only, by construction above)
+    if (packCache) packProofSave(new Set(confirmed.map(u => hrefOf(u)))); // and its proof: only bodies the completion census assessed usable
     const outcomeBits = []; if (refreshed) outcomeBits.push(refreshed + ' refreshed'); if (retained) outcomeBits.push(retained + ' kept from before'); if (saved < list.length) outcomeBits.push((list.length - saved) + ' still unavailable');
     st.textContent = capHit ? 'Offline maps: saved ' + saved + ' of ' + list.length + ' files. Stopped at the ' + fmtStoreSize(OFFLINE_PACK_CAP_BYTES) + ' storage limit'
       : 'Offline maps: saved ' + saved + ' of ' + list.length + ' files' + (outcomeBits.length ? ' (' + outcomeBits.join(', ') + ')' : ''); // a cap stop reports the confirmed count plus the reason; a partial pack is a disclosed state

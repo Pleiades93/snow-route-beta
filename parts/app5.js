@@ -169,7 +169,7 @@ const prev = packWriteChain; packWriteChain = prev.then(() => held); await prev;
 function packMigFingerprint(list) { // the flag is a fingerprint of the manifest it certifies: a changed list means the full pass runs again
   let h = 0; const s = list.join('\n');
   for (let i = 0; i < s.length; i++) { h = ((h << 5) - h + s.charCodeAt(i)) | 0; }
-  return 'v1:' + list.length + ':' + (h >>> 0).toString(36);
+  return 'v2:' + list.length + ':' + (h >>> 0).toString(36); // v2: pre-1.347 flags could certify a pack on sizes alone; the bump retires them
 }
 /** @param {Iterable<string>} urls @returns {string} */
 function packCensusFingerprint(urls) { return packMigFingerprint([...urls].sort()); } // a stored pack's key-set fingerprint: the manifest fingerprint of the sorted set, so set equality is one string compare
@@ -183,6 +183,12 @@ function packSizesLoad() {
 /** @param {Map<string, number>} m @returns {void} */
 function packSizesSave(m) { const o = /** @type {Record<string, number>} */ ({}); for (const [k, v] of m) o[k] = v;
   if (!lsSet(PACKSIZE_KEY, JSON.stringify(o))) lsDel(PACKSIZE_KEY); } // a failed write deletes the map: stale sizes would be trusted, absent ones only cost a re-weigh
+const PACKPROOF_KEY = 'snowroute.v5.packproof'; // urls whose bodies a judging pass assessed usable: a persisted size is never proof
+/** @returns {Set<string>} */
+function packProofLoad() { const raw = parseJ(lsGet(PACKPROOF_KEY), null); const s = new Set();
+  if (Array.isArray(raw)) for (const k of raw) if (typeof k === 'string') s.add(k); return s; }
+/** @param {Set<string>} s @returns {void} */
+function packProofSave(s) { if (!lsSet(PACKPROOF_KEY, JSON.stringify([...s]))) lsDel(PACKPROOF_KEY); } // a failed write deletes the set: stale proof would be trusted, absent proof only costs an assessment
 /** @returns {boolean} */
 function anyPreloadRecord() { // ever downloaded under any route? Every route's own record is the test; the active route's alone misses others
   return ROUTE_PACKS.some(p => !!parseJ(lsGet(routeKeys(/** @type {string} */ (p.id)).pre), null));
@@ -226,18 +232,19 @@ async function migratePack() { let migRelease = noop; // the move, honestly: onl
     for (const rq of await oc.keys()) { if (!want.has(rq.url)) { try { await oc.delete(rq.url); } catch (e) { pruneOk = false; /* a stray that will not delete is inert - the pack still serves the manifest; Beta 1.96 (SR-195-07): the failure is REPORTED in the status now, not swallowed - copies are the readiness question, the prune is maintenance */ } } } // Beta 1.183 (Codex P2, PR #21): the prune runs FIRST - obsolete entries counted toward the heal budget below could refuse every copy and return before this loop ever ran, leaving their space unreclaimable on every boot; freed space counts toward the budget
     // the budget binds here too: a copy crossing OFFLINE_PACK_CAP_BYTES counts as failed (flag unset, next boot retries)
     let failed = 0, migBytes = 0, unweighed = false; const sizeMap = packSizesLoad(); const liveUrls = new Set();
-    // mappedAtStart: the sizes a judging pass persisted BEFORE this one - this pass's own census learnings earn no skip
-    const mappedAtStart = new Set(sizeMap.keys());
+    // proofAtStart: bodies a judging pass assessed usable before this one; this pass's own learnings earn no skip
+    const proofAtStart = packProofLoad(); const provenNow = new Set();
     try { for (const req of await oc.keys()) { liveUrls.add(req.url); let sz = sizeMap.get(req.url);
       if (sz === undefined) { try { const r0 = await oc.match(req); if (r0) sz = (await r0.blob()).size; } catch (e) {} if (sz !== undefined) sizeMap.set(req.url, sz); }
       if (sz !== undefined) migBytes += sz; } } catch (e) {}
     lsDel(PACKSIZE_KEY); // the heal replaces bodies from here: the persisted map must not outlive a termination mid-heal
+    lsDel(PACKPROOF_KEY); // proof drops with the sizes, for the same reason
     for (const u of list) { // presence is not possession: an entry counts only when the shared assessment calls it usable
       const existing = await oc.match(u);
       let existingUsable = false;
-      if (existing) { if (mappedAtStart.has(hrefOf(u))) existingUsable = true; // a mapped entry weighs from its persisted size with no body read: its judging pass already proved it
+      if (existing) { if (proofAtStart.has(hrefOf(u))) existingUsable = true; // a proven entry skips its body read: a judging pass already assessed it - a persisted size alone proves nothing
         else { try { existingUsable = (await assessPackBody(u, await existing.blob())) === 'usable'; } catch (e) { existingUsable = false; } } } // an unreadable body is judged like any invalid one, never an abort
-      if (existingUsable) continue;
+      if (existingUsable) { provenNow.add(hrefOf(u)); continue; }
       let exSz = 0, deleted = false;
       if (existing) { try { deleted = await oc.delete(u); } catch (e) {} exSz = sizeMap.get(hrefOf(u)) || 0;
         if (deleted) { migBytes -= exSz; liveUrls.delete(hrefOf(u)); sizeMap.delete(hrefOf(u)); } } // the weight leaves the budget only when the deletion is confirmed; a retained entry keeps charging
@@ -247,17 +254,21 @@ async function migratePack() { let migRelease = noop; // the move, honestly: onl
       try { hitBlob = await hit.clone().blob(); hSz = hitBlob.size; } catch (e) {}
       if (hitBlob && (await assessPackBody(u, hitBlob)) !== 'usable') continue; // a bad browsing copy is never promoted into the pack
       if (hSz >= 0 && migBytes + (deleted ? hSz : hSz - exSz) > OFFLINE_PACK_CAP_BYTES) failed++;
-      else { try { await oc.put(u, hit); if (hSz >= 0) { migBytes += deleted ? hSz : hSz - exSz;
+      else { try { await oc.put(u, hit); provenNow.add(hrefOf(u)); // the promoted copy was assessed usable above: the landing earns its proof
+        if (hSz >= 0) { migBytes += deleted ? hSz : hSz - exSz;
         let href = u; try { href = new URL(u).href; } catch (e) {} sizeMap.set(href, hSz); liveUrls.add(href); } else unweighed = true; } catch (e) { failed++; } }
     }
     for (const k of [...sizeMap.keys()]) if (!liveUrls.has(k)) sizeMap.delete(k);
     packSizesSave(sizeMap); // the sizes this pass learned ride to the next press, pruned to the pack's live keys
     if (failed > 0) return { ok: false, failed };
     for (const u of list) { const ocNow = await oc.match(u);
-      // mapped entries verify from the same persisted proof, unmapped ones by their body
-      const ocOk = ocNow ? (mappedAtStart.has(hrefOf(u)) || (await assessPackBody(u, await ocNow.blob())) === 'usable') : false;
+      // proven entries verify from the persisted proof, unproven ones by their body
+      const ocOk = ocNow ? (proofAtStart.has(hrefOf(u)) || provenNow.has(hrefOf(u)) || (await assessPackBody(u, await ocNow.blob())) === 'usable') : false;
+      if (ocOk) provenNow.add(hrefOf(u));
       if (!ocOk) { const tcHit = await tc.match(u); // the exemption: no pack entry at all and the only browsing copy proven invalid - nothing exists migration could land
         if (tcHit && (ocNow || (await assessPackBody(u, await tcHit.blob())) !== 'invalid')) return { ok: false, why: 'verify' }; } } // verify BEFORE the flag: a usable body, not merely a present key
+    for (const k of [...provenNow]) if (!liveUrls.has(k)) provenNow.delete(k);
+    packProofSave(provenNow); // the proof this pass earned rides to the next one, pruned to the pack's live keys like the sizes
     const flagOk = lsSet(PACKMIG_KEY, fp); // the flag write is checked: the fast path believes it, so an unpersisted flag must not report complete
     if (flagOk) { // A still-partial pack persists its census for recognition; a completed pack deletes it; an unweighed copy persists nothing
       try {

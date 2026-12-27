@@ -148,7 +148,15 @@ now carry a random tail, so two tabs cannot mint the
 same id in the same millisecond; and a restore's
 remapped photos reserve their fresh ids create-only -
 a mint that collides with a resident photo is
-re-rolled, never written over it. A session that falls back to the legacy keys keeps its revision counter on the live slot's key, so its own saves are not misread as another tab's move.
+re-rolled, never written over it. The offline pack now
+keeps byte accounting and body validity apart: a
+persisted size never proves a body, only an actual
+assessment does, and migration flags written before
+this separation are not honoured - the first boot
+re-verifies the pack once. A session that falls back
+to the legacy keys keeps its revision counter on the
+live slot's key, so its own saves are not misread as
+another tab's move.
 
 CI determinism round (2026-12-26) - Beta 1.346 bounds the
 Settings update check's version probe (parts/app4.js,

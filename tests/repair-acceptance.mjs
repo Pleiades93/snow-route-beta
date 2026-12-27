@@ -870,3 +870,70 @@ test('P2.4 the sweep refreshes the route inventory first: a route created after 
   assert.equal(shared.photoStore.has('late'), true, 'the late-created route\'s photo survives: the sweep scanned its slot');
   assert.equal(w.phDelCalls.filter(id => id === 'late').length, 0);
 });
+
+// ---- the pack migration world: migratePack and the assessment
+// extracted whole; caches and storage are Maps, the manifest stubbed.
+const constLine = (src, sig) => { const i = src.indexOf(sig); if (i < 0) throw new Error('constLine: ' + sig); return src.slice(i, src.indexOf('\n', i)); };
+const packWorld = () => {
+  const app4 = readFileSync(new URL('../parts/app4.js', import.meta.url), 'utf8');
+  const app5 = readFileSync(new URL('../parts/app5.js', import.meta.url), 'utf8');
+  let proofSrc = '';
+  try { proofSrc = extractFn(app5, 'function packProofLoad(') + '\n' + extractFn(app5, 'function packProofSave('); } catch (e) { /* absent pre-fix: the case reports it */ }
+  const script = `
+    const slots = new Map();
+    const lsGet = k => slots.get(k) ?? null, lsSet = (k, v) => { slots.set(k, String(v)); return true; }, lsDel = k => slots.delete(k);
+    const parseJ = (s, d) => { try { const v = JSON.parse(s); return v == null ? d : v; } catch { return d; } };
+    const noop = () => {};
+    const OFFLINE_PACK_CAP_BYTES = 250 * 1024 * 1024;
+    let packWriteChain = Promise.resolve();
+    const makeCache = () => { const m = new Map(); return { _m: m,
+      keys: async () => [...m.keys()].map(url => ({ url })),
+      match: async u => { const b = m.get(typeof u === 'string' ? u : u.url); return b ? { blob: async () => b, clone() { return this; } } : undefined; },
+      put: async (u, resp) => { m.set(typeof u === 'string' ? u : u.url, await resp.blob()); },
+      delete: async u => m.delete(typeof u === 'string' ? u : u.url) }; };
+    const cacheStore = new Map();
+    const caches = { open: async name => { if (!cacheStore.has(name)) cacheStore.set(name, makeCache()); return cacheStore.get(name); } };
+    const window = { caches, __userPacksReady: Promise.resolve() };
+    const navigator = {};
+    let manifestList = [];
+    const freshPackManifest = async () => ({ list: manifestList, pruneProven: true });
+    const anyPreloadRecord = () => true;
+    ${extractFn(app4, 'function hrefOf(')}
+    ${extractFn(app4, 'function reqUrl(')}
+    ${extractFn(app4, 'async function bodyIsHtml(')}
+    ${extractFn(app4, 'async function assessPackBody(')}
+    ${extractFn(app5, 'async function takePackWriteTurn()')}
+    ${extractFn(app5, 'function packMigFingerprint(')}
+    ${extractFn(app5, 'function packCensusFingerprint(')}
+    ${constLine(app5, 'const PACKMIG_KEY')}
+    ${constLine(app5, 'const PACKMIG_CENSUS_KEY')}
+    ${constLine(app5, 'const PACKSIZE_KEY')}
+    ${(() => { try { return constLine(app5, 'const PACKPROOF_KEY'); } catch (e) { return "const PACKPROOF_KEY = 'snowroute.v5.packproof';"; } })()}
+    ${extractFn(app5, 'function packSizesLoad(')}
+    ${extractFn(app5, 'function packSizesSave(')}
+    ${proofSrc}
+    ${extractFn(app5, 'async function migratePack()')}
+    return { slots, caches, setList: l => { manifestList = l; }, migrate: () => migratePack(),
+      proof: typeof packProofLoad === 'function' ? () => packProofLoad() : null,
+      packMigKey: PACKMIG_KEY };`;
+  const factory = new Function(script);
+  return factory();
+};
+
+test('R3.2 a persisted size is not proof of a body: migration assesses an unproven entry and heals it', async () => {
+  const w = packWorld();
+  const A = 'https://tiles.example/a.mvt', B = 'https://tiles.example/b.json';
+  w.setList([A, B]);
+  const pack = await w.caches.open('snowroute-offline-v1');
+  const tiles = await w.caches.open('snowroute-tiles-v1');
+  const html = new Blob(['<html><head><title>Maintenance</title></head><body>down</body></html>'], { type: 'text/html' });
+  pack._m.set(A, html); // the maintenance page sits in the pack under a real manifest URL
+  pack._m.set(B, new Blob(['{"ok":true}'], { type: 'application/json' }));
+  tiles._m.set(A, new Blob(['real-tile-bytes'], { type: 'application/octet-stream' })); // a usable browsing copy waits to heal it
+  w.slots.set('snowroute.v5.packsizes', JSON.stringify({ [A]: html.size, [B]: 11 })); // both sizes persisted, as the weigh pass leaves an invalid entry whose deletion failed
+  const r = await w.migrate();
+  assert.equal(r.ok, true, 'the migration completes');
+  assert.equal(await pack._m.get(A).text(), 'real-tile-bytes', 'the unproven entry was assessed, found invalid and healed from the browsing cache');
+  assert.equal(w.slots.get(w.packMigKey) != null, true, 'the migration flag landed only after the healed pack verified');
+  if (w.proof) { const p = w.proof(); assert.ok(p.has(A) && p.has(B), 'both bodies now carry an actual usability proof'); }
+});

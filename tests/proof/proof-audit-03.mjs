@@ -25,8 +25,8 @@ const run = Function('env', 'with(env){' + manifest + assess + migrate + ';retur
   normalizePack: raw => ({ok:true,pack:raw}), packTileUrls: pack => [pack.url],
   preloadUrlList: () => registered, hrefOf: u => u, packMigFingerprint: () => 'fp',
   anyPreloadRecord: () => true, lsGet: () => null, PACKMIG_KEY:'flag', PACKSIZE_KEY:'sizes',
-  PACKMIG_CENSUS_KEY:'counts', lsSet: () => {flags++; return true;}, lsDel(){},
-  packSizesLoad: () => new Map(), packSizesSave(){}, OFFLINE_PACK_CAP_BYTES:1000
+  PACKMIG_CENSUS_KEY:'counts', PACKPROOF_KEY:'proof', lsSet: () => {flags++; return true;}, lsDel(){},
+  packSizesLoad: () => new Map(), packSizesSave(){}, packProofLoad: () => new Set(), packProofSave(){}, OFFLINE_PACK_CAP_BYTES:1000
 });
 assert.equal((await run()).why, 'registration');
 stored = {north:{url:north}};
@@ -137,8 +137,8 @@ console.log('PASS: migration preserves unproven tiles and prunes verified orphan
     normalizePack: raw => ({ ok: true, pack: raw }), packTileUrls: pack => [pack.url],
     preloadUrlList: () => [known, BAD3, LATE], hrefOf: u => u, packMigFingerprint: () => 'fp2',
     anyPreloadRecord: () => true, lsGet: () => null, PACKMIG_KEY: 'flag', PACKSIZE_KEY: 'sizes',
-    PACKMIG_CENSUS_KEY: 'counts', lsSet: () => true, lsDel(){},
-    packSizesLoad: () => new Map(), packSizesSave(){}, OFFLINE_PACK_CAP_BYTES: 100
+    PACKMIG_CENSUS_KEY: 'counts', PACKPROOF_KEY: 'proof', lsSet: () => true, lsDel(){},
+    packSizesLoad: () => new Map(), packSizesSave(){}, packProofLoad: () => new Set(), packProofSave(){}, OFFLINE_PACK_CAP_BYTES: 100
   });
   const healed3b = await run2();
   assert.equal(healed3b.ok, false, 'the retained 90 still binds: the late 20 cannot fit and the migration reports it: ' + JSON.stringify(healed3b));

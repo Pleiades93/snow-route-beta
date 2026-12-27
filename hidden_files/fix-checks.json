@@ -4,12 +4,12 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "3eeea241a1021a8c41e1eb8fa2246b1359dca2c33cc41585bbbb10833721f5ac",
+  "subset_sha256": "954d0ec3551b40f1455ed9796ede76b52cfe93beaa117e56b9475f17d818927d",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "included": 2186
+   "included": 2188
   }
  },
  "checks": [
@@ -19401,19 +19401,19 @@
   {
    "added": "2026-12-27",
    "file": "parts/app5.js",
-   "fix": "Beta 1.347 rework (offline-e2e E26c, red in the original CI run too): migratePack's copy loop skips the body read for an entry whose size a judging pass persisted before this pass (mappedAtStart). The round's rewrite body-judged every existing entry in both loops, so a full pass over a fully mapped pack weighed everything twice (892 entries, 1784 blob reads), breaking the Beta 1.312 contract E26c pins. Sizes this pass's own census learns earn no skip - they were weighed, not judged (proof-audit-03's replacement scenarios guard that side).",
+   "fix": "Beta 1.347 rework (offline-e2e E26c, red in the original CI run too): migratePack's copy loop skips the body read for an entry whose size a judging pass persisted before this pass (mappedAtStart). The round's rewrite body-judged every existing entry in both loops, so a full pass over a fully mapped pack weighed everything twice (892 entries, 1784 blob reads), breaking the Beta 1.312 contract E26c pins. Sizes this pass's own census learns earn no skip - they were weighed, not judged (proof-audit-03's replacement scenarios guard that side). Superseded in part by the rework-2 pack-proof fix (Codex P2 on 95475101): the skip now keys on the proof set (bodies a judging pass assessed usable), not the size map - a persisted size is accounting, never proof, since the weigh pass persists sizes for invalid entries whose deletion failed. The E26c property stands for proven packs: no body reads end to end.",
    "fix_id": "repair-plan-1347-rework",
    "id": "repair1347-rework-migrate-mapped-skip",
-   "pattern": "if (mappedAtStart.has(hrefOf(u))) existingUsable = true;",
+   "pattern": "proofAtStart.has(hrefOf(u))) existingUsable = true",
    "type": "grep_present"
   },
   {
    "added": "2026-12-27",
    "file": "parts/app5.js",
-   "fix": "Beta 1.347 rework (offline-e2e E26c): migratePack's verify likewise accepts a pre-mapped entry from its persisted size and body-judges only unmapped entries, so the fully mapped full pass weighs nothing end to end.",
+   "fix": "Beta 1.347 rework (offline-e2e E26c): migratePack's verify likewise accepts a pre-mapped entry from its persisted size and body-judges only unmapped entries, so the fully mapped full pass weighs nothing end to end. Superseded in part by the rework-2 pack-proof fix (Codex P2 on 95475101): the skip now keys on the proof set (bodies a judging pass assessed usable), not the size map - a persisted size is accounting, never proof, since the weigh pass persists sizes for invalid entries whose deletion failed. The E26c property stands for proven packs: no body reads end to end.",
    "fix_id": "repair-plan-1347-rework",
    "id": "repair1347-rework-migrate-verify-mapped",
-   "pattern": "mappedAtStart.has(hrefOf(u)) || (await assessPackBody(u, await ocNow.blob())) === 'usable'",
+   "pattern": "proofAtStart.has(hrefOf(u)) || provenNow.has(hrefOf(u)) || (await assessPackBody(u, await ocNow.blob())) === 'usable'",
    "type": "grep_present"
   },
   {
@@ -19446,10 +19446,10 @@
   {
    "added": "2026-12-27",
    "file": "parts/app4.js",
-   "fix": "Beta 1.347 rework (Codex P2 on a2f9c3d8): the download weigh pass keeps charging an invalid entry's measured size until its deletion is confirmed - the same retained-weight rule migratePack already had, in the Download handler's own accounting. Before, a failed delete left the bytes cached but uncharged in packBytes and the persisted size map, so later downloads could exceed OFFLINE_PACK_CAP_BYTES. A successful replacement already charges only the size delta downstream.",
+   "fix": "Beta 1.347 rework (Codex P2 on a2f9c3d8): the download weigh pass keeps charging an invalid entry's measured size until its deletion is confirmed - the same retained-weight rule migratePack already had, in the Download handler's own accounting. Before, a failed delete left the bytes cached but uncharged in packBytes and the persisted size map, so later downloads could exceed OFFLINE_PACK_CAP_BYTES. A successful replacement already charges only the size delta downstream. Rework-2 pack-proof round: the retention seat was restructured (a mapped-but-unproven entry is body-judged; a confirmed deletion now un-charges the pre-charged mapped size) - the retained-weight rule itself is unchanged.",
    "fix_id": "repair-plan-1347-rework",
    "id": "repair1347-rework-weigh-retains-failed-delete",
-   "pattern": "if (gone) continue;",
+   "pattern": "if (gone) { if (charged) { packSizes.delete(req.url); packBytes -= charged; } continue; }",
    "type": "grep_present"
   },
   {
@@ -19567,6 +19567,24 @@
    "fix_id": "repair-plan-1347-rework2",
    "id": "repair1347-rework2-fallback-rev-key",
    "pattern": "rev: routeKeys(id).rev",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-27",
+   "file": "parts/app5.js",
+   "fix": "Rework 2 (Codex P2 on PR #386 head 95475101): cached-byte accounting is separated from proof of body validity - a persisted packproof set records the urls a judging pass actually assessed usable; migratePack and the Download weigh pass trust only proof for their skips, never a persisted size (the weigh pass deliberately persists sizes for invalid entries whose deletion failed).",
+   "fix_id": "repair-plan-1347-rework2",
+   "id": "repair1347-rework2-pack-proof",
+   "pattern": "function packProofLoad(",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-27",
+   "file": "parts/app5.js",
+   "fix": "Rework 2 (Codex P2 on PR #386 head 95475101): the migration fingerprint format moved to v2 - flags written by pre-1.347 builds could certify a pack on persisted sizes alone; the format bump retires them without renaming the contract flag key, and the first boot under 1.347 runs one fully verified pass and re-flags.",
+   "fix_id": "repair-plan-1347-rework2",
+   "id": "repair1347-rework2-packmig-v2",
+   "pattern": "'v2:' + list.length",
    "type": "grep_present"
   }
  ]
