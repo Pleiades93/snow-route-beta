@@ -12321,6 +12321,18 @@
    "red": "R1.19 fails: 'the retry merges: its own landed note is not a conflicting foreign edit' (38 pass / 1 fail; the case's first form, retrying through the editor, took the no-change shortcut and convicted nothing - corrected to call saveAll directly, as the finding's reproduction does)",
    "green": "39/39 pass with the adoption restored; parts/app1.js sha256-verified after the revert",
    "issued": "2026-12-27 repair-plan rework 2"
+  },
+  {
+   "id": "repair1347-rework2-acceptance-remapwalk-mutation",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/repair-acceptance.mjs": "d8776ae571aad6e12422f16e8f9031c748ff3fe175667429287956c5f8210e11"
+   },
+   "mutation": "the array branches of residentRefs and walkRefs un-braced again, restoring the dangling-else binding (the else binds to the inner if, so plain notes values are never walked)",
+   "red": "R3.3 fails: 'the imported live reference is remapped to its staged copy' (39 pass / 1 fail)",
+   "green": "40/40 pass with both branches braced; parts/app4.js sha256-verified after the revert",
+   "issued": "2026-12-27 repair-plan rework 2"
   }
  ]
 }

@@ -1078,3 +1078,34 @@ test('P2.6 a reference committed inside the reclaim proof keeps its file: the le
   assert.equal(shared.photoStore.has('victim'), true, 'the file whose reference committed mid-pass survives');
   assert.equal(w.phDelCalls.filter(id => id === 'victim').length, 0);
 });
+
+// ---- the late-remap walk world: the restore's resident test and
+// reference walk extracted whole, over plain parsed values.
+const remapWalkWorld = () => {
+  const app4 = readFileSync(new URL('../parts/app4.js', import.meta.url), 'utf8');
+  const sliceTo = (src, from, to) => { const a = src.indexOf(from), b = src.indexOf(to, a); if (a < 0 || b < 0) throw new Error('remapWalkWorld slice: ' + from); return src.slice(a, b); };
+  const script = `
+    const parseJ = (s, d) => { try { const v = JSON.parse(s); return v == null ? d : v; } catch { return d; } };
+    const histId = h => (h && h._cid) || '';
+    let snap = {};
+    let lateRemap = new Map();
+    ${sliceTo(app4, 'const residentRefs = ', '\n        const walkRefs = ')}
+    ${sliceTo(app4, 'const walkRefs = ', '\n        for (const pair of entries)')}
+    return { run: (snapObj, key, value, remap) => { snap = snapObj; lateRemap = remap; const resident = residentRefs(key); walkRefs(value, resident); return value; } };`;
+  return new Function(script)();
+};
+
+test('R3.3 the late remap rewrites imported live references and keeps resident ones, street by street', async () => {
+  const w = remapWalkWorld();
+  const ref = id => ({ k: 'photo', id, at: '2026-12-23T00:00:00.000Z', gps: null });
+  const snap = { notes: JSON.stringify({ 'Main St': [ref('p')] }) };
+  const value = { 'Main St': [ref('p')], 'Side St': [ref('p')] }; // the imported Side reference shares the resident Main one's id and timestamp
+  const out = w.run(snap, 'notes', value, new Map([['p', 'fresh']]));
+  assert.equal(out['Main St'][0].id, 'p', 'the resident reference keeps the occupying photo');
+  assert.equal(out['Side St'][0].id, 'fresh', 'the imported live reference is remapped to its staged copy');
+  const snapH = { hist: JSON.stringify([{ _cid: 'c1', notes: { 'Main St': [ref('p')] } }]) };
+  const valueH = [{ _cid: 'c1', notes: { 'Main St': [ref('p')] } }, { _cid: 'c2', notes: { 'Main St': [ref('p')] } }];
+  const outH = w.run(snapH, 'hist', valueH, new Map([['p', 'fresh']]));
+  assert.equal(outH[0].notes['Main St'][0].id, 'p', 'the resident archived reference keeps the occupying photo');
+  assert.equal(outH[1].notes['Main St'][0].id, 'fresh', 'the imported archived reference is remapped');
+});

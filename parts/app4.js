@@ -839,13 +839,13 @@ const RESTORE = {
           if (sv && typeof sv === 'object') { // provenance is the containing clean and street: the same id and timestamp elsewhere is a different reference
             const collectNotes = (/** @type {any} */ notesObj, /** @type {string} */ clean) => { if (notesObj && typeof notesObj === 'object') for (const st of Object.keys(notesObj)) { const arr = notesObj[st];
               if (Array.isArray(arr)) for (const e of arr) if (e && e.k === 'photo' && typeof e.id === 'string') set.add(clean + '|' + st + '|' + e.id + '|' + e.at); } };
-            if (Array.isArray(sv)) for (const h of sv) if (h && typeof h === 'object') collectNotes(h.notes, histId(h) || '');
+            if (Array.isArray(sv)) { for (const h of sv) if (h && typeof h === 'object') collectNotes(h.notes, histId(h) || ''); }
             else collectNotes(sv, ''); }
           return set; };
         const walkRefs = (/** @type {any} */ v, /** @type {Set<string>} */ resident) => {
           const walkNotes = (/** @type {any} */ notesObj, /** @type {string} */ clean) => { if (notesObj && typeof notesObj === 'object') for (const st of Object.keys(notesObj)) { const arr = notesObj[st];
             if (Array.isArray(arr)) for (const e of arr) if (e && e.k === 'photo' && lateRemap.has(e.id) && !resident.has(clean + '|' + st + '|' + e.id + '|' + e.at)) e.id = lateRemap.get(e.id); } };
-          if (Array.isArray(v)) for (const h of v) if (h && typeof h === 'object') walkNotes(h.notes, histId(h) || '');
+          if (Array.isArray(v)) { for (const h of v) if (h && typeof h === 'object') walkNotes(h.notes, histId(h) || ''); }
           else if (v && typeof v === 'object') walkNotes(v, ''); };
         for (const pair of entries) { // the late remap rewrites only IMPORTED references in the write set: a resident reference keeps the occupying photo
           if (typeof pair[1] !== 'string' || ![...lateRemap.keys()].some(from => pair[1].includes('"' + from + '"'))) continue;

@@ -170,7 +170,13 @@ next conflict judgement, so a retry is not refused
 over its own writes. The same adoption covers the
 notes: a save whose notes landed but whose counter
 failed counts those notes as its own at the next
-judgement. And when a restore's staged photo is displaced at the last moment, only the imported references move to the fresh copy: a resident reference is now recognised by its own clean and street, not by its photo's id alone.
+judgement. And when a restore's staged photo is
+displaced at the last moment, only the imported
+references move to the fresh copy: a resident
+reference is now recognised by its own clean and
+street, not by its photo's id alone. Both shapes are
+walked to find them: the live notes and each
+archived clean.
 
 CI determinism round (2026-12-26) - Beta 1.346 bounds the
 Settings update check's version probe (parts/app4.js,
