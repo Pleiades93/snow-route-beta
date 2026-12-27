@@ -191,6 +191,41 @@ ok('B1.6 after reopen the concurrent copy stands: the restore never overwrote it
 await ev(`(() => { for (const st of Object.keys(notes)) notes[st] = (notes[st] || []).filter(e => !(e && e.k === 'photo' && (e.id === 'b1heal2' || e.id === 'b1occ'))); saveAllWarned(); return true; })()`);
 await ev(`(async () => { await phDel('b1heal2'); return true; })()`);
 
+// B1.7: an UNUSABLE copy landing under the recovered id during the wait is replaced by the recovery copy
+const b1occ2 = await J(`(async () => {
+  const street = STREETNAMES[0];
+  const cv = document.createElement('canvas'); cv.width = 32; cv.height = 24;
+  const cx = cv.getContext('2d'); cx.fillStyle = '#7744aa'; cx.fillRect(0, 0, 32, 24);
+  const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.9));
+  await phPut('b1heal3', blob);
+  const ghostBlob = await (async () => { const c2 = document.createElement('canvas'); c2.width = 32; c2.height = 24;
+    const x2 = c2.getContext('2d'); x2.fillStyle = '#aa7744'; x2.fillRect(0, 0, 32, 24);
+    return new Promise(r => c2.toBlob(r, 'image/jpeg', 0.9)); })();
+  await phPut('b1occ3', ghostBlob);
+  notes[street] = [...(notes[street] || []), { k: 'photo', id: 'b1heal3', at: new Date().toISOString(), gps: null }, { k: 'photo', id: 'b1occ3', at: new Date().toISOString(), gps: null }];
+  saveAllWarned();
+  const pkg = await buildBackupPackage(buildBackup());
+  const entries = await zipRead(pkg.blob);
+  const members = [...entries].map(([name, data]) => ({ name, data: name === 'photos/b1occ3.jpg' ? new Blob([]) : new Blob([data]) }));
+  window.__b1occ3 = await zipWrite(members);
+  await phDel('b1heal3'); await phDel('b1occ3');
+  return { bytes: blob.size };
+})()`);
+ok('B1.7 setup: two lost photos, one valid member, one emptied member', b1occ2.bytes > 500);
+const b1markO2 = await bootMark();
+await ev(`(() => { window.__banners = []; importBackup(window.__b1occ3); return true; })()`);
+ok('B1.7 the import discloses and waits', await confirmVisible());
+await ev(`(async () => { await phPut('b1heal3', new Blob(['not a jpeg at all'], { type: 'image/jpeg' })); return true; })()`); // an unusable copy lands under the recovered id during the wait
+await ev(`(() => { $('cfDanger').click(); return true; })()`);
+await waitReload(b1markO2);
+await bootSettled();
+await wrapBanners();
+await reload5w();
+const b1occ2After = await J(`(async () => { const rec = await phGet('b1heal3'); return { bytes: rec && rec.blob ? rec.blob.size : null }; })()`);
+ok('B1.7 after reopen the recovery copy replaced the unusable occupant | ' + JSON.stringify({ after: b1occ2After, setup: b1occ2 }), b1occ2After.bytes === b1occ2.bytes);
+await ev(`(() => { for (const st of Object.keys(notes)) notes[st] = (notes[st] || []).filter(e => !(e && e.k === 'photo' && (e.id === 'b1heal3' || e.id === 'b1occ3'))); saveAllWarned(); return true; })()`);
+await ev(`(async () => { await phDel('b1heal3'); return true; })()`);
+
 // B1.3: differing valid bytes keep BOTH copies; the imported note remaps to the staged one
 const b1c = await J(`(async () => {
   const street = STREETNAMES[0];

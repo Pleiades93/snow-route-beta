@@ -804,7 +804,12 @@ const RESTORE = {
     if (plan.photos && plan.photos.size) {
       let phFailed = 0;
       for (const [pid, pblob] of plan.photos) {
-        if (plan.recoveredIds && plan.recoveredIds.has(pid)) { const r = await phPutNew(pid, pblob); if (r === false) phFailed++; } // a recovered id is written create-only: a copy that landed meanwhile stands
+        if (plan.recoveredIds && plan.recoveredIds.has(pid)) { const r = await phPutNew(pid, pblob); // a recovered id is written create-only: a copy that landed meanwhile is judged before it stands
+          if (r === 'occupied') { const occ = await phGet(pid);
+            const occOk = (occ && occ !== UP_READ_FAILED && photoRecordUsable(occ)) ? await photoBlobUsable(/** @type {any} */ (occ).blob) : false;
+            if (!occOk && occ !== UP_READ_FAILED) { if (!(await phPut(pid, pblob))) phFailed++; } // the occupying copy cannot be displayed: the recovery copy replaces it
+            else if (!occOk) phFailed++; }
+          else if (r === false) phFailed++; }
         else if (!(await phPut(pid, pblob))) phFailed++;
       }
       if (phFailed) { restoreFenceDown(); showBanner('Restore failed', 'A photo could not be saved, so the restore stopped before changing anything'); return; }

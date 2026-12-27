@@ -40,8 +40,9 @@ window of the delete survives whole; a photo file lost from
 the phone is recovered by its backup under the original id,
 and a generation-stale re-pick reloads the stored route
 definition; a recovered photo id is written create-only, so
-a copy saved by another tab during the restore is never
-overwritten; a newer pick cancels a pending stale-route
+a usable copy saved by another tab during the restore is
+never overwritten (an unusable one is re-validated and
+replaced); a newer pick cancels a pending stale-route
 refresh instead of being overridden by it), the
 cross-tab witness reconciles only against a fresh store read,
 and photo reclamation defers while the route inventory is
