@@ -543,7 +543,9 @@ function makePhotosWorld(shared, shouldFault) {
     const localStorage = {
       getItem: k => slots.has(k) ? slots.get(k) : null,
       setItem: (k, v) => { if (shouldFault(k)) throw new Error('injected write failure: ' + k); slots.set(k, String(v)); },
-      removeItem: k => slots.delete(k)
+      removeItem: k => slots.delete(k),
+      get length() { return slots.size; },
+      key: i => [...slots.keys()][i] ?? null
     };
     const rawRead = k => slots.has(k) ? slots.get(k) : null;
     const RAW_READ_FAILED = {};
@@ -681,11 +683,11 @@ test('P2.5 a fresh restore lease defers reclamation; an expired one does not', a
   const { shared, w } = seededPhotos(() => () => false);
   shared.photoStore.set('staged', new Blob(['x']));
   shared.slots.set('snowroute.v2.photoorphans', JSON.stringify(['staged']));
-  shared.slots.set('snowroute.v2.restorelease', JSON.stringify({ tokA: Date.now() })); // another tab is mid-restore: its staged photos have no references yet
+  shared.slots.set('snowroute.v2.lease.tokA', String(Date.now())); // another tab is mid-restore: its staged photos have no references yet
   await w.reclaim(true);
   assert.equal(shared.photoStore.has('staged'), true, 'nothing is reclaimed under a fresh restore lease');
   assert.equal(w.phDelCalls.length, 0);
-  shared.slots.set('snowroute.v2.restorelease', JSON.stringify({ tokA: Date.now() - 121000 })); // the lease expired: a crashed restore never blocks reclamation forever
+  shared.slots.set('snowroute.v2.lease.tokA', String(Date.now() - 121000)); // the lease expired: a crashed restore never blocks reclamation forever
   await w.reclaim(true);
   assert.equal(shared.photoStore.has('staged'), false, 'once the lease expires the ownerless file is reclaimed');
   // a lease landing MID-LOOP stops the remaining deletions
@@ -693,7 +695,7 @@ test('P2.5 a fresh restore lease defers reclamation; an expired one does not', a
   s2.shared.photoStore.set('gone1', new Blob(['x']));
   s2.shared.photoStore.set('kept2', new Blob(['x']));
   s2.shared.slots.set('snowroute.v2.photoorphans', JSON.stringify(['gone1', 'kept2']));
-  s2.w.setPhDelHook(() => { s2.shared.slots.set('snowroute.v2.restorelease', JSON.stringify({ tokB: Date.now() })); });
+  s2.w.setPhDelHook(() => { s2.shared.slots.set('snowroute.v2.lease.tokB', String(Date.now())); });
   await s2.w.reclaim(true);
   assert.equal(s2.shared.photoStore.has('gone1'), false, 'the file judged before the lease landed was already reclaimed');
   assert.equal(s2.shared.photoStore.has('kept2'), true, 'no further file is deleted once the lease lands');

@@ -846,18 +846,15 @@ function allPhotoIds() { // every photo id referenced live or archived: a file i
 }
 const PHOTO_ORPHANS_KEY = 'snowroute.v2.photoorphans'; // ids awaiting a global ownership proof, never an edit-path guess
 const PHOTO_OPS_KEY = 'snowroute.v2.photoops'; // photo deletions in flight: the durable record a restart reconciles before any cleanup runs
-const RESTORE_LEASE_KEY = 'snowroute.v2.restorelease'; // photo writes in flight in ANY tab (restores, attachments): reclamation defers while any lease is fresh
+const RESTORE_LEASE_PREFIX = 'snowroute.v2.lease.'; // one key per in-flight photo writer (restores, attachments, the demo seed): takes never collide across tabs
 /** @returns {string} */
 function takePhotoLease() { const tok = Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
-  const v = parseJ(lsGet(RESTORE_LEASE_KEY), null); const map = (v && typeof v === 'object' && !Array.isArray(v)) ? v : {};
-  map[tok] = Date.now();
-  return lsSet(RESTORE_LEASE_KEY, JSON.stringify(map)) ? tok : ''; } // no landed lease, no token: the caller must not stage unprotected
+  return lsSet(RESTORE_LEASE_PREFIX + tok, String(Date.now())) ? tok : ''; } // no landed lease, no token: the caller must not stage unprotected
 /** @param {string} tok @returns {void} */
-function renewPhotoLease(tok) { const v = parseJ(lsGet(RESTORE_LEASE_KEY), null); if (!v || typeof v !== 'object' || !(tok in v)) return;
-  v[tok] = Date.now(); if (!lsSet(RESTORE_LEASE_KEY, JSON.stringify(v))) { /* a failed renewal leaves the original timestamp standing: expiry still bounds it */ } }
+function renewPhotoLease(tok) { if (!tok) return;
+  if (!lsSet(RESTORE_LEASE_PREFIX + tok, String(Date.now()))) { /* a failed renewal leaves the original timestamp standing: expiry still bounds it */ } }
 /** @param {string} tok @returns {void} */
-function releasePhotoLease(tok) { const v = parseJ(lsGet(RESTORE_LEASE_KEY), null); if (!v || typeof v !== 'object' || !(tok in v)) return;
-  delete v[tok]; if (Object.keys(v).length) { if (!lsSet(RESTORE_LEASE_KEY, JSON.stringify(v))) { /* a lingering entry expires on its own: the sweep judges freshness, never presence */ } } else lsDel(RESTORE_LEASE_KEY); }
+function releasePhotoLease(tok) { if (tok) lsDel(RESTORE_LEASE_PREFIX + tok); }
 /** @returns {string[]} */
 function photoOrphanQueue() { const v = parseJ(lsGet(PHOTO_ORPHANS_KEY), []); return Array.isArray(v) ? v.filter(isStrVal) : []; }
 /** @param {string} id @returns {void} */ function queuePhotoReclaim(id) { // the edit path only queues; the scan decides
@@ -920,8 +917,8 @@ let photoReclaimRunning = false;
   try {
     await recoverPhotoOps(); // pending operations resolve before any file is judged
     if (sweep) { await refreshPickerFromStore(); if (!upStoreComplete) return; } // the sweep judges from a CURRENT inventory: a route another tab created since boot is listed and scanned first
-    const leaseLive = () => { const v = parseJ(lsGet(RESTORE_LEASE_KEY), null); if (!v) return false;
-      const ats = typeof v === 'object' ? Object.values(v) : [v]; return ats.some(at => !!+at && Date.now() - +at < 120000); };
+    const leaseLive = () => { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i);
+      if (k && k.startsWith(RESTORE_LEASE_PREFIX)) { const at = +(localStorage.getItem(k) || 0); if (at && Date.now() - at < 120000) return true; } } return false; };
     if (leaseLive()) return; // a restore in another tab is staging photos whose references have not landed: nothing is reclaimed under its lease
     /** @type {Map<string,Blob>|null} */ let all = null;
     if (sweep) { all = await phGetAll(); if (!all) return; } // the inventory is taken FIRST: a file attached after it is never targeted this round
@@ -1249,6 +1246,7 @@ function buildSeedEntry() { // the samples' night, in buildSnap's own shape: the
 }
 /** @returns {Promise<void>} */
 async function maybeSeedDemoClean() { // fires once, only into a completely empty cleans store; any failure leaves the marker unset and retries next boot
+  let leaseTok = '';
   try {
     if (localStorage.getItem(SEED_MARK_KEY)) return;
     const rawHist = lsGet(LS.hist);
@@ -1256,6 +1254,7 @@ async function maybeSeedDemoClean() { // fires once, only into a completely empt
     if (history.length || (rawHist !== null && rawHist !== '[]')) { lsSet(SEED_MARK_KEY, '1') /* write-safe: the non-empty store itself re-blocks seeding every boot */; return; } // a store that has had cleans is never seeded over
     if (!STREETSET.has('Astona') || !STREETSET.has('Boddy') || !STREETSET.has('Velmar')) {
       lsSet(SEED_MARK_KEY, '1') /* write-safe: the pack shape itself re-blocks seeding every boot */; return; } // not the 5W-shaped pack: the demo is not this route's
+    leaseTok = takePhotoLease(); if (!leaseTok) return; // the seed stages photos before its history commits: it holds the same lease as any photo writer
     for (const sp of SEED_PHOTO_FILES) { const r = await fetch('assets/seed-photos/' + sp.file); if (!r.ok) return; if (!(await phPut(sp.id, await r.blob()))) return; }
     if (history !== homeHist || history.length || lsGet(LS.hist) !== rawHist || localStorage.getItem(SEED_MARK_KEY)) return;
     // the destination is revalidated at the commit: another route, a recorded clean or a twin seed call stands it down
@@ -1264,6 +1263,7 @@ async function maybeSeedDemoClean() { // fires once, only into a completely empt
     if (!HIST.save()) { HIST.replaceView(before); return; } // the history write goes through its owner (HIST.save), never a direct key write from here
     lsSet(SEED_MARK_KEY, '1') /* write-safe: the seeded clean itself re-blocks seeding every boot, marker or not */; // the marker writes last: a half-seed is never marked done
   } catch (e) { /* a failed seed is silent and retries next boot - it is a demo, never a banner */ }
+  finally { if (leaseTok) releasePhotoLease(leaseTok); }
 }
 
 // ===== GPS (checklist SS7) =====

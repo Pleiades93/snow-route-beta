@@ -618,6 +618,8 @@ interface AppStorage {
   getItem(k: string): string | null;
   setItem(k: string, v: string): void;
   removeItem(k: string): void;
+  readonly length: number;
+  key(i: number): string | null;
 }
 
 declare var document: {
