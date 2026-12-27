@@ -94,6 +94,58 @@ console.log('PASS: migration preserves unproven tiles and prunes verified orphan
   console.log('PASS: migration judges an unreadable body instead of aborting');
 }
 
+// 1.347 (Codex round, delete-failure accounting): a failed deletion keeps the entry's weight; a replacement is charged by delta
+{
+  const BAD3 = 'https://example.org/bad3';
+  const badBody3 = new Blob(['<html>' + 'x'.repeat(887) + '</html>']); // 900 bytes of maintenance page
+  const goodBody3 = new Blob([new Uint8Array(200).fill(4)]);
+  boot.state = 'done';
+  stored = { 'route-a': { url: known }, 'route-d': { url: BAD3 } };
+  registered = [known, BAD3];
+  tiles.clear(); tiles.add(known); tiles.add(BAD3);
+  let bad3Reads = 0;
+  const puts3 = [];
+  cache.put = async (url) => { puts3.push(url.url || url); };
+  cache.delete = async url => { if ((url.url || url) === BAD3) throw new Error('rig: delete fails'); return tiles.delete(url.url || url); };
+  cache.match = async url => { const u = url.url || url;
+    if (u === BAD3) { bad3Reads++; return new Response(bad3Reads <= 2 ? badBody3 : goodBody3); } // census + existing-check reads see the invalid copy; the tiles read sees the replacement
+    if (u === known) return new Response(new Blob([new Uint8Array(50).fill(1)]));
+    return undefined; };
+  const healed3 = await run();
+  assert.equal(healed3.ok, true, 'the migration completes with the undeletable entry retained in the accounting: ' + JSON.stringify(healed3));
+  assert.deepEqual(puts3, [BAD3], 'the replacement was promoted over the retained entry: ' + JSON.stringify(puts3));
+  // and in a fresh world at the Codex scale (cap 100), the retained weight still binds
+  const LATE = 'https://example.org/late';
+  const badBody3s = new Blob(['<html>' + 'x'.repeat(77) + '</html>']); // 90 bytes of maintenance page
+  const goodBody3s = new Blob([new Uint8Array(20).fill(4)]);
+  const tiles2 = new Set([known, BAD3]);
+  const puts3b = [];
+  const cache2 = {
+    keys: async () => [...tiles2].map(url => ({ url })), delete: async url => { if ((url.url || url) === BAD3) throw new Error('rig: delete fails'); return tiles2.delete(url.url || url); },
+    put: async (url) => { puts3b.push(url.url || url); },
+    match: async url => { const u = url.url || url;
+      if (u === BAD3) return new Response(badBody3s);
+      if (u === LATE) return new Response(goodBody3s);
+      if (u === known) return new Response(new Blob([new Uint8Array(10).fill(1)]));
+      return undefined; }
+  };
+  const run2 = Function('env', 'with(env){' + manifest + assess + migrate + ';return migratePack}')({
+    window: { caches: {}, __userPacksReady: Promise.resolve(boot) }, caches: { open: async () => cache2 }, noop(){},
+    takePackWriteTurn: async () => () => {},
+    initUserPacks: async () => ({ state: 'done' }),
+    upGetAll: async () => ({ 'route-a': { url: known }, 'route-d': { url: BAD3 }, 'route-e': { url: LATE } }), readUserPacks: () => ({}),
+    normalizePack: raw => ({ ok: true, pack: raw }), packTileUrls: pack => [pack.url],
+    preloadUrlList: () => [known, BAD3, LATE], hrefOf: u => u, packMigFingerprint: () => 'fp2',
+    anyPreloadRecord: () => true, lsGet: () => null, PACKMIG_KEY: 'flag', PACKSIZE_KEY: 'sizes',
+    PACKMIG_CENSUS_KEY: 'counts', lsSet: () => true, lsDel(){},
+    packSizesLoad: () => new Map(), packSizesSave(){}, OFFLINE_PACK_CAP_BYTES: 100
+  });
+  const healed3b = await run2();
+  assert.equal(healed3b.ok, false, 'the retained 90 still binds: the late 20 cannot fit and the migration reports it: ' + JSON.stringify(healed3b));
+  assert.deepEqual(puts3b, [], 'nothing was promoted past the retained weight: ' + JSON.stringify(puts3b));
+  console.log('PASS: migration keeps a failed deletion\'s weight and charges replacements by delta');
+}
+
 const packState = extractFn(a, 'async function packState(');
 const bodyIsHtml = extractFn(a, 'async function bodyIsHtml(');
 const status = a.slice(a.indexOf('async function renderStatus('), a.indexOf('  // HEALTH - each row')) + '}';

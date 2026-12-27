@@ -235,15 +235,17 @@ async function migratePack() { let migRelease = noop; // the move, honestly: onl
       let existingUsable = false;
       if (existing) { try { existingUsable = (await assessPackBody(u, await existing.blob())) === 'usable'; } catch (e) { existingUsable = false; } } // an unreadable body is judged like any invalid one, never an abort
       if (existingUsable) continue;
-      if (existing) { try { await oc.delete(u); } catch (e) {} const exSz = sizeMap.get(hrefOf(u)); if (exSz !== undefined) migBytes -= exSz;
-        liveUrls.delete(hrefOf(u)); sizeMap.delete(hrefOf(u)); } // an invalid entry is removed before its replacement is judged, and its weight leaves the budget with it
+      let exSz = 0, deleted = false;
+      if (existing) { try { deleted = await oc.delete(u); } catch (e) {} exSz = sizeMap.get(hrefOf(u)) || 0;
+        if (deleted) { migBytes -= exSz; liveUrls.delete(hrefOf(u)); sizeMap.delete(hrefOf(u)); } } // the weight leaves the budget only when the deletion is confirmed; a retained entry keeps charging
       const hit = await tc.match(u);
       if (!hit) continue; // exists in neither cache - nothing to migrate (a re-download rebuilds the pack directly)
       let hSz = -1, hitBlob = null;
       try { hitBlob = await hit.clone().blob(); hSz = hitBlob.size; } catch (e) {}
       if (hitBlob && (await assessPackBody(u, hitBlob)) !== 'usable') continue; // a bad browsing copy is never promoted into the pack
-      if (hSz >= 0 && migBytes + hSz > OFFLINE_PACK_CAP_BYTES) failed++;
-      else { try { await oc.put(u, hit); if (hSz >= 0) { migBytes += hSz; let href = u; try { href = new URL(u).href; } catch (e) {} sizeMap.set(href, hSz); liveUrls.add(href); } else unweighed = true; } catch (e) { failed++; } }
+      if (hSz >= 0 && migBytes + (deleted ? hSz : hSz - exSz) > OFFLINE_PACK_CAP_BYTES) failed++;
+      else { try { await oc.put(u, hit); if (hSz >= 0) { migBytes += deleted ? hSz : hSz - exSz;
+        let href = u; try { href = new URL(u).href; } catch (e) {} sizeMap.set(href, hSz); liveUrls.add(href); } else unweighed = true; } catch (e) { failed++; } }
     }
     for (const k of [...sizeMap.keys()]) if (!liveUrls.has(k)) sizeMap.delete(k);
     packSizesSave(sizeMap); // the sizes this pass learned ride to the next press, pruned to the pack's live keys

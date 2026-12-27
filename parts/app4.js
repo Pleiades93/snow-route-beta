@@ -806,17 +806,25 @@ const RESTORE = {
     // the staged photos land first, under unreferenced ids, under the lease taken at the top of execute
     if (plan.photos && plan.photos.size) {
       let phFailed = 0;
+      const lateRemap = new Map();
       for (const [pid, pblob] of plan.photos) {
         renewPhotoLease(leaseTok); // a long staging (a suspended tab included) keeps its protection current, photo by photo
         if (plan.recoveredIds && plan.recoveredIds.has(pid)) { const r = await phPutNew(pid, pblob); // a recovered id is written create-only: a copy that landed meanwhile is judged before it stands
           if (r === 'occupied') { const occ = await phGet(pid);
             const occOk = (occ && occ !== UP_READ_FAILED && photoRecordUsable(occ)) ? await photoBlobUsable(/** @type {any} */ (occ).blob) : false;
-            if (!occOk && occ !== UP_READ_FAILED) { if (!(await phPut(pid, pblob))) phFailed++; } // the occupying copy cannot be displayed: the recovery copy replaces it
+            if (occOk && !(await blobsEqual(/** @type {any} */ (occ).blob, pblob))) { const nid = newPhotoId(); // a DIFFERENT usable photo holds the id: stage fresh and remap, as a planned conflict does
+              if (await phPut(nid, pblob)) lateRemap.set(pid, nid); else phFailed++; }
+            else if (!occOk && occ !== UP_READ_FAILED) { if (!(await phPut(pid, pblob))) phFailed++; } // the occupying copy cannot be displayed: the recovery copy replaces it
             else if (!occOk) phFailed++; }
           else if (r === false) phFailed++; }
         else if (!(await phPut(pid, pblob))) phFailed++;
       }
       if (phFailed) { restoreFenceDown(); showBanner('Restore failed', 'A photo could not be saved, so the restore stopped before changing anything'); return; }
+      if (lateRemap.size) { const walkRefs = (/** @type {any} */ v) => { if (Array.isArray(v)) for (const e of v) walkRefs(e);
+          else if (v && typeof v === 'object') { if (v.k === 'photo' && lateRemap.has(v.id)) v.id = lateRemap.get(v.id); for (const e of Object.values(v)) walkRefs(e); } };
+        for (const pair of entries) { // the late remap rewrites this restore's own write set before any of it lands
+          if (typeof pair[1] !== 'string' || ![...lateRemap.keys()].some(from => pair[1].includes('"' + from + '"'))) continue;
+          const v = parseJ(pair[1], null); if (v && typeof v === 'object') { walkRefs(v); pair[1] = JSON.stringify(v); } } }
     }
     const rollback = () => { // the restore-all rollback on the verified primitives - every scoped key put back (or removed) and read back
       let okBack = true;

@@ -11985,6 +11985,30 @@
    "red": "proof-noop-seats fails on the baseline tree: the pinned importBackup shape is the pre-disclosure form (no staged restore call carrying the recovered and reused sets, no pending-confirm release)",
    "green": "proof-noop-seats passes on the repaired tree",
    "issued": "2026-12-26 repair-plan-1347 receipts refresh 18"
+  },
+  {
+   "id": "repair1347-audit03-migration-historical-r4",
+   "check": "tests/proof/proof-audit-03.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/proof/proof-audit-03.mjs": "af57463bdc469fa7fbdd763e4bc225842d6348d21af574838be65dce3d6d481f"
+   },
+   "mutation": "the current proof file copied unchanged into the pre-fix tree (91b11428, Beta 1.346)",
+   "red": "proof-audit-03 crashes on the baseline tree (assessPackBody extraction absent); its delete-failure scenario pins the corrected accounting on the repaired tree (the Codex reproduction at cap scale is the red evidence for the prior head's unconditional subtraction)",
+   "green": "proof-audit-03 passes on the repaired tree, including the failed-deletion weight scenario at the Codex scale (cap 100: 10 known + 90 retained + 20 late does not fit)",
+   "issued": "2026-12-26 repair-plan-1347 receipts refresh 19"
+  },
+  {
+   "id": "repair1347-audit03-migration-historical-r5",
+   "check": "tests/proof/proof-audit-03.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/proof/proof-audit-03.mjs": "edd70093bc5a27db2225244e09f889214a580db8879f2f77fffe32b8fffe95e3"
+   },
+   "mutation": "the current proof file copied unchanged into the pre-fix tree (91b11428, Beta 1.346)",
+   "red": "proof-audit-03 crashes on the baseline tree (assessPackBody extraction absent); its failed-deletion scenario pins the corrected accounting on the repaired tree (the Codex reproduction at cap scale is the red evidence for the prior head's unconditional subtraction)",
+   "green": "proof-audit-03 passes on the repaired tree, including the failed-deletion weight scenarios at both scales",
+   "issued": "2026-12-26 repair-plan-1347 receipts refresh 20"
   }
  ]
 }
