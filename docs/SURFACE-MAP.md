@@ -132,6 +132,14 @@ scans: a route another tab commits while the sweep is
 working defers that sweep instead of losing its photos
 to a stale owner list.
 
+Repair-plan rework 2 (2026-12-27) - the reclamation pass
+now adopts its membership snapshot from its own freshest
+store read in sweep mode too, not only on the queued
+path: a route another tab restored between the picker
+refresh and that read is enumerated by the ownership
+scans like any other, instead of standing in the
+inventory while its photos went unscanned.
+
 CI determinism round (2026-12-26) - Beta 1.346 bounds the
 Settings update check's version probe (parts/app4.js,
 probeServedVer): the probe now bounds itself with a 30 s

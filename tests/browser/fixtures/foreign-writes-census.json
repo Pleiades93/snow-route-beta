@@ -15,7 +15,7 @@
     "engine.js"
   ],
   "totals": {
-    "expressions": 24,
+    "expressions": 28,
     "member": 31,
     "storage": 64,
     "idb": 2,
@@ -27,7 +27,7 @@
         "expressions": 0
       },
       "app3.js": {
-        "expressions": 8
+        "expressions": 12
       },
       "app4.js": {
         "expressions": 2
@@ -114,6 +114,34 @@
       "name": "trail",
       "owner": "app1.js",
       "occ": 1
+    },
+    {
+      "file": "app3.js",
+      "fn": "photoReclaimPass",
+      "name": "upStoreComplete",
+      "owner": "create.js",
+      "occ": 1
+    },
+    {
+      "file": "app3.js",
+      "fn": "photoReclaimPass",
+      "name": "upStoreComplete",
+      "owner": "create.js",
+      "occ": 2
+    },
+    {
+      "file": "app3.js",
+      "fn": "photoReclaimPass",
+      "name": "userPackCache",
+      "owner": "create.js",
+      "occ": 1
+    },
+    {
+      "file": "app3.js",
+      "fn": "photoReclaimPass",
+      "name": "userPackCache",
+      "owner": "create.js",
+      "occ": 2
     },
     {
       "file": "app3.js",
@@ -667,6 +695,13 @@
     },
     {
       "file": "app3.js",
+      "fn": "photoReclaimPass",
+      "name": "storage:PHOTO_ORPHANS_KEY",
+      "owner": "app1.js",
+      "occ": 1
+    },
+    {
+      "file": "app3.js",
       "fn": "queuePhotoReclaim",
       "name": "storage:PHOTO_ORPHANS_KEY",
       "owner": "app1.js",
@@ -676,13 +711,6 @@
       "file": "app3.js",
       "fn": "renewPhotoLease",
       "name": "storage:RESTORE_LEASE_PREFIX",
-      "owner": "app1.js",
-      "occ": 1
-    },
-    {
-      "file": "app3.js",
-      "fn": "runPhotoReclaim",
-      "name": "storage:PHOTO_ORPHANS_KEY",
       "owner": "app1.js",
       "occ": 1
     },

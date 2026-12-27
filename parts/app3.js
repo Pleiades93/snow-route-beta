@@ -916,7 +916,8 @@ function photoOpRefPersisted(routeId, raw, op) { // does the persisted record st
 let photoReclaimTask = /** @type {Promise<void>|null} */ (null), photoReclaimOwed = false, photoReclaimOwedSweep = false;
 /** @param {boolean} [sweep] @returns {Promise<void>} */ function runPhotoReclaim(sweep) { // calls chain: a delete's scan is never skipped
   if (photoReclaimTask) { photoReclaimOwed = true; photoReclaimOwedSweep = photoReclaimOwedSweep || !!sweep; return photoReclaimTask; }
-  const task = (async () => { let s = !!sweep;
+  let task = /** @type {Promise<void>|null} */ (null);
+  task = (async () => { let s = !!sweep;
     try { for (;;) { photoReclaimOwed = false; photoReclaimOwedSweep = false; await photoReclaimPass(s); if (!photoReclaimOwed) break; s = photoReclaimOwedSweep; } }
     finally { if (photoReclaimTask === task) photoReclaimTask = null; } })();
   photoReclaimTask = task;
@@ -929,7 +930,7 @@ let photoReclaimTask = /** @type {Promise<void>|null} */ (null), photoReclaimOwe
     if (sweep) { await refreshPickerFromStore(true); if (!upStoreComplete) return; } // the sweep also rebuilds the picker: stored routes join the scan; in-memory ones stand
     const stored0 = await upGetAll(); const legacy0 = readUserPacks(); // membership is proven from the stores themselves, in the raw form the revalidation re-reads
     if (!stored0 || !legacy0) { upStoreComplete = false; return; }
-    upStoreComplete = true; if (!sweep) userPackCache = { ...stored0, ...legacy0 };
+    upStoreComplete = true; userPackCache = { ...stored0, ...legacy0 }; // the freshest read owns the cache in both modes: a route restored since the picker refresh is scanned too
     let invCanon = upCanon({ ...stored0, ...legacy0 });
     const leaseLive = () => { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i);
       if (k && k.startsWith(RESTORE_LEASE_PREFIX)) { const at = +(localStorage.getItem(k) || 0); if (at && Date.now() - at < 120000) return true; } } return false; };
