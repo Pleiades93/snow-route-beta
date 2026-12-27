@@ -615,6 +615,9 @@ function makePhotosWorld(shared, shouldFault) {
     const activeRoute = { id: 'north', gen: 'g1' };
     const ROUTE_PACKS = [{ id: 'north' }];
     const userPackCache = {}; // the world's definition cache holds no unregistered definitions; the scan still enumerates it
+    const upCanon = v => JSON.stringify(v); // the world's stores are flat: stringify distinguishes every change its tests stage
+    const upGetAll = async () => ({}); // the world's IDB definition store is empty; its one route is registered, not stored
+    const readUserPacks = () => ({});
     let refreshHook = null;
     const refreshPickerFromStore = async () => { if (refreshHook) await refreshHook(); };
     const restoreInFlight = false;

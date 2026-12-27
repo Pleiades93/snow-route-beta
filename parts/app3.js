@@ -919,7 +919,8 @@ let photoReclaimRunning = false;
   photoReclaimRunning = true;
   try {
     await recoverPhotoOps(); // pending operations resolve before any file is judged
-    if (sweep) { await refreshPickerFromStore(true); if (!upStoreComplete) return; } // the sweep judges from a CURRENT inventory: stored routes join the scan; in-memory ones stand
+    let invCanon = null;
+    if (sweep) { await refreshPickerFromStore(true); if (!upStoreComplete) return; invCanon = upCanon(userPackCache); } // the sweep judges from a CURRENT inventory: stored routes join the scan; in-memory ones stand
     const leaseLive = () => { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i);
       if (k && k.startsWith(RESTORE_LEASE_PREFIX)) { const at = +(localStorage.getItem(k) || 0); if (at && Date.now() - at < 120000) return true; } } return false; };
     if (leaseLive()) return; // a restore in another tab is staging photos whose references have not landed: nothing is reclaimed under its lease
@@ -930,6 +931,8 @@ let photoReclaimRunning = false;
     const owners2 = await photoOwnersScan(); // ownership is proven twice, back to back: a reference persisted between the scans keeps its file
     if (!owners2) return;
     if (leaseLive()) return; // a restore that began during the scans holds the same lease: the judgement restarts next run
+    if (sweep) { const storedNow = await upGetAll(); const legacyNow = readUserPacks(); // the definition inventory is re-proven after the awaits: a route committed meanwhile defers the sweep
+      if (!storedNow || !legacyNow || upCanon({ ...storedNow, ...legacyNow }) !== invCanon) return; }
     const targets = new Set(photoOrphanQueue());
     if (all) for (const id of all.keys()) targets.add(id); // the boot sweep judges every stored file, not just the queued ones
     const issued = /** @type {string[]} */ ([]);

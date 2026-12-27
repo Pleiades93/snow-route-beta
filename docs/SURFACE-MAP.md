@@ -118,7 +118,11 @@ whose stored definition cannot currently render: their
 saved references still protect their photos from
 reclamation. And an invalid file whose deletion fails
 during a download's weigh-in keeps its weight charged
-against the storage cap until a deletion lands.
+against the storage cap until a deletion lands. The boot
+sweep also re-proves the route inventory after its
+scans: a route another tab commits while the sweep is
+working defers that sweep instead of losing its photos
+to a stale owner list.
 
 CI determinism round (2026-12-26) - Beta 1.346 bounds the
 Settings update check's version probe (parts/app4.js,

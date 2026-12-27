@@ -39660,6 +39660,276 @@
     "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
    },
    "issued": "2026-12-27 repair-plan-rework"
+  },
+  {
+   "id": "repair-plan-1347-rework-r10",
+   "kind": "app",
+   "anchors": {
+    "elements": [],
+    "functions": [
+     "acceptFix",
+     "setNoteText",
+     "saveAll",
+     "deleteRoute",
+     "deleteLivePhoto",
+     "importBackup",
+     "packState",
+     "showConfirm",
+     "loadRoute",
+     "runPhotoReclaim",
+     "deleteArchivedPhoto",
+     "createCleanDeleteControl",
+     "reclaimGloballyOwnedPhotos",
+     "refreshPickerFromStore",
+     "migratePack",
+     "mergeRestoreEntries"
+    ],
+    "guards": []
+   },
+   "changed": [
+    "parts/app1.js",
+    "parts/app2.js",
+    "parts/app3.js",
+    "parts/app4.js",
+    "parts/app5.js",
+    "parts/create-packs.js",
+    "parts/create-save.js",
+    "parts/head.html",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "id": "caller:acceptFix:parts/app3.js:startGps",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - acceptFix() is called from startGps in parts/app3.js",
+     "status": "covered",
+     "note": "The changed seat itself: startGps's watch callback feeds acceptFix, whose recording decision is rebuilt (committed anchor / pending candidate / recording filter). Display smoothing in the same callback is untouched; drive261's G1 rows and the extraction G1 tests judge the outcomes, and drive226/drive257 pass idle and under load."
+    },
+    {
+     "id": "caller:createCleanDeleteControl:parts/app3.js:openClean",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - createCleanDeleteControl() is called from openClean in parts/app3.js",
+     "status": "covered",
+     "note": "The changed seat itself: the clean-delete handler now runs the ownership scan after queueing the entry's photo refs (only when refs exist). proof-1299 pins the control's timing and order; drive253's C9 judges the reclamation outcome in the real app."
+    },
+    {
+     "id": "caller:deleteArchivedPhoto:parts/app3.js:buildArchivedPhotoGrid",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - deleteArchivedPhoto() is called from buildArchivedPhotoGrid in parts/app3.js",
+     "status": "covered",
+     "note": "The changed seat itself: an archived photo delete now awaits the ownership scan after queueing, so eligibility proven by the delete reclaims within it. drive253's C7d judges the outcome; the grid's rendering is untouched."
+    },
+    {
+     "id": "caller:deleteLivePhoto:parts/app3.js:renderPhotoSection",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - deleteLivePhoto() is called from renderPhotoSection in parts/app3.js",
+     "status": "covered",
+     "note": "The changed seat itself: a live photo delete now awaits the ownership scan after queueing. proof-audit-07 pins the save-before-hand-off order (mutation receipt repair1347-audit07-delete-order-mutation-r2); drive253's A11 judges the reclamation outcome."
+    },
+    {
+     "id": "caller:deleteRoute:parts/app5.js:askDeleteRoute",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - deleteRoute() is called from askDeleteRoute in parts/app5.js",
+     "status": "covered",
+     "note": "The changed seat itself: the delete confirmation still asks the same question; deleteRoute now re-verifies ownership at the final cleanup step (extraction R2.1/R2.2, drive261 not needed - the picker flow is unchanged)."
+    },
+    {
+     "id": "caller:importBackup:parts/app4.js:doRestore",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - importBackup() is called from doRestore in parts/app4.js",
+     "status": "covered",
+     "note": "The changed seat itself: the paste-text restore path carries no photos, so it reaches restoreBackup exactly as before (photoMissing 0, no disclosure)."
+    },
+    {
+     "id": "caller:importBackup:parts/app4.js:xFile:change",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - importBackup() is called from xFile:change in parts/app4.js",
+     "status": "covered",
+     "note": "The changed seat itself: the file-pick restore now validates photo members first and discloses anomalies in the existing decision pop-up before committing (drive261 B1.1-B1.4)."
+    },
+    {
+     "id": "caller:loadRoute:parts/app2.js:top-level",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - loadRoute() is called from top-level in parts/app2.js",
+     "status": "covered",
+     "note": "Sibling caller, behaviour preserved: loadRoute additionally records the loaded pack's generation as the session witness; the pick flow and rendering are unchanged (the full drive battery passes on this tree)."
+    },
+    {
+     "id": "caller:loadRoute:parts/create-save.js:top-level",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - loadRoute() is called from top-level in parts/create-save.js",
+     "status": "covered",
+     "note": "Sibling caller, behaviour preserved: the create flow's post-save load now also seats the session generation from the created pack (route-identity suite passes)."
+    },
+    {
+     "id": "caller:mergeRestoreEntries:parts/app4.js:packPriors",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - mergeRestoreEntries() is called from packPriors in parts/app4.js",
+     "status": "covered",
+     "note": "The seat itself: the restore merge still advances the revision counter past the resident value; only drive184's expectation of the counter's exact value changed (it is slot identity, restarted by a restore on a wiped device). drive184's R2 judges it, with mutation receipt repair1347-drive184-revision-mutation."
+    },
+    {
+     "id": "caller:migratePack:parts/create-packs.js:top-level",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - migratePack() is called from top-level in parts/create-packs.js",
+     "status": "covered",
+     "note": "The caller is unchanged: the boot-time migration invocation. The change is inside migratePack's completion check - an entry absent from the pack whose only browsing copy is proven invalid no longer blocks completion. proof-audit-03 pins the retained-entry cases; the E20 probe and CI's offline-e2e judge the exempted one."
+    },
+    {
+     "id": "caller:packState:parts/app4.js:renderStatus",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - packState() is called from renderStatus in parts/app4.js",
+     "status": "covered",
+     "note": "The changed seat itself: Status now reads the shared assessment, so its saved count agrees with the download result (drive261 O1.1-O1.3)."
+    },
+    {
+     "id": "caller:refreshPickerFromStore:parts/app3.js:runPhotoReclaim",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - refreshPickerFromStore() is called from runPhotoReclaim in parts/app3.js",
+     "status": "covered",
+     "note": "Inside the reclaimer: after a reclaim that changed the store, the picker re-syncs with the full delete-disagreement semantics (no keepUnknown argument), exactly as before the rework. Only the boot sweep's call changed."
+    },
+    {
+     "id": "caller:refreshPickerFromStore:parts/app5.js:deleteRoute",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - refreshPickerFromStore() is called from deleteRoute in parts/app5.js",
+     "status": "covered",
+     "note": "Unchanged call: a route delete disagreement still triggers the full re-sync; the new parameter defaults to the old behaviour when omitted."
+    },
+    {
+     "id": "caller:refreshPickerFromStore:parts/app5.js:pack",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - refreshPickerFromStore() is called from pack in parts/app5.js",
+     "status": "covered",
+     "note": "Unchanged call from the pack menu's refresh: full re-sync semantics preserved; the sweep-only keepUnknown mode is passed by no other caller."
+    },
+    {
+     "id": "caller:runPhotoReclaim:parts/app3.js:createCleanDeleteControl",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - runPhotoReclaim() is called from createCleanDeleteControl in parts/app3.js",
+     "status": "covered",
+     "note": "The new call: after a clean delete queues its refs, the scan runs as part of the delete (guarded to when refs exist). drive253's C9 judges the outcome; proof-1299 pins the handler's order."
+    },
+    {
+     "id": "caller:runPhotoReclaim:parts/app3.js:deleteArchivedPhoto",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - runPhotoReclaim() is called from deleteArchivedPhoto in parts/app3.js",
+     "status": "covered",
+     "note": "The new call: the archived delete awaits the scan after its op closes. drive253's C7d judges the outcome."
+    },
+    {
+     "id": "caller:runPhotoReclaim:parts/app3.js:deleteLivePhoto",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - runPhotoReclaim() is called from deleteLivePhoto in parts/app3.js",
+     "status": "covered",
+     "note": "The new call: the live delete awaits the scan after its op closes. drive253's A11 judges the outcome; proof-audit-07 pins the surrounding order."
+    },
+    {
+     "id": "caller:runPhotoReclaim:parts/create-packs.js:top-level",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - runPhotoReclaim() is called from top-level in parts/create-packs.js",
+     "status": "covered",
+     "note": "The pre-existing boot sweep call, unchanged in timing (8 s after packs-ready). What changed is the picker's refresh it performs: with keepUnknown it now only adds stored routes instead of seating out in-memory-only packs. drive149's S5 judges that outcome."
+    },
+    {
+     "id": "caller:saveAll:parts/app1.js:f",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - saveAll() is called from f in parts/app1.js",
+     "status": "covered",
+     "note": "Sibling caller (the PERSIST flush's internal save path): the revision check sits inside saveAll itself, so this seat gains the same conflict protection; ordinary saves are unchanged (extraction R1.4)."
+    },
+    {
+     "id": "caller:saveAll:parts/app2.js:saveAllWarned",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - saveAll() is called from saveAllWarned in parts/app2.js",
+     "status": "covered",
+     "note": "Sibling caller, behaviour preserved: saveAllWarned still warns on failure; saveAll's new revision path only engages when another session actually wrote (extraction R1.4, session-integrity suite)."
+    },
+    {
+     "id": "caller:saveAll:parts/app3.js:finishRun",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - saveAll() is called from finishRun in parts/app3.js",
+     "status": "covered",
+     "note": "Sibling caller, behaviour preserved: finishRun additionally refuses while the instance is stale, beside the existing fence check; a current instance finishes exactly as before."
+    },
+    {
+     "id": "caller:saveAll:parts/app4.js:top-level",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - saveAll() is called from top-level in parts/app4.js",
+     "status": "covered",
+     "note": "Sibling caller, behaviour preserved: restore-adjacent saves ride the same saveAll; the restore's own writes go through RESTORE.execute as before."
+    },
+    {
+     "id": "caller:saveAll:parts/app5.js:loadRoute",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - saveAll() is called from loadRoute in parts/app5.js",
+     "status": "covered",
+     "note": "Sibling caller, behaviour preserved: route-pack saves after delete/load flows are unchanged for the current instance (route-identity suite passes)."
+    },
+    {
+     "id": "caller:setNoteText:parts/app2.js:top-level",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - setNoteText() is called from top-level in parts/app2.js",
+     "status": "covered",
+     "note": "Sibling caller (the streets-list editor wiring): the editor now opens on the saved note and offers a stale draft only through the explicit recovery row; a real edit saves through the same call (drive261 R1.1/R1.3 via extraction, editor drives pass)."
+    },
+    {
+     "id": "caller:setNoteText:parts/app3.js:noteYes:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - setNoteText() is called from noteYes:click in parts/app3.js",
+     "status": "covered",
+     "note": "The modal editor's save button: same seat, new guarantees - a no-change commit writes nothing, a stale session's edit is quarantined with its generation instead of landing (extraction R1.3)."
+    },
+    {
+     "id": "caller:showConfirm:parts/app3.js:askCancelStart",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - showConfirm() is called from askCancelStart in parts/app3.js",
+     "status": "covered",
+     "note": "Sibling caller, behaviour preserved: showConfirm gained an optional onKeep callback that only the restore disclosure passes; this caller passes none and its two-button flow is byte-identical in behaviour."
+    },
+    {
+     "id": "caller:showConfirm:parts/app3.js:askClearAll",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - showConfirm() is called from askClearAll in parts/app3.js",
+     "status": "covered",
+     "note": "Sibling caller, behaviour preserved: same reasoning as askCancelStart - no onKeep passed, no behaviour change."
+    },
+    {
+     "id": "caller:showConfirm:parts/app3.js:checkStale",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - showConfirm() is called from checkStale in parts/app3.js",
+     "status": "covered",
+     "note": "Sibling caller, behaviour preserved: same reasoning as askCancelStart - no onKeep passed, no behaviour change."
+    },
+    {
+     "id": "caller:showConfirm:parts/app4.js:importBackup",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - showConfirm() is called from importBackup in parts/app4.js",
+     "status": "covered",
+     "note": "The changed seat itself: the restore disclosure is the one caller that passes onKeep, holding the restore's single-flight flag across the wait (drive261 B1.1/B1.2)."
+    }
+   ],
+   "files": {
+    "parts/app1.js": "4c4bf6eca46de97031649595e6087a457ab0d98eebeffc73df3ba8f211fdddbe",
+    "parts/app2.js": "77ad77b1bbdf142d9ff8413927e53f0afa0118d748a469bf56362baafc0346d2",
+    "parts/app3.js": "7dd3f5eac168320007abed61ed9808809e3f5516ce874c2db389c5d5a6b48e6a",
+    "parts/app4.js": "79235f7e43f90aa8bd47981966fd36bb3e0e1cedb4bb1207d0b2e576b38a3048",
+    "parts/app5.js": "dd48b7dfc628f52929d7a2cb9699f95e7f18b0285d7e8e9bf3f141380c1ef29e",
+    "parts/brand-snow.js": "d7dcfb02c2c72c64cfcf85b1d49b0acd52a9a98f8ac956d4faa5969527cbc42e",
+    "parts/create-cache.js": "8d0e79fe4756db53410a9e1ba75e3a95265630b2a0c919b41fa1f5ec905e5f23",
+    "parts/create-citydata.js": "b674f7b1b2066d46ac79cdf20658d5ba71ec4b5e0616f0ef92853486080248e1",
+    "parts/create-fetch.js": "74f049d7f8163aad48c7c4fc0e3e7112fddfa7be827b038a9a6ececf4a1203be",
+    "parts/create-packs.js": "f4831d8db4f10000f50f75bb44c11041a9bdc65fac3c56f241d3bf14d30b946e",
+    "parts/create-pick.js": "743de2b6f89613fdf49340cee6bd94e428a1a96abde3fa7e0b46f996f704b935",
+    "parts/create-save.js": "fa9625bfbaadde5086b8f7d3674cf893254f5d7fe2f87b156d7666493a64e12f",
+    "parts/data.js": "5dacad451e9a92b127cfa7a9c77c757edb0b8e6fe6e2f1150c08f08701a5016a",
+    "parts/engine.js": "34b83cf2e246ea353c1d0c68ccbc380bf8a3d5ddbc6398f75d86350445f823c4",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "7148980221163298544878bbddccce50cd1240be8f956df061b97ee66dd69fc9",
+    "parts/head.html": "6392483386a89e498009fbd9f1574e80bf02eaf3e21d7ed51d393a6ea1c798b2",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-12-27 repair-plan-rework"
   }
  ]
 }

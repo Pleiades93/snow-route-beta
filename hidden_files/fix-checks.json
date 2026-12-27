@@ -4,12 +4,12 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "d68ee1078312aa71321868abdf1c089acaee3aa5e4396ee83e729b7cfb49efdd",
+  "subset_sha256": "d9ed2ee0dd87991f7d8c398cbf384a7cc76dbcc3e41bc92fb79aaf50734e5ea7",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "included": 2173
+   "included": 2174
   }
  },
  "checks": [
@@ -19450,6 +19450,15 @@
    "fix_id": "repair-plan-1347-rework",
    "id": "repair1347-rework-weigh-retains-failed-delete",
    "pattern": "if (gone) continue;",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-27",
+   "file": "parts/app3.js",
+   "fix": "Beta 1.347 rework (Codex P1 on fac7155d): the boot sweep re-proves the route-definition inventory after its awaits and defers if it changed. A route committed by another tab's restore while phGetAll was pending was in neither the refreshed registration nor the definition cache, its restore lease was already released, and the sweep deleted its photos. Reproduced in-page (definition + photo committed inside the inventory await; photo deleted before, survives after). The deferral compares the canonical merged definition picture from both stores against the refresh-time snapshot.",
+   "fix_id": "repair-plan-1347-rework",
+   "id": "repair1347-rework-sweep-revalidates-inventory",
+   "pattern": "if (!storedNow || !legacyNow || upCanon({ ...storedNow, ...legacyNow }) !== invCanon) return;",
    "type": "grep_present"
   }
  ]
