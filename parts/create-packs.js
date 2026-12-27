@@ -223,7 +223,7 @@ async function initUserPacks() { // migration + boot registration; never blocks 
 /** @returns {Promise<void>} */
 async function refreshPickerFromStore() { // after a delete disagreement: the picker re-syncs with what is actually stored
   const stored = await upGetAll();
-  if (!stored) { if (typeof renderRouteLists === 'function') renderRouteLists(); return; }
+  if (!stored) { upStoreComplete = false; if (typeof renderRouteLists === 'function') renderRouteLists(); return; } // a failed read revokes the completeness the flag asserts
   upStoreComplete = true; // this full read + the rebuild below make the route inventory provably complete again
   const legacy = readUserPacks() || {};
   userPackCache = { ...stored, ...legacy }; // boot precedence: a legacy copy wins its id in the cache too

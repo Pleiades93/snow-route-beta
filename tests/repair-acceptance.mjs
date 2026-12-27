@@ -541,6 +541,8 @@ function makePhotosWorld(shared, shouldFault) {
     const stashStaleNoteDraft = () => {}, noteTextOf = () => '';
     const activeRoute = { id: 'north', gen: 'g1' };
     const ROUTE_PACKS = [{ id: 'north' }];
+    let refreshHook = null;
+    const refreshPickerFromStore = async () => { if (refreshHook) await refreshHook(); };
     const restoreInFlight = false;
     let notes = {}, notesAside = {}, history = [];
     const phDelCalls = [];
@@ -564,6 +566,7 @@ function makePhotosWorld(shared, shouldFault) {
     ${photoMachinerySeg()}
     ${section('app3', 'async function deleteLivePhoto(')}
     return { del: deleteLivePhoto, recover: recoverPhotoOps, reclaim: runPhotoReclaim, LS, phDelCalls,
+      packs: ROUTE_PACKS, setRefreshHook: fn => { refreshHook = fn; },
       setStoreComplete: v => { upStoreComplete = v; },
       setNotes: o => { notes = o; }, getNotes: () => notes };
   `);
@@ -654,4 +657,15 @@ test('P2.3 an incomplete route inventory defers reclamation: nothing is deleted 
   await w.reclaim(true);
   assert.equal(shared.photoStore.has('orphan'), false, 'once the inventory is complete the ownerless file is reclaimed');
   assert.equal(shared.photoStore.has('p1'), true, 'the referenced file survives both passes');
+});
+
+test('P2.4 the sweep refreshes the route inventory first: a route created after boot keeps its photos', async () => {
+  const { shared, w, LS } = seededPhotos(() => () => false);
+  const lateNotesKey = LS.notes.replace('north', 'late');
+  shared.slots.set(lateNotesKey, JSON.stringify({ 'Main St': [{ k: 'photo', id: 'late', at: '2026-12-23T00:00:00.000Z', gps: null }] }));
+  shared.photoStore.set('late', new Blob(['x']));
+  w.setRefreshHook(async () => { w.packs.push({ id: 'late' }); }); // the refresh lists the route another tab created after this tab booted
+  await w.reclaim(true);
+  assert.equal(shared.photoStore.has('late'), true, 'the late-created route\'s photo survives: the sweep scanned its slot');
+  assert.equal(w.phDelCalls.filter(id => id === 'late').length, 0);
 });

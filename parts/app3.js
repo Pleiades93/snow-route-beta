@@ -907,6 +907,7 @@ let photoReclaimRunning = false;
   photoReclaimRunning = true;
   try {
     await recoverPhotoOps(); // pending operations resolve before any file is judged
+    if (sweep) { await refreshPickerFromStore(); if (!upStoreComplete) return; } // the sweep judges from a CURRENT inventory: a route another tab created since boot is listed and scanned first
     /** @type {Map<string,Blob>|null} */ let all = null;
     if (sweep) { all = await phGetAll(); if (!all) return; } // the inventory is taken FIRST: a file attached after it is never targeted this round
     const owners = await photoOwnersScan();
