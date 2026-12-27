@@ -272,6 +272,20 @@ test('R2.4 a legacy recreation landing during the final store read survives with
   assert.equal(w.slots.get(w.LS.notes), 'final-window replacement notes', 'the replacement data survives the wipe decision');
 });
 
+test('R2.5 a picker refresh whose legacy read fails certifies nothing and drops no route', async () => {
+  const w = makeRoutesWorld();
+  w.slots.set('snowroute.v2.userpacks', JSON.stringify({ north: OLD_PACK }));
+  await w.init();
+  await w.init(); // the second boot registers the drained route from the store
+  assert.equal(w.routes.some(p => p.id === 'north'), true, 'the legacy route registered at boot');
+  w.db.delete('north'); // the route now lives ONLY in the legacy home (its store copy never landed)
+  w.slots.set('snowroute.v2.userpacks', JSON.stringify({ north: OLD_PACK }));
+  w.slots.delete('snowroute.v2.userpacks.migrated');
+  w.slots.set('snowroute.v2.userpacks', '{corrupt json');
+  await w.refresh();
+  assert.equal(w.routes.some(p => p.id === 'north'), true, 'the unreadable legacy home is not an empty one: the route stands');
+});
+
 test('R2.3 legacy migration drains once with parity, is idempotent, and leaves a conflict intact', async () => {
   const w = makeRoutesWorld();
   w.slots.set('snowroute.v2.userpacks', JSON.stringify({ north: OLD_PACK }));

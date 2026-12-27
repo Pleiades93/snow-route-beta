@@ -224,8 +224,9 @@ async function initUserPacks() { // migration + boot registration; never blocks 
 async function refreshPickerFromStore() { // after a delete disagreement: the picker re-syncs with what is actually stored
   const stored = await upGetAll();
   if (!stored) { upStoreComplete = false; if (typeof renderRouteLists === 'function') renderRouteLists(); return; } // a failed read revokes the completeness the flag asserts
+  const legacy = readUserPacks();
+  if (!legacy) { upStoreComplete = false; if (typeof renderRouteLists === 'function') renderRouteLists(); return; } // an unreadable legacy home is not an empty one: the inventory stays uncertified and the rows stand
   upStoreComplete = true; // this full read + the rebuild below make the route inventory provably complete again
-  const legacy = readUserPacks() || {};
   userPackCache = { ...stored, ...legacy }; // boot precedence: a legacy copy wins its id in the cache too
   for (let i = ROUTE_PACKS.length - 1; i >= 0; i--) { // every created row is rebuilt below: one absent from both homes stays gone
     if (!SHIPPED_PACK_IDS.has(/** @type {string} */ (ROUTE_PACKS[i].id))) ROUTE_PACKS.splice(i, 1);

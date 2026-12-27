@@ -909,7 +909,7 @@ let photoReclaimRunning = false;
   try {
     await recoverPhotoOps(); // pending operations resolve before any file is judged
     if (sweep) { await refreshPickerFromStore(); if (!upStoreComplete) return; } // the sweep judges from a CURRENT inventory: a route another tab created since boot is listed and scanned first
-    const leaseLive = () => { const at = +(lsGet(RESTORE_LEASE_KEY) || 0); return !!at && Date.now() - at < 120000; };
+    const leaseLive = () => { const v = parseJ(lsGet(RESTORE_LEASE_KEY), null); const at = v ? (typeof v === 'object' ? +v.at || 0 : +v || 0) : 0; return !!at && Date.now() - at < 120000; };
     if (leaseLive()) return; // a restore in another tab is staging photos whose references have not landed: nothing is reclaimed under its lease
     /** @type {Map<string,Blob>|null} */ let all = null;
     if (sweep) { all = await phGetAll(); if (!all) return; } // the inventory is taken FIRST: a file attached after it is never targeted this round
