@@ -154,7 +154,7 @@ function makeRoutesWorld(shared = {}) {
     const writePending = () => __writePending, resetSwitchSession = noop, renderIcons = noop, collapseNoteEditor = noop;
     const PERSIST = { fenced: () => false, flush: noop };
     const HIST = { current: () => true, pending: false, save: () => true, unload: noop };
-    const BOARD = { serialiseLive: () => ({ sides: 's', done: 'd', times: 't', via: 'v', cov: 'c' }), emptyBoard: noop };
+    const BOARD = { serialiseLive: () => (hook.boardSer || { sides: 's', done: 'd', times: 't', via: 'v', cov: 'c' }), emptyBoard: noop };
     const saveStart = () => ({ ok: true });
     const markDirty = noop, markClean = noop;
     const upTx = async (mode, f) => {
@@ -445,6 +445,27 @@ test('R1.9 a save whose revision write fails reports failure, and the retry comp
   const stored = JSON.parse(shared.slots.get(rk.notes));
   assert.equal(stored['Main St'][0].text, 'A edit under a failing counter');
   assert.equal(stored['Second St'][0].text, 'B disjoint edit', 'both edits survive: no silent overwrite');
+});
+
+test('R1.10 two sessions on an untouched route: a note-only save materializing the empty board is not a board conflict', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const rk = makeRoutesWorld().LS;
+  const seedNotes = { 'Main St': [{ k: 'note', at: '2026-12-20T00:00:00.000Z', text: 'base main' }] };
+  shared.slots.set(rk.notes, JSON.stringify(seedNotes)); // no board keys at all: the route was never touched
+  const pack = { ...structuredClone(OLD_PACK), gen: 'g1' };
+  shared.routes.push(pack);
+  const EMPTY_SER = { sides: '{"p":{},"t":{}}', done: '[]', times: '{}', via: '{}', cov: '{}' };
+  const A = makeRoutesWorld(shared), B = makeRoutesWorld(shared);
+  A.hook.boardSer = EMPTY_SER; B.hook.boardSer = EMPTY_SER;
+  A.setActive(pack, true); B.setActive(pack, true);
+  A.setSessionNotes(structuredClone(seedNotes)); B.setSessionNotes(structuredClone(seedNotes));
+  A.captureSlotBase(); B.captureSlotBase();
+  assert.equal(A.setNote('Main St', 'A note').ok, true, 'the first note-only save lands and materializes the empty board');
+  const rb = B.setNote('Second St', 'B note');
+  assert.equal(rb.ok, true, 'the disjoint note edit merges: absent and materialized-empty are the same board');
+  const stored = JSON.parse(shared.slots.get(rk.notes));
+  assert.equal(stored['Main St'][0].text, 'A note');
+  assert.equal(stored['Second St'][0].text, 'B note', 'both edits survive');
 });
 
 test('R1.3 a no-change commit writes nothing, a landed save keeps the draft, a fenced edit quarantines with its generation', async () => {

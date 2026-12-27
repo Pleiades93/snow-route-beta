@@ -872,6 +872,16 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 let slotRevSeen = 0; // the revision this session loaded: saveAll writes only on top of it
 /** @type {Record<string,any>} */ let slotBaseNotes = {}; // the load-time notes: the merge base for conflicts
 /** @type {Record<string,string|null>|null} */ let slotBaseBoard = null; // the load-time board strings: any movement is a conflict
+/** @param {any} v @returns {boolean} */
+function boardContentEmpty(v) { // a board value carrying no mark, time or coverage: absent and materialized-empty are the same board
+  if (v === null || v === undefined || v === 0 || v === '') return true;
+  if (Array.isArray(v)) return v.every(boardContentEmpty);
+  if (typeof v === 'object') return Object.values(v).every(boardContentEmpty);
+  return false;
+}
+/** @param {string|null} a @param {string|null} b @returns {boolean} */
+function boardStrEqual(a, b) { if (a === b) return true; const pa = a === null ? null : parseJ(a, undefined), pb = b === null ? null : parseJ(b, undefined);
+  return boardContentEmpty(pa) && boardContentEmpty(pb); }
 /** @returns {boolean} */
 function slotRevisionMoved() { // the stored revision no longer matches this session's baseline: a re-pick must reload
   if (!activeRoute) return false;
@@ -897,7 +907,7 @@ function slotRevisionMoved() { // the stored revision no longer matches this ses
   const revRaw = lsGet(LS.rev); const storedRev = revRaw === null ? 0 : (+revRaw || 0);
   if (storedRev !== slotRevSeen) { // written by another session since this one loaded: merge disjoint note edits; refuse concurrent board changes
     const storedNotes = parseJ(lsGet(LS.notes), null);
-    const boardMoved = !slotBaseBoard || ['done', 'times', 'sides', 'via', 'cov'].some(k => lsGet(LS[/** @type {'done'|'times'|'sides'|'via'|'cov'} */ (k)]) !== slotBaseBoard[k]);
+    const boardMoved = !slotBaseBoard || ['done', 'times', 'sides', 'via', 'cov'].some(k => !boardStrEqual(lsGet(LS[/** @type {'done'|'times'|'sides'|'via'|'cov'} */ (k)]), slotBaseBoard[k]));
     const mine = parseJ(serialiseNotes(), {});
     if (!storedNotes || typeof storedNotes !== 'object' || Array.isArray(storedNotes) || boardMoved) { quarantineNoteDrafts(mine); return storeFail('Changed in another tab. Reopen the route', false); }
     const streets = new Set([...Object.keys(slotBaseNotes), ...Object.keys(storedNotes), ...Object.keys(mine)]);

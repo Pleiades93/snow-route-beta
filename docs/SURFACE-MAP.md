@@ -34,7 +34,8 @@ its staged photo writes, so a
 concurrent save aborts it; after a revision conflict the
 banner's recovery action - re-picking the route - now truly
 reloads it, and a kept draft retires only against the
-persisted note; a route delete re-reads both definition
+persisted note; board conflicts judge content, so an absent
+board and its materialized empty form never conflict; a route delete re-reads both definition
 homes after its last await, so a recreation landing in any
 window of the delete survives whole; a photo file lost from
 the phone is recovered by its backup under the original id,
