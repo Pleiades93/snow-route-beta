@@ -1119,7 +1119,7 @@ $('xPre').addEventListener('click', async ev => {
     let routeSaved = saved, routeTotal = list.length;
     if (activeRoute) { const sub = packTileUrls(activeRoute); const confSet = new Set(confirmed); routeTotal = sub.size; routeSaved = 0; for (const u of sub) if (confSet.has(u)) routeSaved++; }
     lsSet(LS.pre, JSON.stringify({ at: Date.now(), saved, total: list.length, routeSaved, routeTotal })) /* write-safe: historical only, never proves current coverage */;
-    if (packCache) packSizesSave(packSizes); // the press's weighed sizes persist for the next press (live keys only, by construction above)
+    if (packCache) { for (const [k, v] of keptSizes) if (!packSizes.has(k)) packSizes.set(k, v); packSizesSave(packSizes); } // weighed sizes persist for the next press, retained unreadable weights included
     const outcomeBits = []; if (refreshed) outcomeBits.push(refreshed + ' refreshed'); if (retained) outcomeBits.push(retained + ' kept from before'); if (saved < list.length) outcomeBits.push((list.length - saved) + ' still unavailable');
     st.textContent = capHit ? 'Offline maps: saved ' + saved + ' of ' + list.length + ' files. Stopped at the ' + fmtStoreSize(OFFLINE_PACK_CAP_BYTES) + ' storage limit'
       : 'Offline maps: saved ' + saved + ' of ' + list.length + ' files' + (outcomeBits.length ? ' (' + outcomeBits.join(', ') + ')' : ''); // a cap stop reports the confirmed count plus the reason; a partial pack is a disclosed state

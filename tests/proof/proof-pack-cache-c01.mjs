@@ -302,6 +302,16 @@ async function runScenario(stored, seeds = [A, G, ORPHAN]) {
   const remaining = (await pack.keys()).map(r => r.url);
   check('the unreadable entry is retained, never replaced by its failed refresh', remaining.includes(new URL(A).href));
   check('the retained weight binds the budget: the 200-byte newcomer does not fit beside it and is not stored', !remaining.includes(new URL(C).href));
+  const savedMaps7 = lsWrites.filter(([k]) => k === 'snowroute.v5.packsizes');
+  const persisted7 = savedMaps7.length ? JSON.parse(savedMaps7[savedMaps7.length - 1][1]) : {};
+  check('the retained weight persists in the size map for the next press', persisted7[new URL(A).href] === 1000);
+  storedMapRaw = JSON.stringify(persisted7); // the next press loads the persisted map, as a later boot does
+  lsWrites.length = 0; lsDels.length = 0; callOrder.length = 0; elements.xPreStat.textContent = '';
+  sandbox.preloadRunning = false;
+  opsLog.length = 0;
+  await harness.click();
+  const remaining2 = (await pack.keys()).map(r => r.url);
+  check('on the next press the retained weight still binds: the newcomer is still not stored', !remaining2.includes(new URL(C).href));
   storedMapRaw = null; failBlobFor = null;
 }
 
