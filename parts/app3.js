@@ -853,6 +853,9 @@ function takePhotoLease() { const tok = Date.now().toString(36) + '-' + Math.ran
   map[tok] = Date.now();
   return lsSet(RESTORE_LEASE_KEY, JSON.stringify(map)) ? tok : ''; } // no landed lease, no token: the caller must not stage unprotected
 /** @param {string} tok @returns {void} */
+function renewPhotoLease(tok) { const v = parseJ(lsGet(RESTORE_LEASE_KEY), null); if (!v || typeof v !== 'object' || !(tok in v)) return;
+  v[tok] = Date.now(); if (!lsSet(RESTORE_LEASE_KEY, JSON.stringify(v))) { /* a failed renewal leaves the original timestamp standing: expiry still bounds it */ } }
+/** @param {string} tok @returns {void} */
 function releasePhotoLease(tok) { const v = parseJ(lsGet(RESTORE_LEASE_KEY), null); if (!v || typeof v !== 'object' || !(tok in v)) return;
   delete v[tok]; if (Object.keys(v).length) { if (!lsSet(RESTORE_LEASE_KEY, JSON.stringify(v))) { /* a lingering entry expires on its own: the sweep judges freshness, never presence */ } } else lsDel(RESTORE_LEASE_KEY); }
 /** @returns {string[]} */
@@ -984,6 +987,7 @@ async function landPhoto(n, file) { // store first, ref second: a ref never poin
   const arr = Array.isArray(notes[n]) ? notes[n].slice() : [];
   arr.push({ k: 'photo', id, at: when.toISOString(), gps: fix });
   notes[n] = arr;
+  renewPhotoLease(leaseTok); // the reference commit is protected too: the lease is fresh at the moment it lands
   if (!saveAllWarned().ok) { releasePhotoLease(leaseTok); showBanner('Photo not saved'); return false; }
   releasePhotoLease(leaseTok);
   return true;
@@ -2188,8 +2192,8 @@ function acceptFix(pos) {
           if (dtA > 0) { recUnc = false; commit(); }
           else { lastGood = { ll, at: now }; lastGoodAcc = acc; } // a stale-stamped fix at the anchor confirms the position; it never rewinds the measurement clock
         }
-        else if (recUnc || (dtA >= GPS_CONFIRM_MS && dA * 1000 > GPS_SPEED_MPS * dtA) || (dtA >= GPS_GAP_MS && dA > envelope)) {
-          recCand = { ll, stamp, acc }; recUnc = true; pending = true; } // displacement under doubt, at impossible speed, or across a gap must prove itself
+        else if (recUnc || (dtA >= GPS_CONFIRM_MS && dA * 1000 > GPS_SPEED_MPS * dtA) || (dtA < GPS_CONFIRM_MS && dA > GPS_SPEED_MPS * GPS_CONFIRM_MS / 1000 + envelope) || (dtA >= GPS_GAP_MS && dA > envelope)) {
+          recCand = { ll, stamp, acc }; recUnc = true; pending = true; } // displacement under doubt, at impossible speed, beyond a second's plausible travel, or across a gap must prove itself
         else commit();
       }
     }

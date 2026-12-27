@@ -807,6 +807,7 @@ const RESTORE = {
     if (plan.photos && plan.photos.size) {
       let phFailed = 0;
       for (const [pid, pblob] of plan.photos) {
+        renewPhotoLease(leaseTok); // a long staging (a suspended tab included) keeps its protection current, photo by photo
         if (plan.recoveredIds && plan.recoveredIds.has(pid)) { const r = await phPutNew(pid, pblob); // a recovered id is written create-only: a copy that landed meanwhile is judged before it stands
           if (r === 'occupied') { const occ = await phGet(pid);
             const occOk = (occ && occ !== UP_READ_FAILED && photoRecordUsable(occ)) ? await photoBlobUsable(/** @type {any} */ (occ).blob) : false;
@@ -853,6 +854,7 @@ const RESTORE = {
       if (!restored) showBanner('Restore failed', 'The new routes could not be fully removed');
       return;
     }
+    renewPhotoLease(leaseTok); // the commit itself is protected: the lease is fresh at the moment the references land
     for (const pair of entries) {
       const k = pair[0], v = pair[1];
       const wr = v === null ? txDel(k) : txSet(k, v); // a null entry discharges an armed finish-cleanup obligation - every entry written and verified by the same primitives

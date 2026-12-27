@@ -17,7 +17,7 @@
   "totals": {
     "expressions": 24,
     "member": 31,
-    "storage": 64,
+    "storage": 65,
     "idb": 2,
     "byFile": {
       "app1.js": {
@@ -675,6 +675,13 @@
     {
       "file": "app3.js",
       "fn": "releasePhotoLease",
+      "name": "storage:RESTORE_LEASE_KEY",
+      "owner": "app1.js",
+      "occ": 1
+    },
+    {
+      "file": "app3.js",
+      "fn": "renewPhotoLease",
       "name": "storage:RESTORE_LEASE_KEY",
       "owner": "app1.js",
       "occ": 1

@@ -71,6 +71,8 @@ test('G1.2 the verdict survives the no-weak-callback, duplicate-stamp and backwa
   assert.equal(+fast.meters.toFixed(2), 0); assert.equal(side(fast), false);
   const dup = gpsRun([START, [12000, dLat, 5, null, 12000], [12500, dLat, 5, null, 12000], [13000, 44, 5]], dLat); // one measurement delivered twice confirms nothing
   assert.equal(+dup.meters.toFixed(2), 0); assert.equal(side(dup), false);
+  const dupJump = gpsRun([START, [0, 44.001, 5, null, 0], [1000, 44, 5]], 44.001); // a 111 m displacement carrying the anchor's own timestamp: no measurable interval, no commit
+  assert.equal(+dupJump.meters.toFixed(2), 0); assert.equal(side(dupJump), false);
   const back = gpsRun([START, [5000, dLat, 5, null, -1000], [6000, 44, 5]], dLat); // a backward measurement stamp contributes nothing
   assert.equal(+back.meters.toFixed(2), 0); assert.equal(side(back), false);
 });
