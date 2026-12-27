@@ -50,7 +50,7 @@ assert.equal(releases, 4);
 
 console.log('PASS: migration preserves unproven tiles and prunes verified orphans');
 
-// 1.347 (Codex round 7): deleting an invalid entry releases its weight before the replacement is judged
+// a deleted entry's weight is released before its replacement is judged
 {
   const BAD = 'https://example.org/bad';
   const goodBody = new Blob([new Uint8Array(250).fill(2)]);
@@ -73,7 +73,7 @@ console.log('PASS: migration preserves unproven tiles and prunes verified orphan
   console.log('PASS: migration releases a deleted entry\'s weight before judging its replacement');
 }
 
-// 1.347 (Codex round 16): an unreadable existing body is judged and replaced, never an abort for the whole migration
+// an unreadable existing body is judged and replaced, never an abort for the whole migration
 {
   const BAD2 = 'https://example.org/bad2';
   const goodBody2 = new Blob([new Uint8Array(120).fill(3)]);
@@ -94,7 +94,7 @@ console.log('PASS: migration preserves unproven tiles and prunes verified orphan
   console.log('PASS: migration judges an unreadable body instead of aborting');
 }
 
-// 1.347 (Codex round, delete-failure accounting): a failed deletion keeps the entry's weight; a replacement is charged by delta
+// a failed deletion keeps the entry's weight; a replacement is charged by delta
 {
   const BAD3 = 'https://example.org/bad3';
   const badBody3 = new Blob(['<html>' + 'x'.repeat(887) + '</html>']); // 900 bytes of maintenance page

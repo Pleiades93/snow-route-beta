@@ -490,6 +490,36 @@ test('R1.17 a finish facing a real board conflict stops before its transaction: 
   assert.equal(shared.slots.get(rk.sides), '{"a":99}', 'the other tab\'s board stands untouched');
 });
 
+test('R1.18 a partially failed save adopts its landed board fields: the retry does not refuse its own writes', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const rk = makeRoutesWorld().LS;
+  const seedNotes = { 'Main St': [{ k: 'note', at: '2026-12-20T00:00:00.000Z', text: 'base main' }], 'Second St': [{ k: 'note', at: '2026-12-20T00:00:00.000Z', text: 'base second' }] };
+  shared.slots.set(rk.notes, JSON.stringify(seedNotes));
+  const board0 = { done: '{"a":1}', times: '{"a":2}', sides: '{"a":3}', via: '{"a":4}', cov: '{"a":5}' };
+  const board1 = { done: '{"b":1}', times: '{"b":2}', sides: '{"b":3}', via: '{"b":4}', cov: '{"b":5}' };
+  for (const k of ['done', 'times', 'sides', 'via', 'cov']) shared.slots.set(rk[k], board0[k]);
+  const pack = { ...structuredClone(OLD_PACK), gen: 'g1' };
+  shared.routes.push(pack);
+  const A = makeRoutesWorld(shared), B = makeRoutesWorld(shared);
+  A.setActive(pack, true); B.setActive(pack, true);
+  A.setSessionNotes(structuredClone(seedNotes)); B.setSessionNotes(structuredClone(seedNotes));
+  A.captureSlotBase(); B.captureSlotBase();
+  A.hook.boardSer = { ...board1 };
+  A.hook.failKeys = new Set([rk.notes]); // the board fields land; the notes write fails
+  const r1 = A.setNote('Main St', 'A main edit');
+  assert.equal(r1.ok, false, 'the first save reports its partial failure');
+  assert.equal(r1.retryPending, true, 'the failure is the retryable kind');
+  A.hook.failKeys = null;
+  B.captureSlotBase(); // the second session opens the persisted board as it stands
+  B.hook.boardSer = { ...board1 }; // its own save rewrites the same board, notes only
+  B.setSessionNotes(JSON.parse(shared.slots.get(rk.notes)));
+  const rb = B.setNote('Second St', 'B second edit');
+  assert.equal(rb.ok, true, 'the second session\'s disjoint note edit lands (revision 1)');
+  A.hook.boardSer = { ...board1 };
+  const r2 = A.setNote('Main St', 'A main edit');
+  assert.equal(r2.ok, true, 'the retry merges: the board it meets is its own landed write, not a foreign change');
+});
+
 test('R1.6 after a revision conflict, re-picking the route reloads it and saves work again', async () => {
   const shared = { db: new Map(), slots: new Map(), routes: [] };
   const rk = makeRoutesWorld().LS;

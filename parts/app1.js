@@ -932,8 +932,13 @@ function slotRevisionMoved() { // the stored revision no longer matches this ses
     if (!saveStart().ok && !failedKey) failedKey = 'start';
     if (!lsSet(LS.cov, ser.cov) && !failedKey) failedKey = 'coverage';
   }
-  if (failedKey) { markDirty('primary'); return storeFail(failedKey, true); }
-  if (!lsSet(LS.rev, String(storedRev + 1))) { markDirty('primary'); return storeFail('rev', true); } // the commit is incomplete until the counter lands: success without it disarms every other tab's conflict detection
+  if (failedKey) { markDirty('primary');
+    if (slotBaseBoard) { for (const k of /** @type {('done'|'times'|'sides'|'via'|'cov')[]} */ (['done', 'times', 'sides', 'via', 'cov'])) { const v = lsGet(LS[k]);
+      if (v === ser[k]) slotBaseBoard[k] = v; } } // the fields this save DID land join the baseline: a retry must not read them as another tab's change
+    return storeFail(failedKey, true); }
+  if (!lsSet(LS.rev, String(storedRev + 1))) { markDirty('primary');
+    if (slotBaseBoard) slotBaseBoard = { done: ser.done, times: ser.times, sides: ser.sides, via: ser.via, cov: ser.cov }; // every field landed; only the counter failed - the baseline follows the fields
+    return storeFail('rev', true); } // the commit is incomplete until the counter lands: success without it disarms every other tab's conflict detection
   slotRevSeen = storedRev + 1;
   markClean('primary');
   slotBaseNotes = parseJ(serialiseNotes(), {});

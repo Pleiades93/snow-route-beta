@@ -12285,6 +12285,30 @@
    "red": "P2.6 fails: 'the file whose reference committed mid-pass survives' - the pass deletes a file whose reference committed and whose lease released inside its proof window (36 pass / 1 fail)",
    "green": "37/37 pass with the epoch guarding the scan, post-scan and per-deletion checks; parts/app3.js sha256-verified after the revert",
    "issued": "2026-12-27 repair-plan rework 2"
+  },
+  {
+   "id": "repair1347-rework2-acceptance-partialsave-mutation",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/repair-acceptance.mjs": "882c9b61edd832dc93d51b46ea08a3bd0a15103383742b62fa82e9bb8cf8c76d"
+   },
+   "mutation": "saveAll's partial-failure baseline adoption removed (landed board fields no longer join slotBaseBoard on the failure returns)",
+   "red": "R1.18 fails: 'the retry merges: the board it meets is its own landed write, not a foreign change' (37 pass / 1 fail)",
+   "green": "38/38 pass with the adoption restored; parts/app1.js sha256-verified after the revert",
+   "issued": "2026-12-27 repair-plan rework 2"
+  },
+  {
+   "id": "repair1347-rework2-proof-audit03-env-r3",
+   "check": "tests/proof/proof-audit-03.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-audit-03.mjs": "8a80485ee01e638856b72104e477257ed946a7c9059bfba2a01ef80d81a66a67"
+   },
+   "mutation": "re-observation on the final file (three historical comment headings trimmed since r2): migratePack's prune delete stubbed to a no-op in parts/app5.js",
+   "red": "first scenario's deep-equal fails: the verified orphan survives the migration (observed on the final file)",
+   "green": "all scenarios pass on the restored tree; parts/app5.js sha256-verified",
+   "issued": "2026-12-27 repair-plan rework 2"
   }
  ]
 }

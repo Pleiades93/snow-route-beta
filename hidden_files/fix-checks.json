@@ -4,12 +4,12 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "f449655da6eaa04499fb87e4bfd3cc3a210c2928f40aa32153b9fb587d9dfdc7",
+  "subset_sha256": "8aa63fcd81657297e0794d5696217922f7211feb84078cb28e92b3505a87058d",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "included": 2191
+   "included": 2192
   }
  },
  "checks": [
@@ -3376,9 +3376,9 @@
   {
    "added": "2026-11-04",
    "file": "parts/app1.js",
-   "fix": "A failed primary save arms the RETRY FLAG (primaryDirty) and flushAux retries it \u2014 without the flag, a transient full-storage moment silently desyncs memory from storage until the next save.",
+   "fix": "A failed primary save arms the RETRY FLAG (primaryDirty) and flushAux retries it \u2014 without the flag, a transient full-storage moment silently desyncs memory from storage until the next save. Rework-2 partial-save round (2026-12-27): the failure return gained the landed-field baseline adoption between the markDirty and the storeFail; the flag arming itself is unchanged.",
    "id": "beta-primary-retry-flag",
-   "pattern": "if (failedKey) { markDirty('primary'); return storeFail(failedKey, true); }",
+   "pattern": "if (failedKey) { markDirty('primary');",
    "type": "grep_present"
   },
   {
@@ -19612,6 +19612,15 @@
    "fix_id": "repair-plan-1347-rework2",
    "id": "repair1347-rework2-revalidate-byte-identity",
    "pattern": "const restageBeside = async",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-27",
+   "file": "parts/app1.js",
+   "fix": "Rework 2 (Codex P2 on PR #386 head fede4cb5): a partially failed saveAll adopts the board fields it did land into slotBaseBoard (and all of them when only the revision write fails) - otherwise another session's disjoint note save makes the retry read its own writes as a foreign board change and refuse every later save.",
+   "fix_id": "repair-plan-1347-rework2",
+   "id": "repair1347-rework2-partial-save-baseline",
+   "pattern": "the fields this save DID land join the baseline",
    "type": "grep_present"
   }
  ]
