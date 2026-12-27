@@ -751,7 +751,8 @@ const RESTORE = {
       catch (e) { return null; }
       const report = { snapDropped, droppedNames: countUnknownNames(parsed, allPacks), deadSkipped, photoMissing: photoMissing || 0, photoKept: photoKept || 0 };
       if (!writes.length && !restoredPacks && !(photos && photos.size)) return null; // staged photos alone still make a plan: a file-only recovery changes no record but must land its photos
-      const scope = allPacks.flatMap(p => [...slotKeys(/** @type {string} */ (p.id)), routeKeys(/** @type {string} */ (p.id)).finclean]);
+      const scope = allPacks.flatMap(p => { const rk = routeKeys(/** @type {string} */ (p.id));
+        return [...slotKeys(/** @type {string} */ (p.id)), rk.finclean, rk.rev]; }); // the revision rides the scope: a concurrent save that only advances it still aborts the restore
       if (restoredPacks) scope.push(USERPACKS_KEY);
       scope.push(LS_GLOBAL.night, LS_GLOBAL.nightExp, SETTINGS_KEY, LS.fixlog);
       return { entries: writes, restoredPacks, packPriors, scope, photos: photos || null, recoveredIds: recoveredIds || null, ...report }; // the staged photos ride the plan; execute lands them first

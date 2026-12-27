@@ -11877,6 +11877,18 @@
    "red": "the new substitution test fails on the round-12 head: a resident copy with nonempty but undecodable bytes was judged valid by size alone and offered as a substitution (kept 1, missing 0) for a photo no device could display",
    "green": "tests/session-integrity.mjs passes in full on the repaired tree, including the decodability test (missing 1, kept 0)",
    "issued": "2026-12-26 repair-plan-1347 receipts refresh 12"
+  },
+  {
+   "id": "repair1347-proof-1303-historical-r4",
+   "check": "tests/proof/proof-1303.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/proof/proof-1303.mjs": "0339b18f8b68236c6c8c0f2c03852f6b1b525e2e08a2c77d428ec4f143b06e93"
+   },
+   "mutation": "the current proof file run against the round-13 head (f55c4f3f, fetched from the PR branch)",
+   "red": "the new scope check fails on the round-13 head (31 passed, 1 failed): RESTORE.plan's transaction scope excluded the slot revision, so a concurrent save that only advanced it was invisible to the restore's scoped-storage check; the proof also cannot run on the original baseline (plan signature extraction absent)",
+   "green": "proof-1303 passes 32/32 on the repaired tree, including the scope-carries-revision check",
+   "issued": "2026-12-26 repair-plan-1347 receipts refresh 13"
   }
  ]
 }

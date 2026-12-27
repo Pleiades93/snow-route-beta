@@ -220,5 +220,8 @@ check('an unknown v2 route is skipped into deadSkipped and never planned',
   Object.fromEntries(unknownPlan.entries)[rk.done] === '["A"]' &&
   !unknownPlan.entries.some(([k]) => k.includes('route-x')));
 
+check('the transaction scope carries the slot revision: a concurrent save that only advances it is visible to the restore',
+  !!unknownPlan && unknownPlan.scope.includes(rk.rev));
+
 console.log(`proof-merge-restore-entries: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
