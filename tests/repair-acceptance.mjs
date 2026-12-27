@@ -164,6 +164,7 @@ function makeRoutesWorld(shared = {}) {
       let lastKey = null;
       const store = {
         getAll: () => { const snap = [...db.values()]; hook.getAllCount = (hook.getAllCount || 0) + 1;
+          if (hook.onGetAll1 && hook.getAllCount === 1) { const h = hook.onGetAll1; hook.onGetAll1 = null; h(); }
           if (hook.onGetAll && hook.getAllCount === 2) { const h = hook.onGetAll; hook.onGetAll = null; h(); } return snap; },
         add: r => db.has(r.id) ? UP_TX_FAILED : db.set(r.id, r),
         put: r => db.set(r.id, r),
@@ -498,6 +499,21 @@ test('R1.11 an announcement landing during the reconcile\'s fresh read is never 
   };
   await A.init();
   assert.equal(JSON.parse(shared.slots.get('snowroute.v2.instreg') || '{}').north, 'g2', 'the announcement wins over the stale read');
+});
+
+test('R1.12 a legacy replacement landing during the first store read is never resurrected by the reconcile', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const G1 = { ...structuredClone(OLD_PACK), gen: 'g1' };
+  const G2 = { ...structuredClone(NEW_PACK), gen: 'g2' };
+  shared.slots.set('snowroute.v2.userpacks', JSON.stringify({ north: G1 }));
+  const A = makeRoutesWorld(shared);
+  A.hook.onGetAll1 = () => { // the recreation lands while the first store read is in flight: legacy, store and registry all move to g2
+    shared.slots.set('snowroute.v2.userpacks', JSON.stringify({ north: G2 }));
+    shared.db.set('north', structuredClone(G2));
+    shared.slots.set('snowroute.v2.instreg', JSON.stringify({ north: 'g2' }));
+  };
+  await A.init();
+  assert.equal(JSON.parse(shared.slots.get('snowroute.v2.instreg') || '{}').north, 'g2', 'the reconcile judges the legacy home as it stands at reconcile time');
 });
 
 test('R2.6 a null member in the legacy definitions never rejects boot registration', async () => {

@@ -1256,6 +1256,9 @@ async function maybeSeedDemoClean() { // fires once, only into a completely empt
       lsSet(SEED_MARK_KEY, '1') /* write-safe: the pack shape itself re-blocks seeding every boot */; return; } // not the 5W-shaped pack: the demo is not this route's
     leaseTok = takePhotoLease(); if (!leaseTok) return; // the seed stages photos before its history commits: it holds the same lease as any photo writer
     for (const sp of SEED_PHOTO_FILES) { const r = await fetch('assets/seed-photos/' + sp.file); if (!r.ok) return; if (!(await phPut(sp.id, await r.blob()))) return; }
+    renewPhotoLease(leaseTok);
+    for (const sp of SEED_PHOTO_FILES) { const rec = await phGet(sp.id); // each staged photo is re-proven, and re-staged if a sweep took it
+      if (!photoRecordUsable(rec)) { const r = await fetch('assets/seed-photos/' + sp.file); if (!r.ok) return; if (!(await phPut(sp.id, await r.blob()))) return; } }
     if (history !== homeHist || history.length || lsGet(LS.hist) !== rawHist || localStorage.getItem(SEED_MARK_KEY)) return;
     // the destination is revalidated at the commit: another route, a recorded clean or a twin seed call stands it down
     const before = history;

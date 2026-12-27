@@ -210,9 +210,11 @@ async function initUserPacks() { // migration + boot registration; never blocks 
     const regBefore = instReg();
     const fresh = await upGetAll().catch(/** @returns {null} */ () => null);
     const storeNow = fresh || stored;
+    const freshLegacy = readUserPacks();
+    const legacyNow = freshLegacy || legacy; // the legacy home is re-read at reconcile time too, never judged from the first read's snapshot
     const reg = instReg(); let dirty = false;
     /** @type {Map<string,string>} */ const seen = new Map();
-    if (legacy) for (const id of Object.keys(legacy)) { const lp = legacy[id]; const g = (lp && typeof lp === 'object') ? /** @type {any} */ (lp).gen : undefined; if (typeof g === 'string' && g) seen.set(id, g); }
+    if (legacyNow) for (const id of Object.keys(legacyNow)) { const lp = legacyNow[id]; const g = (lp && typeof lp === 'object') ? /** @type {any} */ (lp).gen : undefined; if (typeof g === 'string' && g) seen.set(id, g); }
     if (storeNow) for (const id of Object.keys(storeNow)) { const sp = storeNow[id]; const g = (sp && typeof sp === 'object') ? /** @type {any} */ (sp).gen : undefined; if (typeof g === 'string' && g && !seen.has(id)) seen.set(id, g); }
     for (const [id, g] of seen) { if (reg[id] !== regBefore[id]) continue; // an announcement landed during the read: it is newer than the read and wins
       if (reg[id] !== g) { reg[id] = g; dirty = true; } }
