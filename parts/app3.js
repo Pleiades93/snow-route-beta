@@ -393,7 +393,8 @@ function createCleanDeleteControl() {
     const okDel = HIST.save();
     backToCleans();
     if (!okDel) showBanner('Delete not saved', 'The clean may come back on reload');
-    else goneRefs.forEach(r => { queuePhotoReclaim(/** @type {string} */ (r.id)); }); // the clean's files queue for the global ownership proof: another route may still reference the same bytes
+    // the clean's files queue for the global ownership proof, which runs now: another route may still reference the same bytes
+    else if (goneRefs.length) { goneRefs.forEach(r => { queuePhotoReclaim(/** @type {string} */ (r.id)); }); runPhotoReclaim(); }
     updateCount();
   };
   return del;
@@ -916,7 +917,7 @@ let photoReclaimRunning = false;
   photoReclaimRunning = true;
   try {
     await recoverPhotoOps(); // pending operations resolve before any file is judged
-    if (sweep) { await refreshPickerFromStore(); if (!upStoreComplete) return; } // the sweep judges from a CURRENT inventory: a route another tab created since boot is listed and scanned first
+    if (sweep) { await refreshPickerFromStore(true); if (!upStoreComplete) return; } // the sweep judges from a CURRENT inventory: stored routes join the scan; in-memory ones stand
     const leaseLive = () => { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i);
       if (k && k.startsWith(RESTORE_LEASE_PREFIX)) { const at = +(localStorage.getItem(k) || 0); if (at && Date.now() - at < 120000) return true; } } return false; };
     if (leaseLive()) return; // a restore in another tab is staging photos whose references have not landed: nothing is reclaimed under its lease
@@ -929,9 +930,12 @@ let photoReclaimRunning = false;
     if (leaseLive()) return; // a restore that began during the scans holds the same lease: the judgement restarts next run
     const targets = new Set(photoOrphanQueue());
     if (all) for (const id of all.keys()) targets.add(id); // the boot sweep judges every stored file, not just the queued ones
-    const done = /** @type {string[]} */ ([]);
-    for (const id of targets) { if (leaseLive()) break; // a lease landing mid-loop stops the deletions: files already gone were judged before it existed
-      if (!owners.has(id) && !owners2.has(id)) { if (await phDel(id)) done.push(id); } }
+    const issued = /** @type {string[]} */ ([]);
+    const pending = /** @type {Promise<boolean>[]} */ ([]);
+    for (const id of targets) { if (leaseLive()) break; // a lease landing mid-loop stops the remaining deletions: files already gone were judged before it existed
+      if (!owners.has(id) && !owners2.has(id)) { issued.push(id); pending.push(phDel(id)); } } // issued together, awaited together: a later read never judges a half-reclaimed store
+    const results = await Promise.all(pending);
+    const done = issued.filter((id, i) => results[i]);
     if (done.length) { const left = photoOrphanQueue().filter(id => !done.includes(id));
       if (left.length) { if (!lsSet(PHOTO_ORPHANS_KEY, JSON.stringify(left))) { /* the unpruned queue is re-judged next run */ } } else lsDel(PHOTO_ORPHANS_KEY); }
   } finally { photoReclaimRunning = false; }
@@ -1004,8 +1008,9 @@ async function deleteLivePhoto(n, id) { // the durable op record lands first: af
     showBanner('Delete not saved');
     return; // the op stays pending on purpose: whichever way the persisted reference settles, startup recovery finishes the story consistently
   }
-  queuePhotoReclaim(id); // the bytes are never destroyed here: the global ownership scan decides, later, with every route's evidence
+  queuePhotoReclaim(id); // the bytes are never destroyed here: the global ownership scan decides, with every route's evidence
   photoOpEnd(op);
+  await runPhotoReclaim(); // the scan runs as part of this delete: eligibility proven now reclaims now, never on the edit path's guess
 }
 /** @param {HistoryEntry} h @param {string} n @param {string} id @returns {Promise<void>} */
 async function deleteArchivedPhoto(h, n, id) { // the same durable order against the archived entry; the history save is verified before it counts
@@ -1021,6 +1026,7 @@ async function deleteArchivedPhoto(h, n, id) { // the same durable order against
   if (!HIST.save()) { showBanner('Delete not saved', 'The photo may come back on reload'); return; } // the op stays pending on purpose: recovery re-derives whether the delete landed
   queuePhotoReclaim(id);
   photoOpEnd(op);
+  await runPhotoReclaim(); // the scan runs as part of this delete: eligibility proven now reclaims now, never on the edit path's guess
 }
 const PHOTO_CAM_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" '
   + 'd="M9.2 3.5 10.4 2a1 1 0 0 1 .8-.4h1.6c.3 0 .6.1.8.4l1.2 1.5H19A2.5 2.5 0 0 1 21.5 6v11A2.5 2.5 0 0 1 19 19.5H5A2.5 2.5 0 0 1 2.5 17V6'

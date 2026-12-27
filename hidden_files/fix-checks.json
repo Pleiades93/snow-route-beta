@@ -4,12 +4,12 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "c209e303ae68ebe6c02f78ef80bb86f0b107b2c3342b18220853ab86291cc457",
+  "subset_sha256": "2df5e02026c3c7b3928e9179e0ef462d6bcc00b3a8cd2e7389b6b1410728d41f",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "included": 2158
+   "included": 2167
   }
  },
  "checks": [
@@ -18780,10 +18780,10 @@
   {
    "added": "2026-12-23",
    "file": "parts/create-packs.js",
-   "fix": "Beta 1.344 (1.342 assessment F1): on a delete disagreement (changed or unverified) the picker reloads the authoritative list from the store instead of trusting the stale row - refreshPickerFromStore is that reload.",
+   "fix": "Beta 1.344 (1.342 assessment F1): on a delete disagreement (changed or unverified) the picker reloads the authoritative list from the store instead of trusting the stale row - refreshPickerFromStore is that reload. Beta 1.347 rework: the signature gained keepUnknown - the boot sweep's call passes true so the sweep only ADDS stored routes and never seats out an in-memory-only pack (drive149 S5); delete disagreements keep the full re-sync.",
    "fix_id": "assessment-fixes-1344",
    "id": "assess1344-picker-refresh",
-   "pattern": "async function refreshPickerFromStore()",
+   "pattern": "async function refreshPickerFromStore(keepUnknown)",
    "type": "grep_present"
   },
   {
@@ -19315,6 +19315,87 @@
    "fix_id": "repair-plan-1347",
    "id": "repair1347-sw-html-guard",
    "pattern": "if (!ct.includes('text/html')) {",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-27",
+   "file": "parts/app4.js",
+   "fix": "Beta 1.347 rework (CI 52067644752): RESTORE.execute's scope check is a synchronous predicate - the abort is awaited only when the scope actually moved. Two unconditional awaits had deferred a photo-less restore's commit (and its drop-report banner) out of the tick it started in, breaking drive169's fence read and the drive145/drive136 same-task banner reads; the baseline committed in-tick.",
+   "fix_id": "repair-plan-1347-rework",
+   "id": "repair1347-rework-restore-sametick",
+   "pattern": "const scopeMoved = () => SCOPE.some(k => rawRead(k) !== snap[k]);",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-27",
+   "file": "parts/app3.js",
+   "fix": "Beta 1.347 rework: a photo delete runs the global ownership scan as part of the delete itself (after queueing and op end), so eligibility proven at delete time reclaims at delete time - the deferred design left files for a boot sweep drive253 never waits for.",
+   "fix_id": "repair-plan-1347-rework",
+   "id": "repair1347-rework-delete-runs-reclaim",
+   "pattern": "await runPhotoReclaim(); // the scan runs as part of this delete",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-27",
+   "file": "parts/app3.js",
+   "fix": "Beta 1.347 rework: the reclaimer issues each proven deletion as its lease check passes, then awaits them together (Promise.all over the issued phDel calls). Sequentially awaited deletions let a later read slip between them and judge a half-reclaimed store (drive253 C9 read size=2 mid-loop); a bare burst broke acceptance P2.5, whose lease hook lands inside the first phDel call - the per-issuance lease check is what stops the rest.",
+   "fix_id": "repair-plan-1347-rework",
+   "id": "repair1347-rework-reclaim-burst",
+   "pattern": "pending.push(phDel(id));",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-27",
+   "file": "parts/app3.js",
+   "fix": "Beta 1.347 rework: the clean-delete handler triggers the ownership scan after queueing the entry's photo refs, so a deleted clean's files settle within the delete flow (drive253 C9), judged by the same global proof.",
+   "fix_id": "repair-plan-1347-rework",
+   "id": "repair1347-rework-clean-delete-reclaim",
+   "pattern": "}); runPhotoReclaim(); }",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-27",
+   "file": "parts/create-packs.js",
+   "fix": "Beta 1.347 rework: refreshPickerFromStore takes keepUnknown - the photo sweep's inventory pass must only ADD stored routes, never unlist in-memory ones (its rebuild spliced drive149's pushed fixture out of ROUTE_PACKS mid-drive, S5). The delete-disagreement seats keep the full resync.",
+   "fix_id": "repair-plan-1347-rework",
+   "id": "repair1347-rework-sweep-keeps-unknown",
+   "pattern": "async function refreshPickerFromStore(keepUnknown)",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-27",
+   "file": "parts/app3.js",
+   "fix": "Beta 1.347 rework: runPhotoReclaim's sweep calls refreshPickerFromStore(true) - the background inventory pass adds stored routes to the ownership scan without unlisting in-memory packs.",
+   "fix_id": "repair-plan-1347-rework",
+   "id": "repair1347-rework-sweep-call",
+   "pattern": "await refreshPickerFromStore(true);",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-27",
+   "file": "tests/browser/drive184.mjs",
+   "fix": "Beta 1.347 rework (drive184 R2): the round-trip slot comparison treats the .rev revision counter as slot identity, not content - present on both sides, the restored value a positive integer (a wiped slot restarts at 1; a resident slot is advanced past its resident value by the restore). The 1.345 generation precedent (assess1345-drive184-generation-r2) applied to this round's R1.4 field; a probe-diff named .rev as the ONLY differing slot field.",
+   "fix_id": "repair-plan-1347-rework",
+   "id": "repair1347-drive184-revision-r2",
+   "pattern": "!/^[1-9]\\d*$/.test(kb[k])",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-27",
+   "file": "tests/browser/drive261.mjs",
+   "fix": "Beta 1.347 rework (drive261 P2.2): the corrupt owner record is staged BEFORE the delete, so the delete's own ownership scan is the run that must defer - the same two facts asserted (kept while unreadable, reclaimed after heal) against the prompt-reclaim design the drive253 reconciliation introduced.",
+   "fix_id": "repair-plan-1347-rework",
+   "id": "repair1347-rework-p22-staging",
+   "pattern": "lsSet(rk2.notes, '{corrupt'); // staged BEFORE the delete",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-27",
+   "file": "parts/app5.js",
+   "fix": "Beta 1.347 rework (offline-e2e E20): migratePack's verify carries one exemption - an entry absent from the pack whose only browsing-cache copy is proven invalid (an HTML sprite body from a failed live fetch) cannot fail the pass, because migration can never land it and only a fresh download can cure it; the round's first version failed on ANY browsing copy, so the packmig flag could never set and E20's quiesce timed out. Every other case keeps the round's rule: a pack entry that is not usable, or a not-proven-invalid browsing copy, still fails. Proven by probe (HTML sprite copy -> {ok:false, why:verify} forever before, flag sets after; usable copy still promotes) and by proof-audit-03's retained-entry case, which still reports failure.",
+   "fix_id": "repair-plan-1347-rework",
+   "id": "repair1347-rework-migrate-verify-usable",
+   "pattern": "if (tcHit && (ocNow || (await assessPackBody(u, await tcHit.blob())) !== 'invalid')) return { ok: false, why: 'verify' }; }",
    "type": "grep_present"
   }
  ]

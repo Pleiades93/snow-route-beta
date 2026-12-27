@@ -12009,6 +12009,42 @@
    "red": "proof-audit-03 crashes on the baseline tree (assessPackBody extraction absent); its failed-deletion scenario pins the corrected accounting on the repaired tree (the Codex reproduction at cap scale is the red evidence for the prior head's unconditional subtraction)",
    "green": "proof-audit-03 passes on the repaired tree, including the failed-deletion weight scenarios at both scales",
    "issued": "2026-12-26 repair-plan-1347 receipts refresh 20"
+  },
+  {
+   "id": "repair1347-drive261-historical-r9",
+   "check": "tests/browser/drive261.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/drive261.mjs": "4fba278c9c18dd33cc5722a62f3d1007d4866770b2cd01a4289873e6d0da8d0e"
+   },
+   "mutation": "the current drive file copied unchanged into the pre-round tree (91b11428, Beta 1.346)",
+   "red": "drive261 scores 16/41 on the pre-round tree: B1.1/B1.2 and the round's other sections fail wholesale, the features under test do not exist there",
+   "green": "drive261 scores 41/41 on the repaired tree (rework head, 2026-12-27)",
+   "issued": "2026-12-27 repair-plan-rework"
+  },
+  {
+   "id": "repair1347-drive184-revision-mutation",
+   "check": "tests/browser/drive184.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive184.mjs": "73137269221ab78c3ed91f15a6c0a4ab49d1ec80b540b66e32d39a66c26d5ee9"
+   },
+   "mutation": "the restore's revision stamp (parts/app4.js mergeRestoreEntries) forced to '0' instead of advancing past the resident value",
+   "red": "drive184 fails 13/14: R2 reports slotsEq=false storeEq=true - the restored revision counter is not a restarted positive value",
+   "green": "drive184 scores 14/14 on the repaired tree (rework head, 2026-12-27)",
+   "issued": "2026-12-27 repair-plan-rework"
+  },
+  {
+   "id": "repair1347-audit07-delete-order-mutation-r2",
+   "check": "tests/proof/proof-audit-07.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-audit-07.mjs": "bbf9bf8e30a108a3e30fd660c1958c62d51c526414f5a453c3133bd780ed0e91"
+   },
+   "mutation": "deleteLivePhoto's queuePhotoReclaim hand-off moved before the saveAllWarned commit in parts/app3.js",
+   "red": "proof-audit-07 fails: 'a failed save re-persists the restored reference and never reaches the byte delete' - the hand-off fires on an uncommitted delete",
+   "green": "proof-audit-07 passes whole on the repaired tree (rework head, 2026-12-27); the rework also added runPhotoReclaim to the proof's injected dependency lists, assertions unchanged",
+   "issued": "2026-12-27 repair-plan-rework"
   }
  ]
 }

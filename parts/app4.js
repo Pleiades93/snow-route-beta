@@ -860,9 +860,9 @@ const RESTORE = {
         return;
       }
     }
-    // If scoped storage changed during the awaits above (staged photos, pack writes), another writer landed: abort before any localStorage write.
-    const scopeAbortIfMoved = async () => { if (!SCOPE.some(k => rawRead(k) !== snap[k])) return false; await abortRestoreWithPacks(''); return true; };
-    if (await scopeAbortIfMoved()) return;
+    // If scoped storage moved during the awaits above, abort before any localStorage write; an unmoved scope never yields.
+    const scopeMoved = () => SCOPE.some(k => rawRead(k) !== snap[k]);
+    if (scopeMoved()) { await abortRestoreWithPacks(''); return; }
     renewPhotoLease(leaseTok); // the commit itself is protected: the lease is fresh at the moment the references land
     if ((plan.photos && plan.photos.size) || (plan.reusedPhotos && plan.reusedPhotos.size)) { // every staged or reused photo is re-proven before any reference commits
       let phGone = 0;
@@ -872,7 +872,7 @@ const RESTORE = {
         if (!photoRecordUsable(rec) && !(await phPut(pid, pblob))) phGone++; } // a reused file swept mid-restore is re-staged from the member the planner kept
       if (phGone) { await abortRestoreWithPacks('A photo could not be saved, so the restore stopped before changing anything'); return; }
     }
-    if (await scopeAbortIfMoved()) return; // Abort if another writer changed scoped storage during staging.
+    if (scopeMoved()) { await abortRestoreWithPacks(''); return; } // Abort if another writer changed scoped storage during staging.
     for (const pair of entries) {
       const k = pair[0], v = pair[1];
       const wr = v === null ? txDel(k) : txSet(k, v); // a null entry discharges an armed finish-cleanup obligation - every entry written and verified by the same primitives

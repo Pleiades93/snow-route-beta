@@ -87,6 +87,22 @@ aborting the migration, and a backup photo counts as kept
 on the phone only when
 the phone can actually decode it).
 
+Rework on the repair-plan round (2026-12-27) - no surface,
+element or layout changed; four below-the-surface timings
+were corrected to the contracts the app already had. A
+restore whose plan touches no photos or packs commits in
+the same tick it starts (the revision fence still aborts a
+restore whose scoped storage genuinely moved). A photo or
+clean delete now runs the global ownership scan as part of
+the delete itself, so bytes whose last owner is gone are
+reclaimed within the operation, not at the next boot. The
+boot pack sweep only adds stored routes to the picker; it
+no longer seats out a pack that exists only in memory. And
+pack migration's completion check exempts one case: an
+entry absent from the pack whose only browsing-cache copy
+is proven invalid cannot block completion, since only a
+fresh download can cure it.
+
 CI determinism round (2026-12-26) - Beta 1.346 bounds the
 Settings update check's version probe (parts/app4.js,
 probeServedVer): the probe now bounds itself with a 30 s

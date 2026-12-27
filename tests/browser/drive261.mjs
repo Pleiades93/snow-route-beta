@@ -424,11 +424,10 @@ ok('P2.1 deleting one route\u2019s reference leaves the shared file for the surv
 
 const p2c = await J(`(async () => {
   const street = Object.keys(notes).find(n => (notes[n] || []).some(e => e && e.k === 'photo' && e.id === 'sharedph'));
-  await deleteLivePhoto(street, 'sharedph'); // the last reference goes
   const rk2 = routeKeys('second');
   const good = lsGet(rk2.notes);
-  lsSet(rk2.notes, '{corrupt'); // an unreadable owner record must defer cleanup, never license it
-  await runPhotoReclaim();
+  lsSet(rk2.notes, '{corrupt'); // staged BEFORE the delete: the delete's own ownership scan meets the unreadable record first
+  await deleteLivePhoto(street, 'sharedph'); // the last reference goes; its reclaim must defer, never license
   const keptWhileDefer = await phGet('sharedph');
   lsSet(rk2.notes, good);
   await runPhotoReclaim();

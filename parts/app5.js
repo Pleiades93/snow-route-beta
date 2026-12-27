@@ -252,7 +252,8 @@ async function migratePack() { let migRelease = noop; // the move, honestly: onl
     if (failed > 0) return { ok: false, failed };
     for (const u of list) { const ocNow = await oc.match(u);
       const ocOk = ocNow ? (await assessPackBody(u, await ocNow.blob())) === 'usable' : false;
-      if (!ocOk && (await tc.match(u))) return { ok: false, why: 'verify' }; } // verify BEFORE the flag: a usable body, not merely a present key
+      if (!ocOk) { const tcHit = await tc.match(u); // the exemption: no pack entry at all and the only browsing copy proven invalid - nothing exists migration could land
+        if (tcHit && (ocNow || (await assessPackBody(u, await tcHit.blob())) !== 'invalid')) return { ok: false, why: 'verify' }; } } // verify BEFORE the flag: a usable body, not merely a present key
     const flagOk = lsSet(PACKMIG_KEY, fp); // the flag write is checked: the fast path believes it, so an unpersisted flag must not report complete
     if (flagOk) { // A still-partial pack persists its census for recognition; a completed pack deletes it; an unweighed copy persists nothing
       try {
