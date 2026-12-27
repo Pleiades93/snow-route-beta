@@ -97,19 +97,23 @@ function packInstanceDiffers(id, a, b) { // generation decides when both instanc
   if (a && b && a.gen && b.gen) return a.gen !== b.gen;
   return upCanonPack(id, a) !== upCanonPack(id, b);
 }
-const INSTREG_KEY = 'snowroute.v2.instreg'; // the synchronous instance witness: the one store every tab reads and writes in the same tick
+const INSTREG_KEY = 'snowroute.v2.instreg'; // the pre-1.347 whole-map witness key: read as a fallback only, never written again
+const INSTREG_PREFIX = 'snowroute.v2.instreg.'; // one key per route: announcements never read-modify-write a shared map across tabs
 /** @param {string} key @returns {Record<string,any>} */
 function lsGetObj(key) { const o = parseJ(lsGet(key), {}); return (o && typeof o === 'object' && !Array.isArray(o)) ? o : {}; }
 /** @returns {Record<string,string>} */
-function instReg() { return lsGetObj(INSTREG_KEY); }
+function instReg() { const all = lsGetObj(INSTREG_KEY);
+  for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i);
+    if (k && k.startsWith(INSTREG_PREFIX)) { const g = lsGet(k); if (typeof g === 'string' && g) all[k.slice(INSTREG_PREFIX.length)] = g; } }
+  return all; }
 /** @param {string} id @param {string} gen @returns {void} */
-function instRegNote(id, gen) { // a verified replacement announces itself here at once
+function instRegNote(id, gen) { // a verified replacement announces itself here at once, on its own key
   if (!id || typeof gen !== 'string' || !gen) return;
-  const all = instReg(); if (all[id] === gen) return; all[id] = gen;
-  lsSet(INSTREG_KEY, JSON.stringify(all)) /* write-safe: a lost note only weakens detection back to the picker-row checks below */;
+  lsSet(INSTREG_PREFIX + id, gen) /* write-safe: a lost note only weakens detection back to the picker-row checks below */;
 }
 /** @param {string} id @returns {void} */
-function instRegForget(id) { const all = instReg(); if (!(id in all)) return; delete all[id];
+function instRegForget(id) { lsDel(INSTREG_PREFIX + id);
+  const all = lsGetObj(INSTREG_KEY); if (!(id in all)) return; delete all[id]; // the legacy map residue goes too, so the fallback can never resurrect the instance
   if (Object.keys(all).length) { if (!lsSet(INSTREG_KEY, JSON.stringify(all))) { /* boot reconciliation rewrites the witness */ } } else lsDel(INSTREG_KEY); }
 let sessionRouteGen = ''; // the generation this session loaded its route under: the witness compares against it
 /** @param {string} gen @returns {void} */
@@ -212,13 +216,12 @@ async function initUserPacks() { // migration + boot registration; never blocks 
     const storeNow = fresh || stored;
     const freshLegacy = readUserPacks();
     const legacyNow = freshLegacy || legacy; // the legacy home is re-read at reconcile time too, never judged from the first read's snapshot
-    const reg = instReg(); let dirty = false;
+    const reg = instReg();
     /** @type {Map<string,string>} */ const seen = new Map();
     if (legacyNow) for (const id of Object.keys(legacyNow)) { const lp = legacyNow[id]; const g = (lp && typeof lp === 'object') ? /** @type {any} */ (lp).gen : undefined; if (typeof g === 'string' && g) seen.set(id, g); }
     if (storeNow) for (const id of Object.keys(storeNow)) { const sp = storeNow[id]; const g = (sp && typeof sp === 'object') ? /** @type {any} */ (sp).gen : undefined; if (typeof g === 'string' && g && !seen.has(id)) seen.set(id, g); }
     for (const [id, g] of seen) { if (reg[id] !== regBefore[id]) continue; // an announcement landed during the read: it is newer than the read and wins
-      if (reg[id] !== g) { reg[id] = g; dirty = true; } }
-    if (dirty) lsSet(INSTREG_KEY, JSON.stringify(reg)) /* write-safe: a lost reconcile repeats next boot; the picker-row checks still stand */;
+      if (reg[id] !== g) { if (!lsSet(INSTREG_PREFIX + id, g)) { /* a lost correction repeats next boot; the row checks still stand */ } } } // each correction lands on its own key
   }
   upStatus = result;
   if (typeof renderRouteLists === 'function') renderRouteLists();

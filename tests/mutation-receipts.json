@@ -11949,6 +11949,42 @@
    "red": "four budget checks fail on the round-7 head: the retained unreadable weight never persisted, the next press charged nothing for the stored body, a same-size replacement was refused by double-charging, and an undeletable invalid entry was dropped from the budget; the proof also crashes on the original baseline (assessPackBody extraction absent)",
    "green": "proof-pack-cache-c01 passes 26/26 on the repaired tree: mapped entries weigh from the persisted map with no body read (drive123's A8f contract), unmapped entries are body-judged, and the completion census re-measures usable bodies into the map",
    "issued": "2026-12-26 repair-plan-1347 receipts refresh 17"
+  },
+  {
+   "id": "repair1347-drive261-historical-r8",
+   "check": "tests/browser/drive261.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/drive261.mjs": "b6e52bcd00718092d529858ae88e4825ba264846b02f396dccd4a250c68752d3"
+   },
+   "mutation": "the current drive261 file (41 checks) copied unchanged into the pre-fix tree (91b11428, Beta 1.346, assembled from its own parts)",
+   "red": "drive261 FAILs wholesale on the baseline tree: no B1 disclosure, the local photo zeroed, the stale tab's edit and flush landing over the replacement (its registry poll also never sees a per-key witness), the lost photo not recovered, the O1 maintenance page replacing the working pack entry",
+   "green": "drive261 passes 41/41 on the repaired tree",
+   "issued": "2026-12-26 repair-plan-1347 receipts refresh 18"
+  },
+  {
+   "id": "repair1347-proof-1303-historical-r5",
+   "check": "tests/proof/proof-1303.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/proof/proof-1303.mjs": "9cbab071cb30d6bd636ecf41a6049cf0bd1239b16025cd7a3568bd2756004935"
+   },
+   "mutation": "the current proof file copied unchanged into the pre-fix tree (91b11428, Beta 1.346)",
+   "red": "proof-1303 cannot run on the baseline tree: RESTORE.plan there has no recoveredIds/reusedPhotos parameters, so the extraction fails - and the merge write sets carry no revision advance",
+   "green": "proof-1303 passes 32/32 on the repaired tree, including the revision-advance and scope checks",
+   "issued": "2026-12-26 repair-plan-1347 receipts refresh 18"
+  },
+  {
+   "id": "repair1347-noop-seats-historical-r2",
+   "check": "tests/proof/proof-noop-seats.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/proof/proof-noop-seats.mjs": "e89edf0e401a88e41b922860bc0747d62d5457d6e461784fbfabf3611f36d23b"
+   },
+   "mutation": "the current proof file copied unchanged into the pre-fix tree (91b11428, Beta 1.346)",
+   "red": "proof-noop-seats fails on the baseline tree: the pinned importBackup shape is the pre-disclosure form (no staged restore call carrying the recovered and reused sets, no pending-confirm release)",
+   "green": "proof-noop-seats passes on the repaired tree",
+   "issued": "2026-12-26 repair-plan-1347 receipts refresh 18"
   }
  ]
 }

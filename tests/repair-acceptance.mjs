@@ -141,7 +141,8 @@ function makeRoutesWorld(shared = {}) {
     const lsSet = (k, v) => { if (hook.failKeys && hook.failKeys.has(k)) return false; slots.set(k, String(v)); return true; }, lsDel = k => slots.delete(k), lsGet = k => slots.get(k) ?? null;
     const localStorage = { getItem: k => { if (hook.arrival && k === 'snowroute.v2.userpacks') { const a = hook.arrival; hook.arrival = null; a(); }
         if (hook.stageArrival && hook.getDone && k === 'snowroute.v2.userpacks') { const a = hook.stageArrival; hook.stageArrival = null; a(); }
-        return slots.get(k) ?? null; }, setItem: (k, v) => slots.set(k, String(v)), removeItem: k => slots.delete(k) };
+        return slots.get(k) ?? null; }, setItem: (k, v) => slots.set(k, String(v)), removeItem: k => slots.delete(k),
+      get length() { return slots.size; }, key: i => [...slots.keys()][i] ?? null };
     const rawRead = localStorage.getItem, RAW_READ_FAILED = {};
     const parseJ = (s, d) => { try { const v = JSON.parse(s); return v == null ? d : v; } catch { return d; } };
     const noop = () => {}, renderRouteLists = noop, liftChromeHold = noop, hideConfirm = noop;
@@ -412,7 +413,7 @@ test('R1.7 re-picking a generation-replaced route reloads the STORED definition,
   assert.equal(A.getActive().gen, 'g1');
   assert.equal(A.stale(), false);
   shared.db.set('north', structuredClone(G2)); // another tab recreates the route in the store and announces g2
-  shared.slots.set('snowroute.v2.instreg', JSON.stringify({ north: 'g2' }));
+  shared.slots.set('snowroute.v2.instreg.north', 'g2');
   assert.equal(A.stale(), true, 'the witness fences the old session');
   A.load('north'); // the recovery action: re-pick the route
   for (let i = 0; i < 50 && A.getActive().gen !== 'g2'; i++) await new Promise(r => setImmediate(r));
@@ -430,7 +431,7 @@ test('R1.8 a newer pick during the stale-route refresh retires the refresh\'s re
   shared.routes.push(structuredClone(G1), structuredClone(SOUTH));
   A.load('north');
   shared.db.set('north', structuredClone(G2));
-  shared.slots.set('snowroute.v2.instreg', JSON.stringify({ north: 'g2' }));
+  shared.slots.set('snowroute.v2.instreg.north', 'g2');
   A.load('north'); // generation-stale: the store refresh starts, its re-dispatch pending
   A.load('south'); // the user picks another route before the refresh lands
   for (let i = 0; i < 10; i++) await new Promise(r => setImmediate(r));
@@ -495,10 +496,10 @@ test('R1.11 an announcement landing during the reconcile\'s fresh read is never 
   const A = makeRoutesWorld(shared);
   A.hook.onGetAll = () => { // the recreation lands while the reconcile's fresh read is in flight: its snapshot holds g1, its announcement says g2
     shared.db.set('north', structuredClone(G2));
-    shared.slots.set('snowroute.v2.instreg', JSON.stringify({ north: 'g2' }));
+    shared.slots.set('snowroute.v2.instreg.north', 'g2');
   };
   await A.init();
-  assert.equal(JSON.parse(shared.slots.get('snowroute.v2.instreg') || '{}').north, 'g2', 'the announcement wins over the stale read');
+  assert.equal(shared.slots.get('snowroute.v2.instreg.north'), 'g2', 'the announcement wins over the stale read');
 });
 
 test('R1.12 a legacy replacement landing during the first store read is never resurrected by the reconcile', async () => {
@@ -510,10 +511,10 @@ test('R1.12 a legacy replacement landing during the first store read is never re
   A.hook.onGetAll1 = () => { // the recreation lands while the first store read is in flight: legacy, store and registry all move to g2
     shared.slots.set('snowroute.v2.userpacks', JSON.stringify({ north: G2 }));
     shared.db.set('north', structuredClone(G2));
-    shared.slots.set('snowroute.v2.instreg', JSON.stringify({ north: 'g2' }));
+    shared.slots.set('snowroute.v2.instreg.north', 'g2');
   };
   await A.init();
-  assert.equal(JSON.parse(shared.slots.get('snowroute.v2.instreg') || '{}').north, 'g2', 'the reconcile judges the legacy home as it stands at reconcile time');
+  assert.equal(shared.slots.get('snowroute.v2.instreg.north'), 'g2', 'the reconcile judges the legacy home as it stands at reconcile time');
 });
 
 test('R2.6 a null member in the legacy definitions never rejects boot registration', async () => {
@@ -545,7 +546,7 @@ test('R1.3 a no-change commit writes nothing, a landed save keeps the draft, a f
   const d1 = w.peekDraft('north', 'Main St');
   assert.ok(d1 && d1.text === 'kept words', 'the draft survives a landed save');
   // a fenced session's edit quarantines under its own generation
-  slots2.set('snowroute.v2.instreg', JSON.stringify({ north: 'g2' }));
+  slots2.set('snowroute.v2.instreg.north', 'g2');
   assert.equal(w.stale(), true, 'the witness sees the replacement');
   const r2 = w.setNote('Main St', 'fenced words');
   assert.equal(r2.ok, false, 'the fenced edit is refused');
@@ -558,12 +559,12 @@ test('R1.5 a re-run of initUserPacks never overwrites a newer witness with a sta
   const G1 = { ...structuredClone(OLD_PACK), gen: 'g1' };
   w.db.set('north', structuredClone(G1));
   await w.init();
-  assert.equal(JSON.parse(w.slots.get('snowroute.v2.instreg') || '{}').north, 'g1', 'the first boot reconciles the witness to g1');
+  assert.equal(w.slots.get('snowroute.v2.instreg.north'), 'g1', 'the first boot reconciles the witness to g1');
   const G2 = { ...structuredClone(NEW_PACK), gen: 'g2' };
   w.db.set('north', structuredClone(G2)); // another tab replaced the route and announced g2
-  w.slots.set('snowroute.v2.instreg', JSON.stringify({ north: 'g2' }));
+  w.slots.set('snowroute.v2.instreg.north', 'g2');
   await w.init(); // this tab re-runs boot registration; its in-memory pack is still g1
-  assert.equal(JSON.parse(w.slots.get('snowroute.v2.instreg') || '{}').north, 'g2', 'the re-run leaves the newer witness standing');
+  assert.equal(w.slots.get('snowroute.v2.instreg.north'), 'g2', 'the re-run leaves the newer witness standing');
 });
 
 // ================= Photos world (the stage-photos shape, fault-injectable) =================

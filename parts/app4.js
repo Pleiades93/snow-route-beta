@@ -216,7 +216,7 @@ async function blobsEqual(a, b) { // byte identity decides reuse: same size alon
 /** @param {Map<string, Blob>} members @param {Set<string>} referenced
  * @returns {Promise<any>} */
 async function planRestorePhotos(members, referenced) { // the photo decision, before any record moves: local bytes never replaced
-  const staged = new Map(), remap = new Map(), recovered = new Set();
+  const staged = new Map(), remap = new Map(), recovered = new Set(), reused = new Map();
   let missing = 0, substituted = 0, unknown = 0;
   for (const id of referenced) {
     const inc = members.get(id);
@@ -225,7 +225,7 @@ async function planRestorePhotos(members, referenced) { // the photo decision, b
     const localOk = (local && local !== UP_READ_FAILED && photoRecordUsable(local)) ? await photoBlobUsable(/** @type {any} */ (local).blob) : false; // a resident copy counts only if this device can decode it
     const localState = local === UP_READ_FAILED ? 'unknown' : (local === null ? 'absent' : (localOk ? 'valid' : 'broken'));
     if (incOk && inc) {
-      if (localState === 'valid' && await blobsEqual(inc, /** @type {any} */ (local).blob)) continue; // identical bytes: reuse the local file, references keep their id
+      if (localState === 'valid' && await blobsEqual(inc, /** @type {any} */ (local).blob)) { reused.set(id, inc); continue; } // identical bytes: reuse the local file (the member rides along for the commit's re-proof)
       if (localState === 'absent') { staged.set(id, inc); recovered.add(id); continue; } // no local file at all: the recovered copy takes the original id, so resident references heal as they stand
       if (localState === 'unknown') unknown++; // an unreadable local record is never permission to overwrite: stage beside it and disclose
       const nid = newPhotoId();
@@ -234,7 +234,7 @@ async function planRestorePhotos(members, referenced) { // the photo decision, b
     else if (localState === 'unknown') unknown++;
     else missing++; // absent, or a present-but-unusable husk: no usable copy exists anywhere
   }
-  return { staged, remap, recovered, missing, substituted, unknown };
+  return { staged, remap, recovered, reused, missing, substituted, unknown };
 }
 /** @param {any} notes @param {Map<string, string>} remap @returns {void} */
 function remapNotesPhotoRefs(notes, remap) { // imported references move to the staged ids; local ones never touched
@@ -664,8 +664,8 @@ function mergeRestoreEntries(entries, allPacks) {
 }
 // two halves: the planner validates and writes nothing; the coordinator transacts (fence, snapshot, writes, rollback, commit, report)
 const RESTORE = {
-  /** @param {*} parsed @param {Map<string,Blob>|null} [photos] @param {number} [photoMissing] @param {number} [photoKept] @param {Set<string>} [recoveredIds]
-   * @returns {any} */ plan(parsed, photos, photoMissing, photoKept, recoveredIds) {
+  /** @param {*} parsed @param {Map<string,Blob>|null} [photos] @param {number} [photoMissing] @param {number} [photoKept] @param {Set<string>} [recoveredIds] @param {Map<string,Blob>|null} [reusedPhotos]
+   * @returns {any} */ plan(parsed, photos, photoMissing, photoKept, recoveredIds, reusedPhotos) {
     if (!parsed || parsed.app !== 'snowroute-backup') { return null; }
     const FIELD_SHAPES = /** @type {Record<string,string>} */ ({ done: 'arr', times: 'obj', hist: 'arr', notes: 'obj', via: 'obj', trail: 'arr', cov: 'obj', sides: 'obj', sess: 'arr' });
     const entries = /** @type {[string,any][]} */ ([]); // validated backup candidates, before merge
@@ -755,7 +755,7 @@ const RESTORE = {
         return [...slotKeys(/** @type {string} */ (p.id)), rk.finclean, rk.rev]; }); // the revision rides the scope: a concurrent save that only advances it still aborts the restore
       if (restoredPacks) scope.push(USERPACKS_KEY);
       scope.push(LS_GLOBAL.night, LS_GLOBAL.nightExp, SETTINGS_KEY, LS.fixlog);
-      return { entries: writes, restoredPacks, packPriors, scope, photos: photos || null, recoveredIds: recoveredIds || null, ...report }; // the staged photos ride the plan; execute lands them first
+      return { entries: writes, restoredPacks, packPriors, scope, photos: photos || null, recoveredIds: recoveredIds || null, reusedPhotos: reusedPhotos || null, ...report }; // the staged photos ride the plan; execute lands them first
     };
     const packIds = Object.keys(restoredPacks || {});
     if (packIds.length) return (async () => {
@@ -856,10 +856,12 @@ const RESTORE = {
     const scopeAbortIfMoved = async () => { if (!SCOPE.some(k => rawRead(k) !== snap[k])) return false; await abortRestoreWithPacks(''); return true; };
     if (await scopeAbortIfMoved()) return;
     renewPhotoLease(leaseTok); // the commit itself is protected: the lease is fresh at the moment the references land
-    if (plan.photos && plan.photos.size) { // every staged photo is re-proven before any reference commits
+    if ((plan.photos && plan.photos.size) || (plan.reusedPhotos && plan.reusedPhotos.size)) { // every staged or reused photo is re-proven before any reference commits
       let phGone = 0;
-      for (const [pid, pblob] of plan.photos) { const rec = await phGet(pid);
+      if (plan.photos) for (const [pid, pblob] of plan.photos) { const rec = await phGet(pid);
         if (!photoRecordUsable(rec)) { const okW = (plan.recoveredIds && plan.recoveredIds.has(pid)) ? (await phPutNew(pid, pblob)) !== false : await phPut(pid, pblob); if (!okW) phGone++; } }
+      if (plan.reusedPhotos) for (const [pid, pblob] of plan.reusedPhotos) { const rec = await phGet(pid);
+        if (!photoRecordUsable(rec) && !(await phPut(pid, pblob))) phGone++; } // a reused file swept mid-restore is re-staged from the member the planner kept
       if (phGone) { await abortRestoreWithPacks('A photo could not be saved, so the restore stopped before changing anything'); return; }
     }
     if (await scopeAbortIfMoved()) return; // Abort if another writer changed scoped storage during staging.
@@ -889,9 +891,10 @@ const RESTORE = {
     setTimeout(() => location.reload(), dropped.length ? 3000 : 600); // a shown banner gets its full stay before the reload
   },
 };
-/** @param {any} parsed @param {Map<string,Blob>|null} [photos] @param {number} [photoMissing] @param {number} [photoKept] @param {Set<string>} [recoveredIds]
+/** @param {any} parsed @param {Map<string,Blob>|null} [photos] @param {number} [photoMissing] @param {number} [photoKept] @param {Set<string>} [recoveredIds] @param {Map<string,Blob>|null} [reusedPhotos]
  * @returns {Promise<void>} */
-function restoreBackup(parsed, photos, photoMissing, photoKept, recoveredIds) { const planned = /** @type {Promise<any>} */ (RESTORE.plan(parsed, photos || null, photoMissing || 0, photoKept || 0, recoveredIds || undefined));
+function restoreBackup(parsed, photos, photoMissing, photoKept, recoveredIds, reusedPhotos) { const planned = /** @type {Promise<any>} */ (RESTORE.plan(parsed, photos || null, photoMissing || 0, photoKept || 0,
+    recoveredIds || undefined, reusedPhotos || undefined));
 if (!planned) return Promise.resolve();
 if (typeof planned.then === 'function') return planned.then(plan => (plan ? RESTORE.execute(plan) : undefined));
 return RESTORE.execute(planned); } // the doorway: plan validates, execute transacts; a synchronous plan executes in the same tick
@@ -937,11 +940,11 @@ async function importBackup(file) {
         pendingRestoreConfirm = true;
         closeSetMenu(); // the disclosure must be reachable: the Backup takeover sits above the confirm layer
         showConfirm({ title: 'Some photos cannot be restored as-is', sub: bits.join('; ') + '.', keep: 'Cancel', danger: 'Restore anyway',
-          onDanger: () => { pendingRestoreConfirm = false; restoreBackup(parsed, pp.staged, pp.missing, pp.substituted, pp.recovered).finally(() => { restoreInFlight = false; }); },
+          onDanger: () => { pendingRestoreConfirm = false; restoreBackup(parsed, pp.staged, pp.missing, pp.substituted, pp.recovered, pp.reused).finally(() => { restoreInFlight = false; }); },
           onKeep: () => { pendingRestoreConfirm = false; restoreInFlight = false; } });
         return;
       }
-      await restoreBackup(parsed, pp.staged, pp.missing, pp.substituted, pp.recovered);
+      await restoreBackup(parsed, pp.staged, pp.missing, pp.substituted, pp.recovered, pp.reused);
       return;
     }
     await restoreBackup(parsed, null, 0);

@@ -843,7 +843,7 @@
     {
       "file": "create-packs.js",
       "fn": "initUserPacks",
-      "name": "storage:INSTREG_KEY",
+      "name": "storage:INSTREG_PREFIX",
       "owner": "app1.js",
       "occ": 1
     },
@@ -864,7 +864,7 @@
     {
       "file": "create-packs.js",
       "fn": "instRegNote",
-      "name": "storage:INSTREG_KEY",
+      "name": "storage:INSTREG_PREFIX",
       "owner": "app1.js",
       "occ": 1
     },

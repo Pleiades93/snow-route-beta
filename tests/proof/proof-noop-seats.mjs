@@ -40,7 +40,7 @@ check('as a release placeholder noop is safe to call before the real release is 
 check('app3 compass permission catch rides noop', app3.includes("listen(); }).catch(noop);"));
 const restore = extractFn(app4, 'async function importBackup(');
 check('restore refuses rejected imports silently and releases the lock',
-  restore.includes('await restoreBackup(parsed, pp.staged, pp.missing, pp.substituted, pp.recovered);') &&
+  restore.includes('await restoreBackup(parsed, pp.staged, pp.missing, pp.substituted, pp.recovered, pp.reused);') &&
   restore.includes('await restoreBackup(parsed, null, 0);') &&
   restore.includes('catch (e) { /* a backup that cannot be read or restored stays silent (Beta 1.296) */ }') &&
   restore.includes('finally { if (!pendingRestoreConfirm) restoreInFlight = false; }') &&

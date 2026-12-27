@@ -48,7 +48,9 @@ any reference commits, and scoped storage is compared again
 after that revalidation); a newer pick cancels a pending stale-route
 refresh instead of being overridden by it), the
 cross-tab witness reconciles only against fresh store AND
-legacy reads (an announcement landing during a read always wins),
+legacy reads (an announcement landing during a read always wins;
+announcements live on one key per route, so concurrent ones
+never erase each other),
 and photo reclamation defers while the route inventory is
 incomplete; the sweep inventories files before scanning and
 proves ownership twice, refreshes the route inventory from
