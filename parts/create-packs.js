@@ -467,7 +467,7 @@ mergeUserPacks(); // the legacy half of boot: the app is fully usable on legacy 
 window.__userPacksReady = initUserPacks(); // the store half + drain, exposed for the battery; fire-and-forget, an incomplete drain reruns next boot
 window.__userPacksStatus = () => upStatus;
 window.__userPacksReady.then(() => { migratePack(); }); // chained on the packs settle so the manifest is the full union; migratePack self-gates when nothing was downloaded
-window.__userPacksReady.then(() => { runPhotoReclaim(true); }); // the photo sweep rides the same settle: pending ops reconcile first, then every stored file faces the global ownership proof
+window.__userPacksReady.then(() => { setTimeout(() => { runPhotoReclaim(true); }, 8000); }); // the sweep waits out the boot window: its scans never contend with the intro
 /** @param {string} name @returns {string} */
 function uniqueRouteId(name) { // a slug from the name, uniqueness-checked against shipped + created ids
   let base = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 32) || 'route';

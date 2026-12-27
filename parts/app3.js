@@ -2170,8 +2170,8 @@ function acceptFix(pos) {
           if (dtA > 0) { recUnc = false; commit(); }
           else { lastGood = { ll, at: now }; lastGoodAcc = acc; } // a stale-stamped fix at the anchor confirms the position; it never rewinds the measurement clock
         }
-        else if (recUnc || dA > GPS_JUMP_M || dA * 1000 > GPS_SPEED_MPS * dtA || (dtA >= GPS_GAP_MS && dA > envelope)) {
-          recCand = { ll, stamp, acc }; recUnc = true; pending = true; } // displacement under doubt, past the radius, at impossible speed, or across a gap must prove itself
+        else if (recUnc || dA > GPS_JUMP_M || (dtA >= GPS_CONFIRM_MS && dA * 1000 > GPS_SPEED_MPS * dtA) || (dtA >= GPS_GAP_MS && dA > envelope)) {
+          recCand = { ll, stamp, acc }; recUnc = true; pending = true; } // displacement under doubt, past the radius, at impossible speed over a measurable interval, or across a gap must prove itself
         else commit();
       }
     }

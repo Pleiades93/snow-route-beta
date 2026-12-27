@@ -4,7 +4,7 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "1ba7824e2a5ea03840178f9fb4e8fbe2a36f967b2c4bc54e878aa691074781fe",
+  "subset_sha256": "89662224bc4def7abaab776464adf0997f52940519f1c980de74dfd023d6de59",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
@@ -19251,7 +19251,7 @@
    "fix": "Beta 1.347 (P1/P2): the boot sweep reconciles pending photo operations first, then judges every stored file against the global ownership proof.",
    "fix_id": "repair-plan-1347",
    "id": "repair1347-photo-sweep-boot",
-   "pattern": "window.__userPacksReady.then(() => { runPhotoReclaim(true); });",
+   "pattern": "window.__userPacksReady.then(() => { setTimeout(() => { runPhotoReclaim(true); }, 8000); });",
    "type": "grep_present"
   },
   {

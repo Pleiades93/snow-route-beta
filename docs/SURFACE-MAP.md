@@ -48,7 +48,8 @@ refresh instead of being overridden by it), the
 cross-tab witness reconciles only against a fresh store read,
 and photo reclamation defers while the route inventory is
 incomplete; the sweep inventories files before scanning and
-proves ownership twice), durable
+proves ownership twice, and runs 8 s after boot so it never
+contends with the intro), durable
 photo-delete operations with a global ownership reclaimer,
 the GPS recording decision (display smoothing unchanged;
 a confirmed displacement opens its segment at the candidate
