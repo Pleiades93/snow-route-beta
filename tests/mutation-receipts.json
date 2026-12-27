@@ -12309,6 +12309,18 @@
    "red": "first scenario's deep-equal fails: the verified orphan survives the migration (observed on the final file)",
    "green": "all scenarios pass on the restored tree; parts/app5.js sha256-verified",
    "issued": "2026-12-27 repair-plan rework 2"
+  },
+  {
+   "id": "repair1347-rework2-acceptance-notesbaseline-mutation",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/repair-acceptance.mjs": "ea45e74d8b0eb3f853bf77e882db35c7242620a38a4766174ae8cacea724fe70"
+   },
+   "mutation": "the notes-baseline adoption removed from saveAll's failure exits (landed notes no longer join slotBaseNotes when a later field or the revision write fails)",
+   "red": "R1.19 fails: 'the retry merges: its own landed note is not a conflicting foreign edit' (38 pass / 1 fail; the case's first form, retrying through the editor, took the no-change shortcut and convicted nothing - corrected to call saveAll directly, as the finding's reproduction does)",
+   "green": "39/39 pass with the adoption restored; parts/app1.js sha256-verified after the revert",
+   "issued": "2026-12-27 repair-plan rework 2"
   }
  ]
 }

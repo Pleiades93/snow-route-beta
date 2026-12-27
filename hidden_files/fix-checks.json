@@ -4,12 +4,12 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "8aa63fcd81657297e0794d5696217922f7211feb84078cb28e92b3505a87058d",
+  "subset_sha256": "275ba23a988f1529ceeda5dd3c6aae23e3f59a7607296bfc9daa6ce45ac66e23",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "included": 2192
+   "included": 2193
   }
  },
  "checks": [
@@ -19621,6 +19621,15 @@
    "fix_id": "repair-plan-1347-rework2",
    "id": "repair1347-rework2-partial-save-baseline",
    "pattern": "the fields this save DID land join the baseline",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-27",
+   "file": "parts/app1.js",
+   "fix": "Rework 2 (Codex P2 on PR #386 head 67e16ea4): when a save's notes write lands but a later field or the revision write fails, slotBaseNotes adopts the landed notes on the failure exits too - otherwise the retry's per-street conflict judgement treats the session's own landed note as a conflicting foreign edit after another session's disjoint save.",
+   "fix_id": "repair-plan-1347-rework2",
+   "id": "repair1347-rework2-partial-save-notes-baseline",
+   "pattern": "the notes baseline follows its landed write",
    "type": "grep_present"
   }
  ]

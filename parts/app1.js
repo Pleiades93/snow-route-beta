@@ -922,12 +922,14 @@ function slotRevisionMoved() { // the stored revision no longer matches this ses
     slotRevSeen = storedRev; slotBaseNotes = storedNotes;
   }
   const ser = BOARD.serialiseLive(); // Arch-2: the board's stored strings are built once, in the module
+  const notesSer = serialiseNotes();
+  let notesLanded = false;
   if (!lsSet(LS.sides, ser.sides)) failedKey = 'sides';
   else {
     if (!lsSet(LS.done, ser.done)) failedKey = 'done';
     if (!lsSet(LS.times, ser.times) && !failedKey) failedKey = 'times';
     if (!lsSet(LS.via, ser.via) && !failedKey) failedKey = 'via';
-    if (!lsSet(LS.notes, serialiseNotes()) && !failedKey) failedKey = 'notes';
+    if (!lsSet(LS.notes, notesSer)) { if (!failedKey) failedKey = 'notes'; } else notesLanded = true;
     if (HIST.pending && !HIST.save() && !failedKey) failedKey = 'history';
     if (!saveStart().ok && !failedKey) failedKey = 'start';
     if (!lsSet(LS.cov, ser.cov) && !failedKey) failedKey = 'coverage';
@@ -935,13 +937,15 @@ function slotRevisionMoved() { // the stored revision no longer matches this ses
   if (failedKey) { markDirty('primary');
     if (slotBaseBoard) { for (const k of /** @type {('done'|'times'|'sides'|'via'|'cov')[]} */ (['done', 'times', 'sides', 'via', 'cov'])) { const v = lsGet(LS[k]);
       if (v === ser[k]) slotBaseBoard[k] = v; } } // the fields this save DID land join the baseline: a retry must not read them as another tab's change
+    if (notesLanded) slotBaseNotes = parseJ(notesSer, {}); // the notes baseline follows its landed write on the failure exits too
     return storeFail(failedKey, true); }
   if (!lsSet(LS.rev, String(storedRev + 1))) { markDirty('primary');
     if (slotBaseBoard) slotBaseBoard = { done: ser.done, times: ser.times, sides: ser.sides, via: ser.via, cov: ser.cov }; // every field landed; only the counter failed - the baseline follows the fields
+    if (notesLanded) slotBaseNotes = parseJ(notesSer, {});
     return storeFail('rev', true); } // the commit is incomplete until the counter lands: success without it disarms every other tab's conflict detection
   slotRevSeen = storedRev + 1;
   markClean('primary');
-  slotBaseNotes = parseJ(serialiseNotes(), {});
+  slotBaseNotes = parseJ(notesSer, {});
   slotBaseBoard = { done: ser.done, times: ser.times, sides: ser.sides, via: ser.via, cov: ser.cov }; // the baseline follows the write: the next conflict judges from what this session landed
   if (lsGet(LS.finclean) !== null) lsDel(LS.finclean); // a landed save discharges the cleanup obligation: stored notes/coverage are the in-memory ones now
   return storeOk();

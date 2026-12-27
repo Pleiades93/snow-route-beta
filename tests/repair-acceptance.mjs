@@ -520,6 +520,34 @@ test('R1.18 a partially failed save adopts its landed board fields: the retry do
   assert.equal(r2.ok, true, 'the retry merges: the board it meets is its own landed write, not a foreign change');
 });
 
+test('R1.19 a save whose notes land but whose revision fails adopts its notes baseline: the retry does not refuse its own note', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const rk = makeRoutesWorld().LS;
+  const seedNotes = { 'Main St': [{ k: 'note', at: '2026-12-20T00:00:00.000Z', text: 'base main' }], 'Second St': [{ k: 'note', at: '2026-12-20T00:00:00.000Z', text: 'base second' }] };
+  shared.slots.set(rk.notes, JSON.stringify(seedNotes));
+  const board0 = { done: '{"a":1}', times: '{"a":2}', sides: '{"a":3}', via: '{"a":4}', cov: '{"a":5}' };
+  for (const k of ['done', 'times', 'sides', 'via', 'cov']) shared.slots.set(rk[k], board0[k]);
+  const pack = { ...structuredClone(OLD_PACK), gen: 'g1' };
+  shared.routes.push(pack);
+  const A = makeRoutesWorld(shared), B = makeRoutesWorld(shared);
+  A.setActive(pack, true); B.setActive(pack, true);
+  A.setSessionNotes(structuredClone(seedNotes)); B.setSessionNotes(structuredClone(seedNotes));
+  A.captureSlotBase(); B.captureSlotBase();
+  A.hook.boardSer = { ...board0 };
+  A.hook.failKeys = new Set([rk.rev]); // every field lands; only the revision counter fails
+  const r1 = A.setNote('Main St', 'A main edit');
+  assert.equal(r1.ok, false, 'the first save reports the revision failure');
+  A.hook.failKeys = null;
+  B.captureSlotBase(); // the second session opens the persisted notes, A's landed edit among them
+  B.hook.boardSer = { ...board0 };
+  B.setSessionNotes(JSON.parse(shared.slots.get(rk.notes)));
+  const rb = B.setNote('Second St', 'B second edit');
+  assert.equal(rb.ok, true, 'the second session\'s disjoint note edit lands (revision 1)');
+  A.hook.boardSer = { ...board0 };
+  const r2 = A.saveAll(); // the retry itself, not the editor's no-change shortcut: the persisted note already matches memory
+  assert.equal(r2.ok, true, 'the retry merges: its own landed note is not a conflicting foreign edit');
+});
+
 test('R1.6 after a revision conflict, re-picking the route reloads it and saves work again', async () => {
   const shared = { db: new Map(), slots: new Map(), routes: [] };
   const rk = makeRoutesWorld().LS;

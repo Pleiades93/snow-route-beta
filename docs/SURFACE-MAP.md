@@ -164,7 +164,13 @@ reclamation now also watches a lease epoch: a restore
 that takes its lease, commits a reference and releases
 it while a reclaim pass is proving ownership defers
 the rest of that pass, instead of losing the newly
-referenced file. A save that lands only part of its board now counts the landed fields as its own for the next conflict judgement, so a retry is not refused over its own writes.
+referenced file. A save that lands only part of its
+board now counts the landed fields as its own for the
+next conflict judgement, so a retry is not refused
+over its own writes. The same adoption covers the
+notes: a save whose notes landed but whose counter
+failed counts those notes as its own at the next
+judgement.
 
 CI determinism round (2026-12-26) - Beta 1.346 bounds the
 Settings update check's version probe (parts/app4.js,
