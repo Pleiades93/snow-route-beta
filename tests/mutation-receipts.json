@@ -12093,6 +12093,18 @@
    "red": "drive257 fails 15/17 in the throttle lane configuration: R-sheet and R-pace both red with sprung:true and offAt 367 vs the 320 bound - the redesigned perf-pinned checks convict a genuinely slow spring",
    "green": "drive257 passes 17/17 in the lane configuration on the unmutated final tree, idle and under host CPU load (3/3 loaded runs)",
    "issued": "2026-12-27 repair-plan-rework2"
+  },
+  {
+   "id": "repair1347-rework2-acceptance-covflush-mutation",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/repair-acceptance.mjs": "95c0e37e662f27c4f92037b5062f9297e1bef2fe5218b4907a0e740782bb091b"
+   },
+   "mutation": "the coverage-flush baseline adoption reverted in parts/app1.js (PERSIST.flush's aux arm restored to its pre-fix form: LS.cov written, slotBaseBoard untouched), suite otherwise the rework-2 final tree",
+   "red": "repair-acceptance scores 30 pass / 1 fail: R1.14 fails - after another session's note-only save, the recording session's own coverage flush makes its disjoint note edit refuse as a board conflict",
+   "green": "repair-acceptance passes 31/31 on the final tree: R1.14's disjoint edit merges and both sessions' edits survive",
+   "issued": "2026-12-27 repair-plan-rework2"
   }
  ]
 }

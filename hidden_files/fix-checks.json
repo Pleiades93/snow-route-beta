@@ -4,12 +4,12 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "fff56ff65e548973d09457223c0835f0fd5e9dc3860808e4627b27900ddba88b",
+  "subset_sha256": "e49db1a8112978e7a827e8f9f46f5243592f5d46fd7da77ace510168788cbd00",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "included": 2181
+   "included": 2182
   }
  },
  "checks": [
@@ -19523,6 +19523,15 @@
    "id": "repair1347-rework2-sweep-adopts-membership",
    "pattern": "if (!sweep) userPackCache",
    "type": "grep_absent"
+  },
+  {
+   "added": "2026-12-27",
+   "file": "parts/app1.js",
+   "fix": "Codex P2 on PR #386 head dd674141, fixed in rework 2: PERSIST.flush's coverage arm landed LS.cov without moving slotBaseBoard, so after another tab's note save bumped the revision, the recording tab's saveAll judged its own flushed coverage a foreign board change and refused disjoint note edits until reopen. A landed flush now adopts the written string into slotBaseBoard.cov, as saveAll's baseline follows its own write. Acceptance case R1.14 reproduces the refusal on the pre-fix line and the merge after. If this fails, own-flush coverage is again indistinguishable from a concurrent board edit.",
+   "fix_id": "repair-plan-1347-rework2",
+   "id": "repair1347-rework2-cov-flush-baseline",
+   "pattern": "slotBaseBoard.cov = covStr",
+   "type": "grep_present"
   }
  ]
 }

@@ -156,9 +156,8 @@ function makeRoutesWorld(shared = {}) {
     let runStart = 0, watchId = null, gpsFromRun = false;
     let __writePending = false;
     const writePending = () => __writePending, resetSwitchSession = noop, renderIcons = noop, collapseNoteEditor = noop;
-    const PERSIST = { fenced: () => false, flush: noop };
     const HIST = { current: () => true, pending: false, save: () => true, unload: noop };
-    const BOARD = { serialiseLive: () => (hook.boardSer || { sides: 's', done: 'd', times: 't', via: 'v', cov: 'c' }), emptyBoard: noop };
+    const BOARD = { serialiseLive: () => (hook.boardSer || { sides: 's', done: 'd', times: 't', via: 'v', cov: 'c' }), serialiseCov: () => hook.covSer || 'c', emptyBoard: noop };
     const saveStart = () => ({ ok: true });
     const markDirty = noop, markClean = noop;
     const upTx = async (mode, f) => {
@@ -205,12 +204,14 @@ function makeRoutesWorld(shared = {}) {
     ${section('create-packs', 'async function upDel(id, expected)', '// ===== photo files')}
     ${section('create-packs', 'async function initUserPacks')}
     ${section('create-packs', 'async function refreshPickerFromStore')}
-    ${seg('app1', 'function serialiseNotes()', 'const PERSIST = {')}
+    const TRAIL_FLUSH_MS = 45000, COV_SAVE_MS = 15000, RETRY_MS = 15000;
+    ${seg('app1', 'function serialiseNotes()', '// dirty-flag access')}
     const saveAllWarned = () => saveAll();
     ${seg('app3', 'function isNoteEntry(', '/** @param {any} f')}
     ${seg('app5', 'function loadRoute(', 'function unloadRouteToBoot')}
     ${section('app5', 'function unloadRouteToBoot', 'function askDeleteRoute')}
     return { remove: deleteRoute, refresh: refreshPickerFromStore, upPut, upDel, init: initUserPacks, load: loadRoute,
+      flushCov: () => { PERSIST.markDirty('aux'); PERSIST.flush(true); },
       setWritePending: v => { __writePending = v; },
       setNote: setNoteText, saveAll, captureSlotBase: typeof captureSlotBase === 'function' ? captureSlotBase : () => {}, peekDraft: peekStaleNoteDraft, stale: activeInstanceStale,
       setSessionNotes: o => { notes = o; }, getSessionNotes: () => notes,
@@ -373,6 +374,33 @@ test('R1.4 disjoint note edits in two sessions merge; a same-street conflict ref
   assert.equal(stored2['Main St'][0].text, 'D main overwrite', 'the stored note is the landed one');
   const draft = C.peekDraft('north', 'Main St');
   assert.ok(draft && draft.text === 'C conflicting edit', 'the refused words wait as a recoverable draft');
+});
+
+test('R1.14 a session\'s own coverage flush is not a board conflict: a disjoint note edit still merges after it', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const rk = makeRoutesWorld().LS; // key layout only
+  const seedNotes = { 'Main St': [{ k: 'note', at: '2026-12-20T00:00:00.000Z', text: 'base main' }], 'Second St': [{ k: 'note', at: '2026-12-20T00:00:00.000Z', text: 'base second' }] };
+  shared.slots.set(rk.notes, JSON.stringify(seedNotes));
+  const board0 = { done: '{"a":1}', times: '{"a":2}', sides: '{"a":3}', via: '{"a":4}', cov: '{"a":5}' }; // non-empty JSON: the board comparison reads content, not placeholders
+  for (const k of ['done', 'times', 'sides', 'via', 'cov']) shared.slots.set(rk[k], board0[k]);
+  const pack = { ...structuredClone(OLD_PACK), gen: 'g1' };
+  shared.routes.push(pack);
+  const A = makeRoutesWorld(shared), B = makeRoutesWorld(shared);
+  A.setActive(pack, true); B.setActive(pack, true);
+  A.setSessionNotes(structuredClone(seedNotes)); B.setSessionNotes(structuredClone(seedNotes));
+  A.captureSlotBase(); B.captureSlotBase();
+  B.hook.boardSer = { sides: board0.sides, done: board0.done, times: board0.times, via: board0.via, cov: board0.cov }; // a note-only save rewrites the board as loaded
+  const rb = B.setNote('Second St', 'B second edit');
+  assert.equal(rb.ok, true, 'the other session\'s note-only save lands first');
+  A.hook.covSer = '{"a":6}'; // the recording session's own coverage, flushed by its own PERSIST
+  A.flushCov();
+  assert.equal(shared.slots.get(rk.cov), '{"a":6}', 'the coverage flush landed');
+  A.hook.boardSer = { sides: board0.sides, done: board0.done, times: board0.times, via: board0.via, cov: '{"a":6}' };
+  const ra = A.setNote('Main St', 'A main edit');
+  assert.equal(ra.ok, true, 'the disjoint edit merges: the only board movement is the session\'s own flush');
+  const stored = JSON.parse(shared.slots.get(rk.notes));
+  assert.equal(stored['Main St'][0].text, 'A main edit');
+  assert.equal(stored['Second St'][0].text, 'B second edit', 'both edits survive');
 });
 
 test('R1.6 after a revision conflict, re-picking the route reloads it and saves work again', async () => {

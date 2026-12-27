@@ -138,7 +138,12 @@ store read in sweep mode too, not only on the queued
 path: a route another tab restored between the picker
 refresh and that read is enumerated by the ownership
 scans like any other, instead of standing in the
-inventory while its photos went unscanned.
+inventory while its photos went unscanned. And a landed
+coverage flush now moves the flushing session's own
+conflict baseline with it: after another tab's note
+save, the recording tab's disjoint note edit still
+merges, instead of its own flushed coverage reading as
+a foreign board change that refused the save.
 
 CI determinism round (2026-12-26) - Beta 1.346 bounds the
 Settings update check's version probe (parts/app4.js,

@@ -960,7 +960,9 @@ const PERSIST = {
   /** @param {boolean} [force] @returns {void} */ flush(force) {
     if (this.fence) return;
     if (activeInstanceStale()) return; // a superseded instance's buffered writes never land on the replacement, on any flush
-    if (this.flags.aux && (force || Date.now() - this.windows.cov >= COV_SAVE_MS)) { if (lsSet(LS.cov, BOARD.serialiseCov())) this.flags.aux = false; this.windows.cov = Date.now(); }
+    // a landed coverage flush moves this session's own baseline: its write is not another tab's board change
+    if (this.flags.aux && (force || Date.now() - this.windows.cov >= COV_SAVE_MS)) { const covStr = BOARD.serialiseCov();
+      if (lsSet(LS.cov, covStr)) { this.flags.aux = false; if (slotBaseBoard) slotBaseBoard.cov = covStr; } this.windows.cov = Date.now(); }
     if (this.flags.trail && (force || Date.now() - this.windows.trail > TRAIL_FLUSH_MS)) { if (saveTrail().ok) this.flags.trail = false; this.windows.trail = Date.now(); }
     // a failed write retries on the heartbeat cadence, never per GPS fix; forced flushes always write
     const retryDue = force || Date.now() - this.windows.retry >= RETRY_MS;
