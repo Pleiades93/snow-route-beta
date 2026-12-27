@@ -17,7 +17,7 @@
   "totals": {
     "expressions": 24,
     "member": 31,
-    "storage": 63,
+    "storage": 64,
     "idb": 2,
     "byFile": {
       "app1.js": {
@@ -674,6 +674,13 @@
     },
     {
       "file": "app3.js",
+      "fn": "releasePhotoLease",
+      "name": "storage:RESTORE_LEASE_KEY",
+      "owner": "app1.js",
+      "occ": 1
+    },
+    {
+      "file": "app3.js",
       "fn": "runPhotoReclaim",
       "name": "storage:PHOTO_ORPHANS_KEY",
       "owner": "app1.js",
@@ -697,6 +704,13 @@
       "file": "app3.js",
       "fn": "saveSnap",
       "name": "storage:LS.snap",
+      "owner": "app1.js",
+      "occ": 1
+    },
+    {
+      "file": "app3.js",
+      "fn": "takePhotoLease",
+      "name": "storage:RESTORE_LEASE_KEY",
       "owner": "app1.js",
       "occ": 1
     },
@@ -753,13 +767,6 @@
       "file": "app4.js",
       "fn": "<top-level>",
       "name": "storage:PACKMIG_KEY",
-      "owner": "app1.js",
-      "occ": 1
-    },
-    {
-      "file": "app4.js",
-      "fn": "execute",
-      "name": "storage:RESTORE_LEASE_KEY",
       "owner": "app1.js",
       "occ": 1
     },

@@ -846,7 +846,16 @@ function allPhotoIds() { // every photo id referenced live or archived: a file i
 }
 const PHOTO_ORPHANS_KEY = 'snowroute.v2.photoorphans'; // ids awaiting a global ownership proof, never an edit-path guess
 const PHOTO_OPS_KEY = 'snowroute.v2.photoops'; // photo deletions in flight: the durable record a restart reconciles before any cleanup runs
-const RESTORE_LEASE_KEY = 'snowroute.v2.restorelease'; // a restore staging photos in ANY tab: reclamation defers while the lease is fresh
+const RESTORE_LEASE_KEY = 'snowroute.v2.restorelease'; // photo writes in flight in ANY tab (restores, attachments): reclamation defers while any lease is fresh
+/** @returns {string} */
+function takePhotoLease() { const tok = Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+  const v = parseJ(lsGet(RESTORE_LEASE_KEY), null); const map = (v && typeof v === 'object' && !Array.isArray(v)) ? v : {};
+  map[tok] = Date.now();
+  if (!lsSet(RESTORE_LEASE_KEY, JSON.stringify(map))) { /* a failed lease write leaves this writer unprotected: its own fences still stand */ }
+  return tok; }
+/** @param {string} tok @returns {void} */
+function releasePhotoLease(tok) { const v = parseJ(lsGet(RESTORE_LEASE_KEY), null); if (!v || typeof v !== 'object' || !(tok in v)) return;
+  delete v[tok]; if (Object.keys(v).length) { if (!lsSet(RESTORE_LEASE_KEY, JSON.stringify(v))) { /* a lingering entry expires on its own: the sweep judges freshness, never presence */ } } else lsDel(RESTORE_LEASE_KEY); }
 /** @returns {string[]} */
 function photoOrphanQueue() { const v = parseJ(lsGet(PHOTO_ORPHANS_KEY), []); return Array.isArray(v) ? v.filter(isStrVal) : []; }
 /** @param {string} id @returns {void} */ function queuePhotoReclaim(id) { // the edit path only queues; the scan decides
@@ -909,7 +918,8 @@ let photoReclaimRunning = false;
   try {
     await recoverPhotoOps(); // pending operations resolve before any file is judged
     if (sweep) { await refreshPickerFromStore(); if (!upStoreComplete) return; } // the sweep judges from a CURRENT inventory: a route another tab created since boot is listed and scanned first
-    const leaseLive = () => { const v = parseJ(lsGet(RESTORE_LEASE_KEY), null); const at = v ? (typeof v === 'object' ? +v.at || 0 : +v || 0) : 0; return !!at && Date.now() - at < 120000; };
+    const leaseLive = () => { const v = parseJ(lsGet(RESTORE_LEASE_KEY), null); if (!v) return false;
+      const ats = typeof v === 'object' ? Object.values(v) : [v]; return ats.some(at => !!+at && Date.now() - +at < 120000); };
     if (leaseLive()) return; // a restore in another tab is staging photos whose references have not landed: nothing is reclaimed under its lease
     /** @type {Map<string,Blob>|null} */ let all = null;
     if (sweep) { all = await phGetAll(); if (!all) return; } // the inventory is taken FIRST: a file attached after it is never targeted this round
@@ -967,13 +977,15 @@ async function landPhoto(n, file) { // store first, ref second: a ref never poin
   const blob = await stampPhoto(file, n, when);
   if (!blob) { showBanner('Photo not saved', 'The picture could not be prepared'); return false; }
   const id = newPhotoId();
-  if (!(await phPut(id, blob))) { showBanner('Photo not saved', 'The picture is not on this phone'); return false; }
-  if (notes !== homeNotes || runStart !== homeRun) { showBanner('Photo not saved', 'The route or clean changed while the photo was saving');
+  const leaseTok = takePhotoLease(); // the bytes land before their reference: reclamation defers while this attachment is in flight
+  if (!(await phPut(id, blob))) { releasePhotoLease(leaseTok); showBanner('Photo not saved', 'The picture is not on this phone'); return false; }
+  if (notes !== homeNotes || runStart !== homeRun) { releasePhotoLease(leaseTok); showBanner('Photo not saved', 'The route or clean changed while the photo was saving');
     return false; } // the file stays as unreferenced bytes; the ref never lands in another route or clean
   const arr = Array.isArray(notes[n]) ? notes[n].slice() : [];
   arr.push({ k: 'photo', id, at: when.toISOString(), gps: fix });
   notes[n] = arr;
-  if (!saveAllWarned().ok) { showBanner('Photo not saved'); return false; }
+  if (!saveAllWarned().ok) { releasePhotoLease(leaseTok); showBanner('Photo not saved'); return false; }
+  releasePhotoLease(leaseTok);
   return true;
 }
 /** @param {string} n @param {string} id @returns {Promise<void>} */

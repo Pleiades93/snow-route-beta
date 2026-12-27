@@ -796,14 +796,13 @@ const RESTORE = {
     const entries = plan.entries, restoredPacks = plan.restoredPacks, packPriors = plan.packPriors, SCOPE = /** @type {string[]} */ (plan.scope);
     PERSIST.fenceUp(); // the fence rises before the snapshot: a flush landing unfenced writes records rollback would silently discard
     // failure exits end here: fence down, flags re-armed - fenced work lives only in memory until flushed
-    const leaseTok = Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8); // this restore's lease identity: only its owner releases it
-    const clearRestoreLease = () => { const v = parseJ(lsGet(RESTORE_LEASE_KEY), null); if (v && v.tok === leaseTok) lsDel(RESTORE_LEASE_KEY); };
+    const leaseTok = takePhotoLease(); // this restore's lease: only its owner releases it, and overlapping restores hold theirs beside it
+    const clearRestoreLease = () => { releasePhotoLease(leaseTok); };
     const restoreFenceDown = () => { clearRestoreLease(); PERSIST.fenceDown(); markDirty('trail'); markDirty('sess'); markDirty('aux'); markDirty('primary'); markDirty('fixlog'); };
     const snap = /** @type {Record<string,any>} */ ({}); let snapOk = true;
     for (const k of SCOPE) { const v = rawRead(k); if (v === RAW_READ_FAILED) snapOk = false; else snap[k] = v; }
     if (!snapOk) { restoreFenceDown(); return; }
-    // the staged photos land first, under unreferenced ids: a failed save aborts before any record moves
-    if (!lsSet(RESTORE_LEASE_KEY, JSON.stringify({ at: Date.now(), tok: leaseTok }))) { /* the lease is a courtesy: its failure never weakens this restore's own fence */ } // other tabs' reclamation defers while this restore stages
+    // the staged photos land first, under unreferenced ids, under the lease taken at the top of execute
     if (plan.photos && plan.photos.size) {
       let phFailed = 0;
       for (const [pid, pblob] of plan.photos) {
