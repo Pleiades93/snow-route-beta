@@ -322,7 +322,8 @@ async function runScenario(stored, seeds = [A, G, ORPHAN]) {
   const unreadable = { size: 1000, clone() { return unreadable; }, async blob() { throw new Error('rig: body unreadable'); } };
   await pack.put(A, unreadable); // the same retained entry, but this press the network copy reads fine
   await pack.put(G, makeResponse(SIZES[new URL(G).href]));
-  storedMapRaw = JSON.stringify({ [new URL(A).href]: 1000, [new URL(G).href]: 50 });
+  await pack.put(C, makeResponse(SIZES[new URL(C).href])); // a complete pack: the press is the full refresh, so the retained entry is re-fetched
+  storedMapRaw = JSON.stringify({ [new URL(A).href]: 1000, [new URL(G).href]: 50, [new URL(C).href]: 200 });
   lsWrites.length = 0; lsDels.length = 0; callOrder.length = 0; elements.xPreStat.textContent = '';
   sandbox.preloadRunning = false;
   sandbox.upGetAll = async () => ({ 'route-a': { __tiles: [A, G, C] } });

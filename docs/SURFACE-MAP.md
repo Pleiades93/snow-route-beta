@@ -58,7 +58,9 @@ the offline pack assessment (the download completion line now
 also names refreshed vs kept-from-before counts, in the same
 line and style; the download also refuses a response declared
 as HTML before reading its body, so a maintenance page is
-never weighed as a map file; the 250 MB budget now counts a
+never weighed as a map file; a mapped entry weighs from its
+persisted size with no body read (only unmapped entries are
+body-judged, and the completion census re-measures); the 250 MB budget now counts a
 retained unreadable entry at its persisted weight (the
 weight itself persists across presses, and
 replacing one charges only the size delta), and

@@ -11937,6 +11937,18 @@
    "red": "drive261 reads 40/41 on the round-16 head: an unusable copy landing under a recovered photo id during the disclosure wait was accepted blindly (17 undecodable bytes stood in place of the valid backup copy); on the original baseline the drive fails wholesale as before",
    "green": "drive261 passes 41/41 on the repaired tree: the occupying copy is re-validated, and only a usable one stands",
    "issued": "2026-12-26 repair-plan-1347 receipts refresh 16"
+  },
+  {
+   "id": "repair1347-c01-budget-historical-r5",
+   "check": "tests/proof/proof-pack-cache-c01.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/proof/proof-pack-cache-c01.mjs": "f52fd7cbce4574ccda64961a576be21c13d7e5a4240eb762279ae56fe753b2bc"
+   },
+   "mutation": "the current proof file run against the round-7 head (a6c3571e, fetched from the PR branch)",
+   "red": "four budget checks fail on the round-7 head: the retained unreadable weight never persisted, the next press charged nothing for the stored body, a same-size replacement was refused by double-charging, and an undeletable invalid entry was dropped from the budget; the proof also crashes on the original baseline (assessPackBody extraction absent)",
+   "green": "proof-pack-cache-c01 passes 26/26 on the repaired tree: mapped entries weigh from the persisted map with no body read (drive123's A8f contract), unmapped entries are body-judged, and the completion census re-measures usable bodies into the map",
+   "issued": "2026-12-26 repair-plan-1347 receipts refresh 17"
   }
  ]
 }
