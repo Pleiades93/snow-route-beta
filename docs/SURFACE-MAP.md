@@ -156,7 +156,7 @@ this separation are not honoured - the first boot
 re-verifies the pack once. A session that falls back
 to the legacy keys keeps its revision counter on the
 live slot's key, so its own saves are not misread as
-another tab's move.
+another tab's move. Finishing a clean now resolves another tab's save first: a disjoint change is merged before the finish commits, and a real board conflict stops the finish before anything is archived.
 
 CI determinism round (2026-12-26) - Beta 1.346 bounds the
 Settings update check's version probe (parts/app4.js,

@@ -4,12 +4,12 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "954d0ec3551b40f1455ed9796ede76b52cfe93beaa117e56b9475f17d818927d",
+  "subset_sha256": "369be61adebc340b78508fdcb0e32ecbb46ac3288c58782c1ffddfd2b7c115ed",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "included": 2188
+   "included": 2189
   }
  },
  "checks": [
@@ -787,10 +787,10 @@
   {
    "added": "2026-11-29",
    "file": "tests/browser/drive123.mjs",
-   "fix": "Audit fixes Phase 2 (Data Guardian, Beta 1.312, 2026-11-29): #274 - drive123 A8f pins the size-map press: 3 seeded cache entries, 2 mapped, exactly 1 blob weigh (observed 3 without the fix).",
+   "fix": "Audit fixes Phase 2 (Data Guardian, Beta 1.312, 2026-11-29): #274 - drive123 A8f pins the size-map press: 3 seeded cache entries, 2 mapped, exactly 1 blob weigh (observed 3 without the fix). Rework-2 pack-proof round (2026-12-27): the skip A8f pins is now proof-based, not size-based - the fixture seeds proof for its 2 held entries and the unproven third is the one body weighed.",
    "fix_id": "audit-fixes-phase-2",
    "id": "audit-p2-drive123-a8f",
-   "pattern": "A8f a press weighs only cache entries missing from the size map",
+   "pattern": "A8f a press weighs only cache entries without a usability proof",
    "type": "grep_present"
   },
   {
@@ -12056,9 +12056,9 @@
   {
    "added": "2026-11-04",
    "file": "tests/browser/e2e-offline.mjs",
-   "fix": "E6b censuses the downloaded pack against the FIXTURE SET exactly (Phase 5) \u2014 count-and-sample checks let a swapped file pass; set equality does not.",
+   "fix": "E6b censuses the downloaded pack against the FIXTURE SET exactly (Phase 5) \u2014 count-and-sample checks let a swapped file pass; set equality does not. Contract v2 (Beta 1.347): the set is unchanged; the check's contract reference follows the governed version bump.",
    "id": "phase5-e6b-census-vs-fixture",
-   "pattern": "E6b the downloaded pack equals the Offline Contract v1 fixture set exactly",
+   "pattern": "E6b the downloaded pack equals the Offline Contract v2 fixture set exactly",
    "type": "grep_present"
   },
   {
@@ -12097,9 +12097,9 @@
   {
    "added": "2026-11-04",
    "file": "docs/OFFLINE-CONTRACT.md",
-   "fix": "The Offline Contract document pins the pack fingerprint (v1:897:mm56ak) \u2014 the contract is a document AND a fixture; the doc drifting from the fixture is how '897' quietly becomes folklore.",
+   "fix": "The Offline Contract document pins the pack fingerprint (v2:897:mm56ak since the governed contract v2 bump in Beta 1.347, which retired pre-proof flags; v1:897:mm56ak before it) - the contract is a document AND a fixture; the doc drifting from the fixture is how '897' quietly becomes folklore.",
    "id": "phase5-offline-contract-doc",
-   "pattern": "v1:897:mm56ak",
+   "pattern": "v2:897:mm56ak",
    "type": "grep_present"
   },
   {
@@ -19585,6 +19585,15 @@
    "fix_id": "repair-plan-1347-rework2",
    "id": "repair1347-rework2-packmig-v2",
    "pattern": "'v2:' + list.length",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-27",
+   "file": "parts/app3.js",
+   "fix": "Rework 2 (Codex P2 on PR #386 head f1c26eee): finishRun resolves a moved revision BEFORE its transaction - the transaction's cleared sides otherwise read as a foreign board change to the trailing saveAll, which refused the metadata cleanup and left the finclean obligation armed and every later save refusing until reopen.",
+   "fix_id": "repair-plan-1347-rework2",
+   "id": "repair1347-rework2-finish-revision-first",
+   "pattern": "if (slotRevisionMoved()) { const pre = saveAll();",
    "type": "grep_present"
   }
  ]

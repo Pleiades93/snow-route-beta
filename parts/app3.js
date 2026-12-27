@@ -710,6 +710,8 @@ function buildSnap() {
 /** @returns {ArchiveSnap|null|undefined} */
 function finishRun() {
   if (PERSIST.fenced() || activeInstanceStale() || !HIST.current()) { showBanner('Finish stopped', 'Reopen the route before finishing'); return; }
+  if (slotRevisionMoved()) { const pre = saveAll(); // a moved revision resolves BEFORE the transaction: the trailing save would read its cleared sides as a foreign change
+    if (!pre.ok) { showBanner('Finish stopped', 'Changed in another tab. Reopen the route'); return; } }
   northUp();
   const snap = buildSnap();
   // the archive carries the run's identity (interrupted finishes reconcile at boot); a no-run finish stamps the marker's finishAt

@@ -15,9 +15,9 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import vm from 'node:vm';
 
-// ---- Contract constants (Offline Contract v1 - docs/OFFLINE-CONTRACT.md) ----
+// ---- Contract constants (Offline Contract v2 - docs/OFFLINE-CONTRACT.md) ----
 export const CONTRACT = {
-  version: 1,
+  version: 2,
   vaughanBox: { w: -79.75, s: 43.70, e: -79.35, n: 44.05 }, // the wide-area box
   zoomMin: 8,          // the wide zooms join at z8 (the map's own minZoom)
   zoomMaxCap: 14,      // wide-area pass caps at z14 per vector source
@@ -70,13 +70,11 @@ function tileNums(lng, lat, z) {
   return [x, y];
 }
 
-// The fingerprint algorithm, as specified by the contract: djb2 over the
-// newline-joined list in construction order, rendered
-// 'v1:<count>:<base36 of the unsigned 32-bit hash>'.
+// The fingerprint algorithm, as specified by the contract: djb2 over the newline-joined list, rendered 'v2:<count>:<base36 hash>'.
 export function fingerprintOf(list) {
   let h = 0; const s = list.join('\n');
   for (let i = 0; i < s.length; i++) { h = ((h << 5) - h + s.charCodeAt(i)) | 0; }
-  return 'v1:' + list.length + ':' + (h >>> 0).toString(36);
+  return 'v2:' + list.length + ':' + (h >>> 0).toString(36);
 }
 
 export function buildOfflinePack() {

@@ -1119,10 +1119,10 @@ $('xPre').addEventListener('click', async ev => {
     let packCache = null; try { packCache = await caches.open('snowroute-offline-v1'); } catch (e) { packCache = null; }
     let done = 0, nextU = 0;
     // budgeted at its only write path: weigh stored files per URL first, so re-downloads replace weight, never double-count
-    let capHit = false, packBytes = 0; const packSizes = new Map(); const storedSizes = packSizesLoad(); const storedProof = packProofLoad(); const heldProof = new Set(storedProof);
+    let capHit = false, packBytes = 0; const packSizes = new Map(); const storedSizes = packSizesLoad(); const storedProof = packProofLoad(); const heldProof = new Set();
     if (packCache) { try { for (const req of await packCache.keys()) { // the weigh pass: a proven entry weighs from its persisted size; anything else is body-judged
       let sz0 = storedSizes.get(req.url); let charged = 0;
-      if (sz0 !== undefined) { packSizes.set(req.url, sz0); packBytes += sz0; charged = sz0; if (storedProof.has(req.url)) continue; }
+      if (sz0 !== undefined) { packSizes.set(req.url, sz0); packBytes += sz0; charged = sz0; if (storedProof.has(req.url)) { heldProof.add(req.url); continue; } }
       let verdict = 'unreadable';
       try { const r0 = await packCache.match(req); if (r0) { const b0 = await r0.blob(); verdict = await assessPackBody(req.url, b0);
         if (verdict === 'usable' || verdict === 'invalid') sz0 = b0.size; } } catch (e) {}

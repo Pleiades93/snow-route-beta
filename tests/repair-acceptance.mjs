@@ -156,8 +156,19 @@ function makeRoutesWorld(shared = {}, opts = {}) {
     let runStart = 0, watchId = null, gpsFromRun = false;
     let __writePending = false;
     const writePending = () => __writePending, resetSwitchSession = noop, renderIcons = noop, collapseNoteEditor = noop;
-    const HIST = { current: () => true, pending: false, save: () => true, unload: noop };
-    const BOARD = { serialiseLive: () => (hook.boardSer || { sides: 's', done: 'd', times: 't', via: 'v', cov: 'c' }), serialiseCov: () => hook.covSer || 'c', emptyBoard: noop };
+    const HIST = { current: () => true, pending: false, save: () => true, unload: noop,
+      stored: null, serialise: l => JSON.stringify(l),
+      appended: snap => { const cur = HIST.stored ? JSON.parse(HIST.stored) : []; return [...cur, snap]; },
+      replaceView: noop };
+    let boardZeroed = false;
+    const BOARD = { serialiseLive: () => { const b = hook.boardSer || { sides: 's', done: 'd', times: 't', via: 'v', cov: 'c' };
+        return boardZeroed ? { ...b, sides: JSON.stringify(hook.cleared || {}) } : b; }, serialiseCov: () => hook.covSer || 'c', emptyBoard: noop,
+      clearedSides: () => hook.cleared || {}, zeroMarks: () => { boardZeroed = true; } };
+    const northUp = noop, stopGps = noop, deselect = noop, finishChange = noop, onFinishFeedback = noop;
+    const buildSnap = () => hook.snap || { streets: {} };
+    const willArchiveClean = () => true;
+    const RUN = { end: noop };
+    let trail = [];
     const saveStart = () => ({ ok: true });
     const markDirty = noop, markClean = noop;
     const upTx = async (mode, f) => {
@@ -207,6 +218,8 @@ function makeRoutesWorld(shared = {}, opts = {}) {
     ${section('create-packs', 'async function refreshPickerFromStore')}
     const TRAIL_FLUSH_MS = 45000, COV_SAVE_MS = 15000, RETRY_MS = 15000;
     ${seg('app1', 'function serialiseNotes()', '// dirty-flag access')}
+    ${extractFn(readFileSync('parts/app1.js', 'utf8'), 'function runTx(')}
+    ${extractFn(app3src, 'function finishRun()')}
     const saveAllWarned = () => saveAll();
     ${seg('app3', 'function isNoteEntry(', '/** @param {any} f')}
     ${seg('app5', 'function loadRoute(', 'function unloadRouteToBoot')}
@@ -217,7 +230,7 @@ function makeRoutesWorld(shared = {}, opts = {}) {
       setNote: setNoteText, saveAll, captureSlotBase: typeof captureSlotBase === 'function' ? captureSlotBase : () => {}, peekDraft: peekStaleNoteDraft, stale: activeInstanceStale,
       setSessionNotes: o => { notes = o; }, getSessionNotes: () => notes,
       setActive: (pack, loaded) => { activeRoute = pack; routeLoaded = loaded; },
-      moved: () => slotRevisionMoved(), LSactual: () => LS,
+      moved: () => slotRevisionMoved(), LSactual: () => LS, finish: () => finishRun(),
       getActive: () => activeRoute, LS: routeKeys('north') };
   `);
   const api = init(db, slots, routes, banners, session, calls, gateRef, hook, !!opts.legacy);
@@ -421,6 +434,60 @@ test('R1.15 a legacy-fallback session keeps its revision on the live slot key: i
   assert.equal(w.moved(), false, 'its own save does not read back as a foreign revision move');
   assert.equal(shared.slots.get('snowroute.5w.v5.rev'), '1', 'the revision landed on the live slot key, where a later migrated boot reads it');
   assert.equal([...shared.slots.keys()].some(k => k === 'undefined' || k === undefined), false, 'nothing was written under an undefined key');
+});
+
+test('R1.16 a finish after another tab\'s note save resolves the revision first: the cleanup lands and saves work after', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const rk = makeRoutesWorld().LS;
+  const seedNotes = { 'Main St': [{ k: 'note', at: '2026-12-20T00:00:00.000Z', text: 'base main' }] };
+  shared.slots.set(rk.notes, JSON.stringify(seedNotes));
+  const board0 = { done: '{"a":1}', times: '{"a":2}', sides: '{"a":3}', via: '{"a":4}', cov: '{"a":5}' };
+  for (const k of ['done', 'times', 'sides', 'via', 'cov']) shared.slots.set(rk[k], board0[k]);
+  const pack = { ...structuredClone(OLD_PACK), gen: 'g1' };
+  shared.routes.push(pack);
+  const A = makeRoutesWorld(shared), B = makeRoutesWorld(shared);
+  A.setActive(pack, true); B.setActive(pack, true);
+  A.setSessionNotes(structuredClone(seedNotes)); B.setSessionNotes(structuredClone(seedNotes));
+  A.captureSlotBase(); B.captureSlotBase();
+  B.hook.boardSer = { ...board0 };
+  const rb = B.setNote('Main St', 'B edit');
+  assert.equal(rb.ok, true, 'the other tab\'s note save lands (revision 1)');
+  A.hook.boardSer = { ...board0 };
+  A.hook.cleared = { 'Main St': [0, 0] };
+  A.hook.snap = { streets: { 'Main St': {} } };
+  const snap = A.finish();
+  assert.ok(snap, 'the finish completes rather than stopping');
+  assert.equal(A.banners.some(b => b[0] === 'Finish stopped'), false, 'no Finish stopped banner');
+  assert.ok(shared.slots.get(rk.finclean) == null, 'the cleanup obligation is discharged by the trailing save');
+  assert.equal(shared.slots.get(rk.sides), JSON.stringify({ 'Main St': [0, 0] }), 'the cleared sides stand');
+  assert.equal(JSON.parse(shared.slots.get(rk.hist)).length, 1, 'the archive landed exactly once');
+  const after = A.setNote('Second St', 'after finish');
+  assert.equal(after.ok, true, 'saves work again after the finish');
+});
+
+test('R1.17 a finish facing a real board conflict stops before its transaction: no archive, no cleanup armed', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const rk = makeRoutesWorld().LS;
+  const seedNotes = { 'Main St': [{ k: 'note', at: '2026-12-20T00:00:00.000Z', text: 'base main' }] };
+  shared.slots.set(rk.notes, JSON.stringify(seedNotes));
+  const board0 = { done: '{"a":1}', times: '{"a":2}', sides: '{"a":3}', via: '{"a":4}', cov: '{"a":5}' };
+  for (const k of ['done', 'times', 'sides', 'via', 'cov']) shared.slots.set(rk[k], board0[k]);
+  const pack = { ...structuredClone(OLD_PACK), gen: 'g1' };
+  shared.routes.push(pack);
+  const A = makeRoutesWorld(shared), B = makeRoutesWorld(shared);
+  A.setActive(pack, true); B.setActive(pack, true);
+  A.setSessionNotes(structuredClone(seedNotes)); B.setSessionNotes(structuredClone(seedNotes));
+  A.captureSlotBase(); B.captureSlotBase();
+  B.hook.boardSer = { ...board0, sides: '{"a":99}' }; // the other tab moved the board itself, not just notes
+  const rb = B.setNote('Main St', 'B edit');
+  assert.equal(rb.ok, true, 'the other tab\'s board save lands (revision 1)');
+  A.hook.boardSer = { ...board0 };
+  A.hook.cleared = { 'Main St': [0, 0] };
+  A.finish();
+  assert.equal(A.banners.some(b => b[0] === 'Finish stopped'), true, 'the finish stops on the conflict');
+  assert.ok(shared.slots.get(rk.hist) == null, 'no archive was written');
+  assert.ok(shared.slots.get(rk.finclean) == null, 'no cleanup obligation was armed');
+  assert.equal(shared.slots.get(rk.sides), '{"a":99}', 'the other tab\'s board stands untouched');
 });
 
 test('R1.6 after a revision conflict, re-picking the route reloads it and saves work again', async () => {

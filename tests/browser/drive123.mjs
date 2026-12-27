@@ -168,11 +168,12 @@ for (let i = 0; i < 150 && migQuiet < 5; i++) {
 }
 await ev(`(async () => { await caches.delete('snowroute-offline-v1'); const list = preloadUrlList(); const c = await caches.open('snowroute-offline-v1');
   for (const i of [0, 1, 2]) await c.put(list[i], new Response('x'.repeat(64))); const map = {}; map[list[0]] = 64; map[list[1]] = 64;
-  localStorage.setItem('snowroute.v5.packsizes', JSON.stringify(map)); window.__blobCalls = 0; window.__origBlob = Response.prototype.blob;
+  localStorage.setItem('snowroute.v5.packsizes', JSON.stringify(map));
+  localStorage.setItem('snowroute.v5.packproof', JSON.stringify([list[0], list[1]])); window.__blobCalls = 0; window.__origBlob = Response.prototype.blob;
   Response.prototype.blob = function () { window.__blobCalls++; return window.__origBlob.call(this); }; window.fetch = () => new Promise(() => {}); $('xPre').click(); return true; })()`);
 const barOn8f = await poll120(`$('xPreBar').classList.contains('on')`, 30000);
 const blobs8f = await ev(`window.__blobCalls`);
-ok('A8f a press weighs only cache entries missing from the size map | blob calls ' + blobs8f, barOn8f ? (blobs8f === 1) : 'UNSETTLED');
+ok('A8f a press weighs only cache entries without a usability proof (sizes alone no longer skip the body) | blob calls ' + blobs8f, barOn8f ? (blobs8f === 1) : 'UNSETTLED');
 await ev(`(() => { Response.prototype.blob = window.__origBlob; window.fetch = window.__realFetch; return true; })()`);
 
 R.exceptions = consoleLog.filter(c => c.type === 'EXCEPTION').map(c => String(c.text || '').slice(0, 200));

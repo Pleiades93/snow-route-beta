@@ -12213,6 +12213,66 @@
    "red": "4 FAIL lines: orphans outside the manifest deleted on unproven registrations (observed under the r2 pin on identical scenario logic)",
    "green": "all scenarios pass on the final tree (proofs 132/132)",
    "issued": "2026-12-27 repair-plan rework 2"
+  },
+  {
+   "id": "repair1347-rework2-acceptance-finishrev-mutation",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/repair-acceptance.mjs": "8010a84c02cca0b9c2dc433d9bcfbbaa05999404d81f5482f498b42331ffb54e"
+   },
+   "mutation": "finishRun's pre-transaction revision resolution removed (the transaction runs first again, as on head f1c26eee)",
+   "red": "R1.16 fails on 'the cleanup obligation is discharged by the trailing save' and R1.17 on 'the finish stops on the conflict' (34 pass / 2 fail)",
+   "green": "36/36 pass with the resolution restored; parts/app3.js sha256-verified after the revert",
+   "issued": "2026-12-27 repair-plan rework 2"
+  },
+  {
+   "id": "repair1347-rework2-acceptance-finishrev-mutation-r2",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/repair-acceptance.mjs": "6b99f85f3a2c5faa6456b4aec060448021228fc6722e94f7af198b205aa12868"
+   },
+   "mutation": "re-observation on the final file (line wraps only since r1): finishRun's pre-transaction revision resolution removed",
+   "red": "R1.16 and R1.17 fail on the cleanup-discharge and finish-stops assertions (observed under the r1 pin on identical case logic)",
+   "green": "36/36 pass on the final file",
+   "issued": "2026-12-27 repair-plan rework 2"
+  },
+  {
+   "id": "repair1347-rework2-drive123-heldproof-presence",
+   "check": "tests/browser/drive123.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive123.mjs": "25195c28a567253ee4690749bf091caaa7be71bc66768889ee68f237bf5a1f2d"
+   },
+   "mutation": "the weigh pass's held-proof set seeded from the persisted proof wholesale, so a deleted-but-proven entry counted as held and a partial pack's retry targeted nothing (the pre-fix shape, as shipped on head f1c26eee)",
+   "red": "CI run 52109767116 shard 7: A8d fails - the retry fetched all 897 instead of exactly the 4 deleted entries",
+   "green": "drive123 19/19 locally with held proof intersected with presence during the weigh; A8f's fixture now seeds proof for its held entries",
+   "issued": "2026-12-27 repair-plan rework 2"
+  },
+  {
+   "id": "repair1347-rework2-fixture-v2-bump",
+   "check": "tests/browser/selftest-offline-fixture.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/selftest-offline-fixture.mjs": "b3b60cb2b5b7926b65df63ee4787a5375a82dbb2573fdb7ebc05b5db4dee6211"
+   },
+   "mutation": "the frozen fixture held at contract v1 (fingerprint v1:897:mm56ak) while the generator produces contract v2",
+   "red": "selftest FAIL: fixture differs from the generator output (frozen v1:897:mm56ak, generated v2:897:mm56ak; the URL set identical)",
+   "green": "selftest PASS after the governed regeneration: the set diff is exactly the contract and fingerprint lines, all 897 URLs unchanged",
+   "issued": "2026-12-27 repair-plan rework 2"
+  },
+  {
+   "id": "repair1347-rework2-drive149-fingerprint-v2",
+   "check": "tests/browser/drive149.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/drive149.mjs": "14bb4590e0679016e9bc16d6079a77682c58a887beeac18f4e817f808b83bad5"
+   },
+   "mutation": "the historical tree at head f1c26eee: the app already minted v2 fingerprints while the frozen fixture still expected v1",
+   "red": "CI run 52109767116 shard 6: B3 fails - the manifest fingerprint reads v2:897:mm56ak against the v1 fixture",
+   "green": "drive149 21/21 locally after the contract v2 bump and fixture regeneration (the check compares against the fixture, never a hardcoded value)",
+   "issued": "2026-12-27 repair-plan rework 2"
   }
  ]
 }
