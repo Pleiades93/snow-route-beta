@@ -63,7 +63,15 @@ nothing), defers to any tab's fresh write leases
 seed each hold their own; an attachment's reference is
 inserted only after its file revalidates; re-checked after the scans and before every deletion),
 and runs 8 s after boot so it never
-contends with the intro), durable
+contends with the intro; a queued run establishes the same
+membership from both definition stores without rebuilding
+the picker, ownership is proven a third time after the
+definition inventory is re-read, an inventory that changed
+mid-proof restarts the proof with the new membership adopted
+(only a moving inventory defers), calls during a pass owe
+one more pass and await the chain, and a picker refresh that
+preserves unknown routes replaces a stored route's row in
+place rather than duplicating it), durable
 photo-delete operations with a global ownership reclaimer,
 the GPS recording decision (display smoothing unchanged;
 a confirmed displacement opens its segment at the candidate

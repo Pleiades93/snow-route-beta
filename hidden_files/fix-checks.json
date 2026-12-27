@@ -4,12 +4,12 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "d9ed2ee0dd87991f7d8c398cbf384a7cc76dbcc3e41bc92fb79aaf50734e5ea7",
+  "subset_sha256": "588a6ccbf34272a9a73d5ae68115a5bd2cf740a905d30475b4f4d893e4abd23b",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "included": 2174
+   "included": 2178
   }
  },
  "checks": [
@@ -19455,10 +19455,46 @@
   {
    "added": "2026-12-27",
    "file": "parts/app3.js",
-   "fix": "Beta 1.347 rework (Codex P1 on fac7155d): the boot sweep re-proves the route-definition inventory after its awaits and defers if it changed. A route committed by another tab's restore while phGetAll was pending was in neither the refreshed registration nor the definition cache, its restore lease was already released, and the sweep deleted its photos. Reproduced in-page (definition + photo committed inside the inventory await; photo deleted before, survives after). The deferral compares the canonical merged definition picture from both stores against the refresh-time snapshot.",
+   "fix": "Beta 1.347 rework (Codex P1 on fac7155d, strengthened on 61192a27): the photo reclaimer re-proves the route-definition inventory after its ownership scans and restarts the proof when it changed. A route committed by another tab's restore while the sweep's inventory read was pending was in neither the refreshed registration nor the definition cache, its restore lease was already released, and the sweep deleted its photos. Reproduced in-page (definition + photo committed inside the inventory await; photo deleted before, survives after). The rework's first form deferred the whole run on any change, which also deferred on benign one-shot landings (the caller's own settling writes) and left drive253's queued files unreclaimed; the shipped form snapshots the inventory from the raw stores, and on a change adopts the new inventory as membership and re-proves ownership against it, deferring only when the inventory keeps moving (three attempts).",
    "fix_id": "repair-plan-1347-rework",
    "id": "repair1347-rework-sweep-revalidates-inventory",
-   "pattern": "if (!storedNow || !legacyNow || upCanon({ ...storedNow, ...legacyNow }) !== invCanon) return;",
+   "pattern": "if (nowCanon !== invCanon) { invCanon = nowCanon; userPackCache = { ...storedNow, ...legacyNow }; continue; }",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-27",
+   "file": "parts/create-packs.js",
+   "fix": "Beta 1.347 rework (Codex P2 on 61192a27): a picker refresh that preserves unknown routes replaces a stored route's existing picker row in place instead of appending a second row. refreshPickerFromStore(true) skipped the removal loop by design (the boot sweep must not drop in-memory-only routes), but its store loop appended unconditionally, so every preserving refresh duplicated the row. Reproduced in-page: row count grew 1 to 2 to 3 across two preserving refreshes; after the fix it stays 1.",
+   "fix_id": "repair-plan-1347-rework",
+   "id": "repair1347-rework-picker-replace-in-place",
+   "pattern": "if (keepUnknown) { const ix = ROUTE_PACKS.findIndex(p => p.id === id);",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-27",
+   "file": "parts/app3.js",
+   "fix": "Beta 1.347 rework (Codex P1 on 61192a27): a queued (non-sweep) reclamation run establishes the same route membership from the stores alone, without rebuilding the picker. The delete path's runPhotoReclaim never refreshed membership, so a route restored by another tab was omitted from both ownership scans and its shared photo was deleted. The queued run now reads both definition stores directly and adopts them as the membership cache before scanning; an incomplete read defers the run.",
+   "fix_id": "repair-plan-1347-rework",
+   "id": "repair1347-rework-queued-run-membership",
+   "pattern": "upStoreComplete = true; if (!sweep) userPackCache = { ...stored0, ...legacy0 };",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-27",
+   "file": "parts/app3.js",
+   "fix": "Beta 1.347 rework: reclamation calls chain instead of no-oping while a pass is in flight. The single-flight guard made a delete's awaited runPhotoReclaim return immediately whenever another pass (typically the boot sweep) was running, and that pass's scans predated the delete, so the deleted photo's file survived with no later trigger to reclaim it. A call during a pass now owes one more pass and awaits the chain, so a delete's ownership proof always runs on state at or after its own queueing.",
+   "fix_id": "repair-plan-1347-rework",
+   "id": "repair1347-rework-reclaim-chain-owed",
+   "pattern": "if (photoReclaimTask) { photoReclaimOwed = true; photoReclaimOwedSweep = photoReclaimOwedSweep || !!sweep; return photoReclaimTask; }",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-27",
+   "file": "parts/app3.js",
+   "fix": "Beta 1.347 rework (Codex P1 on 61192a27): ownership is proven a third time after the inventory revalidation read, and the inventory snapshot is taken from the raw stores in the same form the revalidation re-reads. A reference committed into an existing route during the final inventory read left both earlier scans stale while the definitions themselves were unchanged, so the inventory comparison passed and the file was deleted under its new reference. The third scan runs after the inventory read, so a reference committed during it is seen; comparing raw-to-raw also keeps the check from firing on the cache's normalized form.",
+   "fix_id": "repair-plan-1347-rework",
+   "id": "repair1347-rework-owners3-after-inventory",
+   "pattern": "let invCanon = upCanon({ ...stored0, ...legacy0 });",
    "type": "grep_present"
   }
  ]

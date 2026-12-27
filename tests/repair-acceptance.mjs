@@ -614,9 +614,9 @@ function makePhotosWorld(shared, shouldFault) {
     const stashStaleNoteDraft = () => {}, noteTextOf = () => '';
     const activeRoute = { id: 'north', gen: 'g1' };
     const ROUTE_PACKS = [{ id: 'north' }];
-    const userPackCache = {}; // the world's definition cache holds no unregistered definitions; the scan still enumerates it
+    let userPackCache = {}; // the world's definition cache holds no unregistered definitions; the scan still enumerates it
     const upCanon = v => JSON.stringify(v); // the world's stores are flat: stringify distinguishes every change its tests stage
-    const upGetAll = async () => ({}); // the world's IDB definition store is empty; its one route is registered, not stored
+    const upGetAll = async () => upStoreComplete ? {} : null; // the world's IDB definition store is empty; its read fails exactly when the world marks the inventory incomplete
     const readUserPacks = () => ({});
     let refreshHook = null;
     const refreshPickerFromStore = async () => { if (refreshHook) await refreshHook(); };

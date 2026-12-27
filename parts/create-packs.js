@@ -244,6 +244,7 @@ async function refreshPickerFromStore(keepUnknown) { // after a delete disagreem
     const v = normalizePack(stored[id], {});
     if (!v.ok) continue;
     v.pack.id = id;
+    if (keepUnknown) { const ix = ROUTE_PACKS.findIndex(p => p.id === id); if (ix >= 0) { ROUTE_PACKS[ix] = v.pack; continue; } } // a preserving refresh replaces a known row in place: it never duplicates one
     ROUTE_PACKS.push(v.pack);
   }
   mergeUserPacks(); // the boot merge itself: legacy rows replace same-id store rows, as at boot

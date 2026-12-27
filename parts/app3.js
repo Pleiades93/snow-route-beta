@@ -913,37 +913,56 @@ function photoOpRefPersisted(routeId, raw, op) { // does the persisted record st
   for (const op of photoOps()) owners.add(op.photo); // a pending operation's image is owned until the operation resolves
   return owners;
 }
-let photoReclaimRunning = false;
-/** @param {boolean} [sweep] @returns {Promise<void>} */ async function runPhotoReclaim(sweep) { // eligibility is re-proven at execution time
-  if (photoReclaimRunning || PERSIST.fenced() || restoreInFlight) return;
-  photoReclaimRunning = true;
-  try {
+let photoReclaimTask = /** @type {Promise<void>|null} */ (null), photoReclaimOwed = false, photoReclaimOwedSweep = false;
+/** @param {boolean} [sweep] @returns {Promise<void>} */ function runPhotoReclaim(sweep) { // calls chain: a delete's scan is never skipped
+  if (photoReclaimTask) { photoReclaimOwed = true; photoReclaimOwedSweep = photoReclaimOwedSweep || !!sweep; return photoReclaimTask; }
+  const task = (async () => { let s = !!sweep;
+    try { for (;;) { photoReclaimOwed = false; photoReclaimOwedSweep = false; await photoReclaimPass(s); if (!photoReclaimOwed) break; s = photoReclaimOwedSweep; } }
+    finally { if (photoReclaimTask === task) photoReclaimTask = null; } })();
+  photoReclaimTask = task;
+  return task;
+}
+/** @param {boolean} [sweep] @returns {Promise<void>} */ async function photoReclaimPass(sweep) { // eligibility is re-proven at execution time
+  if (PERSIST.fenced() || restoreInFlight) return;
+  {
     await recoverPhotoOps(); // pending operations resolve before any file is judged
-    let invCanon = null;
-    if (sweep) { await refreshPickerFromStore(true); if (!upStoreComplete) return; invCanon = upCanon(userPackCache); } // the sweep judges from a CURRENT inventory: stored routes join the scan; in-memory ones stand
+    if (sweep) { await refreshPickerFromStore(true); if (!upStoreComplete) return; } // the sweep also rebuilds the picker: stored routes join the scan; in-memory ones stand
+    const stored0 = await upGetAll(); const legacy0 = readUserPacks(); // membership is proven from the stores themselves, in the raw form the revalidation re-reads
+    if (!stored0 || !legacy0) { upStoreComplete = false; return; }
+    upStoreComplete = true; if (!sweep) userPackCache = { ...stored0, ...legacy0 };
+    let invCanon = upCanon({ ...stored0, ...legacy0 });
     const leaseLive = () => { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i);
       if (k && k.startsWith(RESTORE_LEASE_PREFIX)) { const at = +(localStorage.getItem(k) || 0); if (at && Date.now() - at < 120000) return true; } } return false; };
     if (leaseLive()) return; // a restore in another tab is staging photos whose references have not landed: nothing is reclaimed under its lease
     /** @type {Map<string,Blob>|null} */ let all = null;
     if (sweep) { all = await phGetAll(); if (!all) return; } // the inventory is taken FIRST: a file attached after it is never targeted this round
-    const owners = await photoOwnersScan();
-    if (!owners) return; // an incomplete scan defers everything: nothing is deleted on partial evidence
-    const owners2 = await photoOwnersScan(); // ownership is proven twice, back to back: a reference persisted between the scans keeps its file
-    if (!owners2) return;
-    if (leaseLive()) return; // a restore that began during the scans holds the same lease: the judgement restarts next run
-    if (sweep) { const storedNow = await upGetAll(); const legacyNow = readUserPacks(); // the definition inventory is re-proven after the awaits: a route committed meanwhile defers the sweep
-      if (!storedNow || !legacyNow || upCanon({ ...storedNow, ...legacyNow }) !== invCanon) return; }
+    /** @type {Set<string>[]|null} */ let proven = null;
+    for (let attempt = 0; attempt < 3 && !proven; attempt++) { // a changed inventory restarts the proof once membership includes it; only a moving inventory defers
+      const owners = await photoOwnersScan();
+      if (!owners) return; // an incomplete scan defers everything: nothing is deleted on partial evidence
+      const owners2 = await photoOwnersScan(); // ownership is proven twice, back to back: a reference persisted between the scans keeps its file
+      if (!owners2) return;
+      if (leaseLive()) return; // a restore that began during the scans holds the same lease: the judgement restarts next run
+      const storedNow = await upGetAll(); const legacyNow = readUserPacks(); // the definition inventory is re-proven after the awaits: a route committed meanwhile restarts the proof
+      if (!storedNow || !legacyNow) return;
+      const nowCanon = upCanon({ ...storedNow, ...legacyNow });
+      if (nowCanon !== invCanon) { invCanon = nowCanon; userPackCache = { ...storedNow, ...legacyNow }; continue; }
+      const owners3 = await photoOwnersScan(); // ownership is re-proven after the inventory read too: a reference committed during it keeps its file
+      if (!owners3) return;
+      proven = [owners, owners2, owners3];
+    }
+    if (!proven) return;
     const targets = new Set(photoOrphanQueue());
     if (all) for (const id of all.keys()) targets.add(id); // the boot sweep judges every stored file, not just the queued ones
     const issued = /** @type {string[]} */ ([]);
     const pending = /** @type {Promise<boolean>[]} */ ([]);
     for (const id of targets) { if (leaseLive()) break; // a lease landing mid-loop stops the remaining deletions: files already gone were judged before it existed
-      if (!owners.has(id) && !owners2.has(id)) { issued.push(id); pending.push(phDel(id)); } } // issued together, awaited together: a later read never judges a half-reclaimed store
+      if (!proven[0].has(id) && !proven[1].has(id) && !proven[2].has(id)) { issued.push(id); pending.push(phDel(id)); } } // issued together, awaited together: a later read never judges a half-reclaimed store
     const results = await Promise.all(pending);
     const done = issued.filter((id, i) => results[i]);
     if (done.length) { const left = photoOrphanQueue().filter(id => !done.includes(id));
       if (left.length) { if (!lsSet(PHOTO_ORPHANS_KEY, JSON.stringify(left))) { /* the unpruned queue is re-judged next run */ } } else lsDel(PHOTO_ORPHANS_KEY); }
-  } finally { photoReclaimRunning = false; }
+  }
 }
 /** @param {string} n @returns {NoteEntry[]} */
 function streetPhotos(n) { return photoRefs(notes[n]); }
