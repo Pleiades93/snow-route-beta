@@ -916,6 +916,7 @@ async function importBackup(file) {
         if (pp.missing) bits.push(pp.missing + (pp.missing === 1 ? ' photo has' : ' photos have') + ' no usable copy anywhere');
         if (pp.unknown) bits.push(pp.unknown + (pp.unknown === 1 ? " photo's" : " photos'") + ' copy on this phone could not be read');
         pendingRestoreConfirm = true;
+        closeSetMenu(); // the disclosure must be reachable: the Backup takeover sits above the confirm layer
         showConfirm({ title: 'Some photos cannot be restored as-is', sub: bits.join('; ') + '.', keep: 'Cancel', danger: 'Restore anyway',
           onDanger: () => { pendingRestoreConfirm = false; restoreBackup(parsed, pp.staged, pp.missing, pp.substituted, pp.recovered).finally(() => { restoreInFlight = false; }); },
           onKeep: () => { pendingRestoreConfirm = false; restoreInFlight = false; } });

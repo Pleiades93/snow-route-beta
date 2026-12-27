@@ -11889,6 +11889,30 @@
    "red": "the new scope check fails on the round-13 head (31 passed, 1 failed): RESTORE.plan's transaction scope excluded the slot revision, so a concurrent save that only advanced it was invisible to the restore's scoped-storage check; the proof also cannot run on the original baseline (plan signature extraction absent)",
    "green": "proof-1303 passes 32/32 on the repaired tree, including the scope-carries-revision check",
    "issued": "2026-12-26 repair-plan-1347 receipts refresh 13"
+  },
+  {
+   "id": "repair1347-drive261-historical-r6",
+   "check": "tests/browser/drive261.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/drive261.mjs": "9ee2ab52da4a1f7c4b8bf4df82dcb7f2cee4715c571a5152736b315f33211b95"
+   },
+   "mutation": "the current drive261 file (38 checks) run against the round-14 head (de75e83a, fetched from the PR branch)",
+   "red": "drive261 reads 37/38 on the round-14 head: the restore disclosure opened BEHIND the Backup takeover (z-index 10000 over the confirm layer's 1200), leaving its choices unreachable and the restore single-flight locked; on the original baseline the drive fails wholesale as before",
+   "green": "drive261 passes 38/38 on the repaired tree, the disclosure closing the Backup menu before asking",
+   "issued": "2026-12-26 repair-plan-1347 receipts refresh 14"
+  },
+  {
+   "id": "repair1347-session-integrity-historical-r2",
+   "check": "tests/session-integrity.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/session-integrity.mjs": "2b803ed3f7e4587a39ae050fa672e7788c64b567c59d113df9e9e0bb0a15e189"
+   },
+   "mutation": "the current suite file run against the round-12 head (7d167d6c, fetched from the PR branch)",
+   "red": "the decodability substitution test fails on the round-12 head (kept 1, missing 0 for an undecodable resident copy); the suite's import worlds also predate the disclosure's menu close",
+   "green": "tests/session-integrity.mjs passes in full on the repaired tree",
+   "issued": "2026-12-26 repair-plan-1347 receipts refresh 14"
   }
  ]
 }

@@ -34,10 +34,10 @@ function setup() {
   const calls = [], warnings = [], text = {value:'{"id":"paste"}'};
   const code = section(4,'let restoreInFlight = false;', "$('xImp').addEventListener") + section(4,'function photoRecordUsable(', 'async function buildBackupPackage');
   let seq = 0;
-  const api = Function('$','PERSIST','showBanner','zipRead','restoreBackup','backupPhotoIds','UP_READ_FAILED','phGet','decodePhoto','newPhotoId','showConfirm',code+';return {importBackup,doRestore}')(
+  const api = Function('$','PERSIST','showBanner','zipRead','restoreBackup','backupPhotoIds','UP_READ_FAILED','phGet','decodePhoto','newPhotoId','showConfirm','closeSetMenu',code+';return {importBackup,doRestore}')(
     ()=>text,{fenced:()=>false},(...args)=>warnings.push(args),async file=>file.members,
     async (obj,photos)=>calls.push([obj.id,photos ? photos.size : 0]),obj=>obj.ids || [],{},
-    async () => null, async b => (b && b.size ? {src:{}} : null), () => 'newid-' + (++seq), () => {});
+    async () => null, async b => (b && b.size ? {src:{}} : null), () => 'newid-' + (++seq), () => {}, () => {});
   return {...api,calls,warnings};
 }
 
@@ -110,11 +110,11 @@ test('a referenced photo missing from the package is counted for the restore rep
   const calls = [], warnings = [], text = {value:'{"id":"paste"}'};
   const code = section(4,'let restoreInFlight = false;', "$('xImp').addEventListener") + section(4,'function photoRecordUsable(', 'async function buildBackupPackage');
   let seq = 0;
-  const api = Function('$','PERSIST','showBanner','zipRead','restoreBackup','backupPhotoIds','phGet','UP_READ_FAILED','decodePhoto','newPhotoId','showConfirm',code+';return {importBackup}')(
+  const api = Function('$','PERSIST','showBanner','zipRead','restoreBackup','backupPhotoIds','phGet','UP_READ_FAILED','decodePhoto','newPhotoId','showConfirm','closeSetMenu',code+';return {importBackup}')(
     ()=>text,{fenced:()=>false},(...args)=>warnings.push(args),async file=>file.members,
     async (obj,photos,missing,kept)=>calls.push([obj.id,missing,kept]),obj=>obj.ids || [],
     async id=> id === 'kept' ? {id, blob:new Blob(['x'])} : null, {},
-    async b => (b && b.size ? {src:{}} : null), () => 'newid-' + (++seq), o => o.onDanger()); // the confirm stub answers Restore anyway: disclosure happened, the restore then proceeds
+    async b => (b && b.size ? {src:{}} : null), () => 'newid-' + (++seq), o => o.onDanger(), () => {}); // the confirm stub answers Restore anyway: disclosure happened, the restore then proceeds
   const pkg = (id,ids,members) => { const f = new Blob(['PK']);
     f.members = new Map([['snowroute-backup.json',new Blob([JSON.stringify({id,ids})])],...members]); return f; };
   await api.importBackup(pkg('z',['gone','kept','alsogone'],[['photos/kept.jpg',new Blob(['k'])]]));
@@ -128,11 +128,11 @@ test('unreadable and empty local photo copies are judged distinctly for the rest
   const code = section(4,'let restoreInFlight = false;', "$('xImp').addEventListener") + section(4,'function photoRecordUsable(', 'async function buildBackupPackage');
   const FAILED = {};
   let seq = 0;
-  const api = Function('$','PERSIST','showBanner','zipRead','restoreBackup','backupPhotoIds','phGet','UP_READ_FAILED','decodePhoto','newPhotoId','showConfirm',code+';return {importBackup}')(
+  const api = Function('$','PERSIST','showBanner','zipRead','restoreBackup','backupPhotoIds','phGet','UP_READ_FAILED','decodePhoto','newPhotoId','showConfirm','closeSetMenu',code+';return {importBackup}')(
     ()=>text,{fenced:()=>false},(...args)=>warnings.push(args),async file=>file.members,
     async (obj,photos,missing,kept)=>calls.push([obj.id,missing,kept]),obj=>obj.ids || [],
     async id=> id === 'kept' ? {id, blob:new Blob(['x'])} : id === 'unreadable' ? FAILED : id === 'empty' ? {id, blob:new Blob([])} : null, FAILED,
-    async b => (b && b.size ? {src:{}} : null), () => 'newid-' + (++seq), o => o.onDanger());
+    async b => (b && b.size ? {src:{}} : null), () => 'newid-' + (++seq), o => o.onDanger(), () => {});
   const pkg = (id,ids) => { const f = new Blob(['PK']);
     f.members = new Map([['snowroute-backup.json',new Blob([JSON.stringify({id,ids})])]]); return f; };
   await api.importBackup(pkg('z',['kept','unreadable','empty','gone']));
@@ -145,11 +145,11 @@ test('a resident copy that cannot be decoded is never offered as a substitution'
   const code = section(4,'let restoreInFlight = false;', "$('xImp').addEventListener") + section(4,'function photoRecordUsable(', 'async function buildBackupPackage');
   const FAILED = {};
   let seq = 0;
-  const api = Function('$','PERSIST','showBanner','zipRead','restoreBackup','backupPhotoIds','phGet','UP_READ_FAILED','decodePhoto','newPhotoId','showConfirm',code+';return {importBackup}')(
+  const api = Function('$','PERSIST','showBanner','zipRead','restoreBackup','backupPhotoIds','phGet','UP_READ_FAILED','decodePhoto','newPhotoId','showConfirm','closeSetMenu',code+';return {importBackup}')(
     ()=>text,{fenced:()=>false},(...args)=>warnings.push(args),async file=>file.members,
     async (obj,photos,missing,kept)=>calls.push([obj.id,missing,kept]),obj=>obj.ids || [],
     async id=> id === 'badjpeg' ? {id, blob:new Blob(['BAD'])} : null, FAILED,
-    async b => { if (!b || !b.size) return null; const t = await b.text(); return t === 'BAD' ? null : {src:{}}; }, () => 'newid-' + (++seq), o => o.onDanger());
+    async b => { if (!b || !b.size) return null; const t = await b.text(); return t === 'BAD' ? null : {src:{}}; }, () => 'newid-' + (++seq), o => o.onDanger(), () => {});
   const pkg = (id,ids) => { const f = new Blob(['PK']);
     f.members = new Map([['snowroute-backup.json',new Blob([JSON.stringify({id,ids})])]]); return f; };
   await api.importBackup(pkg('z2',['badjpeg']));

@@ -51,8 +51,11 @@ const b1setup = await J(`(async () => {
 ok('B1 setup: backup exported with the photo member, local note removed', b1setup.bytes > 500 && b1setup.names.includes('photos/b1photo.jpg') && b1setup.sv2 === true);
 
 // B1.1: the empty member must be disclosed BEFORE commitment; cancelling changes nothing.
+await ev(`(() => { openExport(); return true; })()`); // the import starts from the Backup takeover, as the user's does
+ok('B1.1 setup: the Backup menu is open over the app', await poll(`(() => { const m = document.getElementById('setMenu'); return !!m && m.classList.contains('open'); })()`, 8000));
 await ev(`(() => { importBackup(window.__b1evil); return true; })()`);
 ok('B1.1 the restore asks before committing when a photo cannot be restored as-is', await confirmVisible());
+ok('B1.1 the disclosure closes the Backup takeover so its choices are reachable', await J(`(() => { const m = document.getElementById('setMenu'); return !!m && !m.classList.contains('open'); })()`));
 const b1confirmText = await J(`(document.querySelector('#confirmPill .cfSub') || {}).textContent || ''`);
 ok('B1.1 the disclosure names the substitution | ' + b1confirmText, /use the copy already on this phone/i.test(b1confirmText));
 await ev(`(() => { $('cfKeep').click(); return true; })()`);

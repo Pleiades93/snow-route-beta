@@ -13,7 +13,9 @@ flow gains a question it did not have: when a backup photo
 cannot be restored as-is (missing, empty, undecodable, or the
 phone's own copy unreadable), the existing two-button decision
 pop-up (the shared #confirmPill, Cancel / Restore anyway)
-discloses the counts BEFORE the restore commits, and the
+discloses the counts BEFORE the restore commits - closing
+the Backup takeover first, since the menu sits above the
+confirm layer - and the
 existing restore report banner gains two possible lines -
 photos kept from the phone and photos that could not be
 restored. A fully usable backup shows no pop-up, exactly as
