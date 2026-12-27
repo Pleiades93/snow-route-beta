@@ -965,8 +965,9 @@ let photoReclaimTask = /** @type {Promise<void>|null} */ (null), photoReclaimOwe
     if (all) for (const id of all.keys()) targets.add(id); // the boot sweep judges every stored file, not just the queued ones
     const issued = /** @type {string[]} */ ([]);
     const pending = /** @type {Promise<boolean>[]} */ ([]);
+    const deleteClear = () => !leaseLive() && !epochMoved(); // each deletion re-judges this inside its own database wait, not only here
     for (const id of targets) { if (leaseLive() || epochMoved()) break; // a lease landing mid-loop stops the remaining deletions: files already gone were judged before it existed
-      if (!proven[0].has(id) && !proven[1].has(id) && !proven[2].has(id)) { issued.push(id); pending.push(phDel(id)); } } // issued together, awaited together: a later read never judges a half-reclaimed store
+      if (!proven[0].has(id) && !proven[1].has(id) && !proven[2].has(id)) { issued.push(id); pending.push(phDelGuarded(id, deleteClear)); } } // issued together, awaited together: a later read never judges a half-reclaimed store
     const results = await Promise.all(pending);
     const done = issued.filter((id, i) => results[i]);
     if (done.length) { const left = photoOrphanQueue().filter(id => !done.includes(id));

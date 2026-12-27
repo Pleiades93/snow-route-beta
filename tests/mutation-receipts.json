@@ -12345,6 +12345,18 @@
    "red": "R3.4 fails on 'the migration does not certify a pack holding an unusable entry' under (a); R1.20 fails on 'the buffered coverage landed in the slot before the reload' under (b) (41 pass / 1 fail each)",
    "green": "42/42 pass with both fixes restored; parts/app5.js sha256-verified after the reverts",
    "issued": "2026-12-27 repair-plan rework 2"
+  },
+  {
+   "id": "repair1347-rework2-acceptance-deleteguard-mutation",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/repair-acceptance.mjs": "39f919e044c5d3937713f89c5c801d7a0739d07fc7b335e693a71fa1cbe72ace"
+   },
+   "mutation": "the reclaim's deletion loop restored to the unguarded phDel (the epoch/lease guard judged only before the call, never inside the delete's own database wait)",
+   "red": "P2.7 fails: 'the deletion was refused by the in-transaction guard, so the file survives' (42 pass / 1 fail)",
+   "green": "43/43 pass with phDelGuarded judging the guard with the database in hand; parts/app3.js sha256-verified after the revert",
+   "issued": "2026-12-27 repair-plan rework 2"
   }
  ]
 }

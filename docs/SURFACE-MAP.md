@@ -182,7 +182,7 @@ session's unsaved recording: the pending writes land
 first, and only a replaced route instance skips
 that. And a pack migration no longer certifies the
 pack while one of its files is unusable, even when
-no replacement copy exists.
+no replacement copy exists. Each reclaim deletion also re-checks that protection at the moment it runs, so a reference committed while the deletion was waiting for the database still keeps its file.
 
 CI determinism round (2026-12-26) - Beta 1.346 bounds the
 Settings update check's version probe (parts/app4.js,

@@ -799,6 +799,9 @@ function makePhotosWorld(shared, shouldFault) {
     const phDelCalls = [];
     let phDelHook = null;
     const phDel = async id => { phDelCalls.push(id); if (phDelHook) phDelHook(id); photoStore.delete(id); return true; };
+    let phGuardHook = null;
+    const phDelGuarded = async (id, clear) => { await Promise.resolve(); if (phGuardHook) { const h = phGuardHook; phGuardHook = null; h(id); } // the commit window inside the delete's own wait, modelled after phDb's
+      if (!clear()) return false; phDelCalls.push(id); if (phDelHook) phDelHook(id); photoStore.delete(id); return true; };
     const phGetAll = async () => new Map([...photoStore.entries()].map(([id, blob]) => [id, blob]));
     ${section('app1', 'function lsGet(', '\n')}
     ${section('app1', 'function lsSet(', '\n')}
@@ -818,7 +821,7 @@ function makePhotosWorld(shared, shouldFault) {
     ${photoMachinerySeg()}
     ${section('app3', 'async function deleteLivePhoto(')}
     return { del: deleteLivePhoto, recover: recoverPhotoOps, reclaim: runPhotoReclaim, LS, phDelCalls,
-      packs: ROUTE_PACKS, setRefreshHook: fn => { refreshHook = fn; }, setPhDelHook: fn => { phDelHook = fn; },
+      packs: ROUTE_PACKS, setRefreshHook: fn => { refreshHook = fn; }, setPhDelHook: fn => { phDelHook = fn; }, setPhGuardHook: fn => { phGuardHook = fn; },
       setStoreComplete: v => { upStoreComplete = v; },
       setNotes: o => { notes = o; }, getNotes: () => notes };
   `);
@@ -1144,4 +1147,18 @@ test('R1.20 a same-route pick after another tab\'s note save still flushes this 
   assert.equal(rb.ok, true, 'the other tab\'s note save lands (revision 1)');
   A.load('north');
   assert.equal(shared.slots.get(rk.cov), '{"a":6}', 'the buffered coverage landed in the slot before the reload, not discarded with the dirty flags');
+});
+
+test('P2.7 a reference committed inside the deletion wait keeps its file: the guard is judged with the database in hand', async () => {
+  const { shared, w, LS } = seededPhotos(() => () => false);
+  shared.photoStore.set('victim', new Blob(['x']));
+  shared.slots.set('snowroute.v2.photoorphans', JSON.stringify(['victim']));
+  w.setPhGuardHook(() => { // the whole cycle lands while this delete waits for its database: lease taken, reference committed, lease released
+    shared.slots.set('snowroute.v2.lease.tokB', String(Date.now()));
+    shared.slots.set(LS.notes, JSON.stringify({ 'Main St': [{ k: 'photo', id: 'victim', at: '2026-12-23T00:00:00.000Z', gps: null }] }));
+    shared.slots.delete('snowroute.v2.lease.tokB');
+    shared.slots.set('snowroute.v2.leaseepoch', '1'); });
+  await w.reclaim(false);
+  assert.equal(shared.photoStore.has('victim'), true, 'the deletion was refused by the in-transaction guard, so the file survives');
+  assert.equal(w.phDelCalls.filter(id => id === 'victim').length, 0);
 });

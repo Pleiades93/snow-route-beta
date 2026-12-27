@@ -4,12 +4,12 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "a4c8254250361b86276f7037dc845a4ef64f970b8f05309287579df6c76d1188",
+  "subset_sha256": "0d0a92900c47e4a1ac8cbacf87969ca6922ef2a087bf3785d1d940b8134ce112",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "included": 2196
+   "included": 2197
   }
  },
  "checks": [
@@ -19338,10 +19338,10 @@
   {
    "added": "2026-12-27",
    "file": "parts/app3.js",
-   "fix": "Beta 1.347 rework: the reclaimer issues each proven deletion as its lease check passes, then awaits them together (Promise.all over the issued phDel calls). Sequentially awaited deletions let a later read slip between them and judge a half-reclaimed store (drive253 C9 read size=2 mid-loop); a bare burst broke acceptance P2.5, whose lease hook lands inside the first phDel call - the per-issuance lease check is what stops the rest.",
+   "fix": "Beta 1.347 rework: the reclaimer issues each proven deletion as its lease check passes, then awaits them together (Promise.all over the issued phDel calls). Sequentially awaited deletions let a later read slip between them and judge a half-reclaimed store (drive253 C9 read size=2 mid-loop); a bare burst broke acceptance P2.5, whose lease hook lands inside the first phDel call - the per-issuance lease check is what stops the rest. Rework-2 delete-guard round (2026-12-27): the issued calls are now phDelGuarded - each deletion re-judges the lease/epoch guard inside its own database wait; the burst issuance itself is unchanged.",
    "fix_id": "repair-plan-1347-rework",
    "id": "repair1347-rework-reclaim-burst",
-   "pattern": "pending.push(phDel(id));",
+   "pattern": "pending.push(phDelGuarded(id, deleteClear));",
    "type": "grep_present"
   },
   {
@@ -19657,6 +19657,15 @@
    "fix_id": "repair-plan-1347-rework2",
    "id": "repair1347-rework2-migrate-verify-refuses",
    "pattern": "a pack entry that exists but is not usable refuses certification",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-27",
+   "file": "parts/create-packs.js",
+   "fix": "Rework 2 (Codex P1 on PR #386 head 2478e76d): phDelGuarded judges its guard after phDb resolves, in the same synchronous breath as the delete transaction it protects - a reference commit landing during the database wait (lease taken, committed, released) refuses the reclaim's delete instead of being overtaken by it.",
+   "fix_id": "repair-plan-1347-rework2",
+   "id": "repair1347-rework2-delete-guard",
+   "pattern": "async function phDelGuarded(",
    "type": "grep_present"
   }
  ]

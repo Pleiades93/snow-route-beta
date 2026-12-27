@@ -153,8 +153,9 @@ function clearStaleNoteDraft(id, n) { const all = staleDrafts(); const k = id + 
 let phDbPromise = /** @type {Promise<any>|null} */ (null);
 /** @returns {Promise<any>} */
 function phDb() { if (!phDbPromise) { phDbPromise = upIdbOpen().then(db => { if (!db) phDbPromise = null; return db; }); } return phDbPromise; }
-/** @param {string} mode @param {(store: AppIdbStore) => AppIdbRequest} fn @returns {Promise<any>} */
-async function phTx(mode, fn) { const db = await phDb(); if (!db) return UP_TX_FAILED;
+/** @param {string} mode @param {(store: AppIdbStore) => AppIdbRequest} fn @param {(() => boolean)=} guard @returns {Promise<any>} */
+async function phTx(mode, fn, guard) { const db = await phDb(); if (!db) return UP_TX_FAILED;
+if (guard && !guard()) return UP_TX_FAILED; // a caller's guard is judged with the database in hand, in the same breath as the transaction it protects
 return new Promise(res => {
 /** @type {AppIdbRequest|undefined} */
 let req; try { const tx = db.transaction(PH_IDB_STORE, mode);
@@ -176,10 +177,14 @@ if (w === UP_TX_FAILED) { const back = await phGet(id); return (back && back !==
 const back = await phGet(id);
 return !!back && back !== UP_READ_FAILED && !!back.blob && back.blob.size === blob.size && back.blob.type === blob.type ? true : false;
 } // create-only, verified like phPut: the absence a restore plan judged is re-proven at the write itself
-/** @param {string} id @returns {Promise<boolean>} */
-async function phDel(id) { const w = await phTx('readwrite', st => { return st.delete(id); });
+/** @param {string} id @param {(() => boolean)=} clear @returns {Promise<boolean>} */
+async function phDelRun(id, clear) { const w = await phTx('readwrite', st => { return st.delete(id); }, clear);
 return w !== UP_TX_FAILED && (await phGet(id)) === null;
 } // deletion likewise: verified absent before the caller may treat the photo as gone
+/** @param {string} id @returns {Promise<boolean>} */
+async function phDel(id) { return phDelRun(id, undefined); }
+/** @param {string} id @param {() => boolean} clear @returns {Promise<boolean>} */
+async function phDelGuarded(id, clear) { return phDelRun(id, clear); }
 /** @returns {Promise<Map<string,Blob>|null>} */
 async function phGetAll() { const all = await phTx('readonly', st => { return st.getAll(); }); if (all === UP_TX_FAILED || !Array.isArray(all)) return null;
 const map = new Map(); for (const rec of all) if (rec && typeof rec.id === 'string' && rec.blob) map.set(rec.id, rec.blob); return map; }
