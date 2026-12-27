@@ -979,14 +979,14 @@ async function landPhoto(n, file) { // store first, ref second: a ref never poin
   const leaseTok = takePhotoLease(); // the bytes land before their reference: reclamation defers while this attachment is in flight
   if (!leaseTok) { showBanner('Photo not saved', 'The picture could not be protected while saving'); return false; }
   if (!(await phPut(id, blob))) { releasePhotoLease(leaseTok); showBanner('Photo not saved', 'The picture is not on this phone'); return false; }
-  if (notes !== homeNotes || runStart !== homeRun) { releasePhotoLease(leaseTok); showBanner('Photo not saved', 'The route or clean changed while the photo was saving');
-    return false; } // the file stays as unreferenced bytes; the ref never lands in another route or clean
-  const arr = Array.isArray(notes[n]) ? notes[n].slice() : [];
-  arr.push({ k: 'photo', id, at: when.toISOString(), gps: fix });
-  notes[n] = arr;
   renewPhotoLease(leaseTok); // the reference commit is protected too: the lease is fresh at the moment it lands
   const landed = await phGet(id); // a suspension past the lease's life may have let a sweep take the file: re-stage it before committing
   if (!photoRecordUsable(landed) && !(await phPut(id, blob))) { releasePhotoLease(leaseTok); showBanner('Photo not saved', 'The picture is not on this phone'); return false; }
+  if (notes !== homeNotes || runStart !== homeRun) { releasePhotoLease(leaseTok); showBanner('Photo not saved', 'The route or clean changed while the photo was saving');
+    return false; } // the home is re-judged after every verification await: the ref never lands in another route or clean
+  const arr = Array.isArray(notes[n]) ? notes[n].slice() : [];
+  arr.push({ k: 'photo', id, at: when.toISOString(), gps: fix });
+  notes[n] = arr;
   if (!saveAllWarned().ok) { releasePhotoLease(leaseTok); showBanner('Photo not saved'); return false; }
   releasePhotoLease(leaseTok);
   return true;

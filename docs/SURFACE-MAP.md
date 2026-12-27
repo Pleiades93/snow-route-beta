@@ -59,7 +59,8 @@ proves ownership twice, refreshes the route inventory from
 both definition stores first (an unreadable one certifies
 nothing), defers to any tab's fresh write leases
 (one key per writer - restores, attachments and the demo
-seed each hold their own; re-checked after the scans and before every deletion),
+seed each hold their own; an attachment's reference is
+inserted only after its file revalidates; re-checked after the scans and before every deletion),
 and runs 8 s after boot so it never
 contends with the intro), durable
 photo-delete operations with a global ownership reclaimer,
