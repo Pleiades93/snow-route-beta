@@ -818,7 +818,7 @@ const RESTORE = {
       const lateRemap = new Map();
       for (const [pid, pblob] of plan.photos) {
         renewPhotoLease(leaseTok); // a long staging (a suspended tab included) keeps its protection current, photo by photo
-        if (plan.recoveredIds && plan.recoveredIds.has(pid)) { const r = await phPutNew(pid, pblob); // a recovered id is written create-only: a copy that landed meanwhile is judged before it stands
+        if (plan.recoveredIds && plan.recoveredIds.has(pid)) { const r = await phPutNew(pid, pblob); // judge occupied recovery IDs before accepting their bytes
           if (r === 'occupied') { const occ = await phGet(pid);
             const occOk = (occ && occ !== UP_READ_FAILED && photoRecordUsable(occ)) ? await photoBlobUsable(/** @type {any} */ (occ).blob) : false;
             if (occOk && !(await blobsEqual(/** @type {any} */ (occ).blob, pblob))) { const nid = await stageFreshPhoto(pblob); // a DIFFERENT usable photo holds the id: stage fresh and remap, as a planned conflict does
@@ -836,12 +836,17 @@ const RESTORE = {
       // the revalidation below proves the FRESH ids: their staged copies are what the remapped references will name
       if (lateRemap.size) { for (const [from, to] of lateRemap) { if (plan.photos.has(from)) { plan.photos.set(to, /** @type {Blob} */ (plan.photos.get(from))); plan.photos.delete(from); } }
         const residentRefs = (/** @type {string} */ key) => { const set = new Set(); const sv = typeof snap[key] === 'string' ? parseJ(snap[key], null) : null;
-          if (sv && typeof sv === 'object') { const collect = (/** @type {any} */ x) => { if (Array.isArray(x)) for (const e of x) collect(e);
-            else if (x && typeof x === 'object') { if (x.k === 'photo' && typeof x.id === 'string') set.add(x.id + '|' + x.at); for (const e of Object.values(x)) collect(e); } };
-            collect(sv); }
+          if (sv && typeof sv === 'object') { // provenance is the containing clean and street: the same id and timestamp elsewhere is a different reference
+            const collectNotes = (/** @type {any} */ notesObj, /** @type {string} */ clean) => { if (notesObj && typeof notesObj === 'object') for (const st of Object.keys(notesObj)) { const arr = notesObj[st];
+              if (Array.isArray(arr)) for (const e of arr) if (e && e.k === 'photo' && typeof e.id === 'string') set.add(clean + '|' + st + '|' + e.id + '|' + e.at); } };
+            if (Array.isArray(sv)) for (const h of sv) if (h && typeof h === 'object') collectNotes(h.notes, histId(h) || '');
+            else collectNotes(sv, ''); }
           return set; };
-        const walkRefs = (/** @type {any} */ v, /** @type {Set<string>} */ resident) => { if (Array.isArray(v)) for (const e of v) walkRefs(e, resident);
-          else if (v && typeof v === 'object') { if (v.k === 'photo' && lateRemap.has(v.id) && !resident.has(v.id + '|' + v.at)) v.id = lateRemap.get(v.id); for (const e of Object.values(v)) walkRefs(e, resident); } };
+        const walkRefs = (/** @type {any} */ v, /** @type {Set<string>} */ resident) => {
+          const walkNotes = (/** @type {any} */ notesObj, /** @type {string} */ clean) => { if (notesObj && typeof notesObj === 'object') for (const st of Object.keys(notesObj)) { const arr = notesObj[st];
+            if (Array.isArray(arr)) for (const e of arr) if (e && e.k === 'photo' && lateRemap.has(e.id) && !resident.has(clean + '|' + st + '|' + e.id + '|' + e.at)) e.id = lateRemap.get(e.id); } };
+          if (Array.isArray(v)) for (const h of v) if (h && typeof h === 'object') walkNotes(h.notes, histId(h) || '');
+          else if (v && typeof v === 'object') walkNotes(v, ''); };
         for (const pair of entries) { // the late remap rewrites only IMPORTED references in the write set: a resident reference keeps the occupying photo
           if (typeof pair[1] !== 'string' || ![...lateRemap.keys()].some(from => pair[1].includes('"' + from + '"'))) continue;
           const v = parseJ(pair[1], null); if (v && typeof v === 'object') { walkRefs(v, residentRefs(pair[0])); pair[1] = JSON.stringify(v); } } }

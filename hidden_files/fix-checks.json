@@ -4,12 +4,12 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "275ba23a988f1529ceeda5dd3c6aae23e3f59a7607296bfc9daa6ce45ac66e23",
+  "subset_sha256": "84170421fdce7ff0afbc0f2a7e7796216e17756a4382d8d36ee31af601f708ae",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "included": 2193
+   "included": 2194
   }
  },
  "checks": [
@@ -19419,10 +19419,10 @@
   {
    "added": "2026-12-27",
    "file": "parts/app4.js",
-   "fix": "Beta 1.347 rework (Codex P2 on 3e1b5e69): the restore's late photo remap rewrites only IMPORTED references. The merged write set also carries resident references, and a resident reference to an ID that became occupied during staging names the occupying photo - remapping it would steal that association. Resident references are identified from the execute snapshot by (id, at) per key. Reproduced in-page before the fix (resident and imported references both remapped); after, the resident keeps the occupying photo and only the imported reference moves.",
+   "fix": "Beta 1.347 rework (Codex P2 on 3e1b5e69): the restore's late photo remap rewrites only IMPORTED references. The merged write set also carries resident references, and a resident reference to an ID that became occupied during staging names the occupying photo - remapping it would steal that association. Resident references are identified from the execute snapshot by (id, at) per key. Reproduced in-page before the fix (resident and imported references both remapped); after, the resident keeps the occupying photo and only the imported reference moves. Rework-2 provenance round (2026-12-27): the resident test now keys by containing clean and street (see repair1347-rework2-late-remap-provenance); the imported-only rule itself is unchanged.",
    "fix_id": "repair-plan-1347-rework",
    "id": "repair1347-rework-remap-imported-only",
-   "pattern": "!resident.has(v.id + '|' + v.at)) v.id = lateRemap.get(v.id);",
+   "pattern": "!resident.has(clean + '|' + st + '|' + e.id + '|' + e.at)) e.id = lateRemap.get(e.id);",
    "type": "grep_present"
   },
   {
@@ -19630,6 +19630,15 @@
    "fix_id": "repair-plan-1347-rework2",
    "id": "repair1347-rework2-partial-save-notes-baseline",
    "pattern": "the notes baseline follows its landed write",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-27",
+   "file": "parts/app4.js",
+   "fix": "Rework 2 (Codex P2 on PR #386 head 3cb52f6e): the restore's late-remap resident test keys references by their containing clean (histId) and street, not by id+timestamp field-wide - an imported reference on another street sharing a resident reference's id and timestamp is remapped to its staged copy instead of being misclassified as resident.",
+   "fix_id": "repair-plan-1347-rework2",
+   "id": "repair1347-rework2-late-remap-provenance",
+   "pattern": "provenance is the containing clean and street",
    "type": "grep_present"
   }
  ]

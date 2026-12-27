@@ -42954,6 +42954,150 @@
     "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
    },
    "issued": "2026-12-27 repair-plan rework 2 (notes-baseline round)"
+  },
+  {
+   "id": "repair-plan-1347-rework2-r32",
+   "kind": "app",
+   "anchors": {
+    "elements": [],
+    "functions": [
+     "deleteLivePhoto",
+     "deleteArchivedPhoto",
+     "createCleanDeleteControl",
+     "reclaimGloballyOwnedPhotos",
+     "runPhotoReclaim",
+     "refreshPickerFromStore",
+     "migratePack",
+     "mergeRestoreEntries",
+     "photoReclaimPass"
+    ],
+    "guards": []
+   },
+   "changed": [
+    "parts/app1.js",
+    "parts/app2.js",
+    "parts/app3.js",
+    "parts/app4.js",
+    "parts/app5.js",
+    "parts/create-packs.js",
+    "parts/create-save.js",
+    "parts/head.html",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "id": "caller:createCleanDeleteControl:parts/app3.js:openClean",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - createCleanDeleteControl() is called from openClean in parts/app3.js",
+     "status": "covered",
+     "note": "The changed seat itself: the clean-delete handler now runs the ownership scan after queueing the entry's photo refs (only when refs exist). proof-1299 pins the control's timing and order; drive253's C9 judges the reclamation outcome in the real app."
+    },
+    {
+     "id": "caller:deleteArchivedPhoto:parts/app3.js:buildArchivedPhotoGrid",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - deleteArchivedPhoto() is called from buildArchivedPhotoGrid in parts/app3.js",
+     "status": "covered",
+     "note": "The changed seat itself: an archived photo delete now awaits the ownership scan after queueing, so eligibility proven by the delete reclaims within it. drive253's C7d judges the outcome; the grid's rendering is untouched."
+    },
+    {
+     "id": "caller:deleteLivePhoto:parts/app3.js:renderPhotoSection",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - deleteLivePhoto() is called from renderPhotoSection in parts/app3.js",
+     "status": "covered",
+     "note": "The changed seat itself: a live photo delete now awaits the ownership scan after queueing. proof-audit-07 pins the save-before-hand-off order (mutation receipt repair1347-audit07-delete-order-mutation-r2); drive253's A11 judges the reclamation outcome."
+    },
+    {
+     "id": "caller:mergeRestoreEntries:parts/app4.js:packPriors",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - mergeRestoreEntries() is called from packPriors in parts/app4.js",
+     "status": "covered",
+     "note": "The seat itself: the restore merge still advances the revision counter past the resident value; only drive184's expectation of the counter's exact value changed (it is slot identity, restarted by a restore on a wiped device). drive184's R2 judges it, with mutation receipt repair1347-drive184-revision-mutation."
+    },
+    {
+     "id": "caller:migratePack:parts/create-packs.js:top-level",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - migratePack() is called from top-level in parts/create-packs.js",
+     "status": "covered",
+     "note": "The caller is unchanged: the boot-time migration invocation. The change is inside migratePack's completion check - an entry absent from the pack whose only browsing copy is proven invalid no longer blocks completion. proof-audit-03 pins the retained-entry cases; the E20 probe and CI's offline-e2e judge the exempted one."
+    },
+    {
+     "id": "caller:photoReclaimPass:parts/app3.js:task",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - photoReclaimPass() is called from task in parts/app3.js",
+     "status": "covered",
+     "note": "The changed seat itself (rework 2, item 1): the chain promise is now a pre-declared let assigned the IIFE result, so the derivation keys the pass call to 'task' instead of the enclosing runPhotoReclaim. The call, its loop and its owed-flag chain are byte-for-byte the shipped behaviour; repair1347-rework-reclaim-chain-owed pins the chain and drive253/drive261 judge the outcome."
+    },
+    {
+     "id": "caller:refreshPickerFromStore:parts/app3.js:photoReclaimPass",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - refreshPickerFromStore() is called from photoReclaimPass in parts/app3.js",
+     "status": "covered",
+     "note": "The sweep's refresh call moved with the pass body into photoReclaimPass: with keepUnknown it only adds stored routes and replaces a stored route's row in place, never seating out in-memory-only packs and never duplicating a row. drive149's S5 and drive253 judge the outcomes."
+    },
+    {
+     "id": "caller:refreshPickerFromStore:parts/app5.js:deleteRoute",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - refreshPickerFromStore() is called from deleteRoute in parts/app5.js",
+     "status": "covered",
+     "note": "Unchanged call: a route delete disagreement still triggers the full re-sync; the new parameter defaults to the old behaviour when omitted."
+    },
+    {
+     "id": "caller:refreshPickerFromStore:parts/app5.js:pack",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - refreshPickerFromStore() is called from pack in parts/app5.js",
+     "status": "covered",
+     "note": "Unchanged call from the pack menu's refresh: full re-sync semantics preserved; the sweep-only keepUnknown mode is passed by no other caller."
+    },
+    {
+     "id": "caller:runPhotoReclaim:parts/app3.js:createCleanDeleteControl",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - runPhotoReclaim() is called from createCleanDeleteControl in parts/app3.js",
+     "status": "covered",
+     "note": "The new call: after a clean delete queues its refs, the scan runs as part of the delete (guarded to when refs exist). drive253's C9 judges the outcome; proof-1299 pins the handler's order."
+    },
+    {
+     "id": "caller:runPhotoReclaim:parts/app3.js:deleteArchivedPhoto",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - runPhotoReclaim() is called from deleteArchivedPhoto in parts/app3.js",
+     "status": "covered",
+     "note": "The new call: the archived delete awaits the scan after its op closes. drive253's C7d judges the outcome."
+    },
+    {
+     "id": "caller:runPhotoReclaim:parts/app3.js:deleteLivePhoto",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - runPhotoReclaim() is called from deleteLivePhoto in parts/app3.js",
+     "status": "covered",
+     "note": "The new call: the live delete awaits the scan after its op closes. drive253's A11 judges the outcome; proof-audit-07 pins the surrounding order."
+    },
+    {
+     "id": "caller:runPhotoReclaim:parts/create-packs.js:top-level",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - runPhotoReclaim() is called from top-level in parts/create-packs.js",
+     "status": "covered",
+     "note": "The pre-existing boot sweep call, unchanged in timing (8 s after packs-ready). What changed is the picker's refresh it performs: with keepUnknown it now only adds stored routes instead of seating out in-memory-only packs. drive149's S5 judges that outcome."
+    }
+   ],
+   "files": {
+    "parts/app1.js": "32b6bdc085d4e49bb53fe007014e99339585f47d8bed83e32ef54610a8f9bb58",
+    "parts/app2.js": "77ad77b1bbdf142d9ff8413927e53f0afa0118d748a469bf56362baafc0346d2",
+    "parts/app3.js": "7dee1501a4b14b94d5da0786d69ba15198fc49e3ece3697fa57a3bbb484daa31",
+    "parts/app4.js": "c7b9b78867f64e18c08874ca8c85f41040367214396f46fad81f28641ee25fea",
+    "parts/app5.js": "7c76618a2a832cd0bd6a49277359bdcd6259350e9e627cb4e7b4da8f0ba8e46b",
+    "parts/brand-snow.js": "d7dcfb02c2c72c64cfcf85b1d49b0acd52a9a98f8ac956d4faa5969527cbc42e",
+    "parts/create-cache.js": "8d0e79fe4756db53410a9e1ba75e3a95265630b2a0c919b41fa1f5ec905e5f23",
+    "parts/create-citydata.js": "b674f7b1b2066d46ac79cdf20658d5ba71ec4b5e0616f0ef92853486080248e1",
+    "parts/create-fetch.js": "74f049d7f8163aad48c7c4fc0e3e7112fddfa7be827b038a9a6ececf4a1203be",
+    "parts/create-packs.js": "012bdcef6219b6f838d2a0cd58e7642b762a3d249c24b157077cfcf5b33e0d27",
+    "parts/create-pick.js": "743de2b6f89613fdf49340cee6bd94e428a1a96abde3fa7e0b46f996f704b935",
+    "parts/create-save.js": "fa9625bfbaadde5086b8f7d3674cf893254f5d7fe2f87b156d7666493a64e12f",
+    "parts/data.js": "5dacad451e9a92b127cfa7a9c77c757edb0b8e6fe6e2f1150c08f08701a5016a",
+    "parts/engine.js": "34b83cf2e246ea353c1d0c68ccbc380bf8a3d5ddbc6398f75d86350445f823c4",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "7148980221163298544878bbddccce50cd1240be8f956df061b97ee66dd69fc9",
+    "parts/head.html": "6392483386a89e498009fbd9f1574e80bf02eaf3e21d7ed51d393a6ea1c798b2",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-12-27 repair-plan rework 2 (remap-provenance round)"
   }
  ]
 }

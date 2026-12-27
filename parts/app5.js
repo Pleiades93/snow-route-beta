@@ -169,7 +169,7 @@ const prev = packWriteChain; packWriteChain = prev.then(() => held); await prev;
 function packMigFingerprint(list) { // the flag is a fingerprint of the manifest it certifies: a changed list means the full pass runs again
   let h = 0; const s = list.join('\n');
   for (let i = 0; i < s.length; i++) { h = ((h << 5) - h + s.charCodeAt(i)) | 0; }
-  return 'v2:' + list.length + ':' + (h >>> 0).toString(36); // v2: pre-1.347 flags could certify a pack on sizes alone; the bump retires them
+  return 'v2:' + list.length + ':' + (h >>> 0).toString(36);
 }
 /** @param {Iterable<string>} urls @returns {string} */
 function packCensusFingerprint(urls) { return packMigFingerprint([...urls].sort()); } // a stored pack's key-set fingerprint: the manifest fingerprint of the sorted set, so set equality is one string compare
