@@ -446,8 +446,8 @@ function loadRoute(id) {
   loadInGen++; // every effective pick starts a new generation: a pending intro flight from an earlier pick retires on it
   hideConfirm(); // a switch clears any pending confirmation: its question belongs to the route asked over, never the new one
   const announced = instReg()[id];
-  if (staleReload && activeInstanceStale() && !staleRefreshTried.has(id)
-    && typeof announced === 'string' && !!announced && pack.gen !== announced) { // the witness names a newer generation than this tab's entry: reload from the stored definition, not the stale entry
+  if (!staleRefreshTried.has(id)
+    && typeof announced === 'string' && !!announced && pack.gen !== announced) { // the witness names a newer generation than this tab's entry, on any pick
     staleRefreshTried.add(id);
     const genAtPick = loadInGen;
     refreshPickerFromStore().then(() => { if (loadInGen === genAtPick) loadRoute(id); }); // a newer pick during the refresh retires this re-dispatch

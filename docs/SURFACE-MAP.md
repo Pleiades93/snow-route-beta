@@ -40,7 +40,8 @@ homes after its last await, so a recreation landing in any
 window of the delete survives whole; a photo file lost from
 the phone is recovered by its backup under the original id,
 and a generation-stale re-pick reloads the stored route
-definition; a recovered photo id is written create-only, so
+definition (any pick whose entry's generation trails the
+announced one refreshes from the store first); a recovered photo id is written create-only, so
 a usable copy saved by another tab during the restore is
 never overwritten (an unusable one is re-validated and
 replaced; every staged, reused or substituted photo is

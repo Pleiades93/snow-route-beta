@@ -525,6 +525,20 @@ test('R2.6 a null member in the legacy definitions never rejects boot registrati
   assert.equal(w.db.has('north'), true, 'the well-formed route still drains');
 });
 
+test('R1.13 an ordinary pick of a route whose entry went stale refreshes its definition first', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const S1 = { id: 'south', name: 'South', roads: { 'Main St': [[[43, -79], [43.001, -79]]] }, gen: 'g1' };
+  const S2 = { id: 'south', name: 'South', roads: { 'Main St': [[[43, -79], [43.002, -79]]] }, gen: 'g2' };
+  shared.db.set('south', structuredClone(S2)); // the store and the witness already hold the replacement
+  shared.slots.set('snowroute.v2.instreg.south', 'g2');
+  const A = makeRoutesWorld(shared);
+  shared.routes.push(structuredClone(S1)); // this tab's picker entry is still the old instance
+  A.load('south');
+  for (let i = 0; i < 50 && (!A.getActive() || A.getActive().gen !== 'g2'); i++) await new Promise(r => setImmediate(r));
+  assert.equal(A.getActive().gen, 'g2', 'the pick loaded the stored definition, not the stale entry');
+  assert.equal(A.stale(), false, 'the session is current on the replacement');
+});
+
 test('R1.3 a no-change commit writes nothing, a landed save keeps the draft, a fenced edit quarantines with its generation', async () => {
   const w = makeRoutesWorld();
   const pack = { ...structuredClone(OLD_PACK), gen: 'g1' };
