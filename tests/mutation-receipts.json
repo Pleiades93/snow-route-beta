@@ -12333,6 +12333,18 @@
    "red": "R3.3 fails: 'the imported live reference is remapped to its staged copy' (39 pass / 1 fail)",
    "green": "40/40 pass with both branches braced; parts/app4.js sha256-verified after the revert",
    "issued": "2026-12-27 repair-plan rework 2"
+  },
+  {
+   "id": "repair1347-rework2-acceptance-app5-pair-mutation",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/repair-acceptance.mjs": "578b0731454d6e72d379ff6ef62f25697b52180902ac1da1ffd28dc912f8481d"
+   },
+   "mutation": "the two app5 fixes reverted one at a time: (a) migratePack's verify exemption restored (an existing unusable entry passes when no browsing copy exists); (b) the pick flush gated on staleReload again instead of instance replacement alone",
+   "red": "R3.4 fails on 'the migration does not certify a pack holding an unusable entry' under (a); R1.20 fails on 'the buffered coverage landed in the slot before the reload' under (b) (41 pass / 1 fail each)",
+   "green": "42/42 pass with both fixes restored; parts/app5.js sha256-verified after the reverts",
+   "issued": "2026-12-27 repair-plan rework 2"
   }
  ]
 }

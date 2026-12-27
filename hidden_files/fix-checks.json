@@ -4,12 +4,12 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "84170421fdce7ff0afbc0f2a7e7796216e17756a4382d8d36ee31af601f708ae",
+  "subset_sha256": "a4c8254250361b86276f7037dc845a4ef64f970b8f05309287579df6c76d1188",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "included": 2194
+   "included": 2196
   }
  },
  "checks": [
@@ -18924,10 +18924,10 @@
   {
    "added": "2026-12-24",
    "file": "parts/app5.js",
-   "fix": "Beta 1.345 (R1): loadRoute's same-id early return consults the generation fence, so reselecting a replaced route loads the current instance.",
+   "fix": "Beta 1.345 (R1): loadRoute's same-id early return consults the generation fence, so reselecting a replaced route loads the current instance. Rework-2 pick-flush round (2026-12-27): the guard is factored through sameRoute/instanceStale so the flush below can key on instance replacement alone; the fence consult itself is unchanged.",
    "fix_id": "assessment-fixes-1345",
    "id": "assess1345-loadroute-fence",
-   "pattern": "activeRoute.id === id && !staleReload) return;",
+   "pattern": "sameRoute && !staleReload) return;",
    "type": "grep_present"
   },
   {
@@ -19005,10 +19005,10 @@
   {
    "added": "2026-12-24",
    "file": "parts/app5.js",
-   "fix": "Beta 1.345 (R1, Codex round 2 on PR #384): a stale same-id reload skips the outgoing PERSIST.flush - the pending trail/session/coverage writes belong to the superseded instance and must not land over the replacement instance records it is about to load.",
+   "fix": "Beta 1.345 (R1, Codex round 2 on PR #384): a stale same-id reload skips the outgoing PERSIST.flush - the pending trail/session/coverage writes belong to the superseded instance and must not land over the replacement instance records it is about to load. Refined by rework 2 (Codex P2 on 5987b81e): the skip now keys on instance replacement alone - a mere revision move (another tab's disjoint save) flushes first, since the pending recording belongs to this same instance and the reload's flag clearing was discarding it.",
    "fix_id": "assessment-fixes-1345",
    "id": "assess1345-stale-reload-skips-flush",
-   "pattern": "if (!staleReload) PERSIST.flush(true);",
+   "pattern": "if (!instanceStale) PERSIST.flush(true);",
    "type": "grep_present"
   },
   {
@@ -19392,10 +19392,10 @@
   {
    "added": "2026-12-27",
    "file": "parts/app5.js",
-   "fix": "Beta 1.347 rework (offline-e2e E20): migratePack's verify carries one exemption - an entry absent from the pack whose only browsing-cache copy is proven invalid (an HTML sprite body from a failed live fetch) cannot fail the pass, because migration can never land it and only a fresh download can cure it; the round's first version failed on ANY browsing copy, so the packmig flag could never set and E20's quiesce timed out. Every other case keeps the round's rule: a pack entry that is not usable, or a not-proven-invalid browsing copy, still fails. Proven by probe (HTML sprite copy -> {ok:false, why:verify} forever before, flag sets after; usable copy still promotes) and by proof-audit-03's retained-entry case, which still reports failure.",
+   "fix": "Beta 1.347 rework (offline-e2e E20): migratePack's verify carries one exemption - an entry absent from the pack whose only browsing-cache copy is proven invalid (an HTML sprite body from a failed live fetch) cannot fail the pass, because migration can never land it and only a fresh download can cure it; the round's first version failed on ANY browsing copy, so the packmig flag could never set and E20's quiesce timed out. Every other case keeps the round's rule: a pack entry that is not usable, or a not-proven-invalid browsing copy, still fails. Proven by probe (HTML sprite copy -> {ok:false, why:verify} forever before, flag sets after; usable copy still promotes) and by proof-audit-03's retained-entry case, which still reports failure. Rework-2 refinement (Codex P2 on 5987b81e): the exemption now covers only the absent-entry case it describes - an entry that EXISTS in the pack but is not usable refuses certification outright, whether or not a browsing copy exists.",
    "fix_id": "repair-plan-1347-rework",
    "id": "repair1347-rework-migrate-verify-usable",
-   "pattern": "if (tcHit && (ocNow || (await assessPackBody(u, await tcHit.blob())) !== 'invalid')) return { ok: false, why: 'verify' }; }",
+   "pattern": "if (tcHit && (await assessPackBody(u, await tcHit.blob())) !== 'invalid') return { ok: false, why: 'verify' }; }",
    "type": "grep_present"
   },
   {
@@ -19639,6 +19639,24 @@
    "fix_id": "repair-plan-1347-rework2",
    "id": "repair1347-rework2-late-remap-provenance",
    "pattern": "provenance is the containing clean and street",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-27",
+   "file": "parts/app5.js",
+   "fix": "Rework 2 (Codex P2 on PR #386 head 5987b81e): a same-route pick flushes the outgoing session's pending writes unless the route INSTANCE was replaced - a mere revision move (another tab's disjoint save) no longer skips the flush, so buffered trail and coverage are not discarded by the reload's flag clearing.",
+   "fix_id": "repair-plan-1347-rework2",
+   "id": "repair1347-rework2-pick-flush-revmove",
+   "pattern": "if (!instanceStale) PERSIST.flush(true);",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-27",
+   "file": "parts/app5.js",
+   "fix": "Rework 2 (Codex P2 on PR #386 head 5987b81e): migratePack's verification refuses certification while a pack entry exists but is not usable, whether or not a browsing copy exists - the flag no longer certifies a retained invalid body whose deletion is failing.",
+   "fix_id": "repair-plan-1347-rework2",
+   "id": "repair1347-rework2-migrate-verify-refuses",
+   "pattern": "a pack entry that exists but is not usable refuses certification",
    "type": "grep_present"
   }
  ]

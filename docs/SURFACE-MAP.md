@@ -176,7 +176,13 @@ references move to the fresh copy: a resident
 reference is now recognised by its own clean and
 street, not by its photo's id alone. Both shapes are
 walked to find them: the live notes and each
-archived clean.
+archived clean. Re-picking the route you are on
+after another tab's save no longer throws away this
+session's unsaved recording: the pending writes land
+first, and only a replaced route instance skips
+that. And a pack migration no longer certifies the
+pack while one of its files is unusable, even when
+no replacement copy exists.
 
 CI determinism round (2026-12-26) - Beta 1.346 bounds the
 Settings update check's version probe (parts/app4.js,

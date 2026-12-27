@@ -265,8 +265,9 @@ async function migratePack() { let migRelease = noop; // the move, honestly: onl
       // proven entries verify from the persisted proof, unproven ones by their body
       const ocOk = ocNow ? (proofAtStart.has(hrefOf(u)) || provenNow.has(hrefOf(u)) || (await assessPackBody(u, await ocNow.blob())) === 'usable') : false;
       if (ocOk) provenNow.add(hrefOf(u));
-      if (!ocOk) { const tcHit = await tc.match(u); // the exemption: no pack entry at all and the only browsing copy proven invalid - nothing exists migration could land
-        if (tcHit && (ocNow || (await assessPackBody(u, await tcHit.blob())) !== 'invalid')) return { ok: false, why: 'verify' }; } } // verify BEFORE the flag: a usable body, not merely a present key
+      if (!ocOk) { if (ocNow) return { ok: false, why: 'verify' }; // a pack entry that exists but is not usable refuses certification, replacement or none
+        const tcHit = await tc.match(u); // the exemption: no pack entry at all and the only browsing copy proven invalid - nothing exists migration could land
+        if (tcHit && (await assessPackBody(u, await tcHit.blob())) !== 'invalid') return { ok: false, why: 'verify' }; } } // verify BEFORE the flag: a usable body, not merely a present key
     for (const k of [...provenNow]) if (!liveUrls.has(k)) provenNow.delete(k);
     packProofSave(provenNow); // the proof this pass earned rides to the next one, pruned to the pack's live keys like the sizes
     const flagOk = lsSet(PACKMIG_KEY, fp); // the flag write is checked: the fast path believes it, so an unpersisted flag must not report complete
@@ -459,8 +460,10 @@ function resetSwitchSession() { // the reset a switch runs: everything naming th
 function loadRoute(id) {
   liftChromeHold(); // a pick is the splash reveal: the held chrome stands from here
   const pack = /** @type {IdentifiedRoutePack|undefined} */ (ROUTE_PACKS.find(idEq(id))); if (!pack) return;
-  const staleReload = !!(routeLoaded && activeRoute && activeRoute.id === id && (activeInstanceStale() || slotRevisionMoved()));
-  if (routeLoaded && activeRoute && activeRoute.id === id && !staleReload) return; // picking the loaded route changes nothing - unless the instance changed under it: then the pick loads the current instance
+  const sameRoute = !!(routeLoaded && activeRoute && activeRoute.id === id);
+  const instanceStale = sameRoute && activeInstanceStale();
+  const staleReload = instanceStale || (sameRoute && slotRevisionMoved());
+  if (sameRoute && !staleReload) return; // an unchanged pick of the loaded route is a no-op
   loadInGen++; // every effective pick starts a new generation: a pending intro flight from an earlier pick retires on it
   hideConfirm(); // a switch clears any pending confirmation: its question belongs to the route asked over, never the new one
   const announced = instReg()[id];
@@ -475,8 +478,8 @@ function loadRoute(id) {
   const switching = routeLoaded;
   if (switching) {
     collapseNoteEditor(); // an open note draft finalizes against the OUTGOING street first (renderStreets' draft flush, through saveAllWarned)
-    // a stale reload's pending writes belong to the superseded instance: they never flush over its records
-    if (!staleReload) PERSIST.flush(true); // F2: the outgoing route's pending trail/session/snapshot/start/coverage writes land in ITS slot before LS repoints
+    // a superseded instance's pending writes never flush over its records; a mere revision move supersedes nothing
+    if (!instanceStale) PERSIST.flush(true); // F2: the outgoing route's pending trail/session/snapshot/start/coverage writes land in ITS slot before LS repoints
     // one verified retry of a failed save before the repoint; a failure is said out loud, never dropped
     if (writePending('primary')) { const okPrim = saveAll(); if (!okPrim.ok) showBanner('Changes not saved', 'Some changes on the route you left did not save'); }
     resetSwitchSession(); // F3/F4

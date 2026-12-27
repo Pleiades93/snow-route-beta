@@ -226,6 +226,7 @@ function makeRoutesWorld(shared = {}, opts = {}) {
     ${section('app5', 'function unloadRouteToBoot', 'function askDeleteRoute')}
     return { remove: deleteRoute, refresh: refreshPickerFromStore, upPut, upDel, init: initUserPacks, load: loadRoute,
       flushCov: () => { PERSIST.markDirty('aux'); PERSIST.flush(true); },
+      markAux: () => { PERSIST.markDirty('aux'); },
       setWritePending: v => { __writePending = v; },
       setNote: setNoteText, saveAll, captureSlotBase: typeof captureSlotBase === 'function' ? captureSlotBase : () => {}, peekDraft: peekStaleNoteDraft, stale: activeInstanceStale,
       setSessionNotes: o => { notes = o; }, getSessionNotes: () => notes,
@@ -1011,11 +1012,11 @@ const packWorld = () => {
     const noop = () => {};
     const OFFLINE_PACK_CAP_BYTES = 250 * 1024 * 1024;
     let packWriteChain = Promise.resolve();
-    const makeCache = () => { const m = new Map(); return { _m: m,
+    const makeCache = () => { const m = new Map(); const c = { _m: m, failDelete: new Set(),
       keys: async () => [...m.keys()].map(url => ({ url })),
       match: async u => { const b = m.get(typeof u === 'string' ? u : u.url); return b ? { blob: async () => b, clone() { return this; } } : undefined; },
       put: async (u, resp) => { m.set(typeof u === 'string' ? u : u.url, await resp.blob()); },
-      delete: async u => m.delete(typeof u === 'string' ? u : u.url) }; };
+      delete: async u => { const k = typeof u === 'string' ? u : u.url; if (c.failDelete.has(k)) return false; return m.delete(k); } }; return c; };
     const cacheStore = new Map();
     const caches = { open: async name => { if (!cacheStore.has(name)) cacheStore.set(name, makeCache()); return cacheStore.get(name); } };
     const window = { caches, __userPacksReady: Promise.resolve() };
@@ -1108,4 +1109,39 @@ test('R3.3 the late remap rewrites imported live references and keeps resident o
   const outH = w.run(snapH, 'hist', valueH, new Map([['p', 'fresh']]));
   assert.equal(outH[0].notes['Main St'][0].id, 'p', 'the resident archived reference keeps the occupying photo');
   assert.equal(outH[1].notes['Main St'][0].id, 'fresh', 'the imported archived reference is remapped');
+});
+
+test('R3.4 migration refuses certification while an unusable pack entry remains, replacement or none', async () => {
+  const w = packWorld();
+  const A = 'https://tiles.example/a.mvt', B = 'https://tiles.example/b.json';
+  w.setList([A, B]);
+  const pack = await w.caches.open('snowroute-offline-v1');
+  pack._m.set(A, new Blob(['<html><body>maintenance</body></html>'], { type: 'text/html' })); // an invalid body sits under a manifest URL, and no browsing copy exists to heal it
+  pack.failDelete.add(A); // and its deletion is failing for now, so the body remains in place at verification
+  pack._m.set(B, new Blob(['{"ok":true}'], { type: 'application/json' }));
+  const r = await w.migrate();
+  assert.equal(r.ok, false, 'the migration does not certify a pack holding an unusable entry');
+  assert.equal(w.slots.get(w.packMigKey), undefined, 'no migration flag is written');
+});
+
+test('R1.20 a same-route pick after another tab\'s note save still flushes this session\'s buffered coverage before reloading', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const rk = makeRoutesWorld().LS;
+  const seedNotes = { 'Main St': [{ k: 'note', at: '2026-12-20T00:00:00.000Z', text: 'base main' }] };
+  shared.slots.set(rk.notes, JSON.stringify(seedNotes));
+  const board0 = { done: '{"a":1}', times: '{"a":2}', sides: '{"a":3}', via: '{"a":4}', cov: '{"a":5}' };
+  for (const k of ['done', 'times', 'sides', 'via', 'cov']) shared.slots.set(rk[k], board0[k]);
+  const pack = { ...structuredClone(OLD_PACK), gen: 'g1' };
+  shared.routes.push(pack);
+  const A = makeRoutesWorld(shared), B = makeRoutesWorld(shared);
+  A.setActive(pack, true); B.setActive(pack, true);
+  A.setSessionNotes(structuredClone(seedNotes)); B.setSessionNotes(structuredClone(seedNotes));
+  A.captureSlotBase(); B.captureSlotBase();
+  A.hook.covSer = '{"a":6}'; // this session's buffered coverage, not yet flushed
+  A.markAux();
+  B.hook.boardSer = { ...board0 };
+  const rb = B.setNote('Main St', 'B edit');
+  assert.equal(rb.ok, true, 'the other tab\'s note save lands (revision 1)');
+  A.load('north');
+  assert.equal(shared.slots.get(rk.cov), '{"a":6}', 'the buffered coverage landed in the slot before the reload, not discarded with the dirty flags');
 });
