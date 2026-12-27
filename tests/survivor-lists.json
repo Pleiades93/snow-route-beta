@@ -15400,6 +15400,164 @@
     "parts/whatsnew.js": "7148980221163298544878bbddccce50cd1240be8f956df061b97ee66dd69fc9"
    },
    "issued": "2026-12-27 repair-plan-rework"
+  },
+  {
+   "id": "repair-plan-1347-rework-r6",
+   "kind": "cut",
+   "surface": "restore photo handling, route instance ownership and note drafts, photo deletion and reclamation, the GPS recording decision, and the offline pack assessment",
+   "cut": "the pre-1.347 shapes are replaced across restore photos, route ownership and drafts, photo deletion, the GPS recording decision, and pack assessment",
+   "changed": [
+    "parts/app1.js",
+    "parts/app2.js",
+    "parts/app3.js",
+    "parts/app4.js",
+    "parts/app5.js",
+    "parts/create-packs.js",
+    "parts/create-save.js",
+    "parts/head.html",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "behaviour": "Slow genuine travel still records its distance: the 4.79 m and 4.01 m slow controls stay exact after the recording-decision rebuild",
+     "case": "G1.4 every recording consumer reads the same accepted decision, and the slow controls stay exact",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the recorded meters of the two slow-travel control traces"
+    },
+    {
+     "behaviour": "Overlapping route deletes leave no ghost row and keep the third route (the 1.345 R3 fix is preserved exactly)",
+     "case": "R3.1 overlapping deletes: no ghost row, the third route intact, both orders",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "picker and store contents after both delete orders"
+    },
+    {
+     "behaviour": "An ordinary route delete still removes the route, its records and its picker row",
+     "case": "R2.2 a store replacement with a fresh generation arriving mid-delete survives; the early-arrival control still refuses",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the store, slots and picker after the ordinary-delete control inside the same test"
+    },
+    {
+     "behaviour": "A single storage fault during a photo delete keeps the photo, its reference and its file together (the pre-existing compensation behaviour)",
+     "case": "P1.1 controls: single faults keep the photo, its reference and its file together",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "persisted reference and file presence after recovery, for each single fault"
+    },
+    {
+     "behaviour": "A valid backup restores without a disclosure prompt and round-trips its photos byte-identically",
+     "case": "B1.4 a valid backup shows no disclosure prompt",
+     "check": "tests/browser/drive261.mjs",
+     "observes": "the confirm pill's hidden state during a clean import, and the round-tripped photo size after reopen"
+    },
+    {
+     "behaviour": "After a reopen, the current route instance accepts note edits normally",
+     "case": "R1.1 after reopen the current instance edits normally",
+     "check": "tests/browser/drive261.mjs",
+     "observes": "the save result and note text on the replacement after reload"
+    },
+    {
+     "behaviour": "The offline pack download still completes on a healthy server and Status reports the same saved count",
+     "case": "O1 press 1 (all good): both resources saved and Status agrees",
+     "check": "tests/browser/drive261.mjs",
+     "observes": "packState cached/total against the download completion line"
+    },
+    {
+     "behaviour": "A stale draft is never committed by a no-change edit; the saved note stands and a landed save leaves the draft recoverable",
+     "case": "R1.3 a no-change commit writes nothing, a landed save keeps the draft, a fenced edit quarantines with its generation",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the persisted notes slot after a no-change commit, and the draft record after a fenced edit"
+    }
+   ],
+   "files": {
+    "parts/app1.js": "4c4bf6eca46de97031649595e6087a457ab0d98eebeffc73df3ba8f211fdddbe",
+    "parts/app2.js": "77ad77b1bbdf142d9ff8413927e53f0afa0118d748a469bf56362baafc0346d2",
+    "parts/app3.js": "67b61f1bd4912fc3d841d5f20aa10bb0bd8ba014591cc6137953bdab43da2c37",
+    "parts/app4.js": "c9fa193368df1c50c28e422c8277edf1f48c69d64fb894a09fa874f9ddc5f5a5",
+    "parts/app5.js": "dd48b7dfc628f52929d7a2cb9699f95e7f18b0285d7e8e9bf3f141380c1ef29e",
+    "parts/create-packs.js": "f4831d8db4f10000f50f75bb44c11041a9bdc65fac3c56f241d3bf14d30b946e",
+    "parts/create-save.js": "fa9625bfbaadde5086b8f7d3674cf893254f5d7fe2f87b156d7666493a64e12f",
+    "parts/head.html": "6392483386a89e498009fbd9f1574e80bf02eaf3e21d7ed51d393a6ea1c798b2",
+    "parts/whatsnew.js": "7148980221163298544878bbddccce50cd1240be8f956df061b97ee66dd69fc9"
+   },
+   "issued": "2026-12-27 repair-plan-rework"
+  },
+  {
+   "id": "repair-plan-1347-rework-r7",
+   "kind": "cut",
+   "surface": "restore photo handling, route instance ownership and note drafts, photo deletion and reclamation, the GPS recording decision, and the offline pack assessment",
+   "cut": "the pre-1.347 shapes are replaced across restore photos, route ownership and drafts, photo deletion, the GPS recording decision, and pack assessment",
+   "changed": [
+    "parts/app1.js",
+    "parts/app2.js",
+    "parts/app3.js",
+    "parts/app4.js",
+    "parts/app5.js",
+    "parts/create-packs.js",
+    "parts/create-save.js",
+    "parts/head.html",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "behaviour": "Slow genuine travel still records its distance: the 4.79 m and 4.01 m slow controls stay exact after the recording-decision rebuild",
+     "case": "G1.4 every recording consumer reads the same accepted decision, and the slow controls stay exact",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the recorded meters of the two slow-travel control traces"
+    },
+    {
+     "behaviour": "Overlapping route deletes leave no ghost row and keep the third route (the 1.345 R3 fix is preserved exactly)",
+     "case": "R3.1 overlapping deletes: no ghost row, the third route intact, both orders",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "picker and store contents after both delete orders"
+    },
+    {
+     "behaviour": "An ordinary route delete still removes the route, its records and its picker row",
+     "case": "R2.2 a store replacement with a fresh generation arriving mid-delete survives; the early-arrival control still refuses",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the store, slots and picker after the ordinary-delete control inside the same test"
+    },
+    {
+     "behaviour": "A single storage fault during a photo delete keeps the photo, its reference and its file together (the pre-existing compensation behaviour)",
+     "case": "P1.1 controls: single faults keep the photo, its reference and its file together",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "persisted reference and file presence after recovery, for each single fault"
+    },
+    {
+     "behaviour": "A valid backup restores without a disclosure prompt and round-trips its photos byte-identically",
+     "case": "B1.4 a valid backup shows no disclosure prompt",
+     "check": "tests/browser/drive261.mjs",
+     "observes": "the confirm pill's hidden state during a clean import, and the round-tripped photo size after reopen"
+    },
+    {
+     "behaviour": "After a reopen, the current route instance accepts note edits normally",
+     "case": "R1.1 after reopen the current instance edits normally",
+     "check": "tests/browser/drive261.mjs",
+     "observes": "the save result and note text on the replacement after reload"
+    },
+    {
+     "behaviour": "The offline pack download still completes on a healthy server and Status reports the same saved count",
+     "case": "O1 press 1 (all good): both resources saved and Status agrees",
+     "check": "tests/browser/drive261.mjs",
+     "observes": "packState cached/total against the download completion line"
+    },
+    {
+     "behaviour": "A stale draft is never committed by a no-change edit; the saved note stands and a landed save leaves the draft recoverable",
+     "case": "R1.3 a no-change commit writes nothing, a landed save keeps the draft, a fenced edit quarantines with its generation",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the persisted notes slot after a no-change commit, and the draft record after a fenced edit"
+    }
+   ],
+   "files": {
+    "parts/app1.js": "4c4bf6eca46de97031649595e6087a457ab0d98eebeffc73df3ba8f211fdddbe",
+    "parts/app2.js": "77ad77b1bbdf142d9ff8413927e53f0afa0118d748a469bf56362baafc0346d2",
+    "parts/app3.js": "67b61f1bd4912fc3d841d5f20aa10bb0bd8ba014591cc6137953bdab43da2c37",
+    "parts/app4.js": "79c822c3d3dd5ddc84691b0c3b50fe2128ba5881cbb1208f2d1b9b8c90cc7a89",
+    "parts/app5.js": "dd48b7dfc628f52929d7a2cb9699f95e7f18b0285d7e8e9bf3f141380c1ef29e",
+    "parts/create-packs.js": "f4831d8db4f10000f50f75bb44c11041a9bdc65fac3c56f241d3bf14d30b946e",
+    "parts/create-save.js": "fa9625bfbaadde5086b8f7d3674cf893254f5d7fe2f87b156d7666493a64e12f",
+    "parts/head.html": "6392483386a89e498009fbd9f1574e80bf02eaf3e21d7ed51d393a6ea1c798b2",
+    "parts/whatsnew.js": "7148980221163298544878bbddccce50cd1240be8f956df061b97ee66dd69fc9"
+   },
+   "issued": "2026-12-27 repair-plan-rework"
   }
  ]
 }

@@ -4,12 +4,12 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "77462263d7fe11ab6f0ba2015a2cec895dcc1263acb873f153fb7a748989bf50",
+  "subset_sha256": "0e3e9929758dcbda28ee71145cc6d2d57d778e66e0dd742d2ce8118ac4c064a7",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "included": 2169
+   "included": 2171
   }
  },
  "checks": [
@@ -19414,6 +19414,24 @@
    "fix_id": "repair-plan-1347-rework",
    "id": "repair1347-rework-migrate-verify-mapped",
    "pattern": "mappedAtStart.has(hrefOf(u)) || (await assessPackBody(u, await ocNow.blob())) === 'usable'",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-27",
+   "file": "parts/app4.js",
+   "fix": "Beta 1.347 rework (Codex P2 on 3e1b5e69): the restore's late photo remap rewrites only IMPORTED references. The merged write set also carries resident references, and a resident reference to an ID that became occupied during staging names the occupying photo - remapping it would steal that association. Resident references are identified from the execute snapshot by (id, at) per key. Reproduced in-page before the fix (resident and imported references both remapped); after, the resident keeps the occupying photo and only the imported reference moves.",
+   "fix_id": "repair-plan-1347-rework",
+   "id": "repair1347-rework-remap-imported-only",
+   "pattern": "!resident.has(v.id + '|' + v.at)) v.id = lateRemap.get(v.id);",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-27",
+   "file": "parts/app4.js",
+   "fix": "Beta 1.347 rework (Codex P2 on 3e1b5e69): a late remap re-keys plan.photos to the fresh ID, so commit-time revalidation proves (and if swept, re-stages) the copy the remapped references will name. Before, revalidation checked only the original ID - the occupying photo - while the fresh copy sat unreferenced and reclaimable, and the restore committed dangling references. Reproduced in-page (fresh copy swept mid-restore, dangling reference committed); after, revalidation re-stages it.",
+   "fix_id": "repair-plan-1347-rework",
+   "id": "repair1347-rework-remap-revalidate-fresh",
+   "pattern": "plan.photos.set(to, /** @type {Blob} */ (plan.photos.get(from))); plan.photos.delete(from);",
    "type": "grep_present"
   }
  ]

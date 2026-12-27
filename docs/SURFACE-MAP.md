@@ -106,7 +106,14 @@ the size map again: an entry whose size an earlier judging
 pass persisted is counted from that record without
 re-reading its body, in the copy loop and the completion
 check alike; only entries with no persisted size are
-body-judged, as the repair round designed.
+body-judged, as the repair round designed. And when a
+recovered photo's ID is taken by a different photo while
+the restore stages, only the backup's own references move
+to the fresh ID - a reference the phone already had keeps
+naming the photo now under the taken ID - and the fresh
+copy is re-proven before the references land, so a copy
+swept mid-restore is staged again rather than left
+dangling.
 
 CI determinism round (2026-12-26) - Beta 1.346 bounds the
 Settings update check's version probe (parts/app4.js,

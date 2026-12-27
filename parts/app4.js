@@ -820,11 +820,18 @@ const RESTORE = {
         else if (!(await phPut(pid, pblob))) phFailed++;
       }
       if (phFailed) { restoreFenceDown(); showBanner('Restore failed', 'A photo could not be saved, so the restore stopped before changing anything'); return; }
-      if (lateRemap.size) { const walkRefs = (/** @type {any} */ v) => { if (Array.isArray(v)) for (const e of v) walkRefs(e);
-          else if (v && typeof v === 'object') { if (v.k === 'photo' && lateRemap.has(v.id)) v.id = lateRemap.get(v.id); for (const e of Object.values(v)) walkRefs(e); } };
-        for (const pair of entries) { // the late remap rewrites this restore's own write set before any of it lands
+      // the revalidation below proves the FRESH ids: their staged copies are what the remapped references will name
+      if (lateRemap.size) { for (const [from, to] of lateRemap) { if (plan.photos.has(from)) { plan.photos.set(to, /** @type {Blob} */ (plan.photos.get(from))); plan.photos.delete(from); } }
+        const residentRefs = (/** @type {string} */ key) => { const set = new Set(); const sv = typeof snap[key] === 'string' ? parseJ(snap[key], null) : null;
+          if (sv && typeof sv === 'object') { const collect = (/** @type {any} */ x) => { if (Array.isArray(x)) for (const e of x) collect(e);
+            else if (x && typeof x === 'object') { if (x.k === 'photo' && typeof x.id === 'string') set.add(x.id + '|' + x.at); for (const e of Object.values(x)) collect(e); } };
+            collect(sv); }
+          return set; };
+        const walkRefs = (/** @type {any} */ v, /** @type {Set<string>} */ resident) => { if (Array.isArray(v)) for (const e of v) walkRefs(e, resident);
+          else if (v && typeof v === 'object') { if (v.k === 'photo' && lateRemap.has(v.id) && !resident.has(v.id + '|' + v.at)) v.id = lateRemap.get(v.id); for (const e of Object.values(v)) walkRefs(e, resident); } };
+        for (const pair of entries) { // the late remap rewrites only IMPORTED references in the write set: a resident reference keeps the occupying photo
           if (typeof pair[1] !== 'string' || ![...lateRemap.keys()].some(from => pair[1].includes('"' + from + '"'))) continue;
-          const v = parseJ(pair[1], null); if (v && typeof v === 'object') { walkRefs(v); pair[1] = JSON.stringify(v); } } }
+          const v = parseJ(pair[1], null); if (v && typeof v === 'object') { walkRefs(v, residentRefs(pair[0])); pair[1] = JSON.stringify(v); } } }
     }
     const rollback = () => { // the restore-all rollback on the verified primitives - every scoped key put back (or removed) and read back
       let okBack = true;
