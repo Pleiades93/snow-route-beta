@@ -12357,6 +12357,30 @@
    "red": "P2.7 fails: 'the deletion was refused by the in-transaction guard, so the file survives' (42 pass / 1 fail)",
    "green": "43/43 pass with phDelGuarded judging the guard with the database in hand; parts/app3.js sha256-verified after the revert",
    "issued": "2026-12-27 repair-plan rework 2"
+  },
+  {
+   "id": "repair1347-rework2-drive154-h1-poll-mutation",
+   "check": "tests/browser/drive154.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive154.mjs": "cc602876e22b736c2d6432916164b6f69d5aa0c9ceae5a88b726c43ed7dc206e"
+   },
+   "mutation": "deleteRoute's slot wipe skipped in parts/app5.js (the txDel loop emptied), page re-assembled",
+   "red": "H1 red with five neighbours (E5, F1, H2, H3, H6): the polled end-state never arrives when the wipe does not run (16/22)",
+   "green": "drive154 22/22 on the restored tree; mutation reverted and parts/app5.js sha256-verified identical",
+   "issued": "2026-12-27 repair-plan rework 2"
+  },
+  {
+   "id": "repair1347-rework2-drive154-h1-poll-mutation-r2",
+   "check": "tests/browser/drive154.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive154.mjs": "ac737e2661ad09c03b9c93c6cc0820b37efcd2d884502522edf673dbcdc53b98"
+   },
+   "mutation": "re-observation on the final file (a comment trim only since r1): deleteRoute's slot wipe skipped in parts/app5.js, page re-assembled",
+   "red": "H1 red with five neighbours (16/22), observed under the r1 pin on identical check logic",
+   "green": "drive154 22/22 on the final tree",
+   "issued": "2026-12-27 repair-plan rework 2"
   }
  ]
 }
