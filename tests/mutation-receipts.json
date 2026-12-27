@@ -12393,6 +12393,18 @@
    "red": "F2, F3 and F9 red: the scrubber reads the shortened duration and curve (dur 200) - the widened catch still convicts a real curve change (11/14)",
    "green": "drive226 14/14 idle and under host CPU load on the restored tree; mutation reverted and parts/head.html sha256-verified identical",
    "issued": "2026-12-27 repair-plan rework 2"
+  },
+  {
+   "id": "repair1347-rework2-acceptance-deleteguard-mutation-r2",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/repair-acceptance.mjs": "6544d26c7f5214d97ac52a71f0158da046e03437611d61d4551609a4bd526aec"
+   },
+   "mutation": "the production guard line removed from phTx in parts/create-packs.js (if (guard && !guard()) return UP_TX_FAILED) - the photos world now extracts the real phDelGuarded/phDelRun/phTx over a stubbed database opener, so the mutation is in the shipped code, not a fixture model",
+   "red": "P2.7 fails on 'the deletion was refused by the in-transaction guard, so the file survives', with two dependent cases (40 pass / 3 fail)",
+   "green": "43/43 pass with the guard restored; parts/create-packs.js sha256-verified identical to the pushed head after the revert",
+   "issued": "2026-12-27 repair-plan rework 2"
   }
  ]
 }

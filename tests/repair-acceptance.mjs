@@ -756,6 +756,12 @@ test('R1.5 a re-run of initUserPacks never overwrites a newer witness with a sta
 });
 
 // ================= Photos world (the stage-photos shape, fault-injectable) =================
+function photoStoreSrc() { // the production photo-store primitives, whole: the guarded delete is exercised, not modelled
+  const src = readFileSync('parts/create-packs.js', 'utf8');
+  const a = src.indexOf('let phDbPromise'), b = src.indexOf('async function phGetAll(');
+  if (a < 0 || b < 0) throw new Error('photoStoreSrc: markers not found');
+  return src.slice(a, b) + extractFn(src, 'async function phGetAll(');
+}
 function photoMachinerySeg() { // on the pre-fix tree the machinery is absent: inert stubs keep the controls runnable
   const source = readFileSync('parts/app3.js', 'utf8');
   if (!source.includes('const PHOTO_ORPHANS_KEY')) return `
@@ -798,11 +804,21 @@ function makePhotosWorld(shared, shouldFault) {
     let notes = {}, notesAside = {}, history = [];
     const phDelCalls = [];
     let phDelHook = null;
-    const phDel = async id => { phDelCalls.push(id); if (phDelHook) phDelHook(id); photoStore.delete(id); return true; };
     let phGuardHook = null;
-    const phDelGuarded = async (id, clear) => { await Promise.resolve(); if (phGuardHook) { const h = phGuardHook; phGuardHook = null; h(id); } // the commit window inside the delete's own wait, modelled after phDb's
-      if (!clear()) return false; phDelCalls.push(id); if (phDelHook) phDelHook(id); photoStore.delete(id); return true; };
-    const phGetAll = async () => new Map([...photoStore.entries()].map(([id, blob]) => [id, blob]));
+    const UP_READ_FAILED = {};
+    const fakeDb = { transaction: () => { const store = { __fail: false,
+        get: id => ({ result: photoStore.has(id) ? { id, blob: photoStore.get(id) } : undefined }),
+        getAll: () => ({ result: [...photoStore.entries()].map(([id, blob]) => ({ id, blob })) }),
+        put: rec => { photoStore.set(rec.id, rec.blob); return { result: rec.id }; },
+        add: rec => { if (photoStore.has(rec.id)) { store.__fail = true; return { result: undefined }; } photoStore.set(rec.id, rec.blob); return { result: rec.id }; },
+        delete: id => { phDelCalls.push(id); if (phDelHook) phDelHook(id); photoStore.delete(id); return { result: undefined }; } };
+      const tx = { objectStore: () => store, oncomplete: null, onerror: null, onabort: null };
+      queueMicrotask(() => { if (store.__fail) { if (tx.onerror) tx.onerror(); } else if (tx.oncomplete) tx.oncomplete(); });
+      return tx; } };
+    const upIdbOpen = async () => { if (phGuardHook) { const h = phGuardHook; phGuardHook = null; h(); } return fakeDb; }; // the guard hook fires inside the database wait, where the finding's window lives
+    ${constLine(readFileSync('parts/create-packs.js', 'utf8'), 'const PH_IDB_STORE')}
+    ${constLine(readFileSync('parts/create-packs.js', 'utf8'), 'const UP_TX_FAILED')}
+    ${photoStoreSrc()}
     ${section('app1', 'function lsGet(', '\n')}
     ${section('app1', 'function lsSet(', '\n')}
     ${section('app1', 'function lsDel(', '\n')}
