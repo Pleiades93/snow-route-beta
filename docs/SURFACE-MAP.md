@@ -44,7 +44,8 @@ definition; a recovered photo id is written create-only, so
 a usable copy saved by another tab during the restore is
 never overwritten (an unusable one is re-validated and
 replaced; every staged photo is re-proven present before
-any reference commits); a newer pick cancels a pending stale-route
+any reference commits, and scoped storage is compared again
+after that revalidation); a newer pick cancels a pending stale-route
 refresh instead of being overridden by it), the
 cross-tab witness reconciles only against a fresh store read,
 and photo reclamation defers while the route inventory is

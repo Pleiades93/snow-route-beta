@@ -830,6 +830,11 @@ const RESTORE = {
         ? ['deleted', 'absent'].includes(await upDel(rid, restoredPacks[rid])) : await upPut(rid, packPriors[rid]); if (!r) okBack = false; }
       return okBack;
     };
+    /** @param {string} msg @returns {Promise<void>} */
+    const abortRestoreWithPacks = async (msg) => { const restored = restoredPacks ? await rollbackPacks() : true; // an abort after the packs phase undoes their inserts too
+      restoreFenceDown();
+      if (!restored) showBanner('Restore failed', 'The new routes could not be fully removed');
+      else if (msg) showBanner('Restore failed', msg); };
     if (restoredPacks) { // The created-route definitions still land before any localStorage write.
       let packFail = null;
       for (const rid of Object.keys(restoredPacks)) {
@@ -848,19 +853,16 @@ const RESTORE = {
       }
     }
     // If scoped storage changed during the awaits above (staged photos, pack writes), another writer landed: abort before any localStorage write.
-    if (SCOPE.some(k => rawRead(k) !== snap[k])) {
-      const restored = restoredPacks ? await rollbackPacks() : true;
-      restoreFenceDown();
-      if (!restored) showBanner('Restore failed', 'The new routes could not be fully removed');
-      return;
-    }
+    const scopeAbortIfMoved = async () => { if (!SCOPE.some(k => rawRead(k) !== snap[k])) return false; await abortRestoreWithPacks(''); return true; };
+    if (await scopeAbortIfMoved()) return;
     renewPhotoLease(leaseTok); // the commit itself is protected: the lease is fresh at the moment the references land
-    if (plan.photos && plan.photos.size) { // a suspension gap may have let a sweep take a staged file: each is re-proven before any reference commits
+    if (plan.photos && plan.photos.size) { // every staged photo is re-proven before any reference commits
       let phGone = 0;
       for (const [pid, pblob] of plan.photos) { const rec = await phGet(pid);
         if (!photoRecordUsable(rec)) { const okW = (plan.recoveredIds && plan.recoveredIds.has(pid)) ? (await phPutNew(pid, pblob)) !== false : await phPut(pid, pblob); if (!okW) phGone++; } }
-      if (phGone) { restoreFenceDown(); showBanner('Restore failed', 'A photo could not be saved, so the restore stopped before changing anything'); return; }
+      if (phGone) { await abortRestoreWithPacks('A photo could not be saved, so the restore stopped before changing anything'); return; }
     }
+    if (await scopeAbortIfMoved()) return; // Abort if another writer changed scoped storage during staging.
     for (const pair of entries) {
       const k = pair[0], v = pair[1];
       const wr = v === null ? txDel(k) : txSet(k, v); // a null entry discharges an armed finish-cleanup obligation - every entry written and verified by the same primitives
