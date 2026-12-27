@@ -47,7 +47,8 @@ replaced; every staged photo is re-proven present before
 any reference commits, and scoped storage is compared again
 after that revalidation); a newer pick cancels a pending stale-route
 refresh instead of being overridden by it), the
-cross-tab witness reconciles only against a fresh store read,
+cross-tab witness reconciles only against a fresh store read
+(an announcement landing during that read always wins),
 and photo reclamation defers while the route inventory is
 incomplete; the sweep inventories files before scanning and
 proves ownership twice, refreshes the route inventory from

@@ -163,7 +163,8 @@ function makeRoutesWorld(shared = {}) {
     const upTx = async (mode, f) => {
       let lastKey = null;
       const store = {
-        getAll: () => [...db.values()],
+        getAll: () => { const snap = [...db.values()]; hook.getAllCount = (hook.getAllCount || 0) + 1;
+          if (hook.onGetAll && hook.getAllCount === 2) { const h = hook.onGetAll; hook.onGetAll = null; h(); } return snap; },
         add: r => db.has(r.id) ? UP_TX_FAILED : db.set(r.id, r),
         put: r => db.set(r.id, r),
         delete: k => { const r = db.delete(k); if (hook.onStoreDelete) { const h = hook.onStoreDelete; hook.onStoreDelete = null; queueMicrotask(h); } return r; },
@@ -483,6 +484,28 @@ test('R1.10 two sessions on an untouched route: a note-only save materializing t
   const stored = JSON.parse(shared.slots.get(rk.notes));
   assert.equal(stored['Main St'][0].text, 'A note');
   assert.equal(stored['Second St'][0].text, 'B note', 'both edits survive');
+});
+
+test('R1.11 an announcement landing during the reconcile\'s fresh read is never overwritten by it', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const G1 = { ...structuredClone(OLD_PACK), gen: 'g1' };
+  const G2 = { ...structuredClone(NEW_PACK), gen: 'g2' };
+  shared.db.set('north', structuredClone(G1));
+  const A = makeRoutesWorld(shared);
+  A.hook.onGetAll = () => { // the recreation lands while the reconcile's fresh read is in flight: its snapshot holds g1, its announcement says g2
+    shared.db.set('north', structuredClone(G2));
+    shared.slots.set('snowroute.v2.instreg', JSON.stringify({ north: 'g2' }));
+  };
+  await A.init();
+  assert.equal(JSON.parse(shared.slots.get('snowroute.v2.instreg') || '{}').north, 'g2', 'the announcement wins over the stale read');
+});
+
+test('R2.6 a null member in the legacy definitions never rejects boot registration', async () => {
+  const w = makeRoutesWorld();
+  w.slots.set('snowroute.v2.userpacks', JSON.stringify({ broken: null, north: OLD_PACK }));
+  const res = await w.init();
+  assert.ok(res && typeof res === 'object', 'initUserPacks returns its status instead of rejecting');
+  assert.equal(w.db.has('north'), true, 'the well-formed route still drains');
 });
 
 test('R1.3 a no-change commit writes nothing, a landed save keeps the draft, a fenced edit quarantines with its generation', async () => {

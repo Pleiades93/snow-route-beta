@@ -207,13 +207,15 @@ async function initUserPacks() { // migration + boot registration; never blocks 
     }
   } catch (e) { result.state = 'failed'; }
   { // the witness reconciles against a FRESH store read, never this run's earlier snapshot
-    const reg = instReg(); let dirty = false;
+    const regBefore = instReg();
     const fresh = await upGetAll().catch(/** @returns {null} */ () => null);
     const storeNow = fresh || stored;
+    const reg = instReg(); let dirty = false;
     /** @type {Map<string,string>} */ const seen = new Map();
-    if (legacy) for (const id of Object.keys(legacy)) { const g = /** @type {any} */ (legacy[id]).gen; if (typeof g === 'string' && g) seen.set(id, g); }
-    if (storeNow) for (const id of Object.keys(storeNow)) { const g = /** @type {any} */ (storeNow[id]).gen; if (typeof g === 'string' && g && !seen.has(id)) seen.set(id, g); }
-    for (const [id, g] of seen) if (reg[id] !== g) { reg[id] = g; dirty = true; }
+    if (legacy) for (const id of Object.keys(legacy)) { const lp = legacy[id]; const g = (lp && typeof lp === 'object') ? /** @type {any} */ (lp).gen : undefined; if (typeof g === 'string' && g) seen.set(id, g); }
+    if (storeNow) for (const id of Object.keys(storeNow)) { const sp = storeNow[id]; const g = (sp && typeof sp === 'object') ? /** @type {any} */ (sp).gen : undefined; if (typeof g === 'string' && g && !seen.has(id)) seen.set(id, g); }
+    for (const [id, g] of seen) { if (reg[id] !== regBefore[id]) continue; // an announcement landed during the read: it is newer than the read and wins
+      if (reg[id] !== g) { reg[id] = g; dirty = true; } }
     if (dirty) lsSet(INSTREG_KEY, JSON.stringify(reg)) /* write-safe: a lost reconcile repeats next boot; the picker-row checks still stand */;
   }
   upStatus = result;
