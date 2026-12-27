@@ -73,6 +73,27 @@ console.log('PASS: migration preserves unproven tiles and prunes verified orphan
   console.log('PASS: migration releases a deleted entry\'s weight before judging its replacement');
 }
 
+// 1.347 (Codex round 16): an unreadable existing body is judged and replaced, never an abort for the whole migration
+{
+  const BAD2 = 'https://example.org/bad2';
+  const goodBody2 = new Blob([new Uint8Array(120).fill(3)]);
+  boot.state = 'done';
+  stored = { 'route-a': { url: known }, 'route-c': { url: BAD2 } };
+  registered = [known, BAD2];
+  tiles.clear(); tiles.add(known); tiles.add(BAD2);
+  let bad2Reads = 0;
+  const puts2 = [];
+  cache.put = async (url) => { puts2.push(url.url || url); };
+  cache.match = async url => { const u = url.url || url;
+    if (u === BAD2) { bad2Reads++; if (bad2Reads <= 2) return { blob: async () => { throw new Error('rig: body unreadable'); } }; return new Response(goodBody2); } // census + existing-check reads reject; the tiles read succeeds
+    if (u === known) return new Response(new Blob([new Uint8Array(600).fill(1)]));
+    return undefined; };
+  const healed2 = await run();
+  assert.equal(healed2.ok, true, 'one unreadable entry does not abort the migration: ' + JSON.stringify(healed2));
+  assert.deepEqual(puts2, [BAD2], 'the unreadable entry was replaced from the browsing cache: ' + JSON.stringify(puts2));
+  console.log('PASS: migration judges an unreadable body instead of aborting');
+}
+
 const packState = extractFn(a, 'async function packState(');
 const bodyIsHtml = extractFn(a, 'async function bodyIsHtml(');
 const status = a.slice(a.indexOf('async function renderStatus('), a.indexOf('  // HEALTH - each row')) + '}';

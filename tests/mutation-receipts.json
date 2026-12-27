@@ -11913,6 +11913,18 @@
    "red": "the decodability substitution test fails on the round-12 head (kept 1, missing 0 for an undecodable resident copy); the suite's import worlds also predate the disclosure's menu close",
    "green": "tests/session-integrity.mjs passes in full on the repaired tree",
    "issued": "2026-12-26 repair-plan-1347 receipts refresh 14"
+  },
+  {
+   "id": "repair1347-audit03-migration-historical-r3",
+   "check": "tests/proof/proof-audit-03.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/proof/proof-audit-03.mjs": "ae462f9617c8587b776428f166e8c2db3b5a21f8e74991b51ca7bccb5f518d28"
+   },
+   "mutation": "the current proof file run against the round-15 head (d84fe2a0, fetched from the PR branch)",
+   "red": "the new migration scenario fails on the round-15 head: one unreadable existing body aborts the whole migration ({ok:false, why:'rig: body unreadable'}) before later URLs can heal; the proof also crashes on the original baseline (assessPackBody extraction absent)",
+   "green": "proof-audit-03 passes on the repaired tree, including the unreadable-body scenario (the entry is judged, deleted and replaced; the migration completes)",
+   "issued": "2026-12-26 repair-plan-1347 receipts refresh 15"
   }
  ]
 }

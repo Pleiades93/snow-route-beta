@@ -61,7 +61,9 @@ weight itself persists across presses, and
 replacing one charges only the size delta), and
 migration stops charging for an entry it just deleted;
 an invalid entry whose deletion fails keeps its weight,
-and a backup photo counts as kept on the phone only when
+an unreadable entry is judged and replaced rather than
+aborting the migration, and a backup photo counts as kept
+on the phone only when
 the phone can actually decode it).
 
 CI determinism round (2026-12-26) - Beta 1.346 bounds the

@@ -232,7 +232,9 @@ async function migratePack() { let migRelease = noop; // the move, honestly: onl
     lsDel(PACKSIZE_KEY); // the heal replaces bodies from here: the persisted map must not outlive a termination mid-heal
     for (const u of list) { // presence is not possession: an entry counts only when the shared assessment calls it usable
       const existing = await oc.match(u);
-      if (existing && (await assessPackBody(u, await existing.blob())) === 'usable') continue;
+      let existingUsable = false;
+      if (existing) { try { existingUsable = (await assessPackBody(u, await existing.blob())) === 'usable'; } catch (e) { existingUsable = false; } } // an unreadable body is judged like any invalid one, never an abort
+      if (existingUsable) continue;
       if (existing) { try { await oc.delete(u); } catch (e) {} const exSz = sizeMap.get(hrefOf(u)); if (exSz !== undefined) migBytes -= exSz;
         liveUrls.delete(hrefOf(u)); sizeMap.delete(hrefOf(u)); } // an invalid entry is removed before its replacement is judged, and its weight leaves the budget with it
       const hit = await tc.match(u);
