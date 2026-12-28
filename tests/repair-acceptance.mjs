@@ -862,7 +862,13 @@ function makePhotosWorld(shared, shouldFault) {
       if (plan.photos && plan.photos.size) {
       ${seg('app4', 'for (const [pid, pblob] of plan.photos) {', 'const rollback = ')}
       return { phFailed, lateRemap }; };
-    return { del: deleteLivePhoto, recover: recoverPhotoOps, reclaim: runPhotoReclaim, LS, phDelCalls, stage: stageBlock, setDecodeHook: fn => { decodeHook = fn; },
+    const revalBlock = async plan => { let aborted = false;
+      const abortRestoreWithPacks = async () => { aborted = true; };
+      await (async () => {
+      ${seg('app4', 'if ((plan.photos && plan.photos.size) || (plan.reusedPhotos && plan.reusedPhotos.size)) {', 'if (scopeMoved())')}
+      })();
+      return { aborted }; };
+    return { del: deleteLivePhoto, recover: recoverPhotoOps, reclaim: runPhotoReclaim, LS, phDelCalls, stage: stageBlock, reval: revalBlock, setDecodeHook: fn => { decodeHook = fn; },
       packs: ROUTE_PACKS, setRefreshHook: fn => { refreshHook = fn; }, setPhDelHook: fn => { phDelHook = fn; }, setPhGuardHook: fn => { phGuardHook = fn; },
       setStoreComplete: v => { upStoreComplete = v; },
       setNotes: o => { notes = o; }, getNotes: () => notes };
@@ -1055,6 +1061,23 @@ test('P1.4b a same-size replacement during the decode is a different occupant: i
   const nid = r.lateRemap.get('rec2');
   assert.ok(nid && nid !== 'rec2', 'the recovery copy remapped to a fresh id');
   assert.equal(await shared.photoStore.get(nid).text(), 'recovered-12');
+});
+
+test('P1.5 a reused photo replaced by different bytes mid-restore refuses the commit: presence is not identity', async () => {
+  const { shared, w } = seededPhotos(() => () => false);
+  shared.photoStore.set('ru1', new Blob(['other-bytes'])); // another tab reclaimed the id and restored a different image under it
+  const plan = { photos: null, reusedPhotos: new Map([['ru1', new Blob(['backup-bytes'])]]) };
+  const r = await w.reval(plan);
+  assert.equal(r.aborted, true, 'the restore stops before committing references against the wrong image');
+  assert.equal(await shared.photoStore.get('ru1').text(), 'other-bytes', 'the resident image is untouched: refusal, not overwrite');
+  const s2 = seededPhotos(() => () => false);
+  s2.shared.photoStore.set('ru1', new Blob(['backup-bytes'])); // the resident copy still holds the planned bytes
+  const r2 = await s2.w.reval(plan);
+  assert.equal(r2.aborted, false, 'identical resident bytes commit as planned');
+  const s3 = seededPhotos(() => () => false); // the reused file was swept entirely: it re-stages from the kept member
+  const r3 = await s3.w.reval(plan);
+  assert.equal(r3.aborted, false, 'a swept reused file re-stages and commits');
+  assert.equal(await s3.shared.photoStore.get('ru1').text(), 'backup-bytes');
 });
 
 test('P2.4 the sweep refreshes the route inventory first: a route created after boot keeps its photos', async () => {

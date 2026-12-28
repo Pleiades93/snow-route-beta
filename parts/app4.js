@@ -905,7 +905,7 @@ const RESTORE = {
       if (plan.photos) for (const [pid, pblob] of plan.photos) { const rec = await phGet(pid);
         if (!photoRecordUsable(rec)) { const okW = await restageBeside(pid, pblob); if (!okW) phGone++; } }
       if (plan.reusedPhotos) for (const [pid, pblob] of plan.reusedPhotos) { const rec = await phGet(pid);
-        if (!photoRecordUsable(rec)) { const okW = await restageBeside(pid, pblob); // a reused file swept mid-restore is re-staged from the member the planner kept
+        if (!photoRecordUsable(rec) || !(await blobsEqual(/** @type {any} */ (rec).blob, pblob))) { const okW = await restageBeside(pid, pblob); // a reused file swept - or replaced by different bytes - mid-restore is judged by the member the planner kept
           if (!okW) phGone++; } }
       if (phGone) { await abortRestoreWithPacks('A photo could not be saved, so the restore stopped before changing anything'); return; }
     }

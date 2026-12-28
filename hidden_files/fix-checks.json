@@ -4,12 +4,12 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "35fdbfc0b4306b590e2aa7145a38c7f7b3d4b1286263c60e523c5e50393d41ac",
+  "subset_sha256": "d70b993a8806e9a1f847a73322a04260004af333525e9b3d181159cf62f8f8b2",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "included": 2210
+   "included": 2211
   }
  },
  "checks": [
@@ -19782,6 +19782,15 @@
    "fix_id": "repair-plan-1347-rework3",
    "id": "repair1347-derived-sorted-order",
    "pattern": "done is the sorted canon",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-28",
+   "file": "parts/app4.js",
+   "fix": "Beta 1.347 rework 3g (Codex re-review of eb353aa3): the restore commit's revalidation compares a reused photo's resident bytes with the planner's retained bytes; different bytes refuse the restore instead of committing references against the wrong image.",
+   "fix_id": "repair-plan-1347-rework3",
+   "id": "repair1347-reused-byte-recheck",
+   "pattern": "replaced by different bytes",
    "type": "grep_present"
   }
  ]
