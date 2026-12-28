@@ -209,9 +209,9 @@ async function photoBlobUsable(blob) { // a member counts only as a non-empty fi
 /** @param {Blob} a @param {Blob} b @returns {Promise<boolean>} */
 async function blobsEqual(a, b) { // byte identity decides reuse: same size alone proves nothing
   if (a.size !== b.size) return false;
-  const x = new Uint8Array(await a.arrayBuffer()), y = new Uint8Array(await b.arrayBuffer());
-  for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return false;
-  return true;
+  try { const x = new Uint8Array(await a.arrayBuffer()), y = new Uint8Array(await b.arrayBuffer());
+    for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return false;
+    return true; } catch (e) { return false; } // unreadable bytes are not identical bytes: the caller takes its normal path
 }
 /** @param {Blob} blob @returns {Promise<string|null>} */
 async function stageFreshPhoto(blob) { // a fresh id, reserved create-only: an occupied mint is re-rolled, never overwritten

@@ -4,12 +4,12 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "a02b682b6772bfd49aade7df170213c5331a12c2483db51f5100e1322977b223",
+  "subset_sha256": "7b50a6285dec381715a45c7ae1f370b74df8f0d03de465dbf2c105d4687eb266",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "included": 2213
+   "included": 2217
   }
  },
  "checks": [
@@ -19626,10 +19626,10 @@
   {
    "added": "2026-12-27",
    "file": "parts/app1.js",
-   "fix": "Rework 2 (Codex P2 on PR #386 head 67e16ea4): when a save's notes write lands but a later field or the revision write fails, slotBaseNotes adopts the landed notes on the failure exits too - otherwise the retry's per-street conflict judgement treats the session's own landed note as a conflicting foreign edit after another session's disjoint save.",
+   "fix": "Rework 2 (Codex P2 on PR #386 head 67e16ea4): when a save's notes write lands but a later field or the revision write fails, slotBaseNotes adopts the landed notes on the failure exits too - otherwise the retry's per-street conflict judgement treats the session's own landed note as a conflicting foreign edit after another session's disjoint save. SUPERSEDED IN PART by rework 3i (Codex P2 5076795244): advancing the baseline itself lost the edit when another tab overwrote the street first; the landed notes are now tracked as slotUnackedNotes and judged as this session's own in merges, which keeps this probe's solo-retry case (R1.19) and the two-tab case (R1.31).",
    "fix_id": "repair-plan-1347-rework2",
    "id": "repair1347-rework2-partial-save-notes-baseline",
-   "pattern": "the notes baseline follows its landed write",
+   "pattern": "slotUnackedNotes = parseJ(notesSer",
    "type": "grep_present"
   },
   {
@@ -19810,6 +19810,42 @@
    "id": "repair1347-unreadable-occupant-fails-write",
    "pattern": "an unreadable occupant fails the write",
    "type": "grep_present"
+  },
+  {
+   "added": "2026-12-28",
+   "file": "parts/app1.js",
+   "fix": "Beta 1.347 rework 3i (Codex review of d71b3895 plus the missed ca3cd1c8 thread): coverage canon applies the loader's sanitization, unacknowledged note commits stay visible to merge conflict detection, blobsEqual returns false for unreadable bytes, canonPiecesList's unreachable object branch is deleted, and slotBoardMoved's prune line no longer leads with a type annotation.",
+   "fix_id": "repair-plan-1347-rework3",
+   "id": "repair1347-cov-loader-sanitized",
+   "pattern": "i < SAMPLES[k].length",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-28",
+   "file": "parts/app1.js",
+   "fix": "Beta 1.347 rework 3i (Codex review of d71b3895 plus the missed ca3cd1c8 thread): coverage canon applies the loader's sanitization, unacknowledged note commits stay visible to merge conflict detection, blobsEqual returns false for unreadable bytes, canonPiecesList's unreachable object branch is deleted, and slotBoardMoved's prune line no longer leads with a type annotation.",
+   "fix_id": "repair-plan-1347-rework3",
+   "id": "repair1347-unacked-notes-tracked",
+   "pattern": "slotUnackedNotes",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-28",
+   "file": "parts/app4.js",
+   "fix": "Beta 1.347 rework 3i (Codex review of d71b3895 plus the missed ca3cd1c8 thread): coverage canon applies the loader's sanitization, unacknowledged note commits stay visible to merge conflict detection, blobsEqual returns false for unreadable bytes, canonPiecesList's unreachable object branch is deleted, and slotBoardMoved's prune line no longer leads with a type annotation.",
+   "fix_id": "repair-plan-1347-rework3",
+   "id": "repair1347-blobsequal-unreadable-false",
+   "pattern": "unreadable bytes are not identical bytes",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-28",
+   "file": "parts/app1.js",
+   "fix": "Beta 1.347 rework 3i (Codex review of d71b3895 plus the missed ca3cd1c8 thread): coverage canon applies the loader's sanitization, unacknowledged note commits stay visible to merge conflict detection, blobsEqual returns false for unreadable bytes, canonPiecesList's unreachable object branch is deleted, and slotBoardMoved's prune line no longer leads with a type annotation.",
+   "fix_id": "repair-plan-1347-rework3",
+   "id": "repair1347-pieces-no-object-branch",
+   "pattern": "i < count) out[i] = (raw[k] === 1",
+   "type": "grep_absent"
   }
  ]
 }

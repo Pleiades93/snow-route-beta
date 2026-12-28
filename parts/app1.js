@@ -871,6 +871,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 /** @returns {string} */ function serialiseNotes() { return JSON.stringify({ ...notesAside, ...notes }); }
 let slotRevSeen = 0; // the revision this session loaded: saveAll writes only on top of it
 /** @type {Record<string,any>} */ let slotBaseNotes = {}; // the load-time notes: the merge base for conflicts
+/** @type {Record<string,any>|null} */ let slotUnackedNotes = null; // notes this session landed without the revision that acknowledges them
 /** @type {Record<string,string|null>|null} */ let slotBaseBoard = null; // the load-time board strings: any movement is a conflict
 /** @param {any} v @returns {boolean} */
 function boardContentEmpty(v) { // a board value carrying no mark, time or coverage: absent and materialized-empty are the same board
@@ -884,8 +885,6 @@ function canonPiecesList(raw, count) { // a pieces list in canonical form, bound
   /** @type {number[]} */
   const out = [];
   if (Array.isArray(raw)) { const n = Math.min(raw.length, count); for (let i = 0; i < n; i++) out[i] = (raw[i] === 1 || raw[i] === 2 || raw[i] === 3) ? raw[i] : 0; }
-  else if (raw && typeof raw === 'object') { for (const k of Object.keys(raw)) { const i = Number(k); if (Number.isInteger(i) && i >= 0 && i < count) out[i] = (raw[k] === 1 || raw[k] === 2 || raw[k] === 3) ? raw[k] : 0; } }
-  for (let i = 0; i < out.length; i++) if (out[i] === undefined) out[i] = 0;
   while (out.length && out[out.length - 1] === 0) out.pop();
   return out;
 }
@@ -905,7 +904,7 @@ function canonBoardVal(key, v) { // one stored board field in canonical form: re
     /** @type {Record<string, *>} */ const o = {}; for (const k of Object.keys(v).sort()) o[k] = v[k]; return o; }
   if (key === 'cov') { if (!v || typeof v !== 'object' || Array.isArray(v)) return {};
     /** @type {Record<string, *>} */ const o = {};
-    for (const k of Object.keys(v).sort()) if (Array.isArray(v[k])) o[k] = [...new Set(v[k])].sort(cmpAsc);
+    for (const k of Object.keys(v).sort()) if (SAMPLES[k] && Array.isArray(v[k])) { const f = [...new Set(v[k].filter((/** @type {*} */ i) => Number.isInteger(i) && i >= 0 && i < SAMPLES[k].length))].sort(cmpAsc); if (f.length) o[k] = f; }
     return o; }
   return {}; // sides have their own canonicalizer (sidesCanon): no other key reaches this function
 }
@@ -958,8 +957,7 @@ function slotBoardMoved() { // the stored board's CONTENT no longer matches this
   const curDone = doneOf(cur), baseDone = doneOf(base);
   if (JSON.stringify(curDone) !== JSON.stringify(baseDone)) return true;
   for (const k of /** @type {('times'|'via')[]} */ (['times', 'via'])) {
-    const prune = (/** @type {string|null} */ raw, /** @type {string[]} */ keep) => { const o = canonBoardVal(k, parseJ(raw, null));
-      /** @type {Record<string, *>} */ const p = {}; for (const n of keep) if (n in o) p[n] = o[n]; return p; };
+    const prune = (/** @type {string|null} */ raw, /** @type {string[]} */ keep) => { const o = canonBoardVal(k, parseJ(raw, null)), p = /** @type {Record<string, *>} */ ({}); for (const n of keep) if (n in o) p[n] = o[n]; return p; };
     if (JSON.stringify(prune(lsGet(LS[k]), curDone)) !== JSON.stringify(prune(slotBaseBoard[k], baseDone))) return true; }
   return !boardStrEqual(lsGet(LS.cov), slotBaseBoard.cov, 'cov');
 }
@@ -970,7 +968,7 @@ function slotRevisionMoved() { // the stored revision no longer matches this ses
   return (rv === null ? 0 : (+rv || 0)) !== slotRevSeen;
 }
 /** @returns {void} */ function captureSlotBase() { // the conflict baseline, taken where the slot was just read whole
-  const rv = lsGet(LS.rev); slotRevSeen = rv === null ? 0 : (+rv || 0);
+  const rv = lsGet(LS.rev); slotRevSeen = rv === null ? 0 : (+rv || 0); slotUnackedNotes = null;
   const nb = parseJ(lsGet(LS.notes), {}); slotBaseNotes = (nb && typeof nb === 'object' && !Array.isArray(nb)) ? nb : {};
   slotBaseBoard = { done: lsGet(LS.done), times: lsGet(LS.times), sides: lsGet(LS.sides), via: lsGet(LS.via), cov: lsGet(LS.cov) };
 }
@@ -993,7 +991,9 @@ function slotRevisionMoved() { // the stored revision no longer matches this ses
     if (!storedNotes || typeof storedNotes !== 'object' || Array.isArray(storedNotes) || boardMoved) { quarantineNoteDrafts(mine); return storeFail('Changed in another tab. Reopen the route', false); }
     const streets = new Set([...Object.keys(slotBaseNotes), ...Object.keys(storedNotes), ...Object.keys(mine)]);
     const changedStored = new Set(), changedMine = new Set();
-    for (const n of streets) { if (JSON.stringify(slotBaseNotes[n]) !== JSON.stringify(storedNotes[n])) changedStored.add(n); if (JSON.stringify(slotBaseNotes[n]) !== JSON.stringify(mine[n])) changedMine.add(n); }
+    // a street still holding this session's unacknowledged commit is judged from that commit, not the older base
+    for (const n of streets) { const b = (slotUnackedNotes && JSON.stringify(storedNotes[n]) === JSON.stringify(slotUnackedNotes[n])) ? slotUnackedNotes[n] : slotBaseNotes[n];
+      if (JSON.stringify(b) !== JSON.stringify(storedNotes[n])) changedStored.add(n); if (JSON.stringify(b) !== JSON.stringify(mine[n])) changedMine.add(n); }
     for (const n of changedStored) if (changedMine.has(n)) { quarantineNoteDrafts(mine); return storeFail('Changed in another tab. Reopen the route', false); } // both sessions touched one street: no silent last-writer loss
     for (const n of changedStored) { // disjoint: the other session's streets join memory, this session's write then carries both
       if (storedNotes[n] === undefined) { delete notes[n]; delete notesAside[n]; }
@@ -1018,13 +1018,13 @@ function slotRevisionMoved() { // the stored revision no longer matches this ses
   if (failedKey) { markDirty('primary');
     if (slotBaseBoard) { for (const k of /** @type {('done'|'times'|'sides'|'via'|'cov')[]} */ (['done', 'times', 'sides', 'via', 'cov'])) { const v = lsGet(LS[k]);
       if (v === ser[k]) slotBaseBoard[k] = v; } } // the fields this save DID land join the baseline: a retry must not read them as another tab's change
-    if (notesLanded) slotBaseNotes = parseJ(notesSer, {}); // the notes baseline follows its landed write on the failure exits too
+    if (notesLanded) slotUnackedNotes = parseJ(notesSer, {}); // the notes landed unacknowledged: a later merge must still read them as this session's own
     return storeFail(failedKey, true); }
   if (!lsSet(LS.rev, String(storedRev + 1))) { markDirty('primary');
     if (slotBaseBoard) slotBaseBoard = { done: ser.done, times: ser.times, sides: ser.sides, via: ser.via, cov: ser.cov }; // every field landed; only the counter failed - the baseline follows the fields
-    if (notesLanded) slotBaseNotes = parseJ(notesSer, {});
+    if (notesLanded) slotUnackedNotes = parseJ(notesSer, {});
     return storeFail('rev', true); } // the commit is incomplete until the counter lands: success without it disarms every other tab's conflict detection
-  slotRevSeen = storedRev + 1;
+  slotRevSeen = storedRev + 1; slotUnackedNotes = null;
   markClean('primary');
   slotBaseNotes = parseJ(notesSer, {});
   slotBaseBoard = { done: ser.done, times: ser.times, sides: ser.sides, via: ser.via, cov: ser.cov }; // the baseline follows the write: the next conflict judges from what this session landed

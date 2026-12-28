@@ -154,6 +154,7 @@ function makeRoutesWorld(shared = {}, opts = {}) {
     const window = {};
     let notes = {}, notesAside = {};
     const STREETNAMES = ${geoLit};
+    const SAMPLES = Object.fromEntries(STREETNAMES.map(n => [n, [0, 0]])); // two coverage samples per street, matching the stub geometry's part counts
     let loadInGen = 0; const map = null;
     const staleRefreshTried = new Set();
     let runStart = 0, watchId = null, gpsFromRun = false;
@@ -820,11 +821,17 @@ function makePhotosWorld(shared, shouldFault) {
       const mkReq = result => { txs.pending++; const req = { result };
         queueMicrotask(() => { if (req.onsuccess) req.onsuccess(); txs.pending--; queueMicrotask(settle); });
         return req; };
+      const mkPutReq = rec => { // a real put snapshots the blob's bytes: an unreadable blob fails the request
+        if (!rec.blob || typeof rec.blob.arrayBuffer !== 'function') { photoStore.set(rec.id, rec.blob); return mkReq(rec.id); }
+        txs.pending++; const req = { result: rec.id };
+        rec.blob.arrayBuffer().then(() => { photoStore.set(rec.id, rec.blob); if (req.onsuccess) req.onsuccess(); txs.pending--; queueMicrotask(settle); },
+          () => { store.__fail = true; if (req.onerror) req.onerror(); txs.pending--; queueMicrotask(settle); });
+        return req; };
       const store = { __fail: false,
         get: id => mkReq(photoStore.has(id) ? { id, blob: photoStore.get(id) } : undefined),
         getAll: () => mkReq([...photoStore.entries()].map(([id, blob]) => ({ id, blob }))),
-        put: rec => { photoStore.set(rec.id, rec.blob); return mkReq(rec.id); },
-        add: rec => { if (photoStore.has(rec.id)) { store.__fail = true; return mkReq(undefined); } photoStore.set(rec.id, rec.blob); return mkReq(rec.id); },
+        put: rec => mkPutReq(rec),
+        add: rec => { if (photoStore.has(rec.id)) { store.__fail = true; return mkReq(undefined); } return mkPutReq(rec); },
         delete: id => { phDelCalls.push(id); if (phDelHook) phDelHook(id); photoStore.delete(id); return mkReq(undefined); } };
       queueMicrotask(settle);
       return tx; } };
@@ -1472,6 +1479,57 @@ test('R1.29 completion metadata compares as the loader derives it: materializing
   assert.equal(ra.ok, true, 'the disjoint note edit merges: both tabs loaded the same completed board');
 });
 
+test('R1.30 coverage compares as the loader sanitizes it: materializing bounded indexes is not a board change', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const rk = makeRoutesWorld().LS;
+  const seedNotes = { 'Main St': [{ k: 'note', at: '2026-12-20T00:00:00.000Z', text: 'base main' }] };
+  shared.slots.set(rk.notes, JSON.stringify(seedNotes));
+  shared.slots.set(rk.done, '[]'); shared.slots.set(rk.times, '{}'); shared.slots.set(rk.via, '{}'); shared.slots.set(rk.sides, '{}');
+  shared.slots.set(rk.cov, JSON.stringify({ 'Main St': [-1, 0, 999] })); // an imported record the loader bounds to [0]
+  const pack = { ...structuredClone(OLD_PACK), gen: 'g1' };
+  shared.routes.push(pack);
+  const A = makeRoutesWorld(shared), B = makeRoutesWorld(shared);
+  A.setActive(pack, true); B.setActive(pack, true);
+  A.setSessionNotes(structuredClone(seedNotes)); B.setSessionNotes(structuredClone(seedNotes));
+  A.captureSlotBase(); B.captureSlotBase();
+  const boardSer = { done: '[]', times: '{}', via: '{}', sides: '{}', cov: JSON.stringify({ 'Main St': [0] }) };
+  B.hook.boardSer = { ...boardSer }; // the first tab's save materializes the sanitized coverage
+  const rb = B.setNote('Main St', 'B edit');
+  assert.equal(rb.ok, true, 'the first tab\'s note save lands (revision 1)');
+  A.hook.boardSer = { ...boardSer };
+  const ra = A.setNote('Side St', 'A edit');
+  assert.equal(ra.ok, true, 'the disjoint note edit merges: both tabs loaded the same sanitized coverage');
+});
+
+test('R1.31 an unacknowledged note commit survives another tab\'s overwrite of the same street', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const rk = makeRoutesWorld().LS;
+  const seedNotes = { 'Main St': [{ k: 'note', at: '2026-12-20T00:00:00.000Z', text: 'base main' }], 'Second St': [{ k: 'note', at: '2026-12-20T00:00:00.000Z', text: 'base second' }] };
+  shared.slots.set(rk.notes, JSON.stringify(seedNotes));
+  const board0 = { done: '{"a":1}', times: '{"a":2}', sides: '{"a":3}', via: '{"a":4}', cov: '{"a":5}' };
+  for (const k of ['done', 'times', 'sides', 'via', 'cov']) shared.slots.set(rk[k], board0[k]);
+  const pack = { ...structuredClone(OLD_PACK), gen: 'g1' };
+  shared.routes.push(pack);
+  const A = makeRoutesWorld(shared), B = makeRoutesWorld(shared);
+  A.setActive(pack, true); B.setActive(pack, true);
+  A.setSessionNotes(structuredClone(seedNotes)); B.setSessionNotes(structuredClone(seedNotes));
+  A.captureSlotBase(); B.captureSlotBase(); // both sessions open before the failure
+  A.hook.boardSer = { ...board0 };
+  A.hook.failKeys = new Set([rk.rev]); // A's notes land; the revision that would announce them fails
+  const r1 = A.setNote('Main St', 'A main edit');
+  assert.equal(r1.ok, false, 'the first save reports the revision failure');
+  A.hook.failKeys = null;
+  B.hook.boardSer = { ...board0 };
+  const rb = B.setNote('Second St', 'B second edit'); // B's save carries B's stale Main note back over A's landed edit
+  assert.equal(rb.ok, true, 'the second tab\'s save lands (revision 1)');
+  A.hook.boardSer = { ...board0 };
+  const r2 = A.saveAll();
+  assert.equal(r2.ok, true, 'A\'s retry merges instead of adopting the overwrite');
+  const final = JSON.parse(shared.slots.get(rk.notes));
+  assert.equal(final['Main St'][0].text, 'A main edit', 'the unacknowledged edit is preserved through the merge');
+  assert.equal(final['Second St'][0].text, 'B second edit', 'the other tab\'s disjoint edit joins it');
+});
+
 test('P1.6 an occupant whose bytes cannot be read fails the staging write, never the restore itself', async () => {
   const { shared, w } = seededPhotos(() => () => false);
   const unreadable = { size: 12, type: '', text: async () => 'broken-bytes',
@@ -1481,6 +1539,18 @@ test('P1.6 an occupant whose bytes cannot be read fails the staging write, never
   const r = await w.stage(plan, {}); // must resolve, not reject: an escaping rejection would leave the restore fenced
   assert.equal(r.phFailed, 1, 'the staging reports the failed write through its normal channel');
   assert.equal(shared.photoStore.get('rec9'), unreadable, 'the occupant is untouched');
+});
+
+test('P1.7 a reused photo whose backup bytes cannot be read refuses the restore instead of escaping it', async () => {
+  const shared = { slots: new Map(), banners: [], photoStore: new Map() };
+  const w = makePhotosWorld(shared, () => false);
+  shared.photoStore.set('rec1', new Blob(['resident-bytes!']));
+  const unreadable = { size: 15, type: '', arrayBuffer: async () => { throw new Error('NotReadableError'); } };
+  const plan = { photos: null, reusedPhotos: new Map([['rec1', unreadable]]) };
+  const r = await w.reval(plan); // must resolve, not reject: an escaping rejection would leave the restore fenced
+  assert.equal(r.aborted, true, 'the restore refuses: reuse was never proven and the unreadable member cannot be staged');
+  assert.equal(await shared.photoStore.get('rec1').text(), 'resident-bytes!', 'the resident photo is untouched');
+  assert.equal(shared.photoStore.size, 1, 'nothing was staged over or beside it');
 });
 
 test('P2.7 a reference committed inside the deletion wait keeps its file: the guard is judged with the database in hand', async () => {
