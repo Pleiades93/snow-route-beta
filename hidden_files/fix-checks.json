@@ -4,12 +4,12 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "7b50a6285dec381715a45c7ae1f370b74df8f0d03de465dbf2c105d4687eb266",
+  "subset_sha256": "7034586fab5ec5487e1799814d4a134445ae3fe7f135ea78e5083e85c8cf5b49",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "included": 2217
+   "included": 2219
   }
  },
  "checks": [
@@ -19617,10 +19617,10 @@
   {
    "added": "2026-12-27",
    "file": "parts/app1.js",
-   "fix": "Rework 2 (Codex P2 on PR #386 head fede4cb5): a partially failed saveAll adopts the board fields it did land into slotBaseBoard (and all of them when only the revision write fails) - otherwise another session's disjoint note save makes the retry read its own writes as a foreign board change and refuse every later save.",
+   "fix": "Rework 2 (Codex P2 on PR #386 head fede4cb5): a partially failed saveAll adopts the board fields it did land into slotBaseBoard (and all of them when only the revision write fails) - otherwise another session's disjoint note save makes the retry read its own writes as a foreign board change and refuse every later save. SUPERSEDED IN PART by rework 3k (Codex P2 5078216156): adopting the landed fields into the baseline lost them when another tab overwrote the board first; the landed fields are now tracked as slotUnackedBoard and judged as this session's own commit, which keeps this probe's retry case and the two-tab case (R1.32).",
    "fix_id": "repair-plan-1347-rework2",
    "id": "repair1347-rework2-partial-save-baseline",
-   "pattern": "the fields this save DID land join the baseline",
+   "pattern": "slotUnackedBoard = { done: ser.done",
    "type": "grep_present"
   },
   {
@@ -19846,6 +19846,24 @@
    "id": "repair1347-pieces-no-object-branch",
    "pattern": "i < count) out[i] = (raw[k] === 1",
    "type": "grep_absent"
+  },
+  {
+   "added": "2026-12-28",
+   "file": "parts/app1.js",
+   "fix": "Beta 1.347 rework 3k (Codex review of 62499794): landed-but-unacknowledged board fields are tracked as slotUnackedBoard and judged like the unacknowledged notes (the baseline no longer adopts them), and the restore revalidation's staged-photo arm checks byte identity like the reused arm.",
+   "fix_id": "repair-plan-1347-rework3",
+   "id": "repair1347-unacked-board-tracked",
+   "pattern": "slotUnackedBoard",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-28",
+   "file": "parts/app4.js",
+   "fix": "Beta 1.347 rework 3k (Codex review of 62499794): landed-but-unacknowledged board fields are tracked as slotUnackedBoard and judged like the unacknowledged notes (the baseline no longer adopts them), and the restore revalidation's staged-photo arm checks byte identity like the reused arm.",
+   "fix_id": "repair-plan-1347-rework3",
+   "id": "repair1347-staged-bytes-rechecked",
+   "pattern": "if (!photoRecordUsable(rec) || !(await blobsEqual(/** @type {any} */ (rec).blob, pblob))) { const okW = await restageBeside(pid, pblob); if (!okW) phGone++; } }",
+   "type": "grep_present"
   }
  ]
 }

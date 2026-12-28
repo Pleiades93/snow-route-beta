@@ -1530,6 +1530,35 @@ test('R1.31 an unacknowledged note commit survives another tab\'s overwrite of t
   assert.equal(final['Second St'][0].text, 'B second edit', 'the other tab\'s disjoint edit joins it');
 });
 
+test('R1.32 an unacknowledged board commit survives another tab\'s stale-board overwrite', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const rk = makeRoutesWorld().LS;
+  const seedNotes = { 'Main St': [{ k: 'note', at: '2026-12-20T00:00:00.000Z', text: 'base main' }] };
+  shared.slots.set(rk.notes, JSON.stringify(seedNotes));
+  const board0 = { done: '[]', times: '{}', sides: '{}', via: '{}', cov: '{}' };
+  for (const k of ['done', 'times', 'sides', 'via', 'cov']) shared.slots.set(rk[k], board0[k]);
+  const pack = { ...structuredClone(OLD_PACK), gen: 'g1' };
+  shared.routes.push(pack);
+  const A = makeRoutesWorld(shared), B = makeRoutesWorld(shared);
+  A.setActive(pack, true); B.setActive(pack, true);
+  A.setSessionNotes(structuredClone(seedNotes)); B.setSessionNotes(structuredClone(seedNotes));
+  A.captureSlotBase(); B.captureSlotBase(); // both sessions open before the failure
+  const marked = { ...board0, sides: JSON.stringify({ p: { 'Main St': [1, 0] }, t: {} }) };
+  A.hook.boardSer = { ...marked };
+  A.hook.failKeys = new Set([rk.rev]); // A's board fields land; the revision that would announce them fails
+  const r1 = A.saveAll();
+  assert.equal(r1.ok, false, 'the first save reports the revision failure');
+  A.hook.failKeys = null;
+  B.hook.boardSer = { ...board0 }; // B's note-only save carries B's stale board back over A's marks
+  const rb = B.setNote('Main St', 'B note edit');
+  assert.equal(rb.ok, true, 'the second tab\'s save lands (revision 1)');
+  assert.equal(shared.slots.get(rk.sides), '{}', 'the stale board overwrote the marks in storage');
+  A.hook.boardSer = { ...marked };
+  const r2 = A.saveAll();
+  assert.equal(r2.ok, true, 'A\'s retry is not refused: the stored board is the shared base its commit built on');
+  assert.equal(shared.slots.get(rk.sides), marked.sides, 'the unacknowledged marks are re-asserted by the retry');
+});
+
 test('P1.6 an occupant whose bytes cannot be read fails the staging write, never the restore itself', async () => {
   const { shared, w } = seededPhotos(() => () => false);
   const unreadable = { size: 12, type: '', text: async () => 'broken-bytes',
@@ -1551,6 +1580,16 @@ test('P1.7 a reused photo whose backup bytes cannot be read refuses the restore 
   assert.equal(r.aborted, true, 'the restore refuses: reuse was never proven and the unreadable member cannot be staged');
   assert.equal(await shared.photoStore.get('rec1').text(), 'resident-bytes!', 'the resident photo is untouched');
   assert.equal(shared.photoStore.size, 1, 'nothing was staged over or beside it');
+});
+
+test('P1.8 a staged photo replaced by different bytes mid-restore refuses the commit: presence is not identity', async () => {
+  const shared = { slots: new Map(), banners: [], photoStore: new Map() };
+  const w = makePhotosWorld(shared, () => false);
+  shared.photoStore.set('rec9', new Blob(['different-byte'])); // reclaimed and occupied by an unrelated image during the wait
+  const plan = { photos: new Map([['rec9', new Blob(['staged-bytes'])]]), reusedPhotos: null };
+  const r = await w.reval(plan);
+  assert.equal(r.aborted, true, 'the restore stops before committing references against the wrong image');
+  assert.equal(await shared.photoStore.get('rec9').text(), 'different-byte', 'the resident image is untouched: refusal, not overwrite');
 });
 
 test('P2.7 a reference committed inside the deletion wait keeps its file: the guard is judged with the database in hand', async () => {

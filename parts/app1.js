@@ -872,6 +872,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 let slotRevSeen = 0; // the revision this session loaded: saveAll writes only on top of it
 /** @type {Record<string,any>} */ let slotBaseNotes = {}; // the load-time notes: the merge base for conflicts
 /** @type {Record<string,any>|null} */ let slotUnackedNotes = null; // notes this session landed without the revision that acknowledges them
+/** @type {Record<string,string|null>|null} */ let slotUnackedBoard = null; // board fields this session landed unacknowledged, judged like the notes
 /** @type {Record<string,string|null>|null} */ let slotBaseBoard = null; // the load-time board strings: any movement is a conflict
 /** @param {any} v @returns {boolean} */
 function boardContentEmpty(v) { // a board value carrying no mark, time or coverage: absent and materialized-empty are the same board
@@ -946,10 +947,10 @@ function boardStrEqual(a, b, key) { if (a === b) return true; const pa = a === n
   if (pa === undefined || pb === undefined || pa === null || pb === null) return false;
   return JSON.stringify(canonBoardVal(key, pa)) === JSON.stringify(canonBoardVal(key, pb)); }
 /** @returns {boolean} */
-function slotBoardMoved() { // the stored board's CONTENT no longer matches this session's baseline: representation alone never moves it
-  if (!slotBaseBoard) return true;
-  const cur = sidesCanon(lsGet(LS.sides), lsGet(LS.done), lsGet(LS.times)), base = sidesCanon(slotBaseBoard.sides, slotBaseBoard.done, slotBaseBoard.times);
-  if (cur === undefined || base === undefined) return lsGet(LS.sides) !== slotBaseBoard.sides;
+/** @param {Record<string,string|null>} baseBoard @returns {boolean} */
+function boardMovedVs(baseBoard) { // the stored board's CONTENT against one candidate baseline: representation alone never moves it
+  const cur = sidesCanon(lsGet(LS.sides), lsGet(LS.done), lsGet(LS.times)), base = sidesCanon(baseBoard.sides, baseBoard.done, baseBoard.times);
+  if (cur === undefined || base === undefined) return lsGet(LS.sides) !== baseBoard.sides;
   if (JSON.stringify(cur) !== JSON.stringify(base)) return true;
   // the loader re-derives completion from the marks and prunes its metadata: compare that board, not the raw fields
   const doneOf = (/** @type {Record<string, *>} */ s) => Object.keys(s).filter(n => { const pc = s[n][0], count = STRETCH[n] ? STRETCH[n].parts.length : 0;
@@ -958,8 +959,14 @@ function slotBoardMoved() { // the stored board's CONTENT no longer matches this
   if (JSON.stringify(curDone) !== JSON.stringify(baseDone)) return true;
   for (const k of /** @type {('times'|'via')[]} */ (['times', 'via'])) {
     const prune = (/** @type {string|null} */ raw, /** @type {string[]} */ keep) => { const o = canonBoardVal(k, parseJ(raw, null)), p = /** @type {Record<string, *>} */ ({}); for (const n of keep) if (n in o) p[n] = o[n]; return p; };
-    if (JSON.stringify(prune(lsGet(LS[k]), curDone)) !== JSON.stringify(prune(slotBaseBoard[k], baseDone))) return true; }
-  return !boardStrEqual(lsGet(LS.cov), slotBaseBoard.cov, 'cov');
+    if (JSON.stringify(prune(lsGet(LS[k]), curDone)) !== JSON.stringify(prune(baseBoard[k], baseDone))) return true; }
+  return !boardStrEqual(lsGet(LS.cov), baseBoard.cov, 'cov');
+}
+/** @returns {boolean} */
+function slotBoardMoved() { // moved against the acknowledged baseline and against this session's unacknowledged commit alike
+  if (!slotBaseBoard) return true;
+  if (!boardMovedVs(slotBaseBoard)) return false;
+  return slotUnackedBoard ? boardMovedVs(slotUnackedBoard) : true;
 }
 /** @returns {boolean} */
 function slotRevisionMoved() { // the stored revision no longer matches this session's baseline: a re-pick must reload
@@ -968,7 +975,7 @@ function slotRevisionMoved() { // the stored revision no longer matches this ses
   return (rv === null ? 0 : (+rv || 0)) !== slotRevSeen;
 }
 /** @returns {void} */ function captureSlotBase() { // the conflict baseline, taken where the slot was just read whole
-  const rv = lsGet(LS.rev); slotRevSeen = rv === null ? 0 : (+rv || 0); slotUnackedNotes = null;
+  const rv = lsGet(LS.rev); slotRevSeen = rv === null ? 0 : (+rv || 0); slotUnackedNotes = null; slotUnackedBoard = null;
   const nb = parseJ(lsGet(LS.notes), {}); slotBaseNotes = (nb && typeof nb === 'object' && !Array.isArray(nb)) ? nb : {};
   slotBaseBoard = { done: lsGet(LS.done), times: lsGet(LS.times), sides: lsGet(LS.sides), via: lsGet(LS.via), cov: lsGet(LS.cov) };
 }
@@ -1016,15 +1023,16 @@ function slotRevisionMoved() { // the stored revision no longer matches this ses
     if (!lsSet(LS.cov, ser.cov) && !failedKey) failedKey = 'coverage';
   }
   if (failedKey) { markDirty('primary');
-    if (slotBaseBoard) { for (const k of /** @type {('done'|'times'|'sides'|'via'|'cov')[]} */ (['done', 'times', 'sides', 'via', 'cov'])) { const v = lsGet(LS[k]);
-      if (v === ser[k]) slotBaseBoard[k] = v; } } // the fields this save DID land join the baseline: a retry must not read them as another tab's change
+    { const un = slotBaseBoard ? { ...slotBaseBoard } : null; // the fields this save DID land form the unacknowledged commit: neither foreign movement nor lost to an overwrite
+      if (un) { for (const k of /** @type {('done'|'times'|'sides'|'via'|'cov')[]} */ (['done', 'times', 'sides', 'via', 'cov'])) { const v = lsGet(LS[k]);
+        if (v === ser[k]) un[k] = v; } slotUnackedBoard = un; } }
     if (notesLanded) slotUnackedNotes = parseJ(notesSer, {}); // the notes landed unacknowledged: a later merge must still read them as this session's own
     return storeFail(failedKey, true); }
   if (!lsSet(LS.rev, String(storedRev + 1))) { markDirty('primary');
-    if (slotBaseBoard) slotBaseBoard = { done: ser.done, times: ser.times, sides: ser.sides, via: ser.via, cov: ser.cov }; // every field landed; only the counter failed - the baseline follows the fields
+    slotUnackedBoard = { done: ser.done, times: ser.times, sides: ser.sides, via: ser.via, cov: ser.cov }; // every field landed; only the counter failed - the commit stands as this session's unacknowledged board
     if (notesLanded) slotUnackedNotes = parseJ(notesSer, {});
     return storeFail('rev', true); } // the commit is incomplete until the counter lands: success without it disarms every other tab's conflict detection
-  slotRevSeen = storedRev + 1; slotUnackedNotes = null;
+  slotRevSeen = storedRev + 1; slotUnackedNotes = null; slotUnackedBoard = null;
   markClean('primary');
   slotBaseNotes = parseJ(notesSer, {});
   slotBaseBoard = { done: ser.done, times: ser.times, sides: ser.sides, via: ser.via, cov: ser.cov }; // the baseline follows the write: the next conflict judges from what this session landed

@@ -903,7 +903,7 @@ const RESTORE = {
         if (r === 'occupied') { const occ = await phGet(pid); return (occ && occ !== UP_READ_FAILED && photoRecordUsable(occ)) ? await blobsEqual(/** @type {any} */ (occ).blob, blob) : false; }
         return false; };
       if (plan.photos) for (const [pid, pblob] of plan.photos) { const rec = await phGet(pid);
-        if (!photoRecordUsable(rec)) { const okW = await restageBeside(pid, pblob); if (!okW) phGone++; } }
+        if (!photoRecordUsable(rec) || !(await blobsEqual(/** @type {any} */ (rec).blob, pblob))) { const okW = await restageBeside(pid, pblob); if (!okW) phGone++; } }
       if (plan.reusedPhotos) for (const [pid, pblob] of plan.reusedPhotos) { const rec = await phGet(pid);
         if (!photoRecordUsable(rec) || !(await blobsEqual(/** @type {any} */ (rec).blob, pblob))) { // swept - or replaced by different bytes: judged by the member the planner kept
           const okW = await restageBeside(pid, pblob); if (!okW) phGone++; } }
