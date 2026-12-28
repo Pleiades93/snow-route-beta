@@ -170,7 +170,7 @@ function makeRoutesWorld(shared = {}, opts = {}) {
     const RUN = { end: noop };
     let trail = [];
     const saveStart = () => ({ ok: true });
-    const markDirty = noop, markClean = noop;
+    const markDirty = k => PERSIST.markDirty(k), markClean = k => PERSIST.markClean(k);
     const upTx = async (mode, f) => {
       let lastKey = null;
       const store = {
@@ -217,6 +217,7 @@ function makeRoutesWorld(shared = {}, opts = {}) {
     ${section('create-packs', 'async function initUserPacks')}
     ${section('create-packs', 'async function refreshPickerFromStore')}
     const TRAIL_FLUSH_MS = 45000, COV_SAVE_MS = 15000, RETRY_MS = 15000;
+    ${section('app1', 'function sanitizePieceTimes(', '\n}')}
     ${seg('app1', 'function serialiseNotes()', '// dirty-flag access')}
     ${extractFn(readFileSync('parts/app1.js', 'utf8'), 'function runTx(')}
     ${extractFn(app3src, 'function finishRun()')}
@@ -471,7 +472,9 @@ test('R1.17 a finish facing a real board conflict stops before its transaction: 
   const rk = makeRoutesWorld().LS;
   const seedNotes = { 'Main St': [{ k: 'note', at: '2026-12-20T00:00:00.000Z', text: 'base main' }] };
   shared.slots.set(rk.notes, JSON.stringify(seedNotes));
-  const board0 = { done: '{"a":1}', times: '{"a":2}', sides: '{"a":3}', via: '{"a":4}', cov: '{"a":5}' };
+  const board0 = { done: '{"a":1}', times: '{"a":2}', via: '{"a":4}', cov: '{"a":5}',
+    sides: JSON.stringify({ p: { 'Main St': [3, 0] }, t: {} }) };
+  const boardMovedSides = JSON.stringify({ p: { 'Main St': [1, 0] }, t: {} });
   for (const k of ['done', 'times', 'sides', 'via', 'cov']) shared.slots.set(rk[k], board0[k]);
   const pack = { ...structuredClone(OLD_PACK), gen: 'g1' };
   shared.routes.push(pack);
@@ -479,7 +482,7 @@ test('R1.17 a finish facing a real board conflict stops before its transaction: 
   A.setActive(pack, true); B.setActive(pack, true);
   A.setSessionNotes(structuredClone(seedNotes)); B.setSessionNotes(structuredClone(seedNotes));
   A.captureSlotBase(); B.captureSlotBase();
-  B.hook.boardSer = { ...board0, sides: '{"a":99}' }; // the other tab moved the board itself, not just notes
+  B.hook.boardSer = { ...board0, sides: boardMovedSides }; // the other tab moved the board itself, not just notes
   const rb = B.setNote('Main St', 'B edit');
   assert.equal(rb.ok, true, 'the other tab\'s board save lands (revision 1)');
   A.hook.boardSer = { ...board0 };
@@ -488,7 +491,7 @@ test('R1.17 a finish facing a real board conflict stops before its transaction: 
   assert.equal(A.banners.some(b => b[0] === 'Finish stopped'), true, 'the finish stops on the conflict');
   assert.ok(shared.slots.get(rk.hist) == null, 'no archive was written');
   assert.ok(shared.slots.get(rk.finclean) == null, 'no cleanup obligation was armed');
-  assert.equal(shared.slots.get(rk.sides), '{"a":99}', 'the other tab\'s board stands untouched');
+  assert.equal(shared.slots.get(rk.sides), boardMovedSides, 'the other tab\'s board stands untouched');
 });
 
 test('R1.18 a partially failed save adopts its landed board fields: the retry does not refuse its own writes', async () => {
@@ -1163,6 +1166,59 @@ test('R1.20 a same-route pick after another tab\'s note save still flushes this 
   assert.equal(rb.ok, true, 'the other tab\'s note save lands (revision 1)');
   A.load('north');
   assert.equal(shared.slots.get(rk.cov), '{"a":6}', 'the buffered coverage landed in the slot before the reload, not discarded with the dirty flags');
+});
+
+test('R1.21 a same-route pick after another tab\'s board change does not flush this session\'s stale coverage over it', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const rk = makeRoutesWorld().LS;
+  const seedNotes = { 'Main St': [{ k: 'note', at: '2026-12-20T00:00:00.000Z', text: 'base main' }] };
+  shared.slots.set(rk.notes, JSON.stringify(seedNotes));
+  const board0 = { done: '{"a":1}', times: '{"a":2}', via: '{"a":4}',
+    sides: JSON.stringify({ p: { 'Main St': [3, 0] }, t: {} }), cov: JSON.stringify({ 'Main St': [0, 1] }) };
+  for (const k of ['done', 'times', 'sides', 'via', 'cov']) shared.slots.set(rk[k], board0[k]);
+  const pack = { ...structuredClone(OLD_PACK), gen: 'g1' };
+  shared.routes.push(pack);
+  const A = makeRoutesWorld(shared), B = makeRoutesWorld(shared);
+  A.setActive(pack, true); B.setActive(pack, true);
+  A.setSessionNotes(structuredClone(seedNotes)); B.setSessionNotes(structuredClone(seedNotes));
+  A.captureSlotBase(); B.captureSlotBase();
+  A.hook.covSer = '{"a":6}'; // this session's buffered coverage, earned against the pre-clear board
+  A.markAux();
+  B.hook.boardSer = { ...board0, sides: JSON.stringify({ p: { 'Main St': [0, 0] }, t: {} }), cov: '{}' }; // the other tab cleared the board: sides zeroed, coverage emptied
+  const rb = B.saveAll();
+  assert.equal(rb.ok, true, 'the other tab\'s board save lands (revision 1)');
+  assert.equal(shared.slots.get(rk.cov), '{}', 'the foreign clear emptied the stored coverage');
+  A.load('north');
+  assert.equal(shared.slots.get(rk.cov), '{}', 'the stale buffered coverage never landed over the cleared board');
+  assert.ok(A.calls.includes('loadRouteState'), 'the pick still reloads the route');
+});
+
+test('R1.22 a board re-serialized in the other representation is not a board change: a disjoint note edit still merges', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const rk = makeRoutesWorld().LS;
+  const seedNotes = { 'Main St': [{ k: 'note', at: '2026-12-20T00:00:00.000Z', text: 'base main' }] };
+  shared.slots.set(rk.notes, JSON.stringify(seedNotes));
+  const ts = '2026-12-20T01:00:00.000Z';
+  // the object form a Clear-then-mark session writes: numeric keys on both maps
+  const objSides = JSON.stringify({ p: { 'Main St': { 0: 3 } }, t: { 'Main St': { 0: [ts, null] } } });
+  // the array form a load-then-save session writes for the same board
+  const arrSides = JSON.stringify({ p: { 'Main St': [3, 0] }, t: { 'Main St': [[ts, null]] } });
+  const board0 = { done: '[]', times: '{}', sides: objSides, via: '{}', cov: '{}' };
+  for (const k of ['done', 'times', 'sides', 'via', 'cov']) shared.slots.set(rk[k], board0[k]);
+  const pack = { ...structuredClone(OLD_PACK), gen: 'g1' };
+  shared.routes.push(pack);
+  const A = makeRoutesWorld(shared), B = makeRoutesWorld(shared);
+  A.setActive(pack, true); B.setActive(pack, true);
+  A.setSessionNotes(structuredClone(seedNotes)); B.setSessionNotes(structuredClone(seedNotes));
+  A.captureSlotBase(); B.captureSlotBase();
+  B.hook.boardSer = { ...board0, sides: arrSides }; // B's note save re-serializes the same board in array form
+  const rb = B.setNote('Main St', 'B edit');
+  assert.equal(rb.ok, true, 'the other tab\'s note save lands (revision 1)');
+  const ra = A.setNote('Side St', 'A edit');
+  assert.equal(ra.ok, true, 'the disjoint note edit merges: the representation change is not a board change');
+  const stored = JSON.parse(shared.slots.get(rk.notes));
+  assert.equal(stored['Main St'].at(-1).text, 'B edit', 'the merge carries the other tab\'s street');
+  assert.equal(stored['Side St'].at(-1).text, 'A edit', 'the merge carries this session\'s street');
 });
 
 test('P2.7 a reference committed inside the deletion wait keeps its file: the guard is judged with the database in hand', async () => {

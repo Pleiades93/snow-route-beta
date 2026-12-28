@@ -4,12 +4,12 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "90259c217ea6ba543c4a151cc5ac3fbe3bba2b14882476a710e96bcfebbcf3a4",
+  "subset_sha256": "8adedce649fa4e97313958304640efbb2d40a8316f11c5da40da464d2041f9bb",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "included": 2199
+   "included": 2204
   }
  },
  "checks": [
@@ -19684,6 +19684,50 @@
    "fix_id": "repair-plan-1347-rework2",
    "id": "repair1347-rework2-animclock-finished",
    "pattern": "x.playState !== 'idle'",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-28",
+   "file": "scripts/codex-bridge.py",
+   "fix": "Codex bridge null-findings fix (Andrew's ruling, 2026-12-28): a clean manual Codex review completes with has_unresolved_findings null, and the bridge passed only on exactly false, so every clean manual review failed the gate closed (PR #386 heads c5d3f82f, 7e6fe807, 59e43073). The bridge now also passes when the field is null AND the bot's clean receipt naming the head SHA is present (clean_receipt_for); null without that receipt still fails closed. Proven on fixtures (selftest 11/11; the old bridge fails exactly the null+receipt shape) and on PR #386's real comments (old fail, new pass).",
+   "fix_id": "codex-bridge-null-findings",
+   "id": "codex-bridge-null-receipt-pass",
+   "pattern": "clean_receipt_for",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-28",
+   "command": "python3 ./scripts/codex-bridge-selftest.py",
+   "fix": "Fixture selftest for the codex bridge verdict (same round as codex-bridge-null-receipt-pass): asserts decide() on 11 synthetic comment sets - false passes, true fails, null+receipt passes, null without receipt fails, receipt for another head or from a non-bot fails, missing/in-progress/older-blob waits. On the pre-fix bridge it fails exactly the null+receipt case.",
+   "fix_id": "codex-bridge-null-findings",
+   "id": "codex-bridge-selftest-shapes",
+   "type": "command_exit0"
+  },
+  {
+   "added": "2026-12-28",
+   "file": "parts/app1.js",
+   "fix": "Beta 1.347 rework 3 (Codex re-review of the bridge-merge head): board conflict detection compares canonical board content, not stored strings, and a genuine board change on a same-route re-pick retires the stale session's buffered coverage before the flush.",
+   "fix_id": "repair-plan-1347-rework3",
+   "id": "repair1347-board-canon",
+   "pattern": "function canonBoardVal(",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-28",
+   "file": "parts/app1.js",
+   "fix": "Beta 1.347 rework 3 (Codex re-review of the bridge-merge head): board conflict detection compares canonical board content, not stored strings, and a genuine board change on a same-route re-pick retires the stale session's buffered coverage before the flush.",
+   "fix_id": "repair-plan-1347-rework3",
+   "id": "repair1347-slot-board-moved",
+   "pattern": "function slotBoardMoved()",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-28",
+   "file": "parts/app5.js",
+   "fix": "Beta 1.347 rework 3 (Codex re-review of the bridge-merge head): board conflict detection compares canonical board content, not stored strings, and a genuine board change on a same-route re-pick retires the stale session's buffered coverage before the flush.",
+   "fix_id": "repair-plan-1347-rework3",
+   "id": "repair1347-repick-cov-retire",
+   "pattern": "slotBoardMoved()) markClean('aux')",
    "type": "grep_present"
   }
  ]

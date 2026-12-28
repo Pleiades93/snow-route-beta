@@ -879,9 +879,52 @@ function boardContentEmpty(v) { // a board value carrying no mark, time or cover
   if (typeof v === 'object') return Object.values(v).every(boardContentEmpty);
   return false;
 }
-/** @param {string|null} a @param {string|null} b @returns {boolean} */
-function boardStrEqual(a, b) { if (a === b) return true; const pa = a === null ? null : parseJ(a, undefined), pb = b === null ? null : parseJ(b, undefined);
-  return boardContentEmpty(pa) && boardContentEmpty(pb); }
+/** @param {*} raw @returns {number[]} */
+function canonPiecesList(raw) { // a pieces list in canonical form: numeric-key objects become arrays, marks clamp, trailing zeros drop
+  /** @type {number[]} */
+  const out = [];
+  if (Array.isArray(raw)) { for (let i = 0; i < raw.length; i++) out[i] = (raw[i] === 1 || raw[i] === 2 || raw[i] === 3) ? raw[i] : 0; }
+  else if (raw && typeof raw === 'object') { for (const k of Object.keys(raw)) { const i = Number(k); if (Number.isInteger(i) && i >= 0) out[i] = (raw[k] === 1 || raw[k] === 2 || raw[k] === 3) ? raw[k] : 0; } }
+  for (let i = 0; i < out.length; i++) if (out[i] === undefined) out[i] = 0;
+  while (out.length && out[out.length - 1] === 0) out.pop();
+  return out;
+}
+/** @param {*} raw @returns {PieceTimePair[]} */
+function canonTimesList(raw) { // a stamp list canonicalized by the loader's own sanitizer, densified, trailing empty pairs dropped
+  let count = 0;
+  if (Array.isArray(raw)) count = raw.length;
+  else if (raw && typeof raw === 'object') { for (const k of Object.keys(raw)) { const i = Number(k); if (Number.isInteger(i) && i >= 0 && i + 1 > count) count = i + 1; } }
+  const pairs = sanitizePieceTimes(raw, count);
+  /** @type {PieceTimePair[]} */
+  const dense = [];
+  for (let i = 0; i < pairs.length; i++) dense[i] = pairs[i] || [null, null];
+  while (dense.length && dense[dense.length - 1][0] === null && dense[dense.length - 1][1] === null) dense.pop();
+  return dense;
+}
+/** @param {string} key @param {*} v @returns {*} */
+function canonBoardVal(key, v) { // one stored board field in canonical form: representation differences (object vs array maps, key order, set order) wash out
+  if (key === 'done') return Array.isArray(v) ? [...new Set(v.filter(x => typeof x === 'string'))].sort() : [];
+  if (key === 'times' || key === 'via') { if (!v || typeof v !== 'object' || Array.isArray(v)) return {};
+    /** @type {Record<string, *>} */ const o = {}; for (const k of Object.keys(v).sort()) o[k] = v[k]; return o; }
+  if (key === 'cov') { if (!v || typeof v !== 'object' || Array.isArray(v)) return {};
+    /** @type {Record<string, *>} */ const o = {};
+    for (const k of Object.keys(v).sort()) if (Array.isArray(v[k])) o[k] = [...new Set(v[k])].sort((x, y) => x - y);
+    return o; }
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return {};
+  const P = (v.p && typeof v.p === 'object') ? v.p : v, T = (v.p && typeof v.p === 'object' && v.t && typeof v.t === 'object') ? v.t : {};
+  /** @type {Record<string, *>} */ const o = {};
+  for (const n of [...new Set([...Object.keys(P), ...Object.keys(T)])].sort()) { const pc = canonPiecesList(P[n]), tc = canonTimesList(T[n]); if (pc.length || tc.length) o[n] = [pc, tc]; }
+  return o;
+}
+/** @param {string|null} a @param {string|null} b @param {string} key @returns {boolean} */
+function boardStrEqual(a, b, key) { if (a === b) return true; const pa = a === null ? null : parseJ(a, undefined), pb = b === null ? null : parseJ(b, undefined);
+  if (boardContentEmpty(pa) && boardContentEmpty(pb)) return true;
+  if (pa === undefined || pb === undefined || pa === null || pb === null) return false;
+  return JSON.stringify(canonBoardVal(key, pa)) === JSON.stringify(canonBoardVal(key, pb)); }
+/** @returns {boolean} */
+function slotBoardMoved() { // the stored board's CONTENT no longer matches this session's baseline: representation alone never moves it
+  return !slotBaseBoard || ['done', 'times', 'sides', 'via', 'cov'].some(k => !boardStrEqual(lsGet(LS[/** @type {'done'|'times'|'sides'|'via'|'cov'} */ (k)]), slotBaseBoard[k], k));
+}
 /** @returns {boolean} */
 function slotRevisionMoved() { // the stored revision no longer matches this session's baseline: a re-pick must reload
   if (!activeRoute) return false;
@@ -907,7 +950,7 @@ function slotRevisionMoved() { // the stored revision no longer matches this ses
   const revRaw = lsGet(LS.rev); const storedRev = revRaw === null ? 0 : (+revRaw || 0);
   if (storedRev !== slotRevSeen) { // written by another session since this one loaded: merge disjoint note edits; refuse concurrent board changes
     const storedNotes = parseJ(lsGet(LS.notes), null);
-    const boardMoved = !slotBaseBoard || ['done', 'times', 'sides', 'via', 'cov'].some(k => !boardStrEqual(lsGet(LS[/** @type {'done'|'times'|'sides'|'via'|'cov'} */ (k)]), slotBaseBoard[k]));
+    const boardMoved = slotBoardMoved();
     const mine = parseJ(serialiseNotes(), {});
     if (!storedNotes || typeof storedNotes !== 'object' || Array.isArray(storedNotes) || boardMoved) { quarantineNoteDrafts(mine); return storeFail('Changed in another tab. Reopen the route', false); }
     const streets = new Set([...Object.keys(slotBaseNotes), ...Object.keys(storedNotes), ...Object.keys(mine)]);

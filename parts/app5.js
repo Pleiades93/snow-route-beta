@@ -478,6 +478,8 @@ function loadRoute(id) {
   const switching = routeLoaded;
   if (switching) {
     collapseNoteEditor(); // an open note draft finalizes against the OUTGOING street first (renderStreets' draft flush, through saveAllWarned)
+    // a genuine board change retires buffered coverage: it was earned against the board that is gone
+    if (!instanceStale && staleReload && slotBoardMoved()) markClean('aux');
     // a superseded instance's pending writes never flush over its records; a mere revision move supersedes nothing
     if (!instanceStale) PERSIST.flush(true); // F2: the outgoing route's pending trail/session/snapshot/start/coverage writes land in ITS slot before LS repoints
     // one verified retry of a failed save before the repoint; a failure is said out loud, never dropped
