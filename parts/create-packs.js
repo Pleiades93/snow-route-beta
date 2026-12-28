@@ -177,6 +177,23 @@ if (w === UP_TX_FAILED) { const back = await phGet(id); return (back && back !==
 const back = await phGet(id);
 return !!back && back !== UP_READ_FAILED && !!back.blob && back.blob.size === blob.size && back.blob.type === blob.type ? true : false;
 } // create-only, verified like phPut: the absence a restore plan judged is re-proven at the write itself
+/** @param {string} id @param {Blob|null} expected @param {Blob} blob @returns {Promise<boolean|'changed'>} */
+async function phReplaceIfSame(id, expected, blob) { const db = await phDb(); if (!db) return false;
+  const verdict = await new Promise(res => { let out = /** @type {boolean|'changed'} */ (false);
+    const fail = () => res(false);
+    try { const tx = db.transaction(PH_IDB_STORE, 'readwrite');
+      tx.oncomplete = () => res(out); tx.onerror = fail; tx.onabort = fail;
+      const st = tx.objectStore(PH_IDB_STORE); const get = st.get(id);
+      get.onsuccess = () => { const rec = get.result;
+        const same = (!rec && !expected) || (rec && !rec.blob && !expected)
+          || (rec && rec.blob && expected && rec.blob.size === expected.size && rec.blob.type === expected.type);
+        if (same) { st.put({ id, blob }); out = true; } else out = 'changed'; };
+      get.onerror = fail;
+    } catch (e) { res(false); } });
+  if (verdict !== true) return verdict;
+  const back = await phGet(id);
+  return !!back && back !== UP_READ_FAILED && !!back.blob && back.blob.size === blob.size && back.blob.type === blob.type ? true : false;
+} // compare-and-replace in one transaction: the occupant a caller judged is the only one its replacement may overwrite
 /** @param {string} id @param {(() => boolean)=} clear @returns {Promise<boolean>} */
 async function phDelRun(id, clear) { const w = await phTx('readwrite', st => { return st.delete(id); }, clear);
 return w !== UP_TX_FAILED && (await phGet(id)) === null;

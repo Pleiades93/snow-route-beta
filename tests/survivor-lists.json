@@ -18299,6 +18299,47 @@
     "parts/whatsnew.js": "7148980221163298544878bbddccce50cd1240be8f956df061b97ee66dd69fc9"
    },
    "issued": "2026-12-28"
+  },
+  {
+   "id": "repair-plan-1347-rework3-r43",
+   "kind": "cut",
+   "surface": "restore photo staging: the broken-occupant replacement",
+   "cut": "the unconditional phPut replacement of an inspected broken occupant",
+   "changed": [
+    "parts/app4.js",
+    "parts/create-packs.js"
+   ],
+   "rows": [
+    {
+     "behaviour": "A repair landing during the broken-occupant decode is never overwritten: the recovery copy stages fresh and remaps",
+     "case": "P1.4 a repair landing during the broken-occupant decode is never overwritten: the recovery copy stages fresh and remaps",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the stored bytes under the recovered id, lateRemap, and the fresh id's bytes"
+    },
+    {
+     "behaviour": "The replacement lands only inside the transaction that inspected the occupant",
+     "case": "if (same) { st.put({ id, blob }); out = true; } else out = 'changed';",
+     "check": "parts/create-packs.js",
+     "observes": "the compare-and-replace body of phReplaceIfSame"
+    },
+    {
+     "behaviour": "An occupant that keeps changing under the staging fails the restore closed instead of being overwritten",
+     "case": "if (attempt === 1) phFailed++;",
+     "check": "parts/app4.js",
+     "observes": "the two-attempt bound in the recovered-id arm"
+    },
+    {
+     "behaviour": "A read failure on the occupant still fails the restore instead of writing blind",
+     "case": "if (occ === UP_READ_FAILED) { phFailed++; break; }",
+     "check": "parts/app4.js",
+     "observes": "the read-failure refusal in the recovered-id arm"
+    }
+   ],
+   "files": {
+    "parts/app4.js": "1de7adc4cd6f75a7dff0e5a2e7b67648e0c68d6f8aa9f0f0f2c1771fa049e3e0",
+    "parts/create-packs.js": "ce87d38bc288f7f56567896d5e977ec665943fa1fa0ea0cdae284fff04f82d7f"
+   },
+   "issued": "2026-12-28"
   }
  ]
 }

@@ -4,12 +4,12 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "8adedce649fa4e97313958304640efbb2d40a8316f11c5da40da464d2041f9bb",
+  "subset_sha256": "d9042c8ce8333488e90ad6e97e838f9db514415d5de46d3dbfd49c6f97fa0d93",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "included": 2204
+   "included": 2206
   }
  },
  "checks": [
@@ -18994,13 +18994,13 @@
    "type": "grep_present"
   },
   {
-   "id": "assess1345-picker-row-reaches-loadroute",
-   "file": "parts/app2.js",
-   "pattern": "if ($('routeMenu').classList.contains('tab')) { closeRouteMenu(); loadRoute(id); }",
-   "fix": "Beta 1.345 (R1, Codex round on PR #384): the route-row pick reaches loadRoute for every id; loadRoute's own fence refuses a same-instance pick and reloads a stale one - a caller-side same-id skip made the reload branch unreachable from the picker.",
-   "type": "grep_present",
    "added": "2026-12-24",
-   "fix_id": "assessment-fixes-1345"
+   "file": "parts/app2.js",
+   "fix": "Beta 1.345 (R1, Codex round on PR #384): the route-row pick reaches loadRoute for every id; loadRoute's own fence refuses a same-instance pick and reloads a stale one - a caller-side same-id skip made the reload branch unreachable from the picker.",
+   "fix_id": "assessment-fixes-1345",
+   "id": "assess1345-picker-row-reaches-loadroute",
+   "pattern": "if ($('routeMenu').classList.contains('tab')) { closeRouteMenu(); loadRoute(id); }",
+   "type": "grep_present"
   },
   {
    "added": "2026-12-24",
@@ -19728,6 +19728,24 @@
    "fix_id": "repair-plan-1347-rework3",
    "id": "repair1347-repick-cov-retire",
    "pattern": "slotBoardMoved()) markClean('aux')",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-28",
+   "file": "parts/create-packs.js",
+   "fix": "Beta 1.347 rework 3c (Codex re-review of the rework-3 head): a restore's broken-occupant photo replacement is a compare-and-replace in one transaction (phReplaceIfSame), so a repair landing in another tab during the decode is judged on its own terms, never overwritten.",
+   "fix_id": "repair-plan-1347-rework3",
+   "id": "repair1347-photo-replace-if-same",
+   "pattern": "async function phReplaceIfSame(",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-28",
+   "file": "parts/app4.js",
+   "fix": "Beta 1.347 rework 3c (Codex re-review of the rework-3 head): a restore's broken-occupant photo replacement is a compare-and-replace in one transaction (phReplaceIfSame), so a repair landing in another tab during the decode is judged on its own terms, never overwritten.",
+   "fix_id": "repair-plan-1347-rework3",
+   "id": "repair1347-restore-arm-conditional",
+   "pattern": "await phReplaceIfSame(pid,",
    "type": "grep_present"
   }
  ]

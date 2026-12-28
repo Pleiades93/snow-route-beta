@@ -811,14 +811,15 @@ function makePhotosWorld(shared, shouldFault) {
     let phDelHook = null;
     let phGuardHook = null;
     const UP_READ_FAILED = {};
-    const fakeDb = { transaction: () => { const store = { __fail: false,
-        get: id => ({ result: photoStore.has(id) ? { id, blob: photoStore.get(id) } : undefined }),
-        getAll: () => ({ result: [...photoStore.entries()].map(([id, blob]) => ({ id, blob })) }),
-        put: rec => { photoStore.set(rec.id, rec.blob); return { result: rec.id }; },
-        add: rec => { if (photoStore.has(rec.id)) { store.__fail = true; return { result: undefined }; } photoStore.set(rec.id, rec.blob); return { result: rec.id }; },
-        delete: id => { phDelCalls.push(id); if (phDelHook) phDelHook(id); photoStore.delete(id); return { result: undefined }; } };
+    const fakeDb = { transaction: () => { const mkReq = result => { const req = { result }; queueMicrotask(() => { if (req.onsuccess) req.onsuccess(); }); return req; };
+      const store = { __fail: false,
+        get: id => mkReq(photoStore.has(id) ? { id, blob: photoStore.get(id) } : undefined),
+        getAll: () => mkReq([...photoStore.entries()].map(([id, blob]) => ({ id, blob }))),
+        put: rec => { photoStore.set(rec.id, rec.blob); return mkReq(rec.id); },
+        add: rec => { if (photoStore.has(rec.id)) { store.__fail = true; return mkReq(undefined); } photoStore.set(rec.id, rec.blob); return mkReq(rec.id); },
+        delete: id => { phDelCalls.push(id); if (phDelHook) phDelHook(id); photoStore.delete(id); return mkReq(undefined); } };
       const tx = { objectStore: () => store, oncomplete: null, onerror: null, onabort: null };
-      queueMicrotask(() => { if (store.__fail) { if (tx.onerror) tx.onerror(); } else if (tx.oncomplete) tx.oncomplete(); });
+      queueMicrotask(() => queueMicrotask(() => { if (store.__fail) { if (tx.onerror) tx.onerror(); } else if (tx.oncomplete) tx.oncomplete(); }));
       return tx; } };
     const upIdbOpen = async () => { if (phGuardHook) { const h = phGuardHook; phGuardHook = null; h(); } return fakeDb; }; // the guard hook fires inside the database wait, where the finding's window lives
     ${constLine(readFileSync('parts/create-packs.js', 'utf8'), 'const PH_IDB_STORE')}
@@ -841,7 +842,20 @@ function makePhotosWorld(shared, shouldFault) {
     ${section('app3', 'function allPhotoIds()')}
     ${photoMachinerySeg()}
     ${section('app3', 'async function deleteLivePhoto(')}
-    return { del: deleteLivePhoto, recover: recoverPhotoOps, reclaim: runPhotoReclaim, LS, phDelCalls,
+    let phSeq = 0;
+    let decodeHook = null;
+    const decodePhoto = async blob => { if (decodeHook) { const h = decodeHook; decodeHook = null; h(); } return (blob && (await blob.text()).includes('broken')) ? null : { src: {} }; };
+    const histId = () => '';
+    ${extractFn(readFileSync('parts/app3.js', 'utf8'), 'function newPhotoId(')}
+    ${extractFn(readFileSync('parts/app4.js', 'utf8'), 'function photoRecordUsable(')}
+    ${extractFn(readFileSync('parts/app4.js', 'utf8'), 'async function photoBlobUsable(')}
+    ${extractFn(readFileSync('parts/app4.js', 'utf8'), 'async function blobsEqual(')}
+    ${extractFn(readFileSync('parts/app4.js', 'utf8'), 'async function stageFreshPhoto(')}
+    const stageBlock = async (plan, snap) => { let phFailed = 0; const lateRemap = new Map(); const entries = plan.entries; const leaseTok = 'tok';
+      if (plan.photos && plan.photos.size) {
+      ${seg('app4', 'for (const [pid, pblob] of plan.photos) {', 'const rollback = ')}
+      return { phFailed, lateRemap }; };
+    return { del: deleteLivePhoto, recover: recoverPhotoOps, reclaim: runPhotoReclaim, LS, phDelCalls, stage: stageBlock, setDecodeHook: fn => { decodeHook = fn; },
       packs: ROUTE_PACKS, setRefreshHook: fn => { refreshHook = fn; }, setPhDelHook: fn => { phDelHook = fn; }, setPhGuardHook: fn => { phGuardHook = fn; },
       setStoreComplete: v => { upStoreComplete = v; },
       setNotes: o => { notes = o; }, getNotes: () => notes };
@@ -1008,6 +1022,19 @@ test('P1.3 a remapped photo never stages over a resident one: a colliding fresh 
   const fresh = await w.stageFresh(new Blob(['late-bytes']));
   assert.ok(fresh && fresh !== clash, 'the create-only staging reserves a free id');
   assert.equal(await w.store.get(fresh).blob.text(), 'late-bytes');
+});
+
+test('P1.4 a repair landing during the broken-occupant decode is never overwritten: the recovery copy stages fresh and remaps', async () => {
+  const { shared, w } = seededPhotos(() => () => false);
+  shared.photoStore.set('rec1', new Blob(['broken-bytes'])); // the occupied recovery id holds an undecodable copy
+  w.setDecodeHook(() => { shared.photoStore.set('rec1', new Blob(['repaired-bytes'])); }); // another tab repairs the id while this restore decodes the broken occupant
+  const plan = { photos: new Map([['rec1', new Blob(['recovered-bytes'])]]), recoveredIds: new Set(['rec1']), entries: [] };
+  const r = await w.stage(plan, {});
+  assert.equal(r.phFailed, 0, 'the staging completes: the changed occupant is judged, not fought');
+  assert.equal(await shared.photoStore.get('rec1').text(), 'repaired-bytes', 'the newer repair stands: the inspected broken copy was the only one the replacement could overwrite');
+  const nid = r.lateRemap.get('rec1');
+  assert.ok(nid && nid !== 'rec1', 'the recovery copy remapped to a fresh id');
+  assert.equal(await shared.photoStore.get(nid).text(), 'recovered-bytes', 'the fresh id holds the recovery bytes');
 });
 
 test('P2.4 the sweep refreshes the route inventory first: a route created after boot keeps its photos', async () => {

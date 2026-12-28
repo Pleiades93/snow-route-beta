@@ -819,12 +819,19 @@ const RESTORE = {
       for (const [pid, pblob] of plan.photos) {
         renewPhotoLease(leaseTok); // a long staging (a suspended tab included) keeps its protection current, photo by photo
         if (plan.recoveredIds && plan.recoveredIds.has(pid)) { const r = await phPutNew(pid, pblob); // judge occupied recovery IDs before accepting their bytes
-          if (r === 'occupied') { const occ = await phGet(pid);
-            const occOk = (occ && occ !== UP_READ_FAILED && photoRecordUsable(occ)) ? await photoBlobUsable(/** @type {any} */ (occ).blob) : false;
-            if (occOk && !(await blobsEqual(/** @type {any} */ (occ).blob, pblob))) { const nid = await stageFreshPhoto(pblob); // a DIFFERENT usable photo holds the id: stage fresh and remap, as a planned conflict does
-              if (nid) lateRemap.set(pid, nid); else phFailed++; }
-            else if (!occOk && occ !== UP_READ_FAILED) { if (!(await phPut(pid, pblob))) phFailed++; } // the occupying copy cannot be displayed: the recovery copy replaces it
-            else if (!occOk) phFailed++; }
+          if (r === 'occupied') { let occ = await phGet(pid);
+            // the occupant is judged, then replaced only if it is still the inspected one: a repair landing during the decode is judged on its own terms
+            for (let attempt = 0; attempt < 2; attempt++) {
+              const occOk = (occ && occ !== UP_READ_FAILED && photoRecordUsable(occ)) ? await photoBlobUsable(/** @type {any} */ (occ).blob) : false;
+              if (occOk && !(await blobsEqual(/** @type {any} */ (occ).blob, pblob))) { const nid = await stageFreshPhoto(pblob); // a DIFFERENT usable photo holds the id: stage fresh and remap, as a planned conflict does
+                if (nid) lateRemap.set(pid, nid); else phFailed++; break; }
+              if (occOk) break; // the occupant already holds these bytes: nothing to stage
+              if (occ === UP_READ_FAILED) { phFailed++; break; }
+              const rr = await phReplaceIfSame(pid, (occ && occ.blob) ? occ.blob : null, pblob); // the occupying copy cannot be displayed: the recovery copy replaces the inspected one
+              if (rr === true) break;
+              if (rr === false) { phFailed++; break; }
+              occ = await phGet(pid); // the occupant changed during the decode: judge the new one, once more at most
+              if (attempt === 1) phFailed++; } }
           else if (r === false) phFailed++; }
         else { const r = await phPutNew(pid, pblob); // a planned fresh id is written create-only too: a copy that landed since the plan is judged, never overwritten
           if (r === false) phFailed++;

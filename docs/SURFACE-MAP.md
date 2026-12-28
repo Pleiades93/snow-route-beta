@@ -45,7 +45,10 @@ announced one refreshes from the store first); a recovered photo id is written c
 a usable copy saved by another tab during the restore is
 never overwritten (a different usable one sends the incoming
 copy to a fresh id, references remapped; an unusable one is re-validated and
-replaced; every staged, reused or substituted photo is
+replaced only while it is still the inspected copy when the
+write lands - a copy changed during the decode is judged on
+its own terms, and one that keeps changing fails the restore
+rather than being overwritten; every staged, reused or substituted photo is
 re-proven present before
 any reference commits, and scoped storage is compared again
 after that revalidation); a newer pick cancels a pending stale-route
