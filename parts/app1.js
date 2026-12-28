@@ -908,7 +908,7 @@ function canonBoardVal(key, v) { // one stored board field in canonical form: re
     /** @type {Record<string, *>} */ const o = {}; for (const k of Object.keys(v).sort()) o[k] = v[k]; return o; }
   if (key === 'cov') { if (!v || typeof v !== 'object' || Array.isArray(v)) return {};
     /** @type {Record<string, *>} */ const o = {};
-    for (const k of Object.keys(v).sort()) if (Array.isArray(v[k])) o[k] = [...new Set(v[k])].sort((x, y) => x - y);
+    for (const k of Object.keys(v).sort()) if (Array.isArray(v[k])) o[k] = [...new Set(v[k])].sort(cmpAsc);
     return o; }
   if (!v || typeof v !== 'object' || Array.isArray(v)) return {};
   const P = (v.p && typeof v.p === 'object') ? v.p : v, T = (v.p && typeof v.p === 'object' && v.t && typeof v.t === 'object') ? v.t : {};

@@ -218,6 +218,7 @@ function makeRoutesWorld(shared = {}, opts = {}) {
     ${section('create-packs', 'async function refreshPickerFromStore')}
     const TRAIL_FLUSH_MS = 45000, COV_SAVE_MS = 15000, RETRY_MS = 15000;
     ${section('app1', 'function sanitizePieceTimes(', '\n}')}
+    ${extractFn(app1src, 'function cmpAsc(')}
     ${seg('app1', 'function serialiseNotes()', '// dirty-flag access')}
     ${extractFn(readFileSync('parts/app1.js', 'utf8'), 'function runTx(')}
     ${extractFn(app3src, 'function finishRun()')}
