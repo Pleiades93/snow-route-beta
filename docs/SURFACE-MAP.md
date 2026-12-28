@@ -38,7 +38,8 @@ persisted note; board conflicts judge content, so an absent
 board and its materialized empty form never conflict, and a
 completed board's done-time stamps count the same whether a
 sides record carries them or the loader still has to inherit
-them; a route delete re-reads both definition
+them, and a pieces list of the wrong length counts as the
+board the loader derives from done; a route delete re-reads both definition
 homes after its last await, so a recreation landing in any
 window of the delete survives whole; a photo file lost from
 the phone is recovered by its backup under the original id,

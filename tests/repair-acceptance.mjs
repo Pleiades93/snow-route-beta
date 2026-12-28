@@ -1246,8 +1246,8 @@ test('R1.22 a board re-serialized in the other representation is not a board cha
   const seedNotes = { 'Main St': [{ k: 'note', at: '2026-12-20T00:00:00.000Z', text: 'base main' }] };
   shared.slots.set(rk.notes, JSON.stringify(seedNotes));
   const ts = '2026-12-20T01:00:00.000Z';
-  // the object form a Clear-then-mark session writes: numeric keys on both maps
-  const objSides = JSON.stringify({ p: { 'Main St': { 0: 3 } }, t: { 'Main St': { 0: [ts, null] } } });
+  // the object form a Clear-then-mark session writes: numeric keys on the stamp map (pieces stay arrays)
+  const objSides = JSON.stringify({ p: { 'Main St': [3, 0] }, t: { 'Main St': { 0: [ts, null] } } });
   // the array form a load-then-save session writes for the same board
   const arrSides = JSON.stringify({ p: { 'Main St': [3, 0] }, t: { 'Main St': [[ts, null]] } });
   const board0 = { done: '[]', times: '{}', sides: objSides, via: '{}', cov: '{}' };
@@ -1341,6 +1341,55 @@ test('R1.25 a present sides record inherits done-time stamps like the loader: ma
   assert.equal(rb.ok, true, 'the other tab\'s note save lands (revision 1)');
   const ra = A.setNote('Side St', 'A edit');
   assert.equal(ra.ok, true, 'the disjoint note edit merges: inherited stamps materialized are the same board');
+});
+
+test('R1.26 a wrong-length pieces list is the loader\'s derived board: materializing the derivation is not a board change', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const rk = makeRoutesWorld().LS;
+  const seedNotes = { 'Main St': [{ k: 'note', at: '2026-12-20T00:00:00.000Z', text: 'base main' }] };
+  shared.slots.set(rk.notes, JSON.stringify(seedNotes));
+  shared.slots.set(rk.done, '[]');
+  shared.slots.set(rk.times, '{}');
+  shared.slots.set(rk.via, '{}');
+  shared.slots.set(rk.cov, '{}');
+  shared.slots.set(rk.sides, JSON.stringify({ p: { 'Main St': [3] }, t: {} })); // one entry on a two-part street: the loader discards it and derives [0, 0]
+  const pack = { ...structuredClone(OLD_PACK), gen: 'g1' };
+  shared.routes.push(pack);
+  const A = makeRoutesWorld(shared), B = makeRoutesWorld(shared);
+  A.setActive(pack, true); B.setActive(pack, true);
+  A.setSessionNotes(structuredClone(seedNotes)); B.setSessionNotes(structuredClone(seedNotes));
+  A.captureSlotBase(); B.captureSlotBase();
+  B.hook.boardSer = { done: '[]', times: '{}', via: '{}', cov: '{}',
+    sides: JSON.stringify({ p: { 'Main St': [0, 0] }, t: {} }) }; // the first tab's save materializes the loader's derived empty board
+  const rb = B.setNote('Main St', 'B edit');
+  assert.equal(rb.ok, true, 'the other tab\'s note save lands (revision 1)');
+  const ra = A.setNote('Side St', 'A edit');
+  assert.equal(ra.ok, true, 'the disjoint note edit merges: the discarded list and its derivation are the same board');
+});
+
+test('R1.27 a wrong-length pieces list on a completed street derives full marks: materializing them is not a board change', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const rk = makeRoutesWorld().LS;
+  const seedNotes = { 'Main St': [{ k: 'note', at: '2026-12-20T00:00:00.000Z', text: 'base main' }] };
+  shared.slots.set(rk.notes, JSON.stringify(seedNotes));
+  const ts = '2026-12-20T01:00:00.000Z';
+  shared.slots.set(rk.done, JSON.stringify(['Main St']));
+  shared.slots.set(rk.times, JSON.stringify({ 'Main St': ts }));
+  shared.slots.set(rk.via, '{}');
+  shared.slots.set(rk.cov, '{}');
+  shared.slots.set(rk.sides, JSON.stringify({ p: { 'Main St': [3] }, t: {} })); // wrong length again: the loader derives full marks from done, stamps inherited
+  const pack = { ...structuredClone(OLD_PACK), gen: 'g1' };
+  shared.routes.push(pack);
+  const A = makeRoutesWorld(shared), B = makeRoutesWorld(shared);
+  A.setActive(pack, true); B.setActive(pack, true);
+  A.setSessionNotes(structuredClone(seedNotes)); B.setSessionNotes(structuredClone(seedNotes));
+  A.captureSlotBase(); B.captureSlotBase();
+  B.hook.boardSer = { done: JSON.stringify(['Main St']), times: JSON.stringify({ 'Main St': ts }), via: '{}', cov: '{}',
+    sides: JSON.stringify({ p: { 'Main St': [3, 3] }, t: { 'Main St': [[ts, ts], [ts, ts]] } }) };
+  const rb = B.setNote('Main St', 'B edit');
+  assert.equal(rb.ok, true, 'the other tab\'s note save lands (revision 1)');
+  const ra = A.setNote('Side St', 'A edit');
+  assert.equal(ra.ok, true, 'the disjoint note edit merges: the derived full board and its materialization are the same board');
 });
 
 test('P2.7 a reference committed inside the deletion wait keeps its file: the guard is judged with the database in hand', async () => {

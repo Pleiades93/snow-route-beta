@@ -929,7 +929,14 @@ function sidesCanon(str, doneRaw, timesRaw) { // a sides record in canonical for
   if (str === null) return derivedSidesCanon(doneRaw, timesRaw);
   const v = parseJ(str, undefined);
   if (v === undefined) return undefined;
-  const o = canonBoardVal('sides', v), times = canonBoardVal('times', parseJ(timesRaw, null));
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return {};
+  const done = canonBoardVal('done', parseJ(doneRaw, null)), times = canonBoardVal('times', parseJ(timesRaw, null));
+  const P = (v.p && typeof v.p === 'object') ? v.p : v, T = (v.p && typeof v.p === 'object' && v.t && typeof v.t === 'object') ? v.t : {};
+  /** @type {Record<string, *>} */ const o = {};
+  for (const n of [...new Set([...Object.keys(P), ...Object.keys(T), ...done])].sort()) { const count = STRETCH[n] ? STRETCH[n].parts.length : 0; if (!count) continue;
+    // a pieces list of any other length is no list to the loader: the street re-derives from done
+    const pc = (Array.isArray(P[n]) && P[n].length === count) ? canonPiecesList(P[n], count) : (done.includes(n) ? new Array(count).fill(3) : []);
+    const tc = canonTimesList(T[n], count); if (pc.length || tc.length) o[n] = [pc, tc]; }
   for (const n of Object.keys(o)) { const dt = times[n]; if (typeof dt !== 'string') continue; // a complete street inherits its done-time on marked sides, as loadSides fills it
     const pc = o[n][0], tc = o[n][1], count = STRETCH[n] ? STRETCH[n].parts.length : 0;
     if (!count || pc.length !== count || !pc.every((/** @type {number} */ x) => x === 3)) continue;

@@ -18383,6 +18383,49 @@
     "parts/create-packs.js": "51cde64c2e9be1194a2e1e996b35e1803480bb15969e4e6dd27d5b24716d9d0f"
    },
    "issued": "2026-12-28"
+  },
+  {
+   "id": "repair-plan-1347-rework3-r45",
+   "kind": "cut",
+   "surface": "sides canonicalization: the loader's pieces-length fallback",
+   "cut": "canonicalization that truncates or retains a pieces list the loader discards",
+   "changed": [
+    "parts/app1.js",
+    "parts/app4.js",
+    "parts/create-packs.js"
+   ],
+   "rows": [
+    {
+     "behaviour": "A wrong-length pieces list counts as the board the loader derives from done, on an open street",
+     "case": "R1.26 a wrong-length pieces list is the loader\\'s derived board: materializing the derivation is not a board change",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the disjoint note edit merging in the two-session fixture"
+    },
+    {
+     "behaviour": "A wrong-length pieces list on a completed street derives full marks with inherited stamps",
+     "case": "R1.27 a wrong-length pieces list on a completed street derives full marks: materializing them is not a board change",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the disjoint note edit merging in the two-session fixture"
+    },
+    {
+     "behaviour": "A present sides record's materialized done-time inheritance is the same board, not a conflict",
+     "case": "R1.25 a present sides record inherits done-time stamps like the loader: materializing them is not a board change",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the disjoint note edit merging in the two-session fixture"
+    },
+    {
+     "behaviour": "A same-size different-bytes replacement during the decode is a different occupant and is never overwritten",
+     "case": "P1.4b a same-size replacement during the decode is a different occupant: identity is bytes, not size and type",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the stored bytes under the recovered id and the remap"
+    }
+   ],
+   "files": {
+    "parts/app1.js": "adae239da2f85a0588048f49ccb099ece4e85861c56c83334aaf4245c5e400cf",
+    "parts/app4.js": "d7539cadd045692428349b2eb94524e786fbe1d33d26d2d15617b09dac1326bb",
+    "parts/create-packs.js": "51cde64c2e9be1194a2e1e996b35e1803480bb15969e4e6dd27d5b24716d9d0f"
+   },
+   "issued": "2026-12-28"
   }
  ]
 }
