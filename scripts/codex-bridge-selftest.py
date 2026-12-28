@@ -1,12 +1,5 @@
 #!/usr/bin/env python3
-"""Fixture selftest for scripts/codex-bridge.py decide().
-
-Builds synthetic PR comment sets for every blob shape the bridge can
-see and asserts the verdict. Usage:
-    codex-bridge-selftest.py [path-to-codex-bridge.py]
-Defaults to the codex-bridge.py beside this file. Exit 0 = all shapes
-decide as expected; exit 1 prints each mismatch.
-"""
+"""Fixture tests for bridge verdicts; optionally accepts a bridge script path."""
 import importlib.util
 import json
 import os

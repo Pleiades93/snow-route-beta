@@ -101,8 +101,7 @@ def decide(comments, head_sha):
     if unresolved is False:
         return ("pass", "Codex review completed for %s, no unresolved "
                         "findings" % head_sha[:8])
-    # Manual reviews report null findings fields even when clean; the
-    # bot's receipt comment naming this head is the second witness.
+    # A matching bot receipt corroborates null findings in manual reviews.
     if unresolved is None and clean_receipt_for(comments, head_sha):
         return ("pass", "Codex review completed for %s; findings field "
                         "null, clean receipt present" % head_sha[:8])
