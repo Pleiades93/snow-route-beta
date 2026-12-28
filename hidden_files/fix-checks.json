@@ -4,12 +4,12 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "4553655b6b44daf66fc0008ca150a9eb01a9bd9a8e3df8e7e70cae895fa5c5f7",
+  "subset_sha256": "35fdbfc0b4306b590e2aa7145a38c7f7b3d4b1286263c60e523c5e50393d41ac",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "included": 2209
+   "included": 2210
   }
  },
  "checks": [
@@ -19773,6 +19773,15 @@
    "fix_id": "repair-plan-1347-rework3",
    "id": "repair1347-sides-exact-length",
    "pattern": "any other length is no list to the loader",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-28",
+   "file": "parts/app1.js",
+   "fix": "Beta 1.347 rework 3f (Codex re-review of 470af3e5): derivedSidesCanon emits entries in the sorted canonical order (iterating the sorted done canon), so a legacy board and its materialization compare equal.",
+   "fix_id": "repair-plan-1347-rework3",
+   "id": "repair1347-derived-sorted-order",
+   "pattern": "done is the sorted canon",
    "type": "grep_present"
   }
  ]

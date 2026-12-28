@@ -130,6 +130,8 @@ test('G1.4 every recording consumer reads the same accepted decision, and the sl
 // ================= Routes world (the stage-routes shape, shareable stores) =================
 function makeRoutesWorld(shared = {}, opts = {}) {
   const db = shared.db || new Map(), slots = shared.slots || new Map(), routes = shared.routes || [], banners = [];
+  const geoNames = opts.names || ['Main St'];
+  const geoLit = JSON.stringify(geoNames) + ', STRETCH = ' + JSON.stringify(Object.fromEntries(geoNames.map(n => [n, { parts: [0, 0] }])));
   const calls = [];
   const session = { active: null, loaded: false };
   const hook = { onStoreDelete: null, arrival: null }; // the R2 interleaving: arrival fires inside the first legacy read after the IDB step
@@ -151,7 +153,7 @@ function makeRoutesWorld(shared = {}, opts = {}) {
     const document = { documentElement: { classList: { remove(){} } } };
     const window = {};
     let notes = {}, notesAside = {};
-    const STREETNAMES = ['Main St'], STRETCH = { 'Main St': { parts: [0, 0] } };
+    const STREETNAMES = ${geoLit};
     let loadInGen = 0; const map = null;
     const staleRefreshTried = new Set();
     let runStart = 0, watchId = null, gpsFromRun = false;
@@ -1390,6 +1392,32 @@ test('R1.27 a wrong-length pieces list on a completed street derives full marks:
   assert.equal(rb.ok, true, 'the other tab\'s note save lands (revision 1)');
   const ra = A.setNote('Side St', 'A edit');
   assert.equal(ra.ok, true, 'the disjoint note edit merges: the derived full board and its materialization are the same board');
+});
+
+test('R1.28 a legacy board with several completed streets derives in sorted order: materializing it is not a board change', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const rk = makeRoutesWorld().LS;
+  const seedNotes = { 'Z St': [{ k: 'note', at: '2026-12-20T00:00:00.000Z', text: 'base z' }] };
+  shared.slots.set(rk.notes, JSON.stringify(seedNotes));
+  const ts = '2026-12-20T01:00:00.000Z';
+  shared.slots.set(rk.done, JSON.stringify(['Z St', 'A St']));
+  shared.slots.set(rk.times, JSON.stringify({ 'Z St': ts, 'A St': ts }));
+  shared.slots.set(rk.via, '{}');
+  shared.slots.set(rk.cov, '{}');
+  // no sides key: geometry order is Z St before A St, the reverse of sorted order
+  const pack = { ...structuredClone(OLD_PACK), gen: 'g1' };
+  shared.routes.push(pack);
+  const geo = { names: ['Z St', 'A St'] };
+  const A = makeRoutesWorld(shared, geo), B = makeRoutesWorld(shared, geo);
+  A.setActive(pack, true); B.setActive(pack, true);
+  A.setSessionNotes(structuredClone(seedNotes)); B.setSessionNotes(structuredClone(seedNotes));
+  A.captureSlotBase(); B.captureSlotBase();
+  B.hook.boardSer = { done: JSON.stringify(['Z St', 'A St']), times: JSON.stringify({ 'Z St': ts, 'A St': ts }), via: '{}', cov: '{}',
+    sides: JSON.stringify({ p: { 'A St': [3, 3], 'Z St': [3, 3] }, t: { 'A St': [[ts, ts], [ts, ts]], 'Z St': [[ts, ts], [ts, ts]] } }) };
+  const rb = B.setNote('Z St', 'B edit');
+  assert.equal(rb.ok, true, 'the other tab\'s note save lands (revision 1)');
+  const ra = A.setNote('A St', 'A edit');
+  assert.equal(ra.ok, true, 'the disjoint note edit merges: the derived board and its materialization are the same board');
 });
 
 test('P2.7 a reference committed inside the deletion wait keeps its file: the guard is judged with the database in hand', async () => {

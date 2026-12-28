@@ -918,7 +918,7 @@ function canonBoardVal(key, v) { // one stored board field in canonical form: re
 function derivedSidesCanon(doneRaw, timesRaw) { // the canonical sides the loader derives when no sides record exists: completions become marks, done-times their stamps
   const done = canonBoardVal('done', parseJ(doneRaw, null)), times = canonBoardVal('times', parseJ(timesRaw, null));
   /** @type {Record<string, *>} */ const o = {};
-  for (const n of STREETNAMES) { if (!done.includes(n)) continue; const count = STRETCH[n].parts.length, dt = times[n];
+  for (const n of done) { if (!STRETCH[n]) continue; const count = STRETCH[n].parts.length, dt = times[n]; // done is the sorted canon: derived entries land in the present path's key order
     /** @type {PieceTimePair[]} */ const tc = [];
     if (typeof dt === 'string') for (let i = 0; i < count; i++) tc[i] = [dt, dt];
     o[n] = [new Array(count).fill(3), tc]; }
