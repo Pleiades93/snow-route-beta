@@ -16,10 +16,12 @@ unresolved findings, a timeout, or an unreadable state all exit 1; a
 blob for an older commit never satisfies a newer head.
 
 Verdict logic (decide):
-  pass - blob for head SHA, status completed, has_unresolved_findings
-         is exactly false.
-  fail - blob for head SHA, status completed, unresolved findings true
-         (or the field is not a clean boolean false); or timeout.
+  pass - blob for head SHA, status completed, and either
+         has_unresolved_findings is exactly false, or the field is
+         null (the manual-review shape) and the bot's clean receipt
+         naming this head SHA is present.
+  fail - blob for head SHA, status completed, unresolved findings true;
+         or null with no clean receipt for this head; or timeout.
   wait - no blob yet, blob is for an older SHA, or review not completed.
 
 Modes:
@@ -53,6 +55,24 @@ def extract_state(body):
     return state if isinstance(state, dict) else None
 
 
+RECEIPT_MARK = "Codex Review: Didn't find any major issues"
+RECEIPT_SHA = re.compile(r"\*\*Reviewed commit:\*\*\s*`([0-9a-f]{7,40})`")
+
+
+def clean_receipt_for(comments, head_sha):
+    """True when the bot's clean-review receipt names this head SHA."""
+    for c in comments:
+        if (c.get("user") or {}).get("login") != BOT_LOGIN:
+            continue
+        body = c.get("body") or ""
+        if RECEIPT_MARK not in body:
+            continue
+        m = RECEIPT_SHA.search(body)
+        if m and head_sha.startswith(m.group(1)):
+            return True
+    return False
+
+
 def decide(comments, head_sha):
     """Return (verdict, reason) with verdict in {pass, fail, wait}."""
     best = None
@@ -78,11 +98,15 @@ def decide(comments, head_sha):
     if unresolved is True:
         return ("fail", "Codex review completed WITH unresolved findings "
                         "- merge blocked")
-    if unresolved is not False:
-        return ("fail", "Codex state unreadable: has_unresolved_findings "
-                        "is %r, not false - failing closed" % (unresolved,))
-    return ("pass", "Codex review completed for %s, no unresolved findings"
-            % head_sha[:8])
+    if unresolved is False:
+        return ("pass", "Codex review completed for %s, no unresolved "
+                        "findings" % head_sha[:8])
+    # A matching bot receipt corroborates null findings in manual reviews.
+    if unresolved is None and clean_receipt_for(comments, head_sha):
+        return ("pass", "Codex review completed for %s; findings field "
+                        "null, clean receipt present" % head_sha[:8])
+    return ("fail", "Codex state unreadable: has_unresolved_findings "
+                    "is %r, not false - failing closed" % (unresolved,))
 
 
 def fetch_comments(repo, pr, token):
