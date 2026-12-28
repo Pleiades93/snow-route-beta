@@ -179,7 +179,8 @@ return !!back && back !== UP_READ_FAILED && !!back.blob && back.blob.size === bl
 } // create-only, verified like phPut: the absence a restore plan judged is re-proven at the write itself
 /** @param {string} id @param {Blob|null} expected @param {Blob} blob @returns {Promise<boolean|'changed'>} */
 async function phReplaceIfSame(id, expected, blob) { const db = await phDb(); if (!db) return false;
-  const expBytes = expected ? new Uint8Array(await expected.arrayBuffer()) : null;
+  let expBytes = /** @type {Uint8Array|null} */ (null);
+  try { expBytes = expected ? new Uint8Array(await expected.arrayBuffer()) : null; } catch (e) { return false; } // an unreadable occupant fails the write, never the restore
   const verdict = await new Promise(res => { let out = /** @type {boolean|'changed'} */ (false);
     const fail = () => res(false);
     try { const tx = db.transaction(PH_IDB_STORE, 'readwrite');
@@ -203,12 +204,12 @@ async function phReplaceIfSame(id, expected, blob) { const db = await phDb(); if
       get.onerror = fail;
     } catch (e) { res(false); } });
   if (verdict !== true) return verdict;
-  const back = await phGet(id);
-  if (!back || back === UP_READ_FAILED || !back.blob) return false;
-  const backBytes = new Uint8Array(await back.blob.arrayBuffer()), newBytes = new Uint8Array(await blob.arrayBuffer());
-  if (backBytes.length !== newBytes.length) return false;
-  for (let i = 0; i < backBytes.length; i++) if (backBytes[i] !== newBytes[i]) return false;
-  return true;
+  try { const back = await phGet(id);
+    if (!back || back === UP_READ_FAILED || !back.blob) return false;
+    const backBytes = new Uint8Array(await back.blob.arrayBuffer()), newBytes = new Uint8Array(await blob.arrayBuffer());
+    if (backBytes.length !== newBytes.length) return false;
+    for (let i = 0; i < backBytes.length; i++) if (backBytes[i] !== newBytes[i]) return false;
+    return true; } catch (e) { return false; } // the read-back is a proof step: its failure is a failed write, not an escape
 } // compare-and-replace in one transaction: only the inspected occupant's bytes may be replaced
 /** @param {string} id @param {(() => boolean)=} clear @returns {Promise<boolean>} */
 async function phDelRun(id, clear) { const w = await phTx('readwrite', st => { return st.delete(id); }, clear);

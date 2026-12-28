@@ -907,13 +907,10 @@ function canonBoardVal(key, v) { // one stored board field in canonical form: re
     /** @type {Record<string, *>} */ const o = {};
     for (const k of Object.keys(v).sort()) if (Array.isArray(v[k])) o[k] = [...new Set(v[k])].sort(cmpAsc);
     return o; }
-  if (!v || typeof v !== 'object' || Array.isArray(v)) return {};
-  const P = (v.p && typeof v.p === 'object') ? v.p : v, T = (v.p && typeof v.p === 'object' && v.t && typeof v.t === 'object') ? v.t : {};
-  /** @type {Record<string, *>} */ const o = {};
-  for (const n of [...new Set([...Object.keys(P), ...Object.keys(T)])].sort()) { const count = STRETCH[n] ? STRETCH[n].parts.length : 0;
-    const pc = canonPiecesList(P[n], count), tc = canonTimesList(T[n], count); if (pc.length || tc.length) o[n] = [pc, tc]; }
-  return o;
+  return {}; // sides have their own canonicalizer (sidesCanon): no other key reaches this function
 }
+/** @param {number} x @returns {boolean} */
+const isFullMark = x => x === 3; // a part carrying both sides, in the loader's normalized range
 /** @param {string|null} doneRaw @param {string|null} timesRaw @returns {*} */
 function derivedSidesCanon(doneRaw, timesRaw) { // the canonical sides the loader derives when no sides record exists: completions become marks, done-times their stamps
   const done = canonBoardVal('done', parseJ(doneRaw, null)), times = canonBoardVal('times', parseJ(timesRaw, null));
@@ -939,7 +936,7 @@ function sidesCanon(str, doneRaw, timesRaw) { // a sides record in canonical for
     const tc = canonTimesList(T[n], count); if (pc.length || tc.length) o[n] = [pc, tc]; }
   for (const n of Object.keys(o)) { const dt = times[n]; if (typeof dt !== 'string') continue; // a complete street inherits its done-time on marked sides, as loadSides fills it
     const pc = o[n][0], tc = o[n][1], count = STRETCH[n] ? STRETCH[n].parts.length : 0;
-    if (!count || pc.length !== count || !pc.every((/** @type {number} */ x) => x === 3)) continue;
+    if (!count || pc.length !== count || !pc.every(isFullMark)) continue;
     for (let i = 0; i < count; i++) { const pair = tc[i] || [null, null];
       tc[i] = [pair[0] || (pc[i] & 1 ? dt : null), pair[1] || (pc[i] & 2 ? dt : null)]; } }
   return o;
@@ -952,10 +949,19 @@ function boardStrEqual(a, b, key) { if (a === b) return true; const pa = a === n
 /** @returns {boolean} */
 function slotBoardMoved() { // the stored board's CONTENT no longer matches this session's baseline: representation alone never moves it
   if (!slotBaseBoard) return true;
-  for (const k of /** @type {('done'|'times'|'via'|'cov')[]} */ (['done', 'times', 'via', 'cov'])) if (!boardStrEqual(lsGet(LS[k]), slotBaseBoard[k], k)) return true;
   const cur = sidesCanon(lsGet(LS.sides), lsGet(LS.done), lsGet(LS.times)), base = sidesCanon(slotBaseBoard.sides, slotBaseBoard.done, slotBaseBoard.times);
   if (cur === undefined || base === undefined) return lsGet(LS.sides) !== slotBaseBoard.sides;
-  return JSON.stringify(cur) !== JSON.stringify(base);
+  if (JSON.stringify(cur) !== JSON.stringify(base)) return true;
+  // the loader re-derives completion from the marks and prunes its metadata: compare that board, not the raw fields
+  const doneOf = (/** @type {Record<string, *>} */ s) => Object.keys(s).filter(n => { const pc = s[n][0], count = STRETCH[n] ? STRETCH[n].parts.length : 0;
+    return count > 0 && pc.length === count && pc.every(isFullMark); }).sort();
+  const curDone = doneOf(cur), baseDone = doneOf(base);
+  if (JSON.stringify(curDone) !== JSON.stringify(baseDone)) return true;
+  for (const k of /** @type {('times'|'via')[]} */ (['times', 'via'])) {
+    const prune = (/** @type {string|null} */ raw, /** @type {string[]} */ keep) => { const o = canonBoardVal(k, parseJ(raw, null));
+      /** @type {Record<string, *>} */ const p = {}; for (const n of keep) if (n in o) p[n] = o[n]; return p; };
+    if (JSON.stringify(prune(lsGet(LS[k]), curDone)) !== JSON.stringify(prune(slotBaseBoard[k], baseDone))) return true; }
+  return !boardStrEqual(lsGet(LS.cov), slotBaseBoard.cov, 'cov');
 }
 /** @returns {boolean} */
 function slotRevisionMoved() { // the stored revision no longer matches this session's baseline: a re-pick must reload

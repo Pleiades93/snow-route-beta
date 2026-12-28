@@ -4,12 +4,12 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "d70b993a8806e9a1f847a73322a04260004af333525e9b3d181159cf62f8f8b2",
+  "subset_sha256": "a02b682b6772bfd49aade7df170213c5331a12c2483db51f5100e1322977b223",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "included": 2211
+   "included": 2213
   }
  },
  "checks": [
@@ -19791,6 +19791,24 @@
    "fix_id": "repair-plan-1347-rework3",
    "id": "repair1347-reused-byte-recheck",
    "pattern": "replaced by different bytes",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-28",
+   "file": "parts/app1.js",
+   "fix": "Beta 1.347 rework 3h (Codex re-review of f4d9099e): slotBoardMoved compares the loader-normalized board (completion derived from marks, metadata pruned), canonBoardVal's unreachable sides fallback is deleted, and phReplaceIfSame returns a failed outcome for unreadable occupant bytes instead of rejecting the restore.",
+   "fix_id": "repair-plan-1347-rework3",
+   "id": "repair1347-loader-normalized-board",
+   "pattern": "re-derives completion from the marks",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-28",
+   "file": "parts/create-packs.js",
+   "fix": "Beta 1.347 rework 3h (Codex re-review of f4d9099e): slotBoardMoved compares the loader-normalized board (completion derived from marks, metadata pruned), canonBoardVal's unreachable sides fallback is deleted, and phReplaceIfSame returns a failed outcome for unreadable occupant bytes instead of rejecting the restore.",
+   "fix_id": "repair-plan-1347-rework3",
+   "id": "repair1347-unreadable-occupant-fails-write",
+   "pattern": "an unreadable occupant fails the write",
    "type": "grep_present"
   }
  ]

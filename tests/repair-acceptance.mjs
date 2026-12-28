@@ -852,6 +852,8 @@ function makePhotosWorld(shared, shouldFault) {
     let phSeq = 0;
     let decodeHook = null;
     const decodePhoto = async blob => { if (decodeHook) { const h = decodeHook; decodeHook = null; h(); } return (blob && (await blob.text()).includes('broken')) ? null : { src: {} }; };
+    const restoreFenceDown = () => {};
+    const abortRestoreWithPacks = async () => {};
     const histId = () => '';
     ${extractFn(readFileSync('parts/app3.js', 'utf8'), 'function newPhotoId(')}
     ${extractFn(readFileSync('parts/app4.js', 'utf8'), 'function photoRecordUsable(')}
@@ -859,8 +861,10 @@ function makePhotosWorld(shared, shouldFault) {
     ${extractFn(readFileSync('parts/app4.js', 'utf8'), 'async function blobsEqual(')}
     ${extractFn(readFileSync('parts/app4.js', 'utf8'), 'async function stageFreshPhoto(')}
     const stageBlock = async (plan, snap) => { let phFailed = 0; const lateRemap = new Map(); const entries = plan.entries; const leaseTok = 'tok';
+      await (async () => {
       if (plan.photos && plan.photos.size) {
       ${seg('app4', 'for (const [pid, pblob] of plan.photos) {', 'const rollback = ')}
+      })();
       return { phFailed, lateRemap }; };
     const revalBlock = async plan => { let aborted = false;
       const abortRestoreWithPacks = async () => { aborted = true; };
@@ -1441,6 +1445,42 @@ test('R1.28 a legacy board with several completed streets derives in sorted orde
   assert.equal(rb.ok, true, 'the other tab\'s note save lands (revision 1)');
   const ra = A.setNote('A St', 'A edit');
   assert.equal(ra.ok, true, 'the disjoint note edit merges: the derived board and its materialization are the same board');
+});
+
+test('R1.29 completion metadata compares as the loader derives it: materializing a derived completion is not a board change', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const rk = makeRoutesWorld().LS;
+  const seedNotes = { 'Main St': [{ k: 'note', at: '2026-12-20T00:00:00.000Z', text: 'base main' }] };
+  shared.slots.set(rk.notes, JSON.stringify(seedNotes));
+  const ts = '2026-12-20T01:00:00.000Z';
+  shared.slots.set(rk.done, '[]'); // a partial save left full marks in sides with the completion unrecorded
+  shared.slots.set(rk.times, JSON.stringify({ 'Main St': ts }));
+  shared.slots.set(rk.via, '{}');
+  shared.slots.set(rk.cov, '{}');
+  shared.slots.set(rk.sides, JSON.stringify({ p: { 'Main St': [3, 3] }, t: { 'Main St': [[ts, ts], [ts, ts]] } }));
+  const pack = { ...structuredClone(OLD_PACK), gen: 'g1' };
+  shared.routes.push(pack);
+  const A = makeRoutesWorld(shared), B = makeRoutesWorld(shared);
+  A.setActive(pack, true); B.setActive(pack, true);
+  A.setSessionNotes(structuredClone(seedNotes)); B.setSessionNotes(structuredClone(seedNotes));
+  A.captureSlotBase(); B.captureSlotBase();
+  B.hook.boardSer = { done: JSON.stringify(['Main St']), times: JSON.stringify({ 'Main St': ts }), via: '{}', cov: '{}',
+    sides: JSON.stringify({ p: { 'Main St': [3, 3] }, t: { 'Main St': [[ts, ts], [ts, ts]] } }) }; // the loader-derived completion, materialized by a note-only save
+  const rb = B.setNote('Main St', 'B edit');
+  assert.equal(rb.ok, true, 'the other tab\'s note save lands (revision 1)');
+  const ra = A.setNote('Side St', 'A edit');
+  assert.equal(ra.ok, true, 'the disjoint note edit merges: both tabs loaded the same completed board');
+});
+
+test('P1.6 an occupant whose bytes cannot be read fails the staging write, never the restore itself', async () => {
+  const { shared, w } = seededPhotos(() => () => false);
+  const unreadable = { size: 12, type: '', text: async () => 'broken-bytes',
+    arrayBuffer: async () => { throw new Error('NotReadableError'); } };
+  shared.photoStore.set('rec9', unreadable); // judged broken by the decode, and its bytes refuse to read at all
+  const plan = { photos: new Map([['rec9', new Blob(['recovered-bytes'])]]), recoveredIds: new Set(['rec9']), entries: [] };
+  const r = await w.stage(plan, {}); // must resolve, not reject: an escaping rejection would leave the restore fenced
+  assert.equal(r.phFailed, 1, 'the staging reports the failed write through its normal channel');
+  assert.equal(shared.photoStore.get('rec9'), unreadable, 'the occupant is untouched');
 });
 
 test('P2.7 a reference committed inside the deletion wait keeps its file: the guard is judged with the database in hand', async () => {
