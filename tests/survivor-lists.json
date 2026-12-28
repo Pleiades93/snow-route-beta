@@ -19218,7 +19218,7 @@
    "id": "repair-plan-1347-rework3-r53",
    "kind": "cut",
    "surface": "route board conflict detection, the re-pick flush, restore photo identity at staging and commit",
-   "cut": "the stored-string comparison, the unconditional flush, size-and-type identity, geometry-order derivation, discarded-list retention, presence-only reuse and staging, raw-field completion comparison, and the unacknowledged-commit blindness",
+   "cut": "the stored-string comparison, the unconditional flush, size-and-type identity, geometry-order derivation, discarded-list retention, presence-only reuse and staging, raw-field completion, unacknowledged-commit blindness",
    "changed": [
     "parts/app1.js",
     "parts/app2.js",
@@ -19375,7 +19375,7 @@
    "id": "repair-plan-1347-rework3-r54",
    "kind": "cut",
    "surface": "route board conflict detection, the re-pick flush, restore photo identity at staging and commit",
-   "cut": "the stored-string comparison, the unconditional flush, size-and-type identity, geometry-order derivation, discarded-list retention, presence-only reuse and staging, raw-field completion comparison, and the unacknowledged-commit blindness",
+   "cut": "the stored-string comparison, the unconditional flush, size-and-type identity, geometry-order derivation, discarded-list retention, presence-only reuse and staging, raw-field completion, unacknowledged-commit blindness",
    "changed": [
     "parts/app1.js",
     "parts/app2.js",
@@ -19517,6 +19517,489 @@
    ],
    "files": {
     "parts/app1.js": "ae17d463e76a5946d45c18892dd5b66845ffec45e457908b91c6a0365c7afed6",
+    "parts/app2.js": "77ad77b1bbdf142d9ff8413927e53f0afa0118d748a469bf56362baafc0346d2",
+    "parts/app3.js": "95d24b4486270591b577e9e29af0850574575b2c123ea473ead17cefa33c5566",
+    "parts/app4.js": "7a2a53bd6b9f4d0bd384624d4f56313d65b6368018c76849307c9e071e5e29e4",
+    "parts/app5.js": "4b11ab8668431aae9b4a96e819c176a247e9b07318cd75a96ce310d1f8e6afd1",
+    "parts/create-packs.js": "8d9442afcca5fb8d5547ea473b6b22b01ed947e0fc2f129d2a982e0643b9a4d4",
+    "parts/create-save.js": "fa9625bfbaadde5086b8f7d3674cf893254f5d7fe2f87b156d7666493a64e12f",
+    "parts/head.html": "6392483386a89e498009fbd9f1574e80bf02eaf3e21d7ed51d393a6ea1c798b2",
+    "parts/whatsnew.js": "7148980221163298544878bbddccce50cd1240be8f956df061b97ee66dd69fc9"
+   },
+   "issued": "2026-12-28"
+  },
+  {
+   "id": "repair-plan-1347-rework3-r55",
+   "kind": "cut",
+   "surface": "route board conflict detection, the re-pick flush, restore photo identity at staging and commit",
+   "cut": "the stored-string comparison, the unconditional flush, size-and-type identity, geometry-order derivation, discarded-list retention, presence-only reuse and staging, raw-field completion, unacknowledged-commit blindness",
+   "changed": [
+    "parts/app1.js",
+    "parts/app2.js",
+    "parts/app3.js",
+    "parts/app4.js",
+    "parts/app5.js",
+    "parts/create-packs.js",
+    "parts/create-save.js",
+    "parts/head.html",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "behaviour": "Disjoint note edits in two sessions still merge, and a same-street conflict still refuses and quarantines the draft",
+     "case": "R1.4 disjoint note edits in two sessions merge; a same-street conflict refuses and quarantines the draft",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the merged stored notes and the refusal outcome of the two-session fixture"
+    },
+    {
+     "behaviour": "A finish facing a genuine board conflict still stops before its transaction: no archive, no cleanup armed, the other tab's board untouched",
+     "case": "R1.17 a finish facing a real board conflict stops before its transaction: no archive, no cleanup armed",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the Finish stopped banner, the absent history and finclean keys, and the standing foreign board"
+    },
+    {
+     "behaviour": "A same-route re-pick after another tab's note-only save still flushes this session's buffered coverage before reloading",
+     "case": "R1.20 a same-route pick after another tab\\",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the stored coverage key after the re-pick"
+    },
+    {
+     "behaviour": "A same-route re-pick after another tab's board change no longer flushes this session's stale coverage over the newer board",
+     "case": "R1.21 a same-route pick after another tab\\",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the stored coverage key after the re-pick: the foreign cleared value stands"
+    },
+    {
+     "behaviour": "A board re-serialized in the other representation (object-form stamp maps versus arrays) is not a board change: a disjoint note edit still merges",
+     "case": "R1.22 a board re-serialized in the other representation is not a board change: a disjoint note edit still merges",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the merge outcome and both streets' notes in storage after the second session's save"
+    },
+    {
+     "behaviour": "After a revision conflict, re-picking the route reloads it and saves work again",
+     "case": "R1.6 after a revision conflict, re-picking the route reloads it and saves work again",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the post-reload save outcome in the two-session fixture"
+    },
+    {
+     "behaviour": "Canonicalization stays bounded to the street's real part count: a sparse millionth index in an imported sides object is not board content",
+     "case": "R1.23 canonicalization is bounded to the street geometry: a sparse millionth index is not board content",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the merge outcome when the baseline carries the sparse index and the stored board carries its bounded form"
+    },
+    {
+     "behaviour": "A legacy board with no sides record derives like the loader: another tab materializing that derivation is not a board change",
+     "case": "R1.24 a legacy board with no sides record derives like the loader: materializing it is not a board change",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the merge outcome when the baseline sides are absent and the stored sides are the derived board"
+    },
+    {
+     "behaviour": "A wrong-length pieces list counts as the board the loader derives from done, on an open street",
+     "case": "R1.26 a wrong-length pieces list is the loader\\'s derived board: materializing the derivation is not a board change",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the disjoint note edit merging in the two-session fixture"
+    },
+    {
+     "behaviour": "A wrong-length pieces list on a completed street derives full marks with inherited stamps",
+     "case": "R1.27 a wrong-length pieces list on a completed street derives full marks: materializing them is not a board change",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the disjoint note edit merging in the two-session fixture"
+    },
+    {
+     "behaviour": "A present sides record's materialized done-time inheritance is the same board, not a conflict",
+     "case": "R1.25 a present sides record inherits done-time stamps like the loader: materializing them is not a board change",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the disjoint note edit merging in the two-session fixture"
+    },
+    {
+     "behaviour": "A same-size different-bytes replacement during the decode is a different occupant and is never overwritten",
+     "case": "P1.4b a same-size replacement during the decode is a different occupant: identity is bytes, not size and type",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the stored bytes under the recovered id and the remap"
+    },
+    {
+     "behaviour": "A legacy board with several completed streets derives in sorted order, matching the present-record path",
+     "case": "R1.28 a legacy board with several completed streets derives in sorted order: materializing it is not a board change",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the disjoint note edit merging in the two-session fixture with geometry order reversed"
+    },
+    {
+     "behaviour": "A reused photo replaced by different bytes mid-restore refuses the commit instead of pointing references at the wrong image",
+     "case": "P1.5 a reused photo replaced by different bytes mid-restore refuses the commit: presence is not identity",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the revalidation abort and the resident image left untouched"
+    },
+    {
+     "behaviour": "Completion metadata compares as the loader derives it: a materialized derived completion is the same board",
+     "case": "R1.29 completion metadata compares as the loader derives it: materializing a derived completion is not a board change",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the disjoint note edit merging in the two-session fixture"
+    },
+    {
+     "behaviour": "An occupant whose bytes cannot be read fails the staging write through its normal channel, never the restore itself",
+     "case": "P1.6 an occupant whose bytes cannot be read fails the staging write, never the restore itself",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the staging resolving with a reported failure and the occupant untouched"
+    },
+    {
+     "behaviour": "Coverage compares with the loader's bounds and integer filtering applied",
+     "case": "R1.30 coverage compares as the loader sanitizes it: materializing bounded indexes is not a board change",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the disjoint note edit merging over materialized sanitized coverage"
+    },
+    {
+     "behaviour": "An unacknowledged note commit survives another tab's overwrite of the same street",
+     "case": "R1.31 an unacknowledged note commit survives another tab\\'s overwrite of the same street",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "both tabs' edits present in the stored notes after the retry merge"
+    },
+    {
+     "behaviour": "A reused photo whose backup bytes cannot be read refuses the restore",
+     "case": "P1.7 a reused photo whose backup bytes cannot be read refuses the restore instead of escaping it",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the revalidation resolving to an abort with the resident photo untouched"
+    },
+    {
+     "behaviour": "An unacknowledged board commit survives another tab's stale-board overwrite",
+     "case": "R1.32 an unacknowledged board commit survives another tab\\'s stale-board overwrite",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the retry landing and the stored sides carrying the unacknowledged marks"
+    },
+    {
+     "behaviour": "A staged photo replaced by different bytes mid-restore refuses the commit",
+     "case": "P1.8 a staged photo replaced by different bytes mid-restore refuses the commit: presence is not identity",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the revalidation resolving to an abort with the resident image untouched"
+    }
+   ],
+   "files": {
+    "parts/app1.js": "ae17d463e76a5946d45c18892dd5b66845ffec45e457908b91c6a0365c7afed6",
+    "parts/app2.js": "77ad77b1bbdf142d9ff8413927e53f0afa0118d748a469bf56362baafc0346d2",
+    "parts/app3.js": "95d24b4486270591b577e9e29af0850574575b2c123ea473ead17cefa33c5566",
+    "parts/app4.js": "7a2a53bd6b9f4d0bd384624d4f56313d65b6368018c76849307c9e071e5e29e4",
+    "parts/app5.js": "4b11ab8668431aae9b4a96e819c176a247e9b07318cd75a96ce310d1f8e6afd1",
+    "parts/create-packs.js": "8d9442afcca5fb8d5547ea473b6b22b01ed947e0fc2f129d2a982e0643b9a4d4",
+    "parts/create-save.js": "fa9625bfbaadde5086b8f7d3674cf893254f5d7fe2f87b156d7666493a64e12f",
+    "parts/head.html": "6392483386a89e498009fbd9f1574e80bf02eaf3e21d7ed51d393a6ea1c798b2",
+    "parts/whatsnew.js": "7148980221163298544878bbddccce50cd1240be8f956df061b97ee66dd69fc9"
+   },
+   "issued": "2026-12-28"
+  },
+  {
+   "id": "repair-plan-1347-rework3-r56",
+   "kind": "cut",
+   "surface": "route board conflict detection, the re-pick flush, restore photo identity at staging and commit",
+   "cut": "the stored-string comparison, the unconditional flush, size-and-type identity, geometry-order derivation, discarded-list retention, presence-only reuse and staging, raw-field completion, unacknowledged-commit blindness",
+   "changed": [
+    "parts/app1.js",
+    "parts/app2.js",
+    "parts/app3.js",
+    "parts/app4.js",
+    "parts/app5.js",
+    "parts/create-packs.js",
+    "parts/create-save.js",
+    "parts/head.html",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "behaviour": "Disjoint note edits in two sessions still merge, and a same-street conflict still refuses and quarantines the draft",
+     "case": "R1.4 disjoint note edits in two sessions merge; a same-street conflict refuses and quarantines the draft",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the merged stored notes and the refusal outcome of the two-session fixture"
+    },
+    {
+     "behaviour": "A finish facing a genuine board conflict still stops before its transaction: no archive, no cleanup armed, the other tab's board untouched",
+     "case": "R1.17 a finish facing a real board conflict stops before its transaction: no archive, no cleanup armed",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the Finish stopped banner, the absent history and finclean keys, and the standing foreign board"
+    },
+    {
+     "behaviour": "A same-route re-pick after another tab's note-only save still flushes this session's buffered coverage before reloading",
+     "case": "R1.20 a same-route pick after another tab\\",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the stored coverage key after the re-pick"
+    },
+    {
+     "behaviour": "A same-route re-pick after another tab's board change no longer flushes this session's stale coverage over the newer board",
+     "case": "R1.21 a same-route pick after another tab\\",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the stored coverage key after the re-pick: the foreign cleared value stands"
+    },
+    {
+     "behaviour": "A board re-serialized in the other representation (object-form stamp maps versus arrays) is not a board change: a disjoint note edit still merges",
+     "case": "R1.22 a board re-serialized in the other representation is not a board change: a disjoint note edit still merges",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the merge outcome and both streets' notes in storage after the second session's save"
+    },
+    {
+     "behaviour": "After a revision conflict, re-picking the route reloads it and saves work again",
+     "case": "R1.6 after a revision conflict, re-picking the route reloads it and saves work again",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the post-reload save outcome in the two-session fixture"
+    },
+    {
+     "behaviour": "Canonicalization stays bounded to the street's real part count: a sparse millionth index in an imported sides object is not board content",
+     "case": "R1.23 canonicalization is bounded to the street geometry: a sparse millionth index is not board content",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the merge outcome when the baseline carries the sparse index and the stored board carries its bounded form"
+    },
+    {
+     "behaviour": "A legacy board with no sides record derives like the loader: another tab materializing that derivation is not a board change",
+     "case": "R1.24 a legacy board with no sides record derives like the loader: materializing it is not a board change",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the merge outcome when the baseline sides are absent and the stored sides are the derived board"
+    },
+    {
+     "behaviour": "A wrong-length pieces list counts as the board the loader derives from done, on an open street",
+     "case": "R1.26 a wrong-length pieces list is the loader\\'s derived board: materializing the derivation is not a board change",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the disjoint note edit merging in the two-session fixture"
+    },
+    {
+     "behaviour": "A wrong-length pieces list on a completed street derives full marks with inherited stamps",
+     "case": "R1.27 a wrong-length pieces list on a completed street derives full marks: materializing them is not a board change",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the disjoint note edit merging in the two-session fixture"
+    },
+    {
+     "behaviour": "A present sides record's materialized done-time inheritance is the same board, not a conflict",
+     "case": "R1.25 a present sides record inherits done-time stamps like the loader: materializing them is not a board change",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the disjoint note edit merging in the two-session fixture"
+    },
+    {
+     "behaviour": "A same-size different-bytes replacement during the decode is a different occupant and is never overwritten",
+     "case": "P1.4b a same-size replacement during the decode is a different occupant: identity is bytes, not size and type",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the stored bytes under the recovered id and the remap"
+    },
+    {
+     "behaviour": "A legacy board with several completed streets derives in sorted order, matching the present-record path",
+     "case": "R1.28 a legacy board with several completed streets derives in sorted order: materializing it is not a board change",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the disjoint note edit merging in the two-session fixture with geometry order reversed"
+    },
+    {
+     "behaviour": "A reused photo replaced by different bytes mid-restore refuses the commit instead of pointing references at the wrong image",
+     "case": "P1.5 a reused photo replaced by different bytes mid-restore refuses the commit: presence is not identity",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the revalidation abort and the resident image left untouched"
+    },
+    {
+     "behaviour": "Completion metadata compares as the loader derives it: a materialized derived completion is the same board",
+     "case": "R1.29 completion metadata compares as the loader derives it: materializing a derived completion is not a board change",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the disjoint note edit merging in the two-session fixture"
+    },
+    {
+     "behaviour": "An occupant whose bytes cannot be read fails the staging write through its normal channel, never the restore itself",
+     "case": "P1.6 an occupant whose bytes cannot be read fails the staging write, never the restore itself",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the staging resolving with a reported failure and the occupant untouched"
+    },
+    {
+     "behaviour": "Coverage compares with the loader's bounds and integer filtering applied",
+     "case": "R1.30 coverage compares as the loader sanitizes it: materializing bounded indexes is not a board change",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the disjoint note edit merging over materialized sanitized coverage"
+    },
+    {
+     "behaviour": "An unacknowledged note commit survives another tab's overwrite of the same street",
+     "case": "R1.31 an unacknowledged note commit survives another tab\\'s overwrite of the same street",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "both tabs' edits present in the stored notes after the retry merge"
+    },
+    {
+     "behaviour": "A reused photo whose backup bytes cannot be read refuses the restore",
+     "case": "P1.7 a reused photo whose backup bytes cannot be read refuses the restore instead of escaping it",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the revalidation resolving to an abort with the resident photo untouched"
+    },
+    {
+     "behaviour": "An unacknowledged board commit survives another tab's stale-board overwrite",
+     "case": "R1.32 an unacknowledged board commit survives another tab\\'s stale-board overwrite",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the retry landing and the stored sides carrying the unacknowledged marks"
+    },
+    {
+     "behaviour": "A staged photo replaced by different bytes mid-restore refuses the commit",
+     "case": "P1.8 a staged photo replaced by different bytes mid-restore refuses the commit: presence is not identity",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the revalidation resolving to an abort with the resident image untouched"
+    },
+    {
+     "behaviour": "Completion metadata compares with the loader's value validation applied",
+     "case": "R1.33 completion metadata compares with the loader\\'s value validation: materializing sanitized metadata is not a board change",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the disjoint note edit merging over materialized sanitized metadata"
+    }
+   ],
+   "files": {
+    "parts/app1.js": "034d549a77694e1c26cbea7a61f0721e817b1bc2d7b7844146e868e7903c6e5e",
+    "parts/app2.js": "77ad77b1bbdf142d9ff8413927e53f0afa0118d748a469bf56362baafc0346d2",
+    "parts/app3.js": "95d24b4486270591b577e9e29af0850574575b2c123ea473ead17cefa33c5566",
+    "parts/app4.js": "7a2a53bd6b9f4d0bd384624d4f56313d65b6368018c76849307c9e071e5e29e4",
+    "parts/app5.js": "4b11ab8668431aae9b4a96e819c176a247e9b07318cd75a96ce310d1f8e6afd1",
+    "parts/create-packs.js": "8d9442afcca5fb8d5547ea473b6b22b01ed947e0fc2f129d2a982e0643b9a4d4",
+    "parts/create-save.js": "fa9625bfbaadde5086b8f7d3674cf893254f5d7fe2f87b156d7666493a64e12f",
+    "parts/head.html": "6392483386a89e498009fbd9f1574e80bf02eaf3e21d7ed51d393a6ea1c798b2",
+    "parts/whatsnew.js": "7148980221163298544878bbddccce50cd1240be8f956df061b97ee66dd69fc9"
+   },
+   "issued": "2026-12-28"
+  },
+  {
+   "id": "repair-plan-1347-rework3-r57",
+   "kind": "cut",
+   "surface": "route board conflict detection, the re-pick flush, restore photo identity at staging and commit",
+   "cut": "the stored-string comparison, the unconditional flush, size-and-type identity, geometry-order derivation, discarded-list retention, presence-only reuse and staging, raw-field completion, unacknowledged-commit blindness",
+   "changed": [
+    "parts/app1.js",
+    "parts/app2.js",
+    "parts/app3.js",
+    "parts/app4.js",
+    "parts/app5.js",
+    "parts/create-packs.js",
+    "parts/create-save.js",
+    "parts/head.html",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "behaviour": "Disjoint note edits in two sessions still merge, and a same-street conflict still refuses and quarantines the draft",
+     "case": "R1.4 disjoint note edits in two sessions merge; a same-street conflict refuses and quarantines the draft",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the merged stored notes and the refusal outcome of the two-session fixture"
+    },
+    {
+     "behaviour": "A finish facing a genuine board conflict still stops before its transaction: no archive, no cleanup armed, the other tab's board untouched",
+     "case": "R1.17 a finish facing a real board conflict stops before its transaction: no archive, no cleanup armed",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the Finish stopped banner, the absent history and finclean keys, and the standing foreign board"
+    },
+    {
+     "behaviour": "A same-route re-pick after another tab's note-only save still flushes this session's buffered coverage before reloading",
+     "case": "R1.20 a same-route pick after another tab\\",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the stored coverage key after the re-pick"
+    },
+    {
+     "behaviour": "A same-route re-pick after another tab's board change no longer flushes this session's stale coverage over the newer board",
+     "case": "R1.21 a same-route pick after another tab\\",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the stored coverage key after the re-pick: the foreign cleared value stands"
+    },
+    {
+     "behaviour": "A board re-serialized in the other representation (object-form stamp maps versus arrays) is not a board change: a disjoint note edit still merges",
+     "case": "R1.22 a board re-serialized in the other representation is not a board change: a disjoint note edit still merges",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the merge outcome and both streets' notes in storage after the second session's save"
+    },
+    {
+     "behaviour": "After a revision conflict, re-picking the route reloads it and saves work again",
+     "case": "R1.6 after a revision conflict, re-picking the route reloads it and saves work again",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the post-reload save outcome in the two-session fixture"
+    },
+    {
+     "behaviour": "Canonicalization stays bounded to the street's real part count: a sparse millionth index in an imported sides object is not board content",
+     "case": "R1.23 canonicalization is bounded to the street geometry: a sparse millionth index is not board content",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the merge outcome when the baseline carries the sparse index and the stored board carries its bounded form"
+    },
+    {
+     "behaviour": "A legacy board with no sides record derives like the loader: another tab materializing that derivation is not a board change",
+     "case": "R1.24 a legacy board with no sides record derives like the loader: materializing it is not a board change",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the merge outcome when the baseline sides are absent and the stored sides are the derived board"
+    },
+    {
+     "behaviour": "A wrong-length pieces list counts as the board the loader derives from done, on an open street",
+     "case": "R1.26 a wrong-length pieces list is the loader\\'s derived board: materializing the derivation is not a board change",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the disjoint note edit merging in the two-session fixture"
+    },
+    {
+     "behaviour": "A wrong-length pieces list on a completed street derives full marks with inherited stamps",
+     "case": "R1.27 a wrong-length pieces list on a completed street derives full marks: materializing them is not a board change",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the disjoint note edit merging in the two-session fixture"
+    },
+    {
+     "behaviour": "A present sides record's materialized done-time inheritance is the same board, not a conflict",
+     "case": "R1.25 a present sides record inherits done-time stamps like the loader: materializing them is not a board change",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the disjoint note edit merging in the two-session fixture"
+    },
+    {
+     "behaviour": "A same-size different-bytes replacement during the decode is a different occupant and is never overwritten",
+     "case": "P1.4b a same-size replacement during the decode is a different occupant: identity is bytes, not size and type",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the stored bytes under the recovered id and the remap"
+    },
+    {
+     "behaviour": "A legacy board with several completed streets derives in sorted order, matching the present-record path",
+     "case": "R1.28 a legacy board with several completed streets derives in sorted order: materializing it is not a board change",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the disjoint note edit merging in the two-session fixture with geometry order reversed"
+    },
+    {
+     "behaviour": "A reused photo replaced by different bytes mid-restore refuses the commit instead of pointing references at the wrong image",
+     "case": "P1.5 a reused photo replaced by different bytes mid-restore refuses the commit: presence is not identity",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the revalidation abort and the resident image left untouched"
+    },
+    {
+     "behaviour": "Completion metadata compares as the loader derives it: a materialized derived completion is the same board",
+     "case": "R1.29 completion metadata compares as the loader derives it: materializing a derived completion is not a board change",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the disjoint note edit merging in the two-session fixture"
+    },
+    {
+     "behaviour": "An occupant whose bytes cannot be read fails the staging write through its normal channel, never the restore itself",
+     "case": "P1.6 an occupant whose bytes cannot be read fails the staging write, never the restore itself",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the staging resolving with a reported failure and the occupant untouched"
+    },
+    {
+     "behaviour": "Coverage compares with the loader's bounds and integer filtering applied",
+     "case": "R1.30 coverage compares as the loader sanitizes it: materializing bounded indexes is not a board change",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the disjoint note edit merging over materialized sanitized coverage"
+    },
+    {
+     "behaviour": "An unacknowledged note commit survives another tab's overwrite of the same street",
+     "case": "R1.31 an unacknowledged note commit survives another tab\\'s overwrite of the same street",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "both tabs' edits present in the stored notes after the retry merge"
+    },
+    {
+     "behaviour": "A reused photo whose backup bytes cannot be read refuses the restore",
+     "case": "P1.7 a reused photo whose backup bytes cannot be read refuses the restore instead of escaping it",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the revalidation resolving to an abort with the resident photo untouched"
+    },
+    {
+     "behaviour": "An unacknowledged board commit survives another tab's stale-board overwrite",
+     "case": "R1.32 an unacknowledged board commit survives another tab\\'s stale-board overwrite",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the retry landing and the stored sides carrying the unacknowledged marks"
+    },
+    {
+     "behaviour": "A staged photo replaced by different bytes mid-restore refuses the commit",
+     "case": "P1.8 a staged photo replaced by different bytes mid-restore refuses the commit: presence is not identity",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the revalidation resolving to an abort with the resident image untouched"
+    },
+    {
+     "behaviour": "Completion metadata compares with the loader's value validation applied",
+     "case": "R1.33 completion metadata compares with the loader\\'s value validation: materializing sanitized metadata is not a board change",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the disjoint note edit merging over materialized sanitized metadata"
+    }
+   ],
+   "files": {
+    "parts/app1.js": "035a08cb0a9137370bfc91f0071f449a17e98ceadc902cf6dd69876c21bca43a",
     "parts/app2.js": "77ad77b1bbdf142d9ff8413927e53f0afa0118d748a469bf56362baafc0346d2",
     "parts/app3.js": "95d24b4486270591b577e9e29af0850574575b2c123ea473ead17cefa33c5566",
     "parts/app4.js": "7a2a53bd6b9f4d0bd384624d4f56313d65b6368018c76849307c9e071e5e29e4",

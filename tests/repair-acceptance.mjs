@@ -1559,6 +1559,33 @@ test('R1.32 an unacknowledged board commit survives another tab\'s stale-board o
   assert.equal(shared.slots.get(rk.sides), marked.sides, 'the unacknowledged marks are re-asserted by the retry');
 });
 
+test('R1.33 completion metadata compares with the loader\'s value validation: materializing sanitized metadata is not a board change', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const rk = makeRoutesWorld().LS;
+  const seedNotes = { 'Main St': [{ k: 'note', at: '2026-12-20T00:00:00.000Z', text: 'base main' }] };
+  shared.slots.set(rk.notes, JSON.stringify(seedNotes));
+  const ts = '2026-12-20T01:00:00.000Z';
+  shared.slots.set(rk.done, JSON.stringify(['Main St']));
+  shared.slots.set(rk.times, JSON.stringify({ 'Main St': ts }));
+  shared.slots.set(rk.via, JSON.stringify({ 'Main St': 42 })); // a non-string via the loader deletes on load
+  shared.slots.set(rk.cov, '{}');
+  shared.slots.set(rk.sides, JSON.stringify({ p: { 'Main St': [3, 3] }, t: { 'Main St': [[ts, ts], [ts, ts]] } }));
+  const pack = { ...structuredClone(OLD_PACK), gen: 'g1' };
+  shared.routes.push(pack);
+  const A = makeRoutesWorld(shared), B = makeRoutesWorld(shared);
+  A.setActive(pack, true); B.setActive(pack, true);
+  A.setSessionNotes(structuredClone(seedNotes)); B.setSessionNotes(structuredClone(seedNotes));
+  A.captureSlotBase(); B.captureSlotBase();
+  const boardSer = { done: JSON.stringify(['Main St']), times: JSON.stringify({ 'Main St': ts }), via: '{}', cov: '{}',
+    sides: JSON.stringify({ p: { 'Main St': [3, 3] }, t: { 'Main St': [[ts, ts], [ts, ts]] } }) };
+  B.hook.boardSer = { ...boardSer }; // the first tab's save materializes the sanitized metadata
+  const rb = B.setNote('Main St', 'B edit');
+  assert.equal(rb.ok, true, 'the first tab\'s note save lands (revision 1)');
+  A.hook.boardSer = { ...boardSer };
+  const ra = A.setNote('Side St', 'A edit');
+  assert.equal(ra.ok, true, 'the disjoint note edit merges: both tabs loaded the same sanitized board');
+});
+
 test('P1.6 an occupant whose bytes cannot be read fails the staging write, never the restore itself', async () => {
   const { shared, w } = seededPhotos(() => () => false);
   const unreadable = { size: 12, type: '', text: async () => 'broken-bytes',

@@ -902,7 +902,10 @@ function canonTimesList(raw, count) { // a stamp list canonicalized by the loade
 function canonBoardVal(key, v) { // one stored board field in canonical form: representation differences (object vs array maps, key order, set order) wash out
   if (key === 'done') return Array.isArray(v) ? [...new Set(v.filter(x => typeof x === 'string'))].sort() : [];
   if (key === 'times' || key === 'via') { if (!v || typeof v !== 'object' || Array.isArray(v)) return {};
-    /** @type {Record<string, *>} */ const o = {}; for (const k of Object.keys(v).sort()) o[k] = v[k]; return o; }
+    // the loader keeps only string values, and only parseable dates for times
+    const o = /** @type {Record<string, *>} */ ({});
+    for (const k of Object.keys(v).sort()) { const val = v[k];
+      if (typeof val !== 'string') continue; if (key === 'times' && isNaN(Date.parse(val))) continue; o[k] = val; } return o; }
   if (key === 'cov') { if (!v || typeof v !== 'object' || Array.isArray(v)) return {};
     /** @type {Record<string, *>} */ const o = {};
     for (const k of Object.keys(v).sort()) if (SAMPLES[k] && Array.isArray(v[k])) { const f = [...new Set(v[k].filter((/** @type {*} */ i) => Number.isInteger(i) && i >= 0 && i < SAMPLES[k].length))].sort(cmpAsc); if (f.length) o[k] = f; }

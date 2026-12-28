@@ -4,12 +4,12 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "7034586fab5ec5487e1799814d4a134445ae3fe7f135ea78e5083e85c8cf5b49",
+  "subset_sha256": "7f0e3c7397d357f0d27c3561db2519dc44b1fbbbf8e16ace4393efbb0c905656",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "included": 2219
+   "included": 2220
   }
  },
  "checks": [
@@ -19863,6 +19863,15 @@
    "fix_id": "repair-plan-1347-rework3",
    "id": "repair1347-staged-bytes-rechecked",
    "pattern": "if (!photoRecordUsable(rec) || !(await blobsEqual(/** @type {any} */ (rec).blob, pblob))) { const okW = await restageBeside(pid, pblob); if (!okW) phGone++; } }",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-28",
+   "file": "parts/app1.js",
+   "fix": "Beta 1.347 rework 3l (Codex review of 4ad0717e): canonBoardVal validates times/via values like loadDoneMeta (strings only, parseable dates for times) before any comparison or timestamp inheritance; also shortens the r53/r54 survivor lists' cut text, whose serialized lines crossed the 240-char PR limit.",
+   "fix_id": "repair-plan-1347-rework3",
+   "id": "repair1347-metadata-value-validation",
+   "pattern": "isNaN(Date.parse(val))",
    "type": "grep_present"
   }
  ]
