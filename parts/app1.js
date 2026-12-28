@@ -958,11 +958,10 @@ function boardMovedVs(baseBoard) { // the stored board's CONTENT against one can
   // the loader re-derives completion from the marks and prunes its metadata: compare that board, not the raw fields
   const doneOf = (/** @type {Record<string, *>} */ s) => Object.keys(s).filter(n => { const pc = s[n][0], count = STRETCH[n] ? STRETCH[n].parts.length : 0;
     return count > 0 && pc.length === count && pc.every(isFullMark); }).sort();
-  const curDone = doneOf(cur), baseDone = doneOf(base);
-  if (JSON.stringify(curDone) !== JSON.stringify(baseDone)) return true;
+  const done = doneOf(cur); // one derivation serves both boards: equal canonical sides derive equal completions
   for (const k of /** @type {('times'|'via')[]} */ (['times', 'via'])) {
     const prune = (/** @type {string|null} */ raw, /** @type {string[]} */ keep) => { const o = canonBoardVal(k, parseJ(raw, null)), p = /** @type {Record<string, *>} */ ({}); for (const n of keep) if (n in o) p[n] = o[n]; return p; };
-    if (JSON.stringify(prune(lsGet(LS[k]), curDone)) !== JSON.stringify(prune(baseBoard[k], baseDone))) return true; }
+    if (JSON.stringify(prune(lsGet(LS[k]), done)) !== JSON.stringify(prune(baseBoard[k], done))) return true; }
   return !boardStrEqual(lsGet(LS.cov), baseBoard.cov, 'cov');
 }
 /** @returns {boolean} */
