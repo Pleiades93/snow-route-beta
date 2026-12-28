@@ -18220,6 +18220,85 @@
     "parts/whatsnew.js": "7148980221163298544878bbddccce50cd1240be8f956df061b97ee66dd69fc9"
    },
    "issued": "2026-12-28"
+  },
+  {
+   "id": "repair-plan-1347-rework3-r42",
+   "kind": "cut",
+   "surface": "route board conflict detection and the same-route re-pick flush",
+   "cut": "the stored-string board comparison (equal only when identical or both empty) and the unconditional re-pick coverage flush",
+   "changed": [
+    "parts/app1.js",
+    "parts/app2.js",
+    "parts/app3.js",
+    "parts/app4.js",
+    "parts/app5.js",
+    "parts/create-packs.js",
+    "parts/create-save.js",
+    "parts/head.html",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "behaviour": "Disjoint note edits in two sessions still merge, and a same-street conflict still refuses and quarantines the draft",
+     "case": "R1.4 disjoint note edits in two sessions merge; a same-street conflict refuses and quarantines the draft",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the merged stored notes and the refusal outcome of the two-session fixture"
+    },
+    {
+     "behaviour": "A finish facing a genuine board conflict still stops before its transaction: no archive, no cleanup armed, the other tab's board untouched",
+     "case": "R1.17 a finish facing a real board conflict stops before its transaction: no archive, no cleanup armed",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the Finish stopped banner, the absent history and finclean keys, and the standing foreign board"
+    },
+    {
+     "behaviour": "A same-route re-pick after another tab's note-only save still flushes this session's buffered coverage before reloading",
+     "case": "R1.20 a same-route pick after another tab\\",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the stored coverage key after the re-pick"
+    },
+    {
+     "behaviour": "A same-route re-pick after another tab's board change no longer flushes this session's stale coverage over the newer board",
+     "case": "R1.21 a same-route pick after another tab\\",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the stored coverage key after the re-pick: the foreign cleared value stands"
+    },
+    {
+     "behaviour": "A board re-serialized in the other representation (object-form stamp maps versus arrays) is not a board change: a disjoint note edit still merges",
+     "case": "R1.22 a board re-serialized in the other representation is not a board change: a disjoint note edit still merges",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the merge outcome and both streets' notes in storage after the second session's save"
+    },
+    {
+     "behaviour": "After a revision conflict, re-picking the route reloads it and saves work again",
+     "case": "R1.6 after a revision conflict, re-picking the route reloads it and saves work again",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the post-reload save outcome in the two-session fixture"
+    },
+    {
+     "behaviour": "Canonicalization stays bounded to the street's real part count: a sparse millionth index in an imported sides object is not board content",
+     "case": "R1.23 canonicalization is bounded to the street geometry: a sparse millionth index is not board content",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the merge outcome when the baseline carries the sparse index and the stored board carries its bounded form"
+    },
+    {
+     "behaviour": "A legacy board with no sides record derives like the loader: another tab materializing that derivation is not a board change",
+     "case": "R1.24 a legacy board with no sides record derives like the loader: materializing it is not a board change",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the merge outcome when the baseline sides are absent and the stored sides are the derived board"
+    }
+   ],
+   "files": {
+    "parts/app1.js": "a1481e4015565b863e956cbfe48e8717c3fe102b5e8a132354967541078600f1",
+    "parts/app2.js": "77ad77b1bbdf142d9ff8413927e53f0afa0118d748a469bf56362baafc0346d2",
+    "parts/app3.js": "95d24b4486270591b577e9e29af0850574575b2c123ea473ead17cefa33c5566",
+    "parts/app4.js": "2eedfbf2dd0e1c0f2674f0c020d52f21df159b805ba776d52bfd97426a932fb1",
+    "parts/app5.js": "4b11ab8668431aae9b4a96e819c176a247e9b07318cd75a96ce310d1f8e6afd1",
+    "parts/create-packs.js": "3517d1619cfe96067e85c599144eb8bf9f3b4fcad5518e7ba53ec54b06ee0582",
+    "parts/create-save.js": "fa9625bfbaadde5086b8f7d3674cf893254f5d7fe2f87b156d7666493a64e12f",
+    "parts/head.html": "6392483386a89e498009fbd9f1574e80bf02eaf3e21d7ed51d393a6ea1c798b2",
+    "parts/whatsnew.js": "7148980221163298544878bbddccce50cd1240be8f956df061b97ee66dd69fc9"
+   },
+   "issued": "2026-12-28"
   }
  ]
 }

@@ -910,7 +910,8 @@ function canonBoardVal(key, v) { // one stored board field in canonical form: re
   if (!v || typeof v !== 'object' || Array.isArray(v)) return {};
   const P = (v.p && typeof v.p === 'object') ? v.p : v, T = (v.p && typeof v.p === 'object' && v.t && typeof v.t === 'object') ? v.t : {};
   /** @type {Record<string, *>} */ const o = {};
-  for (const n of [...new Set([...Object.keys(P), ...Object.keys(T)])].sort()) { const count = STRETCH[n] ? STRETCH[n].parts.length : 0; const pc = canonPiecesList(P[n], count), tc = canonTimesList(T[n], count); if (pc.length || tc.length) o[n] = [pc, tc]; }
+  for (const n of [...new Set([...Object.keys(P), ...Object.keys(T)])].sort()) { const count = STRETCH[n] ? STRETCH[n].parts.length : 0;
+    const pc = canonPiecesList(P[n], count), tc = canonTimesList(T[n], count); if (pc.length || tc.length) o[n] = [pc, tc]; }
   return o;
 }
 /** @param {string|null} doneRaw @param {string|null} timesRaw @returns {*} */
