@@ -879,21 +879,18 @@ function boardContentEmpty(v) { // a board value carrying no mark, time or cover
   if (typeof v === 'object') return Object.values(v).every(boardContentEmpty);
   return false;
 }
-/** @param {*} raw @returns {number[]} */
-function canonPiecesList(raw) { // a pieces list in canonical form: numeric-key objects become arrays, marks clamp, trailing zeros drop
+/** @param {*} raw @param {number} count @returns {number[]} */
+function canonPiecesList(raw, count) { // a pieces list in canonical form, bounded to the street's real part count like the loader's read
   /** @type {number[]} */
   const out = [];
-  if (Array.isArray(raw)) { for (let i = 0; i < raw.length; i++) out[i] = (raw[i] === 1 || raw[i] === 2 || raw[i] === 3) ? raw[i] : 0; }
-  else if (raw && typeof raw === 'object') { for (const k of Object.keys(raw)) { const i = Number(k); if (Number.isInteger(i) && i >= 0) out[i] = (raw[k] === 1 || raw[k] === 2 || raw[k] === 3) ? raw[k] : 0; } }
+  if (Array.isArray(raw)) { const n = Math.min(raw.length, count); for (let i = 0; i < n; i++) out[i] = (raw[i] === 1 || raw[i] === 2 || raw[i] === 3) ? raw[i] : 0; }
+  else if (raw && typeof raw === 'object') { for (const k of Object.keys(raw)) { const i = Number(k); if (Number.isInteger(i) && i >= 0 && i < count) out[i] = (raw[k] === 1 || raw[k] === 2 || raw[k] === 3) ? raw[k] : 0; } }
   for (let i = 0; i < out.length; i++) if (out[i] === undefined) out[i] = 0;
   while (out.length && out[out.length - 1] === 0) out.pop();
   return out;
 }
-/** @param {*} raw @returns {PieceTimePair[]} */
-function canonTimesList(raw) { // a stamp list canonicalized by the loader's own sanitizer, densified, trailing empty pairs dropped
-  let count = 0;
-  if (Array.isArray(raw)) count = raw.length;
-  else if (raw && typeof raw === 'object') { for (const k of Object.keys(raw)) { const i = Number(k); if (Number.isInteger(i) && i >= 0 && i + 1 > count) count = i + 1; } }
+/** @param {*} raw @param {number} count @returns {PieceTimePair[]} */
+function canonTimesList(raw, count) { // a stamp list canonicalized by the loader's own sanitizer at the street's real part count
   const pairs = sanitizePieceTimes(raw, count);
   /** @type {PieceTimePair[]} */
   const dense = [];
@@ -913,8 +910,24 @@ function canonBoardVal(key, v) { // one stored board field in canonical form: re
   if (!v || typeof v !== 'object' || Array.isArray(v)) return {};
   const P = (v.p && typeof v.p === 'object') ? v.p : v, T = (v.p && typeof v.p === 'object' && v.t && typeof v.t === 'object') ? v.t : {};
   /** @type {Record<string, *>} */ const o = {};
-  for (const n of [...new Set([...Object.keys(P), ...Object.keys(T)])].sort()) { const pc = canonPiecesList(P[n]), tc = canonTimesList(T[n]); if (pc.length || tc.length) o[n] = [pc, tc]; }
+  for (const n of [...new Set([...Object.keys(P), ...Object.keys(T)])].sort()) { const count = STRETCH[n] ? STRETCH[n].parts.length : 0; const pc = canonPiecesList(P[n], count), tc = canonTimesList(T[n], count); if (pc.length || tc.length) o[n] = [pc, tc]; }
   return o;
+}
+/** @param {string|null} doneRaw @param {string|null} timesRaw @returns {*} */
+function derivedSidesCanon(doneRaw, timesRaw) { // the canonical sides the loader derives when no sides record exists: completions become marks, done-times their stamps
+  const done = canonBoardVal('done', parseJ(doneRaw, null)), times = canonBoardVal('times', parseJ(timesRaw, null));
+  /** @type {Record<string, *>} */ const o = {};
+  for (const n of STREETNAMES) { if (!done.includes(n)) continue; const count = STRETCH[n].parts.length, dt = times[n];
+    /** @type {PieceTimePair[]} */ const tc = [];
+    if (typeof dt === 'string') for (let i = 0; i < count; i++) tc[i] = [dt, dt];
+    o[n] = [new Array(count).fill(3), tc]; }
+  return o;
+}
+/** @param {string|null} str @param {string|null} doneRaw @param {string|null} timesRaw @returns {*} */
+function sidesCanon(str, doneRaw, timesRaw) { // a sides record in canonical form; an absent record derives from its own done/times, as loadSides derives it
+  if (str === null) return derivedSidesCanon(doneRaw, timesRaw);
+  const v = parseJ(str, undefined);
+  return v === undefined ? undefined : canonBoardVal('sides', v);
 }
 /** @param {string|null} a @param {string|null} b @param {string} key @returns {boolean} */
 function boardStrEqual(a, b, key) { if (a === b) return true; const pa = a === null ? null : parseJ(a, undefined), pb = b === null ? null : parseJ(b, undefined);
@@ -923,7 +936,11 @@ function boardStrEqual(a, b, key) { if (a === b) return true; const pa = a === n
   return JSON.stringify(canonBoardVal(key, pa)) === JSON.stringify(canonBoardVal(key, pb)); }
 /** @returns {boolean} */
 function slotBoardMoved() { // the stored board's CONTENT no longer matches this session's baseline: representation alone never moves it
-  return !slotBaseBoard || ['done', 'times', 'sides', 'via', 'cov'].some(k => !boardStrEqual(lsGet(LS[/** @type {'done'|'times'|'sides'|'via'|'cov'} */ (k)]), slotBaseBoard[k], k));
+  if (!slotBaseBoard) return true;
+  for (const k of /** @type {('done'|'times'|'via'|'cov')[]} */ (['done', 'times', 'via', 'cov'])) if (!boardStrEqual(lsGet(LS[k]), slotBaseBoard[k], k)) return true;
+  const cur = sidesCanon(lsGet(LS.sides), lsGet(LS.done), lsGet(LS.times)), base = sidesCanon(slotBaseBoard.sides, slotBaseBoard.done, slotBaseBoard.times);
+  if (cur === undefined || base === undefined) return lsGet(LS.sides) !== slotBaseBoard.sides;
+  return JSON.stringify(cur) !== JSON.stringify(base);
 }
 /** @returns {boolean} */
 function slotRevisionMoved() { // the stored revision no longer matches this session's baseline: a re-pick must reload

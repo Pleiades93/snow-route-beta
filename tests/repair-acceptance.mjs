@@ -151,6 +151,7 @@ function makeRoutesWorld(shared = {}, opts = {}) {
     const document = { documentElement: { classList: { remove(){} } } };
     const window = {};
     let notes = {}, notesAside = {};
+    const STREETNAMES = ['Main St'], STRETCH = { 'Main St': { parts: [0, 0] } };
     let loadInGen = 0; const map = null;
     const staleRefreshTried = new Set();
     let runStart = 0, watchId = null, gpsFromRun = false;
@@ -1220,6 +1221,55 @@ test('R1.22 a board re-serialized in the other representation is not a board cha
   const stored = JSON.parse(shared.slots.get(rk.notes));
   assert.equal(stored['Main St'].at(-1).text, 'B edit', 'the merge carries the other tab\'s street');
   assert.equal(stored['Side St'].at(-1).text, 'A edit', 'the merge carries this session\'s street');
+});
+
+test('R1.23 canonicalization is bounded to the street geometry: a sparse millionth index is not board content', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const rk = makeRoutesWorld().LS;
+  const seedNotes = { 'Main St': [{ k: 'note', at: '2026-12-20T00:00:00.000Z', text: 'base main' }] };
+  shared.slots.set(rk.notes, JSON.stringify(seedNotes));
+  // an imported sides object carrying a huge sparse index the loader bounds away on read
+  const sparseSides = JSON.stringify({ p: { 'Main St': { 1000000: 1 } }, t: {} });
+  const board0 = { done: '[]', times: '{}', sides: sparseSides, via: '{}', cov: '{}' };
+  for (const k of ['done', 'times', 'sides', 'via', 'cov']) shared.slots.set(rk[k], board0[k]);
+  const pack = { ...structuredClone(OLD_PACK), gen: 'g1' };
+  shared.routes.push(pack);
+  const A = makeRoutesWorld(shared), B = makeRoutesWorld(shared);
+  A.setActive(pack, true); B.setActive(pack, true);
+  A.setSessionNotes(structuredClone(seedNotes)); B.setSessionNotes(structuredClone(seedNotes));
+  A.captureSlotBase(); B.captureSlotBase();
+  // the other tab loaded that board (bounded to zero marks) and its note save materializes the bounded form
+  B.hook.boardSer = { ...board0, sides: JSON.stringify({ p: { 'Main St': [0, 0] }, t: {} }) };
+  const rb = B.setNote('Main St', 'B edit');
+  assert.equal(rb.ok, true, 'the other tab\'s note save lands (revision 1)');
+  const ra = A.setNote('Side St', 'A edit');
+  assert.equal(ra.ok, true, 'the disjoint note edit merges: the sparse index canonicalizes away at the real part count');
+});
+
+test('R1.24 a legacy board with no sides record derives like the loader: materializing it is not a board change', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const rk = makeRoutesWorld().LS;
+  const seedNotes = { 'Main St': [{ k: 'note', at: '2026-12-20T00:00:00.000Z', text: 'base main' }] };
+  shared.slots.set(rk.notes, JSON.stringify(seedNotes));
+  const ts = '2026-12-20T01:00:00.000Z';
+  shared.slots.set(rk.done, JSON.stringify(['Main St']));
+  shared.slots.set(rk.times, JSON.stringify({ 'Main St': ts }));
+  shared.slots.set(rk.via, '{}');
+  shared.slots.set(rk.cov, '{}');
+  // no sides key at all: the legacy shape loadSides derives from done/times
+  const pack = { ...structuredClone(OLD_PACK), gen: 'g1' };
+  shared.routes.push(pack);
+  const A = makeRoutesWorld(shared), B = makeRoutesWorld(shared);
+  A.setActive(pack, true); B.setActive(pack, true);
+  A.setSessionNotes(structuredClone(seedNotes)); B.setSessionNotes(structuredClone(seedNotes));
+  A.captureSlotBase(); B.captureSlotBase();
+  // the other tab's note save materializes exactly the derived board: full marks, done-time stamps
+  B.hook.boardSer = { done: JSON.stringify(['Main St']), times: JSON.stringify({ 'Main St': ts }), via: '{}', cov: '{}',
+    sides: JSON.stringify({ p: { 'Main St': [3, 3] }, t: { 'Main St': [[ts, ts], [ts, ts]] } }) };
+  const rb = B.setNote('Main St', 'B edit');
+  assert.equal(rb.ok, true, 'the other tab\'s note save lands (revision 1)');
+  const ra = A.setNote('Side St', 'A edit');
+  assert.equal(ra.ok, true, 'the disjoint note edit merges: the materialized derivation is the same board');
 });
 
 test('P2.7 a reference committed inside the deletion wait keeps its file: the guard is judged with the database in hand', async () => {

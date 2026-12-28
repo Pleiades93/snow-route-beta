@@ -44524,6 +44524,178 @@
     "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
    },
    "issued": "2026-12-28"
+  },
+  {
+   "id": "repair-plan-1347-rework3-r43",
+   "kind": "app",
+   "anchors": {
+    "elements": [],
+    "functions": [
+     "canonBoardVal",
+     "canonPiecesList",
+     "canonTimesList",
+     "boardStrEqual",
+     "slotBoardMoved",
+     "derivedSidesCanon",
+     "sidesCanon",
+     "saveAll",
+     "loadRoute"
+    ],
+    "guards": []
+   },
+   "changed": [
+    "parts/app1.js",
+    "parts/app2.js",
+    "parts/app3.js",
+    "parts/app4.js",
+    "parts/app5.js",
+    "parts/create-packs.js",
+    "parts/create-save.js",
+    "parts/head.html",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "id": "caller:boardStrEqual:parts/app1.js:slotBoardMoved",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - boardStrEqual() is called from slotBoardMoved in parts/app1.js",
+     "status": "covered",
+     "note": "The comparison's only caller is now the shared moved-test; acceptance R1.22 judges its verdict on re-serialized boards and R1.17 on genuinely moved ones."
+    },
+    {
+     "id": "caller:canonBoardVal:parts/app1.js:boardStrEqual",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - canonBoardVal() is called from boardStrEqual in parts/app1.js",
+     "status": "covered",
+     "note": "The canonicalizer behind the comparison: acceptance R1.22 stages object-form and array-form serializations of one board and requires equality."
+    },
+    {
+     "id": "caller:canonBoardVal:parts/app1.js:derivedSidesCanon",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - canonBoardVal() is called from derivedSidesCanon in parts/app1.js",
+     "status": "covered",
+     "note": "The absent-sides derivation seat: an absent sides record canonicalizes to the board loadSides derives from its own done/times; acceptance R1.24 stages the legacy shape and requires the materialized save to merge."
+    },
+    {
+     "id": "caller:canonBoardVal:parts/app1.js:sidesCanon",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - canonBoardVal() is called from sidesCanon in parts/app1.js",
+     "status": "covered",
+     "note": "The absent-sides derivation seat: an absent sides record canonicalizes to the board loadSides derives from its own done/times; acceptance R1.24 stages the legacy shape and requires the materialized save to merge."
+    },
+    {
+     "id": "caller:canonPiecesList:parts/app1.js:canonBoardVal",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - canonPiecesList() is called from canonBoardVal in parts/app1.js",
+     "status": "covered",
+     "note": "Pieces canonicalization (numeric-key objects become arrays, trailing zeros drop): exercised by acceptance R1.22's object-form pieces map."
+    },
+    {
+     "id": "caller:canonTimesList:parts/app1.js:canonBoardVal",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - canonTimesList() is called from canonBoardVal in parts/app1.js",
+     "status": "covered",
+     "note": "Stamp canonicalization through the loader's own sanitizePieceTimes: exercised by acceptance R1.22's object-form stamp map."
+    },
+    {
+     "id": "caller:derivedSidesCanon:parts/app1.js:sidesCanon",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - derivedSidesCanon() is called from sidesCanon in parts/app1.js",
+     "status": "covered",
+     "note": "The absent-sides derivation seat: an absent sides record canonicalizes to the board loadSides derives from its own done/times; acceptance R1.24 stages the legacy shape and requires the materialized save to merge."
+    },
+    {
+     "id": "caller:loadRoute:parts/app2.js:top-level",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - loadRoute() is called from top-level in parts/app2.js",
+     "status": "covered",
+     "note": "Unchanged caller; the re-pick path inside loadRoute gains the coverage-retirement gate, judged by acceptance R1.20 (note-only move still flushes) and R1.21 (board change retires)."
+    },
+    {
+     "id": "caller:loadRoute:parts/create-save.js:top-level",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - loadRoute() is called from top-level in parts/create-save.js",
+     "status": "covered",
+     "note": "Unchanged caller; same loadRoute behaviour, judged by acceptance R1.20/R1.21 through the routes world."
+    },
+    {
+     "id": "caller:saveAll:parts/app1.js:f",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - saveAll() is called from f in parts/app1.js",
+     "status": "covered",
+     "note": "Internal caller unchanged; saveAll's conflict branch now reads the shared slotBoardMoved test - acceptance R1.4/R1.14/R1.17/R1.22 judge its merge and refusal verdicts."
+    },
+    {
+     "id": "caller:saveAll:parts/app2.js:saveAllWarned",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - saveAll() is called from saveAllWarned in parts/app2.js",
+     "status": "covered",
+     "note": "Unchanged wrapper caller; behaviour judged by the R1 acceptance family in the routes world and drive261 in the integrated app."
+    },
+    {
+     "id": "caller:saveAll:parts/app3.js:finishRun",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - saveAll() is called from finishRun in parts/app3.js",
+     "status": "covered",
+     "note": "finishRun resolves a moved revision through saveAll before its transaction: acceptance R1.16 (note-only move, finish lands) and R1.17 (board conflict, finish stops) judge both directions."
+    },
+    {
+     "id": "caller:saveAll:parts/app4.js:top-level",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - saveAll() is called from top-level in parts/app4.js",
+     "status": "covered",
+     "note": "Unchanged caller; judged by the R1 acceptance family."
+    },
+    {
+     "id": "caller:saveAll:parts/app5.js:loadRoute",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - saveAll() is called from loadRoute in parts/app5.js",
+     "status": "covered",
+     "note": "loadRoute's post-flush primary retry: with coverage retired on a genuine board change the retry still resolves notes through saveAll's own conflict rules (acceptance R1.21 stages the path; R1.6 the recovery)."
+    },
+    {
+     "id": "caller:sidesCanon:parts/app1.js:slotBoardMoved",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - sidesCanon() is called from slotBoardMoved in parts/app1.js",
+     "status": "covered",
+     "note": "The absent-sides derivation seat: an absent sides record canonicalizes to the board loadSides derives from its own done/times; acceptance R1.24 stages the legacy shape and requires the materialized save to merge."
+    },
+    {
+     "id": "caller:slotBoardMoved:parts/app1.js:saveAll",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - slotBoardMoved() is called from saveAll in parts/app1.js",
+     "status": "covered",
+     "note": "The changed seat: saveAll's boardMoved is this shared test now, so the save path and the re-pick path judge the board identically (acceptance R1.22, R1.17)."
+    },
+    {
+     "id": "caller:slotBoardMoved:parts/app5.js:loadRoute",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - slotBoardMoved() is called from loadRoute in parts/app5.js",
+     "status": "covered",
+     "note": "The changed seat: loadRoute retires buffered coverage only when this test says the board genuinely moved; acceptance R1.21 convicts the stale flush, R1.20 keeps the note-only flush."
+    }
+   ],
+   "files": {
+    "parts/app1.js": "4ba071d832c57dd02948f2001ca502a5441b48a84c4d2ac7690cbafed884fece",
+    "parts/app2.js": "77ad77b1bbdf142d9ff8413927e53f0afa0118d748a469bf56362baafc0346d2",
+    "parts/app3.js": "95d24b4486270591b577e9e29af0850574575b2c123ea473ead17cefa33c5566",
+    "parts/app4.js": "2eedfbf2dd0e1c0f2674f0c020d52f21df159b805ba776d52bfd97426a932fb1",
+    "parts/app5.js": "4b11ab8668431aae9b4a96e819c176a247e9b07318cd75a96ce310d1f8e6afd1",
+    "parts/brand-snow.js": "d7dcfb02c2c72c64cfcf85b1d49b0acd52a9a98f8ac956d4faa5969527cbc42e",
+    "parts/create-cache.js": "8d0e79fe4756db53410a9e1ba75e3a95265630b2a0c919b41fa1f5ec905e5f23",
+    "parts/create-citydata.js": "b674f7b1b2066d46ac79cdf20658d5ba71ec4b5e0616f0ef92853486080248e1",
+    "parts/create-fetch.js": "74f049d7f8163aad48c7c4fc0e3e7112fddfa7be827b038a9a6ececf4a1203be",
+    "parts/create-packs.js": "3517d1619cfe96067e85c599144eb8bf9f3b4fcad5518e7ba53ec54b06ee0582",
+    "parts/create-pick.js": "743de2b6f89613fdf49340cee6bd94e428a1a96abde3fa7e0b46f996f704b935",
+    "parts/create-save.js": "fa9625bfbaadde5086b8f7d3674cf893254f5d7fe2f87b156d7666493a64e12f",
+    "parts/data.js": "5dacad451e9a92b127cfa7a9c77c757edb0b8e6fe6e2f1150c08f08701a5016a",
+    "parts/engine.js": "34b83cf2e246ea353c1d0c68ccbc380bf8a3d5ddbc6398f75d86350445f823c4",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "7148980221163298544878bbddccce50cd1240be8f956df061b97ee66dd69fc9",
+    "parts/head.html": "6392483386a89e498009fbd9f1574e80bf02eaf3e21d7ed51d393a6ea1c798b2",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-12-28"
   }
  ]
 }
