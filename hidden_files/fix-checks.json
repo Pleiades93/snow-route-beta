@@ -4,12 +4,12 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "d9042c8ce8333488e90ad6e97e838f9db514415d5de46d3dbfd49c6f97fa0d93",
+  "subset_sha256": "6ee87698433a95ab8ae22427a1f89c84d6eaae9a12187e16d8797ad268ce9078",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "included": 2206
+   "included": 2208
   }
  },
  "checks": [
@@ -19746,6 +19746,24 @@
    "fix_id": "repair-plan-1347-rework3",
    "id": "repair1347-restore-arm-conditional",
    "pattern": "await phReplaceIfSame(pid,",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-28",
+   "file": "parts/create-packs.js",
+   "fix": "Beta 1.347 rework 3d (Codex re-review of 9f01ed61): phReplaceIfSame judges occupant identity by bytes inside the transaction (chained reads keep it alive), and sidesCanon applies loadSides' done-time inheritance to present sides records.",
+   "fix_id": "repair-plan-1347-rework3",
+   "id": "repair1347-photo-byte-identity",
+   "pattern": "occBytes",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-28",
+   "file": "parts/app1.js",
+   "fix": "Beta 1.347 rework 3d (Codex re-review of 9f01ed61): phReplaceIfSame judges occupant identity by bytes inside the transaction (chained reads keep it alive), and sidesCanon applies loadSides' done-time inheritance to present sides records.",
+   "fix_id": "repair-plan-1347-rework3",
+   "id": "repair1347-sides-inherit",
+   "pattern": "inherits its done-time on marked sides",
    "type": "grep_present"
   }
  ]

@@ -18340,6 +18340,49 @@
     "parts/create-packs.js": "ce87d38bc288f7f56567896d5e977ec665943fa1fa0ea0cdae284fff04f82d7f"
    },
    "issued": "2026-12-28"
+  },
+  {
+   "id": "repair-plan-1347-rework3-r44",
+   "kind": "cut",
+   "surface": "restore photo replacement identity and sides canonicalization",
+   "cut": "size-and-type occupant identity, and canonicalization without the loader's timestamp inheritance",
+   "changed": [
+    "parts/app1.js",
+    "parts/app4.js",
+    "parts/create-packs.js"
+   ],
+   "rows": [
+    {
+     "behaviour": "A same-size different-bytes replacement during the decode is a different occupant and is never overwritten",
+     "case": "P1.4b a same-size replacement during the decode is a different occupant: identity is bytes, not size and type",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the stored bytes under the recovered id and the remap"
+    },
+    {
+     "behaviour": "A different-size repair during the decode still survives and the recovery copy remaps",
+     "case": "P1.4 a repair landing during the broken-occupant decode is never overwritten: the recovery copy stages fresh and remaps",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the stored bytes under the recovered id, lateRemap, and the fresh id's bytes"
+    },
+    {
+     "behaviour": "A present sides record's materialized done-time inheritance is the same board, not a conflict",
+     "case": "R1.25 a present sides record inherits done-time stamps like the loader: materializing them is not a board change",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the disjoint note edit merging in the two-session fixture"
+    },
+    {
+     "behaviour": "An absent sides record still derives exactly as the loader derives it",
+     "case": "R1.24 a legacy board with no sides record derives like the loader: materializing it is not a board change",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the disjoint note edit merging in the two-session fixture"
+    }
+   ],
+   "files": {
+    "parts/app1.js": "fd089e1e3299567224877721b53fbd32fe955bfd279d4e5345fe4df644cd3f6c",
+    "parts/app4.js": "d7539cadd045692428349b2eb94524e786fbe1d33d26d2d15617b09dac1326bb",
+    "parts/create-packs.js": "51cde64c2e9be1194a2e1e996b35e1803480bb15969e4e6dd27d5b24716d9d0f"
+   },
+   "issued": "2026-12-28"
   }
  ]
 }

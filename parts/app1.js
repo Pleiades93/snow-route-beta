@@ -928,7 +928,14 @@ function derivedSidesCanon(doneRaw, timesRaw) { // the canonical sides the loade
 function sidesCanon(str, doneRaw, timesRaw) { // a sides record in canonical form; an absent record derives from its own done/times, as loadSides derives it
   if (str === null) return derivedSidesCanon(doneRaw, timesRaw);
   const v = parseJ(str, undefined);
-  return v === undefined ? undefined : canonBoardVal('sides', v);
+  if (v === undefined) return undefined;
+  const o = canonBoardVal('sides', v), times = canonBoardVal('times', parseJ(timesRaw, null));
+  for (const n of Object.keys(o)) { const dt = times[n]; if (typeof dt !== 'string') continue; // a complete street inherits its done-time on marked sides, as loadSides fills it
+    const pc = o[n][0], tc = o[n][1], count = STRETCH[n] ? STRETCH[n].parts.length : 0;
+    if (!count || pc.length !== count || !pc.every((/** @type {number} */ x) => x === 3)) continue;
+    for (let i = 0; i < count; i++) { const pair = tc[i] || [null, null];
+      tc[i] = [pair[0] || (pc[i] & 1 ? dt : null), pair[1] || (pc[i] & 2 ? dt : null)]; } }
+  return o;
 }
 /** @param {string|null} a @param {string|null} b @param {string} key @returns {boolean} */
 function boardStrEqual(a, b, key) { if (a === b) return true; const pa = a === null ? null : parseJ(a, undefined), pb = b === null ? null : parseJ(b, undefined);

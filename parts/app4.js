@@ -820,7 +820,7 @@ const RESTORE = {
         renewPhotoLease(leaseTok); // a long staging (a suspended tab included) keeps its protection current, photo by photo
         if (plan.recoveredIds && plan.recoveredIds.has(pid)) { const r = await phPutNew(pid, pblob); // judge occupied recovery IDs before accepting their bytes
           if (r === 'occupied') { let occ = await phGet(pid);
-            // the occupant is judged, then replaced only if it is still the inspected one: a repair landing during the decode is judged on its own terms
+            // Replace only the occupant inspected before decoding.
             for (let attempt = 0; attempt < 2; attempt++) {
               const occOk = (occ && occ !== UP_READ_FAILED && photoRecordUsable(occ)) ? await photoBlobUsable(/** @type {any} */ (occ).blob) : false;
               if (occOk && !(await blobsEqual(/** @type {any} */ (occ).blob, pblob))) { const nid = await stageFreshPhoto(pblob); // a DIFFERENT usable photo holds the id: stage fresh and remap, as a planned conflict does

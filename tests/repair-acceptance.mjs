@@ -811,15 +811,20 @@ function makePhotosWorld(shared, shouldFault) {
     let phDelHook = null;
     let phGuardHook = null;
     const UP_READ_FAILED = {};
-    const fakeDb = { transaction: () => { const mkReq = result => { const req = { result }; queueMicrotask(() => { if (req.onsuccess) req.onsuccess(); }); return req; };
+    const fakeDb = { transaction: () => { const txs = { pending: 0, done: false };
+      const tx = { objectStore: () => store, oncomplete: null, onerror: null, onabort: null };
+      const settle = () => { if (!txs.done && txs.pending === 0) { txs.done = true;
+        if (store.__fail) { if (tx.onerror) tx.onerror(); } else if (tx.oncomplete) tx.oncomplete(); } };
+      const mkReq = result => { txs.pending++; const req = { result };
+        queueMicrotask(() => { if (req.onsuccess) req.onsuccess(); txs.pending--; queueMicrotask(settle); });
+        return req; };
       const store = { __fail: false,
         get: id => mkReq(photoStore.has(id) ? { id, blob: photoStore.get(id) } : undefined),
         getAll: () => mkReq([...photoStore.entries()].map(([id, blob]) => ({ id, blob }))),
         put: rec => { photoStore.set(rec.id, rec.blob); return mkReq(rec.id); },
         add: rec => { if (photoStore.has(rec.id)) { store.__fail = true; return mkReq(undefined); } photoStore.set(rec.id, rec.blob); return mkReq(rec.id); },
         delete: id => { phDelCalls.push(id); if (phDelHook) phDelHook(id); photoStore.delete(id); return mkReq(undefined); } };
-      const tx = { objectStore: () => store, oncomplete: null, onerror: null, onabort: null };
-      queueMicrotask(() => queueMicrotask(() => { if (store.__fail) { if (tx.onerror) tx.onerror(); } else if (tx.oncomplete) tx.oncomplete(); }));
+      queueMicrotask(settle);
       return tx; } };
     const upIdbOpen = async () => { if (phGuardHook) { const h = phGuardHook; phGuardHook = null; h(); } return fakeDb; }; // the guard hook fires inside the database wait, where the finding's window lives
     ${constLine(readFileSync('parts/create-packs.js', 'utf8'), 'const PH_IDB_STORE')}
@@ -1035,6 +1040,19 @@ test('P1.4 a repair landing during the broken-occupant decode is never overwritt
   const nid = r.lateRemap.get('rec1');
   assert.ok(nid && nid !== 'rec1', 'the recovery copy remapped to a fresh id');
   assert.equal(await shared.photoStore.get(nid).text(), 'recovered-bytes', 'the fresh id holds the recovery bytes');
+});
+
+test('P1.4b a same-size replacement during the decode is a different occupant: identity is bytes, not size and type', async () => {
+  const { shared, w } = seededPhotos(() => () => false);
+  shared.photoStore.set('rec2', new Blob(['broken-bytes'])); // 12 bytes, undecodable
+  w.setDecodeHook(() => { shared.photoStore.set('rec2', new Blob(['repair-bytes'])); }); // also 12 bytes, usable, different image
+  const plan = { photos: new Map([['rec2', new Blob(['recovered-12'])]]), recoveredIds: new Set(['rec2']), entries: [] };
+  const r = await w.stage(plan, {});
+  assert.equal(r.phFailed, 0, 'the staging completes: the changed occupant is judged, not fought');
+  assert.equal(await shared.photoStore.get('rec2').text(), 'repair-bytes', 'the same-size replacement stands: size and type alone never proved identity');
+  const nid = r.lateRemap.get('rec2');
+  assert.ok(nid && nid !== 'rec2', 'the recovery copy remapped to a fresh id');
+  assert.equal(await shared.photoStore.get(nid).text(), 'recovered-12');
 });
 
 test('P2.4 the sweep refreshes the route inventory first: a route created after boot keeps its photos', async () => {
@@ -1297,6 +1315,32 @@ test('R1.24 a legacy board with no sides record derives like the loader: materia
   assert.equal(rb.ok, true, 'the other tab\'s note save lands (revision 1)');
   const ra = A.setNote('Side St', 'A edit');
   assert.equal(ra.ok, true, 'the disjoint note edit merges: the materialized derivation is the same board');
+});
+
+test('R1.25 a present sides record inherits done-time stamps like the loader: materializing them is not a board change', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const rk = makeRoutesWorld().LS;
+  const seedNotes = { 'Main St': [{ k: 'note', at: '2026-12-20T00:00:00.000Z', text: 'base main' }] };
+  shared.slots.set(rk.notes, JSON.stringify(seedNotes));
+  const ts = '2026-12-20T01:00:00.000Z';
+  shared.slots.set(rk.done, JSON.stringify(['Main St']));
+  shared.slots.set(rk.times, JSON.stringify({ 'Main St': ts }));
+  shared.slots.set(rk.via, '{}');
+  shared.slots.set(rk.cov, '{}');
+  shared.slots.set(rk.sides, JSON.stringify({ p: { 'Main St': [3, 3] }, t: {} })); // full marks, stamps not yet materialized
+  const pack = { ...structuredClone(OLD_PACK), gen: 'g1' };
+  shared.routes.push(pack);
+  const A = makeRoutesWorld(shared), B = makeRoutesWorld(shared);
+  A.setActive(pack, true); B.setActive(pack, true);
+  A.setSessionNotes(structuredClone(seedNotes)); B.setSessionNotes(structuredClone(seedNotes));
+  A.captureSlotBase(); B.captureSlotBase();
+  // the other tab's note save materializes exactly the loader's inheritance: the done-time on every marked side
+  B.hook.boardSer = { done: JSON.stringify(['Main St']), times: JSON.stringify({ 'Main St': ts }), via: '{}', cov: '{}',
+    sides: JSON.stringify({ p: { 'Main St': [3, 3] }, t: { 'Main St': [[ts, ts], [ts, ts]] } }) };
+  const rb = B.setNote('Main St', 'B edit');
+  assert.equal(rb.ok, true, 'the other tab\'s note save lands (revision 1)');
+  const ra = A.setNote('Side St', 'A edit');
+  assert.equal(ra.ok, true, 'the disjoint note edit merges: inherited stamps materialized are the same board');
 });
 
 test('P2.7 a reference committed inside the deletion wait keeps its file: the guard is judged with the database in hand', async () => {

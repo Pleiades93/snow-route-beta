@@ -179,21 +179,37 @@ return !!back && back !== UP_READ_FAILED && !!back.blob && back.blob.size === bl
 } // create-only, verified like phPut: the absence a restore plan judged is re-proven at the write itself
 /** @param {string} id @param {Blob|null} expected @param {Blob} blob @returns {Promise<boolean|'changed'>} */
 async function phReplaceIfSame(id, expected, blob) { const db = await phDb(); if (!db) return false;
+  const expBytes = expected ? new Uint8Array(await expected.arrayBuffer()) : null;
   const verdict = await new Promise(res => { let out = /** @type {boolean|'changed'} */ (false);
     const fail = () => res(false);
     try { const tx = db.transaction(PH_IDB_STORE, 'readwrite');
       tx.oncomplete = () => res(out); tx.onerror = fail; tx.onabort = fail;
-      const st = tx.objectStore(PH_IDB_STORE); const get = st.get(id);
-      get.onsuccess = () => { const rec = get.result;
-        const same = (!rec && !expected) || (rec && !rec.blob && !expected)
-          || (rec && rec.blob && expected && rec.blob.size === expected.size && rec.blob.type === expected.type);
+      const st = tx.objectStore(PH_IDB_STORE);
+      let occBytes = /** @type {Uint8Array|null|undefined} */ (undefined), tries = 0;
+      const judge = (/** @type {*} */ rec) => { // the occupant's bytes are in hand: identity decides, then the write lands in this same transaction
+        if (!rec && !expBytes) { st.put({ id, blob }); out = true; return; }
+        if (!rec || !rec.blob || !expBytes) { out = 'changed'; return; }
+        if (occBytes === undefined) { // the byte read is still running: chained reads keep the transaction alive until it lands
+          if (tries++ > 200) { out = 'changed'; return; }
+          const again = st.get(id); again.onsuccess = () => judge(rec); again.onerror = fail; return; }
+        const ob = occBytes; if (!ob) { out = 'changed'; return; }
+        let same = ob.length === expBytes.length;
+        for (let i = 0; same && i < ob.length; i++) if (ob[i] !== expBytes[i]) same = false;
         if (same) { st.put({ id, blob }); out = true; } else out = 'changed'; };
+      const get = st.get(id);
+      get.onsuccess = () => { const rec = get.result;
+        if (rec && rec.blob && expBytes) (async () => { try { occBytes = new Uint8Array(await rec.blob.arrayBuffer()); } catch (e) { occBytes = null; } })();
+        judge(rec); };
       get.onerror = fail;
     } catch (e) { res(false); } });
   if (verdict !== true) return verdict;
   const back = await phGet(id);
-  return !!back && back !== UP_READ_FAILED && !!back.blob && back.blob.size === blob.size && back.blob.type === blob.type ? true : false;
-} // compare-and-replace in one transaction: the occupant a caller judged is the only one its replacement may overwrite
+  if (!back || back === UP_READ_FAILED || !back.blob) return false;
+  const backBytes = new Uint8Array(await back.blob.arrayBuffer()), newBytes = new Uint8Array(await blob.arrayBuffer());
+  if (backBytes.length !== newBytes.length) return false;
+  for (let i = 0; i < backBytes.length; i++) if (backBytes[i] !== newBytes[i]) return false;
+  return true;
+} // compare-and-replace in one transaction: only the inspected occupant's bytes may be replaced
 /** @param {string} id @param {(() => boolean)=} clear @returns {Promise<boolean>} */
 async function phDelRun(id, clear) { const w = await phTx('readwrite', st => { return st.delete(id); }, clear);
 return w !== UP_TX_FAILED && (await phGet(id)) === null;
