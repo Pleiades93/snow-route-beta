@@ -133,9 +133,12 @@ const herr = (z) => Math.abs(((((headFactory.get() - z + 180) % 360) + 360) % 36
 // (the owner itself, not a stub of it); "persists" counts the LS.rundist
 // writes the shipped bank lands in the stub store.
 const blkStart = app3.indexOf('const stillFix = typeof speed');
-const blkEnd = app3.indexOf('coverFix(sm);') + 'coverFix(sm);'.length;
+const blkEnd = app3.indexOf('coverFix(rec.est);') + 'coverFix(rec.est);'.length;
 if (blkStart < 0 || blkEnd <= blkStart) throw new Error('trail block not found');
 const trailBlock = app3.slice(blkStart, blkEnd);
+// Beta 1.347: the block records through the recording filter, so the harness composes it too
+const kfSrc = app3.slice(app3.indexOf('const KF_Q ='), app3.indexOf('function kfUpdate('));
+if (kfSrc.length < 100) throw new Error('kf block not found');
 const rdStart = app3.indexOf('const RUNDIST = {');
 if (rdStart < 0) throw new Error('RUNDIST not found');
 let rdDepth = 0, rdEnd = -1;
@@ -149,6 +152,7 @@ function makeTrailHarness() {
   const state = { trail: [], trailSessions: [] };
   const factory = new Function('state', 'calls', 'env', `
     const GPS_STILL_MPS = 0.5, TRAIL_WINDOW_S = 3600; // Beta 1.193: the shipped block's window eviction names the app1 constant - the harness stubs it at its shipped value
+    const MLAT = env.MLAT, MLNG = env.MLNG, GPS_JUMP_M = 75;
     const runStart = 1000000, trail = state.trail, trailSessions = state.trailSessions;
     const distM = env.distM, trailKm = () => 0, markDirty = k => calls.dirty.push(k),
       PERSIST = { flush: () => calls.flush++ }, drawTrail = () => calls.draw++, coverFix = () => calls.cover++;
@@ -157,9 +161,12 @@ function makeTrailHarness() {
     const lsSet = (k, v) => { store.set(k, String(v)); if (k === LS.rundist) calls.persist++; return true; };
     const lsGet = k => (store.has(k) ? store.get(k) : null);
     const lsDel = k => store.delete(k);
+    ${kfSrc}
+    let kfRec = null; // the recording filter's state: the harness holds it the way acceptFix does
     ${rundistSrc}
     RUNDIST.cur = { m: 0, run: 1000000, capped: false }; // the pre-1.193 seed shape: the retired capped field rides the record and the owner must be indifferent to it
     const fix = (speed, sm, now) => {
+      const ll = sm, acc = 5; // the harness hands the block a committed fix at test accuracy, as acceptFix does after its decision
       ${trailBlock}
     };
     return { fix, owner: RUNDIST };
@@ -167,7 +174,7 @@ function makeTrailHarness() {
   const inner = factory(state, calls, env);
   return { calls, state, owner: inner.owner, fix: inner.fix };
 }
-const env = { distM };
+const env = { distM, MLAT, MLNG };
 const P = (lat, lng) => [lat, lng];
 {
   const h = makeTrailHarness();
@@ -176,7 +183,10 @@ const P = (lat, lng) => [lat, lng];
   h.fix(2, P(43.801, -79.5), 1012000);
   t('S7 a confirmed recovery starts a segment without pricing the gap', h.owner.cur.m === 0 && h.state.trail.length === 2);
   h.fix(2, P(43.8011, -79.5), 1013000);
-  t('S8 normal movement resumes within the recovered segment', Math.abs(h.owner.cur.m - 11.132) < 0.001);
+  t('S8 movement resumes in the recovered segment: the first step prices a filtered part of the leg', h.owner.cur.m > 0 && h.owner.cur.m < 11.132);
+  h.fix(2, P(43.8011, -79.5), 1014000);
+  h.fix(2, P(43.8011, -79.5), 1015000);
+  t('S8b the filter converges on the held position: repeated fixes price the leg in full', Math.abs(h.owner.cur.m - 11.132) < 0.5);
 }
 { const h = makeTrailHarness();
   h.fix(2, P(43.8000, -79.5000), 1001000); // moving: records point 1

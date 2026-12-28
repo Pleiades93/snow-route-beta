@@ -1,0 +1,1634 @@
+// The repair plan's acceptance rows, extraction half: G1, P1, R1.3-R1.4, R2, R3.1 (drive261 carries the rest)
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { extractFn } from './browser/extract-fn.mjs';
+
+function section(part, start, end = '\n}') {
+  const source = readFileSync('parts/' + part + '.js', 'utf8');
+  const a = source.indexOf(start), b = source.indexOf(end, a);
+  assert.ok(a >= 0 && b > a, 'section: ' + start);
+  return source.slice(a, b + (end === '\n}' ? 2 : 0));
+}
+function seg(part, start, end) {
+  const source = readFileSync('parts/' + part + '.js', 'utf8');
+  const a = source.indexOf(start), b = source.indexOf(end, a);
+  assert.ok(a >= 0 && b > a, 'seg: ' + start);
+  return source.slice(a, b);
+}
+
+// ================= GPS world (the stage-gps shape) =================
+const app3src = readFileSync('parts/app3.js', 'utf8');
+const app1src = readFileSync('parts/app1.js', 'utf8');
+const app4src = readFileSync('parts/app4.js', 'utf8');
+const gpsConstants = ['MLAT', 'GPS_ACCURACY_M', 'GPS_STILL_MPS', 'TRAIL_WINDOW_S', 'COV_RADIUS_M']
+  .map(k => app1src.split('\n').find(l => l.startsWith('const ' + k + ' ='))).join('\n');
+const gpsRun = Function('points', 'sideLat', gpsConstants + '\n'
+  + extractFn(app1src, 'function distM(') + extractFn(app1src, 'function trailSegments(') + extractFn(app1src, 'function saveSess(')
+  + extractFn(app3src, 'function trailKm(') + extractFn(app3src, 'function buildSnap(') + extractFn(app4src, 'function buildGpx(')
+  + app3src.slice(app3src.indexOf('let kf = null'), app3src.indexOf('let facingDeg'))
+  + app3src.slice(app3src.indexOf('let covSetsFor'), app3src.indexOf('let weakToastAt'))
+  + extractFn(app3src, 'function acceptFix(') + `
+const noop=()=>{},fixLogRaw=noop,fixLogOut=noop,renderTick=noop,startRenderLoop=noop,updateHeading=noop,dispHoldFix=noop,snapFix=noop,setSpdNum=noop,map=null,routeBox=null,PERSIST={flush:noop},markDirty=noop,streetComplete=()=>false;
+let lastFixTs=0,lastGood,lastFixAt,gpsAccM,gpsDenied,lastFixSpd,gpsPos,dispPos,dispOff,offRouteArmed,runStart=1000000,gpsFromRun=true,trail=[],coveredIdx={},STREETNAMES=['Main','Side'],SAMPLES={Main:[[44,-79]],Side:[[sideLat,-79]]};
+let clock=runStart; class Date extends globalThis.Date {static now(){return clock;}}
+let trailSessions=[],saved=[],attempts=0;
+const lsGet=()=>null,LS={sess:'sess'}, storeOk=()=>({ok:true}), storeFail=()=>({ok:false});
+function lsSet(k,v){ attempts++; saved=JSON.parse(v); return true; }
+const RUNDIST={cur:{run:runStart,m:0,end:null},bank:noop,${extractFn(app3src, 'record(newPt) {')},${extractFn(app3src, 'adopt() {')},${extractFn(app3src, 'distance() {')},${extractFn(app3src, 'reset() {')}};
+let runSnap=null,histOpen=false,cleanIdx=null,cleanDelArmed=false,cleanDelArmedAt=NaN,cleanDelTimer=0,noteFor=null;
+const $=()=>({classList:{add:noop}});
+const RUN={${extractFn(app3src, 'switchReset() {')}};
+for(const st of points){
+  const [dt,latitude,accuracy,speed=null,fixTime=dt,lng=-79]=st;
+  clock=1000000+dt;
+  acceptFix({timestamp:1000000+fixTime,coords:{latitude,longitude:lng,accuracy,speed,heading:null}});
+}
+trailSessions=saved;
+const meters=RUNDIST.cur.m;
+RUNDIST.adopt();
+const doneSet=new Set(['Main']),doneTsSorted=()=>[],doneVia={},doneTimes={},notes={},BOARD={sidesCopy:()=>({p:{}})},totalWorkM=()=>0,geoFingerprint=()=>'',gpsGapRuns=new Map();
+return {trail,meters,coveredIdx,gpsPos,restored:RUNDIST.cur.m,gpx:buildGpx(),archive:buildSnap().km,saved};`);
+const START = [0, 44, 5];
+const side = r => !!(r.coveredIdx.Side && r.coveredIdx.Side.length);
+
+test('G1.1 a stationary bounce below the jump threshold earns no distance and no coverage', () => {
+  for (const off of [0.0006, 0.00067, 0.00068, 0.001]) { // 66.79 m, 74.58 m, 75.70 m, 111.32 m
+    for (const weakAt of [9999, 10000]) {
+      const dLat = 44 + off;
+      const r = gpsRun([START, [weakAt, dLat, 180], [12000, dLat, 5], [13000, 44, 5]], dLat);
+      assert.equal(+r.meters.toFixed(2), 0, 'displacement ' + off + ' weak@' + weakAt);
+      assert.equal(side(r), false, 'no Side credit at ' + off);
+    }
+  }
+});
+
+test('G1.2 the verdict survives the no-weak-callback, duplicate-stamp and backward-stamp variants', () => {
+  const dLat = 44.0006; // 66.79 m
+  const silence = gpsRun([START, [12000, dLat, 5], [13000, 44, 5]], dLat); // no weak fix at all: the gap alone must convict
+  assert.equal(+silence.meters.toFixed(2), 0); assert.equal(side(silence), false);
+  const fast = gpsRun([START, [1000, dLat, 5], [2000, 44, 5]], dLat); // 66.79 m in 1 s: impossible speed, far under any duration test
+  assert.equal(+fast.meters.toFixed(2), 0); assert.equal(side(fast), false);
+  const dup = gpsRun([START, [12000, dLat, 5, null, 12000], [12500, dLat, 5, null, 12000], [13000, 44, 5]], dLat); // one measurement delivered twice confirms nothing
+  assert.equal(+dup.meters.toFixed(2), 0); assert.equal(side(dup), false);
+  const dupJump = gpsRun([START, [0, 44.001, 5, null, 0], [1000, 44, 5]], 44.001); // a 111 m displacement carrying the anchor's own timestamp: no measurable interval, no commit
+  assert.equal(+dupJump.meters.toFixed(2), 0); assert.equal(side(dupJump), false);
+  const back = gpsRun([START, [5000, dLat, 5, null, -1000], [6000, 44, 5]], dLat); // a backward measurement stamp contributes nothing
+  assert.equal(+back.meters.toFixed(2), 0); assert.equal(side(back), false);
+});
+
+test('G1.2 a confirmed sub-threshold relocation opens its segment at the measured position, never a blend', () => {
+  const r = gpsRun([START, [1000, 44, 180], [2000, 44.0006, 5], [3500, 44.0006, 5]], 44.0003); // weak fix, then two agreeing fixes 1.5 s apart
+  assert.equal(+r.meters.toFixed(2), 0, 'the relocation leg is never priced');
+  assert.equal(side(r), false, 'no coverage at the never-measured intermediate latitude');
+  assert.ok(r.trail.some(p => p[0] === 44.0006), 'the new segment records the confirming fix itself');
+});
+
+test('G1.2 a genuine relocation confirms as a new segment: post-move travel counts, the jump never does', () => {
+  const dLat = 44.0006;
+  const r = gpsRun([START, [12000, dLat, 5], [13500, dLat, 5], [14500, dLat + 0.00004, 5], [15500, dLat + 0.00004, 5]], dLat + 0.001);
+  assert.ok(r.meters > 3.5 && r.meters < 6, 'only the slow post-relocation move counts, got ' + r.meters);
+  assert.ok(r.saved.length >= 1, 'the confirmation committed a segment boundary');
+});
+
+test('G1.3 trace families: slow plowing, stop-and-go, turning, gap, sustained driving, parallel jitter', () => {
+  const seq = (stepLat, n, dt = 1000, acc = 5) => Array.from({ length: n + 1 }, (_, i) => [i * dt, 44 + stepLat * i, acc]);
+  const plow = gpsRun(seq(0.0000135, 20), 44.01); // ~1.5 m/s for 20 s
+  assert.ok(plow.meters > 25 && plow.meters < 36, 'plowing: ' + plow.meters);
+  const stopGo = gpsRun([[0, 44, 5], [1000, 44.000045, 5], [2000, 44.000045, 5], [12000, 44.000045, 5, 0], [13000, 44.00009, 5], [14000, 44.00009, 5]], 44.01);
+  assert.ok(stopGo.meters > 7 && stopGo.meters < 13, 'stop-and-go: ' + stopGo.meters);
+  const turnPts = []; for (let i = 0; i <= 10; i++) turnPts.push([i * 1000, 44, 5, null, i * 1000, -79 + 0.000025 * i]); // leg 1: east, ~2 m steps
+  for (let i = 1; i <= 10; i++) turnPts.push([(10 + i) * 1000, 44 + 0.000018 * i, 5, null, (10 + i) * 1000, -78.99975]); // leg 2: north from the corner
+  const turn = gpsRun(turnPts, 44.01);
+  assert.ok(turn.meters > 30 && turn.meters < 48, 'turning: both legs count, got ' + turn.meters);
+  const lastPt = turn.trail[turn.trail.length - 1];
+  assert.ok(lastPt && lastPt[0] > 44.00015 && lastPt[1] > -78.9998, 'the recorded path ends past the corner on both axes: ' + JSON.stringify(lastPt));
+  const gap = gpsRun([[0, 44, 5], [5000, 44.00009, 5], [40000, 44.00027, 5], [41500, 44.00027, 5], [42500, 44.00031, 5], [43500, 44.00031, 5]], 44.01);
+  assert.ok(gap.meters > 12 && gap.meters < 20, 'gap: no bridge across the silence, got ' + gap.meters);
+  const drive = gpsRun(seq(0.00009, 20), 44.01); // ~10 m/s sustained
+  assert.ok(drive.meters > 150, 'sustained driving: ' + drive.meters);
+  const fast = gpsRun(Array.from({ length: 11 }, (_, i) => [i * 5000, 44 + 0.0009 * i, 5]), 44.01); // ~100 m legs every 5 s: plausible speed, supra-threshold legs
+  assert.ok(fast.meters > 800 && fast.trail.length >= 10, 'sustained supra-threshold travel prices every leg: ' + fast.meters + ' m over ' + fast.trail.length + ' points');
+  assert.equal(fast.saved.length, 0, 'plausible travel inserts no relocation boundary');
+  const jitter = []; for (let i = 0; i <= 20; i++) jitter.push([i * 1000, 44 + 0.000018 * i + (i % 2 ? 0.000135 : 0), 5]); // progress plus a 15 m side-to-side jitter
+  const par = gpsRun(jitter, 44.01);
+  assert.ok(par.meters > 20 && par.meters < 100, 'parallel jitter stays near the true path, got ' + par.meters);
+});
+
+test('G1.4 every recording consumer reads the same accepted decision, and the slow controls stay exact', () => {
+  const dLat = 44.0006;
+  const r = gpsRun([START, [9999, dLat, 180], [12000, dLat, 5], [13000, 44, 5]], dLat);
+  assert.equal(+r.restored.toFixed(2), +r.meters.toFixed(2), 'the reloaded counter agrees with the live one');
+  assert.equal(+r.archive.toFixed(3), +(r.meters / 1000).toFixed(3), 'the archive snapshot agrees');
+  assert.ok(!r.gpx.includes('44.0006'), 'the export carries no displaced point');
+  const slow = gpsRun([START, [5000, 44.00004, 5], [10000, 44.00004, 5]], 44.001);
+  assert.equal(+slow.meters.toFixed(2), 4.79, 'the slow genuine move baseline is unchanged');
+  const proof = gpsRun([[0, 44, 5], [5000, 44.00004, 5], [4000, 44.001, 5], [6000, 44.00004, 5, 0]], 44.001);
+  assert.equal(+proof.meters.toFixed(2), 4.01, 'the slow-motion proof baseline is unchanged');
+});
+
+// ================= Routes world (the stage-routes shape, shareable stores) =================
+function makeRoutesWorld(shared = {}, opts = {}) {
+  const db = shared.db || new Map(), slots = shared.slots || new Map(), routes = shared.routes || [], banners = [];
+  const geoNames = opts.names || ['Main St'];
+  const geoLit = JSON.stringify(geoNames) + ', STRETCH = ' + JSON.stringify(Object.fromEntries(geoNames.map(n => [n, { parts: [0, 0] }])));
+  const calls = [];
+  const session = { active: null, loaded: false };
+  const hook = { onStoreDelete: null, arrival: null }; // the R2 interleaving: arrival fires inside the first legacy read after the IDB step
+  const gateRef = { current: null };
+  const init = Function('db', 'slots', 'ROUTE_PACKS', 'banners', 'session', 'calls', 'gateRef', 'hook', 'LEGACY_MODE', `
+    let activeRoute = session.active, routeLoaded = session.loaded;
+    const showBanner = (...args) => banners.push(args);
+    const $ = () => ({ value: 'North', classList: { add(){}, remove(){} }, style: {} });
+    const lsSet = (k, v) => { if (hook.failKeys && hook.failKeys.has(k)) return false; slots.set(k, String(v)); return true; }, lsDel = k => slots.delete(k), lsGet = k => slots.get(k) ?? null;
+    const localStorage = { getItem: k => { if (hook.arrival && k === 'snowroute.v2.userpacks') { const a = hook.arrival; hook.arrival = null; a(); }
+        if (hook.stageArrival && hook.getDone && k === 'snowroute.v2.userpacks') { const a = hook.stageArrival; hook.stageArrival = null; a(); }
+        return slots.get(k) ?? null; }, setItem: (k, v) => slots.set(k, String(v)), removeItem: k => slots.delete(k),
+      get length() { return slots.size; }, key: i => [...slots.keys()][i] ?? null };
+    const rawRead = localStorage.getItem, RAW_READ_FAILED = {};
+    const parseJ = (s, d) => { try { const v = JSON.parse(s); return v == null ? d : v; } catch { return d; } };
+    const noop = () => {}, renderRouteLists = noop, liftChromeHold = noop, hideConfirm = noop;
+    const buildGeometry = () => { calls.push('buildGeometry'); }, loadRouteState = () => { calls.push('loadRouteState'); };
+    const pickOpeningFilter = noop, refreshAll = noop, checkStale = noop, syncWake = noop, startGps = noop;
+    const document = { documentElement: { classList: { remove(){} } } };
+    const window = {};
+    let notes = {}, notesAside = {};
+    const STREETNAMES = ${geoLit};
+    const SAMPLES = Object.fromEntries(STREETNAMES.map(n => [n, [0, 0]])); // two coverage samples per street, matching the stub geometry's part counts
+    let loadInGen = 0; const map = null;
+    const staleRefreshTried = new Set();
+    let runStart = 0, watchId = null, gpsFromRun = false;
+    let __writePending = false;
+    const writePending = () => __writePending, resetSwitchSession = noop, renderIcons = noop, collapseNoteEditor = noop;
+    const HIST = { current: () => true, pending: false, save: () => true, unload: noop,
+      stored: null, serialise: l => JSON.stringify(l),
+      appended: snap => { const cur = HIST.stored ? JSON.parse(HIST.stored) : []; return [...cur, snap]; },
+      replaceView: noop };
+    let boardZeroed = false;
+    const BOARD = { serialiseLive: () => { const b = hook.boardSer || { sides: 's', done: 'd', times: 't', via: 'v', cov: 'c' };
+        return boardZeroed ? { ...b, sides: JSON.stringify(hook.cleared || {}) } : b; }, serialiseCov: () => hook.covSer || 'c', emptyBoard: noop,
+      clearedSides: () => hook.cleared || {}, zeroMarks: () => { boardZeroed = true; } };
+    const northUp = noop, stopGps = noop, deselect = noop, finishChange = noop, onFinishFeedback = noop;
+    const buildSnap = () => hook.snap || { streets: {} };
+    const willArchiveClean = () => true;
+    const RUN = { end: noop };
+    let trail = [];
+    const saveStart = () => ({ ok: true });
+    const markDirty = k => PERSIST.markDirty(k), markClean = k => PERSIST.markClean(k);
+    const upTx = async (mode, f) => {
+      let lastKey = null;
+      const store = {
+        getAll: () => { const snap = [...db.values()]; hook.getAllCount = (hook.getAllCount || 0) + 1;
+          if (hook.onGetAll1 && hook.getAllCount === 1) { const h = hook.onGetAll1; hook.onGetAll1 = null; h(); }
+          if (hook.onGetAll && hook.getAllCount === 2) { const h = hook.onGetAll; hook.onGetAll = null; h(); } return snap; },
+        add: r => db.has(r.id) ? UP_TX_FAILED : db.set(r.id, r),
+        put: r => db.set(r.id, r),
+        delete: k => { const r = db.delete(k); if (hook.onStoreDelete) { const h = hook.onStoreDelete; hook.onStoreDelete = null; queueMicrotask(h); } return r; },
+        get: k => { lastKey = k; const r = mode === 'readwrite' ? { result: db.get(k) } : db.get(k); hook.getDone = true; return r; }
+      };
+      const req = f(store);
+      if (req && req.onsuccess) {
+        if (gateRef.current && mode === 'readwrite' && lastKey === gateRef.current.key) await gateRef.current.promise;
+        req.onsuccess();
+        return req.result;
+      }
+      return req;
+    };
+    ${seg('create-packs', 'const USERPACKS_KEY', '// ===== created routes in IndexedDB')}
+    ${section('create-packs', 'const UP_MIG_KEY', '\n')}
+    ${section('app1', 'const MLAT', '\n')}
+    ${seg('app1', 'function idEq(', 'function routeKeys(')}
+    ${seg('app1', 'function routeKeys(', 'const LS_GLOBAL')}
+    const LS_GLOBAL = { night: 'snowroute.v2.night', nightExp: 'snowroute.v2.nightExp', exp: 'snowroute.v5.export', lastArea: 'snowroute.v2.lastarea', fixlog: 'snowroute.v1.fixlog', dp: 'snowroute.v1.dp' };
+    ${section('app1', 'const LEGACY_KEYS', '\n')}
+    let LS = LEGACY_MODE ? { ...LEGACY_KEYS, ...LS_GLOBAL, rev: routeKeys('5w').rev } : routeKeys('north');
+    ${section('app1', 'const PACK_FIELDS', '\n')}
+    ${section('app1', 'const PACK_NAME_MAX', '\n')}
+    ${section('app1', 'const PACK_STREETS_MAX', '\n')}
+    ${section('app1', 'const PACK_TILENAME_MAX', '\n')}
+    ${section('app1', 'const PACK_BOX_MAX_DEG', '\n')}
+    ${section('app1', 'function distM(')}
+    ${section('app1', 'function computeRouteBox(')}
+    ${section('app1', 'function storeOk(', '\n')}
+    ${section('app1', 'function storeFail(', '\n')}
+    ${section('app1', 'function txSet(', '\n')}
+    ${section('app1', 'function txDel(', '\n')}
+    ${section('create-packs', 'function normalizePack(')}
+    ${section('create-packs', 'function mergeUserPacks()')}
+    ${section('create-packs', 'const UP_READ_FAILED', 'function upIdbOpen')}
+    ${section('create-packs', 'async function upGetAll()', 'async function upDel(id, expected)')}
+    ${section('create-packs', 'async function upDel(id, expected)', '// ===== photo files')}
+    ${section('create-packs', 'async function initUserPacks')}
+    ${section('create-packs', 'async function refreshPickerFromStore')}
+    const TRAIL_FLUSH_MS = 45000, COV_SAVE_MS = 15000, RETRY_MS = 15000;
+    ${section('app1', 'function sanitizePieceTimes(', '\n}')}
+    ${extractFn(app1src, 'function cmpAsc(')}
+    ${seg('app1', 'function serialiseNotes()', '// dirty-flag access')}
+    ${extractFn(readFileSync('parts/app1.js', 'utf8'), 'function runTx(')}
+    ${extractFn(app3src, 'function finishRun()')}
+    const saveAllWarned = () => saveAll();
+    ${seg('app3', 'function isNoteEntry(', '/** @param {any} f')}
+    ${seg('app5', 'function loadRoute(', 'function unloadRouteToBoot')}
+    ${section('app5', 'function unloadRouteToBoot', 'function askDeleteRoute')}
+    return { remove: deleteRoute, refresh: refreshPickerFromStore, upPut, upDel, init: initUserPacks, load: loadRoute,
+      flushCov: () => { PERSIST.markDirty('aux'); PERSIST.flush(true); },
+      markAux: () => { PERSIST.markDirty('aux'); },
+      setWritePending: v => { __writePending = v; },
+      setNote: setNoteText, saveAll, captureSlotBase: typeof captureSlotBase === 'function' ? captureSlotBase : () => {}, peekDraft: peekStaleNoteDraft, stale: activeInstanceStale,
+      setSessionNotes: o => { notes = o; }, getSessionNotes: () => notes,
+      setActive: (pack, loaded) => { activeRoute = pack; routeLoaded = loaded; },
+      moved: () => slotRevisionMoved(), LSactual: () => LS, finish: () => finishRun(),
+      getActive: () => activeRoute, LS: routeKeys('north') };
+  `);
+  const api = init(db, slots, routes, banners, session, calls, gateRef, hook, !!opts.legacy);
+  return { db, slots, routes, banners, calls, session, gateRef, hook, ...api };
+}
+const OLD_PACK = { id: 'north', name: 'North', roads: { 'Main St': [[[43, -79], [43.001, -79]]] } };
+const NEW_PACK = { id: 'north', name: 'North', roads: { 'Main St': [[[43, -79], [43.002, -79]]] } };
+
+test('R2.1 a legacy replacement arriving after the verified removal survives with definition and data', async () => {
+  const w = makeRoutesWorld();
+  w.db.set('north', structuredClone(OLD_PACK));
+  w.routes.push(structuredClone(OLD_PACK));
+  w.slots.set(w.LS.notes, 'old notes');
+  w.hook.onStoreDelete = () => { w.hook.arrival = () => {
+    w.slots.set('snowroute.v2.userpacks', JSON.stringify({ north: NEW_PACK }));
+    w.slots.set(w.LS.notes, 'mid-delete replacement notes');
+  }; };
+  await w.remove('north');
+  const legacy = JSON.parse(w.slots.get('snowroute.v2.userpacks') || '{}');
+  assert.equal('north' in legacy, true, 'the replacement definition survives');
+  assert.equal(w.slots.get(w.LS.notes), 'mid-delete replacement notes', 'the replacement data survives');
+});
+
+test('R2.2 a store replacement with a fresh generation arriving mid-delete survives; the early-arrival control still refuses', async () => {
+  const w = makeRoutesWorld();
+  w.db.set('north', structuredClone(OLD_PACK));
+  w.routes.push(structuredClone(OLD_PACK));
+  w.slots.set(w.LS.notes, 'old notes');
+  const NEWGEN = { ...structuredClone(NEW_PACK), gen: 'newgen-1' };
+  w.hook.onStoreDelete = () => { w.hook.arrival = () => {
+    w.db.set('north', structuredClone(NEWGEN));
+    w.slots.set(w.LS.notes, 'mid-delete replacement notes');
+  }; };
+  await w.remove('north');
+  assert.equal(w.db.has('north'), true, 'the replacement definition survives in the store');
+  assert.equal((w.db.get('north') || {}).gen, 'newgen-1');
+  assert.equal(w.slots.get(w.LS.notes), 'mid-delete replacement notes', 'the replacement data survives');
+  // control: an ordinary delete still removes everything
+  const c = makeRoutesWorld();
+  c.db.set('north', structuredClone(OLD_PACK));
+  c.routes.push(structuredClone(OLD_PACK));
+  c.slots.set(c.LS.notes, 'old notes');
+  await c.remove('north');
+  assert.equal(c.db.has('north'), false);
+  assert.equal(c.slots.get(c.LS.notes) ?? null, null);
+  assert.equal(c.routes.length, 0);
+});
+
+test('R2.4 a legacy recreation landing during the final store read survives with definition and data', async () => {
+  const w = makeRoutesWorld();
+  w.db.set('north', structuredClone(OLD_PACK));
+  w.routes.push(structuredClone(OLD_PACK));
+  w.slots.set(w.LS.notes, 'old notes');
+  w.hook.stageArrival = () => { // the recreation lands while the final upGet is in flight: that read still returns absent
+    w.slots.set('snowroute.v2.userpacks', JSON.stringify({ north: NEW_PACK }));
+    w.slots.set(w.LS.notes, 'final-window replacement notes');
+  };
+  await w.remove('north');
+  const legacy = JSON.parse(w.slots.get('snowroute.v2.userpacks') || '{}');
+  assert.equal('north' in legacy, true, 'the replacement definition survives');
+  assert.equal(w.slots.get(w.LS.notes), 'final-window replacement notes', 'the replacement data survives the wipe decision');
+});
+
+test('R2.5 a picker refresh whose legacy read fails certifies nothing and drops no route', async () => {
+  const w = makeRoutesWorld();
+  w.slots.set('snowroute.v2.userpacks', JSON.stringify({ north: OLD_PACK }));
+  await w.init();
+  await w.init(); // the second boot registers the drained route from the store
+  assert.equal(w.routes.some(p => p.id === 'north'), true, 'the legacy route registered at boot');
+  w.db.delete('north'); // the route now lives ONLY in the legacy home (its store copy never landed)
+  w.slots.set('snowroute.v2.userpacks', JSON.stringify({ north: OLD_PACK }));
+  w.slots.delete('snowroute.v2.userpacks.migrated');
+  w.slots.set('snowroute.v2.userpacks', '{corrupt json');
+  await w.refresh();
+  assert.equal(w.routes.some(p => p.id === 'north'), true, 'the unreadable legacy home is not an empty one: the route stands');
+});
+
+test('R2.3 legacy migration drains once with parity, is idempotent, and leaves a conflict intact', async () => {
+  const w = makeRoutesWorld();
+  w.slots.set('snowroute.v2.userpacks', JSON.stringify({ north: OLD_PACK }));
+  await w.init();
+  assert.equal(w.db.has('north'), true, 'the legacy route drained into the store');
+  assert.equal(w.slots.get('snowroute.v2.userpacks.migrated'), '1', 'the marker committed after parity');
+  assert.equal(w.slots.get('snowroute.v2.userpacks') ?? null, null, 'the legacy copy retired after verified parity');
+  const afterFirst = JSON.stringify(w.db.get('north'));
+  await w.init();
+  assert.equal(JSON.stringify(w.db.get('north')), afterFirst, 'a second boot mints nothing and duplicates nothing');
+  assert.equal(w.routes.filter(p => p.id === 'north').length, 1);
+  const bad = makeRoutesWorld();
+  bad.slots.set('snowroute.v2.userpacks', '{corrupt json'); // an unreadable legacy record: the drain's conflict case
+  await bad.init();
+  assert.equal(bad.db.size, 0, 'an unreadable legacy record is never drained blind');
+  assert.equal(bad.slots.get('snowroute.v2.userpacks'), '{corrupt json', 'the conflicted legacy record is left intact and recoverable');
+  assert.notEqual(bad.slots.get('snowroute.v2.userpacks.migrated'), '1');
+});
+
+test('R3.1 overlapping deletes: no ghost row, the third route intact, both orders', async () => {
+  const A_OLD = { id: 'a', name: 'A', roads: { 'Main St': [[[43, -79], [43.001, -79]]] } };
+  const A_NEW = { id: 'a', name: 'A', roads: { 'Main St': [[[43, -79], [43.002, -79]]] } };
+  const B = { id: 'b', name: 'B', roads: { 'Main St': [[[43, -79], [43.001, -79]]] } };
+  const C = { id: 'c', name: 'C', roads: { 'Main St': [[[43, -79], [43.001, -79]]] } };
+  const w = makeRoutesWorld();
+  w.db.set('a', structuredClone(A_NEW)); w.db.set('b', structuredClone(B)); w.db.set('c', structuredClone(C));
+  w.routes.push(structuredClone(A_OLD), structuredClone(B), structuredClone(C));
+  let release;
+  w.gateRef.current = { key: 'b', promise: new Promise(r => { release = r; }) };
+  const pB = w.remove('b');
+  await new Promise(r => setTimeout(r, 20));
+  await w.remove('a'); // stale delete: refreshes the picker mid-flight of B's delete
+  release();
+  await pB;
+  assert.deepEqual(w.routes.map(p => p.id), ['a', 'c'], 'picker holds the recreated A and the untouched C, B gone, no ghost row');
+  assert.deepEqual([...w.db.keys()], ['a', 'c'], 'store holds the recreated A and the untouched C');
+  const w2 = makeRoutesWorld();
+  w2.db.set('a', structuredClone(A_NEW)); w2.db.set('b', structuredClone(B));
+  w2.routes.push(structuredClone(A_OLD), structuredClone(B));
+  await w2.remove('b');
+  await w2.remove('a');
+  assert.deepEqual(w2.routes.map(p => p.id), ['a'], 'reverse order: the recreated A is kept, B is gone');
+  assert.deepEqual([...w2.db.keys()], ['a']);
+});
+
+test('R1.4 disjoint note edits in two sessions merge; a same-street conflict refuses and quarantines the draft', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const rk = makeRoutesWorld().LS; // key layout only
+  const seedNotes = { 'Main St': [{ k: 'note', at: '2026-12-20T00:00:00.000Z', text: 'base main' }], 'Second St': [{ k: 'note', at: '2026-12-20T00:00:00.000Z', text: 'base second' }] };
+  shared.slots.set(rk.notes, JSON.stringify(seedNotes));
+  for (const k of ['done', 'times', 'sides', 'via', 'cov']) shared.slots.set(rk[k], { done: 'd', times: 't', sides: 's', via: 'v', cov: 'c' }[k]);
+  const pack = { ...structuredClone(OLD_PACK), gen: 'g1' };
+  shared.routes.push(pack);
+  const A = makeRoutesWorld(shared), B = makeRoutesWorld(shared);
+  A.setActive(pack, true); B.setActive(pack, true);
+  A.setSessionNotes(structuredClone(seedNotes)); B.setSessionNotes(structuredClone(seedNotes));
+  A.captureSlotBase(); B.captureSlotBase();
+  const rb = B.setNote('Second St', 'B second edit');
+  assert.equal(rb.ok, true, 'the first session saves');
+  const ra = A.setNote('Main St', 'A main edit');
+  assert.equal(ra.ok, true, 'the disjoint edit merges instead of overwriting');
+  const stored = JSON.parse(shared.slots.get(rk.notes));
+  assert.equal(stored['Main St'][0].text, 'A main edit');
+  assert.equal(stored['Second St'][0].text, 'B second edit', 'both edits survive');
+  // same-street conflict: C's older-based edit of Main St must refuse and keep its words
+  const C = makeRoutesWorld(shared);
+  C.setActive(pack, true);
+  C.setSessionNotes(JSON.parse(shared.slots.get(rk.notes)));
+  C.captureSlotBase();
+  const D = makeRoutesWorld(shared);
+  D.setActive(pack, true);
+  D.setSessionNotes(JSON.parse(shared.slots.get(rk.notes)));
+  D.captureSlotBase();
+  const rd = D.setNote('Main St', 'D main overwrite');
+  assert.equal(rd.ok, true);
+  const rc = C.setNote('Main St', 'C conflicting edit');
+  assert.equal(rc.ok, false, 'the conflicting edit is refused, never silently last-writer');
+  const stored2 = JSON.parse(shared.slots.get(rk.notes));
+  assert.equal(stored2['Main St'][0].text, 'D main overwrite', 'the stored note is the landed one');
+  const draft = C.peekDraft('north', 'Main St');
+  assert.ok(draft && draft.text === 'C conflicting edit', 'the refused words wait as a recoverable draft');
+});
+
+test('R1.14 a session\'s own coverage flush is not a board conflict: a disjoint note edit still merges after it', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const rk = makeRoutesWorld().LS; // key layout only
+  const seedNotes = { 'Main St': [{ k: 'note', at: '2026-12-20T00:00:00.000Z', text: 'base main' }], 'Second St': [{ k: 'note', at: '2026-12-20T00:00:00.000Z', text: 'base second' }] };
+  shared.slots.set(rk.notes, JSON.stringify(seedNotes));
+  const board0 = { done: '{"a":1}', times: '{"a":2}', sides: '{"a":3}', via: '{"a":4}', cov: '{"Main St":[0]}' }; // non-empty JSON: the board comparison reads content, not placeholders
+  for (const k of ['done', 'times', 'sides', 'via', 'cov']) shared.slots.set(rk[k], board0[k]);
+  const pack = { ...structuredClone(OLD_PACK), gen: 'g1' };
+  shared.routes.push(pack);
+  const A = makeRoutesWorld(shared), B = makeRoutesWorld(shared);
+  A.setActive(pack, true); B.setActive(pack, true);
+  A.setSessionNotes(structuredClone(seedNotes)); B.setSessionNotes(structuredClone(seedNotes));
+  A.captureSlotBase(); B.captureSlotBase();
+  B.hook.boardSer = { sides: board0.sides, done: board0.done, times: board0.times, via: board0.via, cov: board0.cov }; // a note-only save rewrites the board as loaded
+  const rb = B.setNote('Second St', 'B second edit');
+  assert.equal(rb.ok, true, 'the other session\'s note-only save lands first');
+  A.hook.covSer = '{"Main St":[0,1]}'; // the recording session's own coverage, flushed by its own PERSIST
+  A.flushCov();
+  assert.equal(shared.slots.get(rk.cov), '{"Main St":[0,1]}', 'the coverage flush landed');
+  A.hook.boardSer = { sides: board0.sides, done: board0.done, times: board0.times, via: board0.via, cov: '{"Main St":[0,1]}' };
+  const ra = A.setNote('Main St', 'A main edit');
+  assert.equal(ra.ok, true, 'the disjoint edit merges: the only board movement is the session\'s own flush');
+  const stored = JSON.parse(shared.slots.get(rk.notes));
+  assert.equal(stored['Main St'][0].text, 'A main edit');
+  assert.equal(stored['Second St'][0].text, 'B second edit', 'both edits survive');
+});
+
+test('R1.15 a legacy-fallback session keeps its revision on the live slot key: its own save is not a foreign move', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const lk = makeRoutesWorld(shared, { legacy: true }).LSactual(); // the fallback key set, as loadRouteState builds it
+  const board0 = { done: '{"a":1}', times: '{"a":2}', sides: '{"a":3}', via: '{"a":4}', cov: '{"a":5}' };
+  for (const k of ['done', 'times', 'sides', 'via', 'cov']) shared.slots.set(lk[k], board0[k]);
+  shared.slots.set(lk.notes, JSON.stringify({ 'Main St': [{ k: 'note', at: '2026-12-20T00:00:00.000Z', text: 'base main' }] }));
+  const w = makeRoutesWorld(shared, { legacy: true });
+  w.setActive({ id: '5w', name: '5W', gen: 'g1' }, true);
+  w.setSessionNotes({ 'Main St': [{ k: 'note', at: '2026-12-20T00:00:00.000Z', text: 'base main' }] });
+  w.captureSlotBase();
+  w.hook.boardSer = { ...board0 };
+  const r = w.setNote('Main St', 'fallback edit');
+  assert.equal(r.ok, true, 'the fallback session\'s save lands');
+  assert.equal(w.moved(), false, 'its own save does not read back as a foreign revision move');
+  assert.equal(shared.slots.get('snowroute.5w.v5.rev'), '1', 'the revision landed on the live slot key, where a later migrated boot reads it');
+  assert.equal([...shared.slots.keys()].some(k => k === 'undefined' || k === undefined), false, 'nothing was written under an undefined key');
+});
+
+test('R1.16 a finish after another tab\'s note save resolves the revision first: the cleanup lands and saves work after', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const rk = makeRoutesWorld().LS;
+  const seedNotes = { 'Main St': [{ k: 'note', at: '2026-12-20T00:00:00.000Z', text: 'base main' }] };
+  shared.slots.set(rk.notes, JSON.stringify(seedNotes));
+  const board0 = { done: '{"a":1}', times: '{"a":2}', sides: '{"a":3}', via: '{"a":4}', cov: '{"a":5}' };
+  for (const k of ['done', 'times', 'sides', 'via', 'cov']) shared.slots.set(rk[k], board0[k]);
+  const pack = { ...structuredClone(OLD_PACK), gen: 'g1' };
+  shared.routes.push(pack);
+  const A = makeRoutesWorld(shared), B = makeRoutesWorld(shared);
+  A.setActive(pack, true); B.setActive(pack, true);
+  A.setSessionNotes(structuredClone(seedNotes)); B.setSessionNotes(structuredClone(seedNotes));
+  A.captureSlotBase(); B.captureSlotBase();
+  B.hook.boardSer = { ...board0 };
+  const rb = B.setNote('Main St', 'B edit');
+  assert.equal(rb.ok, true, 'the other tab\'s note save lands (revision 1)');
+  A.hook.boardSer = { ...board0 };
+  A.hook.cleared = { 'Main St': [0, 0] };
+  A.hook.snap = { streets: { 'Main St': {} } };
+  const snap = A.finish();
+  assert.ok(snap, 'the finish completes rather than stopping');
+  assert.equal(A.banners.some(b => b[0] === 'Finish stopped'), false, 'no Finish stopped banner');
+  assert.ok(shared.slots.get(rk.finclean) == null, 'the cleanup obligation is discharged by the trailing save');
+  assert.equal(shared.slots.get(rk.sides), JSON.stringify({ 'Main St': [0, 0] }), 'the cleared sides stand');
+  assert.equal(JSON.parse(shared.slots.get(rk.hist)).length, 1, 'the archive landed exactly once');
+  const after = A.setNote('Second St', 'after finish');
+  assert.equal(after.ok, true, 'saves work again after the finish');
+});
+
+test('R1.17 a finish facing a real board conflict stops before its transaction: no archive, no cleanup armed', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const rk = makeRoutesWorld().LS;
+  const seedNotes = { 'Main St': [{ k: 'note', at: '2026-12-20T00:00:00.000Z', text: 'base main' }] };
+  shared.slots.set(rk.notes, JSON.stringify(seedNotes));
+  const board0 = { done: '{"a":1}', times: '{"a":2}', via: '{"a":4}', cov: '{"a":5}',
+    sides: JSON.stringify({ p: { 'Main St': [3, 0] }, t: {} }) };
+  const boardMovedSides = JSON.stringify({ p: { 'Main St': [1, 0] }, t: {} });
+  for (const k of ['done', 'times', 'sides', 'via', 'cov']) shared.slots.set(rk[k], board0[k]);
+  const pack = { ...structuredClone(OLD_PACK), gen: 'g1' };
+  shared.routes.push(pack);
+  const A = makeRoutesWorld(shared), B = makeRoutesWorld(shared);
+  A.setActive(pack, true); B.setActive(pack, true);
+  A.setSessionNotes(structuredClone(seedNotes)); B.setSessionNotes(structuredClone(seedNotes));
+  A.captureSlotBase(); B.captureSlotBase();
+  B.hook.boardSer = { ...board0, sides: boardMovedSides }; // the other tab moved the board itself, not just notes
+  const rb = B.setNote('Main St', 'B edit');
+  assert.equal(rb.ok, true, 'the other tab\'s board save lands (revision 1)');
+  A.hook.boardSer = { ...board0 };
+  A.hook.cleared = { 'Main St': [0, 0] };
+  A.finish();
+  assert.equal(A.banners.some(b => b[0] === 'Finish stopped'), true, 'the finish stops on the conflict');
+  assert.ok(shared.slots.get(rk.hist) == null, 'no archive was written');
+  assert.ok(shared.slots.get(rk.finclean) == null, 'no cleanup obligation was armed');
+  assert.equal(shared.slots.get(rk.sides), boardMovedSides, 'the other tab\'s board stands untouched');
+});
+
+test('R1.18 a partially failed save adopts its landed board fields: the retry does not refuse its own writes', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const rk = makeRoutesWorld().LS;
+  const seedNotes = { 'Main St': [{ k: 'note', at: '2026-12-20T00:00:00.000Z', text: 'base main' }], 'Second St': [{ k: 'note', at: '2026-12-20T00:00:00.000Z', text: 'base second' }] };
+  shared.slots.set(rk.notes, JSON.stringify(seedNotes));
+  const board0 = { done: '{"a":1}', times: '{"a":2}', sides: '{"a":3}', via: '{"a":4}', cov: '{"a":5}' };
+  const board1 = { done: '{"b":1}', times: '{"b":2}', sides: '{"b":3}', via: '{"b":4}', cov: '{"b":5}' };
+  for (const k of ['done', 'times', 'sides', 'via', 'cov']) shared.slots.set(rk[k], board0[k]);
+  const pack = { ...structuredClone(OLD_PACK), gen: 'g1' };
+  shared.routes.push(pack);
+  const A = makeRoutesWorld(shared), B = makeRoutesWorld(shared);
+  A.setActive(pack, true); B.setActive(pack, true);
+  A.setSessionNotes(structuredClone(seedNotes)); B.setSessionNotes(structuredClone(seedNotes));
+  A.captureSlotBase(); B.captureSlotBase();
+  A.hook.boardSer = { ...board1 };
+  A.hook.failKeys = new Set([rk.notes]); // the board fields land; the notes write fails
+  const r1 = A.setNote('Main St', 'A main edit');
+  assert.equal(r1.ok, false, 'the first save reports its partial failure');
+  assert.equal(r1.retryPending, true, 'the failure is the retryable kind');
+  A.hook.failKeys = null;
+  B.captureSlotBase(); // the second session opens the persisted board as it stands
+  B.hook.boardSer = { ...board1 }; // its own save rewrites the same board, notes only
+  B.setSessionNotes(JSON.parse(shared.slots.get(rk.notes)));
+  const rb = B.setNote('Second St', 'B second edit');
+  assert.equal(rb.ok, true, 'the second session\'s disjoint note edit lands (revision 1)');
+  A.hook.boardSer = { ...board1 };
+  const r2 = A.setNote('Main St', 'A main edit');
+  assert.equal(r2.ok, true, 'the retry merges: the board it meets is its own landed write, not a foreign change');
+});
+
+test('R1.19 a save whose notes land but whose revision fails adopts its notes baseline: the retry does not refuse its own note', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const rk = makeRoutesWorld().LS;
+  const seedNotes = { 'Main St': [{ k: 'note', at: '2026-12-20T00:00:00.000Z', text: 'base main' }], 'Second St': [{ k: 'note', at: '2026-12-20T00:00:00.000Z', text: 'base second' }] };
+  shared.slots.set(rk.notes, JSON.stringify(seedNotes));
+  const board0 = { done: '{"a":1}', times: '{"a":2}', sides: '{"a":3}', via: '{"a":4}', cov: '{"a":5}' };
+  for (const k of ['done', 'times', 'sides', 'via', 'cov']) shared.slots.set(rk[k], board0[k]);
+  const pack = { ...structuredClone(OLD_PACK), gen: 'g1' };
+  shared.routes.push(pack);
+  const A = makeRoutesWorld(shared), B = makeRoutesWorld(shared);
+  A.setActive(pack, true); B.setActive(pack, true);
+  A.setSessionNotes(structuredClone(seedNotes)); B.setSessionNotes(structuredClone(seedNotes));
+  A.captureSlotBase(); B.captureSlotBase();
+  A.hook.boardSer = { ...board0 };
+  A.hook.failKeys = new Set([rk.rev]); // every field lands; only the revision counter fails
+  const r1 = A.setNote('Main St', 'A main edit');
+  assert.equal(r1.ok, false, 'the first save reports the revision failure');
+  A.hook.failKeys = null;
+  B.captureSlotBase(); // the second session opens the persisted notes, A's landed edit among them
+  B.hook.boardSer = { ...board0 };
+  B.setSessionNotes(JSON.parse(shared.slots.get(rk.notes)));
+  const rb = B.setNote('Second St', 'B second edit');
+  assert.equal(rb.ok, true, 'the second session\'s disjoint note edit lands (revision 1)');
+  A.hook.boardSer = { ...board0 };
+  const r2 = A.saveAll(); // the retry itself, not the editor's no-change shortcut: the persisted note already matches memory
+  assert.equal(r2.ok, true, 'the retry merges: its own landed note is not a conflicting foreign edit');
+});
+
+test('R1.6 after a revision conflict, re-picking the route reloads it and saves work again', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const rk = makeRoutesWorld().LS;
+  const seedNotes = { 'Main St': [{ k: 'note', at: '2026-12-20T00:00:00.000Z', text: 'base main' }] };
+  shared.slots.set(rk.notes, JSON.stringify(seedNotes));
+  for (const k of ['done', 'times', 'sides', 'via', 'cov']) shared.slots.set(rk[k], { done: 'd', times: 't', sides: 's', via: 'v', cov: 'c' }[k]);
+  const pack = { ...structuredClone(OLD_PACK), gen: 'g1' };
+  shared.routes.push(pack);
+  const A = makeRoutesWorld(shared), B = makeRoutesWorld(shared);
+  A.load('north');
+  A.setSessionNotes(structuredClone(seedNotes));
+  A.captureSlotBase();
+  B.setActive(pack, true);
+  B.setSessionNotes(structuredClone(seedNotes));
+  B.captureSlotBase();
+  assert.equal(B.setNote('Main St', 'B overwrite').ok, true, 'the other session saves first');
+  const ra = A.setNote('Main St', 'A conflicting edit');
+  assert.equal(ra.ok, false, 'the conflict refuses and tells the user to reopen the route');
+  const loadsBefore = A.calls.filter(c => c === 'loadRouteState').length;
+  A.load('north'); // the advertised recovery action: re-pick the route
+  const loadsAfter = A.calls.filter(c => c === 'loadRouteState').length;
+  assert.ok(loadsAfter > loadsBefore, 'the re-pick actually reloads the route instead of no-oping');
+  A.setSessionNotes(JSON.parse(shared.slots.get(rk.notes)));
+  A.captureSlotBase(); // the reload's own baseline capture, as loadRouteState performs it
+  assert.equal(A.setNote('Main St', 'A post-reload edit').ok, true, 'after the reload the session saves on the fresh baseline');
+});
+
+test('R1.7 re-picking a generation-replaced route reloads the STORED definition, not the stale entry', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const G1 = { ...structuredClone(OLD_PACK), gen: 'g1' };
+  const G2 = { ...structuredClone(NEW_PACK), gen: 'g2' };
+  shared.db.set('north', structuredClone(G1));
+  const A = makeRoutesWorld(shared); // built before the pack registers: the world's shipped-id capture must not mistake it for a shipped route
+  shared.routes.push(structuredClone(G1));
+  A.load('north');
+  assert.equal(A.getActive().gen, 'g1');
+  assert.equal(A.stale(), false);
+  shared.db.set('north', structuredClone(G2)); // another tab recreates the route in the store and announces g2
+  shared.slots.set('snowroute.v2.instreg.north', 'g2');
+  assert.equal(A.stale(), true, 'the witness fences the old session');
+  A.load('north'); // the recovery action: re-pick the route
+  for (let i = 0; i < 50 && A.getActive().gen !== 'g2'; i++) await new Promise(r => setImmediate(r));
+  assert.equal(A.getActive().gen, 'g2', 'the reload took the stored definition, not the stale entry');
+  assert.equal(A.stale(), false, 'the session is current again after the reload');
+});
+
+test('R1.8 a newer pick during the stale-route refresh retires the refresh\'s re-dispatch', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const G1 = { ...structuredClone(OLD_PACK), gen: 'g1' };
+  const G2 = { ...structuredClone(NEW_PACK), gen: 'g2' };
+  const SOUTH = { id: 'south', name: 'South', roads: { 'Main St': [[[43, -79], [43.001, -79]]] } };
+  shared.db.set('north', structuredClone(G1));
+  const A = makeRoutesWorld(shared);
+  shared.routes.push(structuredClone(G1), structuredClone(SOUTH));
+  A.load('north');
+  shared.db.set('north', structuredClone(G2));
+  shared.slots.set('snowroute.v2.instreg.north', 'g2');
+  A.load('north'); // generation-stale: the store refresh starts, its re-dispatch pending
+  A.load('south'); // the user picks another route before the refresh lands
+  for (let i = 0; i < 10; i++) await new Promise(r => setImmediate(r));
+  assert.equal(A.getActive().id, 'south', 'the newer selection stands: the stale refresh never loads its route over it');
+});
+
+test('R1.9 a save whose revision write fails reports failure, and the retry completes the commit', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const rk = makeRoutesWorld().LS;
+  const seedNotes = { 'Main St': [{ k: 'note', at: '2026-12-20T00:00:00.000Z', text: 'base main' }], 'Second St': [{ k: 'note', at: '2026-12-20T00:00:00.000Z', text: 'base second' }] };
+  shared.slots.set(rk.notes, JSON.stringify(seedNotes));
+  for (const k of ['done', 'times', 'sides', 'via', 'cov']) shared.slots.set(rk[k], { done: 'd', times: 't', sides: 's', via: 'v', cov: 'c' }[k]);
+  const pack = { ...structuredClone(OLD_PACK), gen: 'g1' };
+  shared.routes.push(pack);
+  const A = makeRoutesWorld(shared), B = makeRoutesWorld(shared);
+  A.setActive(pack, true); B.setActive(pack, true);
+  A.setSessionNotes(structuredClone(seedNotes)); B.setSessionNotes(structuredClone(seedNotes));
+  A.captureSlotBase(); B.captureSlotBase();
+  A.hook.failKeys = new Set([rk.rev]); // only the counter write fails: the notes themselves land
+  const r1 = A.setNote('Main St', 'A edit under a failing counter');
+  assert.equal(r1.ok, false, 'a commit whose revision never advanced is reported as failed, never blessed');
+  A.setWritePending(true); // the failed commit leaves the primary write armed (the real markDirty does this in saveAll)
+  const r1b = A.setNote('Main St', 'A edit under a failing counter'); // same words again: the incomplete commit must not be blessed by the no-change shortcut
+  assert.equal(r1b.ok, false, 're-committing while the counter is still failing retries and reports failure again');
+  A.hook.failKeys = new Set();
+  const r2 = A.setNote('Main St', 'A edit under a failing counter');
+  assert.equal(r2.ok, true, 'the retry completes the commit once the counter write lands');
+  assert.equal(shared.slots.get(rk.rev), '1', 'the shared revision advanced exactly once');
+  const rb = B.setNote('Second St', 'B disjoint edit');
+  assert.equal(rb.ok, true, 'the other session still merges against the advanced revision');
+  const stored = JSON.parse(shared.slots.get(rk.notes));
+  assert.equal(stored['Main St'][0].text, 'A edit under a failing counter');
+  assert.equal(stored['Second St'][0].text, 'B disjoint edit', 'both edits survive: no silent overwrite');
+});
+
+test('R1.10 two sessions on an untouched route: a note-only save materializing the empty board is not a board conflict', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const rk = makeRoutesWorld().LS;
+  const seedNotes = { 'Main St': [{ k: 'note', at: '2026-12-20T00:00:00.000Z', text: 'base main' }] };
+  shared.slots.set(rk.notes, JSON.stringify(seedNotes)); // no board keys at all: the route was never touched
+  const pack = { ...structuredClone(OLD_PACK), gen: 'g1' };
+  shared.routes.push(pack);
+  const EMPTY_SER = { sides: '{"p":{},"t":{}}', done: '[]', times: '{}', via: '{}', cov: '{}' };
+  const A = makeRoutesWorld(shared), B = makeRoutesWorld(shared);
+  A.hook.boardSer = EMPTY_SER; B.hook.boardSer = EMPTY_SER;
+  A.setActive(pack, true); B.setActive(pack, true);
+  A.setSessionNotes(structuredClone(seedNotes)); B.setSessionNotes(structuredClone(seedNotes));
+  A.captureSlotBase(); B.captureSlotBase();
+  assert.equal(A.setNote('Main St', 'A note').ok, true, 'the first note-only save lands and materializes the empty board');
+  const rb = B.setNote('Second St', 'B note');
+  assert.equal(rb.ok, true, 'the disjoint note edit merges: absent and materialized-empty are the same board');
+  const stored = JSON.parse(shared.slots.get(rk.notes));
+  assert.equal(stored['Main St'][0].text, 'A note');
+  assert.equal(stored['Second St'][0].text, 'B note', 'both edits survive');
+});
+
+test('R1.11 an announcement landing during the reconcile\'s fresh read is never overwritten by it', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const G1 = { ...structuredClone(OLD_PACK), gen: 'g1' };
+  const G2 = { ...structuredClone(NEW_PACK), gen: 'g2' };
+  shared.db.set('north', structuredClone(G1));
+  const A = makeRoutesWorld(shared);
+  A.hook.onGetAll = () => { // the recreation lands while the reconcile's fresh read is in flight: its snapshot holds g1, its announcement says g2
+    shared.db.set('north', structuredClone(G2));
+    shared.slots.set('snowroute.v2.instreg.north', 'g2');
+  };
+  await A.init();
+  assert.equal(shared.slots.get('snowroute.v2.instreg.north'), 'g2', 'the announcement wins over the stale read');
+});
+
+test('R1.12 a legacy replacement landing during the first store read is never resurrected by the reconcile', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const G1 = { ...structuredClone(OLD_PACK), gen: 'g1' };
+  const G2 = { ...structuredClone(NEW_PACK), gen: 'g2' };
+  shared.slots.set('snowroute.v2.userpacks', JSON.stringify({ north: G1 }));
+  const A = makeRoutesWorld(shared);
+  A.hook.onGetAll1 = () => { // the recreation lands while the first store read is in flight: legacy, store and registry all move to g2
+    shared.slots.set('snowroute.v2.userpacks', JSON.stringify({ north: G2 }));
+    shared.db.set('north', structuredClone(G2));
+    shared.slots.set('snowroute.v2.instreg.north', 'g2');
+  };
+  await A.init();
+  assert.equal(shared.slots.get('snowroute.v2.instreg.north'), 'g2', 'the reconcile judges the legacy home as it stands at reconcile time');
+});
+
+test('R2.6 a null member in the legacy definitions never rejects boot registration', async () => {
+  const w = makeRoutesWorld();
+  w.slots.set('snowroute.v2.userpacks', JSON.stringify({ broken: null, north: OLD_PACK }));
+  const res = await w.init();
+  assert.ok(res && typeof res === 'object', 'initUserPacks returns its status instead of rejecting');
+  assert.equal(w.db.has('north'), true, 'the well-formed route still drains');
+});
+
+test('R1.13 an ordinary pick of a route whose entry went stale refreshes its definition first', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const S1 = { id: 'south', name: 'South', roads: { 'Main St': [[[43, -79], [43.001, -79]]] }, gen: 'g1' };
+  const S2 = { id: 'south', name: 'South', roads: { 'Main St': [[[43, -79], [43.002, -79]]] }, gen: 'g2' };
+  shared.db.set('south', structuredClone(S2)); // the store and the witness already hold the replacement
+  shared.slots.set('snowroute.v2.instreg.south', 'g2');
+  const A = makeRoutesWorld(shared);
+  shared.routes.push(structuredClone(S1)); // this tab's picker entry is still the old instance
+  A.load('south');
+  for (let i = 0; i < 50 && (!A.getActive() || A.getActive().gen !== 'g2'); i++) await new Promise(r => setImmediate(r));
+  assert.equal(A.getActive().gen, 'g2', 'the pick loaded the stored definition, not the stale entry');
+  assert.equal(A.stale(), false, 'the session is current on the replacement');
+});
+
+test('R1.3 a no-change commit writes nothing, a landed save keeps the draft, a fenced edit quarantines with its generation', async () => {
+  const w = makeRoutesWorld();
+  const pack = { ...structuredClone(OLD_PACK), gen: 'g1' };
+  w.routes.push(pack);
+  w.setActive(pack, true);
+  w.setSessionNotes({ 'Main St': [{ k: 'note', at: '2026-12-20T00:00:00.000Z', text: 'hello' }] });
+  w.slots.set(w.LS.notes, JSON.stringify({ 'Main St': [{ k: 'note', at: '2026-12-20T00:00:00.000Z', text: 'hello' }] }));
+  const before = w.slots.get(w.LS.notes);
+  const r0 = w.setNote('Main St', 'hello'); // open + blur without typing: no commit
+  assert.equal(r0.ok, true);
+  assert.equal(w.slots.get(w.LS.notes), before, 'a no-change commit rewrites nothing, not even the timestamp');
+  // a landed save no longer clears a quarantined draft: only the editor's explicit Discard does
+  const { stashNote } = (() => ({ stashNote: null }))();
+  w.setNote('Main St', 'hello'); // still no change
+  const slots2 = w.slots;
+  slots2.set('snowroute.v2.staledraft', JSON.stringify({ 'north\nMain St': { text: 'kept words', gen: 'g0', at: 1 } }));
+  const r1 = w.setNote('Main St', 'a real edit');
+  assert.equal(r1.ok, true);
+  const d1 = w.peekDraft('north', 'Main St');
+  assert.ok(d1 && d1.text === 'kept words', 'the draft survives a landed save');
+  // a fenced session's edit quarantines under its own generation
+  slots2.set('snowroute.v2.instreg.north', 'g2');
+  assert.equal(w.stale(), true, 'the witness sees the replacement');
+  const r2 = w.setNote('Main St', 'fenced words');
+  assert.equal(r2.ok, false, 'the fenced edit is refused');
+  const d2 = w.peekDraft('north', 'Main St');
+  assert.ok(d2 && d2.text === 'fenced words' && d2.gen === 'g1', 'the draft carries the generation it was written against');
+});
+
+test('R1.5 a re-run of initUserPacks never overwrites a newer witness with a stale in-memory generation', async () => {
+  const w = makeRoutesWorld();
+  const G1 = { ...structuredClone(OLD_PACK), gen: 'g1' };
+  w.db.set('north', structuredClone(G1));
+  await w.init();
+  assert.equal(w.slots.get('snowroute.v2.instreg.north'), 'g1', 'the first boot reconciles the witness to g1');
+  const G2 = { ...structuredClone(NEW_PACK), gen: 'g2' };
+  w.db.set('north', structuredClone(G2)); // another tab replaced the route and announced g2
+  w.slots.set('snowroute.v2.instreg.north', 'g2');
+  await w.init(); // this tab re-runs boot registration; its in-memory pack is still g1
+  assert.equal(w.slots.get('snowroute.v2.instreg.north'), 'g2', 'the re-run leaves the newer witness standing');
+});
+
+// ================= Photos world (the stage-photos shape, fault-injectable) =================
+function photoStoreSrc() { // the production photo-store primitives, whole: the guarded delete is exercised, not modelled
+  const src = readFileSync('parts/create-packs.js', 'utf8');
+  const a = src.indexOf('let phDbPromise'), b = src.indexOf('async function phGetAll(');
+  if (a < 0 || b < 0) throw new Error('photoStoreSrc: markers not found');
+  return src.slice(a, b) + extractFn(src, 'async function phGetAll(');
+}
+function photoMachinerySeg() { // on the pre-fix tree the machinery is absent: inert stubs keep the controls runnable
+  const source = readFileSync('parts/app3.js', 'utf8');
+  if (!source.includes('const PHOTO_ORPHANS_KEY')) return `
+    const photoOpBegin = () => true, photoOpEnd = () => {}, queuePhotoReclaim = () => {};
+    const recoverPhotoOps = async () => {}, runPhotoReclaim = async () => {};
+  `;
+  return seg('create-packs', 'function isStrVal', '/** @returns {string[]|null} */')
+    + seg('app3', 'const PHOTO_ORPHANS_KEY', '/** @param {string} n @returns {NoteEntry[]} */');
+}
+function makePhotosWorld(shared, shouldFault) {
+  const slots = shared.slots, banners = shared.banners, photoStore = shared.photoStore;
+  const init = Function('slots', 'banners', 'photoStore', 'shouldFault', `
+    const localStorage = {
+      getItem: k => slots.has(k) ? slots.get(k) : null,
+      setItem: (k, v) => { if (shouldFault(k)) throw new Error('injected write failure: ' + k); slots.set(k, String(v)); },
+      removeItem: k => slots.delete(k),
+      get length() { return slots.size; },
+      key: i => [...slots.keys()][i] ?? null
+    };
+    const rawRead = k => slots.has(k) ? slots.get(k) : null;
+    const RAW_READ_FAILED = {};
+    const flagStorage = () => {}, showBanner = (...a) => banners.push(a);
+    const markDirty = () => {}, markClean = () => {};
+    const PERSIST = { fenced: () => false };
+    let upStoreComplete = true; // the world models a boot whose store read completed
+    const activeInstanceStale = () => false;
+    const HIST = { current: () => true, pending: false, save: () => true };
+    const BOARD = { serialiseLive: () => ({ sides: 's', done: 'd', times: 't', via: 'v', cov: 'c' }) };
+    const saveStart = () => ({ ok: true });
+    const stashStaleNoteDraft = () => {}, noteTextOf = () => '';
+    const activeRoute = { id: 'north', gen: 'g1' };
+    const ROUTE_PACKS = [{ id: 'north' }];
+    let userPackCache = {}; // the world's definition cache holds no unregistered definitions; the scan still enumerates it
+    const upCanon = v => JSON.stringify(v); // the world's stores are flat: stringify distinguishes every change its tests stage
+    const upGetAll = async () => upStoreComplete ? {} : null; // the world's IDB definition store is empty; its read fails exactly when the world marks the inventory incomplete
+    const readUserPacks = () => ({});
+    let refreshHook = null;
+    const refreshPickerFromStore = async () => { if (refreshHook) await refreshHook(); };
+    const restoreInFlight = false;
+    let notes = {}, notesAside = {}, history = [];
+    const phDelCalls = [];
+    let phDelHook = null;
+    let phGuardHook = null;
+    const UP_READ_FAILED = {};
+    const fakeDb = { transaction: () => { const txs = { pending: 0, done: false };
+      const tx = { objectStore: () => store, oncomplete: null, onerror: null, onabort: null };
+      const settle = () => { if (!txs.done && txs.pending === 0) { txs.done = true;
+        if (store.__fail) { if (tx.onerror) tx.onerror(); } else if (tx.oncomplete) tx.oncomplete(); } };
+      const mkReq = result => { txs.pending++; const req = { result };
+        queueMicrotask(() => { if (req.onsuccess) req.onsuccess(); txs.pending--; queueMicrotask(settle); });
+        return req; };
+      const mkPutReq = rec => { // a real put snapshots the blob's bytes: an unreadable blob fails the request
+        if (!rec.blob || typeof rec.blob.arrayBuffer !== 'function') { photoStore.set(rec.id, rec.blob); return mkReq(rec.id); }
+        txs.pending++; const req = { result: rec.id };
+        rec.blob.arrayBuffer().then(() => { photoStore.set(rec.id, rec.blob); if (req.onsuccess) req.onsuccess(); txs.pending--; queueMicrotask(settle); },
+          () => { store.__fail = true; if (req.onerror) req.onerror(); txs.pending--; queueMicrotask(settle); });
+        return req; };
+      const store = { __fail: false,
+        get: id => mkReq(photoStore.has(id) ? { id, blob: photoStore.get(id) } : undefined),
+        getAll: () => mkReq([...photoStore.entries()].map(([id, blob]) => ({ id, blob }))),
+        put: rec => mkPutReq(rec),
+        add: rec => { if (photoStore.has(rec.id)) { store.__fail = true; return mkReq(undefined); } return mkPutReq(rec); },
+        delete: id => { phDelCalls.push(id); if (phDelHook) phDelHook(id); photoStore.delete(id); return mkReq(undefined); } };
+      queueMicrotask(settle);
+      return tx; } };
+    const upIdbOpen = async () => { if (phGuardHook) { const h = phGuardHook; phGuardHook = null; h(); } return fakeDb; }; // the guard hook fires inside the database wait, where the finding's window lives
+    ${constLine(readFileSync('parts/create-packs.js', 'utf8'), 'const PH_IDB_STORE')}
+    ${constLine(readFileSync('parts/create-packs.js', 'utf8'), 'const UP_TX_FAILED')}
+    ${photoStoreSrc()}
+    ${section('app1', 'function lsGet(', '\n')}
+    ${section('app1', 'function lsSet(', '\n')}
+    ${section('app1', 'function lsDel(', '\n')}
+    ${section('app1', 'function parseJ(', '\n')}
+    ${seg('app1', 'function routeKeys(', 'const LS_GLOBAL')}
+    ${section('app1', 'const LEGACY_KEYS', '\n')}
+    const LS = routeKeys('north');
+    const UP_MIG_KEY = 'snowroute.v2.userpacks.migrated';
+    ${section('app1', 'function storeOk(', '\n')}
+    ${section('app1', 'function storeFail(', '\n')}
+    ${seg('app1', 'function serialiseNotes()', 'const PERSIST = {')}
+    const saveAllWarned = () => saveAll();
+    ${section('app3', 'function photoRefs(')}
+    ${section('app3', 'function withoutPhoto(')}
+    ${section('app3', 'function allPhotoIds()')}
+    ${photoMachinerySeg()}
+    ${section('app3', 'async function deleteLivePhoto(')}
+    let phSeq = 0;
+    let decodeHook = null;
+    const decodePhoto = async blob => { if (decodeHook) { const h = decodeHook; decodeHook = null; h(); } return (blob && (await blob.text()).includes('broken')) ? null : { src: {} }; };
+    const restoreFenceDown = () => {};
+    const abortRestoreWithPacks = async () => {};
+    const histId = () => '';
+    ${extractFn(readFileSync('parts/app3.js', 'utf8'), 'function newPhotoId(')}
+    ${extractFn(readFileSync('parts/app4.js', 'utf8'), 'function photoRecordUsable(')}
+    ${extractFn(readFileSync('parts/app4.js', 'utf8'), 'async function photoBlobUsable(')}
+    ${extractFn(readFileSync('parts/app4.js', 'utf8'), 'async function blobsEqual(')}
+    ${extractFn(readFileSync('parts/app4.js', 'utf8'), 'async function stageFreshPhoto(')}
+    const stageBlock = async (plan, snap) => { let phFailed = 0; const lateRemap = new Map(); const entries = plan.entries; const leaseTok = 'tok';
+      await (async () => {
+      if (plan.photos && plan.photos.size) {
+      ${seg('app4', 'for (const [pid, pblob] of plan.photos) {', 'const rollback = ')}
+      })();
+      return { phFailed, lateRemap }; };
+    const revalBlock = async plan => { let aborted = false;
+      const abortRestoreWithPacks = async () => { aborted = true; };
+      await (async () => {
+      ${seg('app4', 'if ((plan.photos && plan.photos.size) || (plan.reusedPhotos && plan.reusedPhotos.size)) {', 'if (scopeMoved())')}
+      })();
+      return { aborted }; };
+    return { del: deleteLivePhoto, recover: recoverPhotoOps, reclaim: runPhotoReclaim, LS, phDelCalls, stage: stageBlock, reval: revalBlock, setDecodeHook: fn => { decodeHook = fn; },
+      packs: ROUTE_PACKS, setRefreshHook: fn => { refreshHook = fn; }, setPhDelHook: fn => { phDelHook = fn; }, setPhGuardHook: fn => { phGuardHook = fn; },
+      setStoreComplete: v => { upStoreComplete = v; },
+      setNotes: o => { notes = o; }, getNotes: () => notes };
+  `);
+  return init(slots, banners, photoStore, shouldFault);
+}
+const PHOTO_REF = { k: 'photo', id: 'p1', at: '2026-12-23T00:00:00.000Z', gps: null };
+function seededPhotos(faultFn) {
+  const shared = { slots: new Map(), banners: [], photoStore: new Map() };
+  const probe = makePhotosWorld(shared, () => false);
+  const w = makePhotosWorld(shared, faultFn(probe.LS));
+  w.setNotes({ 'Main St': [structuredClone(PHOTO_REF)] });
+  shared.slots.set(probe.LS.notes, JSON.stringify({ 'Main St': [PHOTO_REF] }));
+  shared.photoStore.set('p1', new Blob(['bytes']));
+  return { shared, w, LS: probe.LS };
+}
+const persistedRef = (shared, LS) => ((JSON.parse(shared.slots.get(LS.notes) || '{}')['Main St']) || []).some(f => f.id === 'p1');
+
+test('P1.1 the double fault reconciles at restart: persisted reference, file and memory agree after reopen', async () => {
+  let notesWrites = 0;
+  const { shared, w, LS } = seededPhotos(LSx => k => {
+    if (k === LSx.cov) return true; // the coverage write never lands
+    if (k === LSx.notes) { notesWrites++; return notesWrites >= 2; } // the delete's notes write lands; the compensating re-save fails
+    return false;
+  });
+  await w.del('Main St', 'p1');
+  assert.equal(w.getNotes()['Main St'].some(f => f.id === 'p1'), true, 'in memory the delete was refused, as reported');
+  assert.equal(persistedRef(shared, LS), false, 'the persisted reference is already gone: the outcome is undecided without a durable record');
+  assert.equal(shared.photoStore.has('p1'), true, 'the file is still present before recovery');
+  const ops = JSON.parse(shared.slots.get('snowroute.v2.photoops') || '[]');
+  assert.equal(ops.length, 1, 'the durable op record survives the session');
+  // restart: a fresh world over the same stores; recovery runs before any cleanup
+  const w2 = makePhotosWorld(shared, () => false);
+  await w2.recover();
+  await w2.reclaim();
+  assert.equal(persistedRef(shared, LS), false);
+  assert.equal(shared.photoStore.has('p1'), false, 'recovery completes the landed delete: the orphaned file is reclaimed');
+  assert.equal(JSON.parse(shared.slots.get('snowroute.v2.photoops') || '[]').length, 0, 'the op record is spent');
+  assert.equal(w2.phDelCalls.filter(id => id === 'p1').length, 1, 'exactly one deletion, no duplicates');
+});
+
+test('P1.1 controls: single faults keep the photo, its reference and its file together', async () => {
+  for (const faultAt of ['cov', 'notes']) {
+    const { shared, w, LS } = seededPhotos(LSx => k => k === LSx[faultAt]);
+    await w.del('Main St', 'p1');
+    const w2 = makePhotosWorld(shared, () => false);
+    await w2.recover();
+    await w2.reclaim();
+    assert.equal(persistedRef(shared, LS), true, faultAt + ': the reference survives');
+    assert.equal(shared.photoStore.has('p1'), true, faultAt + ': the file survives');
+  }
+});
+
+test('P1.2 recovery is idempotent across ops and never touches another operation\u2019s file', async () => {
+  const shared = { slots: new Map(), banners: [], photoStore: new Map() };
+  const probe = makePhotosWorld(shared, () => false);
+  const LS = probe.LS;
+  const REF2 = { k: 'photo', id: 'p2', at: '2026-12-23T00:00:00.000Z', gps: null };
+  shared.slots.set(LS.notes, JSON.stringify({ 'Second St': [REF2] })); // p1's delete landed (its reference is gone from the persisted notes); p2's never did (its reference stands)
+  shared.photoStore.set('p1', new Blob(['a'])); shared.photoStore.set('p2', new Blob(['b']));
+  shared.slots.set('snowroute.v2.photoops', JSON.stringify([
+    { kind: 'live', route: 'north', gen: 'g1', street: 'Main St', photo: 'p1', at: 1 },
+    { kind: 'live', route: 'north', gen: 'g1', street: 'Second St', photo: 'p2', at: 2 }
+  ]));
+  const w = makePhotosWorld(shared, () => false);
+  await w.recover();
+  await w.reclaim();
+  assert.equal(shared.photoStore.has('p1'), false, 'the landed delete completes');
+  assert.equal(shared.photoStore.has('p2'), true, 'the unlanded delete\u2019s file is untouched');
+  const p2calls = w.phDelCalls.filter(id => id === 'p2').length;
+  assert.equal(p2calls, 0);
+  const slotsAfter = JSON.stringify([...shared.slots.entries()].sort());
+  const w3 = makePhotosWorld(shared, () => false);
+  await w3.recover();
+  await w3.reclaim();
+  assert.equal(JSON.stringify([...shared.slots.entries()].sort()), slotsAfter, 'a second recovery changes nothing');
+  assert.equal(w3.phDelCalls.length, 0, 'a second recovery deletes nothing');
+});
+
+test('P2.3 an incomplete route inventory defers reclamation: nothing is deleted on partial evidence', async () => {
+  const { shared, w } = seededPhotos(() => () => false);
+  shared.photoStore.set('orphan', new Blob(['x']));
+  shared.slots.set('snowroute.v2.photoorphans', JSON.stringify(['orphan']));
+  w.setStoreComplete(false); // the boot store read failed: store-only routes are unlisted and unscanned
+  await w.reclaim(true);
+  assert.equal(shared.photoStore.has('orphan'), true, 'the ownerless file is kept while the inventory is incomplete');
+  assert.equal(w.phDelCalls.length, 0, 'no deletion is attempted on partial evidence');
+  w.setStoreComplete(true);
+  await w.reclaim(true);
+  assert.equal(shared.photoStore.has('orphan'), false, 'once the inventory is complete the ownerless file is reclaimed');
+  assert.equal(shared.photoStore.has('p1'), true, 'the referenced file survives both passes');
+});
+
+test('P2.5 a fresh restore lease defers reclamation; an expired one does not', async () => {
+  const { shared, w } = seededPhotos(() => () => false);
+  shared.photoStore.set('staged', new Blob(['x']));
+  shared.slots.set('snowroute.v2.photoorphans', JSON.stringify(['staged']));
+  shared.slots.set('snowroute.v2.lease.tokA', String(Date.now())); // another tab is mid-restore: its staged photos have no references yet
+  await w.reclaim(true);
+  assert.equal(shared.photoStore.has('staged'), true, 'nothing is reclaimed under a fresh restore lease');
+  assert.equal(w.phDelCalls.length, 0);
+  shared.slots.set('snowroute.v2.lease.tokA', String(Date.now() - 121000)); // the lease expired: a crashed restore never blocks reclamation forever
+  await w.reclaim(true);
+  assert.equal(shared.photoStore.has('staged'), false, 'once the lease expires the ownerless file is reclaimed');
+  // a lease landing MID-LOOP stops the remaining deletions
+  const s2 = seededPhotos(() => () => false);
+  s2.shared.photoStore.set('gone1', new Blob(['x']));
+  s2.shared.photoStore.set('kept2', new Blob(['x']));
+  s2.shared.slots.set('snowroute.v2.photoorphans', JSON.stringify(['gone1', 'kept2']));
+  s2.w.setPhDelHook(() => { s2.shared.slots.set('snowroute.v2.lease.tokB', String(Date.now())); });
+  await s2.w.reclaim(true);
+  assert.equal(s2.shared.photoStore.has('gone1'), false, 'the file judged before the lease landed was already reclaimed');
+  assert.equal(s2.shared.photoStore.has('kept2'), true, 'no further file is deleted once the lease lands');
+});
+
+// ---- the restore photo planner world: planner and mint extracted
+// whole; the mint's clock, counter and random are scripted.
+const plannerWorld = () => {
+  const app3 = readFileSync(new URL('../parts/app3.js', import.meta.url), 'utf8');
+  const app4 = readFileSync(new URL('../parts/app4.js', import.meta.url), 'utf8');
+  const mintState = { ms: 1000, rand: 0.5 };
+  let stageFreshSrc = 'const stageFreshPhoto = null;';
+  try { stageFreshSrc = extractFn(app4, 'async function stageFreshPhoto('); } catch (e) { /* absent pre-fix: the case reports it */ }
+  const script = `
+    const UP_READ_FAILED = { failed: true };
+    let phSeq = 0;
+    const store = new Map();
+    const phGet = async id => store.has(id) ? store.get(id) : null;
+    const phPut = async (id, blob) => { store.set(id, { id, blob }); return true; };
+    const phPutNew = async (id, blob) => { if (store.has(id)) return 'occupied'; store.set(id, { id, blob }); return true; };
+    const decodePhoto = async blob => (blob && blob.size ? { src: {} } : null);
+    ${extractFn(app3, 'function newPhotoId(')}
+    ${extractFn(app4, 'function photoRecordUsable(')}
+    ${extractFn(app4, 'async function photoBlobUsable(')}
+    ${extractFn(app4, 'async function blobsEqual(')}
+    ${extractFn(app4, 'async function planRestorePhotos(')}
+    ${stageFreshSrc}
+    return { store,
+      setSeq: s => { phSeq = s; },
+      mint: () => newPhotoId(),
+      plan: (members, referenced) => planRestorePhotos(members, referenced),
+      stageFresh: typeof stageFreshPhoto === 'function' ? stageFreshPhoto : null };`;
+  const DateShim = { now: () => mintState.ms };
+  const MathShim = Object.create(Math); MathShim.random = () => mintState.rand;
+  const factory = new Function('Date', 'Math', script);
+  const w = factory(DateShim, MathShim);
+  w.mintState = mintState;
+  return w;
+};
+
+test('P1.3 a remapped photo never stages over a resident one: a colliding fresh id is re-rolled', async () => {
+  const w = plannerWorld();
+  const clash = w.mint(); // the id this tab's next mint repeats: another tab already holds a photo under it
+  w.store.set(clash, { id: clash, blob: new Blob(['resident-bytes']) });
+  w.store.set('ph-orig', { id: 'ph-orig', blob: new Blob(['local-bytes']) });
+  w.setSeq(0); // replay the mint inputs (same clock, counter and random): the planner's first fresh id IS the clash
+  const plan = await w.plan(new Map([['ph-orig', new Blob(['imported-bytes'])]]), ['ph-orig']);
+  const target = plan.remap.get('ph-orig');
+  assert.ok(target && target !== clash && target !== 'ph-orig', 'the remap lands on a genuinely free id, not the colliding mint');
+  assert.equal(plan.staged.has(clash), false, 'nothing is staged under the resident photo\'s id');
+  assert.equal(await plan.staged.get(target).text(), 'imported-bytes');
+  assert.equal(await w.store.get(clash).blob.text(), 'resident-bytes', 'the resident photo is untouched');
+  assert.ok(w.stageFresh, 'the create-only fresh staging exists');
+  const fresh = await w.stageFresh(new Blob(['late-bytes']));
+  assert.ok(fresh && fresh !== clash, 'the create-only staging reserves a free id');
+  assert.equal(await w.store.get(fresh).blob.text(), 'late-bytes');
+});
+
+test('P1.4 a repair landing during the broken-occupant decode is never overwritten: the recovery copy stages fresh and remaps', async () => {
+  const { shared, w } = seededPhotos(() => () => false);
+  shared.photoStore.set('rec1', new Blob(['broken-bytes'])); // the occupied recovery id holds an undecodable copy
+  w.setDecodeHook(() => { shared.photoStore.set('rec1', new Blob(['repaired-bytes'])); }); // another tab repairs the id while this restore decodes the broken occupant
+  const plan = { photos: new Map([['rec1', new Blob(['recovered-bytes'])]]), recoveredIds: new Set(['rec1']), entries: [] };
+  const r = await w.stage(plan, {});
+  assert.equal(r.phFailed, 0, 'the staging completes: the changed occupant is judged, not fought');
+  assert.equal(await shared.photoStore.get('rec1').text(), 'repaired-bytes', 'the newer repair stands: the inspected broken copy was the only one the replacement could overwrite');
+  const nid = r.lateRemap.get('rec1');
+  assert.ok(nid && nid !== 'rec1', 'the recovery copy remapped to a fresh id');
+  assert.equal(await shared.photoStore.get(nid).text(), 'recovered-bytes', 'the fresh id holds the recovery bytes');
+});
+
+test('P1.4b a same-size replacement during the decode is a different occupant: identity is bytes, not size and type', async () => {
+  const { shared, w } = seededPhotos(() => () => false);
+  shared.photoStore.set('rec2', new Blob(['broken-bytes'])); // 12 bytes, undecodable
+  w.setDecodeHook(() => { shared.photoStore.set('rec2', new Blob(['repair-bytes'])); }); // also 12 bytes, usable, different image
+  const plan = { photos: new Map([['rec2', new Blob(['recovered-12'])]]), recoveredIds: new Set(['rec2']), entries: [] };
+  const r = await w.stage(plan, {});
+  assert.equal(r.phFailed, 0, 'the staging completes: the changed occupant is judged, not fought');
+  assert.equal(await shared.photoStore.get('rec2').text(), 'repair-bytes', 'the same-size replacement stands: size and type alone never proved identity');
+  const nid = r.lateRemap.get('rec2');
+  assert.ok(nid && nid !== 'rec2', 'the recovery copy remapped to a fresh id');
+  assert.equal(await shared.photoStore.get(nid).text(), 'recovered-12');
+});
+
+test('P1.5 a reused photo replaced by different bytes mid-restore refuses the commit: presence is not identity', async () => {
+  const { shared, w } = seededPhotos(() => () => false);
+  shared.photoStore.set('ru1', new Blob(['other-bytes'])); // another tab reclaimed the id and restored a different image under it
+  const plan = { photos: null, reusedPhotos: new Map([['ru1', new Blob(['backup-bytes'])]]) };
+  const r = await w.reval(plan);
+  assert.equal(r.aborted, true, 'the restore stops before committing references against the wrong image');
+  assert.equal(await shared.photoStore.get('ru1').text(), 'other-bytes', 'the resident image is untouched: refusal, not overwrite');
+  const s2 = seededPhotos(() => () => false);
+  s2.shared.photoStore.set('ru1', new Blob(['backup-bytes'])); // the resident copy still holds the planned bytes
+  const r2 = await s2.w.reval(plan);
+  assert.equal(r2.aborted, false, 'identical resident bytes commit as planned');
+  const s3 = seededPhotos(() => () => false); // the reused file was swept entirely: it re-stages from the kept member
+  const r3 = await s3.w.reval(plan);
+  assert.equal(r3.aborted, false, 'a swept reused file re-stages and commits');
+  assert.equal(await s3.shared.photoStore.get('ru1').text(), 'backup-bytes');
+});
+
+test('P2.4 the sweep refreshes the route inventory first: a route created after boot keeps its photos', async () => {
+  const { shared, w, LS } = seededPhotos(() => () => false);
+  const lateNotesKey = LS.notes.replace('north', 'late');
+  shared.slots.set(lateNotesKey, JSON.stringify({ 'Main St': [{ k: 'photo', id: 'late', at: '2026-12-23T00:00:00.000Z', gps: null }] }));
+  shared.photoStore.set('late', new Blob(['x']));
+  w.setRefreshHook(async () => { w.packs.push({ id: 'late' }); }); // the refresh lists the route another tab created after this tab booted
+  await w.reclaim(true);
+  assert.equal(shared.photoStore.has('late'), true, 'the late-created route\'s photo survives: the sweep scanned its slot');
+  assert.equal(w.phDelCalls.filter(id => id === 'late').length, 0);
+});
+
+// ---- the pack migration world: migratePack and the assessment
+// extracted whole; caches and storage are Maps, the manifest stubbed.
+const constLine = (src, sig) => { const i = src.indexOf(sig); if (i < 0) throw new Error('constLine: ' + sig); return src.slice(i, src.indexOf('\n', i)); };
+const packWorld = () => {
+  const app4 = readFileSync(new URL('../parts/app4.js', import.meta.url), 'utf8');
+  const app5 = readFileSync(new URL('../parts/app5.js', import.meta.url), 'utf8');
+  let proofSrc = '';
+  try { proofSrc = extractFn(app5, 'function packProofLoad(') + '\n' + extractFn(app5, 'function packProofSave('); } catch (e) { /* absent pre-fix: the case reports it */ }
+  const script = `
+    const slots = new Map();
+    const lsGet = k => slots.get(k) ?? null, lsSet = (k, v) => { slots.set(k, String(v)); return true; }, lsDel = k => slots.delete(k);
+    const parseJ = (s, d) => { try { const v = JSON.parse(s); return v == null ? d : v; } catch { return d; } };
+    const noop = () => {};
+    const OFFLINE_PACK_CAP_BYTES = 250 * 1024 * 1024;
+    let packWriteChain = Promise.resolve();
+    const makeCache = () => { const m = new Map(); const c = { _m: m, failDelete: new Set(),
+      keys: async () => [...m.keys()].map(url => ({ url })),
+      match: async u => { const b = m.get(typeof u === 'string' ? u : u.url); return b ? { blob: async () => b, clone() { return this; } } : undefined; },
+      put: async (u, resp) => { m.set(typeof u === 'string' ? u : u.url, await resp.blob()); },
+      delete: async u => { const k = typeof u === 'string' ? u : u.url; if (c.failDelete.has(k)) return false; return m.delete(k); } }; return c; };
+    const cacheStore = new Map();
+    const caches = { open: async name => { if (!cacheStore.has(name)) cacheStore.set(name, makeCache()); return cacheStore.get(name); } };
+    const window = { caches, __userPacksReady: Promise.resolve() };
+    const navigator = {};
+    let manifestList = [];
+    const freshPackManifest = async () => ({ list: manifestList, pruneProven: true });
+    const anyPreloadRecord = () => true;
+    ${extractFn(app4, 'function hrefOf(')}
+    ${extractFn(app4, 'function reqUrl(')}
+    ${extractFn(app4, 'async function bodyIsHtml(')}
+    ${extractFn(app4, 'async function assessPackBody(')}
+    ${extractFn(app5, 'async function takePackWriteTurn()')}
+    ${extractFn(app5, 'function packMigFingerprint(')}
+    ${extractFn(app5, 'function packCensusFingerprint(')}
+    ${constLine(app5, 'const PACKMIG_KEY')}
+    ${constLine(app5, 'const PACKMIG_CENSUS_KEY')}
+    ${constLine(app5, 'const PACKSIZE_KEY')}
+    ${(() => { try { return constLine(app5, 'const PACKPROOF_KEY'); } catch (e) { return "const PACKPROOF_KEY = 'snowroute.v5.packproof';"; } })()}
+    ${extractFn(app5, 'function packSizesLoad(')}
+    ${extractFn(app5, 'function packSizesSave(')}
+    ${proofSrc}
+    ${extractFn(app5, 'async function migratePack()')}
+    return { slots, caches, setList: l => { manifestList = l; }, migrate: () => migratePack(),
+      proof: typeof packProofLoad === 'function' ? () => packProofLoad() : null,
+      packMigKey: PACKMIG_KEY };`;
+  const factory = new Function(script);
+  return factory();
+};
+
+test('R3.2 a persisted size is not proof of a body: migration assesses an unproven entry and heals it', async () => {
+  const w = packWorld();
+  const A = 'https://tiles.example/a.mvt', B = 'https://tiles.example/b.json';
+  w.setList([A, B]);
+  const pack = await w.caches.open('snowroute-offline-v1');
+  const tiles = await w.caches.open('snowroute-tiles-v1');
+  const html = new Blob(['<html><head><title>Maintenance</title></head><body>down</body></html>'], { type: 'text/html' });
+  pack._m.set(A, html); // the maintenance page sits in the pack under a real manifest URL
+  pack._m.set(B, new Blob(['{"ok":true}'], { type: 'application/json' }));
+  tiles._m.set(A, new Blob(['real-tile-bytes'], { type: 'application/octet-stream' })); // a usable browsing copy waits to heal it
+  w.slots.set('snowroute.v5.packsizes', JSON.stringify({ [A]: html.size, [B]: 11 })); // both sizes persisted, as the weigh pass leaves an invalid entry whose deletion failed
+  const r = await w.migrate();
+  assert.equal(r.ok, true, 'the migration completes');
+  assert.equal(await pack._m.get(A).text(), 'real-tile-bytes', 'the unproven entry was assessed, found invalid and healed from the browsing cache');
+  assert.equal(w.slots.get(w.packMigKey) != null, true, 'the migration flag landed only after the healed pack verified');
+  if (w.proof) { const p = w.proof(); assert.ok(p.has(A) && p.has(B), 'both bodies now carry an actual usability proof'); }
+});
+
+test('P2.6 a reference committed inside the reclaim proof keeps its file: the lease epoch defers the rest of the pass', async () => {
+  const { shared, w, LS } = seededPhotos(() => () => false);
+  shared.photoStore.set('decoy', new Blob(['x']));
+  shared.photoStore.set('victim', new Blob(['x']));
+  shared.slots.set('snowroute.v2.photoorphans', JSON.stringify(['decoy', 'victim']));
+  w.setPhDelHook(id => { if (id !== 'decoy') return;
+    shared.slots.set('snowroute.v2.lease.tokB', String(Date.now())); // the other tab's writer takes its lease
+    shared.slots.set(LS.notes, JSON.stringify({ 'Main St': [{ k: 'photo', id: 'victim', at: '2026-12-23T00:00:00.000Z', gps: null }] })); // its reference commits
+    shared.slots.delete('snowroute.v2.lease.tokB'); // and the lease is released, all inside this pass's proof window
+    shared.slots.set('snowroute.v2.leaseepoch', '1'); });
+  await w.reclaim(false);
+  assert.equal(shared.photoStore.has('decoy'), false, 'the genuinely orphaned file is still reclaimed');
+  assert.equal(shared.photoStore.has('victim'), true, 'the file whose reference committed mid-pass survives');
+  assert.equal(w.phDelCalls.filter(id => id === 'victim').length, 0);
+});
+
+// ---- the late-remap walk world: the restore's resident test and
+// reference walk extracted whole, over plain parsed values.
+const remapWalkWorld = () => {
+  const app4 = readFileSync(new URL('../parts/app4.js', import.meta.url), 'utf8');
+  const sliceTo = (src, from, to) => { const a = src.indexOf(from), b = src.indexOf(to, a); if (a < 0 || b < 0) throw new Error('remapWalkWorld slice: ' + from); return src.slice(a, b); };
+  const script = `
+    const parseJ = (s, d) => { try { const v = JSON.parse(s); return v == null ? d : v; } catch { return d; } };
+    const histId = h => (h && h._cid) || '';
+    let snap = {};
+    let lateRemap = new Map();
+    ${sliceTo(app4, 'const residentRefs = ', '\n        const walkRefs = ')}
+    ${sliceTo(app4, 'const walkRefs = ', '\n        for (const pair of entries)')}
+    return { run: (snapObj, key, value, remap) => { snap = snapObj; lateRemap = remap; const resident = residentRefs(key); walkRefs(value, resident); return value; } };`;
+  return new Function(script)();
+};
+
+test('R3.3 the late remap rewrites imported live references and keeps resident ones, street by street', async () => {
+  const w = remapWalkWorld();
+  const ref = id => ({ k: 'photo', id, at: '2026-12-23T00:00:00.000Z', gps: null });
+  const snap = { notes: JSON.stringify({ 'Main St': [ref('p')] }) };
+  const value = { 'Main St': [ref('p')], 'Side St': [ref('p')] }; // the imported Side reference shares the resident Main one's id and timestamp
+  const out = w.run(snap, 'notes', value, new Map([['p', 'fresh']]));
+  assert.equal(out['Main St'][0].id, 'p', 'the resident reference keeps the occupying photo');
+  assert.equal(out['Side St'][0].id, 'fresh', 'the imported live reference is remapped to its staged copy');
+  const snapH = { hist: JSON.stringify([{ _cid: 'c1', notes: { 'Main St': [ref('p')] } }]) };
+  const valueH = [{ _cid: 'c1', notes: { 'Main St': [ref('p')] } }, { _cid: 'c2', notes: { 'Main St': [ref('p')] } }];
+  const outH = w.run(snapH, 'hist', valueH, new Map([['p', 'fresh']]));
+  assert.equal(outH[0].notes['Main St'][0].id, 'p', 'the resident archived reference keeps the occupying photo');
+  assert.equal(outH[1].notes['Main St'][0].id, 'fresh', 'the imported archived reference is remapped');
+});
+
+test('R3.4 migration refuses certification while an unusable pack entry remains, replacement or none', async () => {
+  const w = packWorld();
+  const A = 'https://tiles.example/a.mvt', B = 'https://tiles.example/b.json';
+  w.setList([A, B]);
+  const pack = await w.caches.open('snowroute-offline-v1');
+  pack._m.set(A, new Blob(['<html><body>maintenance</body></html>'], { type: 'text/html' })); // an invalid body sits under a manifest URL, and no browsing copy exists to heal it
+  pack.failDelete.add(A); // and its deletion is failing for now, so the body remains in place at verification
+  pack._m.set(B, new Blob(['{"ok":true}'], { type: 'application/json' }));
+  const r = await w.migrate();
+  assert.equal(r.ok, false, 'the migration does not certify a pack holding an unusable entry');
+  assert.equal(w.slots.get(w.packMigKey), undefined, 'no migration flag is written');
+});
+
+test('R1.20 a same-route pick after another tab\'s note save still flushes this session\'s buffered coverage before reloading', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const rk = makeRoutesWorld().LS;
+  const seedNotes = { 'Main St': [{ k: 'note', at: '2026-12-20T00:00:00.000Z', text: 'base main' }] };
+  shared.slots.set(rk.notes, JSON.stringify(seedNotes));
+  const board0 = { done: '{"a":1}', times: '{"a":2}', sides: '{"a":3}', via: '{"a":4}', cov: '{"a":5}' };
+  for (const k of ['done', 'times', 'sides', 'via', 'cov']) shared.slots.set(rk[k], board0[k]);
+  const pack = { ...structuredClone(OLD_PACK), gen: 'g1' };
+  shared.routes.push(pack);
+  const A = makeRoutesWorld(shared), B = makeRoutesWorld(shared);
+  A.setActive(pack, true); B.setActive(pack, true);
+  A.setSessionNotes(structuredClone(seedNotes)); B.setSessionNotes(structuredClone(seedNotes));
+  A.captureSlotBase(); B.captureSlotBase();
+  A.hook.covSer = '{"a":6}'; // this session's buffered coverage, not yet flushed
+  A.markAux();
+  B.hook.boardSer = { ...board0 };
+  const rb = B.setNote('Main St', 'B edit');
+  assert.equal(rb.ok, true, 'the other tab\'s note save lands (revision 1)');
+  A.load('north');
+  assert.equal(shared.slots.get(rk.cov), '{"a":6}', 'the buffered coverage landed in the slot before the reload, not discarded with the dirty flags');
+});
+
+test('R1.21 a same-route pick after another tab\'s board change does not flush this session\'s stale coverage over it', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const rk = makeRoutesWorld().LS;
+  const seedNotes = { 'Main St': [{ k: 'note', at: '2026-12-20T00:00:00.000Z', text: 'base main' }] };
+  shared.slots.set(rk.notes, JSON.stringify(seedNotes));
+  const board0 = { done: '{"a":1}', times: '{"a":2}', via: '{"a":4}',
+    sides: JSON.stringify({ p: { 'Main St': [3, 0] }, t: {} }), cov: JSON.stringify({ 'Main St': [0, 1] }) };
+  for (const k of ['done', 'times', 'sides', 'via', 'cov']) shared.slots.set(rk[k], board0[k]);
+  const pack = { ...structuredClone(OLD_PACK), gen: 'g1' };
+  shared.routes.push(pack);
+  const A = makeRoutesWorld(shared), B = makeRoutesWorld(shared);
+  A.setActive(pack, true); B.setActive(pack, true);
+  A.setSessionNotes(structuredClone(seedNotes)); B.setSessionNotes(structuredClone(seedNotes));
+  A.captureSlotBase(); B.captureSlotBase();
+  A.hook.covSer = '{"a":6}'; // this session's buffered coverage, earned against the pre-clear board
+  A.markAux();
+  B.hook.boardSer = { ...board0, sides: JSON.stringify({ p: { 'Main St': [0, 0] }, t: {} }), cov: '{}' }; // the other tab cleared the board: sides zeroed, coverage emptied
+  const rb = B.saveAll();
+  assert.equal(rb.ok, true, 'the other tab\'s board save lands (revision 1)');
+  assert.equal(shared.slots.get(rk.cov), '{}', 'the foreign clear emptied the stored coverage');
+  A.load('north');
+  assert.equal(shared.slots.get(rk.cov), '{}', 'the stale buffered coverage never landed over the cleared board');
+  assert.ok(A.calls.includes('loadRouteState'), 'the pick still reloads the route');
+});
+
+test('R1.22 a board re-serialized in the other representation is not a board change: a disjoint note edit still merges', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const rk = makeRoutesWorld().LS;
+  const seedNotes = { 'Main St': [{ k: 'note', at: '2026-12-20T00:00:00.000Z', text: 'base main' }] };
+  shared.slots.set(rk.notes, JSON.stringify(seedNotes));
+  const ts = '2026-12-20T01:00:00.000Z';
+  // the object form a Clear-then-mark session writes: numeric keys on the stamp map (pieces stay arrays)
+  const objSides = JSON.stringify({ p: { 'Main St': [3, 0] }, t: { 'Main St': { 0: [ts, null] } } });
+  // the array form a load-then-save session writes for the same board
+  const arrSides = JSON.stringify({ p: { 'Main St': [3, 0] }, t: { 'Main St': [[ts, null]] } });
+  const board0 = { done: '[]', times: '{}', sides: objSides, via: '{}', cov: '{}' };
+  for (const k of ['done', 'times', 'sides', 'via', 'cov']) shared.slots.set(rk[k], board0[k]);
+  const pack = { ...structuredClone(OLD_PACK), gen: 'g1' };
+  shared.routes.push(pack);
+  const A = makeRoutesWorld(shared), B = makeRoutesWorld(shared);
+  A.setActive(pack, true); B.setActive(pack, true);
+  A.setSessionNotes(structuredClone(seedNotes)); B.setSessionNotes(structuredClone(seedNotes));
+  A.captureSlotBase(); B.captureSlotBase();
+  B.hook.boardSer = { ...board0, sides: arrSides }; // B's note save re-serializes the same board in array form
+  const rb = B.setNote('Main St', 'B edit');
+  assert.equal(rb.ok, true, 'the other tab\'s note save lands (revision 1)');
+  const ra = A.setNote('Side St', 'A edit');
+  assert.equal(ra.ok, true, 'the disjoint note edit merges: the representation change is not a board change');
+  const stored = JSON.parse(shared.slots.get(rk.notes));
+  assert.equal(stored['Main St'].at(-1).text, 'B edit', 'the merge carries the other tab\'s street');
+  assert.equal(stored['Side St'].at(-1).text, 'A edit', 'the merge carries this session\'s street');
+});
+
+test('R1.23 canonicalization is bounded to the street geometry: a sparse millionth index is not board content', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const rk = makeRoutesWorld().LS;
+  const seedNotes = { 'Main St': [{ k: 'note', at: '2026-12-20T00:00:00.000Z', text: 'base main' }] };
+  shared.slots.set(rk.notes, JSON.stringify(seedNotes));
+  // an imported sides object carrying a huge sparse index the loader bounds away on read
+  const sparseSides = JSON.stringify({ p: { 'Main St': { 1000000: 1 } }, t: {} });
+  const board0 = { done: '[]', times: '{}', sides: sparseSides, via: '{}', cov: '{}' };
+  for (const k of ['done', 'times', 'sides', 'via', 'cov']) shared.slots.set(rk[k], board0[k]);
+  const pack = { ...structuredClone(OLD_PACK), gen: 'g1' };
+  shared.routes.push(pack);
+  const A = makeRoutesWorld(shared), B = makeRoutesWorld(shared);
+  A.setActive(pack, true); B.setActive(pack, true);
+  A.setSessionNotes(structuredClone(seedNotes)); B.setSessionNotes(structuredClone(seedNotes));
+  A.captureSlotBase(); B.captureSlotBase();
+  // the other tab loaded that board (bounded to zero marks) and its note save materializes the bounded form
+  B.hook.boardSer = { ...board0, sides: JSON.stringify({ p: { 'Main St': [0, 0] }, t: {} }) };
+  const rb = B.setNote('Main St', 'B edit');
+  assert.equal(rb.ok, true, 'the other tab\'s note save lands (revision 1)');
+  const ra = A.setNote('Side St', 'A edit');
+  assert.equal(ra.ok, true, 'the disjoint note edit merges: the sparse index canonicalizes away at the real part count');
+});
+
+test('R1.24 a legacy board with no sides record derives like the loader: materializing it is not a board change', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const rk = makeRoutesWorld().LS;
+  const seedNotes = { 'Main St': [{ k: 'note', at: '2026-12-20T00:00:00.000Z', text: 'base main' }] };
+  shared.slots.set(rk.notes, JSON.stringify(seedNotes));
+  const ts = '2026-12-20T01:00:00.000Z';
+  shared.slots.set(rk.done, JSON.stringify(['Main St']));
+  shared.slots.set(rk.times, JSON.stringify({ 'Main St': ts }));
+  shared.slots.set(rk.via, '{}');
+  shared.slots.set(rk.cov, '{}');
+  // no sides key at all: the legacy shape loadSides derives from done/times
+  const pack = { ...structuredClone(OLD_PACK), gen: 'g1' };
+  shared.routes.push(pack);
+  const A = makeRoutesWorld(shared), B = makeRoutesWorld(shared);
+  A.setActive(pack, true); B.setActive(pack, true);
+  A.setSessionNotes(structuredClone(seedNotes)); B.setSessionNotes(structuredClone(seedNotes));
+  A.captureSlotBase(); B.captureSlotBase();
+  // the other tab's note save materializes exactly the derived board: full marks, done-time stamps
+  B.hook.boardSer = { done: JSON.stringify(['Main St']), times: JSON.stringify({ 'Main St': ts }), via: '{}', cov: '{}',
+    sides: JSON.stringify({ p: { 'Main St': [3, 3] }, t: { 'Main St': [[ts, ts], [ts, ts]] } }) };
+  const rb = B.setNote('Main St', 'B edit');
+  assert.equal(rb.ok, true, 'the other tab\'s note save lands (revision 1)');
+  const ra = A.setNote('Side St', 'A edit');
+  assert.equal(ra.ok, true, 'the disjoint note edit merges: the materialized derivation is the same board');
+});
+
+test('R1.25 a present sides record inherits done-time stamps like the loader: materializing them is not a board change', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const rk = makeRoutesWorld().LS;
+  const seedNotes = { 'Main St': [{ k: 'note', at: '2026-12-20T00:00:00.000Z', text: 'base main' }] };
+  shared.slots.set(rk.notes, JSON.stringify(seedNotes));
+  const ts = '2026-12-20T01:00:00.000Z';
+  shared.slots.set(rk.done, JSON.stringify(['Main St']));
+  shared.slots.set(rk.times, JSON.stringify({ 'Main St': ts }));
+  shared.slots.set(rk.via, '{}');
+  shared.slots.set(rk.cov, '{}');
+  shared.slots.set(rk.sides, JSON.stringify({ p: { 'Main St': [3, 3] }, t: {} })); // full marks, stamps not yet materialized
+  const pack = { ...structuredClone(OLD_PACK), gen: 'g1' };
+  shared.routes.push(pack);
+  const A = makeRoutesWorld(shared), B = makeRoutesWorld(shared);
+  A.setActive(pack, true); B.setActive(pack, true);
+  A.setSessionNotes(structuredClone(seedNotes)); B.setSessionNotes(structuredClone(seedNotes));
+  A.captureSlotBase(); B.captureSlotBase();
+  // the other tab's note save materializes exactly the loader's inheritance: the done-time on every marked side
+  B.hook.boardSer = { done: JSON.stringify(['Main St']), times: JSON.stringify({ 'Main St': ts }), via: '{}', cov: '{}',
+    sides: JSON.stringify({ p: { 'Main St': [3, 3] }, t: { 'Main St': [[ts, ts], [ts, ts]] } }) };
+  const rb = B.setNote('Main St', 'B edit');
+  assert.equal(rb.ok, true, 'the other tab\'s note save lands (revision 1)');
+  const ra = A.setNote('Side St', 'A edit');
+  assert.equal(ra.ok, true, 'the disjoint note edit merges: inherited stamps materialized are the same board');
+});
+
+test('R1.26 a wrong-length pieces list is the loader\'s derived board: materializing the derivation is not a board change', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const rk = makeRoutesWorld().LS;
+  const seedNotes = { 'Main St': [{ k: 'note', at: '2026-12-20T00:00:00.000Z', text: 'base main' }] };
+  shared.slots.set(rk.notes, JSON.stringify(seedNotes));
+  shared.slots.set(rk.done, '[]');
+  shared.slots.set(rk.times, '{}');
+  shared.slots.set(rk.via, '{}');
+  shared.slots.set(rk.cov, '{}');
+  shared.slots.set(rk.sides, JSON.stringify({ p: { 'Main St': [3] }, t: {} })); // one entry on a two-part street: the loader discards it and derives [0, 0]
+  const pack = { ...structuredClone(OLD_PACK), gen: 'g1' };
+  shared.routes.push(pack);
+  const A = makeRoutesWorld(shared), B = makeRoutesWorld(shared);
+  A.setActive(pack, true); B.setActive(pack, true);
+  A.setSessionNotes(structuredClone(seedNotes)); B.setSessionNotes(structuredClone(seedNotes));
+  A.captureSlotBase(); B.captureSlotBase();
+  B.hook.boardSer = { done: '[]', times: '{}', via: '{}', cov: '{}',
+    sides: JSON.stringify({ p: { 'Main St': [0, 0] }, t: {} }) }; // the first tab's save materializes the loader's derived empty board
+  const rb = B.setNote('Main St', 'B edit');
+  assert.equal(rb.ok, true, 'the other tab\'s note save lands (revision 1)');
+  const ra = A.setNote('Side St', 'A edit');
+  assert.equal(ra.ok, true, 'the disjoint note edit merges: the discarded list and its derivation are the same board');
+});
+
+test('R1.27 a wrong-length pieces list on a completed street derives full marks: materializing them is not a board change', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const rk = makeRoutesWorld().LS;
+  const seedNotes = { 'Main St': [{ k: 'note', at: '2026-12-20T00:00:00.000Z', text: 'base main' }] };
+  shared.slots.set(rk.notes, JSON.stringify(seedNotes));
+  const ts = '2026-12-20T01:00:00.000Z';
+  shared.slots.set(rk.done, JSON.stringify(['Main St']));
+  shared.slots.set(rk.times, JSON.stringify({ 'Main St': ts }));
+  shared.slots.set(rk.via, '{}');
+  shared.slots.set(rk.cov, '{}');
+  shared.slots.set(rk.sides, JSON.stringify({ p: { 'Main St': [3] }, t: {} })); // wrong length again: the loader derives full marks from done, stamps inherited
+  const pack = { ...structuredClone(OLD_PACK), gen: 'g1' };
+  shared.routes.push(pack);
+  const A = makeRoutesWorld(shared), B = makeRoutesWorld(shared);
+  A.setActive(pack, true); B.setActive(pack, true);
+  A.setSessionNotes(structuredClone(seedNotes)); B.setSessionNotes(structuredClone(seedNotes));
+  A.captureSlotBase(); B.captureSlotBase();
+  B.hook.boardSer = { done: JSON.stringify(['Main St']), times: JSON.stringify({ 'Main St': ts }), via: '{}', cov: '{}',
+    sides: JSON.stringify({ p: { 'Main St': [3, 3] }, t: { 'Main St': [[ts, ts], [ts, ts]] } }) };
+  const rb = B.setNote('Main St', 'B edit');
+  assert.equal(rb.ok, true, 'the other tab\'s note save lands (revision 1)');
+  const ra = A.setNote('Side St', 'A edit');
+  assert.equal(ra.ok, true, 'the disjoint note edit merges: the derived full board and its materialization are the same board');
+});
+
+test('R1.28 a legacy board with several completed streets derives in sorted order: materializing it is not a board change', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const rk = makeRoutesWorld().LS;
+  const seedNotes = { 'Z St': [{ k: 'note', at: '2026-12-20T00:00:00.000Z', text: 'base z' }] };
+  shared.slots.set(rk.notes, JSON.stringify(seedNotes));
+  const ts = '2026-12-20T01:00:00.000Z';
+  shared.slots.set(rk.done, JSON.stringify(['Z St', 'A St']));
+  shared.slots.set(rk.times, JSON.stringify({ 'Z St': ts, 'A St': ts }));
+  shared.slots.set(rk.via, '{}');
+  shared.slots.set(rk.cov, '{}');
+  // no sides key: geometry order is Z St before A St, the reverse of sorted order
+  const pack = { ...structuredClone(OLD_PACK), gen: 'g1' };
+  shared.routes.push(pack);
+  const geo = { names: ['Z St', 'A St'] };
+  const A = makeRoutesWorld(shared, geo), B = makeRoutesWorld(shared, geo);
+  A.setActive(pack, true); B.setActive(pack, true);
+  A.setSessionNotes(structuredClone(seedNotes)); B.setSessionNotes(structuredClone(seedNotes));
+  A.captureSlotBase(); B.captureSlotBase();
+  B.hook.boardSer = { done: JSON.stringify(['Z St', 'A St']), times: JSON.stringify({ 'Z St': ts, 'A St': ts }), via: '{}', cov: '{}',
+    sides: JSON.stringify({ p: { 'A St': [3, 3], 'Z St': [3, 3] }, t: { 'A St': [[ts, ts], [ts, ts]], 'Z St': [[ts, ts], [ts, ts]] } }) };
+  const rb = B.setNote('Z St', 'B edit');
+  assert.equal(rb.ok, true, 'the other tab\'s note save lands (revision 1)');
+  const ra = A.setNote('A St', 'A edit');
+  assert.equal(ra.ok, true, 'the disjoint note edit merges: the derived board and its materialization are the same board');
+});
+
+test('R1.29 completion metadata compares as the loader derives it: materializing a derived completion is not a board change', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const rk = makeRoutesWorld().LS;
+  const seedNotes = { 'Main St': [{ k: 'note', at: '2026-12-20T00:00:00.000Z', text: 'base main' }] };
+  shared.slots.set(rk.notes, JSON.stringify(seedNotes));
+  const ts = '2026-12-20T01:00:00.000Z';
+  shared.slots.set(rk.done, '[]'); // a partial save left full marks in sides with the completion unrecorded
+  shared.slots.set(rk.times, JSON.stringify({ 'Main St': ts }));
+  shared.slots.set(rk.via, '{}');
+  shared.slots.set(rk.cov, '{}');
+  shared.slots.set(rk.sides, JSON.stringify({ p: { 'Main St': [3, 3] }, t: { 'Main St': [[ts, ts], [ts, ts]] } }));
+  const pack = { ...structuredClone(OLD_PACK), gen: 'g1' };
+  shared.routes.push(pack);
+  const A = makeRoutesWorld(shared), B = makeRoutesWorld(shared);
+  A.setActive(pack, true); B.setActive(pack, true);
+  A.setSessionNotes(structuredClone(seedNotes)); B.setSessionNotes(structuredClone(seedNotes));
+  A.captureSlotBase(); B.captureSlotBase();
+  B.hook.boardSer = { done: JSON.stringify(['Main St']), times: JSON.stringify({ 'Main St': ts }), via: '{}', cov: '{}',
+    sides: JSON.stringify({ p: { 'Main St': [3, 3] }, t: { 'Main St': [[ts, ts], [ts, ts]] } }) }; // the loader-derived completion, materialized by a note-only save
+  const rb = B.setNote('Main St', 'B edit');
+  assert.equal(rb.ok, true, 'the other tab\'s note save lands (revision 1)');
+  const ra = A.setNote('Side St', 'A edit');
+  assert.equal(ra.ok, true, 'the disjoint note edit merges: both tabs loaded the same completed board');
+});
+
+test('R1.30 coverage compares as the loader sanitizes it: materializing bounded indexes is not a board change', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const rk = makeRoutesWorld().LS;
+  const seedNotes = { 'Main St': [{ k: 'note', at: '2026-12-20T00:00:00.000Z', text: 'base main' }] };
+  shared.slots.set(rk.notes, JSON.stringify(seedNotes));
+  shared.slots.set(rk.done, '[]'); shared.slots.set(rk.times, '{}'); shared.slots.set(rk.via, '{}'); shared.slots.set(rk.sides, '{}');
+  shared.slots.set(rk.cov, JSON.stringify({ 'Main St': [-1, 0, 999] })); // an imported record the loader bounds to [0]
+  const pack = { ...structuredClone(OLD_PACK), gen: 'g1' };
+  shared.routes.push(pack);
+  const A = makeRoutesWorld(shared), B = makeRoutesWorld(shared);
+  A.setActive(pack, true); B.setActive(pack, true);
+  A.setSessionNotes(structuredClone(seedNotes)); B.setSessionNotes(structuredClone(seedNotes));
+  A.captureSlotBase(); B.captureSlotBase();
+  const boardSer = { done: '[]', times: '{}', via: '{}', sides: '{}', cov: JSON.stringify({ 'Main St': [0] }) };
+  B.hook.boardSer = { ...boardSer }; // the first tab's save materializes the sanitized coverage
+  const rb = B.setNote('Main St', 'B edit');
+  assert.equal(rb.ok, true, 'the first tab\'s note save lands (revision 1)');
+  A.hook.boardSer = { ...boardSer };
+  const ra = A.setNote('Side St', 'A edit');
+  assert.equal(ra.ok, true, 'the disjoint note edit merges: both tabs loaded the same sanitized coverage');
+});
+
+test('R1.31 an unacknowledged note commit survives another tab\'s overwrite of the same street', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const rk = makeRoutesWorld().LS;
+  const seedNotes = { 'Main St': [{ k: 'note', at: '2026-12-20T00:00:00.000Z', text: 'base main' }], 'Second St': [{ k: 'note', at: '2026-12-20T00:00:00.000Z', text: 'base second' }] };
+  shared.slots.set(rk.notes, JSON.stringify(seedNotes));
+  const board0 = { done: '{"a":1}', times: '{"a":2}', sides: '{"a":3}', via: '{"a":4}', cov: '{"a":5}' };
+  for (const k of ['done', 'times', 'sides', 'via', 'cov']) shared.slots.set(rk[k], board0[k]);
+  const pack = { ...structuredClone(OLD_PACK), gen: 'g1' };
+  shared.routes.push(pack);
+  const A = makeRoutesWorld(shared), B = makeRoutesWorld(shared);
+  A.setActive(pack, true); B.setActive(pack, true);
+  A.setSessionNotes(structuredClone(seedNotes)); B.setSessionNotes(structuredClone(seedNotes));
+  A.captureSlotBase(); B.captureSlotBase(); // both sessions open before the failure
+  A.hook.boardSer = { ...board0 };
+  A.hook.failKeys = new Set([rk.rev]); // A's notes land; the revision that would announce them fails
+  const r1 = A.setNote('Main St', 'A main edit');
+  assert.equal(r1.ok, false, 'the first save reports the revision failure');
+  A.hook.failKeys = null;
+  B.hook.boardSer = { ...board0 };
+  const rb = B.setNote('Second St', 'B second edit'); // B's save carries B's stale Main note back over A's landed edit
+  assert.equal(rb.ok, true, 'the second tab\'s save lands (revision 1)');
+  A.hook.boardSer = { ...board0 };
+  const r2 = A.saveAll();
+  assert.equal(r2.ok, true, 'A\'s retry merges instead of adopting the overwrite');
+  const final = JSON.parse(shared.slots.get(rk.notes));
+  assert.equal(final['Main St'][0].text, 'A main edit', 'the unacknowledged edit is preserved through the merge');
+  assert.equal(final['Second St'][0].text, 'B second edit', 'the other tab\'s disjoint edit joins it');
+});
+
+test('R1.32 an unacknowledged board commit survives another tab\'s stale-board overwrite', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const rk = makeRoutesWorld().LS;
+  const seedNotes = { 'Main St': [{ k: 'note', at: '2026-12-20T00:00:00.000Z', text: 'base main' }] };
+  shared.slots.set(rk.notes, JSON.stringify(seedNotes));
+  const board0 = { done: '[]', times: '{}', sides: '{}', via: '{}', cov: '{}' };
+  for (const k of ['done', 'times', 'sides', 'via', 'cov']) shared.slots.set(rk[k], board0[k]);
+  const pack = { ...structuredClone(OLD_PACK), gen: 'g1' };
+  shared.routes.push(pack);
+  const A = makeRoutesWorld(shared), B = makeRoutesWorld(shared);
+  A.setActive(pack, true); B.setActive(pack, true);
+  A.setSessionNotes(structuredClone(seedNotes)); B.setSessionNotes(structuredClone(seedNotes));
+  A.captureSlotBase(); B.captureSlotBase(); // both sessions open before the failure
+  const marked = { ...board0, sides: JSON.stringify({ p: { 'Main St': [1, 0] }, t: {} }) };
+  A.hook.boardSer = { ...marked };
+  A.hook.failKeys = new Set([rk.rev]); // A's board fields land; the revision that would announce them fails
+  const r1 = A.saveAll();
+  assert.equal(r1.ok, false, 'the first save reports the revision failure');
+  A.hook.failKeys = null;
+  B.hook.boardSer = { ...board0 }; // B's note-only save carries B's stale board back over A's marks
+  const rb = B.setNote('Main St', 'B note edit');
+  assert.equal(rb.ok, true, 'the second tab\'s save lands (revision 1)');
+  assert.equal(shared.slots.get(rk.sides), '{}', 'the stale board overwrote the marks in storage');
+  A.hook.boardSer = { ...marked };
+  const r2 = A.saveAll();
+  assert.equal(r2.ok, true, 'A\'s retry is not refused: the stored board is the shared base its commit built on');
+  assert.equal(shared.slots.get(rk.sides), marked.sides, 'the unacknowledged marks are re-asserted by the retry');
+});
+
+test('R1.33 completion metadata compares with the loader\'s value validation: materializing sanitized metadata is not a board change', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const rk = makeRoutesWorld().LS;
+  const seedNotes = { 'Main St': [{ k: 'note', at: '2026-12-20T00:00:00.000Z', text: 'base main' }] };
+  shared.slots.set(rk.notes, JSON.stringify(seedNotes));
+  const ts = '2026-12-20T01:00:00.000Z';
+  shared.slots.set(rk.done, JSON.stringify(['Main St']));
+  shared.slots.set(rk.times, JSON.stringify({ 'Main St': ts }));
+  shared.slots.set(rk.via, JSON.stringify({ 'Main St': 42 })); // a non-string via the loader deletes on load
+  shared.slots.set(rk.cov, '{}');
+  shared.slots.set(rk.sides, JSON.stringify({ p: { 'Main St': [3, 3] }, t: { 'Main St': [[ts, ts], [ts, ts]] } }));
+  const pack = { ...structuredClone(OLD_PACK), gen: 'g1' };
+  shared.routes.push(pack);
+  const A = makeRoutesWorld(shared), B = makeRoutesWorld(shared);
+  A.setActive(pack, true); B.setActive(pack, true);
+  A.setSessionNotes(structuredClone(seedNotes)); B.setSessionNotes(structuredClone(seedNotes));
+  A.captureSlotBase(); B.captureSlotBase();
+  const boardSer = { done: JSON.stringify(['Main St']), times: JSON.stringify({ 'Main St': ts }), via: '{}', cov: '{}',
+    sides: JSON.stringify({ p: { 'Main St': [3, 3] }, t: { 'Main St': [[ts, ts], [ts, ts]] } }) };
+  B.hook.boardSer = { ...boardSer }; // the first tab's save materializes the sanitized metadata
+  const rb = B.setNote('Main St', 'B edit');
+  assert.equal(rb.ok, true, 'the first tab\'s note save lands (revision 1)');
+  A.hook.boardSer = { ...boardSer };
+  const ra = A.setNote('Side St', 'A edit');
+  assert.equal(ra.ok, true, 'the disjoint note edit merges: both tabs loaded the same sanitized board');
+});
+
+test('P1.6 an occupant whose bytes cannot be read fails the staging write, never the restore itself', async () => {
+  const { shared, w } = seededPhotos(() => () => false);
+  const unreadable = { size: 12, type: '', text: async () => 'broken-bytes',
+    arrayBuffer: async () => { throw new Error('NotReadableError'); } };
+  shared.photoStore.set('rec9', unreadable); // judged broken by the decode, and its bytes refuse to read at all
+  const plan = { photos: new Map([['rec9', new Blob(['recovered-bytes'])]]), recoveredIds: new Set(['rec9']), entries: [] };
+  const r = await w.stage(plan, {}); // must resolve, not reject: an escaping rejection would leave the restore fenced
+  assert.equal(r.phFailed, 1, 'the staging reports the failed write through its normal channel');
+  assert.equal(shared.photoStore.get('rec9'), unreadable, 'the occupant is untouched');
+});
+
+test('P1.7 a reused photo whose backup bytes cannot be read refuses the restore instead of escaping it', async () => {
+  const shared = { slots: new Map(), banners: [], photoStore: new Map() };
+  const w = makePhotosWorld(shared, () => false);
+  shared.photoStore.set('rec1', new Blob(['resident-bytes!']));
+  const unreadable = { size: 15, type: '', arrayBuffer: async () => { throw new Error('NotReadableError'); } };
+  const plan = { photos: null, reusedPhotos: new Map([['rec1', unreadable]]) };
+  const r = await w.reval(plan); // must resolve, not reject: an escaping rejection would leave the restore fenced
+  assert.equal(r.aborted, true, 'the restore refuses: reuse was never proven and the unreadable member cannot be staged');
+  assert.equal(await shared.photoStore.get('rec1').text(), 'resident-bytes!', 'the resident photo is untouched');
+  assert.equal(shared.photoStore.size, 1, 'nothing was staged over or beside it');
+});
+
+test('P1.8 a staged photo replaced by different bytes mid-restore refuses the commit: presence is not identity', async () => {
+  const shared = { slots: new Map(), banners: [], photoStore: new Map() };
+  const w = makePhotosWorld(shared, () => false);
+  shared.photoStore.set('rec9', new Blob(['different-byte'])); // reclaimed and occupied by an unrelated image during the wait
+  const plan = { photos: new Map([['rec9', new Blob(['staged-bytes'])]]), reusedPhotos: null };
+  const r = await w.reval(plan);
+  assert.equal(r.aborted, true, 'the restore stops before committing references against the wrong image');
+  assert.equal(await shared.photoStore.get('rec9').text(), 'different-byte', 'the resident image is untouched: refusal, not overwrite');
+});
+
+test('P2.7 a reference committed inside the deletion wait keeps its file: the guard is judged with the database in hand', async () => {
+  const { shared, w, LS } = seededPhotos(() => () => false);
+  shared.photoStore.set('victim', new Blob(['x']));
+  shared.slots.set('snowroute.v2.photoorphans', JSON.stringify(['victim']));
+  w.setPhGuardHook(() => { // the whole cycle lands while this delete waits for its database: lease taken, reference committed, lease released
+    shared.slots.set('snowroute.v2.lease.tokB', String(Date.now()));
+    shared.slots.set(LS.notes, JSON.stringify({ 'Main St': [{ k: 'photo', id: 'victim', at: '2026-12-23T00:00:00.000Z', gps: null }] }));
+    shared.slots.delete('snowroute.v2.lease.tokB');
+    shared.slots.set('snowroute.v2.leaseepoch', '1'); });
+  await w.reclaim(false);
+  assert.equal(shared.photoStore.has('victim'), true, 'the deletion was refused by the in-transaction guard, so the file survives');
+  assert.equal(w.phDelCalls.filter(id => id === 'victim').length, 0);
+});

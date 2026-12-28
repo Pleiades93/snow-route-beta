@@ -299,12 +299,14 @@ await ev2(`(() => { window.__origRm = Storage.prototype.removeItem; Storage.prot
 await ev2(`(() => { const d = document.querySelector('#rmRoutes .routeDrop[data-route="route-5"]'); const r = document.querySelector('#rmRoutes .routeRow[data-route="route-5"]'); if (d && !d.classList.contains('open') && r) r.click(); const b = d && d.querySelector('.dropDel'); if (b) b.click(); return true; })()`);
 await poll(`!document.getElementById('crModal').classList.contains('hidden')`, 10000);
 await ev2(`document.getElementById('crModalYes').click()`);
-await sleep(800); const toastH = await ev2(`document.getElementById('banner').classList.contains('show')`);
-const stateHRaw = await ev2(`(async () => { const rec = await upGet('route-5'); `
+const stateHSnip = `(async () => { const rec = await upGet('route-5'); `
   + `return JSON.stringify({ toast: document.getElementById('banner').classList.contains('show'), rec: !!rec, pack: ROUTE_PACKS.some(p => p.id === 'route-5'), `
   + `row: !!document.querySelector('#rmRoutes .routeRow[data-route="route-5"]'), histLeft: localStorage.getItem(routeKeys('route-5').hist), `
-  + `doneLeft: localStorage.getItem(routeKeys('route-5').done), notesLeft: localStorage.getItem(routeKeys('route-5').notes) }); })()`);
-const stateH = JSON.parse(stateHRaw);
+  + `doneLeft: localStorage.getItem(routeKeys('route-5').done), notesLeft: localStorage.getItem(routeKeys('route-5').notes) }); })()`;
+let stateH = null; // the wipe is async across two stores: poll to its promised end state, never sample it mid-flight
+for (let i = 0; i < 50; i++) { stateH = JSON.parse(await ev2(stateHSnip));
+  if (stateH.rec === false && stateH.pack === false && stateH.row === false && stateH.doneLeft === null && stateH.notesLeft === null && stateH.histLeft === '[]') break; await sleep(200); }
+const toastH = stateH.toast;
 await ev2(`(() => { Storage.prototype.removeItem = window.__origRm; return true; })()`);
 ok('H1 VERIFIED WIPE, ONE KEY FAILS: the failure is SILENT since Beta 1.296 (its message is cut - no banner, never a success claim), the definition removal stands (record, pack and row all gone), every other key was still ' +
   'attempted and deleted, and the one failing key remains as the residue | ' + JSON.stringify(stateH),

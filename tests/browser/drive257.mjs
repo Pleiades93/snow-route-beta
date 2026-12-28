@@ -1,6 +1,6 @@
 import { launchDrive, finish, bootThrough, tapById } from './harness.mjs';
 import { scrubTransition } from './anim-clock.mjs';
-import { VIRTUAL_CLOCK_JS } from './virtual-clock.mjs';
+import { VIRTUAL_CLOCK_PERF_JS, VIRTUAL_CLOCK_PERF_ONLY_JS } from './virtual-clock.mjs';
 const { proc, send, S, ev, poll, sleep, consoleLog } = await launchDrive();
 await bootThrough(ev, poll);
 
@@ -84,14 +84,19 @@ const dragAndSettle = async (id, openExpr) => {
   for (let i = 1; i <= 3; i++) { await touch('touchMove', [{ x: pt.x, y: pt.y + 20 * i, id: 31 }]); await sleep(45); }
   const mid = await J(`(() => { const el = $('${id}'); const cs = getComputedStyle(el);
     return { dragging: el.classList.contains('dragging'), dur: cs.transitionDuration, h: el.offsetHeight }; })()`);
-  // the recorder runs through the burst and the release:
-  // top-edge samples on both sides of the handoff
+  // Perf-pinned clock installs before the burst: gesture
+  // samples stamp from performance.now, so release velocity
+  // reads this timeline, not runner pacing.
   await ev(`(() => { window.__srec = []; const el = $('${id}');
-    window.__srecT = setInterval(() => { const cs = getComputedStyle(el); const m = /matrix\\(1, 0, 0, 1, 0, ([-\\d.]+)\\)/.exec(cs.transform);
+    window.__srecTick = () => { const cs = getComputedStyle(el); const m = /matrix\\(1, 0, 0, 1, 0, ([-\\d.]+)\\)/.exec(cs.transform);
       window.__srec.push({ t: Math.round(performance.now()), inline: el.style.transform, vis: cs.visibility, spr: !!el._spring,
-        top: Math.round(el.getBoundingClientRect().top), ty: m ? parseFloat(m[1]) : 0 }); }, 20);
+        top: Math.round(el.getBoundingClientRect().top), ty: m ? parseFloat(m[1]) : 0 }); };
     return true; })()`);
-  for (let i = 1; i <= 6; i++) { await touch('touchMove', [{ x: pt.x, y: pt.y + 60 + 35 * i, id: 31 }]); await sleep(16); }
+  await ev(VIRTUAL_CLOCK_PERF_JS);
+  await ev(`window.__srecTick(); true`);
+  for (let i = 1; i <= 6; i++) { await touch('touchMove', [{ x: pt.x, y: pt.y + 60 + 35 * i, id: 31 }]); await sleep(16);
+    await ev(`window.__vclock.advance(16); window.__srecTick(); true`); }
+  await ev(`window.__vclock.advance(16); window.__srecTick(); true`);
   const frozenH = await J(`$('${id}').offsetHeight`);
   // Virtual rAF, exact 60 fps steps: the recorder reads the
   // RENDERED position (computed transform), never the inline target.
@@ -99,13 +104,11 @@ const dragAndSettle = async (id, openExpr) => {
     window.__vclockSample = (k) => { const cs = getComputedStyle(el); const parts = cs.transform && cs.transform.startsWith('matrix(') ? cs.transform.slice(7, -1).split(',').map(Number) : null;
       window.__vrec.push({ st: (k - 1) * (1000 / 60), ty: parts ? (parts[5] || 0) : 0, spr: !!el._spring, fin: !el._spring && cs.visibility === 'hidden' }); };
     return true; })()`);
-  await ev(VIRTUAL_CLOCK_JS);
   await touch('touchEnd', []);
   const tRel = await J(`performance.now()`);
   await ev(`(() => { window.__vclock.step(80); window.__vclock.restore(); return true; })()`);
   const vrec = await J(`window.__vrec`);
   await poll(`!$('${id}').classList.contains('open') && getComputedStyle($('${id}')).visibility === 'hidden'`, 5000);
-  await ev(`clearInterval(window.__srecT); true`);
   const rec = await J(`window.__srec`);
   const endState = await J(`({ open: $('${id}').classList.contains('open'), vis: getComputedStyle($('${id}')).visibility })`);
   return { pt, h0, mid, frozenH, rec, vrec, tRel, endState };
@@ -237,26 +240,29 @@ for (const [id, openExpr] of [['sheet', `SHEETS.open($('sheet'), renderStreets);
 await ev(`SHEETS.open($('sheet'), renderStreets); true`);
 await poll(`$('sheet').getBoundingClientRect().top < 500`, 8000); await sleep(250); // pumped wait, as in dragAndSettle
 const xPt = await grabPt('sheet');
+await ev(VIRTUAL_CLOCK_PERF_ONLY_JS); // the throw's velocity reads the drive's timeline, as in the R sections
 await touch('touchStart', [{ x: xPt.x, y: xPt.y, id: 61 }]);
 await sleep(60);
-for (let i = 1; i <= 6; i++) { await touch('touchMove', [{ x: xPt.x, y: xPt.y + 35 * i, id: 61 }]); await sleep(16); }
+for (let i = 1; i <= 6; i++) { await touch('touchMove', [{ x: xPt.x, y: xPt.y + 35 * i, id: 61 }]); await sleep(16);
+  await ev(`window.__vperf.advance(16); true`); }
 await ev(`(() => { window.__xrec = []; const el = $('sheet');
   window.__xrecT = setInterval(() => { window.__xrec.push({ t: Math.round(performance.now()), top: Math.round(el.getBoundingClientRect().top) }); }, 16);
   window.__xCall = null;
   const step = () => { if (window.__xCall) return;
     if (!el._spring) { requestAnimationFrame(step); return; }
-    setTimeout(() => { window.__xCall = { top: el.getBoundingClientRect().top, when: performance.now() }; SHEETS.close(el); }, 80); // the interrupt fires in-page, mid-spring, not on the sampler's cadence
+    setTimeout(() => { window.__xCall = { top: el.getBoundingClientRect().top, n: window.__xrec.length }; SHEETS.close(el); }, 80); // the interrupt fires in-page, mid-spring, not on the sampler's cadence
   };
   requestAnimationFrame(step);
   return true; })()`);
 await touch('touchEnd', []);
 await poll(`!$('sheet').classList.contains('open') && getComputedStyle($('sheet')).visibility === 'hidden'`, 5000);
+await ev(`window.__vperf.restore(); true`);
 const xCall = await J(`window.__xCall`);
 const xrec = await J(`window.__xrec`);
 await ev(`clearInterval(window.__xrecT); true`);
 let xOut = { sprung: !!xCall };
 if (xCall) {
-  const after = xrec.filter(s => s.t >= xCall.when);
+  const after = xrec.slice(xCall.n); // after = the sample stream past the call's own index: the stream's order, not a clock, is the cut
   xOut = { sprung: true, xTop: Math.round(xCall.top), n: after.length, minAfter: after.length ? Math.min(...after.map(s => s.top)) : null,
     end: await J(`({ open: $('sheet').classList.contains('open'), vis: getComputedStyle($('sheet')).visibility })`) };
 }
@@ -268,8 +274,10 @@ ok('X a programmatic close landing MID-THROW keeps the sheet\'s position: the cl
 await ev(`SHEETS.open($('sheet'), renderStreets); true`);
 await poll(`$('sheet').getBoundingClientRect().top < 500`, 4000); await sleep(250);
 const yPt = await grabPt('sheet');
+await ev(VIRTUAL_CLOCK_PERF_ONLY_JS); // the throw's velocity reads the drive's timeline, as in the R sections
 await touch('touchStart', [{ x: yPt.x, y: yPt.y, id: 5 }]);
-for (let i = 1; i <= 6; i++) { await touch('touchMove', [{ x: yPt.x, y: yPt.y + i * 35, id: 5 }]); await sleep(16); }
+for (let i = 1; i <= 6; i++) { await touch('touchMove', [{ x: yPt.x, y: yPt.y + i * 35, id: 5 }]); await sleep(16);
+  await ev(`window.__vperf.advance(16); true`); }
 await ev(`(() => { const el = $('sheet'); const grab = el.querySelector('.grab');
   window.__yCatch = null;
   const step = () => { if (window.__yCatch) return;
@@ -291,6 +299,7 @@ await ev(`(() => { const el = $('sheet'); const grab = el.querySelector('.grab')
 await touch('touchEnd', [{ x: yPt.x, y: yPt.y + 210, id: 5 }]);
 await poll(`!!window.__yCatch`, 5000);
 await poll(`!$('sheet')._spring && $('sheet').classList.contains('open')`, 5000);
+await ev(`window.__vperf.restore(); true`);
 const yOut = await J(`({ c: window.__yCatch, open: $('sheet').classList.contains('open'), vis: getComputedStyle($('sheet')).visibility })`);
 ok('Y catching a THROWN sheet mid-flight restarts the drag from its LIVE position: no snap back up at the catch, and a gentle release after the catch settles it open again | ' + JSON.stringify(yOut),
   !!yOut.c && Math.abs(yOut.c.topAfterCatch - (yOut.c.topBefore + 14)) <= 24 && yOut.open === true && yOut.vis === 'visible');

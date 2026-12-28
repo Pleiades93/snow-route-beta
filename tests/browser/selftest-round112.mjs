@@ -34,15 +34,19 @@ const t = (name, cond) => { if (cond) pass++; else { fail++; console.log('FAIL',
 // .ok, never the truthy outcome object.
 {
   const isNoteEntry = extract(app3, 'function isNoteEntry(f) {', 'function noteEntry', 'isNoteEntry');
-  const setNoteText = isNoteEntry + extract(app3, 'function setNoteText(n, txt) {', 'function flagText', 'setNoteText');
+  const noteEntry = extract(app3, 'function noteEntry(n) {', 'function noteTextOf', 'noteEntry');
+  const noteTextOf = extract(app3, 'function noteTextOf(n) {', 'function setNoteText', 'noteTextOf');
+  const setNoteText = isNoteEntry + noteEntry + noteTextOf
+    + extract(app3, 'function setNoteText(n, txt) {', 'function flagText', 'setNoteText'); // 1.347: the sandbox composes noteTextOf too
   const ownerSrc = extract(app2, 'const NOTEEDIT = {', '\n};', 'NOTEEDIT owner') + '\n};';
   const declLine = lineOf(app2, 'let noteFlushed = false', 'noteFlushed declaration');
   const flushLine = lineOf(app2, 'NOTEEDIT.flushRebuild(draft, draftFor)', 'note flush line');
   const hintLine = lineOf(app2, "hint.textContent = 'Saved", 'rebuilt-editor hint line');
   const runFlush = (saveOk) => {
-    const fn = new Function('notes', 'saveAllWarned', 'activeRoute', 'activeInstanceStale', 'stashStaleNoteDraft', 'clearStaleNoteDraft', setNoteText + '; return setNoteText;')({},
+    const fn = new Function('notes', 'saveAllWarned', 'activeRoute', 'activeInstanceStale', 'stashStaleNoteDraft', 'clearStaleNoteDraft', 'storeOk', setNoteText + '; return setNoteText;')({},
       () => saveOk ? { ok: true, failedKey: null, retryPending: false } : { ok: false, failedKey: 'snowroute.5w.v2', retryPending: true },
-      { id: '5w' }, () => false, () => {}, () => {}); // the sandbox plants setNoteText's fence names, current instance only (the fence is proof-note-entry-seats' subject)
+      { id: '5w' }, () => false, () => {}, () => {},
+      () => ({ ok: true, failedKey: null, retryPending: false })); // the sandbox plants setNoteText's fence names, current instance only (the fence is proof-note-entry-seats' subject); storeOk is its no-change return
     const hint = { textContent: 'Saves automatically' };
     const snippet = [
       ownerSrc,

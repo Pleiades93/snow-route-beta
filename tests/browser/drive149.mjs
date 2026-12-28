@@ -45,7 +45,7 @@ await ev(`document.getElementById('rmChoose').click()`);
 const rows = await J(`({ n: document.querySelectorAll('#rmRoutes .routeRow').length, first: (document.querySelector('#rmRoutes .routeRow') || {}).textContent || '' })`);
 ok('B2 the boot picker offers exactly the one shipped pack (Route 5W) | ' + JSON.stringify(rows), rows.n === PACK_COUNT && rows.first.indexOf(PACK5W.name) >= 0);
 const B3 = await J(`({ n: preloadUrlList().length, fp: packMigFingerprint(preloadUrlList()) })`);
-ok('B3 the offline manifest is the frozen 897 (fingerprint v1:897:mm56ak) BEFORE any route is chosen - it reads pack data, never a live route | ' + JSON.stringify(B3), B3.n === OFFLINE.count && B3.fp === OFFLINE.fingerprint);
+ok('B3 the offline manifest is the frozen 897 (fingerprint v2:897:mm56ak) BEFORE any route is chosen - it reads pack data, never a live route | ' + JSON.stringify(B3), B3.n === OFFLINE.count && B3.fp === OFFLINE.fingerprint);
 
 // ---------- L: load 5W through the real boot pick ----------
 await ev(`(() => { const r = document.querySelector('#rmRoutes .routeRow'); if (r) { r.click(); const b = r.nextElementSibling && r.nextElementSibling.querySelector('.dropLoad'); if (b) b.click(); } return true; })()`);

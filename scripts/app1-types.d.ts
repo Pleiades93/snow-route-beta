@@ -112,7 +112,9 @@ type CrGeomCache = { draft: CrDraft | null, roads: RoadsMap, gen: number, g: Str
 type CrStreetRec = { line: LatLng[], cum: number[], total: number, parts: LatLng[][], runs: StretchRun[], covStamp: string };
 
 /** A route slot's storage keys as routeKeys builds them: every value is a full localStorage key (schema, Layout section). */
-type RouteKeys = { done: string, times: string, hist: string, notes: string, via: string, trail: string, cov: string, start: string, flip: string, sides: string, sess: string, pre: string, snap: string, mig: string, migfill: string, finclean: string, rundist: string, rundist2: string };
+type RouteKeys = { done: string, times: string, hist: string, notes: string, via: string, trail: string,
+  cov: string, start: string, flip: string, sides: string, sess: string, pre: string, snap: string,
+  mig: string, migfill: string, finclean: string, rundist: string, rundist2: string, rev: string };
 
 /** sunTimes' return: the day's sunrise/sunset as epoch ms, null when the sun never rises or sets that day (CODE-ONLY, app1). */
 type SunTimes = { rise: number | null, set: number | null, polar: 'day' | 'night' | null };
@@ -616,6 +618,8 @@ interface AppStorage {
   getItem(k: string): string | null;
   setItem(k: string, v: string): void;
   removeItem(k: string): void;
+  readonly length: number;
+  key(i: number): string | null;
 }
 
 declare var document: {
@@ -689,6 +693,7 @@ declare var window: {
 };
 
 declare var MouseEvent: { new (type: string, init?: any): any };
+declare var Event: { new (type: string, init?: any): any };
 
 declare var localStorage: AppStorage;
 declare var sessionStorage: AppStorage;

@@ -99,7 +99,7 @@ const turnLine = extractTurn(lines);
 const handlerSrc = extractHandler("$('xPre').addEventListener('click'");
 const fingerprintSrc = extractFn('function packMigFingerprint');
 const sizeLine = marker => { const l = lines.find(x => x.includes(marker)); if (!l) throw new Error('size helper not found: ' + marker); return l; };
-const sizesSrc = [sizeLine('const PACKSIZE_KEY ='), extractFn('function packSizesLoad'), extractFn('function packSizesSave')].join('\n'); // the handler's size-map helpers, wired with an empty stored map below
+const sizesSrc = [sizeLine('const PACKSIZE_KEY ='), extractFn('function packSizesLoad'), extractFn('function packSizesSave')].join('\n'); // the handler's size-map helpers (the save slice also carries the proof helpers)
 const hrefSrc = sizeLine('function hrefOf(u)'); // the handler's shared helpers, hoisted out of the handler
 const swWaitSrc = sizeLine('function swControlWait()');
 if (!handlerSrc.includes('takePackWriteTurn') || !handlerSrc.includes('packCache.keys()') || !handlerSrc.includes('OFFLINE_PACK_CAP_BYTES')) {
@@ -108,14 +108,14 @@ if (!handlerSrc.includes('takePackWriteTurn') || !handlerSrc.includes('packCache
 
 // ---- Stub Cache Storage: keys are URL-normalized, as the real one stores them.
 function makeResponse(size) {
-  return { size, clone() { return makeResponse(size); }, async blob() { return { size }; } };
+  return { size, clone() { return makeResponse(size); }, async blob() { return new Blob([new Uint8Array(size).fill(7)]); } }; // a real Blob: the assessor reads bodies before judging them
 }
 class FakeCache {
   constructor() { this.map = new Map(); }
   norm(u) { return new URL(typeof u === 'string' ? u : u.url).href; }
   async put(u, res) { opsLog.push(['put', this.norm(u)]); this.map.set(this.norm(u), res); }
   async match(u) { return this.map.get(this.norm(u)); }
-  async delete(u) { return this.map.delete(this.norm(u)); }
+  async delete(u) { if (failDeleteFor && this.norm(u) === failDeleteFor) throw new Error('rig: delete fails'); return this.map.delete(this.norm(u)); }
   async keys() { return [...this.map.keys()].map(url => ({ url })); }
 }
 const stores = new Map();
@@ -138,7 +138,7 @@ const LIST = [A, G, C];
 
 const lsWrites = [];
 const lsDels = []; let failSizeSave = false;
-const opsLog = []; let storedMapRaw = null; let failBlobFor = null;
+const opsLog = []; let storedMapRaw = null; let failBlobFor = null; let failDeleteFor = null;
 const callOrder = [];
 const harness = { click: null };
 const elements = {
@@ -182,7 +182,8 @@ const sandbox = {
 };
 sandbox.window = sandbox;
 const ctx = vm.createContext(sandbox);
-vm.runInContext(turnLine + '\n' + fingerprintSrc + '\n' + sizesSrc + '\n' + hrefSrc + '\n' + swWaitSrc + '\n' + extractFn('async function freshPackManifest(') + '\n' + handlerSrc, ctx);
+vm.runInContext(turnLine + '\n' + fingerprintSrc + '\n' + sizesSrc + '\n' + hrefSrc + '\n' + swWaitSrc + '\n' + extractFn('async function freshPackManifest(')
+  + '\n' + extractFn('async function bodyIsHtml(') + '\n' + extractFn('async function assessPackBody(') + '\n' + handlerSrc, ctx); // the handler judges through the shared assessment, so the world carries it
 if (typeof harness.click !== 'function') throw new Error('xPre click handler was not registered');
 
 let failures = 0;
@@ -271,16 +272,92 @@ async function runScenario(stored, seeds = [A, G, ORPHAN]) {
   failSizeSave = false;
 }
 
-// Scenario 6: an unweighed replacement lands but keeps no stale measurement in the persisted map.
+// Scenario 6 (re-judged for 1.347): an unreadable refresh never replaces the working entry
 {
   storedMapRaw = JSON.stringify({ [new URL(A).href]: 999, [new URL(G).href]: 50, [new URL(C).href]: 200 });
   failBlobFor = new URL(A).href;
   const pack = await runScenario({ 'route-a': { __tiles: [A, G, C] } }, [A, G, C]); // a complete pack: the press is the full refresh, so the measured A is re-fetched
   const savedMaps = lsWrites.filter(([k]) => k === 'snowroute.v5.packsizes');
   const finalMap = savedMaps.length ? JSON.parse(savedMaps[savedMaps.length - 1][1]) : {};
-  check('the unweighed replacement landed in the pack', !!(await pack.match(A)));
-  check('the unweighed replacement keeps no old measurement in the persisted map', !(new URL(A).href in finalMap));
+  const standingA = await pack.match(A);
+  check('the unreadable refresh never replaced the working entry', !!standingA && (await standingA.blob()).size === SIZES[new URL(A).href]);
+  check('the persisted map re-measures the standing body, never the stale 999', finalMap[new URL(A).href] === SIZES[new URL(A).href]);
   storedMapRaw = null; failBlobFor = null;
+}
+
+// Scenario 7 (1.347, Codex round 7): an entry unreadable at the weigh pass keeps its persisted weight in the budget
+{
+  stores.clear();
+  const pack = await fakeCaches.open('snowroute-offline-v1');
+  const unreadable = { size: 1000, clone() { return unreadable; }, async blob() { throw new Error('rig: body unreadable'); } };
+  await pack.put(A, unreadable); // a 1000-byte entry (cap 1200) whose body cannot be read this press
+  await pack.put(G, makeResponse(SIZES[new URL(G).href]));
+  storedMapRaw = JSON.stringify({ [new URL(A).href]: 1000, [new URL(G).href]: 50 });
+  failBlobFor = new URL(A).href; // the refresh of A also fails to produce a readable body
+  lsWrites.length = 0; lsDels.length = 0; callOrder.length = 0; elements.xPreStat.textContent = '';
+  sandbox.preloadRunning = false;
+  sandbox.upGetAll = async () => ({ 'route-a': { __tiles: [A, G, C] } });
+  opsLog.length = 0;
+  await harness.click();
+  const remaining = (await pack.keys()).map(r => r.url);
+  check('the unreadable entry is retained, never replaced by its failed refresh', remaining.includes(new URL(A).href));
+  check('the retained weight binds the budget: the 200-byte newcomer does not fit beside it and is not stored', !remaining.includes(new URL(C).href));
+  const savedMaps7 = lsWrites.filter(([k]) => k === 'snowroute.v5.packsizes');
+  const persisted7 = savedMaps7.length ? JSON.parse(savedMaps7[savedMaps7.length - 1][1]) : {};
+  check('the retained weight persists in the size map for the next press', persisted7[new URL(A).href] === 1000);
+  storedMapRaw = JSON.stringify(persisted7); // the next press loads the persisted map, as a later boot does
+  lsWrites.length = 0; lsDels.length = 0; callOrder.length = 0; elements.xPreStat.textContent = '';
+  sandbox.preloadRunning = false;
+  opsLog.length = 0;
+  await harness.click();
+  const remaining2 = (await pack.keys()).map(r => r.url);
+  check('on the next press the retained weight still binds: the newcomer is still not stored', !remaining2.includes(new URL(C).href));
+  storedMapRaw = null; failBlobFor = null;
+}
+
+// Scenario 8 (1.347, Codex round 11): replacing the retained unreadable entry charges only the size delta
+{
+  stores.clear();
+  const pack = await fakeCaches.open('snowroute-offline-v1');
+  const unreadable = { size: 1000, clone() { return unreadable; }, async blob() { throw new Error('rig: body unreadable'); } };
+  await pack.put(A, unreadable); // the same retained entry, but this press the network copy reads fine
+  await pack.put(G, makeResponse(SIZES[new URL(G).href]));
+  await pack.put(C, makeResponse(SIZES[new URL(C).href])); // a complete pack: the press is the full refresh, so the retained entry is re-fetched
+  storedMapRaw = JSON.stringify({ [new URL(A).href]: 1000, [new URL(G).href]: 50, [new URL(C).href]: 200 });
+  lsWrites.length = 0; lsDels.length = 0; callOrder.length = 0; elements.xPreStat.textContent = '';
+  sandbox.preloadRunning = false;
+  sandbox.upGetAll = async () => ({ 'route-a': { __tiles: [A, G, C] } });
+  const realFetch = sandbox.fetch; // this scenario's network copy of A is a readable 1000 bytes, the retained entry's own size
+  sandbox.fetch = async u => { if (new URL(u).href === new URL(A).href) return { ok: true, clone() { return makeResponse(1000); } }; return realFetch(u); };
+  opsLog.length = 0;
+  await harness.click();
+  sandbox.fetch = realFetch;
+  const standingA = await pack.match(A);
+  let readBack = -1;
+  try { readBack = (await standingA.blob()).size; } catch (e) { readBack = -1; }
+  check('the same-size readable replacement lands: only the delta was charged, so the cap never refused it', readBack === 1000);
+  storedMapRaw = null; failBlobFor = null;
+}
+
+// Scenario 9 (1.347, Codex round 13): an invalid entry whose deletion FAILS keeps its weight in the budget
+{
+  stores.clear();
+  const pack = await fakeCaches.open('snowroute-offline-v1');
+  const htmlBody = { size: 1000, clone() { return htmlBody; }, async blob() { return new Blob(['<html>' + 'x'.repeat(987) + '</html>']); } };
+  await pack.put(A, htmlBody); // a 1000-byte maintenance page (cap 1200): invalid, and this press cannot delete it
+  await pack.put(G, makeResponse(SIZES[new URL(G).href]));
+  storedMapRaw = JSON.stringify({ [new URL(A).href]: 1000, [new URL(G).href]: 50 });
+  failDeleteFor = new URL(A).href;
+  failBlobFor = new URL(A).href; // the refresh of A also fails: the invalid body stays
+  lsWrites.length = 0; lsDels.length = 0; callOrder.length = 0; elements.xPreStat.textContent = '';
+  sandbox.preloadRunning = false;
+  sandbox.upGetAll = async () => ({ 'route-a': { __tiles: [A, G, C] } });
+  opsLog.length = 0;
+  await harness.click();
+  const remaining = (await pack.keys()).map(r => r.url);
+  check('the undeletable invalid entry remains stored', remaining.includes(new URL(A).href));
+  check('its weight still binds the budget: the 200-byte newcomer is not stored past the cap', !remaining.includes(new URL(C).href));
+  storedMapRaw = null; failBlobFor = null; failDeleteFor = null;
 }
 
 if (failures > 0) process.exit(1);

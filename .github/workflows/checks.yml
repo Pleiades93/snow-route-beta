@@ -285,7 +285,7 @@ jobs:
       - name: Service worker tests
         run: node tests/sw.test.mjs
       - name: Route identity, session integrity and device-audit suites (1.342 assessment - previously manual-only)
-        run: node --test tests/route-identity.mjs tests/session-integrity.mjs tests/device-audit.mjs
+        run: node --test tests/route-identity.mjs tests/session-integrity.mjs tests/device-audit.mjs tests/repair-acceptance.mjs
       - name: "Runner self-test (verdicts: exit code, timeout, result block)"
         run: node tests/browser/selftest-runner.mjs
       - name: "Cleanup self-test (orphan browsers: throw + timeout paths)"

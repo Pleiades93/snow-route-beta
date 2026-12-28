@@ -6,6 +6,191 @@ and the rule that governs it. Seeded from the snow surface census of
 surface change - briefs reference this map when a change touches a
 surface.
 
+Repair-plan round (2026-12-26) - Beta 1.347 fixes the seven
+confirmed 1.345-assessment areas at their causes. Two surface
+notes, no new surface and no layout change. (1) The restore
+flow gains a question it did not have: when a backup photo
+cannot be restored as-is (missing, empty, undecodable, or the
+phone's own copy unreadable), the existing two-button decision
+pop-up (the shared #confirmPill, Cancel / Restore anyway)
+discloses the counts BEFORE the restore commits - closing
+the Backup takeover first, since the menu sits above the
+confirm layer - and the
+existing restore report banner gains two possible lines -
+photos kept from the phone and photos that could not be
+restored. A fully usable backup shows no pop-up, exactly as
+before. (2) The note editor gains a draft-recovery row inside
+its existing card: when a kept draft exists for the street, a
+dashed row under the editor shows the draft text with Use
+draft and Discard buttons; the editor itself now always opens
+on the saved note, and opening, leaving or re-rendering never
+commits a draft. Everything else is below the surface: route
+generation + revision fencing on every durable writer (a
+save counts as saved only once the revision counter itself
+has landed, and a
+restore advances the slot revision past live sessions and
+re-checks scoped storage (the slot revision included) after
+its staged photo writes, so a
+concurrent save aborts it; after a revision conflict the
+banner's recovery action - re-picking the route - now truly
+reloads it, and a kept draft retires only against the
+persisted note; board conflicts judge content, so an absent
+board and its materialized empty form never conflict, and a
+completed board's done-time stamps count the same whether a
+sides record carries them or the loader still has to inherit
+them, and a pieces list of the wrong length counts as the
+board the loader derives from done; a route delete re-reads both definition
+homes after its last await, so a recreation landing in any
+window of the delete survives whole; a photo file lost from
+the phone is recovered by its backup under the original id,
+and a generation-stale re-pick reloads the stored route
+definition (any pick whose entry's generation trails the
+announced one refreshes from the store first); a recovered photo id is written create-only, so
+a usable copy saved by another tab during the restore is
+never overwritten (a different usable one sends the incoming
+copy to a fresh id, references remapped; an unusable one is re-validated and
+replaced only while it is still the inspected copy when the
+write lands - a copy changed during the decode is judged on
+its own terms, and one that keeps changing fails the restore
+rather than being overwritten; every staged, reused or substituted photo is
+re-proven present before
+any reference commits, and scoped storage is compared again
+after that revalidation); a newer pick cancels a pending stale-route
+refresh instead of being overridden by it), the
+cross-tab witness reconciles only against fresh store AND
+legacy reads (an announcement landing during a read always wins;
+announcements live on one key per route, so concurrent ones
+never erase each other),
+and photo reclamation defers while the route inventory is
+incomplete; the sweep inventories files before scanning and
+proves ownership twice, refreshes the route inventory from
+both definition stores first (an unreadable one certifies
+nothing), defers to any tab's fresh write leases
+(one key per writer - restores, attachments and the demo
+seed each hold their own; an attachment's reference is
+inserted only after its file revalidates; re-checked after the scans and before every deletion),
+and runs 8 s after boot so it never
+contends with the intro; a queued run establishes the same
+membership from both definition stores without rebuilding
+the picker, ownership is proven a third time after the
+definition inventory is re-read, an inventory that changed
+mid-proof restarts the proof with the new membership adopted
+(only a moving inventory defers), calls during a pass owe
+one more pass and await the chain, and a picker refresh that
+preserves unknown routes replaces a stored route's row in
+place rather than duplicating it), durable
+photo-delete operations with a global ownership reclaimer,
+the GPS recording decision (display smoothing unchanged;
+a confirmed displacement opens its segment at the candidate
+fix itself, plausible-speed travel commits outright at any
+radius, a sub-second displacement beyond a second's travel
+still proves itself, and sustained fast travel keeps recording), and
+the offline pack assessment (the download completion line now
+also names refreshed vs kept-from-before counts, in the same
+line and style; the download also refuses a response declared
+as HTML before reading its body, so a maintenance page is
+never weighed as a map file; a mapped entry weighs from its
+persisted size with no body read (only unmapped entries are
+body-judged, and the completion census re-measures); the 250 MB budget now counts a
+retained unreadable entry at its persisted weight (the
+weight itself persists across presses, and
+replacing one charges only the size delta), and
+migration stops charging for an entry it just deleted;
+an invalid entry whose deletion fails keeps its weight,
+an unreadable entry is judged and replaced rather than
+aborting the migration, and a backup photo counts as kept
+on the phone only when
+the phone can actually decode it).
+
+Rework on the repair-plan round (2026-12-27) - no surface,
+element or layout changed; four below-the-surface timings
+were corrected to the contracts the app already had. A
+restore whose plan touches no photos or packs commits in
+the same tick it starts (the revision fence still aborts a
+restore whose scoped storage genuinely moved). A photo or
+clean delete now runs the global ownership scan as part of
+the delete itself, so bytes whose last owner is gone are
+reclaimed within the operation, not at the next boot. The
+boot pack sweep only adds stored routes to the picker; it
+no longer seats out a pack that exists only in memory. And
+pack migration's completion check exempts one case: an
+entry absent from the pack whose only browsing-cache copy
+is proven invalid cannot block completion, since only a
+fresh download can cure it. Pack migration also honours
+the size map again: an entry whose size an earlier judging
+pass persisted is counted from that record without
+re-reading its body, in the copy loop and the completion
+check alike; only entries with no persisted size are
+body-judged, as the repair round designed. And when a
+recovered photo's ID is taken by a different photo while
+the restore stages, only the backup's own references move
+to the fresh ID - a reference the phone already had keeps
+naming the photo now under the taken ID - and the fresh
+copy is re-proven before the references land, so a copy
+swept mid-restore is staged again rather than left
+dangling. The photo ownership scan also covers routes
+whose stored definition cannot currently render: their
+saved references still protect their photos from
+reclamation. And an invalid file whose deletion fails
+during a download's weigh-in keeps its weight charged
+against the storage cap until a deletion lands. The boot
+sweep also re-proves the route inventory after its
+scans: a route another tab commits while the sweep is
+working defers that sweep instead of losing its photos
+to a stale owner list.
+
+Repair-plan rework 2 (2026-12-27) - the reclamation pass
+now adopts its membership snapshot from its own freshest
+store read in sweep mode too, not only on the queued
+path: a route another tab restored between the picker
+refresh and that read is enumerated by the ownership
+scans like any other, instead of standing in the
+inventory while its photos went unscanned. And a landed
+coverage flush now moves the flushing session's own
+conflict baseline with it: after another tab's note
+save, the recording tab's disjoint note edit still
+merges, instead of its own flushed coverage reading as
+a foreign board change that refused the save. Photo ids
+now carry a random tail, so two tabs cannot mint the
+same id in the same millisecond; and a restore's
+remapped photos reserve their fresh ids create-only -
+a mint that collides with a resident photo is
+re-rolled, never written over it. The offline pack now
+keeps byte accounting and body validity apart: a
+persisted size never proves a body, only an actual
+assessment does, and migration flags written before
+this separation are not honoured - the first boot
+re-verifies the pack once. A session that falls back
+to the legacy keys keeps its revision counter on the
+live slot's key, so its own saves are not misread as
+another tab's move. Finishing a clean now resolves
+another tab's save first: a disjoint change is merged
+before the finish commits, and a real board conflict
+stops the finish before anything is archived. Photo
+reclamation now also watches a lease epoch: a restore
+that takes its lease, commits a reference and releases
+it while a reclaim pass is proving ownership defers
+the rest of that pass, instead of losing the newly
+referenced file. A save that lands only part of its
+board now counts the landed fields as its own for the
+next conflict judgement, so a retry is not refused
+over its own writes. The same adoption covers the
+notes: a save whose notes landed but whose counter
+failed counts those notes as its own at the next
+judgement. And when a restore's staged photo is
+displaced at the last moment, only the imported
+references move to the fresh copy: a resident
+reference is now recognised by its own clean and
+street, not by its photo's id alone. Both shapes are
+walked to find them: the live notes and each
+archived clean. Re-picking the route you are on
+after another tab's save no longer throws away this
+session's unsaved recording: the pending writes land
+first, and only a replaced route instance skips
+that. And a pack migration no longer certifies the
+pack while one of its files is unusable, even when
+no replacement copy exists. Each reclaim deletion also re-checks that protection at the moment it runs, so a reference committed while the deletion was waiting for the database still keeps its file.
+
 CI determinism round (2026-12-26) - Beta 1.346 bounds the
 Settings update check's version probe (parts/app4.js,
 probeServedVer): the probe now bounds itself with a 30 s

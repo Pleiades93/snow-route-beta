@@ -11529,6 +11529,882 @@
    "red": "drive257 R-sheet and R-pace FAIL under the mutation (offAt 367 ms on the virtual clock against the 320 ms bound)",
    "green": "drive257 17/17 PASS with the shared virtual clock and the rendered-position recorder; the r5 re-pin differs from r4 only by a comment trim for the 20-word cap",
    "issued": "2026-12-26 ci-determinism-1346 codex-fix-2 re-pin r5"
+  },
+  {
+   "id": "repair1347-drive261-historical",
+   "check": "tests/browser/drive261.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/drive261.mjs": "fe06174be5446106da9fec46816c688261fa0a92f0105145cc300c5c21b92341"
+   },
+   "mutation": "drive261 run against the pre-fix tree (91b11428, Beta 1.346, assembled from its own parts) with the drive file copied in unchanged",
+   "red": "drive261 9/29 on the baseline tree: no B1 disclosure and the local photo zeroed by the restore (the B1.4 read is 0 bytes), the B1.3 collision overwrote the local copy (780 = the incoming size), the R1.1 stale edit landed over the replacement, the R1.2 stale flush overwrote the replacement's trail, the O1.1 maintenance page (111 bytes) replaced the working pack entry and Status counted 1 of 2",
+   "green": "drive261 29/29 PASS on the repaired tree (two consecutive runs, plus 29/29 under a 3-worker CPU load alongside drive226 14/14 and drive257 17/17)",
+   "issued": "2026-12-26 repair-plan-1347"
+  },
+  {
+   "id": "repair1347-ci-wiring",
+   "check": ".github/workflows/checks.yml",
+   "kind": "mutation",
+   "files": {
+    ".github/workflows/checks.yml": "3a8451b623ce354cf98d64eb22235efbb5944c22879c62a4e1ea445d4db581cd"
+   },
+   "mutation": "the build-and-test node --test step as it stood before this round: tests/repair-acceptance.mjs absent from its file list",
+   "red": "the repair acceptance suite cannot run in CI under the old step - its 14 tests (the plan-06 extraction rows) gate nothing, the same vacuous-wiring shape the receipts class exists to catch",
+   "green": "the step now names tests/repair-acceptance.mjs with the three existing suites; the suite passes 14/14 on the repaired tree and fails 11 of 14 on the baseline tree (3 controls pass on both)",
+   "issued": "2026-12-26 repair-plan-1347"
+  },
+  {
+   "id": "repair1347-proof-1255-historical",
+   "check": "tests/proof/proof-1255.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/proof/proof-1255.mjs": "835c6a597c229db1f62d53c6ff07419aa856f6e8b906b4626e6b83f29dd3c565"
+   },
+   "mutation": "the current proof file copied unchanged into the pre-fix tree (91b11428, Beta 1.346)",
+   "red": "proof-1255 on the baseline tree: 10 passed, 1 failed - check 5 fails because the pre-fix cfDanger handler has no confirmKeepCb to clear (the keep callback did not exist before the restore disclosure)",
+   "green": "proof-1255 passes in full on the repaired tree (run-proofs 131/132, the one failure being the pre-existing environmental proof-rm-witnesses, identical on baseline)",
+   "issued": "2026-12-26 repair-plan-1347 receipts refresh"
+  },
+  {
+   "id": "repair1347-proof-1303-historical",
+   "check": "tests/proof/proof-1303.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/proof/proof-1303.mjs": "f2ab5a8e4aca8660d3fc1c13355f734ae0cf9c59343b902140b787505ef97067"
+   },
+   "mutation": "the current proof file copied unchanged into the pre-fix tree (91b11428, Beta 1.346)",
+   "red": "proof-1303 crashes on the baseline tree: RESTORE.plan there has no photoMissing/photoKept parameters and no rev discharge, so the updated extraction and expectations cannot run",
+   "green": "proof-1303 passes 30/30 on the repaired tree",
+   "issued": "2026-12-26 repair-plan-1347 receipts refresh"
+  },
+  {
+   "id": "repair1347-proof-audit-03-historical",
+   "check": "tests/proof/proof-audit-03.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/proof/proof-audit-03.mjs": "bc1efba7ffa17061dadd3d2ef6ac3205be76b3c41d9c3b2933558ca9f870e8b9"
+   },
+   "mutation": "the current proof file copied unchanged into the pre-fix tree (91b11428, Beta 1.346)",
+   "red": "proof-audit-03 crashes on the baseline tree: assessPackBody does not exist there, so the extraction its packState and migratePack worlds now require is absent",
+   "green": "proof-audit-03 passes on the repaired tree",
+   "issued": "2026-12-26 repair-plan-1347 receipts refresh"
+  },
+  {
+   "id": "repair1347-proof-noop-seats-historical",
+   "check": "tests/proof/proof-noop-seats.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/proof/proof-noop-seats.mjs": "b54e4d175b1a0ed0d16ef945323deddfe132411468e19415d516c4947f1d9b53"
+   },
+   "mutation": "the current proof file copied unchanged into the pre-fix tree (91b11428, Beta 1.346)",
+   "red": "proof-noop-seats reports 1 FAIL on the baseline tree: the pinned importBackup shape is the pre-disclosure form (no staged restore call, no pending-confirm release)",
+   "green": "proof-noop-seats passes on the repaired tree",
+   "issued": "2026-12-26 repair-plan-1347 receipts refresh"
+  },
+  {
+   "id": "repair1347-proof-note-entry-seats-historical",
+   "check": "tests/proof/proof-note-entry-seats.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/proof/proof-note-entry-seats.mjs": "2c636b14b979b5e91ab7465b18caa087b7fb4ebf20e5804384cd3447c9db6f27"
+   },
+   "mutation": "the current proof file copied unchanged into the pre-fix tree (91b11428, Beta 1.346)",
+   "red": "proof-note-entry-seats reports 2 FAIL on the baseline tree: a landed save there clears the street's quarantined draft, and a refused empty edit on a stale instance still clears state - both are the pre-1.347 draft contract",
+   "green": "proof-note-entry-seats passes on the repaired tree",
+   "issued": "2026-12-26 repair-plan-1347 receipts refresh"
+  },
+  {
+   "id": "repair1347-proof-pack-cache-c01-historical",
+   "check": "tests/proof/proof-pack-cache-c01.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/proof/proof-pack-cache-c01.mjs": "93db237e0209c26f2a1cfe3305ebd32a724c332559a6dedc981ca6fb0c66ef19"
+   },
+   "mutation": "the current proof file copied unchanged into the pre-fix tree (91b11428, Beta 1.346)",
+   "red": "proof-pack-cache-c01 crashes on the baseline tree: its worlds extract assessPackBody/bodyIsHtml, which do not exist there, and scenario 6 judges the 1.347 re-measurement contract the old weigh pass did not have",
+   "green": "proof-pack-cache-c01 passes on the repaired tree",
+   "issued": "2026-12-26 repair-plan-1347 receipts refresh"
+  },
+  {
+   "id": "repair1347-gps-package-historical",
+   "check": "tests/browser/selftest-gps-package.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/selftest-gps-package.mjs": "0d9babbeb3078db5ad22875b8402a34eed49404dc8b569935534e8047a0ee759"
+   },
+   "mutation": "the current selftest file copied unchanged into the pre-fix tree (91b11428, Beta 1.346)",
+   "red": "selftest-gps-package crashes on the baseline tree: the trail block there ends at coverFix(sm), not coverFix(rec.est), and the kfStep/kfRec composition it assembles does not exist",
+   "green": "selftest-gps-package passes 23/23 on the repaired tree, including the re-judged S8 convergence rows",
+   "issued": "2026-12-26 repair-plan-1347 receipts refresh"
+  },
+  {
+   "id": "repair1347-proof-audit-07-mutation",
+   "check": "tests/proof/proof-audit-07.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-audit-07.mjs": "2e4419b693b910aac076752404482a36d15146eb2d5bdf334175c9b0801bf29e"
+   },
+   "mutation": "in a scratch copy of the repaired tree, deleteLivePhoto's queuePhotoReclaim hand-off is moved BEFORE the saveAll commit (the pre-1.347 eager shape)",
+   "red": "proof-audit-07 fails under the mutation: the order assertion sees the byte hand-off ahead of the saves (['bytes:p1','save','save'] shape) instead of only after a committed save",
+   "green": "proof-audit-07 passes on the unmutated repaired tree: a failed save never reaches the hand-off, a committed one hands off last",
+   "issued": "2026-12-26 repair-plan-1347 receipts refresh"
+  },
+  {
+   "id": "repair1347-proof-a05-mutation",
+   "check": "tests/proof/proof-rerun-denylist-a05.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-rerun-denylist-a05.mjs": "726c561c4d9d43e8601f21f5378d097d0d2221f764dce54f0a12fac667f449bc"
+   },
+   "mutation": "in a scratch copy of the repaired tree, the STREETSET filter is removed from the object-form items branch of HIST loadFrom in parts/app1.js",
+   "red": "proof-rerun-denylist-a05 fails under the mutation: 7 passed, 2 failed - the view sanitizer keeps foreign streets it must drop",
+   "green": "proof-rerun-denylist-a05 passes 9/9 on the unmutated repaired tree (and on the baseline tree, whose HIST it also judges)",
+   "issued": "2026-12-26 repair-plan-1347 receipts refresh"
+  },
+  {
+   "id": "repair1347-round112-mutation",
+   "check": "tests/browser/selftest-round112.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/selftest-round112.mjs": "ea14d609617f5d5ed4fb230f4c167f7aaefa08f9232a0b0f21cb9e54e5948952"
+   },
+   "mutation": "in a scratch copy of the repaired tree, noteTextOf is renamed in parts/app3.js so the selftest's composed setNoteText world cannot be assembled",
+   "red": "selftest-round112 crashes under the mutation: the extraction of noteTextOf, which the 1.347 setNoteText now reads through, fails",
+   "green": "selftest-round112 passes 17/17 on the unmutated repaired tree",
+   "issued": "2026-12-26 repair-plan-1347 receipts refresh"
+  },
+  {
+   "id": "repair1347-drive261-historical-r2",
+   "check": "tests/browser/drive261.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/drive261.mjs": "e0af9e2dafa637dc73847a7f998accf99d720e6bbe08f405689de07141952b8b"
+   },
+   "mutation": "the current drive261 file copied unchanged into the pre-fix tree (91b11428, Beta 1.346, assembled from its own parts)",
+   "red": "drive261 FAILs on the baseline tree (BROWSER TESTS: FAIL; the detailed earlier run of the same drive read 9/29 - no B1 disclosure, the local photo zeroed, the stale tab's edit and flush landing over the replacement, the O1 maintenance page replacing the working pack entry)",
+   "green": "drive261 passes 29/29 on the repaired tree, including a run under a 3-worker CPU load",
+   "issued": "2026-12-26 repair-plan-1347 receipts refresh"
+  },
+  {
+   "id": "repair1347-drive261-historical-r3",
+   "check": "tests/browser/drive261.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/drive261.mjs": "5604af94ec5e243517974c3b08f92a36b1d9efc194a59403487cc9f5dc851288"
+   },
+   "mutation": "the current drive261 file (with the cross-tab settle poll) copied unchanged into the pre-fix tree (91b11428, Beta 1.346, assembled from its own parts)",
+   "red": "drive261 FAILs on the baseline tree (BROWSER TESTS: FAIL, 21 failed-check lines of 30): no B1 disclosure, the local photo zeroed, the stale tab's edit and flush landing over the replacement, the O1 maintenance page replacing the working pack entry, and the R1 setup poll itself timing out (no witness registry exists there)",
+   "green": "drive261 passes 30/30 on the repaired tree in three consecutive runs",
+   "issued": "2026-12-26 repair-plan-1347 receipts refresh 2"
+  },
+  {
+   "id": "repair1347-note-entry-seats-historical",
+   "check": "tests/proof/proof-note-entry-seats.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/proof/proof-note-entry-seats.mjs": "e9f1a9ad9703665c4f6a9496d16d4b7578e2b6cbd7a126e24de39fb2161a3e03"
+   },
+   "mutation": "the current proof file copied unchanged into the pre-fix tree (91b11428, Beta 1.346)",
+   "red": "proof-note-entry-seats cannot run on the baseline tree: setNoteText there has no persistedNoteText seat, so the extraction the proof now composes is absent - and the behaviour it pins (a failed edit being blessed by a later no-change commit) is exactly the pre-fix shape",
+   "green": "proof-note-entry-seats passes on the repaired tree, including the four persisted-note checks: a true no-change writes nothing, a failed save reports failure, re-committing the failed edit retries, and the retry lands when the store recovers",
+   "issued": "2026-12-26 repair-plan-1347 receipts refresh 2"
+  },
+  {
+   "id": "repair1347-proof-1303-historical-r2",
+   "check": "tests/proof/proof-1303.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/proof/proof-1303.mjs": "b7930345f0d29477136b914eebcfc8b03be93a9faebe12e7ffee224e80eff9b3"
+   },
+   "mutation": "the current proof file copied unchanged into the pre-fix tree (91b11428, Beta 1.346)",
+   "red": "proof-1303 fails on the baseline tree: its RESTORE.plan extraction (photoMissing/photoKept parameters) does not exist there, and the merge write sets carry no revision advance - a restore there leaves a zero-loaded session able to overwrite restored records silently",
+   "green": "proof-1303 passes 31/31 on the repaired tree, including the revision-advance checks (zero becomes one, seven becomes eight)",
+   "issued": "2026-12-26 repair-plan-1347 receipts refresh 3"
+  },
+  {
+   "id": "repair1347-note-entry-seats-historical-r2",
+   "check": "tests/proof/proof-note-entry-seats.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/proof/proof-note-entry-seats.mjs": "a7d43ea386c2eb9b66f0c5430fe41bc8383cb9b0ce40df41418c0ae83eab24c8"
+   },
+   "mutation": "the current proof file copied unchanged into the pre-fix tree (91b11428, Beta 1.346)",
+   "red": "proof-note-entry-seats cannot run on the baseline tree: persistedNoteText does not exist there, and the draft-retirement seat compares against in-memory text - the refused edit's draft is deleted by the very editor rebuild that should offer it",
+   "green": "proof-note-entry-seats passes on the repaired tree, including the persisted-note shortcut checks and the draft-retirement pair (a draft matching only memory is offered; one matching the persisted note retires)",
+   "issued": "2026-12-26 repair-plan-1347 receipts refresh 4"
+  },
+  {
+   "id": "repair1347-drive261-historical-r4",
+   "check": "tests/browser/drive261.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/drive261.mjs": "9b69815ff8e976134b0b64a379851074248badf56b53be447e066500d41f007b"
+   },
+   "mutation": "the current drive261 file (33 checks, incl. the B1.5 lost-photo recovery) copied unchanged into the pre-fix tree (91b11428, Beta 1.346, assembled from its own parts)",
+   "red": "drive261 FAILs on the baseline tree (BROWSER TESTS: FAIL): no B1 disclosure, the local photo zeroed, the stale tab's edit and flush landing over the replacement, the lost photo NOT recovered by its backup (staged beside the resident reference and dropped by the merge), the O1 maintenance page replacing the working pack entry",
+   "green": "drive261 passes 33/33 on the repaired tree",
+   "issued": "2026-12-26 repair-plan-1347 receipts refresh 5"
+  },
+  {
+   "id": "repair1347-c01-budget-historical",
+   "check": "tests/proof/proof-pack-cache-c01.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/proof/proof-pack-cache-c01.mjs": "1d552c431d535bd9700cc082df3e4b2433095a6c29c5c2f2948de70bd870b164"
+   },
+   "mutation": "the current proof file copied unchanged into the pre-fix tree (91b11428, Beta 1.346)",
+   "red": "proof-pack-cache-c01 crashes on the baseline tree (its worlds extract assessPackBody, which does not exist there); on the round's own first head the new scenario 7 also fails behaviourally - an unreadable entry's retained weight did not bind the budget, so the newcomer was stored past the cap",
+   "green": "proof-pack-cache-c01 passes on the repaired tree, including scenario 7: the unreadable entry is retained and its persisted weight keeps the 200-byte newcomer out",
+   "issued": "2026-12-26 repair-plan-1347 receipts refresh 6"
+  },
+  {
+   "id": "repair1347-audit03-migration-historical",
+   "check": "tests/proof/proof-audit-03.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/proof/proof-audit-03.mjs": "a7a8bea6c87577d8bbd7436db4886c24b4e5f219bc9487cf4735254155c3c997"
+   },
+   "mutation": "the current proof file copied unchanged into the pre-fix tree (91b11428, Beta 1.346)",
+   "red": "proof-audit-03 crashes on the baseline tree (assessPackBody extraction absent); on the round's own first head its new migration scenario also fails - the deleted invalid entry kept charging the budget and the usable replacement was refused",
+   "green": "proof-audit-03 passes on the repaired tree, including the weight-release scenario (600 valid + 250 invalid deleted + 250 replacement fits the 1000 cap)",
+   "issued": "2026-12-26 repair-plan-1347 receipts refresh 6"
+  },
+  {
+   "id": "repair1347-audit03-migration-historical-r2",
+   "check": "tests/proof/proof-audit-03.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/proof/proof-audit-03.mjs": "8380490ccafcb4c43f5cb5b5194b0fd5df40ea4a6fff8980b6d5d1f73b4ee40d"
+   },
+   "mutation": "the current proof file copied unchanged into the pre-fix tree (91b11428, Beta 1.346)",
+   "red": "proof-audit-03 crashes on the baseline tree (assessPackBody extraction absent); on the round's own first head its migration weight-release scenario also fails - the deleted invalid entry kept charging the budget and the usable replacement was refused",
+   "green": "proof-audit-03 passes on the repaired tree, including the weight-release scenario (600 valid + 250 invalid deleted + 250 replacement fits the 1000 cap)",
+   "issued": "2026-12-26 repair-plan-1347 receipts refresh 7"
+  },
+  {
+   "id": "repair1347-proof-1303-historical-r3",
+   "check": "tests/proof/proof-1303.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/proof/proof-1303.mjs": "2d57ef2ef90f4b9c6281901435e57c8e485b21bfe1313b97b81550bff2155e8b"
+   },
+   "mutation": "the current proof file copied unchanged into the pre-fix tree (91b11428, Beta 1.346)",
+   "red": "proof-1303 cannot run on the baseline tree: RESTORE.plan there has no recoveredIds parameter (nor the photoMissing/photoKept pair), so the extraction fails - and the restore there leaves a zero-loaded session able to overwrite restored records silently",
+   "green": "proof-1303 passes 31/31 on the repaired tree, including the revision-advance checks",
+   "issued": "2026-12-26 repair-plan-1347 receipts refresh 8"
+  },
+  {
+   "id": "repair1347-noop-seats-historical",
+   "check": "tests/proof/proof-noop-seats.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/proof/proof-noop-seats.mjs": "3e80e2b0ba7707f68260027ea94f886450a515343c6d9a4e7c5fc0bec5d4f093"
+   },
+   "mutation": "the current proof file copied unchanged into the pre-fix tree (91b11428, Beta 1.346)",
+   "red": "proof-noop-seats fails on the baseline tree: the pinned importBackup shape is the pre-disclosure form (no staged restore call carrying the recovered set, no pending-confirm release)",
+   "green": "proof-noop-seats passes on the repaired tree",
+   "issued": "2026-12-26 repair-plan-1347 receipts refresh 8"
+  },
+  {
+   "id": "repair1347-drive261-historical-r5",
+   "check": "tests/browser/drive261.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/drive261.mjs": "26e813db366776a6397469f1f5df25d997b27543dbd9c5affbb9fa38bf010e51"
+   },
+   "mutation": "the current drive261 file (36 checks, incl. B1.5 recovery and B1.6 concurrent-save protection) copied unchanged into the pre-fix tree (91b11428, Beta 1.346, assembled from its own parts)",
+   "red": "drive261 FAILs on the baseline tree (BROWSER TESTS: FAIL): no B1 disclosure, the local photo zeroed, the stale tab's edit and flush landing over the replacement, the lost photo not recovered by its backup, the O1 maintenance page replacing the working pack entry",
+   "green": "drive261 passes 36/36 on the repaired tree",
+   "issued": "2026-12-26 repair-plan-1347 receipts refresh 8"
+  },
+  {
+   "id": "repair1347-note-entry-seats-historical-r3",
+   "check": "tests/proof/proof-note-entry-seats.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/proof/proof-note-entry-seats.mjs": "0f45f241e153012f199e5e374765071e4da0ff50349640f21b4b4c3b4bfaccab"
+   },
+   "mutation": "the current proof file copied unchanged into the pre-fix tree (91b11428, Beta 1.346)",
+   "red": "proof-note-entry-seats cannot run on the baseline tree: persistedNoteText does not exist there, and the draft-retirement seat compares against in-memory text - the refused edit's draft is deleted by the very editor rebuild that should offer it",
+   "green": "proof-note-entry-seats passes on the repaired tree, including the persisted-note shortcut checks and the draft-retirement pair",
+   "issued": "2026-12-26 repair-plan-1347 receipts refresh 9"
+  },
+  {
+   "id": "repair1347-c01-budget-historical-r2",
+   "check": "tests/proof/proof-pack-cache-c01.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/proof/proof-pack-cache-c01.mjs": "5ab7690f82f394282d26ca76f975aa041918c854bfb8c8fc97eb9cbc0e8b0997"
+   },
+   "mutation": "the current proof file run against the round-7 head (a6c3571e, fetched from the PR branch)",
+   "red": "scenario 8 fails on the round-7 head: replacing a retained unreadable entry charged its full size again (the replacement calculation read only packSizes), so a same-size readable replacement was refused at the cap; the proof also crashes on the original baseline (assessPackBody extraction absent)",
+   "green": "proof-pack-cache-c01 passes in full on the repaired tree, scenarios 7 and 8 included",
+   "issued": "2026-12-26 repair-plan-1347 receipts refresh 10"
+  },
+  {
+   "id": "repair1347-c01-budget-historical-r3",
+   "check": "tests/proof/proof-pack-cache-c01.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/proof/proof-pack-cache-c01.mjs": "80e654d7e9a1ebb17ee27601c6b2d59a4748bd092c2d3e07b09a9450b3180d10"
+   },
+   "mutation": "the current proof file run against the round-7 head (a6c3571e, fetched from the PR branch)",
+   "red": "scenario 7's persistence checks fail on the round-7 head: the retained unreadable weight lived only in the press-local keptSizes map, never reached the persisted size map, and the next press charged nothing for the still-stored body; the proof also crashes on the original baseline (assessPackBody extraction absent)",
+   "green": "proof-pack-cache-c01 passes in full on the repaired tree, scenarios 7 and 8 included, with the retained weight persisting across presses",
+   "issued": "2026-12-26 repair-plan-1347 receipts refresh 11"
+  },
+  {
+   "id": "repair1347-c01-budget-historical-r4",
+   "check": "tests/proof/proof-pack-cache-c01.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/proof/proof-pack-cache-c01.mjs": "e3293179c9cb8d0fc6afa5d58310d5f5bc62f35210d964e3b985404fa6d3ac88"
+   },
+   "mutation": "the current proof file run against the round-12 head (7d167d6c, fetched from the PR branch)",
+   "red": "scenario 9 fails on the round-12 head: an invalid entry whose deletion throws was dropped from the budget while its body stayed stored, so the newcomer was stored past the cap; the proof also crashes on the original baseline (assessPackBody extraction absent)",
+   "green": "proof-pack-cache-c01 passes in full on the repaired tree, scenarios 7, 8 and 9 included",
+   "issued": "2026-12-26 repair-plan-1347 receipts refresh 12"
+  },
+  {
+   "id": "repair1347-session-integrity-historical",
+   "check": "tests/session-integrity.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/session-integrity.mjs": "4143af394241eeb40b81433e7ce3508d63869de8f62f03e01d6432dd5c260fc3"
+   },
+   "mutation": "the current suite file run against the round-12 head (7d167d6c, fetched from the PR branch)",
+   "red": "the new substitution test fails on the round-12 head: a resident copy with nonempty but undecodable bytes was judged valid by size alone and offered as a substitution (kept 1, missing 0) for a photo no device could display",
+   "green": "tests/session-integrity.mjs passes in full on the repaired tree, including the decodability test (missing 1, kept 0)",
+   "issued": "2026-12-26 repair-plan-1347 receipts refresh 12"
+  },
+  {
+   "id": "repair1347-proof-1303-historical-r4",
+   "check": "tests/proof/proof-1303.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/proof/proof-1303.mjs": "0339b18f8b68236c6c8c0f2c03852f6b1b525e2e08a2c77d428ec4f143b06e93"
+   },
+   "mutation": "the current proof file run against the round-13 head (f55c4f3f, fetched from the PR branch)",
+   "red": "the new scope check fails on the round-13 head (31 passed, 1 failed): RESTORE.plan's transaction scope excluded the slot revision, so a concurrent save that only advanced it was invisible to the restore's scoped-storage check; the proof also cannot run on the original baseline (plan signature extraction absent)",
+   "green": "proof-1303 passes 32/32 on the repaired tree, including the scope-carries-revision check",
+   "issued": "2026-12-26 repair-plan-1347 receipts refresh 13"
+  },
+  {
+   "id": "repair1347-drive261-historical-r6",
+   "check": "tests/browser/drive261.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/drive261.mjs": "9ee2ab52da4a1f7c4b8bf4df82dcb7f2cee4715c571a5152736b315f33211b95"
+   },
+   "mutation": "the current drive261 file (38 checks) run against the round-14 head (de75e83a, fetched from the PR branch)",
+   "red": "drive261 reads 37/38 on the round-14 head: the restore disclosure opened BEHIND the Backup takeover (z-index 10000 over the confirm layer's 1200), leaving its choices unreachable and the restore single-flight locked; on the original baseline the drive fails wholesale as before",
+   "green": "drive261 passes 38/38 on the repaired tree, the disclosure closing the Backup menu before asking",
+   "issued": "2026-12-26 repair-plan-1347 receipts refresh 14"
+  },
+  {
+   "id": "repair1347-session-integrity-historical-r2",
+   "check": "tests/session-integrity.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/session-integrity.mjs": "2b803ed3f7e4587a39ae050fa672e7788c64b567c59d113df9e9e0bb0a15e189"
+   },
+   "mutation": "the current suite file run against the round-12 head (7d167d6c, fetched from the PR branch)",
+   "red": "the decodability substitution test fails on the round-12 head (kept 1, missing 0 for an undecodable resident copy); the suite's import worlds also predate the disclosure's menu close",
+   "green": "tests/session-integrity.mjs passes in full on the repaired tree",
+   "issued": "2026-12-26 repair-plan-1347 receipts refresh 14"
+  },
+  {
+   "id": "repair1347-audit03-migration-historical-r3",
+   "check": "tests/proof/proof-audit-03.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/proof/proof-audit-03.mjs": "ae462f9617c8587b776428f166e8c2db3b5a21f8e74991b51ca7bccb5f518d28"
+   },
+   "mutation": "the current proof file run against the round-15 head (d84fe2a0, fetched from the PR branch)",
+   "red": "the new migration scenario fails on the round-15 head: one unreadable existing body aborts the whole migration ({ok:false, why:'rig: body unreadable'}) before later URLs can heal; the proof also crashes on the original baseline (assessPackBody extraction absent)",
+   "green": "proof-audit-03 passes on the repaired tree, including the unreadable-body scenario (the entry is judged, deleted and replaced; the migration completes)",
+   "issued": "2026-12-26 repair-plan-1347 receipts refresh 15"
+  },
+  {
+   "id": "repair1347-drive261-historical-r7",
+   "check": "tests/browser/drive261.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/drive261.mjs": "1e18d35ea9f662adcee461250687dd5abc29b01cb6fbd10dc2fc23d5b778287e"
+   },
+   "mutation": "the current drive261 file (41 checks) run against the round-16 head (a338cc58, fetched from the PR branch)",
+   "red": "drive261 reads 40/41 on the round-16 head: an unusable copy landing under a recovered photo id during the disclosure wait was accepted blindly (17 undecodable bytes stood in place of the valid backup copy); on the original baseline the drive fails wholesale as before",
+   "green": "drive261 passes 41/41 on the repaired tree: the occupying copy is re-validated, and only a usable one stands",
+   "issued": "2026-12-26 repair-plan-1347 receipts refresh 16"
+  },
+  {
+   "id": "repair1347-c01-budget-historical-r5",
+   "check": "tests/proof/proof-pack-cache-c01.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/proof/proof-pack-cache-c01.mjs": "f52fd7cbce4574ccda64961a576be21c13d7e5a4240eb762279ae56fe753b2bc"
+   },
+   "mutation": "the current proof file run against the round-7 head (a6c3571e, fetched from the PR branch)",
+   "red": "four budget checks fail on the round-7 head: the retained unreadable weight never persisted, the next press charged nothing for the stored body, a same-size replacement was refused by double-charging, and an undeletable invalid entry was dropped from the budget; the proof also crashes on the original baseline (assessPackBody extraction absent)",
+   "green": "proof-pack-cache-c01 passes 26/26 on the repaired tree: mapped entries weigh from the persisted map with no body read (drive123's A8f contract), unmapped entries are body-judged, and the completion census re-measures usable bodies into the map",
+   "issued": "2026-12-26 repair-plan-1347 receipts refresh 17"
+  },
+  {
+   "id": "repair1347-drive261-historical-r8",
+   "check": "tests/browser/drive261.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/drive261.mjs": "b6e52bcd00718092d529858ae88e4825ba264846b02f396dccd4a250c68752d3"
+   },
+   "mutation": "the current drive261 file (41 checks) copied unchanged into the pre-fix tree (91b11428, Beta 1.346, assembled from its own parts)",
+   "red": "drive261 FAILs wholesale on the baseline tree: no B1 disclosure, the local photo zeroed, the stale tab's edit and flush landing over the replacement (its registry poll also never sees a per-key witness), the lost photo not recovered, the O1 maintenance page replacing the working pack entry",
+   "green": "drive261 passes 41/41 on the repaired tree",
+   "issued": "2026-12-26 repair-plan-1347 receipts refresh 18"
+  },
+  {
+   "id": "repair1347-proof-1303-historical-r5",
+   "check": "tests/proof/proof-1303.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/proof/proof-1303.mjs": "9cbab071cb30d6bd636ecf41a6049cf0bd1239b16025cd7a3568bd2756004935"
+   },
+   "mutation": "the current proof file copied unchanged into the pre-fix tree (91b11428, Beta 1.346)",
+   "red": "proof-1303 cannot run on the baseline tree: RESTORE.plan there has no recoveredIds/reusedPhotos parameters, so the extraction fails - and the merge write sets carry no revision advance",
+   "green": "proof-1303 passes 32/32 on the repaired tree, including the revision-advance and scope checks",
+   "issued": "2026-12-26 repair-plan-1347 receipts refresh 18"
+  },
+  {
+   "id": "repair1347-noop-seats-historical-r2",
+   "check": "tests/proof/proof-noop-seats.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/proof/proof-noop-seats.mjs": "e89edf0e401a88e41b922860bc0747d62d5457d6e461784fbfabf3611f36d23b"
+   },
+   "mutation": "the current proof file copied unchanged into the pre-fix tree (91b11428, Beta 1.346)",
+   "red": "proof-noop-seats fails on the baseline tree: the pinned importBackup shape is the pre-disclosure form (no staged restore call carrying the recovered and reused sets, no pending-confirm release)",
+   "green": "proof-noop-seats passes on the repaired tree",
+   "issued": "2026-12-26 repair-plan-1347 receipts refresh 18"
+  },
+  {
+   "id": "repair1347-audit03-migration-historical-r4",
+   "check": "tests/proof/proof-audit-03.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/proof/proof-audit-03.mjs": "af57463bdc469fa7fbdd763e4bc225842d6348d21af574838be65dce3d6d481f"
+   },
+   "mutation": "the current proof file copied unchanged into the pre-fix tree (91b11428, Beta 1.346)",
+   "red": "proof-audit-03 crashes on the baseline tree (assessPackBody extraction absent); its delete-failure scenario pins the corrected accounting on the repaired tree (the Codex reproduction at cap scale is the red evidence for the prior head's unconditional subtraction)",
+   "green": "proof-audit-03 passes on the repaired tree, including the failed-deletion weight scenario at the Codex scale (cap 100: 10 known + 90 retained + 20 late does not fit)",
+   "issued": "2026-12-26 repair-plan-1347 receipts refresh 19"
+  },
+  {
+   "id": "repair1347-audit03-migration-historical-r5",
+   "check": "tests/proof/proof-audit-03.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/proof/proof-audit-03.mjs": "edd70093bc5a27db2225244e09f889214a580db8879f2f77fffe32b8fffe95e3"
+   },
+   "mutation": "the current proof file copied unchanged into the pre-fix tree (91b11428, Beta 1.346)",
+   "red": "proof-audit-03 crashes on the baseline tree (assessPackBody extraction absent); its failed-deletion scenario pins the corrected accounting on the repaired tree (the Codex reproduction at cap scale is the red evidence for the prior head's unconditional subtraction)",
+   "green": "proof-audit-03 passes on the repaired tree, including the failed-deletion weight scenarios at both scales",
+   "issued": "2026-12-26 repair-plan-1347 receipts refresh 20"
+  },
+  {
+   "id": "repair1347-drive261-historical-r9",
+   "check": "tests/browser/drive261.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/drive261.mjs": "4fba278c9c18dd33cc5722a62f3d1007d4866770b2cd01a4289873e6d0da8d0e"
+   },
+   "mutation": "the current drive file copied unchanged into the pre-round tree (91b11428, Beta 1.346)",
+   "red": "drive261 scores 16/41 on the pre-round tree: B1.1/B1.2 and the round's other sections fail wholesale, the features under test do not exist there",
+   "green": "drive261 scores 41/41 on the repaired tree (rework head, 2026-12-27)",
+   "issued": "2026-12-27 repair-plan-rework"
+  },
+  {
+   "id": "repair1347-drive184-revision-mutation",
+   "check": "tests/browser/drive184.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive184.mjs": "73137269221ab78c3ed91f15a6c0a4ab49d1ec80b540b66e32d39a66c26d5ee9"
+   },
+   "mutation": "the restore's revision stamp (parts/app4.js mergeRestoreEntries) forced to '0' instead of advancing past the resident value",
+   "red": "drive184 fails 13/14: R2 reports slotsEq=false storeEq=true - the restored revision counter is not a restarted positive value",
+   "green": "drive184 scores 14/14 on the repaired tree (rework head, 2026-12-27)",
+   "issued": "2026-12-27 repair-plan-rework"
+  },
+  {
+   "id": "repair1347-audit07-delete-order-mutation-r2",
+   "check": "tests/proof/proof-audit-07.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-audit-07.mjs": "bbf9bf8e30a108a3e30fd660c1958c62d51c526414f5a453c3133bd780ed0e91"
+   },
+   "mutation": "deleteLivePhoto's queuePhotoReclaim hand-off moved before the saveAllWarned commit in parts/app3.js",
+   "red": "proof-audit-07 fails: 'a failed save re-persists the restored reference and never reaches the byte delete' - the hand-off fires on an uncommitted delete",
+   "green": "proof-audit-07 passes whole on the repaired tree (rework head, 2026-12-27); the rework also added runPhotoReclaim to the proof's injected dependency lists, assertions unchanged",
+   "issued": "2026-12-27 repair-plan-rework"
+  },
+  {
+   "id": "repair1347-acceptance-historical-r9",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/repair-acceptance.mjs": "e81096034891b9d76496612520d17ba33dfc39de91380fedbf32fe81e8af9939"
+   },
+   "mutation": "the current suite file copied unchanged into the pre-round tree (91b11428, Beta 1.346)",
+   "red": "the suite scores 7/30 on the pre-round tree: the round's machinery (photo ops, reclaimer, generation witness, GPS decision, pack assessment) does not exist there",
+   "green": "the suite scores 30/30 within the wired 62/62 on the repaired tree (rework head, 2026-12-27); the rework's only edit adds the userPackCache name to the photos world's environment, assertions unchanged",
+   "issued": "2026-12-27 repair-plan-rework"
+  },
+  {
+   "id": "repair1347-acceptance-historical-r10",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/repair-acceptance.mjs": "0a9c2627f3b6364b2c5f5960d872311fd167f2ab2b8bd6ff7cc129c7010fc88d"
+   },
+   "mutation": "the current suite file copied unchanged into the pre-round tree (91b11428, Beta 1.346)",
+   "red": "the suite scores 7/30 on the pre-round tree: the round's machinery does not exist there",
+   "green": "the suite scores 30/30 within the wired 62/62 on the repaired tree (rework head, 2026-12-27); the rework's edits add environment names the extracted functions now reference (userPackCache, upCanon, upGetAll, readUserPacks), assertions unchanged",
+   "issued": "2026-12-27 repair-plan-rework"
+  },
+  {
+   "id": "repair1347-rework2-drive257-omega-mutation",
+   "check": "tests/browser/drive257.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive257.mjs": "a96858fb1dc5d3d1edddf2dc62e64ba5b667ba61292bea402553a663475cd270"
+   },
+   "mutation": "SHEET_OMEGA slowed 30 -> 8 in parts/app2.js (the sheet spring's rate constant), tree otherwise the rework-2 final tree, page re-assembled",
+   "red": "drive257 fails 15/17 in the throttle lane configuration: R-sheet and R-pace both red with sprung:true and offAt 367 vs the 320 bound - the redesigned perf-pinned checks convict a genuinely slow spring",
+   "green": "drive257 passes 17/17 in the lane configuration on the unmutated final tree, idle and under host CPU load (3/3 loaded runs)",
+   "issued": "2026-12-27 repair-plan-rework2"
+  },
+  {
+   "id": "repair1347-rework2-drive257-omega-mutation-r2",
+   "check": "tests/browser/drive257.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive257.mjs": "d92c0d40d6865581041af6b3f1ac7345649934476f0fe45add2ac1210de33645"
+   },
+   "mutation": "SHEET_OMEGA slowed 30 -> 8 in parts/app2.js (the sheet spring's rate constant), tree otherwise the rework-2 final tree, page re-assembled",
+   "red": "drive257 fails 15/17 in the throttle lane configuration: R-sheet and R-pace both red with sprung:true and offAt 367 vs the 320 bound - the redesigned perf-pinned checks convict a genuinely slow spring",
+   "green": "drive257 passes 17/17 in the lane configuration on the unmutated final tree, idle and under host CPU load (3/3 loaded runs)",
+   "issued": "2026-12-27 repair-plan-rework2"
+  },
+  {
+   "id": "repair1347-rework2-acceptance-covflush-mutation",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/repair-acceptance.mjs": "95c0e37e662f27c4f92037b5062f9297e1bef2fe5218b4907a0e740782bb091b"
+   },
+   "mutation": "the coverage-flush baseline adoption reverted in parts/app1.js (PERSIST.flush's aux arm restored to its pre-fix form: LS.cov written, slotBaseBoard untouched), suite otherwise the rework-2 final tree",
+   "red": "repair-acceptance scores 30 pass / 1 fail: R1.14 fails - after another session's note-only save, the recording session's own coverage flush makes its disjoint note edit refuse as a board conflict",
+   "green": "repair-acceptance passes 31/31 on the final tree: R1.14's disjoint edit merges and both sessions' edits survive",
+   "issued": "2026-12-27 repair-plan-rework2"
+  },
+  {
+   "id": "repair1347-rework2-acceptance-photoid-mutation",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/repair-acceptance.mjs": "ca513d63b7ac05b9cbed3a4c6e16df331251dd834276cc2c9ad8409dc7e14cfa"
+   },
+   "mutation": "the photo-id fix reverted in place: planRestorePhotos minting unchecked again, stageFreshPhoto removed, newPhotoId back to the per-tab counter alone",
+   "red": "P1.3 fails: 'the remap lands on a genuinely free id, not the colliding mint' (31 pass / 1 fail)",
+   "green": "32/32 pass with the fix restored",
+   "issued": "2026-12-27 repair-plan rework 2"
+  },
+  {
+   "id": "repair1347-rework2-drive253-poll-mutation",
+   "check": "tests/browser/drive253.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive253.mjs": "4f744736605f3a6a5a18420924fce2b744c75d8412d02f41482dd85d46cb4f16"
+   },
+   "mutation": "photoReclaimPass's file deletion stubbed out (phDel replaced with a resolved promise) in parts/app3.js, page re-assembled",
+   "red": "A11, C7d, C9 and B3 all red: the polled reads exhaust their windows with the files still present (37/41)",
+   "green": "41/41 twice on the restored tree; mutation reverted and parts/app3.js sha256-verified identical",
+   "issued": "2026-12-27 repair-plan rework 2"
+  },
+  {
+   "id": "repair1347-rework2-acceptance-photoid-mutation-r2",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/repair-acceptance.mjs": "8a4fd8db9dcbba503eb6a8370946ca50986ad0867097d904083f7fc18041f700"
+   },
+   "mutation": "re-observation on the final file (a comment trim only since r1): the photo-id fix reverted in place - planner minting unchecked, stageFreshPhoto removed, newPhotoId back to the per-tab counter",
+   "red": "P1.3 fails on the colliding mint (31 pass / 1 fail), observed on the identical case logic pre-trim",
+   "green": "32/32 pass on the final file",
+   "issued": "2026-12-27 repair-plan rework 2"
+  },
+  {
+   "id": "repair1347-rework2-drive253-poll-mutation-r2",
+   "check": "tests/browser/drive253.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive253.mjs": "531345a33e2b6f639fd2c20dab0db236438db6e9fe49781dc58cc21b4c26e603"
+   },
+   "mutation": "re-observation on the final file (the C7d snippet moved into a const for the line cap since r1; check logic unchanged): photoReclaimPass's file deletion stubbed out in parts/app3.js, page re-assembled",
+   "red": "A11, C7d, C9 and B3 red with files stranded (37/41), observed under the r1 pin",
+   "green": "41/41 on the final tree, twice, after the revert (app3 sha256-verified)",
+   "issued": "2026-12-27 repair-plan rework 2"
+  },
+  {
+   "id": "repair1347-rework2-acceptance-fallbackrev-mutation",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/repair-acceptance.mjs": "47298043e64df9d7d0eb1e0b5a5835d4f7e044e2179cae2409c4206e492ed946"
+   },
+   "mutation": "the fallback revision fix reverted: the acceptance routes world models the pre-fix fallback LS (LEGACY_KEYS with no rev adopted) against the pre-fix slotRevisionMoved key",
+   "red": "R1.15 fails: 'its own save does not read back as a foreign revision move' (32 pass / 1 fail)",
+   "green": "33/33 pass with loadRouteState adopting routeKeys(id).rev and slotRevisionMoved reading LS.rev",
+   "issued": "2026-12-27 repair-plan rework 2"
+  },
+  {
+   "id": "repair1347-rework2-acceptance-packproof-mutation",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/repair-acceptance.mjs": "a9cb52cce76284c9a47d85360ca1a06bde6b06ff330ed0401822620aaccba323"
+   },
+   "mutation": "the pack-proof fix reverted: migratePack trusting the persisted size map again (mappedAtStart), no packproof set, flag key back at packmig",
+   "red": "R3.2 fails: 'the unproven entry was assessed, found invalid and healed from the browsing cache' - migration reports ok and writes its flag over a size-mapped maintenance page (33 pass / 1 fail)",
+   "green": "34/34 pass with proof-based skips in migration and the weigh pass",
+   "issued": "2026-12-27 repair-plan rework 2"
+  },
+  {
+   "id": "repair1347-rework2-proof-audit03-env-r2",
+   "check": "tests/proof/proof-audit-03.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-audit-03.mjs": "230d6a76dd377aa67114e323f23cc3c44f8592b4ce8bba9fe9e56fe0746357c5"
+   },
+   "mutation": "migratePack's prune delete stubbed to a no-op in parts/app5.js (the proof's env worlds gained the packProofLoad/packProofSave/PACKPROOF_KEY stubs the proof-separated migration now requires)",
+   "red": "first scenario's deep-equal fails: the verified orphan survives the migration",
+   "green": "all scenarios pass on the restored tree (proofs 132/132); mutation reverted, parts/app5.js sha256-verified",
+   "issued": "2026-12-27 repair-plan rework 2"
+  },
+  {
+   "id": "repair1347-rework2-proof-c01-env-r2",
+   "check": "tests/proof/proof-pack-cache-c01.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-pack-cache-c01.mjs": "b5ec813e9cab153e728764c2faba197f762679edff5481a175197f51fb6ae742"
+   },
+   "mutation": "the Download press's prune gate dropped in parts/app4.js (pruneProven condition removed, prune runs unproven)",
+   "red": "4 FAIL lines: orphans outside the manifest are deleted on unproven registrations (legacy route, failed store read, stored route scenarios)",
+   "green": "all scenarios pass on the restored tree (proofs 132/132); mutation reverted, parts/app4.js sha256-verified",
+   "issued": "2026-12-27 repair-plan rework 2"
+  },
+  {
+   "id": "repair1347-rework2-proof-c01-env-r3",
+   "check": "tests/proof/proof-pack-cache-c01.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-pack-cache-c01.mjs": "405dc5055e4dc287d8bfbcfb3b236a38e660c1e612ca9de23969c1b9a7956a73"
+   },
+   "mutation": "re-observation after a comment trim on the final file: the Download press's prune gate dropped in parts/app4.js (pruneProven condition removed)",
+   "red": "4 FAIL lines: orphans outside the manifest deleted on unproven registrations (observed under the r2 pin on identical scenario logic)",
+   "green": "all scenarios pass on the final tree (proofs 132/132)",
+   "issued": "2026-12-27 repair-plan rework 2"
+  },
+  {
+   "id": "repair1347-rework2-acceptance-finishrev-mutation",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/repair-acceptance.mjs": "8010a84c02cca0b9c2dc433d9bcfbbaa05999404d81f5482f498b42331ffb54e"
+   },
+   "mutation": "finishRun's pre-transaction revision resolution removed (the transaction runs first again, as on head f1c26eee)",
+   "red": "R1.16 fails on 'the cleanup obligation is discharged by the trailing save' and R1.17 on 'the finish stops on the conflict' (34 pass / 2 fail)",
+   "green": "36/36 pass with the resolution restored; parts/app3.js sha256-verified after the revert",
+   "issued": "2026-12-27 repair-plan rework 2"
+  },
+  {
+   "id": "repair1347-rework2-acceptance-finishrev-mutation-r2",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/repair-acceptance.mjs": "6b99f85f3a2c5faa6456b4aec060448021228fc6722e94f7af198b205aa12868"
+   },
+   "mutation": "re-observation on the final file (line wraps only since r1): finishRun's pre-transaction revision resolution removed",
+   "red": "R1.16 and R1.17 fail on the cleanup-discharge and finish-stops assertions (observed under the r1 pin on identical case logic)",
+   "green": "36/36 pass on the final file",
+   "issued": "2026-12-27 repair-plan rework 2"
+  },
+  {
+   "id": "repair1347-rework2-drive123-heldproof-presence",
+   "check": "tests/browser/drive123.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive123.mjs": "25195c28a567253ee4690749bf091caaa7be71bc66768889ee68f237bf5a1f2d"
+   },
+   "mutation": "the weigh pass's held-proof set seeded from the persisted proof wholesale, so a deleted-but-proven entry counted as held and a partial pack's retry targeted nothing (the pre-fix shape, as shipped on head f1c26eee)",
+   "red": "CI run 52109767116 shard 7: A8d fails - the retry fetched all 897 instead of exactly the 4 deleted entries",
+   "green": "drive123 19/19 locally with held proof intersected with presence during the weigh; A8f's fixture now seeds proof for its held entries",
+   "issued": "2026-12-27 repair-plan rework 2"
+  },
+  {
+   "id": "repair1347-rework2-fixture-v2-bump",
+   "check": "tests/browser/selftest-offline-fixture.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/selftest-offline-fixture.mjs": "b3b60cb2b5b7926b65df63ee4787a5375a82dbb2573fdb7ebc05b5db4dee6211"
+   },
+   "mutation": "the frozen fixture held at contract v1 (fingerprint v1:897:mm56ak) while the generator produces contract v2",
+   "red": "selftest FAIL: fixture differs from the generator output (frozen v1:897:mm56ak, generated v2:897:mm56ak; the URL set identical)",
+   "green": "selftest PASS after the governed regeneration: the set diff is exactly the contract and fingerprint lines, all 897 URLs unchanged",
+   "issued": "2026-12-27 repair-plan rework 2"
+  },
+  {
+   "id": "repair1347-rework2-drive149-fingerprint-v2",
+   "check": "tests/browser/drive149.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/drive149.mjs": "14bb4590e0679016e9bc16d6079a77682c58a887beeac18f4e817f808b83bad5"
+   },
+   "mutation": "the historical tree at head f1c26eee: the app already minted v2 fingerprints while the frozen fixture still expected v1",
+   "red": "CI run 52109767116 shard 6: B3 fails - the manifest fingerprint reads v2:897:mm56ak against the v1 fixture",
+   "green": "drive149 21/21 locally after the contract v2 bump and fixture regeneration (the check compares against the fixture, never a hardcoded value)",
+   "issued": "2026-12-27 repair-plan rework 2"
+  },
+  {
+   "id": "repair1347-rework2-acceptance-leaseepoch-mutation",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/repair-acceptance.mjs": "beb1f528c17a09f09a15d1a29e6bed98540ee44d404c3454607e168ae91aa7e1"
+   },
+   "mutation": "the lease-epoch mechanism stripped from photoReclaimPass and the lease functions (takes and releases no longer move a counter the pass can check)",
+   "red": "P2.6 fails: 'the file whose reference committed mid-pass survives' - the pass deletes a file whose reference committed and whose lease released inside its proof window (36 pass / 1 fail)",
+   "green": "37/37 pass with the epoch guarding the scan, post-scan and per-deletion checks; parts/app3.js sha256-verified after the revert",
+   "issued": "2026-12-27 repair-plan rework 2"
+  },
+  {
+   "id": "repair1347-rework2-acceptance-partialsave-mutation",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/repair-acceptance.mjs": "882c9b61edd832dc93d51b46ea08a3bd0a15103383742b62fa82e9bb8cf8c76d"
+   },
+   "mutation": "saveAll's partial-failure baseline adoption removed (landed board fields no longer join slotBaseBoard on the failure returns)",
+   "red": "R1.18 fails: 'the retry merges: the board it meets is its own landed write, not a foreign change' (37 pass / 1 fail)",
+   "green": "38/38 pass with the adoption restored; parts/app1.js sha256-verified after the revert",
+   "issued": "2026-12-27 repair-plan rework 2"
+  },
+  {
+   "id": "repair1347-rework2-proof-audit03-env-r3",
+   "check": "tests/proof/proof-audit-03.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-audit-03.mjs": "8a80485ee01e638856b72104e477257ed946a7c9059bfba2a01ef80d81a66a67"
+   },
+   "mutation": "re-observation on the final file (three historical comment headings trimmed since r2): migratePack's prune delete stubbed to a no-op in parts/app5.js",
+   "red": "first scenario's deep-equal fails: the verified orphan survives the migration (observed on the final file)",
+   "green": "all scenarios pass on the restored tree; parts/app5.js sha256-verified",
+   "issued": "2026-12-27 repair-plan rework 2"
+  },
+  {
+   "id": "repair1347-rework2-acceptance-notesbaseline-mutation",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/repair-acceptance.mjs": "ea45e74d8b0eb3f853bf77e882db35c7242620a38a4766174ae8cacea724fe70"
+   },
+   "mutation": "the notes-baseline adoption removed from saveAll's failure exits (landed notes no longer join slotBaseNotes when a later field or the revision write fails)",
+   "red": "R1.19 fails: 'the retry merges: its own landed note is not a conflicting foreign edit' (38 pass / 1 fail; the case's first form, retrying through the editor, took the no-change shortcut and convicted nothing - corrected to call saveAll directly, as the finding's reproduction does)",
+   "green": "39/39 pass with the adoption restored; parts/app1.js sha256-verified after the revert",
+   "issued": "2026-12-27 repair-plan rework 2"
+  },
+  {
+   "id": "repair1347-rework2-acceptance-remapwalk-mutation",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/repair-acceptance.mjs": "d8776ae571aad6e12422f16e8f9031c748ff3fe175667429287956c5f8210e11"
+   },
+   "mutation": "the array branches of residentRefs and walkRefs un-braced again, restoring the dangling-else binding (the else binds to the inner if, so plain notes values are never walked)",
+   "red": "R3.3 fails: 'the imported live reference is remapped to its staged copy' (39 pass / 1 fail)",
+   "green": "40/40 pass with both branches braced; parts/app4.js sha256-verified after the revert",
+   "issued": "2026-12-27 repair-plan rework 2"
+  },
+  {
+   "id": "repair1347-rework2-acceptance-app5-pair-mutation",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/repair-acceptance.mjs": "578b0731454d6e72d379ff6ef62f25697b52180902ac1da1ffd28dc912f8481d"
+   },
+   "mutation": "the two app5 fixes reverted one at a time: (a) migratePack's verify exemption restored (an existing unusable entry passes when no browsing copy exists); (b) the pick flush gated on staleReload again instead of instance replacement alone",
+   "red": "R3.4 fails on 'the migration does not certify a pack holding an unusable entry' under (a); R1.20 fails on 'the buffered coverage landed in the slot before the reload' under (b) (41 pass / 1 fail each)",
+   "green": "42/42 pass with both fixes restored; parts/app5.js sha256-verified after the reverts",
+   "issued": "2026-12-27 repair-plan rework 2"
+  },
+  {
+   "id": "repair1347-rework2-acceptance-deleteguard-mutation",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/repair-acceptance.mjs": "39f919e044c5d3937713f89c5c801d7a0739d07fc7b335e693a71fa1cbe72ace"
+   },
+   "mutation": "the reclaim's deletion loop restored to the unguarded phDel (the epoch/lease guard judged only before the call, never inside the delete's own database wait)",
+   "red": "P2.7 fails: 'the deletion was refused by the in-transaction guard, so the file survives' (42 pass / 1 fail)",
+   "green": "43/43 pass with phDelGuarded judging the guard with the database in hand; parts/app3.js sha256-verified after the revert",
+   "issued": "2026-12-27 repair-plan rework 2"
+  },
+  {
+   "id": "repair1347-rework2-drive154-h1-poll-mutation",
+   "check": "tests/browser/drive154.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive154.mjs": "cc602876e22b736c2d6432916164b6f69d5aa0c9ceae5a88b726c43ed7dc206e"
+   },
+   "mutation": "deleteRoute's slot wipe skipped in parts/app5.js (the txDel loop emptied), page re-assembled",
+   "red": "H1 red with five neighbours (E5, F1, H2, H3, H6): the polled end-state never arrives when the wipe does not run (16/22)",
+   "green": "drive154 22/22 on the restored tree; mutation reverted and parts/app5.js sha256-verified identical",
+   "issued": "2026-12-27 repair-plan rework 2"
+  },
+  {
+   "id": "repair1347-rework2-drive154-h1-poll-mutation-r2",
+   "check": "tests/browser/drive154.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive154.mjs": "ac737e2661ad09c03b9c93c6cc0820b37efcd2d884502522edf673dbcdc53b98"
+   },
+   "mutation": "re-observation on the final file (a comment trim only since r1): deleteRoute's slot wipe skipped in parts/app5.js, page re-assembled",
+   "red": "H1 red with five neighbours (16/22), observed under the r1 pin on identical check logic",
+   "green": "drive154 22/22 on the final tree",
+   "issued": "2026-12-27 repair-plan rework 2"
+  },
+  {
+   "id": "repair1347-rework2-drive226-scrub-mutation",
+   "check": "tests/browser/drive226.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive226.mjs": "dabd6ff19e454c4c4e1017178329443d92d75463bf97b8150e7f4edcc41b729c"
+   },
+   "mutation": "the sheet transition duration cut from 420 ms to 200 ms in parts/head.html (--anim-dur), page re-assembled",
+   "red": "F2, F3 and F9 red: the scrubber reads the shortened duration and curve (dur 200) - the widened catch still convicts a real curve change (11/14)",
+   "green": "drive226 14/14 idle and under host CPU load on the restored tree; mutation reverted and parts/head.html sha256-verified identical",
+   "issued": "2026-12-27 repair-plan rework 2"
+  },
+  {
+   "id": "repair1347-rework2-acceptance-deleteguard-mutation-r2",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/repair-acceptance.mjs": "6544d26c7f5214d97ac52a71f0158da046e03437611d61d4551609a4bd526aec"
+   },
+   "mutation": "the production guard line removed from phTx in parts/create-packs.js (if (guard && !guard()) return UP_TX_FAILED) - the photos world now extracts the real phDelGuarded/phDelRun/phTx over a stubbed database opener, so the mutation is in the shipped code, not a fixture model",
+   "red": "P2.7 fails on 'the deletion was refused by the in-transaction guard, so the file survives', with two dependent cases (40 pass / 3 fail)",
+   "green": "43/43 pass with the guard restored; parts/create-packs.js sha256-verified identical to the pushed head after the revert",
+   "issued": "2026-12-27 repair-plan rework 2"
   }
  ]
 }

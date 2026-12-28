@@ -4,12 +4,12 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "4decf5833039eb956b8a0b90efd406654c3d95839877dff47629587448bfa002",
+  "subset_sha256": "7f0e3c7397d357f0d27c3561db2519dc44b1fbbbf8e16ace4393efbb0c905656",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "included": 2149
+   "included": 2220
   }
  },
  "checks": [
@@ -148,10 +148,10 @@
   {
    "added": "2026-11-19",
    "file": "tests/browser/fixtures/foreign-writes-census.json",
-   "fix": "Arch-2 (PR #132, merge 7f0d13b0; no version bump - the page stays Beta 1.248). The route board module: BOARD in parts/app1.js is the one owner of the board state (pieces, pieceTimes, doneSet, doneTimes, doneVia, coveredIdx) - capture, snapshot serialisation, restore, validateSnap (moved verbatim from app3, kept a top-level function), the journal-fallback revert, zeroing, emptying and the load segments. Callers in app3/app4/app5 go through the interface; the foreign-write census fell 58 -> 30 expressions (the 28 board sites outside app1 are gone). Proof: the round's old-vs-new round-trip harness (38/38 byte-identical) and tests/browser/selftest-board.mjs in CI. If a probe here fails, the module boundary has regressed - restore the shipped form. Re-pinned at Beta 1.271 (MENUS round): the census regenerated 30 -> 28 when the suggestion removal deleted app1 completeFinishCleanup's two foreign writes. Re-pinned at Beta 1.272 (arch-#2): the census regenerated 28 -> 26, the delta exactly the two history writes the HIST extraction retired (finishRun + unloadRouteToBoot). Re-pinned at Beta 1.277 (arch-#5): the census regenerated 22 -> 21, the delta exactly the run-transition owner move (three caller runStart writes become RUN.begin/RUN.end). Beta 1.286 repoint (issue #180): the Locate fix adjudicated one new foreign-write site (app5 loadRoute writes app3's gpsFromRun to clear the recording face on a switch to an idle route), census 21 -> 22 expressions. Re-pinned at Beta 1.312 (audit fixes Phase 2): the census regenerated 22 -> 24, the delta exactly the two adjudicated notesAside clears (finishRun in app3, unloadRouteToBoot in app5) added by the #268 finish-clear fix on PR #294.",
+   "fix": "Arch-2 (PR #132, merge 7f0d13b0; no version bump - the page stays Beta 1.248). The route board module: BOARD in parts/app1.js is the one owner of the board state (pieces, pieceTimes, doneSet, doneTimes, doneVia, coveredIdx) - capture, snapshot serialisation, restore, validateSnap (moved verbatim from app3, kept a top-level function), the journal-fallback revert, zeroing, emptying and the load segments. Callers in app3/app4/app5 go through the interface; the foreign-write census fell 58 -> 30 expressions (the 28 board sites outside app1 are gone). Proof: the round's old-vs-new round-trip harness (38/38 byte-identical) and tests/browser/selftest-board.mjs in CI. If a probe here fails, the module boundary has regressed - restore the shipped form. Re-pinned at Beta 1.271 (MENUS round): the census regenerated 30 -> 28 when the suggestion removal deleted app1 completeFinishCleanup's two foreign writes. Re-pinned at Beta 1.272 (arch-#2): the census regenerated 28 -> 26, the delta exactly the two history writes the HIST extraction retired (finishRun + unloadRouteToBoot). Re-pinned at Beta 1.277 (arch-#5): the census regenerated 22 -> 21, the delta exactly the run-transition owner move (three caller runStart writes become RUN.begin/RUN.end). Beta 1.286 repoint (issue #180): the Locate fix adjudicated one new foreign-write site (app5 loadRoute writes app3's gpsFromRun to clear the recording face on a switch to an idle route), census 21 -> 22 expressions. Re-pinned at Beta 1.312 (audit fixes Phase 2): the census regenerated 22 -> 24, the delta exactly the two adjudicated notesAside clears (finishRun in app3, unloadRouteToBoot in app5) added by the #268 finish-clear fix on PR #294. Re-pinned at Beta 1.347 (repair-plan rework 2): the census regenerated 24 -> 28, the delta exactly the four adjudicated photoReclaimPass sites (upStoreComplete x2, userPackCache x2 -> create.js): the reclaim pass performs the same full dual-store read as the owner's refreshPickerFromStore and writes both bindings in the owner's own pattern - a failed read revokes completeness, a landed read certifies it and rebuilds the cache with the legacy-wins merge, and the inventory-change arm moves cache and canon together; the owners scan enumerates userPackCache, so the cache must equal the inventory the pass proved. Adjudication recorded in the round's RECORD.md (REWORK 2, ITEM 2).",
    "fix_id": "arch2-board",
    "id": "arch2-board-census-30",
-   "pattern": "\"expressions\": 24",
+   "pattern": "\"expressions\": 28",
    "type": "grep_present"
   },
   {
@@ -553,10 +553,10 @@
   {
    "added": "2026-11-23",
    "file": "parts/app4.js",
-   "fix": "Architecture #8 (Beta 1.280): restoreBackup dispatches plan -> execute with NO intervening await of its own - a synchronously produced plan executes in the same tick, preserving the one-flow restore's suspension contract (it suspended only at the created-route store reads; the restore drives read the outcome toast synchronously). If this probe fails, check whether an unconditional await crept back into the doorway. Beta 1.324: the doorway gains the backup package's photo map as a second argument, threaded plan -> execute the same way; the same-tick contract is unchanged. Beta 1.344: the doorway gains the missing-photo count as a third argument, threaded the same way for the restore's drop report; the same-tick contract is unchanged.",
+   "fix": "Architecture #8 (Beta 1.280): restoreBackup dispatches plan -> execute with NO intervening await of its own - a synchronously produced plan executes in the same tick, preserving the one-flow restore's suspension contract (it suspended only at the created-route store reads; the restore drives read the outcome toast synchronously). If this probe fails, check whether an unconditional await crept back into the doorway. Beta 1.324: the doorway gains the backup package's photo map as a second argument, threaded plan -> execute the same way; the same-tick contract is unchanged. Beta 1.344: the doorway gains the missing-photo count as a third argument, threaded the same way for the restore's drop report; the same-tick contract is unchanged. Beta 1.347: the doorway gains the kept-photo count as a fourth argument, threaded the same way for the restore report; the same-tick contract is unchanged. Beta 1.347 (Codex round 8): the doorway gains the recovered-id set as a fifth argument, threaded the same way so execute can write those ids create-only; the same-tick contract is unchanged.",
    "fix_id": "arch8-restore-1280",
    "id": "arch8-restore-doorway",
-   "pattern": "function restoreBackup(parsed, photos, photoMissing) { const planned = /** @type {Promise<any>} */ (RESTORE.plan(parsed, photos || null, photoMissing || 0));",
+   "pattern": "function restoreBackup(parsed, photos, photoMissing, photoKept, recoveredIds, reusedPhotos) { const planned = /** @type {Promise<any>} */ (RESTORE.plan(parsed, photos || null, photoMissing || 0, photoKept || 0,",
    "type": "grep_present"
   },
   {
@@ -786,20 +786,11 @@
   },
   {
    "added": "2026-11-29",
-   "file": "parts/app4.js",
-   "fix": "Audit fixes Phase 2 (Data Guardian, Beta 1.312, 2026-11-29): #274 (Codex round-5 finding on PR #294) - a refresh replacement whose size cannot be read is stored unweighed and its previous size measurement is deleted in the same step, so the persisted map never describes a body it did not measure.",
-   "fix_id": "audit-fixes-phase-2",
-   "id": "audit-p2-274-unweighed-drops-measurement",
-   "pattern": "await packCache.put(u, res.clone()); packSizes.delete(href);",
-   "type": "grep_present"
-  },
-  {
-   "added": "2026-11-29",
    "file": "tests/browser/drive123.mjs",
-   "fix": "Audit fixes Phase 2 (Data Guardian, Beta 1.312, 2026-11-29): #274 - drive123 A8f pins the size-map press: 3 seeded cache entries, 2 mapped, exactly 1 blob weigh (observed 3 without the fix).",
+   "fix": "Audit fixes Phase 2 (Data Guardian, Beta 1.312, 2026-11-29): #274 - drive123 A8f pins the size-map press: 3 seeded cache entries, 2 mapped, exactly 1 blob weigh (observed 3 without the fix). Rework-2 pack-proof round (2026-12-27): the skip A8f pins is now proof-based, not size-based - the fixture seeds proof for its 2 held entries and the unproven third is the one body weighed.",
    "fix_id": "audit-fixes-phase-2",
    "id": "audit-p2-drive123-a8f",
-   "pattern": "A8f a press weighs only cache entries missing from the size map",
+   "pattern": "A8f a press weighs only cache entries without a usability proof",
    "type": "grep_present"
   },
   {
@@ -3385,9 +3376,9 @@
   {
    "added": "2026-11-04",
    "file": "parts/app1.js",
-   "fix": "A failed primary save arms the RETRY FLAG (primaryDirty) and flushAux retries it \u2014 without the flag, a transient full-storage moment silently desyncs memory from storage until the next save.",
+   "fix": "A failed primary save arms the RETRY FLAG (primaryDirty) and flushAux retries it \u2014 without the flag, a transient full-storage moment silently desyncs memory from storage until the next save. Rework-2 partial-save round (2026-12-27): the failure return gained the landed-field baseline adoption between the markDirty and the storeFail; the flag arming itself is unchanged.",
    "id": "beta-primary-retry-flag",
-   "pattern": "if (failedKey) { markDirty('primary'); return storeFail(failedKey, true); }",
+   "pattern": "if (failedKey) { markDirty('primary');",
    "type": "grep_present"
   },
   {
@@ -12065,9 +12056,9 @@
   {
    "added": "2026-11-04",
    "file": "tests/browser/e2e-offline.mjs",
-   "fix": "E6b censuses the downloaded pack against the FIXTURE SET exactly (Phase 5) \u2014 count-and-sample checks let a swapped file pass; set equality does not.",
+   "fix": "E6b censuses the downloaded pack against the FIXTURE SET exactly (Phase 5) \u2014 count-and-sample checks let a swapped file pass; set equality does not. Contract v2 (Beta 1.347): the set is unchanged; the check's contract reference follows the governed version bump.",
    "id": "phase5-e6b-census-vs-fixture",
-   "pattern": "E6b the downloaded pack equals the Offline Contract v1 fixture set exactly",
+   "pattern": "E6b the downloaded pack equals the Offline Contract v2 fixture set exactly",
    "type": "grep_present"
   },
   {
@@ -12106,9 +12097,9 @@
   {
    "added": "2026-11-04",
    "file": "docs/OFFLINE-CONTRACT.md",
-   "fix": "The Offline Contract document pins the pack fingerprint (v1:897:mm56ak) \u2014 the contract is a document AND a fixture; the doc drifting from the fixture is how '897' quietly becomes folklore.",
+   "fix": "The Offline Contract document pins the pack fingerprint (v2:897:mm56ak since the governed contract v2 bump in Beta 1.347, which retired pre-proof flags; v1:897:mm56ak before it) - the contract is a document AND a fixture; the doc drifting from the fixture is how '897' quietly becomes folklore.",
    "id": "phase5-offline-contract-doc",
-   "pattern": "v1:897:mm56ak",
+   "pattern": "v2:897:mm56ak",
    "type": "grep_present"
   },
   {
@@ -16789,10 +16780,10 @@
     "arch5-census-rekey"
    ],
    "file": "tests/browser/fixtures/foreign-writes-census.json",
-   "fix": "Beta 1.148 (Tranche 5, A4): the foreign-writes census pin was deliberately regenerated (analyzer --write) after the A4 conversion removed exactly the 16 converted app4 sites (13 resetSwitchSession writes + 3 swallowClickUntil writes) and nothing else moved - 68 expressions / 32 lines -> 52 expressions / 21 lines. Beta 1.170 repoint: Beta 1.169 (B-11) deliberately raised the census 52 -> 53 (one new adjudicated write: app1's completeFinishCleanup also rebinds app3's sugQueue); the pin follows the current deliberate total. Re-pinned 2026-11-16 (Monday prune): the census regenerated 53 -> 55 -> 57 across documented landings (fixture header records the history); count followed. Rolled by the parent post-Arch-1 (registry-pin-rolls-arch1): the app4 split surfaced one genuine cross-part write (app5.js:116 storagePersist), moving the census 57 -> 58 expressions (25 lines); pattern re-pinned to the regenerated census. Arch-5 note (2026-11-19, PR #126): the census sites were re-keyed from line numbers to enclosing function + target + occurrence within the function; the totals are unchanged (58 expressions), so this pin stands as-is - the re-key is exactly the change that stops this probe needing a roll on every line-shifting round. Arch-2 repin (2026-11-19, PR #132): the census was deliberately regenerated (analyzer --write) after the board-module consolidation removed exactly the 28 board-binding sites outside app1 (58 -> 30 expressions); every removed site is explained by the round's census table and the remaining 30 are non-board bindings. The A4 history above stands. Re-pinned at Beta 1.271 (MENUS round): the census regenerated again (30 -> 28) when the suggestion removal deleted app1 completeFinishCleanup's two foreign writes (suggested, sugQueue). Re-pinned at Beta 1.272 (arch-#2): the census regenerated 28 -> 26, the delta exactly the two history writes the HIST extraction retired (finishRun + unloadRouteToBoot). Re-pinned at Beta 1.277 (arch-#5): the census regenerated 22 -> 21 when the run transitions moved into RUN - the three caller-side runStart writes (startClean, cancelStart, finishRun) became the owner's two (begin, end); member/storage/IDB totals unchanged. Beta 1.286 repoint (issue #180): the Locate fix adjudicated one new foreign-write site (app5 loadRoute writes app3's gpsFromRun to clear the recording face on a switch to an idle route), census 21 -> 22 expressions. Re-pinned at Beta 1.312 (audit fixes Phase 2): the census regenerated 22 -> 24, the delta exactly the two adjudicated notesAside clears (finishRun in app3, unloadRouteToBoot in app5) added by the #268 finish-clear fix on PR #294.",
+   "fix": "Beta 1.148 (Tranche 5, A4): the foreign-writes census pin was deliberately regenerated (analyzer --write) after the A4 conversion removed exactly the 16 converted app4 sites (13 resetSwitchSession writes + 3 swallowClickUntil writes) and nothing else moved - 68 expressions / 32 lines -> 52 expressions / 21 lines. Beta 1.170 repoint: Beta 1.169 (B-11) deliberately raised the census 52 -> 53 (one new adjudicated write: app1's completeFinishCleanup also rebinds app3's sugQueue); the pin follows the current deliberate total. Re-pinned 2026-11-16 (Monday prune): the census regenerated 53 -> 55 -> 57 across documented landings (fixture header records the history); count followed. Rolled by the parent post-Arch-1 (registry-pin-rolls-arch1): the app4 split surfaced one genuine cross-part write (app5.js:116 storagePersist), moving the census 57 -> 58 expressions (25 lines); pattern re-pinned to the regenerated census. Arch-5 note (2026-11-19, PR #126): the census sites were re-keyed from line numbers to enclosing function + target + occurrence within the function; the totals are unchanged (58 expressions), so this pin stands as-is - the re-key is exactly the change that stops this probe needing a roll on every line-shifting round. Arch-2 repin (2026-11-19, PR #132): the census was deliberately regenerated (analyzer --write) after the board-module consolidation removed exactly the 28 board-binding sites outside app1 (58 -> 30 expressions); every removed site is explained by the round's census table and the remaining 30 are non-board bindings. The A4 history above stands. Re-pinned at Beta 1.271 (MENUS round): the census regenerated again (30 -> 28) when the suggestion removal deleted app1 completeFinishCleanup's two foreign writes (suggested, sugQueue). Re-pinned at Beta 1.272 (arch-#2): the census regenerated 28 -> 26, the delta exactly the two history writes the HIST extraction retired (finishRun + unloadRouteToBoot). Re-pinned at Beta 1.277 (arch-#5): the census regenerated 22 -> 21 when the run transitions moved into RUN - the three caller-side runStart writes (startClean, cancelStart, finishRun) became the owner's two (begin, end); member/storage/IDB totals unchanged. Beta 1.286 repoint (issue #180): the Locate fix adjudicated one new foreign-write site (app5 loadRoute writes app3's gpsFromRun to clear the recording face on a switch to an idle route), census 21 -> 22 expressions. Re-pinned at Beta 1.312 (audit fixes Phase 2): the census regenerated 22 -> 24, the delta exactly the two adjudicated notesAside clears (finishRun in app3, unloadRouteToBoot in app5) added by the #268 finish-clear fix on PR #294. Re-pinned at Beta 1.347 (repair-plan rework 2): the census regenerated 24 -> 28, the delta exactly the four adjudicated photoReclaimPass sites (upStoreComplete x2, userPackCache x2 -> create.js): the reclaim pass performs the same full dual-store read as the owner's refreshPickerFromStore and writes both bindings in the owner's own pattern - a failed read revokes completeness, a landed read certifies it and rebuilds the cache with the legacy-wins merge, and the inventory-change arm moves cache and canon together; the owners scan enumerates userPackCache, so the cache must equal the inventory the pass proved. Adjudication recorded in the round's RECORD.md (REWORK 2, ITEM 2).",
    "fix_id": "tranche5-a4-reset-hooks",
    "id": "tranche5-a4-census-repin",
-   "pattern": "\"expressions\": 24,",
+   "pattern": "\"expressions\": 28,",
    "type": "grep_present"
   },
   {
@@ -18693,15 +18684,6 @@
    "file": "parts/app3.js",
    "fix": "Beta 1.343 GPS recovery (PR: feature/gps-recovery-segments, 2026-12-21): after weak (over-accuracy) fixes during a run, a distant (>75 m) reacquisition is held as a candidate and needs a second independently-timed good fix near it before anything records; on confirmation a durable segment boundary is committed via saveSess(sec) first (a failed write drops the fix). Recovery state clears on run mismatch and on a route switch (RUN.switchReset). Pinned by tests/proof/proof-audit-04.mjs (incl. cross-run, route-switch and cancelStart checks, each mutation-staged) and tests/browser/selftest-gps-package.mjs S7/S8. If a probe here fails, the round has regressed - restore the shipped form.",
    "fix_id": "gps-recovery-1343",
-   "id": "gps-recovery-candidate-hold",
-   "pattern": "recovery.candidate = ll;",
-   "type": "grep_present"
-  },
-  {
-   "added": "2026-12-21",
-   "file": "parts/app3.js",
-   "fix": "Beta 1.343 GPS recovery (PR: feature/gps-recovery-segments, 2026-12-21): after weak (over-accuracy) fixes during a run, a distant (>75 m) reacquisition is held as a candidate and needs a second independently-timed good fix near it before anything records; on confirmation a durable segment boundary is committed via saveSess(sec) first (a failed write drops the fix). Recovery state clears on run mismatch and on a route switch (RUN.switchReset). Pinned by tests/proof/proof-audit-04.mjs (incl. cross-run, route-switch and cancelStart checks, each mutation-staged) and tests/browser/selftest-gps-package.mjs S7/S8. If a probe here fails, the round has regressed - restore the shipped form.",
-   "fix_id": "gps-recovery-1343",
    "id": "gps-recovery-boundary-commit",
    "pattern": "if (!saveSess(sec).ok) return;",
    "type": "grep_present"
@@ -18713,15 +18695,6 @@
    "fix_id": "gps-recovery-1343",
    "id": "gps-recovery-savesess-transactional",
    "pattern": "function saveSess(boundary) {",
-   "type": "grep_present"
-  },
-  {
-   "added": "2026-12-21",
-   "file": "parts/app3.js",
-   "fix": "Beta 1.343 GPS recovery (PR: feature/gps-recovery-segments, 2026-12-21): after weak (over-accuracy) fixes during a run, a distant (>75 m) reacquisition is held as a candidate and needs a second independently-timed good fix near it before anything records; on confirmation a durable segment boundary is committed via saveSess(sec) first (a failed write drops the fix). Recovery state clears on run mismatch and on a route switch (RUN.switchReset). Pinned by tests/proof/proof-audit-04.mjs (incl. cross-run, route-switch and cancelStart checks, each mutation-staged) and tests/browser/selftest-gps-package.mjs S7/S8. If a probe here fails, the round has regressed - restore the shipped form.",
-   "fix_id": "gps-recovery-1343",
-   "id": "gps-recovery-switch-clear",
-   "pattern": "recovery = null; // a pending GPS recovery candidate belongs to the outgoing route's session",
    "type": "grep_present"
   },
   {
@@ -18807,10 +18780,10 @@
   {
    "added": "2026-12-23",
    "file": "parts/create-packs.js",
-   "fix": "Beta 1.344 (1.342 assessment F1): on a delete disagreement (changed or unverified) the picker reloads the authoritative list from the store instead of trusting the stale row - refreshPickerFromStore is that reload.",
+   "fix": "Beta 1.344 (1.342 assessment F1): on a delete disagreement (changed or unverified) the picker reloads the authoritative list from the store instead of trusting the stale row - refreshPickerFromStore is that reload. Beta 1.347 rework: the signature gained keepUnknown - the boot sweep's call passes true so the sweep only ADDS stored routes and never seats out an in-memory-only pack (drive149 S5); delete disagreements keep the full re-sync.",
    "fix_id": "assessment-fixes-1344",
    "id": "assess1344-picker-refresh",
-   "pattern": "async function refreshPickerFromStore()",
+   "pattern": "async function refreshPickerFromStore(keepUnknown)",
    "type": "grep_present"
   },
   {
@@ -18820,15 +18793,6 @@
    "fix_id": "assessment-fixes-1344",
    "id": "assess1344-photo-delete-save-first",
    "pattern": "if (before.length) notes[n] = before; else delete notes[n];",
-   "type": "grep_present"
-  },
-  {
-   "added": "2026-12-23",
-   "file": "parts/app3.js",
-   "fix": "Beta 1.344 (1.342 assessment F3 residual): a GPS reacquisition candidate is confirmed only by a fix measured at least GPS_CONFIRM_MS (1000) after it - one measurement delivered twice (stamps 1 ms apart) stays pending and earns no coverage or distance.",
-   "fix_id": "assessment-fixes-1344",
-   "id": "assess1344-gps-confirm-margin",
-   "pattern": "pending = stamp - recovery.at < GPS_CONFIRM_MS;",
    "type": "grep_present"
   },
   {
@@ -18960,10 +18924,10 @@
   {
    "added": "2026-12-24",
    "file": "parts/app5.js",
-   "fix": "Beta 1.345 (R1): loadRoute's same-id early return consults the generation fence, so reselecting a replaced route loads the current instance.",
+   "fix": "Beta 1.345 (R1): loadRoute's same-id early return consults the generation fence, so reselecting a replaced route loads the current instance. Rework-2 pick-flush round (2026-12-27): the guard is factored through sameRoute/instanceStale so the flush below can key on instance replacement alone; the fence consult itself is unchanged.",
    "fix_id": "assessment-fixes-1345",
    "id": "assess1345-loadroute-fence",
-   "pattern": "activeRoute.id === id && !staleReload) return;",
+   "pattern": "sameRoute && !staleReload) return;",
    "type": "grep_present"
   },
   {
@@ -18996,24 +18960,6 @@
   {
    "added": "2026-12-24",
    "file": "parts/app3.js",
-   "fix": "Beta 1.345 (G1): a far fix after a silent gap, on a non-advancing stamp, or faster than travel allows arms recovery and must confirm before recording. The anchor is the last trusted raw fix (the recorded end only when no trusted fix exists this session): the first form anchored on the smoothed recorded end, whose filter lag grows during steady travel until genuine marches armed it themselves (the drive133/drive168 CI failures).",
-   "fix_id": "assessment-fixes-1345",
-   "id": "assess1345-gps-suspect-rule",
-   "pattern": "recovery = { run: runStart, origin: anchor, at: 0 };",
-   "type": "grep_present"
-  },
-  {
-   "added": "2026-12-24",
-   "file": "parts/app3.js",
-   "fix": "Beta 1.345 (G1): weak-fix recovery arming runs before the 10 s display-suppression return, so a suppressed weak fix still records the uncertainty.",
-   "fix_id": "assessment-fixes-1345",
-   "id": "assess1345-gps-arming-above-suppression",
-   "pattern": "if (acc > GPS_ACCURACY_M && recording) { // a weak fix arms recovery even when the display suppression below drops the fix",
-   "type": "grep_present"
-  },
-  {
-   "added": "2026-12-24",
-   "file": "parts/app3.js",
    "fix": "Beta 1.345 (P1): a failed photo delete re-persists the restored reference before reporting, so the stored notes and memory agree the photo stays.",
    "fix_id": "assessment-fixes-1345",
    "id": "assess1345-photo-delete-resave",
@@ -19031,38 +18977,11 @@
   },
   {
    "added": "2026-12-24",
-   "file": "parts/app3.js",
-   "fix": "Beta 1.345 (P2): the live photo delete reclaims the bytes only when the reference census reaches zero for that id.",
-   "fix_id": "assessment-fixes-1345",
-   "id": "assess1345-photo-live-refcount",
-   "pattern": "if (!allPhotoIds().has(id)) await phDel(id)",
-   "type": "grep_present"
-  },
-  {
-   "added": "2026-12-24",
    "file": "parts/app4.js",
    "fix": "Beta 1.345 (O1): the HTML judge for cached bodies - declared type first, then the body's own opening bytes; an empty body is a valid empty tile.",
    "fix_id": "assessment-fixes-1345",
    "id": "assess1345-offline-body-is-html",
    "pattern": "async function bodyIsHtml(",
-   "type": "grep_present"
-  },
-  {
-   "added": "2026-12-24",
-   "file": "parts/app4.js",
-   "fix": "Beta 1.345 (O1): packState's census excludes HTML bodies from the verified set and the byte sum - a maintenance page never certifies as a downloaded map.",
-   "fix_id": "assessment-fixes-1345",
-   "id": "assess1345-offline-census-html",
-   "pattern": "if (await bodyIsHtml(blob)) continue;",
-   "type": "grep_present"
-  },
-  {
-   "added": "2026-12-24",
-   "file": "parts/app4.js",
-   "fix": "Beta 1.345 (O1): the preload write path refuses to store a text/html response, so a maintenance page never replaces a usable cached file.",
-   "fix_id": "assessment-fixes-1345",
-   "id": "assess1345-offline-prefetch-html",
-   "pattern": "const htmlRes = !!res && /text\\/html/i.test(",
    "type": "grep_present"
   },
   {
@@ -19076,47 +18995,20 @@
   },
   {
    "added": "2026-12-24",
-   "file": "parts/app4.js",
-   "fix": "Beta 1.345 (B1): the restore's missing count uses the export side's judgement - unreadable and empty local copies count as missing and are reported.",
-   "fix_id": "assessment-fixes-1345",
-   "id": "assess1345-restore-missing-count",
-   "pattern": "if (!photoRecordUsable(local)) photoMissing++;",
-   "type": "grep_present"
-  },
-  {
-   "added": "2026-12-24",
-   "file": "parts/app3.js",
-   "fix": "Beta 1.345 (R1): setNoteText quarantines a stale session's refused edit into the draft store at the moment the fence refuses it; a refused empty edit clears the street's quarantined draft instead, so discarded text never resurrects (Codex rework round, 2026-12-24).",
-   "fix_id": "assessment-fixes-1345",
-   "id": "assess1345-note-draft-quarantine",
-   "pattern": "else if (activeRoute && activeInstanceStale()) {",
-   "type": "grep_present"
-  },
-  {
-   "id": "assess1345-picker-row-reaches-loadroute",
    "file": "parts/app2.js",
-   "pattern": "if ($('routeMenu').classList.contains('tab')) { closeRouteMenu(); loadRoute(id); }",
    "fix": "Beta 1.345 (R1, Codex round on PR #384): the route-row pick reaches loadRoute for every id; loadRoute's own fence refuses a same-instance pick and reloads a stale one - a caller-side same-id skip made the reload branch unreachable from the picker.",
-   "type": "grep_present",
-   "added": "2026-12-24",
-   "fix_id": "assessment-fixes-1345"
+   "fix_id": "assessment-fixes-1345",
+   "id": "assess1345-picker-row-reaches-loadroute",
+   "pattern": "if ($('routeMenu').classList.contains('tab')) { closeRouteMenu(); loadRoute(id); }",
+   "type": "grep_present"
   },
   {
    "added": "2026-12-24",
    "file": "parts/app5.js",
-   "fix": "Beta 1.345 (R1, Codex round 2 on PR #384): a stale same-id reload skips the outgoing PERSIST.flush - the pending trail/session/coverage writes belong to the superseded instance and must not land over the replacement instance records it is about to load.",
+   "fix": "Beta 1.345 (R1, Codex round 2 on PR #384): a stale same-id reload skips the outgoing PERSIST.flush - the pending trail/session/coverage writes belong to the superseded instance and must not land over the replacement instance records it is about to load. Refined by rework 2 (Codex P2 on 5987b81e): the skip now keys on instance replacement alone - a mere revision move (another tab's disjoint save) flushes first, since the pending recording belongs to this same instance and the reload's flag clearing was discarding it.",
    "fix_id": "assessment-fixes-1345",
    "id": "assess1345-stale-reload-skips-flush",
-   "pattern": "if (!staleReload) PERSIST.flush(true);",
-   "type": "grep_present"
-  },
-  {
-   "added": "2026-12-24",
-   "file": "parts/app3.js",
-   "fix": "Beta 1.345 (G1 rework): the suspect-reacquisition test anchors on lastGood, the last trusted raw fix, falling back to the recorded end for a restored run with no trusted fix this session; dtMs reads the anchor's own measurement stamp.",
-   "fix_id": "assessment-fixes-1345",
-   "id": "assess1345-gps-suspect-anchor",
-   "pattern": "const anchor = lastGood ? lastGood.ll : RUNDIST.cur.end;",
+   "pattern": "if (!instanceStale) PERSIST.flush(true);",
    "type": "grep_present"
   },
   {
@@ -19126,15 +19018,6 @@
    "fix_id": "assessment-fixes-1345",
    "id": "assess1345-drive184-generation-r2",
    "pattern": "if (typeof gy !== 'string' || gy === '' || gy === gx) return false;",
-   "type": "grep_present"
-  },
-  {
-   "added": "2026-12-24",
-   "file": "parts/app3.js",
-   "fix": "Beta 1.345 (R1): inside the stale branch the stash is conditional on text - non-empty stashes, empty clears - so the quarantine always mirrors the user's latest edit.",
-   "fix_id": "assessment-fixes-1345",
-   "id": "assess1345-note-draft-empty-clear",
-   "pattern": "if (t) stashStaleNoteDraft(",
    "type": "grep_present"
   },
   {
@@ -19234,6 +19117,761 @@
    "fix_id": "ci-determinism-1346",
    "id": "determinism-anim-clock-shared",
    "pattern": "scrubTransition",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-26",
+   "file": "parts/app4.js",
+   "fix": "Beta 1.347 (B1): the restore decides every photo before any record moves - usable incoming bytes stage under fresh ids, valid local bytes are never replaced, and every anomaly is counted for disclosure.",
+   "fix_id": "repair-plan-1347",
+   "id": "repair1347-restore-photo-plan",
+   "pattern": "async function planRestorePhotos(",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-26",
+   "file": "parts/app4.js",
+   "fix": "Beta 1.347 (B1): an incoming backup member counts as usable only when it is non-empty AND decodes as a picture on this device - a filename or a byte count alone proves nothing.",
+   "fix_id": "repair-plan-1347",
+   "id": "repair1347-restore-photo-decode",
+   "pattern": "async function photoBlobUsable(",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-26",
+   "file": "parts/app4.js",
+   "fix": "Beta 1.347 (B1): when a photo cannot be restored as-is, the restore waits on the decision pop-up before committing, and the single-flight flag is held across the wait.",
+   "fix_id": "repair-plan-1347",
+   "id": "repair1347-restore-disclosure",
+   "pattern": "pendingRestoreConfirm = true;",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-26",
+   "file": "parts/app4.js",
+   "fix": "Beta 1.347 (B1): staged photos land before any record write in RESTORE.execute; a failed photo save aborts the restore with nothing changed.",
+   "fix_id": "repair-plan-1347",
+   "id": "repair1347-restore-photos-first",
+   "pattern": "if (plan.photos && plan.photos.size) {",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-26",
+   "file": "parts/create-packs.js",
+   "fix": "Beta 1.347 (R1): the instance witness - a durable per-route generation record that survives in the store, so a stale tab detects a replacement it never refreshed to.",
+   "fix_id": "repair-plan-1347",
+   "id": "repair1347-instreg-witness",
+   "pattern": "const INSTREG_KEY = 'snowroute.v2.instreg';",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-26",
+   "file": "parts/app1.js",
+   "fix": "Beta 1.347 (R1): PERSIST.flush is fenced by instance ownership - a superseded instance\u2019s buffered writes never land on the replacement, on any flush trigger.",
+   "fix_id": "repair-plan-1347",
+   "id": "repair1347-flush-instance-fence",
+   "pattern": "if (activeInstanceStale()) return; // a superseded instance's buffered writes never land on the replacement, on any flush",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-26",
+   "file": "parts/app1.js",
+   "fix": "Beta 1.347 (R1): HIST.save is fenced by instance ownership like every other durable writer.",
+   "fix_id": "repair-plan-1347",
+   "id": "repair1347-hist-instance-fence",
+   "pattern": "if (activeInstanceStale()) return false; // history is a durable writer too: a superseded instance's archive never lands on the replacement",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-26",
+   "file": "parts/app1.js",
+   "fix": "Beta 1.347 (R1): every route slot carries a revision counter beside the generation, so same-generation writes from two sessions are detected instead of silently overwriting.",
+   "fix_id": "repair-plan-1347",
+   "id": "repair1347-slot-revision-key",
+   "pattern": "rev: p + 'v5.rev'",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-26",
+   "file": "parts/create-packs.js",
+   "fix": "Beta 1.347 (R1): a quarantined note draft is a record carrying its generation, so recovery can tell a stale draft from a current one. This probe replaces assess1345-note-draft-quarantine and assess1345-note-draft-empty-clear, whose contract (an emptied edit clears the draft) 1.347 deliberately supersedes: a landed save and an emptied edit both leave the draft for explicit recovery.",
+   "fix_id": "repair-plan-1347",
+   "id": "repair1347-draft-generation-tag",
+   "pattern": "= { text: txt, gen, at: Date.now() };",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-26",
+   "file": "parts/app3.js",
+   "fix": "Beta 1.347 (R1): the editor shows the saved note by default and offers a stale draft only as an explicit recovery row - never seated, never committed by open or blur.",
+   "fix_id": "repair-plan-1347",
+   "id": "repair1347-draft-recovery-builder",
+   "pattern": "function buildDraftRecovery(",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-26",
+   "file": "parts/app5.js",
+   "fix": "Beta 1.347 (R2): deleteRoute re-verifies ownership immediately before the slot wipe - a replacement arriving in the post-removal window survives with definition and data.",
+   "fix_id": "repair-plan-1347",
+   "id": "repair1347-delete-final-recheck",
+   "pattern": "if (shadowDiffers || (storedNow && packInstanceDiffers(id, pack, storedNow))) { await refreshPickerFromStore(); showBanner('Route not deleted', 'A newer copy of this route was saved'); return; }",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-26",
+   "file": "parts/app5.js",
+   "fix": "Beta 1.347 (R2): a completed delete removes the route from the instance witness; a later recreation announces its own generation.",
+   "fix_id": "repair-plan-1347",
+   "id": "repair1347-delete-instreg-forget",
+   "pattern": "instRegForget(id); // the deleted instance leaves the witness: a later recreation announces its own generation",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-26",
+   "file": "parts/app3.js",
+   "fix": "Beta 1.347 (P1): photo deletions carry a durable operation record, written before the multi-store delete begins and reconciled at startup.",
+   "fix_id": "repair-plan-1347",
+   "id": "repair1347-photo-ops-key",
+   "pattern": "const PHOTO_OPS_KEY = 'snowroute.v2.photoops';",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-26",
+   "file": "parts/app3.js",
+   "fix": "Beta 1.347 (P1): if the operation record cannot be persisted, the photo removal never begins.",
+   "fix_id": "repair-plan-1347",
+   "id": "repair1347-photo-op-gate",
+   "pattern": "if (!photoOpBegin(op)) { showBanner('Delete not saved', 'The photo stays until the delete can be recorded'); return; }",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-26",
+   "file": "parts/create-packs.js",
+   "fix": "Beta 1.347 (P1/P2): the boot sweep reconciles pending photo operations first, then judges every stored file against the global ownership proof.",
+   "fix_id": "repair-plan-1347",
+   "id": "repair1347-photo-sweep-boot",
+   "pattern": "window.__userPacksReady.then(() => { setTimeout(() => { runPhotoReclaim(true); }, 8000); });",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-26",
+   "file": "parts/app3.js",
+   "fix": "Beta 1.347 (P2): an incomplete or corrupt ownership read defers all photo cleanup - nothing is deleted on partial evidence.",
+   "fix_id": "repair-plan-1347",
+   "id": "repair1347-photo-scan-defer",
+   "pattern": "if (!owners) return; // an incomplete scan defers everything: nothing is deleted on partial evidence",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-26",
+   "file": "parts/app3.js",
+   "fix": "Beta 1.347 (G1): the recording filter is fed only by committed fixes, separately from the display filter - a rejected point can never leak into a recorded one. This probe and the two below replace the 1.345 recovery-variable probes (assess1345-gps-suspect-rule, assess1345-gps-suspect-anchor, assess1345-gps-arming-above-suppression), whose mechanism 1.347 rebuilds.",
+   "fix_id": "repair-plan-1347",
+   "id": "repair1347-gps-recording-filter",
+   "pattern": "let kfRec = null;",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-26",
+   "file": "parts/app3.js",
+   "fix": "Beta 1.347 (G1): a displaced fix becomes a pending candidate that earns nothing until an independent later fix confirms it; a return to the committed anchor cancels it.",
+   "fix_id": "repair-plan-1347",
+   "id": "repair1347-gps-candidate",
+   "pattern": "let recCand = ",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-26",
+   "file": "parts/app3.js",
+   "fix": "Beta 1.347 (G1): pending GPS evidence clears whole at Finish, cancel, switch and stop boundaries.",
+   "fix_id": "repair-plan-1347",
+   "id": "repair1347-gps-reset",
+   "pattern": "function gpsRecReset()",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-26",
+   "file": "parts/app4.js",
+   "fix": "Beta 1.347 (O1): one resource assessment (usable / invalid / unreadable) shared by download targeting, the write path, post-write verification, Status and migration; declared or sniffed HTML is invalid regardless of label. This probe replaces assess1345-offline-prefetch-html and assess1345-offline-census-html, whose split judges it unifies.",
+   "fix_id": "repair-plan-1347",
+   "id": "repair1347-offline-assessment",
+   "pattern": "async function assessPackBody(",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-26",
+   "file": "parts/app4.js",
+   "fix": "Beta 1.347 (O1): the download completion line counts a file as refreshed only when its fresh body actually landed this press - a failed refresh of a retained file is never reported as a refresh.",
+   "fix_id": "repair-plan-1347",
+   "id": "repair1347-offline-refreshed-count",
+   "pattern": "fetchedOk.add(href);",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-26",
+   "file": "src/sw.js",
+   "fix": "Beta 1.347 (O1): the service worker serves a pack entry only when it is not declared HTML (and, for JSON entries, does not sniff as HTML) - a maintenance page in the pack never serves as map data.",
+   "fix_id": "repair-plan-1347",
+   "id": "repair1347-sw-html-guard",
+   "pattern": "if (!ct.includes('text/html')) {",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-27",
+   "file": "parts/app4.js",
+   "fix": "Beta 1.347 rework (CI 52067644752): RESTORE.execute's scope check is a synchronous predicate - the abort is awaited only when the scope actually moved. Two unconditional awaits had deferred a photo-less restore's commit (and its drop-report banner) out of the tick it started in, breaking drive169's fence read and the drive145/drive136 same-task banner reads; the baseline committed in-tick.",
+   "fix_id": "repair-plan-1347-rework",
+   "id": "repair1347-rework-restore-sametick",
+   "pattern": "const scopeMoved = () => SCOPE.some(k => rawRead(k) !== snap[k]);",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-27",
+   "file": "parts/app3.js",
+   "fix": "Beta 1.347 rework: a photo delete runs the global ownership scan as part of the delete itself (after queueing and op end), so eligibility proven at delete time reclaims at delete time - the deferred design left files for a boot sweep drive253 never waits for.",
+   "fix_id": "repair-plan-1347-rework",
+   "id": "repair1347-rework-delete-runs-reclaim",
+   "pattern": "await runPhotoReclaim(); // the scan runs as part of this delete",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-27",
+   "file": "parts/app3.js",
+   "fix": "Beta 1.347 rework: the reclaimer issues each proven deletion as its lease check passes, then awaits them together (Promise.all over the issued phDel calls). Sequentially awaited deletions let a later read slip between them and judge a half-reclaimed store (drive253 C9 read size=2 mid-loop); a bare burst broke acceptance P2.5, whose lease hook lands inside the first phDel call - the per-issuance lease check is what stops the rest. Rework-2 delete-guard round (2026-12-27): the issued calls are now phDelGuarded - each deletion re-judges the lease/epoch guard inside its own database wait; the burst issuance itself is unchanged.",
+   "fix_id": "repair-plan-1347-rework",
+   "id": "repair1347-rework-reclaim-burst",
+   "pattern": "pending.push(phDelGuarded(id, deleteClear));",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-27",
+   "file": "parts/app3.js",
+   "fix": "Beta 1.347 rework: the clean-delete handler triggers the ownership scan after queueing the entry's photo refs, so a deleted clean's files settle within the delete flow (drive253 C9), judged by the same global proof.",
+   "fix_id": "repair-plan-1347-rework",
+   "id": "repair1347-rework-clean-delete-reclaim",
+   "pattern": "}); runPhotoReclaim(); }",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-27",
+   "file": "parts/create-packs.js",
+   "fix": "Beta 1.347 rework: refreshPickerFromStore takes keepUnknown - the photo sweep's inventory pass must only ADD stored routes, never unlist in-memory ones (its rebuild spliced drive149's pushed fixture out of ROUTE_PACKS mid-drive, S5). The delete-disagreement seats keep the full resync.",
+   "fix_id": "repair-plan-1347-rework",
+   "id": "repair1347-rework-sweep-keeps-unknown",
+   "pattern": "async function refreshPickerFromStore(keepUnknown)",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-27",
+   "file": "parts/app3.js",
+   "fix": "Beta 1.347 rework: runPhotoReclaim's sweep calls refreshPickerFromStore(true) - the background inventory pass adds stored routes to the ownership scan without unlisting in-memory packs.",
+   "fix_id": "repair-plan-1347-rework",
+   "id": "repair1347-rework-sweep-call",
+   "pattern": "await refreshPickerFromStore(true);",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-27",
+   "file": "tests/browser/drive184.mjs",
+   "fix": "Beta 1.347 rework (drive184 R2): the round-trip slot comparison treats the .rev revision counter as slot identity, not content - present on both sides, the restored value a positive integer (a wiped slot restarts at 1; a resident slot is advanced past its resident value by the restore). The 1.345 generation precedent (assess1345-drive184-generation-r2) applied to this round's R1.4 field; a probe-diff named .rev as the ONLY differing slot field.",
+   "fix_id": "repair-plan-1347-rework",
+   "id": "repair1347-drive184-revision-r2",
+   "pattern": "!/^[1-9]\\d*$/.test(kb[k])",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-27",
+   "file": "tests/browser/drive261.mjs",
+   "fix": "Beta 1.347 rework (drive261 P2.2): the corrupt owner record is staged BEFORE the delete, so the delete's own ownership scan is the run that must defer - the same two facts asserted (kept while unreadable, reclaimed after heal) against the prompt-reclaim design the drive253 reconciliation introduced.",
+   "fix_id": "repair-plan-1347-rework",
+   "id": "repair1347-rework-p22-staging",
+   "pattern": "lsSet(rk2.notes, '{corrupt'); // staged BEFORE the delete",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-27",
+   "file": "parts/app5.js",
+   "fix": "Beta 1.347 rework (offline-e2e E20): migratePack's verify carries one exemption - an entry absent from the pack whose only browsing-cache copy is proven invalid (an HTML sprite body from a failed live fetch) cannot fail the pass, because migration can never land it and only a fresh download can cure it; the round's first version failed on ANY browsing copy, so the packmig flag could never set and E20's quiesce timed out. Every other case keeps the round's rule: a pack entry that is not usable, or a not-proven-invalid browsing copy, still fails. Proven by probe (HTML sprite copy -> {ok:false, why:verify} forever before, flag sets after; usable copy still promotes) and by proof-audit-03's retained-entry case, which still reports failure. Rework-2 refinement (Codex P2 on 5987b81e): the exemption now covers only the absent-entry case it describes - an entry that EXISTS in the pack but is not usable refuses certification outright, whether or not a browsing copy exists.",
+   "fix_id": "repair-plan-1347-rework",
+   "id": "repair1347-rework-migrate-verify-usable",
+   "pattern": "if (tcHit && (await assessPackBody(u, await tcHit.blob())) !== 'invalid') return { ok: false, why: 'verify' }; }",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-27",
+   "file": "parts/app5.js",
+   "fix": "Beta 1.347 rework (offline-e2e E26c, red in the original CI run too): migratePack's copy loop skips the body read for an entry whose size a judging pass persisted before this pass (mappedAtStart). The round's rewrite body-judged every existing entry in both loops, so a full pass over a fully mapped pack weighed everything twice (892 entries, 1784 blob reads), breaking the Beta 1.312 contract E26c pins. Sizes this pass's own census learns earn no skip - they were weighed, not judged (proof-audit-03's replacement scenarios guard that side). Superseded in part by the rework-2 pack-proof fix (Codex P2 on 95475101): the skip now keys on the proof set (bodies a judging pass assessed usable), not the size map - a persisted size is accounting, never proof, since the weigh pass persists sizes for invalid entries whose deletion failed. The E26c property stands for proven packs: no body reads end to end.",
+   "fix_id": "repair-plan-1347-rework",
+   "id": "repair1347-rework-migrate-mapped-skip",
+   "pattern": "proofAtStart.has(hrefOf(u))) existingUsable = true",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-27",
+   "file": "parts/app5.js",
+   "fix": "Beta 1.347 rework (offline-e2e E26c): migratePack's verify likewise accepts a pre-mapped entry from its persisted size and body-judges only unmapped entries, so the fully mapped full pass weighs nothing end to end. Superseded in part by the rework-2 pack-proof fix (Codex P2 on 95475101): the skip now keys on the proof set (bodies a judging pass assessed usable), not the size map - a persisted size is accounting, never proof, since the weigh pass persists sizes for invalid entries whose deletion failed. The E26c property stands for proven packs: no body reads end to end.",
+   "fix_id": "repair-plan-1347-rework",
+   "id": "repair1347-rework-migrate-verify-mapped",
+   "pattern": "proofAtStart.has(hrefOf(u)) || provenNow.has(hrefOf(u)) || (await assessPackBody(u, await ocNow.blob())) === 'usable'",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-27",
+   "file": "parts/app4.js",
+   "fix": "Beta 1.347 rework (Codex P2 on 3e1b5e69): the restore's late photo remap rewrites only IMPORTED references. The merged write set also carries resident references, and a resident reference to an ID that became occupied during staging names the occupying photo - remapping it would steal that association. Resident references are identified from the execute snapshot by (id, at) per key. Reproduced in-page before the fix (resident and imported references both remapped); after, the resident keeps the occupying photo and only the imported reference moves. Rework-2 provenance round (2026-12-27): the resident test now keys by containing clean and street (see repair1347-rework2-late-remap-provenance); the imported-only rule itself is unchanged.",
+   "fix_id": "repair-plan-1347-rework",
+   "id": "repair1347-rework-remap-imported-only",
+   "pattern": "!resident.has(clean + '|' + st + '|' + e.id + '|' + e.at)) e.id = lateRemap.get(e.id);",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-27",
+   "file": "parts/app4.js",
+   "fix": "Beta 1.347 rework (Codex P2 on 3e1b5e69): a late remap re-keys plan.photos to the fresh ID, so commit-time revalidation proves (and if swept, re-stages) the copy the remapped references will name. Before, revalidation checked only the original ID - the occupying photo - while the fresh copy sat unreferenced and reclaimable, and the restore committed dangling references. Reproduced in-page (fresh copy swept mid-restore, dangling reference committed); after, revalidation re-stages it.",
+   "fix_id": "repair-plan-1347-rework",
+   "id": "repair1347-rework-remap-revalidate-fresh",
+   "pattern": "plan.photos.set(to, /** @type {Blob} */ (plan.photos.get(from))); plan.photos.delete(from);",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-27",
+   "file": "parts/app3.js",
+   "fix": "Beta 1.347 rework (Codex P1 on a2f9c3d8): the photo ownership scan covers every route ID in the merged definition cache (userPackCache), not only registered packs. A stored definition that fails normalizePack never registers, but its state slots persist - scanning only ROUTE_PACKS let the boot sweep delete photos that route still references while the store reported complete. Reproduced in-page (nameless stored definition, referenced photo deleted by the sweep); after the fix the photo survives and drive253's reclamation contracts still pass.",
+   "fix_id": "repair-plan-1347-rework",
+   "id": "repair1347-rework-owners-scan-all-definitions",
+   "pattern": "for (const id of Object.keys(userPackCache)) packIds.add(id);",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-27",
+   "file": "parts/app4.js",
+   "fix": "Beta 1.347 rework (Codex P2 on a2f9c3d8): the download weigh pass keeps charging an invalid entry's measured size until its deletion is confirmed - the same retained-weight rule migratePack already had, in the Download handler's own accounting. Before, a failed delete left the bytes cached but uncharged in packBytes and the persisted size map, so later downloads could exceed OFFLINE_PACK_CAP_BYTES. A successful replacement already charges only the size delta downstream. Rework-2 pack-proof round: the retention seat was restructured (a mapped-but-unproven entry is body-judged; a confirmed deletion now un-charges the pre-charged mapped size) - the retained-weight rule itself is unchanged.",
+   "fix_id": "repair-plan-1347-rework",
+   "id": "repair1347-rework-weigh-retains-failed-delete",
+   "pattern": "if (gone) { if (charged) { packSizes.delete(req.url); packBytes -= charged; } continue; }",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-27",
+   "file": "parts/app3.js",
+   "fix": "Beta 1.347 rework (Codex P1 on fac7155d, strengthened on 61192a27): the photo reclaimer re-proves the route-definition inventory after its ownership scans and restarts the proof when it changed. A route committed by another tab's restore while the sweep's inventory read was pending was in neither the refreshed registration nor the definition cache, its restore lease was already released, and the sweep deleted its photos. Reproduced in-page (definition + photo committed inside the inventory await; photo deleted before, survives after). The rework's first form deferred the whole run on any change, which also deferred on benign one-shot landings (the caller's own settling writes) and left drive253's queued files unreclaimed; the shipped form snapshots the inventory from the raw stores, and on a change adopts the new inventory as membership and re-proves ownership against it, deferring only when the inventory keeps moving (three attempts).",
+   "fix_id": "repair-plan-1347-rework",
+   "id": "repair1347-rework-sweep-revalidates-inventory",
+   "pattern": "if (nowCanon !== invCanon) { invCanon = nowCanon; userPackCache = { ...storedNow, ...legacyNow }; continue; }",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-27",
+   "file": "parts/create-packs.js",
+   "fix": "Beta 1.347 rework (Codex P2 on 61192a27): a picker refresh that preserves unknown routes replaces a stored route's existing picker row in place instead of appending a second row. refreshPickerFromStore(true) skipped the removal loop by design (the boot sweep must not drop in-memory-only routes), but its store loop appended unconditionally, so every preserving refresh duplicated the row. Reproduced in-page: row count grew 1 to 2 to 3 across two preserving refreshes; after the fix it stays 1.",
+   "fix_id": "repair-plan-1347-rework",
+   "id": "repair1347-rework-picker-replace-in-place",
+   "pattern": "if (keepUnknown) { const ix = ROUTE_PACKS.findIndex(p => p.id === id);",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-27",
+   "file": "parts/app3.js",
+   "fix": "Beta 1.347 rework (Codex P1 on 61192a27): a queued (non-sweep) reclamation run establishes the same route membership from the stores alone, without rebuilding the picker. The delete path's runPhotoReclaim never refreshed membership, so a route restored by another tab was omitted from both ownership scans and its shared photo was deleted. The queued run now reads both definition stores directly and adopts them as the membership cache before scanning; an incomplete read defers the run. Pattern moved in rework 2 (2026-12-27): the adoption now runs in sweep mode too (Codex P1 on 58933f65 - the picker refresh's older cache left a just-restored route unscanned); the pinned seat is the unguarded adoption line.",
+   "fix_id": "repair-plan-1347-rework",
+   "id": "repair1347-rework-queued-run-membership",
+   "pattern": "upStoreComplete = true; userPackCache = { ...stored0, ...legacy0 };",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-27",
+   "file": "parts/app3.js",
+   "fix": "Beta 1.347 rework: reclamation calls chain instead of no-oping while a pass is in flight. The single-flight guard made a delete's awaited runPhotoReclaim return immediately whenever another pass (typically the boot sweep) was running, and that pass's scans predated the delete, so the deleted photo's file survived with no later trigger to reclaim it. A call during a pass now owes one more pass and awaits the chain, so a delete's ownership proof always runs on state at or after its own queueing.",
+   "fix_id": "repair-plan-1347-rework",
+   "id": "repair1347-rework-reclaim-chain-owed",
+   "pattern": "if (photoReclaimTask) { photoReclaimOwed = true; photoReclaimOwedSweep = photoReclaimOwedSweep || !!sweep; return photoReclaimTask; }",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-27",
+   "file": "parts/app3.js",
+   "fix": "Beta 1.347 rework (Codex P1 on 61192a27): ownership is proven a third time after the inventory revalidation read, and the inventory snapshot is taken from the raw stores in the same form the revalidation re-reads. A reference committed into an existing route during the final inventory read left both earlier scans stale while the definitions themselves were unchanged, so the inventory comparison passed and the file was deleted under its new reference. The third scan runs after the inventory read, so a reference committed during it is seen; comparing raw-to-raw also keeps the check from firing on the cache's normalized form.",
+   "fix_id": "repair-plan-1347-rework",
+   "id": "repair1347-rework-owners3-after-inventory",
+   "pattern": "let invCanon = upCanon({ ...stored0, ...legacy0 });",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-27",
+   "file": "tests/browser/drive257.mjs",
+   "fix": "Repair-plan rework 2 (2026-12-27): drive257's thrown releases (R, X and Y sections) stage their gestures on the perf-pinned virtual clock (VIRTUAL_CLOCK_PERF_JS / VIRTUAL_CLOCK_PERF_ONLY_JS, advance(16) per staged move) - the app stamps its gesture samples from performance.now, and on the wall clock a throttled runner compresses the burst's stamps until the measured release velocity misses the flick threshold and the release takes a non-throw branch (the throttle lane's sprung:false/offAt:null shape on 61192a27, reproduced locally under load). If this fails, a thrown-release section is back on runner pacing.",
+   "fix_id": "repair-plan-1347-rework2",
+   "id": "repair1347-rework2-257-perf-gesture",
+   "pattern": "VIRTUAL_CLOCK_PERF",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-27",
+   "file": "tests/browser/virtual-clock.mjs",
+   "fix": "Repair-plan rework 2 (2026-12-27): the shared virtual clock carries the perf variants - VIRTUAL_CLOCK_PERF_JS (performance.now pinned to the virtual timeline, seeded from the real clock, advance(ms)) and VIRTUAL_CLOCK_PERF_ONLY_JS (the pin without the rAF replacement, for sections whose spring runs in real time). The base VIRTUAL_CLOCK_JS string is untouched (drive156's contract). If this fails, the gesture-timeline pin is gone.",
+   "fix_id": "repair-plan-1347-rework2",
+   "id": "repair1347-rework2-vclock-perf-variants",
+   "pattern": "VIRTUAL_CLOCK_PERF_ONLY_JS",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-27",
+   "file": "parts/app3.js",
+   "fix": "Codex P1 on PR #386 head 58933f65, fixed in rework 2: in sweep mode photoReclaimPass kept the picker refresh's older userPackCache, so a route another tab restored between refreshPickerFromStore and the pass's own stored0 read was in invCanon but never enumerated by the ownership scans, and the sweep deleted its photo. The pass now adopts { ...stored0, ...legacy0 } in both modes (the guard 'if (!sweep) userPackCache' is gone). If this fails, the sweep scans a staler membership than the inventory it proves against.",
+   "fix_id": "repair-plan-1347-rework2",
+   "id": "repair1347-rework2-sweep-adopts-membership",
+   "pattern": "if (!sweep) userPackCache",
+   "type": "grep_absent"
+  },
+  {
+   "added": "2026-12-27",
+   "file": "parts/app1.js",
+   "fix": "Codex P2 on PR #386 head dd674141, fixed in rework 2: PERSIST.flush's coverage arm landed LS.cov without moving slotBaseBoard, so after another tab's note save bumped the revision, the recording tab's saveAll judged its own flushed coverage a foreign board change and refused disjoint note edits until reopen. A landed flush now adopts the written string into slotBaseBoard.cov, as saveAll's baseline follows its own write. Acceptance case R1.14 reproduces the refusal on the pre-fix line and the merge after. If this fails, own-flush coverage is again indistinguishable from a concurrent board edit.",
+   "fix_id": "repair-plan-1347-rework2",
+   "id": "repair1347-rework2-cov-flush-baseline",
+   "pattern": "slotBaseBoard.cov = covStr",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-27",
+   "file": "parts/app3.js",
+   "fix": "Rework 2 (Codex P2 on PR #386 head 95e3b985): photo ids carry a random tail - the per-tab counter alone lets two tabs mint the same id in the same millisecond, and a remap staging under that id overwrote the resident photo.",
+   "fix_id": "repair-plan-1347-rework2",
+   "id": "repair1347-rework2-photo-id-random",
+   "pattern": "Math.random().toString(36).slice(2, 8)",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-27",
+   "file": "parts/app4.js",
+   "fix": "Rework 2 (Codex P2 on PR #386 head 95e3b985): remapped photos reserve their fresh ids create-only - stageFreshPhoto re-rolls occupied mints, the planner proves a fresh id free before staging, and the commit writes planned ids create-only with the late-remap judgement. A colliding mint never overwrites a resident photo.",
+   "fix_id": "repair-plan-1347-rework2",
+   "id": "repair1347-rework2-remap-create-only",
+   "pattern": "async function stageFreshPhoto(",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-27",
+   "file": "tests/browser/drive253.mjs",
+   "fix": "Rework 2 (CI runs 52100286445 + 52102306635, shard 8): drive253's post-delete store reads (A11, C7d, C9) poll the store to empty on a bounded window instead of sampling once - file removal is reclaim-scan-mediated and lands after the reference is already gone, so a single read convicts a healthy delete on runner pacing. The polls still convict a delete that strands its files (mutation-verified).",
+   "fix_id": "repair-plan-1347-rework2",
+   "id": "repair1347-rework2-253-store-polls",
+   "pattern": "A11 !== 0; i++)",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-27",
+   "file": "parts/app1.js",
+   "fix": "Rework 2 (Codex P2 on PR #386 head 6bd1c074): a legacy-fallback session's LS carries the live slot's revision key (loadRouteState adopts routeKeys(id).rev) and slotRevisionMoved reads the session's resolved LS.rev - LEGACY_KEYS has no rev member, so fallback saves wrote the counter under the literal key 'undefined' while the movement check read the slot key and reported the session's own save as a foreign move.",
+   "fix_id": "repair-plan-1347-rework2",
+   "id": "repair1347-rework2-fallback-rev-key",
+   "pattern": "rev: routeKeys(id).rev",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-27",
+   "file": "parts/app5.js",
+   "fix": "Rework 2 (Codex P2 on PR #386 head 95475101): cached-byte accounting is separated from proof of body validity - a persisted packproof set records the urls a judging pass actually assessed usable; migratePack and the Download weigh pass trust only proof for their skips, never a persisted size (the weigh pass deliberately persists sizes for invalid entries whose deletion failed).",
+   "fix_id": "repair-plan-1347-rework2",
+   "id": "repair1347-rework2-pack-proof",
+   "pattern": "function packProofLoad(",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-27",
+   "file": "parts/app5.js",
+   "fix": "Rework 2 (Codex P2 on PR #386 head 95475101): the migration fingerprint format moved to v2 - flags written by pre-1.347 builds could certify a pack on persisted sizes alone; the format bump retires them without renaming the contract flag key, and the first boot under 1.347 runs one fully verified pass and re-flags.",
+   "fix_id": "repair-plan-1347-rework2",
+   "id": "repair1347-rework2-packmig-v2",
+   "pattern": "'v2:' + list.length",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-27",
+   "file": "parts/app3.js",
+   "fix": "Rework 2 (Codex P2 on PR #386 head f1c26eee): finishRun resolves a moved revision BEFORE its transaction - the transaction's cleared sides otherwise read as a foreign board change to the trailing saveAll, which refused the metadata cleanup and left the finclean obligation armed and every later save refusing until reopen.",
+   "fix_id": "repair-plan-1347-rework2",
+   "id": "repair1347-rework2-finish-revision-first",
+   "pattern": "if (slotRevisionMoved()) { const pre = saveAll();",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-27",
+   "file": "parts/app3.js",
+   "fix": "Rework 2 (Codex P1 on PR #386 head 4f053fb8): a lease epoch counter, bumped on every photo-lease take and release, guards the reclaim pass - a restore that takes its lease, commits a reference and releases it inside the pass's proof window moves the epoch, and the pass defers at its scan, post-scan and per-deletion checks instead of deleting the newly referenced file.",
+   "fix_id": "repair-plan-1347-rework2",
+   "id": "repair1347-rework2-lease-epoch",
+   "pattern": "PHOTO_LEASE_EPOCH_KEY",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-27",
+   "file": "parts/app4.js",
+   "fix": "Rework 2 (Codex P2 on PR #386 head 4f053fb8): the restore's final revalidation judges an occupied id by byte identity in every arm (restageBeside) - the recovered arm previously accepted 'occupied' unchecked, so a different photo landing in the phGet-to-phPutNew window would have taken the imported reference.",
+   "fix_id": "repair-plan-1347-rework2",
+   "id": "repair1347-rework2-revalidate-byte-identity",
+   "pattern": "const restageBeside = async",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-27",
+   "file": "parts/app1.js",
+   "fix": "Rework 2 (Codex P2 on PR #386 head fede4cb5): a partially failed saveAll adopts the board fields it did land into slotBaseBoard (and all of them when only the revision write fails) - otherwise another session's disjoint note save makes the retry read its own writes as a foreign board change and refuse every later save. SUPERSEDED IN PART by rework 3k (Codex P2 5078216156): adopting the landed fields into the baseline lost them when another tab overwrote the board first; the landed fields are now tracked as slotUnackedBoard and judged as this session's own commit, which keeps this probe's retry case and the two-tab case (R1.32).",
+   "fix_id": "repair-plan-1347-rework2",
+   "id": "repair1347-rework2-partial-save-baseline",
+   "pattern": "slotUnackedBoard = { done: ser.done",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-27",
+   "file": "parts/app1.js",
+   "fix": "Rework 2 (Codex P2 on PR #386 head 67e16ea4): when a save's notes write lands but a later field or the revision write fails, slotBaseNotes adopts the landed notes on the failure exits too - otherwise the retry's per-street conflict judgement treats the session's own landed note as a conflicting foreign edit after another session's disjoint save. SUPERSEDED IN PART by rework 3i (Codex P2 5076795244): advancing the baseline itself lost the edit when another tab overwrote the street first; the landed notes are now tracked as slotUnackedNotes and judged as this session's own in merges, which keeps this probe's solo-retry case (R1.19) and the two-tab case (R1.31).",
+   "fix_id": "repair-plan-1347-rework2",
+   "id": "repair1347-rework2-partial-save-notes-baseline",
+   "pattern": "slotUnackedNotes = parseJ(notesSer",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-27",
+   "file": "parts/app4.js",
+   "fix": "Rework 2 (Codex P2 on PR #386 head 3cb52f6e): the restore's late-remap resident test keys references by their containing clean (histId) and street, not by id+timestamp field-wide - an imported reference on another street sharing a resident reference's id and timestamp is remapped to its staged copy instead of being misclassified as resident.",
+   "fix_id": "repair-plan-1347-rework2",
+   "id": "repair1347-rework2-late-remap-provenance",
+   "pattern": "provenance is the containing clean and street",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-27",
+   "file": "parts/app5.js",
+   "fix": "Rework 2 (Codex P2 on PR #386 head 5987b81e): a same-route pick flushes the outgoing session's pending writes unless the route INSTANCE was replaced - a mere revision move (another tab's disjoint save) no longer skips the flush, so buffered trail and coverage are not discarded by the reload's flag clearing.",
+   "fix_id": "repair-plan-1347-rework2",
+   "id": "repair1347-rework2-pick-flush-revmove",
+   "pattern": "if (!instanceStale) PERSIST.flush(true);",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-27",
+   "file": "parts/app5.js",
+   "fix": "Rework 2 (Codex P2 on PR #386 head 5987b81e): migratePack's verification refuses certification while a pack entry exists but is not usable, whether or not a browsing copy exists - the flag no longer certifies a retained invalid body whose deletion is failing.",
+   "fix_id": "repair-plan-1347-rework2",
+   "id": "repair1347-rework2-migrate-verify-refuses",
+   "pattern": "a pack entry that exists but is not usable refuses certification",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-27",
+   "file": "parts/create-packs.js",
+   "fix": "Rework 2 (Codex P1 on PR #386 head 2478e76d): phDelGuarded judges its guard after phDb resolves, in the same synchronous breath as the delete transaction it protects - a reference commit landing during the database wait (lease taken, committed, released) refuses the reclaim's delete instead of being overtaken by it.",
+   "fix_id": "repair-plan-1347-rework2",
+   "id": "repair1347-rework2-delete-guard",
+   "pattern": "async function phDelGuarded(",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-27",
+   "file": "tests/browser/drive154.mjs",
+   "fix": "Rework 2 (CI runs 52105494726 + 52126485182, shard 7): drive154's H1 read the wipe's end state once after a fixed 800 ms sleep - the verified wipe is async across two stores, so a slow runner is sampled mid-flight (pack and row still present, slot keys still seeded) and a healthy wipe is convicted. The read now polls to the promised end state on a bounded window; a wipe that never completes still fails (mutation-verified).",
+   "fix_id": "repair-plan-1347-rework2",
+   "id": "repair1347-rework2-154-h1-poll",
+   "pattern": "the wipe is async across two stores: poll to its promised end state",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-27",
+   "file": "tests/browser/anim-clock.mjs",
+   "fix": "Rework 2 (CI runs 52124193114 + 52128847677, shard 1): scrubTransition's catcher accepted only RUNNING transitions inside a 4 s wall window, so on a frame-starved runner the 420 ms sheet transition could start and finish between frames and the profile read null (UNSETTLED-FAIL with no curve judged). The catcher now accepts a finished transition too and the window is the drives' standard 10 s; fractions are still read on the animation's own clock.",
+   "fix_id": "repair-plan-1347-rework2",
+   "id": "repair1347-rework2-animclock-finished",
+   "pattern": "x.playState !== 'idle'",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-28",
+   "file": "scripts/codex-bridge.py",
+   "fix": "Codex bridge null-findings fix (Andrew's ruling, 2026-12-28): a clean manual Codex review completes with has_unresolved_findings null, and the bridge passed only on exactly false, so every clean manual review failed the gate closed (PR #386 heads c5d3f82f, 7e6fe807, 59e43073). The bridge now also passes when the field is null AND the bot's clean receipt naming the head SHA is present (clean_receipt_for); null without that receipt still fails closed. Proven on fixtures (selftest 11/11; the old bridge fails exactly the null+receipt shape) and on PR #386's real comments (old fail, new pass).",
+   "fix_id": "codex-bridge-null-findings",
+   "id": "codex-bridge-null-receipt-pass",
+   "pattern": "clean_receipt_for",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-28",
+   "command": "python3 ./scripts/codex-bridge-selftest.py",
+   "fix": "Fixture selftest for the codex bridge verdict (same round as codex-bridge-null-receipt-pass): asserts decide() on 11 synthetic comment sets - false passes, true fails, null+receipt passes, null without receipt fails, receipt for another head or from a non-bot fails, missing/in-progress/older-blob waits. On the pre-fix bridge it fails exactly the null+receipt case.",
+   "fix_id": "codex-bridge-null-findings",
+   "id": "codex-bridge-selftest-shapes",
+   "type": "command_exit0"
+  },
+  {
+   "added": "2026-12-28",
+   "file": "parts/app1.js",
+   "fix": "Beta 1.347 rework 3 (Codex re-review of the bridge-merge head): board conflict detection compares canonical board content, not stored strings, and a genuine board change on a same-route re-pick retires the stale session's buffered coverage before the flush.",
+   "fix_id": "repair-plan-1347-rework3",
+   "id": "repair1347-board-canon",
+   "pattern": "function canonBoardVal(",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-28",
+   "file": "parts/app1.js",
+   "fix": "Beta 1.347 rework 3 (Codex re-review of the bridge-merge head): board conflict detection compares canonical board content, not stored strings, and a genuine board change on a same-route re-pick retires the stale session's buffered coverage before the flush.",
+   "fix_id": "repair-plan-1347-rework3",
+   "id": "repair1347-slot-board-moved",
+   "pattern": "function slotBoardMoved()",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-28",
+   "file": "parts/app5.js",
+   "fix": "Beta 1.347 rework 3 (Codex re-review of the bridge-merge head): board conflict detection compares canonical board content, not stored strings, and a genuine board change on a same-route re-pick retires the stale session's buffered coverage before the flush.",
+   "fix_id": "repair-plan-1347-rework3",
+   "id": "repair1347-repick-cov-retire",
+   "pattern": "slotBoardMoved()) markClean('aux')",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-28",
+   "file": "parts/create-packs.js",
+   "fix": "Beta 1.347 rework 3c (Codex re-review of the rework-3 head): a restore's broken-occupant photo replacement is a compare-and-replace in one transaction (phReplaceIfSame), so a repair landing in another tab during the decode is judged on its own terms, never overwritten.",
+   "fix_id": "repair-plan-1347-rework3",
+   "id": "repair1347-photo-replace-if-same",
+   "pattern": "async function phReplaceIfSame(",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-28",
+   "file": "parts/app4.js",
+   "fix": "Beta 1.347 rework 3c (Codex re-review of the rework-3 head): a restore's broken-occupant photo replacement is a compare-and-replace in one transaction (phReplaceIfSame), so a repair landing in another tab during the decode is judged on its own terms, never overwritten.",
+   "fix_id": "repair-plan-1347-rework3",
+   "id": "repair1347-restore-arm-conditional",
+   "pattern": "await phReplaceIfSame(pid,",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-28",
+   "file": "parts/create-packs.js",
+   "fix": "Beta 1.347 rework 3d (Codex re-review of 9f01ed61): phReplaceIfSame judges occupant identity by bytes inside the transaction (chained reads keep it alive), and sidesCanon applies loadSides' done-time inheritance to present sides records.",
+   "fix_id": "repair-plan-1347-rework3",
+   "id": "repair1347-photo-byte-identity",
+   "pattern": "occBytes",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-28",
+   "file": "parts/app1.js",
+   "fix": "Beta 1.347 rework 3d (Codex re-review of 9f01ed61): phReplaceIfSame judges occupant identity by bytes inside the transaction (chained reads keep it alive), and sidesCanon applies loadSides' done-time inheritance to present sides records.",
+   "fix_id": "repair-plan-1347-rework3",
+   "id": "repair1347-sides-inherit",
+   "pattern": "inherits its done-time on marked sides",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-28",
+   "file": "parts/app1.js",
+   "fix": "Beta 1.347 rework 3e (Codex re-review of 68622659): sidesCanon applies the loader's exact-length check for pieces lists - any other length re-derives the street from done - and completes done streets missing from a present record.",
+   "fix_id": "repair-plan-1347-rework3",
+   "id": "repair1347-sides-exact-length",
+   "pattern": "any other length is no list to the loader",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-28",
+   "file": "parts/app1.js",
+   "fix": "Beta 1.347 rework 3f (Codex re-review of 470af3e5): derivedSidesCanon emits entries in the sorted canonical order (iterating the sorted done canon), so a legacy board and its materialization compare equal.",
+   "fix_id": "repair-plan-1347-rework3",
+   "id": "repair1347-derived-sorted-order",
+   "pattern": "done is the sorted canon",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-28",
+   "file": "parts/app4.js",
+   "fix": "Beta 1.347 rework 3g (Codex re-review of eb353aa3): the restore commit's revalidation compares a reused photo's resident bytes with the planner's retained bytes; different bytes refuse the restore instead of committing references against the wrong image.",
+   "fix_id": "repair-plan-1347-rework3",
+   "id": "repair1347-reused-byte-recheck",
+   "pattern": "replaced by different bytes",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-28",
+   "file": "parts/app1.js",
+   "fix": "Beta 1.347 rework 3h (Codex re-review of f4d9099e): slotBoardMoved compares the loader-normalized board (completion derived from marks, metadata pruned), canonBoardVal's unreachable sides fallback is deleted, and phReplaceIfSame returns a failed outcome for unreadable occupant bytes instead of rejecting the restore.",
+   "fix_id": "repair-plan-1347-rework3",
+   "id": "repair1347-loader-normalized-board",
+   "pattern": "re-derives completion from the marks",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-28",
+   "file": "parts/create-packs.js",
+   "fix": "Beta 1.347 rework 3h (Codex re-review of f4d9099e): slotBoardMoved compares the loader-normalized board (completion derived from marks, metadata pruned), canonBoardVal's unreachable sides fallback is deleted, and phReplaceIfSame returns a failed outcome for unreadable occupant bytes instead of rejecting the restore.",
+   "fix_id": "repair-plan-1347-rework3",
+   "id": "repair1347-unreadable-occupant-fails-write",
+   "pattern": "an unreadable occupant fails the write",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-28",
+   "file": "parts/app1.js",
+   "fix": "Beta 1.347 rework 3i (Codex review of d71b3895 plus the missed ca3cd1c8 thread): coverage canon applies the loader's sanitization, unacknowledged note commits stay visible to merge conflict detection, blobsEqual returns false for unreadable bytes, canonPiecesList's unreachable object branch is deleted, and slotBoardMoved's prune line no longer leads with a type annotation.",
+   "fix_id": "repair-plan-1347-rework3",
+   "id": "repair1347-cov-loader-sanitized",
+   "pattern": "i < SAMPLES[k].length",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-28",
+   "file": "parts/app1.js",
+   "fix": "Beta 1.347 rework 3i (Codex review of d71b3895 plus the missed ca3cd1c8 thread): coverage canon applies the loader's sanitization, unacknowledged note commits stay visible to merge conflict detection, blobsEqual returns false for unreadable bytes, canonPiecesList's unreachable object branch is deleted, and slotBoardMoved's prune line no longer leads with a type annotation.",
+   "fix_id": "repair-plan-1347-rework3",
+   "id": "repair1347-unacked-notes-tracked",
+   "pattern": "slotUnackedNotes",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-28",
+   "file": "parts/app4.js",
+   "fix": "Beta 1.347 rework 3i (Codex review of d71b3895 plus the missed ca3cd1c8 thread): coverage canon applies the loader's sanitization, unacknowledged note commits stay visible to merge conflict detection, blobsEqual returns false for unreadable bytes, canonPiecesList's unreachable object branch is deleted, and slotBoardMoved's prune line no longer leads with a type annotation.",
+   "fix_id": "repair-plan-1347-rework3",
+   "id": "repair1347-blobsequal-unreadable-false",
+   "pattern": "unreadable bytes are not identical bytes",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-28",
+   "file": "parts/app1.js",
+   "fix": "Beta 1.347 rework 3i (Codex review of d71b3895 plus the missed ca3cd1c8 thread): coverage canon applies the loader's sanitization, unacknowledged note commits stay visible to merge conflict detection, blobsEqual returns false for unreadable bytes, canonPiecesList's unreachable object branch is deleted, and slotBoardMoved's prune line no longer leads with a type annotation.",
+   "fix_id": "repair-plan-1347-rework3",
+   "id": "repair1347-pieces-no-object-branch",
+   "pattern": "i < count) out[i] = (raw[k] === 1",
+   "type": "grep_absent"
+  },
+  {
+   "added": "2026-12-28",
+   "file": "parts/app1.js",
+   "fix": "Beta 1.347 rework 3k (Codex review of 62499794): landed-but-unacknowledged board fields are tracked as slotUnackedBoard and judged like the unacknowledged notes (the baseline no longer adopts them), and the restore revalidation's staged-photo arm checks byte identity like the reused arm.",
+   "fix_id": "repair-plan-1347-rework3",
+   "id": "repair1347-unacked-board-tracked",
+   "pattern": "slotUnackedBoard",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-28",
+   "file": "parts/app4.js",
+   "fix": "Beta 1.347 rework 3k (Codex review of 62499794): landed-but-unacknowledged board fields are tracked as slotUnackedBoard and judged like the unacknowledged notes (the baseline no longer adopts them), and the restore revalidation's staged-photo arm checks byte identity like the reused arm.",
+   "fix_id": "repair-plan-1347-rework3",
+   "id": "repair1347-staged-bytes-rechecked",
+   "pattern": "if (!photoRecordUsable(rec) || !(await blobsEqual(/** @type {any} */ (rec).blob, pblob))) { const okW = await restageBeside(pid, pblob); if (!okW) phGone++; } }",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-28",
+   "file": "parts/app1.js",
+   "fix": "Beta 1.347 rework 3l (Codex review of 4ad0717e): canonBoardVal validates times/via values like loadDoneMeta (strings only, parseable dates for times) before any comparison or timestamp inheritance; also shortens the r53/r54 survivor lists' cut text, whose serialized lines crossed the 240-char PR limit.",
+   "fix_id": "repair-plan-1347-rework3",
+   "id": "repair1347-metadata-value-validation",
+   "pattern": "isNaN(Date.parse(val))",
    "type": "grep_present"
   }
  ]

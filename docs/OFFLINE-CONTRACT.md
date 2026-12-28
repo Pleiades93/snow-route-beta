@@ -1,4 +1,4 @@
-# Offline Contract v1
+# Offline Contract v2
 
 The offline map pack — what the app downloads for offline use, where it is
 stored, and how its one-time migration certifies itself — is defined HERE,
@@ -82,13 +82,22 @@ record counts against the union.
 | `snowroute-tiles-v1` | Ordinary browsing tile cache. FIFO eviction at **MAX_TILES = 3000** entries; only `.mvt` tile entries are counted and evicted - glyph and sprite entries never are (evicting them breaks tile parsing; Beta 1.285). |
 | `snowroute-shell-v1` | The app shell (page + integrity-checked library files). |
 
+## Changes in v2 (Beta 1.347, 2026-12-27)
+
+The fingerprint format prefix moved from v1 to v2, retiring every flag
+written by earlier builds: before the pack-proof separation, a flag could
+certify a pack whose bodies were never assessed (a persisted size alone
+counted as proof). The first boot under v2 runs one fully verified pass
+and re-flags. The pack itself is unchanged - the same 897 URLs, in the
+same order, with the same hash; only the flag's format moved.
+
 ## The migration flag
 
 - Key: `snowroute.v5.packmig`.
-- Value: the fingerprint of the pack list — `v1:<count>:<base36>`, where
+- Value: the fingerprint of the pack list — `v2:<count>:<base36>`, where
   the hash is djb2 over the newline-joined list in construction order
   (`h = ((h << 5) - h + charCode) | 0` per character), rendered unsigned
-  base36. For v1 as adopted: **`v1:897:mm56ak`**. The flag always
+  base36. For v2 as adopted: **`v2:897:mm56ak`**. The flag always
   certifies the exact list it was earned on: with created routes present
   the list is the multi-route union, so the count and hash in the stored
   value grow with it, and a styles or pack change that moves the list

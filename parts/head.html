@@ -419,6 +419,13 @@
   .cvDel.armed, .pvDel.armed { background: rgba(230,58,46,.12); border-radius: var(--rad-btn); font-weight: 800; } /* the armed second-tap state of the same text action */
   /* photo proof: the editor section (both seats), the archived grid and the full-screen preview */
   .phSec { margin: 10px 0 12px; }
+  /* the quarantined draft's recovery row (both editor seats): the draft text and its two explicit acts */
+  .draftRec { margin: 10px 0 4px; padding: 9px 10px; border: 1px dashed rgba(28,37,52,.35); border-radius: 10px; }
+  body.night .draftRec, body.night .phAdd { border-color: rgba(214,226,242,.35); }
+  .draftRecTxt { font-size: 13px; color: var(--ink); line-height: 1.45; white-space: pre-wrap; }
+  .draftRecUse, .draftRecDrop { border: none; background: transparent; font-size: 14px; padding: 6px 0 0; cursor: pointer; }
+  .draftRecUse { color: var(--link); font-weight: 700; margin-right: 18px; }
+  #stRouteS, .draftRecDrop { color: var(--ink-dim); font-weight: 600; }
   .phLbl .phCnt { color: var(--tm-c); font-weight: 600; letter-spacing: 0; }
   .phGrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
   .phTile { position: relative; aspect-ratio: 1 / 1; border-radius: 10px; overflow: hidden; }
@@ -427,7 +434,6 @@
   .phTime { position: absolute; left: 0; right: 0; bottom: 0; font-size: 9.5px; font-weight: 700; color: #fff; background: rgba(10,12,16,.55); padding: 2px 5px; letter-spacing: .02em; }
   .phAdd { border: 1.5px dashed rgba(28,37,52,.35); background: transparent; color: var(--ink); display: flex; flex-direction: column;
     align-items: center; justify-content: center; gap: 3px; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; padding: 0; }
-  body.night .phAdd { border-color: rgba(214,226,242,.35); }
   .cvPhGrid { margin: 8px 0 2px; }
   #photoView { position: fixed; inset: 0; z-index: 5000; background: #07090c; display: flex; flex-direction: column; padding: 14px 18px calc(18px + var(--sab, 0px)); }
   .pvTop { display: flex; align-items: center; min-height: 40px; }
@@ -451,7 +457,6 @@
   #pacePad button.red { background: #e63a2e; }
   /* ===== menu redesign (Streets + Pace interiors): these rules govern the interiors and win over the older rules above ===== */
   #stRoute { padding: 0 14px 2px; font-size: 15px; font-weight: 700; color: var(--ink); }
-  #stRouteS { color: var(--ink-dim); font-weight: 600; }
   #stHero { padding: 2px 14px 0; }
   .stHeroN { font-size: 80px; font-weight: 800; line-height: 1; color: var(--ink); }
   .stHeroU { font-size: 17px; font-weight: 600; color: #9a9aa2; }

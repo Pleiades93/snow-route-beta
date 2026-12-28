@@ -17,7 +17,7 @@ const source = [
     app4.indexOf('function mergeRestoreEntries(') + extractFn(app4, 'function mergeRestoreEntries(').length),
   'const BOARD = {' + ['snapshotObject', 'serialiseSnap'].map(name =>
     extractFn(app1, name + '(snap, at) {')).join(',') + '};',
-  'const RESTORE = {' + extractFn(app4, 'plan(parsed, photos, photoMissing) {') + '};',
+  'const RESTORE = {' + extractFn(app4, 'plan(parsed, photos, photoMissing, photoKept, recoveredIds, reusedPhotos) {') + '};',
 ].join('\n');
 const RAW_READ_FAILED = Symbol('failed read');
 const pack = { id: '5w', name: 'Route 5W' };
@@ -80,7 +80,11 @@ for (const field of ['times', 'via', 'cov']) {
 check('present flip and fix log win whole, even with false or empty values',
   equal(merge({ [rk.flip]: '0', [fixlog]: '[]' }, { [rk.flip]: '1', [fixlog]: '{"e":3,"s":[]}' }), {}));
 check('absent flip and fix log copy verbatim',
-  equal(merge({}, { [rk.flip]: '1', [fixlog]: '{ "e": 3, "s": [] }' }), { [rk.flip]: '1', [fixlog]: '{ "e": 3, "s": [] }' }));
+  equal(merge({}, { [rk.flip]: '1', [fixlog]: '{ "e": 3, "s": [] }' }),
+    { [rk.flip]: '1', [rk.rev]: '1', [fixlog]: '{ "e": 3, "s": [] }' })); // 1.347: a restore-changed slot also advances its revision counter past every live session
+check('the revision advances from whatever the resident slot holds: zero becomes one, seven becomes eight',
+  equal(merge({ [rk.rev]: '0' }, { [rk.flip]: '1' }), { [rk.flip]: '1', [rk.rev]: '1' }) &&
+  equal(merge({ [rk.rev]: '7' }, { [rk.flip]: '1' }), { [rk.flip]: '1', [rk.rev]: '8' }));
 
 const note = { k: 'note', at, text: 'resident' };
 const other = { k: 'note', at: after, text: 'backup' };
@@ -111,7 +115,7 @@ check('resident marks and legacy completion beat backup sides and done; filler c
 
 check('absent side slot preserves the legacy side shape; empty done fills its own key',
   equal(merge({}, { [rk.sides]: '{ "A": [1] }', [rk.done]: '[]' }),
-    { [rk.done]: '[]', [rk.sides]: '{ "A": [1] }' }));
+    { [rk.done]: '[]', [rk.sides]: '{ "A": [1] }', [rk.rev]: '1' }));
 check('a stamp-only resident side is a record and protects against backup completion',
   equal(merge({ [rk.sides]: j({ p: { A: [0] }, t: { A: [[at, null]] } }) },
     { [rk.done]: '["A"]', [rk.sides]: '{"A":[3]}' }), {}));
@@ -129,8 +133,8 @@ check('legacy exact duplicates skip despite key reorder; same-stamp distinct cle
 check('duplicate-only history leaves resident bytes alone',
   equal(merge({ [rk.hist]: j([legacy]) }, { [rk.hist]: j([legacyReordered]) }), {}));
 check('absent history imports in backup order; an empty archive fills an absent slot',
-  equal(merge({}, { [rk.hist]: j([legacy, old]) }), { [rk.hist]: j([legacy, old]) }) &&
-  equal(merge({}, { [rk.hist]: '[]' }), { [rk.hist]: '[]' }));
+  equal(merge({}, { [rk.hist]: j([legacy, old]) }), { [rk.hist]: j([legacy, old]), [rk.rev]: '1' }) &&
+  equal(merge({}, { [rk.hist]: '[]' }), { [rk.hist]: '[]', [rk.rev]: '1' }));
 
 // §4 missing-key policy: globals fill only absent keys; the theme pair lands together.
 check('settings preserve false, zero and resident-only keys while filling absent keys',
@@ -151,12 +155,12 @@ const sec = +start / 1000;
 const trail = [[43, -79, sec - 1], [43, -79, sec], [91, -79, sec + 1]];
 const cluster = { [rk.start]: start, [rk.trail]: j(trail) };
 check('fresh live run retains only legal in-run trail points and seats an empty session',
-  equal(merge({}, cluster), { [rk.start]: start, [rk.trail]: j([trail[1]]), [rk.sess]: '[]' }));
+  equal(merge({}, cluster), { [rk.start]: start, [rk.trail]: j([trail[1]]), [rk.sess]: '[]', [rk.rev]: '1' }));
 check('resident live run, conflicting orphan session or matching archive withholds cluster',
   [{ [rk.start]: String(+start - 1000) }, { [rk.sess]: '[1]' },
     { [rk.hist]: j([{ ...modern, runId: +start }]) }].every(current => equal(merge(current, cluster), {})));
 check('a runless trail is cleared on import only into an unoccupied trail slot',
-  equal(merge({}, { [rk.trail]: j(trail) }), { [rk.trail]: '[]' }) &&
+  equal(merge({}, { [rk.trail]: j(trail) }), { [rk.trail]: '[]', [rk.rev]: '1' }) &&
   equal(merge({ [rk.sess]: '[1]' }, { [rk.trail]: j(trail) }), {}));
 check('history cannot archive either the resident or newly admitted live run',
   [{ [rk.start]: start }, {}].every(current => {
@@ -164,8 +168,8 @@ check('history cannot archive either the resident or newly admitted live run',
     return equal(JSON.parse(result[rk.hist]), [old]);
   }));
 check('a start without trail discards carried sessions but matching resident sessions permit a trail cluster',
-  equal(merge({}, { [rk.start]: start, [rk.sess]: j([sec]) }), { [rk.start]: start }) &&
-  equal(merge({ [rk.sess]: '[]' }, cluster), { [rk.start]: start, [rk.trail]: j([trail[1]]) }));
+  equal(merge({}, { [rk.start]: start, [rk.sess]: j([sec]) }), { [rk.start]: start, [rk.rev]: '1' }) &&
+  equal(merge({ [rk.sess]: '[]' }, cluster), { [rk.start]: start, [rk.trail]: j([trail[1]]), [rk.rev]: '1' }));
 const snap = {
   at: +start, pieces: { A: [3], B: [0], C: [0], D: [0] },
   pieceTimes: { A: [[before, before]], B: [[null, null]], C: [[null, null]], D: [[null, null]] },
@@ -215,6 +219,9 @@ check('an unknown v2 route is skipped into deadSkipped and never planned',
   !!unknownPlan && equal(unknownPlan.deadSkipped, ['route-x']) &&
   Object.fromEntries(unknownPlan.entries)[rk.done] === '["A"]' &&
   !unknownPlan.entries.some(([k]) => k.includes('route-x')));
+
+check('the transaction scope carries the slot revision: a concurrent save that only advances it is visible to the restore',
+  !!unknownPlan && unknownPlan.scope.includes(rk.rev));
 
 console.log(`proof-merge-restore-entries: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

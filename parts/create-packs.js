@@ -2,9 +2,11 @@
 const USERPACKS_KEY = 'snowroute.v2.userpacks'; // the on-device record of created routes: { <id>: <pack> }. Shipped packs live in data.js; created packs live here.
 const SHIPPED_PACK_IDS = new Set(ROUTE_PACKS.map(p => p.id)); // captured at eval, BEFORE any user pack merges - data.js holds shipped packs only
 const SHIPPED_DELETED_KEY = 'snowroute.v2.shippeddeleted'; // tombstones for deleted shipped packs: their definition lives in code, so deletion writes this record; device-only, never backed up
+/** @param {any} x @returns {boolean} */
+function isStrVal(x) { return typeof x === 'string'; }
 /** @returns {string[]|null} */
 function readShippedDeleted() { // the stored tombstone list, or null when unreadable (strict writers treat null as failure, never rewrite blind)
-  try { const raw = localStorage.getItem(SHIPPED_DELETED_KEY); if (raw == null) return []; const o = JSON.parse(raw); return Array.isArray(o) ? o.filter(x => typeof x === 'string') : null; } catch (e) { return null; }
+  try { const raw = localStorage.getItem(SHIPPED_DELETED_KEY); if (raw == null) return []; const o = JSON.parse(raw); return Array.isArray(o) ? o.filter(isStrVal) : null; } catch (e) { return null; }
 }
 function loadShippedDeleted() { const r = readShippedDeleted(); return r || []; }
 function readUserPacks() { // the stored record, or null when unreadable (strict callers treat null as failure; lenient ones use loadUserPacks)
@@ -95,10 +97,34 @@ function packInstanceDiffers(id, a, b) { // generation decides when both instanc
   if (a && b && a.gen && b.gen) return a.gen !== b.gen;
   return upCanonPack(id, a) !== upCanonPack(id, b);
 }
+const INSTREG_KEY = 'snowroute.v2.instreg'; // the pre-1.347 whole-map witness key: read as a fallback only, never written again
+const INSTREG_PREFIX = 'snowroute.v2.instreg.'; // one key per route: announcements never read-modify-write a shared map across tabs
+/** @param {string} key @returns {Record<string,any>} */
+function lsGetObj(key) { const o = parseJ(lsGet(key), {}); return (o && typeof o === 'object' && !Array.isArray(o)) ? o : {}; }
+/** @returns {Record<string,string>} */
+function instReg() { const all = lsGetObj(INSTREG_KEY);
+  try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i);
+    if (k && k.startsWith(INSTREG_PREFIX)) { const g = lsGet(k); if (typeof g === 'string' && g) all[k.slice(INSTREG_PREFIX.length)] = g; } } }
+  catch (e) { /* storage enumeration denied: the legacy map stands as the fallback, exactly as the guarded helpers behave */ }
+  return all; }
+/** @param {string} id @param {string} gen @returns {void} */
+function instRegNote(id, gen) { // a verified replacement announces itself here at once, on its own key
+  if (!id || typeof gen !== 'string' || !gen) return;
+  lsSet(INSTREG_PREFIX + id, gen) /* write-safe: a lost note only weakens detection back to the picker-row checks below */;
+}
+/** @param {string} id @returns {void} */
+function instRegForget(id) { lsDel(INSTREG_PREFIX + id);
+  const all = lsGetObj(INSTREG_KEY); if (!(id in all)) return; delete all[id]; // the legacy map residue goes too, so the fallback can never resurrect the instance
+  if (Object.keys(all).length) { if (!lsSet(INSTREG_KEY, JSON.stringify(all))) { /* boot reconciliation rewrites the witness */ } } else lsDel(INSTREG_KEY); }
+let sessionRouteGen = ''; // the generation this session loaded its route under: the witness compares against it
+/** @param {string} gen @returns {void} */
+function noteSessionRouteGen(gen) { sessionRouteGen = gen; } // the witness state is written only through its owner
 /** @returns {boolean} */
 function activeInstanceStale() { // the loaded route's stored instance no longer matches the instance this session loaded: its saves must not land
   if (!routeLoaded || !activeRoute) return false;
   const id = /** @type {string} */ (activeRoute.id);
+  const reg = instReg()[id];
+  if (typeof reg === 'string' && reg !== sessionRouteGen) return true; // a replacement registered synchronously: stale in the same tick it landed, before any async store read could notice
   const row = ROUTE_PACKS.find(idEq(id));
   if (row && row !== activeRoute && packInstanceDiffers(id, activeRoute, row)) return true;
   const legacy = readUserPacks(); // the legacy home can shadow the store: a differing legacy copy is a different instance too
@@ -108,13 +134,18 @@ function activeInstanceStale() { // the loaded route's stored instance no longer
   }
   return false;
 }
-const STALE_DRAFT_KEY = 'snowroute.v2.staledraft'; // edits a stale session could not save, kept per route+street until the editor reopens them there
-/** @returns {Record<string,string>} */
-function staleDrafts() { const o = parseJ(lsGet(STALE_DRAFT_KEY), {}); return (o && typeof o === 'object' && !Array.isArray(o)) ? o : {}; }
+const STALE_DRAFT_KEY = 'snowroute.v2.staledraft'; // fenced edits kept per route+street as {text, gen, at}: gen names their instance
+/** @returns {Record<string,any>} */
+function staleDrafts() { return lsGetObj(STALE_DRAFT_KEY); }
 /** @param {string} id @param {string} n @param {string} txt @returns {void} */
-function stashStaleNoteDraft(id, n, txt) { const all = staleDrafts(); all[id + '\n' + n] = txt; lsSet(STALE_DRAFT_KEY, JSON.stringify(all)) /* write-safe: a lost draft loses words, never records */; }
-/** @param {string} id @param {string} n @returns {string|null} */
-function peekStaleNoteDraft(id, n) { const v = staleDrafts()[id + '\n' + n]; return typeof v === 'string' ? v : null; }
+function stashStaleNoteDraft(id, n, txt) { const all = staleDrafts();
+  const gen = (activeRoute && activeRoute.id === id && typeof activeRoute.gen === 'string') ? activeRoute.gen : '';
+  all[id + '\n' + n] = { text: txt, gen, at: Date.now() };
+  lsSet(STALE_DRAFT_KEY, JSON.stringify(all)) /* write-safe: a lost draft loses words, never records */; }
+/** @param {string} id @param {string} n @returns {{text: string, gen: string, at: number}|null} */
+function peekStaleNoteDraft(id, n) { const v = staleDrafts()[id + '\n' + n]; // a draft is evidence, never an editor value: callers offer it for explicit recovery only
+  if (typeof v === 'string') return { text: v, gen: '', at: 0 }; // records written before generations rode along read as their bare text
+  return (v && typeof v === 'object' && typeof v.text === 'string') ? { text: v.text, gen: typeof v.gen === 'string' ? v.gen : '', at: +v.at || 0 } : null; }
 /** @param {string} id @param {string} n @returns {void} */
 function clearStaleNoteDraft(id, n) { const all = staleDrafts(); const k = id + '\n' + n; if (!(k in all)) return; delete all[k];
   if (Object.keys(all).length) lsSet(STALE_DRAFT_KEY, JSON.stringify(all)) /* write-safe: a failed clear is retried by the next landed save of the same street */; else lsDel(STALE_DRAFT_KEY); }
@@ -122,8 +153,9 @@ function clearStaleNoteDraft(id, n) { const all = staleDrafts(); const k = id + 
 let phDbPromise = /** @type {Promise<any>|null} */ (null);
 /** @returns {Promise<any>} */
 function phDb() { if (!phDbPromise) { phDbPromise = upIdbOpen().then(db => { if (!db) phDbPromise = null; return db; }); } return phDbPromise; }
-/** @param {string} mode @param {(store: AppIdbStore) => AppIdbRequest} fn @returns {Promise<any>} */
-async function phTx(mode, fn) { const db = await phDb(); if (!db) return UP_TX_FAILED;
+/** @param {string} mode @param {(store: AppIdbStore) => AppIdbRequest} fn @param {(() => boolean)=} guard @returns {Promise<any>} */
+async function phTx(mode, fn, guard) { const db = await phDb(); if (!db) return UP_TX_FAILED;
+if (guard && !guard()) return UP_TX_FAILED; // a caller's guard is judged with the database in hand, in the same breath as the transaction it protects
 return new Promise(res => {
 /** @type {AppIdbRequest|undefined} */
 let req; try { const tx = db.transaction(PH_IDB_STORE, mode);
@@ -139,19 +171,65 @@ if (w === UP_TX_FAILED) return false;
 const back = await phGet(id);
 return !!back && back !== UP_READ_FAILED && !!back.blob && back.blob.size === blob.size && back.blob.type === blob.type;
 } // a photo counts as stored only when it reads back the same size and type
-/** @param {string} id @returns {Promise<boolean>} */
-async function phDel(id) { const w = await phTx('readwrite', st => { return st.delete(id); });
+/** @param {string} id @param {Blob} blob @returns {Promise<boolean|'occupied'>} */
+async function phPutNew(id, blob) { const w = await phTx('readwrite', st => st.add({ id, blob }));
+if (w === UP_TX_FAILED) { const back = await phGet(id); return (back && back !== UP_READ_FAILED) ? 'occupied' : false; } // the add refused: a record that landed meanwhile stands, never overwritten
+const back = await phGet(id);
+return !!back && back !== UP_READ_FAILED && !!back.blob && back.blob.size === blob.size && back.blob.type === blob.type ? true : false;
+} // create-only, verified like phPut: the absence a restore plan judged is re-proven at the write itself
+/** @param {string} id @param {Blob|null} expected @param {Blob} blob @returns {Promise<boolean|'changed'>} */
+async function phReplaceIfSame(id, expected, blob) { const db = await phDb(); if (!db) return false;
+  let expBytes = /** @type {Uint8Array|null} */ (null);
+  try { expBytes = expected ? new Uint8Array(await expected.arrayBuffer()) : null; } catch (e) { return false; } // an unreadable occupant fails the write, never the restore
+  const verdict = await new Promise(res => { let out = /** @type {boolean|'changed'} */ (false);
+    const fail = () => res(false);
+    try { const tx = db.transaction(PH_IDB_STORE, 'readwrite');
+      tx.oncomplete = () => res(out); tx.onerror = fail; tx.onabort = fail;
+      const st = tx.objectStore(PH_IDB_STORE);
+      let occBytes = /** @type {Uint8Array|null|undefined} */ (undefined), tries = 0;
+      const judge = (/** @type {*} */ rec) => { // the occupant's bytes are in hand: identity decides, then the write lands in this same transaction
+        if (!rec && !expBytes) { st.put({ id, blob }); out = true; return; }
+        if (!rec || !rec.blob || !expBytes) { out = 'changed'; return; }
+        if (occBytes === undefined) { // the byte read is still running: chained reads keep the transaction alive until it lands
+          if (tries++ > 200) { out = 'changed'; return; }
+          const again = st.get(id); again.onsuccess = () => judge(rec); again.onerror = fail; return; }
+        const ob = occBytes; if (!ob) { out = 'changed'; return; }
+        let same = ob.length === expBytes.length;
+        for (let i = 0; same && i < ob.length; i++) if (ob[i] !== expBytes[i]) same = false;
+        if (same) { st.put({ id, blob }); out = true; } else out = 'changed'; };
+      const get = st.get(id);
+      get.onsuccess = () => { const rec = get.result;
+        if (rec && rec.blob && expBytes) (async () => { try { occBytes = new Uint8Array(await rec.blob.arrayBuffer()); } catch (e) { occBytes = null; } })();
+        judge(rec); };
+      get.onerror = fail;
+    } catch (e) { res(false); } });
+  if (verdict !== true) return verdict;
+  try { const back = await phGet(id);
+    if (!back || back === UP_READ_FAILED || !back.blob) return false;
+    const backBytes = new Uint8Array(await back.blob.arrayBuffer()), newBytes = new Uint8Array(await blob.arrayBuffer());
+    if (backBytes.length !== newBytes.length) return false;
+    for (let i = 0; i < backBytes.length; i++) if (backBytes[i] !== newBytes[i]) return false;
+    return true; } catch (e) { return false; } // the read-back is a proof step: its failure is a failed write, not an escape
+} // compare-and-replace in one transaction: only the inspected occupant's bytes may be replaced
+/** @param {string} id @param {(() => boolean)=} clear @returns {Promise<boolean>} */
+async function phDelRun(id, clear) { const w = await phTx('readwrite', st => { return st.delete(id); }, clear);
 return w !== UP_TX_FAILED && (await phGet(id)) === null;
 } // deletion likewise: verified absent before the caller may treat the photo as gone
+/** @param {string} id @returns {Promise<boolean>} */
+async function phDel(id) { return phDelRun(id, undefined); }
+/** @param {string} id @param {() => boolean} clear @returns {Promise<boolean>} */
+async function phDelGuarded(id, clear) { return phDelRun(id, clear); }
 /** @returns {Promise<Map<string,Blob>|null>} */
 async function phGetAll() { const all = await phTx('readonly', st => { return st.getAll(); }); if (all === UP_TX_FAILED || !Array.isArray(all)) return null;
 const map = new Map(); for (const rec of all) if (rec && typeof rec.id === 'string' && rec.blob) map.set(rec.id, rec.blob); return map; }
 /** @returns {Promise<UserPacksStatus>} */
 async function initUserPacks() { // migration + boot registration; never blocks boot: on failure the app runs on legacy data and the drain retries
   const result = { state: 'done', fromStore: 0, fromLegacy: 0, drained: 0, migrated: false, legacyDeleted: false };
+  /** @type {Record<string,any>|null} */ let legacy = null;
+  /** @type {Record<string,any>|null} */ let stored = null;
   try {
-    const legacy = readUserPacks(); // null = corrupt: left exactly as it stands, never deleted blind; its routes sit out this boot
-    const stored = await upGetAll();
+    legacy = readUserPacks(); // null = corrupt: left exactly as it stands, never deleted blind; its routes sit out this boot
+    stored = await upGetAll();
     if (stored) {
       upStoreComplete = true;
       userPackCache = { ...stored };
@@ -159,26 +237,45 @@ async function initUserPacks() { // migration + boot registration; never blocks 
       for (const id of Object.keys(stored)) { if (ROUTE_PACKS.some(idEq(id))) continue; const v = normalizePack(stored[id], {}); if (!v.ok) continue; v.pack.id = id; ROUTE_PACKS.push(v.pack); result.fromStore++; }
     }
     if (legacy) {
-      userPackCache = { ...userPackCache, ...legacy };
-      result.fromLegacy = Object.keys(legacy).length;
+      const leg = legacy; // a const alias: the drain's callbacks keep the narrowing the hoisted let cannot
+      userPackCache = { ...userPackCache, ...leg };
+      result.fromLegacy = Object.keys(leg).length;
       if (stored && result.fromLegacy) { // the drain: every legacy route lands in the store, verified, before the marker may commit
         let drainedAll = true;
-        for (const id of Object.keys(legacy)) { if (id in stored) continue; if (await upPut(id, legacy[id], true)) { result.drained++; stored[id] = legacy[id]; } else { drainedAll = false; break; } }
-        if (drainedAll) { const check = await upGetAll(); if (check && Object.keys(legacy).every(id => id in check && upCanon(check[id]) === upCanon({ ...legacy[id], id }))) { if (lsSet(UP_MIG_KEY, '1') && lsGet(UP_MIG_KEY) === '1') { result.migrated = true; if (lsDel(USERPACKS_KEY) && localStorage.getItem(USERPACKS_KEY) === null) result.legacyDeleted = true; } } } // parity re-checked against a FRESH full read before the marker commits (never delete the only copy; the marker write is itself verified; a failed legacy delete is inert - the record simply drains again next boot against an already-complete store). The expected form carries the id: a stored record is the pack WITH its key as its id field (upPut's shape), while a legacy value may or may not embed it - app-written ones do, planted ones need not, and parity judges the route's content, not the envelope
+        for (const id of Object.keys(leg)) { if (id in stored) continue; if (await upPut(id, leg[id], true)) { result.drained++; stored[id] = leg[id]; } else { drainedAll = false; break; } }
+        if (drainedAll) { const check = await upGetAll();
+          if (check && Object.keys(leg).every(id => id in check && upCanon(check[id]) === upCanon({ ...leg[id], id }))) {
+            if (lsSet(UP_MIG_KEY, '1') && lsGet(UP_MIG_KEY) === '1') { result.migrated = true;
+              if (lsDel(USERPACKS_KEY) && localStorage.getItem(USERPACKS_KEY) === null) result.legacyDeleted = true; } } } // parity re-checked against a FRESH full read before the marker commits (never delete the only copy)
       }
     }
   } catch (e) { result.state = 'failed'; }
+  { // the witness reconciles against a FRESH store read, never this run's earlier snapshot
+    const regBefore = instReg();
+    const fresh = await upGetAll().catch(/** @returns {null} */ () => null);
+    const storeNow = fresh || stored;
+    const freshLegacy = readUserPacks();
+    const legacyNow = freshLegacy || legacy; // the legacy home is re-read at reconcile time too, never judged from the first read's snapshot
+    const reg = instReg();
+    /** @type {Map<string,string>} */ const seen = new Map();
+    if (legacyNow) for (const id of Object.keys(legacyNow)) { const lp = legacyNow[id]; const g = (lp && typeof lp === 'object') ? /** @type {any} */ (lp).gen : undefined; if (typeof g === 'string' && g) seen.set(id, g); }
+    if (storeNow) for (const id of Object.keys(storeNow)) { const sp = storeNow[id]; const g = (sp && typeof sp === 'object') ? /** @type {any} */ (sp).gen : undefined; if (typeof g === 'string' && g && !seen.has(id)) seen.set(id, g); }
+    for (const [id, g] of seen) { if (reg[id] !== regBefore[id]) continue; // an announcement landed during the read: it is newer than the read and wins
+      if (reg[id] !== g) { if (!lsSet(INSTREG_PREFIX + id, g)) { /* a lost correction repeats next boot; the row checks still stand */ } } } // each correction lands on its own key
+  }
   upStatus = result;
   if (typeof renderRouteLists === 'function') renderRouteLists();
   return result;
 }
-/** @returns {Promise<void>} */
-async function refreshPickerFromStore() { // after a delete disagreement: the picker re-syncs with what is actually stored
+/** @param {boolean} [keepUnknown] @returns {Promise<void>} */
+async function refreshPickerFromStore(keepUnknown) { // after a delete disagreement: the picker re-syncs with what is actually stored
   const stored = await upGetAll();
-  if (!stored) { if (typeof renderRouteLists === 'function') renderRouteLists(); return; }
-  const legacy = readUserPacks() || {};
+  if (!stored) { upStoreComplete = false; if (typeof renderRouteLists === 'function') renderRouteLists(); return; } // a failed read revokes the completeness the flag asserts
+  const legacy = readUserPacks();
+  if (!legacy) { upStoreComplete = false; if (typeof renderRouteLists === 'function') renderRouteLists(); return; } // an unreadable legacy home is not an empty one: the inventory stays uncertified and the rows stand
+  upStoreComplete = true; // this full read + the rebuild below make the route inventory provably complete again
   userPackCache = { ...stored, ...legacy }; // boot precedence: a legacy copy wins its id in the cache too
-  for (let i = ROUTE_PACKS.length - 1; i >= 0; i--) { // every created row is rebuilt below: one absent from both homes stays gone
+  if (!keepUnknown) for (let i = ROUTE_PACKS.length - 1; i >= 0; i--) { // every created row is rebuilt below: one absent from both homes stays gone
     if (!SHIPPED_PACK_IDS.has(/** @type {string} */ (ROUTE_PACKS[i].id))) ROUTE_PACKS.splice(i, 1);
   }
   for (const id of Object.keys(stored)) {
@@ -186,6 +283,7 @@ async function refreshPickerFromStore() { // after a delete disagreement: the pi
     const v = normalizePack(stored[id], {});
     if (!v.ok) continue;
     v.pack.id = id;
+    if (keepUnknown) { const ix = ROUTE_PACKS.findIndex(p => p.id === id); if (ix >= 0) { ROUTE_PACKS[ix] = v.pack; continue; } } // a preserving refresh replaces a known row in place: it never duplicates one
     ROUTE_PACKS.push(v.pack);
   }
   mergeUserPacks(); // the boot merge itself: legacy rows replace same-id store rows, as at boot
@@ -418,6 +516,7 @@ mergeUserPacks(); // the legacy half of boot: the app is fully usable on legacy 
 window.__userPacksReady = initUserPacks(); // the store half + drain, exposed for the battery; fire-and-forget, an incomplete drain reruns next boot
 window.__userPacksStatus = () => upStatus;
 window.__userPacksReady.then(() => { migratePack(); }); // chained on the packs settle so the manifest is the full union; migratePack self-gates when nothing was downloaded
+window.__userPacksReady.then(() => { setTimeout(() => { runPhotoReclaim(true); }, 8000); }); // the sweep waits out the boot window: its scans never contend with the intro
 /** @param {string} name @returns {string} */
 function uniqueRouteId(name) { // a slug from the name, uniqueness-checked against shipped + created ids
   let base = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 32) || 'route';

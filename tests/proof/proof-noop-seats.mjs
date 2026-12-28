@@ -40,9 +40,12 @@ check('as a release placeholder noop is safe to call before the real release is 
 check('app3 compass permission catch rides noop', app3.includes("listen(); }).catch(noop);"));
 const restore = extractFn(app4, 'async function importBackup(');
 check('restore refuses rejected imports silently and releases the lock',
-  restore.includes('await restoreBackup(parsed, photos, photoMissing);') &&
+  restore.includes('await restoreBackup(parsed, pp.staged, pp.missing, pp.substituted, pp.recovered, pp.reused);') &&
+  restore.includes('await restoreBackup(parsed, null, 0);') &&
   restore.includes('catch (e) { /* a backup that cannot be read or restored stays silent (Beta 1.296) */ }') &&
-  restore.includes('finally { restoreInFlight = false; }') && !restore.includes('.catch(noop)'));
+  restore.includes('finally { if (!pendingRestoreConfirm) restoreInFlight = false; }') &&
+  restore.includes('onKeep: () => { pendingRestoreConfirm = false; restoreInFlight = false; }') &&
+  restore.includes('.finally(() => { restoreInFlight = false; })') && !restore.includes('.catch(noop)')); // 1.347: the lock is held only across the disclosure wait
 check('app4 preload release placeholder is noop', app4.includes('let releasePack = noop;'));
 check('app5 storage persist catch rides noop', app5.includes('storagePersist = (v === true); }).catch(noop);'));
 check('app5 sprite warm catch rides noop', app5.includes('fetch(oSpr + suf).catch(noop);'));

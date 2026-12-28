@@ -393,7 +393,8 @@ function createCleanDeleteControl() {
     const okDel = HIST.save();
     backToCleans();
     if (!okDel) showBanner('Delete not saved', 'The clean may come back on reload');
-    else goneRefs.forEach(r => { if (!allPhotoIds().has(/** @type {string} */ (r.id))) phDel(/** @type {string} */ (r.id)) /* write-safe: a shared file survives while any other reference does */; });
+    // the clean's files queue for the global ownership proof, which runs now: another route may still reference the same bytes
+    else if (goneRefs.length) { goneRefs.forEach(r => { queuePhotoReclaim(/** @type {string} */ (r.id)); }); runPhotoReclaim(); }
     updateCount();
   };
   return del;
@@ -459,16 +460,18 @@ const RUN = {
   // the identity half: board captured, run stamped, counter opened; startClean keeps the saves around it
   /** @returns {void} */ begin() {
     gpsGapRuns.delete(LS.start);
+    gpsRecReset(); // a new run inherits no unproven candidate from whatever the watch saw before it
     runSnap = BOARD.capture(); runStart = Date.now(); RUNDIST.begin();
   },
   // the teardown: run consumed or erased, snapshot deleted, counter ended, identity zeroed; each caller keeps its extras in position
   /** @returns {void} */ end() {
     gpsGapRuns.delete(LS.start);
+    gpsRecReset(); // the finished or cancelled run's pending evidence dies with it
     lsDel(LS.snap); markClean('snap'); RUNDIST.end(); runSnap = null; runStart = 0;
   },
   // the switch reset: counter zeroes (record stays for switch-back), in-memory snapshot drops, persisted copy untouched
   /** @returns {void} */ switchReset() {
-    recovery = null; // a pending GPS recovery candidate belongs to the outgoing route's session
+    gpsRecReset(); // pending GPS evidence belongs to the outgoing route's session: candidate, uncertainty and the recording filter all clear
     RUNDIST.reset();
     // the in-memory snapshot is the outgoing run's; the persisted copy stays untouched for a switch-back Cancel
     runSnap = null;
@@ -579,18 +582,21 @@ $('sumClose').addEventListener('click', () => { sumEntry = null; hideSurface($('
 $('sumShare').addEventListener('click', () => { if (sumEntry) shareCleanPdf(sumEntry); });
 // THE shared confirmation surface (#confirmPill): one reusable surface, buttons only; the backdrop is focus, never a tap target
 let confirmDangerCb = /** @type {(() => void)|null} */ (null);
-/** @param {{title: string, sub: string, keep: string, danger: string, onDanger: function(): void}} o @returns {void} */
+let confirmKeepCb = /** @type {(() => void)|null} */ (null); // an ask that holds state across the wait (the restore disclosure) hears the safe answer too
+/** @param {{title: string, sub: string, keep: string, danger: string, onDanger: function(): void, onKeep?: function(): void}} o @returns {void} */
 function showConfirm(o) {
   const p = $('confirmPill');
   p.querySelector('.cfTitle').textContent = o.title;
   p.querySelector('.cfSub').textContent = o.sub;
   $('cfKeep').textContent = o.keep; $('cfDanger').textContent = o.danger;
   confirmDangerCb = o.onDanger || null;
+  confirmKeepCb = o.onKeep || null;
   $('confirmBackdrop').classList.add('on'); showSurface(p);
 }
-/** @returns {void} */ function hideConfirm() { $('confirmBackdrop').classList.remove('on'); hideSurface($('confirmPill')); confirmDangerCb = null; }
+/** @returns {void} */
+function hideConfirm() { $('confirmBackdrop').classList.remove('on'); hideSurface($('confirmPill')); confirmDangerCb = null; const k = confirmKeepCb; confirmKeepCb = null; if (k) k(); }
 $('cfKeep').addEventListener('click', hideConfirm);
-$('cfDanger').addEventListener('click', () => { const f = confirmDangerCb; hideConfirm(); if (f) f(); });
+$('cfDanger').addEventListener('click', () => { const f = confirmDangerCb; confirmKeepCb = null; hideConfirm(); if (f) f(); });
 /** @returns {void} */ function askCancelStart() { const forRoute = activeRoute ? activeRoute.id : null; const forRun = runStart; showConfirm({ title: 'Cancel this run?', sub: 'All progress will be lost.', keep: 'Keep going', danger: 'Yes, cancel', onDanger: () => { if (runStart === forRun && (activeRoute ? activeRoute.id : null) === forRoute) { cancelStart(); closeSheets(); } } }); } // Beta 1.255: THE cancel-start ask - every entry point (the Pace sheet's button, the dock's button) routes through this one function, so the confirmation and its route+run binding can never cover one door and miss the other (gate round 3, Codex P2: the dock's #cancelStartBtn still discarded in one tap)
 /** @param {number} sinceMs @param {number[]} [boundaries] @returns {number} */
 function trailKm(sinceMs, boundaries) {
@@ -703,7 +709,9 @@ function buildSnap() {
 }
 /** @returns {ArchiveSnap|null|undefined} */
 function finishRun() {
-  if (PERSIST.fenced() || !HIST.current()) { showBanner('Finish stopped', 'Reopen the route before finishing'); return; }
+  if (PERSIST.fenced() || activeInstanceStale() || !HIST.current()) { showBanner('Finish stopped', 'Reopen the route before finishing'); return; }
+  if (slotRevisionMoved()) { const pre = saveAll(); // a moved revision resolves BEFORE the transaction: the trailing save would read its cleared sides as a foreign change
+    if (!pre.ok) { showBanner('Finish stopped', 'Changed in another tab. Reopen the route'); return; } }
   northUp();
   const snap = buildSnap();
   // the archive carries the run's identity (interrupted finishes reconcile at boot); a no-run finish stamps the marker's finishAt
@@ -766,9 +774,18 @@ const FLAGS = /** @type {Record<string,string>} */ ({ car: 'Car blocking', hazar
 function noteEntry(n) { return (Array.isArray(notes[n]) ? notes[n] : []).find(isNoteEntry); }
 /** @param {string} n @returns {string} */
 function noteTextOf(n) { const e = noteEntry(n); return e && typeof e.text === 'string' ? e.text : ''; }
+/** @param {string} n @returns {string|null} */
+function persistedNoteText(n) { // the street's text as the slot actually holds it: null when the slot cannot be read or parsed
+  if (!activeRoute) return noteTextOf(n);
+  const v = parseJ(lsGet(routeKeys(/** @type {string} */ (activeRoute.id)).notes), null);
+  if (!v || typeof v !== 'object') return null;
+  const e = (Array.isArray(v[n]) ? v[n] : []).find(isNoteEntry);
+  return e && typeof e.text === 'string' ? e.text : '';
+}
 /** @param {string} n @param {string} txt @returns {StorageOutcome} */
 function setNoteText(n, txt) {
   const t = (txt || '').trim();
+  if (t === noteTextOf(n) && t === persistedNoteText(n) && !writePending('primary')) return storeOk(); // no change is no commit, only when the persisted note agrees and no earlier commit is still incomplete
   const arr = Array.isArray(notes[n]) ? notes[n].slice() : [];
   const i = arr.findIndex(isNoteEntry);
   if (!t) { if (i >= 0) arr.splice(i, 1); }
@@ -776,13 +793,24 @@ function setNoteText(n, txt) {
   else arr.push({ k: 'note', at: new Date().toISOString(), text: t });
   if (arr.length) notes[n] = arr; else delete notes[n];
   const r = saveAllWarned(); // callers announce from the result - the storage-outcome object
-  // a stale session's refused edit is quarantined as a recoverable draft: never merged into the current instance, never silently dropped
-  if (r.ok) { if (activeRoute) clearStaleNoteDraft(/** @type {string} */ (activeRoute.id), n); }
-  else if (activeRoute && activeInstanceStale()) {
-    if (t) stashStaleNoteDraft(/** @type {string} */ (activeRoute.id), n, t);
-    else clearStaleNoteDraft(/** @type {string} */ (activeRoute.id), n); // a cleared edit is the latest edit: the quarantine keeps no text the user discarded
-  }
+  // a fenced session's refused edit is quarantined as a recoverable draft, cleared only by explicit Discard
+  if (!r.ok && activeRoute && activeInstanceStale() && t) stashStaleNoteDraft(/** @type {string} */ (activeRoute.id), n, t);
   return r;
+}
+/** @param {string} n @param {AppElement} ta @returns {AppElement|null} */
+function buildDraftRecovery(n, ta) { // the draft's one seat in the editor: shown, never seated
+  if (!activeRoute) return null;
+  const d = peekStaleNoteDraft(/** @type {string} */ (activeRoute.id), n);
+  if (!d) return null;
+  if (d.text === persistedNoteText(n)) { clearStaleNoteDraft(/** @type {string} */ (activeRoute.id), n); return null; } // a draft that matches the PERSISTED note carries nothing: it retires itself - memory alone never retires it
+  const row = document.createElement('div'); row.className = 'draftRec';
+  const lbl = document.createElement('div'); lbl.className = 'draftRecTxt'; lbl.textContent = 'Unsaved draft from an earlier session: ' + d.text; row.appendChild(lbl);
+  const use = document.createElement('button'); use.className = 'draftRecUse'; use.textContent = 'Use draft';
+  use.addEventListener('click', () => { ta.value = d.text; ta.dispatchEvent(new Event('input', { bubbles: true })); }); // filling the box is the act: the normal autosave then commits it like any typed edit
+  const drop = document.createElement('button'); drop.className = 'draftRecDrop'; drop.textContent = 'Discard';
+  drop.addEventListener('click', () => { if (activeRoute) clearStaleNoteDraft(/** @type {string} */ (activeRoute.id), n); row.remove(); });
+  row.appendChild(use); row.appendChild(drop);
+  return row;
 }
 /** @param {any} f @returns {string} */
 function entryLine(f) { return f.k === 'note' ? ('📝 ' + (f.text || '')) : ((FLAGS[f.k] || f.k) + (f.at ? ' ' + fmtClock(new Date(f.at)) : '')); } // one text shape for an entry, shared by the detail lines and the exported log
@@ -793,10 +821,12 @@ function flagText(n) { return textOf(notes[n]).map(entryLine).join('; '); } // p
 let noteFor = /** @type {string|null} */ (null);
 /** @param {string} name @returns {void} */
 function openNote(name) { noteFor = name; $('noteTitle').textContent = dispName(name);
-  const stashed = activeRoute ? peekStaleNoteDraft(/** @type {string} */ (activeRoute.id), name) : null; // a quarantined stale-session draft reopens in the editor, ahead of the stored note
-  $('noteText').value = stashed !== null ? stashed : noteTextOf(name);
+  $('noteText').value = noteTextOf(name); // the editor opens on the saved note; the draft is offered below
   const old = $('noteModal').querySelector('.phSec'); if (old) old.remove(); // the section rebuilds per open, for this street
-  const card = $('noteModal').querySelector('.card'); if (card) card.insertBefore(buildPhotoSection(name), card.querySelector('.row'));
+  const oldRec = $('noteModal').querySelector('.draftRec'); if (oldRec) oldRec.remove();
+  const card = $('noteModal').querySelector('.card');
+  if (card) { card.insertBefore(buildPhotoSection(name), card.querySelector('.row'));
+    const rec = buildDraftRecovery(name, $('noteText')); if (rec) card.insertBefore(rec, card.querySelector('.row')); }
   showSurface($('noteModal')); }
 $('noteNo').addEventListener('click', () => hideSurface($('noteModal')));
 $('noteYes').addEventListener('click', () => {
@@ -817,11 +847,138 @@ function allPhotoIds() { // every photo id referenced live or archived: a file i
   for (const h of history) if (h && h.notes) for (const n of Object.keys(h.notes)) for (const f of photoRefs(h.notes[n])) used.add(f.id);
   return used;
 }
+const PHOTO_ORPHANS_KEY = 'snowroute.v2.photoorphans'; // ids awaiting a global ownership proof, never an edit-path guess
+const PHOTO_OPS_KEY = 'snowroute.v2.photoops'; // photo deletions in flight: the durable record a restart reconciles before any cleanup runs
+const RESTORE_LEASE_PREFIX = 'snowroute.v2.lease.'; // one key per in-flight photo writer (restores, attachments, the demo seed): takes never collide across tabs
+/** @returns {string} */
+const PHOTO_LEASE_EPOCH_KEY = 'snowroute.v2.leaseepoch'; // bumped on every lease take and release: a commit that begins and ends inside a reclaim proof still moves it
+/** @returns {void} */
+function bumpPhotoLeaseEpoch() { const n = +(lsGet(PHOTO_LEASE_EPOCH_KEY) || 0); if (!lsSet(PHOTO_LEASE_EPOCH_KEY, String(n + 1))) { /* a failed bump leaves the count standing: the lease checks still guard */ } }
+function takePhotoLease() { bumpPhotoLeaseEpoch(); const tok = Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+  return lsSet(RESTORE_LEASE_PREFIX + tok, String(Date.now())) ? tok : ''; } // no landed lease, no token: the caller must not stage unprotected
+/** @param {string} tok @returns {void} */
+function renewPhotoLease(tok) { if (!tok) return;
+  if (!lsSet(RESTORE_LEASE_PREFIX + tok, String(Date.now()))) { /* a failed renewal leaves the original timestamp standing: expiry still bounds it */ } }
+/** @param {string} tok @returns {void} */
+function releasePhotoLease(tok) { if (tok) { bumpPhotoLeaseEpoch(); lsDel(RESTORE_LEASE_PREFIX + tok); } }
+/** @returns {string[]} */
+function photoOrphanQueue() { const v = parseJ(lsGet(PHOTO_ORPHANS_KEY), []); return Array.isArray(v) ? v.filter(isStrVal) : []; }
+/** @param {string} id @returns {void} */ function queuePhotoReclaim(id) { // the edit path only queues; the scan decides
+  const q = photoOrphanQueue(); if (!q.includes(id)) { q.push(id); lsSet(PHOTO_ORPHANS_KEY, JSON.stringify(q)) /* write-safe: a lost entry only delays a reclaim the boot sweep re-derives from the store itself */; }
+}
+/** @returns {any[]} */
+function photoOps() { const v = parseJ(lsGet(PHOTO_OPS_KEY), []); return Array.isArray(v) ? v.filter(o => o && typeof o === 'object' && typeof o.photo === 'string') : []; }
+/** @param {any[]} ops @returns {boolean} */ function savePhotoOps(ops) { return ops.length ? lsSet(PHOTO_OPS_KEY, JSON.stringify(ops)) : lsDel(PHOTO_OPS_KEY); }
+/** @param {any} op @returns {boolean} */
+function photoOpBegin(op) { const ops = photoOps(); ops.push(op); return savePhotoOps(ops); } // the record lands before the operation may begin
+/** @param {any} op @returns {void} */ function photoOpEnd(op) {
+  savePhotoOps(photoOps().filter(o => !(o.photo === op.photo && o.at === op.at))) /* write-safe: a surviving record is reconciled by the next recovery pass */; }
+/** @param {string} routeId @param {any} raw @param {any} op @returns {boolean|null} */
+function photoOpRefPersisted(routeId, raw, op) { // does the persisted record still reference the photo?
+  if (raw === null) return false; // no persisted record: the reference is gone with it
+  let v; try { v = JSON.parse(raw); } catch (e) { return null; } // unreadable: the outcome is uncertain, the image stays
+  /** @param {any} notesObj @returns {boolean} */ const scan = (notesObj) => {
+    if (!notesObj || typeof notesObj !== 'object') return false; const arr = notesObj[op.street];
+    return Array.isArray(arr) && arr.some(f => f && f.k === 'photo' && f.id === op.photo); };
+  if (op.kind === 'live') return scan(v);
+  if (Array.isArray(v)) { const h = v.find(x => x && (op.runId != null ? x.runId === op.runId : x.at === op.at2)); return h ? scan(h.notes) : false; }
+  return null;
+}
+/** @returns {Promise<void>} */ async function recoverPhotoOps() { // startup reconciliation, before any cleanup
+  const ops = photoOps(); if (!ops.length) return;
+  const keep = [];
+  for (const op of ops) {
+    if (!op.route || typeof op.route !== 'string') continue; // a record too broken to locate its route is spent: its file is judged by global ownership alone
+    const rk = routeKeys(op.route);
+    const persisted = photoOpRefPersisted(op.route, rawRead(op.kind === 'live' ? rk.notes : rk.hist), op);
+    if (persisted === null) { keep.push(op); continue; } // uncertain: the op stays pending and the image stays with it
+    if (!persisted) queuePhotoReclaim(op.photo); // the delete landed: the file's fate passes to the ownership scan
+  }
+  if (keep.length !== ops.length || true) savePhotoOps(keep) /* write-safe: re-running recovery is idempotent, so a lost write only repeats it */;
+}
+/** @returns {Promise<Set<string>|null>} */ async function photoOwnersScan() { // every reference on the phone, or null when any read fails
+  if (!upStoreComplete) return null; // a failed boot store read leaves store-only routes unlisted: their slots are unscanned, so nothing is provable
+  const owners = new Set();
+  /** @param {any} notesObj @returns {void} */
+  const scanNotes = (notesObj) => { if (notesObj && typeof notesObj === 'object') for (const n of Object.keys(notesObj)) for (const f of photoRefs(notesObj[n])) owners.add(f.id); };
+  /** @param {any} raw @param {boolean} isHist @returns {boolean} */ const scanRaw = (raw, isHist) => {
+    if (raw === null) return true;
+    if (raw === RAW_READ_FAILED) return false;
+    let v; try { v = JSON.parse(raw); } catch (e) { return false; } // a corrupt record defers cleanup: its references cannot be disproven
+    if (isHist) { if (!Array.isArray(v)) return false; for (const h of v) if (h) scanNotes(h.notes); }
+    else scanNotes(v);
+    return true;
+  };
+  const packIds = new Set(); for (const p of ROUTE_PACKS) packIds.add(p.id);
+  for (const id of Object.keys(userPackCache)) packIds.add(id); // a definition that fails to register still owns its slots: its references are scanned, never assumed away
+  for (const id of packIds) { const rk = routeKeys(id); if (!scanRaw(rawRead(rk.notes), false) || !scanRaw(rawRead(rk.hist), true)) return null; }
+  if (lsGet(routeKeys('5w').mig) === null) { // the legacy slot owns its references until 5W's STATE migration lands (its own marker)
+    if (!scanRaw(rawRead(LEGACY_KEYS.notes), false) || !scanRaw(rawRead(LEGACY_KEYS.hist), true)) return null; }
+  for (const f of allPhotoIds()) owners.add(f);
+  for (const op of photoOps()) owners.add(op.photo); // a pending operation's image is owned until the operation resolves
+  return owners;
+}
+let photoReclaimTask = /** @type {Promise<void>|null} */ (null), photoReclaimOwed = false, photoReclaimOwedSweep = false;
+/** @param {boolean} [sweep] @returns {Promise<void>} */ function runPhotoReclaim(sweep) { // calls chain: a delete's scan is never skipped
+  if (photoReclaimTask) { photoReclaimOwed = true; photoReclaimOwedSweep = photoReclaimOwedSweep || !!sweep; return photoReclaimTask; }
+  let task = /** @type {Promise<void>|null} */ (null);
+  task = (async () => { let s = !!sweep;
+    try { for (;;) { photoReclaimOwed = false; photoReclaimOwedSweep = false; await photoReclaimPass(s); if (!photoReclaimOwed) break; s = photoReclaimOwedSweep; } }
+    finally { if (photoReclaimTask === task) photoReclaimTask = null; } })();
+  photoReclaimTask = task;
+  return task;
+}
+/** @param {boolean} [sweep] @returns {Promise<void>} */ async function photoReclaimPass(sweep) { // eligibility is re-proven at execution time
+  if (PERSIST.fenced() || restoreInFlight) return;
+  {
+    await recoverPhotoOps(); // pending operations resolve before any file is judged
+    if (sweep) { await refreshPickerFromStore(true); if (!upStoreComplete) return; } // the sweep also rebuilds the picker: stored routes join the scan; in-memory ones stand
+    const stored0 = await upGetAll(); const legacy0 = readUserPacks(); // membership is proven from the stores themselves, in the raw form the revalidation re-reads
+    if (!stored0 || !legacy0) { upStoreComplete = false; return; }
+    upStoreComplete = true; userPackCache = { ...stored0, ...legacy0 }; // the freshest read owns the cache in both modes: a route restored since the picker refresh is scanned too
+    let invCanon = upCanon({ ...stored0, ...legacy0 });
+    const leaseLive = () => { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i);
+      if (k && k.startsWith(RESTORE_LEASE_PREFIX)) { const at = +(localStorage.getItem(k) || 0); if (at && Date.now() - at < 120000) return true; } } return false; };
+    if (leaseLive()) return; // a restore in another tab is staging photos whose references have not landed: nothing is reclaimed under its lease
+    const epoch0 = lsGet(PHOTO_LEASE_EPOCH_KEY);
+    const epochMoved = () => lsGet(PHOTO_LEASE_EPOCH_KEY) !== epoch0; // a lease taken AND released since the proof began means a reference may have committed unseen
+    /** @type {Map<string,Blob>|null} */ let all = null;
+    if (sweep) { all = await phGetAll(); if (!all) return; } // the inventory is taken FIRST: a file attached after it is never targeted this round
+    /** @type {Set<string>[]|null} */ let proven = null;
+    for (let attempt = 0; attempt < 3 && !proven; attempt++) { // a changed inventory restarts the proof once membership includes it; only a moving inventory defers
+      const owners = await photoOwnersScan();
+      if (!owners) return; // an incomplete scan defers everything: nothing is deleted on partial evidence
+      const owners2 = await photoOwnersScan(); // ownership is proven twice, back to back: a reference persisted between the scans keeps its file
+      if (!owners2) return;
+      if (leaseLive() || epochMoved()) return; // a restore that began during the scans holds the same lease: the judgement restarts next run
+      const storedNow = await upGetAll(); const legacyNow = readUserPacks(); // the definition inventory is re-proven after the awaits: a route committed meanwhile restarts the proof
+      if (!storedNow || !legacyNow) return;
+      const nowCanon = upCanon({ ...storedNow, ...legacyNow });
+      if (nowCanon !== invCanon) { invCanon = nowCanon; userPackCache = { ...storedNow, ...legacyNow }; continue; }
+      const owners3 = await photoOwnersScan(); // ownership is re-proven after the inventory read too: a reference committed during it keeps its file
+      if (!owners3) return;
+      if (leaseLive() || epochMoved()) return;
+      proven = [owners, owners2, owners3];
+    }
+    if (!proven) return;
+    const targets = new Set(photoOrphanQueue());
+    if (all) for (const id of all.keys()) targets.add(id); // the boot sweep judges every stored file, not just the queued ones
+    const issued = /** @type {string[]} */ ([]);
+    const pending = /** @type {Promise<boolean>[]} */ ([]);
+    const deleteClear = () => !leaseLive() && !epochMoved(); // each deletion re-judges this inside its own database wait, not only here
+    for (const id of targets) { if (leaseLive() || epochMoved()) break; // a lease landing mid-loop stops the remaining deletions: files already gone were judged before it existed
+      if (!proven[0].has(id) && !proven[1].has(id) && !proven[2].has(id)) { issued.push(id); pending.push(phDelGuarded(id, deleteClear)); } } // issued together, awaited together: a later read never judges a half-reclaimed store
+    const results = await Promise.all(pending);
+    const done = issued.filter((id, i) => results[i]);
+    if (done.length) { const left = photoOrphanQueue().filter(id => !done.includes(id));
+      if (left.length) { if (!lsSet(PHOTO_ORPHANS_KEY, JSON.stringify(left))) { /* the unpruned queue is re-judged next run */ } } else lsDel(PHOTO_ORPHANS_KEY); }
+  }
+}
 /** @param {string} n @returns {NoteEntry[]} */
 function streetPhotos(n) { return photoRefs(notes[n]); }
 let phSeq = 0;
 /** @returns {string} */
-function newPhotoId() { phSeq++; return 'ph-' + Date.now().toString(36) + '-' + phSeq.toString(36); }
+function newPhotoId() { phSeq++; return 'ph-' + Date.now().toString(36) + '-' + phSeq.toString(36) + '-' + Math.random().toString(36).slice(2, 8); } // a random tail: the counter alone is per-tab, so two tabs can mint alike
 /** @returns {number[]|null} */
 function photoFix() { return (lastGood && Array.isArray(lastGood.ll)) ? [lastGood.ll[0], lastGood.ll[1]] : null; } // the watch's last good fix at the capture moment, or the explicit no-fix marker
 const PHOTO_MAX_EDGE = 1600; // the stored photo's long edge: proof-sized, a few hundred KB, never the raw 5-10 MB
@@ -857,17 +1014,25 @@ async function landPhoto(n, file) { // store first, ref second: a ref never poin
   const blob = await stampPhoto(file, n, when);
   if (!blob) { showBanner('Photo not saved', 'The picture could not be prepared'); return false; }
   const id = newPhotoId();
-  if (!(await phPut(id, blob))) { showBanner('Photo not saved', 'The picture is not on this phone'); return false; }
-  if (notes !== homeNotes || runStart !== homeRun) { showBanner('Photo not saved', 'The route or clean changed while the photo was saving');
-    return false; } // the file stays as unreferenced bytes; the ref never lands in another route or clean
+  const leaseTok = takePhotoLease(); // the bytes land before their reference: reclamation defers while this attachment is in flight
+  if (!leaseTok) { showBanner('Photo not saved', 'The picture could not be protected while saving'); return false; }
+  if (!(await phPut(id, blob))) { releasePhotoLease(leaseTok); showBanner('Photo not saved', 'The picture is not on this phone'); return false; }
+  renewPhotoLease(leaseTok); // the reference commit is protected too: the lease is fresh at the moment it lands
+  const landed = await phGet(id); // a suspension past the lease's life may have let a sweep take the file: re-stage it before committing
+  if (!photoRecordUsable(landed) && !(await phPut(id, blob))) { releasePhotoLease(leaseTok); showBanner('Photo not saved', 'The picture is not on this phone'); return false; }
+  if (notes !== homeNotes || runStart !== homeRun) { releasePhotoLease(leaseTok); showBanner('Photo not saved', 'The route or clean changed while the photo was saving');
+    return false; } // the home is re-judged after every verification await: the ref never lands in another route or clean
   const arr = Array.isArray(notes[n]) ? notes[n].slice() : [];
   arr.push({ k: 'photo', id, at: when.toISOString(), gps: fix });
   notes[n] = arr;
-  if (!saveAllWarned().ok) { showBanner('Photo not saved'); return false; }
+  if (!saveAllWarned().ok) { releasePhotoLease(leaseTok); showBanner('Photo not saved'); return false; }
+  releasePhotoLease(leaseTok);
   return true;
 }
 /** @param {string} n @param {string} id @returns {Promise<void>} */
-async function deleteLivePhoto(n, id) { // ref first, verified, then the bytes: a failed save keeps the file and restores the ref
+async function deleteLivePhoto(n, id) { // the durable op record lands first: after it, no combination of failed saves can strand the outcome
+  const op = { kind: 'live', route: activeRoute ? activeRoute.id : '', gen: activeRoute && typeof activeRoute.gen === 'string' ? activeRoute.gen : '', street: n, photo: id, at: Date.now() };
+  if (!photoOpBegin(op)) { showBanner('Delete not saved', 'The photo stays until the delete can be recorded'); return; } // preparation failed: the removal never begins
   const before = Array.isArray(notes[n]) ? notes[n] : [];
   const arr = withoutPhoto(before, id);
   if (arr.length) notes[n] = arr; else delete notes[n];
@@ -875,19 +1040,27 @@ async function deleteLivePhoto(n, id) { // ref first, verified, then the bytes: 
     if (before.length) notes[n] = before; else delete notes[n];
     saveAllWarned() /* write-safe: the delete is already reported as not saved; memory holds the reference and the next landed save re-persists it */;
     showBanner('Delete not saved');
-    return;
+    return; // the op stays pending on purpose: whichever way the persisted reference settles, startup recovery finishes the story consistently
   }
-  if (!allPhotoIds().has(id)) await phDel(id) /* write-safe: the bytes go only when no live or archived reference survives */;
+  queuePhotoReclaim(id); // the bytes are never destroyed here: the global ownership scan decides, with every route's evidence
+  photoOpEnd(op);
+  await runPhotoReclaim(); // the scan runs as part of this delete: eligibility proven now reclaims now, never on the edit path's guess
 }
 /** @param {HistoryEntry} h @param {string} n @param {string} id @returns {Promise<void>} */
-async function deleteArchivedPhoto(h, n, id) { // the same order against the archived entry; the history save is verified before it counts
+async function deleteArchivedPhoto(h, n, id) { // the same durable order against the archived entry; the history save is verified before it counts
   if (!HIST.current()) { showBanner('Delete stopped', 'Reopen the route first'); return; }
+  const op = { kind: 'archived', route: activeRoute ? activeRoute.id : '',
+    gen: activeRoute && typeof activeRoute.gen === 'string' ? activeRoute.gen : '',
+    street: n, photo: id, runId: h && h.runId != null ? h.runId : null, at2: h ? h.at : null, at: Date.now() };
+  if (!photoOpBegin(op)) { showBanner('Delete not saved', 'The photo stays until the delete can be recorded'); return; }
   const cur = (h.notes && Array.isArray(h.notes[n])) ? h.notes[n] : [];
   const arr = withoutPhoto(cur, id);
   if (arr.length) h.notes[n] = arr; else if (h.notes) delete h.notes[n];
   HIST.syncNotes(h); // the edit joins the entry's raw twin before the save, or the save writes the ref back
-  if (!HIST.save()) showBanner('Delete not saved', 'The photo may come back on reload');
-  else if (!allPhotoIds().has(id)) await phDel(id) /* write-safe: the bytes go only when no live or archived reference survives */;
+  if (!HIST.save()) { showBanner('Delete not saved', 'The photo may come back on reload'); return; } // the op stays pending on purpose: recovery re-derives whether the delete landed
+  queuePhotoReclaim(id);
+  photoOpEnd(op);
+  await runPhotoReclaim(); // the scan runs as part of this delete: eligibility proven now reclaims now, never on the edit path's guess
 }
 const PHOTO_CAM_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" '
   + 'd="M9.2 3.5 10.4 2a1 1 0 0 1 .8-.4h1.6c.3 0 .6.1.8.4l1.2 1.5H19A2.5 2.5 0 0 1 21.5 6v11A2.5 2.5 0 0 1 19 19.5H5A2.5 2.5 0 0 1 2.5 17V6'
@@ -1115,6 +1288,7 @@ function buildSeedEntry() { // the samples' night, in buildSnap's own shape: the
 }
 /** @returns {Promise<void>} */
 async function maybeSeedDemoClean() { // fires once, only into a completely empty cleans store; any failure leaves the marker unset and retries next boot
+  let leaseTok = '';
   try {
     if (localStorage.getItem(SEED_MARK_KEY)) return;
     const rawHist = lsGet(LS.hist);
@@ -1122,7 +1296,11 @@ async function maybeSeedDemoClean() { // fires once, only into a completely empt
     if (history.length || (rawHist !== null && rawHist !== '[]')) { lsSet(SEED_MARK_KEY, '1') /* write-safe: the non-empty store itself re-blocks seeding every boot */; return; } // a store that has had cleans is never seeded over
     if (!STREETSET.has('Astona') || !STREETSET.has('Boddy') || !STREETSET.has('Velmar')) {
       lsSet(SEED_MARK_KEY, '1') /* write-safe: the pack shape itself re-blocks seeding every boot */; return; } // not the 5W-shaped pack: the demo is not this route's
+    leaseTok = takePhotoLease(); if (!leaseTok) return; // the seed stages photos before its history commits: it holds the same lease as any photo writer
     for (const sp of SEED_PHOTO_FILES) { const r = await fetch('assets/seed-photos/' + sp.file); if (!r.ok) return; if (!(await phPut(sp.id, await r.blob()))) return; }
+    renewPhotoLease(leaseTok);
+    for (const sp of SEED_PHOTO_FILES) { const rec = await phGet(sp.id); // each staged photo is re-proven, and re-staged if a sweep took it
+      if (!photoRecordUsable(rec)) { const r = await fetch('assets/seed-photos/' + sp.file); if (!r.ok) return; if (!(await phPut(sp.id, await r.blob()))) return; } }
     if (history !== homeHist || history.length || lsGet(LS.hist) !== rawHist || localStorage.getItem(SEED_MARK_KEY)) return;
     // the destination is revalidated at the commit: another route, a recorded clean or a twin seed call stands it down
     const before = history;
@@ -1130,6 +1308,7 @@ async function maybeSeedDemoClean() { // fires once, only into a completely empt
     if (!HIST.save()) { HIST.replaceView(before); return; } // the history write goes through its owner (HIST.save), never a direct key write from here
     lsSet(SEED_MARK_KEY, '1') /* write-safe: the seeded clean itself re-blocks seeding every boot, marker or not */; // the marker writes last: a half-seed is never marked done
   } catch (e) { /* a failed seed is silent and retries next boot - it is a demo, never a banner */ }
+  finally { if (leaseTok) releasePhotoLease(leaseTok); }
 }
 
 // ===== GPS (checklist SS7) =====
@@ -1601,11 +1780,18 @@ function northUp() { smHeading = null; camBVel = 0; if (!map) return; if (Math.a
 // ===== POSITION FILTER ===== a Kalman filter (position plus velocity) weighing fixes by accuracy: wander discounted, steady motion tracked
 /** @type {KfState|null} */
 let kf = null; // {ox, oy, at, x:{p,v,a,b,c}, y:{...}} - a/b/c are the axis covariance terms
+/** @type {KfState|null} */
+let kfRec = null; // the recording filter: fed only by committed fixes, so a rejected point can never leak into a recorded one
 const GPS_JUMP_M = 75;
 const GPS_CONFIRM_MS = 1000; // a confirming fix must be measured at least this long after the candidate: one measurement delivered twice confirms nothing
 const GPS_GAP_MS = 10000; // a far fix measured this long after the last one is a reacquisition, not travel: it must confirm like one
 const GPS_SPEED_MPS = 30; // faster than any real travel between fixes: a farther leg in less time is a jump, not a drive
-let recovery = /** @type {{run:number, origin:number[], candidate?:number[], at:number}|null} */ (null);
+let recCand = /** @type {{ll:number[], stamp:number, acc:number}|null} */ (null); // a displaced position awaiting independent confirmation: it earns nothing until a later fix agrees with it
+let gpsRunSeen = 0; // the run the anchor and pending evidence belong to: a different run lapses both at its first fix
+let recUnc = false; // uncertainty from a weak fix or suspect leg: while it stands, displacement must prove itself
+let lastGoodAcc = 0; // the committed anchor's reported accuracy: the return envelope reads both fixes' accuracy, not one
+/** @returns {void} */
+function gpsRecReset() { recCand = null; recUnc = false; kfRec = null; } // pending evidence belongs to one run on one route: boundaries clear it whole
 let lastGoodTs = 0; // the last trusted fix's MEASUREMENT stamp: protection derives from measurement time, never from callback or display timers
 const KF_Q = 0.5; // process noise: how much real acceleration to expect between fixes
 /** @param {number} z @param {KfAxis} ax @param {number} dt @param {number} R @returns {void} */
@@ -1618,20 +1804,23 @@ function kfAxis(z, ax, dt, R) {
   ax.p += K0 * y; ax.v += K1 * y;
   ax.a = (1 - K0) * a; ax.b = (1 - K0) * b; ax.c = c - K1 * b;
 }
-/** @param {number[]} ll @param {number} acc @param {number} now @returns {{est: number[], snap: boolean}} */
-function kfUpdate(ll, acc, now) {
+/** @param {KfState|null} st @param {number[]} ll @param {number} acc @param {number} now
+ * @returns {{st: KfState, est: number[], snap: boolean}} */
+function kfStep(st, ll, acc, now) { // one filter step over a caller-held state: shared math, separate streams
   const zx = ll[1] * MLNG, zy = ll[0] * MLAT, R = Math.max(acc, 5) ** 2;
-  if (kf) {
-    const dt0 = (now - kf.at) / 1000;
-    if (dt0 > 10 || Math.hypot(zx - kf.ox - kf.x.p, zy - kf.oy - kf.y.p) > GPS_JUMP_M) kf = null; // reacquisition: a long silence or a far jump voids the motion model
+  if (st) {
+    const dt0 = (now - st.at) / 1000;
+    if (dt0 > 10 || Math.hypot(zx - st.ox - st.x.p, zy - st.oy - st.y.p) > GPS_JUMP_M) st = null; // reacquisition: a long silence or a far jump voids the motion model
   }
-  if (!kf) { kf = { ox: zx, oy: zy, at: now, atF: performance.now(), x: { p: 0, v: 0, a: R, b: 0, c: 4 }, y: { p: 0, v: 0, a: R, b: 0, c: 4 } }; return { est: ll.slice(), snap: true }; }
-  const dt = Math.min(Math.max((now - kf.at) / 1000, 0.05), 5); kf.at = now;
-  kfAxis(zx - kf.ox, kf.x, dt, R); kfAxis(zy - kf.oy, kf.y, dt, R);
-  kf.atF = performance.now();
-  const est = [(kf.oy + kf.y.p) / MLAT, (kf.ox + kf.x.p) / MLNG];
-  return { est, snap: false };
+  if (!st) { st = { ox: zx, oy: zy, at: now, atF: performance.now(), x: { p: 0, v: 0, a: R, b: 0, c: 4 }, y: { p: 0, v: 0, a: R, b: 0, c: 4 } }; return { st, est: ll.slice(), snap: true }; }
+  const dt = Math.min(Math.max((now - st.at) / 1000, 0.05), 5); st.at = now;
+  kfAxis(zx - st.ox, st.x, dt, R); kfAxis(zy - st.oy, st.y, dt, R);
+  st.atF = performance.now();
+  const est = [(st.oy + st.y.p) / MLAT, (st.ox + st.x.p) / MLNG];
+  return { st, est, snap: false };
 }
+/** @param {number[]} ll @param {number} acc @param {number} now @returns {{est: number[], snap: boolean}} */
+function kfUpdate(ll, acc, now) { const r = kfStep(kf, ll, acc, now); kf = r.st; return { est: r.est, snap: r.snap }; }
 // the estimate extrapolated along its own velocity, capped at 2.5 s: between fixes the dot coasts instead of freezing
 /** @returns {number[]|null} */
 function kfPredict() { if (!kf) return null; const h = Math.min(Math.max((performance.now() - kf.atF) / 1000, 0), 2.5); return [(kf.oy + kf.y.p + kf.y.v * h) / MLAT, (kf.ox + kf.x.p + kf.x.v * h) / MLNG]; }
@@ -2011,32 +2200,48 @@ function acceptFix(pos) {
   if (typeof pos.timestamp === 'number' && lastFixTs && pos.timestamp < lastFixTs) return;
   const stamp = Number.isFinite(pos.timestamp) ? pos.timestamp : now; // the fix's own measurement time: every protection judgement below reads it, never the delivery clock
   const recording = runStart && gpsFromRun;
-  if (recovery && (!recording || recovery.run !== runStart)) recovery = null;
-  if (acc > GPS_ACCURACY_M && recording) { // a weak fix arms recovery even when the display suppression below drops the fix: the uncertainty is real either way
+  if (!recording) { recCand = null; recUnc = false; } // pending evidence belongs to a run: outside one it lapses, never into the next
+  if (recording && gpsRunSeen !== runStart) { gpsRecReset(); lastGood = null; gpsRunSeen = runStart; } // a new run starts clean: the old run's anchor and pending evidence judge nothing in it
+  if (acc > GPS_ACCURACY_M && recording) { // a weak fix raises uncertainty even when the display suppression below drops it: the doubt is real either way
     if (RUNDIST.cur.run !== runStart) RUNDIST.adopt();
-    const origin = recovery?.origin || RUNDIST.cur.end || (lastGood && lastGood.ll);
-    if (origin) recovery = { run: runStart, origin, at: 0 };
+    recUnc = true;
   }
   if (acc > GPS_ACCURACY_M && lastGood && now - lastGood.at < 10000) return;
-  let pending = false;
+  let pending = false; // this fix earns no recording: unproven, duplicate-stamped, or an excursion in progress
+  let boundary = false; // this fix commits as a new segment: no distance or coverage bridges the gap before it
   if (acc <= GPS_ACCURACY_M) {
-    if (gpsAccM > GPS_ACCURACY_M || recovery) kf = null;
-    if (!recovery && recording && RUNDIST.cur.run === runStart && RUNDIST.cur.end) {
-      // a far fix after a silent gap, on a repeated stamp, or faster than travel allows is a suspect reacquisition
-      const anchor = lastGood ? lastGood.ll : RUNDIST.cur.end; // the last trusted raw fix: the smoothed recorded end lags further behind on every fix of a steady drive
-      const jumpM = distM(anchor, ll);
-      const dtMs = stamp - (lastGood ? lastGoodTs : RUNDIST.cur.end[2] * 1000);
-      if (jumpM > GPS_JUMP_M && (dtMs >= GPS_GAP_MS || dtMs <= 0 || jumpM * 1000 > GPS_SPEED_MPS * Math.max(dtMs, 1))) recovery = { run: runStart, origin: anchor, at: 0 };
+    if (gpsAccM > GPS_ACCURACY_M || recCand) kf = null;
+    if (recording && RUNDIST.cur.run !== runStart) RUNDIST.adopt(); // the anchor seed below reads the counter's adopted end, never another run's
+    if (!recording) { lastGood = { ll, at: now }; lastGoodTs = stamp; lastGoodAcc = acc; }
+    else {
+      let freshAnchor = false;
+      if (!lastGood && RUNDIST.cur.run === runStart && RUNDIST.cur.end) { // a reloaded run resumes from its durable anchor, and the revealing fix is still judged against it below
+        lastGood = { ll: [RUNDIST.cur.end[0], RUNDIST.cur.end[1]], at: now }; lastGoodTs = RUNDIST.cur.end[2] * 1000; lastGoodAcc = acc; }
+      else if (!lastGood) { lastGood = { ll, at: now }; lastGoodTs = stamp; lastGoodAcc = acc; freshAnchor = true; } // the run's first trusted fix is its anchor: it commits by definition
+      if (!freshAnchor) {
+        // every raw leg is judged from the last committed measurement before the recording filter sees it
+        const dA = distM(lastGood.ll, ll), dtA = stamp - lastGoodTs;
+        const envelope = acc + lastGoodAcc; // a fix inside both accuracies of the anchor is the anchor, not travel
+        /** @returns {void} */
+        const commit = () => { lastGood = { ll, at: now }; lastGoodTs = stamp; lastGoodAcc = acc; };
+        if (recCand) {
+          if (dA <= envelope) { recCand = null; recUnc = false; commit(); } // a return to the anchor cancels the excursion: nothing it touched is recorded
+          else if (stamp <= recCand.stamp) pending = true; // a duplicate or backward stamp confirms nothing and replaces nothing
+          else if (stamp - recCand.stamp > 10000) { recCand = { ll, stamp, acc }; pending = true; } // a stale candidate is replaced, still unproven
+          else if (stamp - recCand.stamp >= GPS_CONFIRM_MS
+            && distM(recCand.ll, ll) <= GPS_SPEED_MPS * (stamp - recCand.stamp) / 1000 + acc + recCand.acc) boundary = true; // reachable from the candidate at a plausible speed: real travel, confirmed
+          else if (distM(recCand.ll, ll) > GPS_SPEED_MPS * (stamp - recCand.stamp) / 1000 + acc + recCand.acc) { recCand = { ll, stamp, acc }; pending = true; } // unreachable from the candidate: a new displacement to prove
+          else pending = true; // reachable but too soon: agreement needs its own second
+        }
+        else if (dA <= envelope) {
+          if (dtA > 0) { recUnc = false; commit(); }
+          else { lastGood = { ll, at: now }; lastGoodAcc = acc; } // a stale-stamped fix at the anchor confirms the position; it never rewinds the measurement clock
+        }
+        else if (recUnc || (dtA >= GPS_CONFIRM_MS && dA * 1000 > GPS_SPEED_MPS * dtA) || (dtA < GPS_CONFIRM_MS && dA > GPS_SPEED_MPS * GPS_CONFIRM_MS / 1000 + envelope) || (dtA >= GPS_GAP_MS && dA > envelope)) {
+          recCand = { ll, stamp, acc }; recUnc = true; pending = true; } // displacement under doubt, at impossible speed, beyond a second's plausible travel, or across a gap must prove itself
+        else commit();
+      }
     }
-    if (recovery && distM(recovery.origin, ll) > GPS_JUMP_M) {
-      // A distant reacquisition needs a second, independently timed fix before it earns coverage.
-      if (!recovery.candidate || distM(recovery.candidate, ll) > GPS_JUMP_M || stamp - recovery.at > 10000) {
-        recovery.candidate = ll;
-        recovery.at = stamp;
-        pending = true;
-      } else pending = stamp - recovery.at < GPS_CONFIRM_MS;
-    } else recovery = null;
-    if (!pending && !recovery) { lastGood = { ll, at: now }; lastGoodTs = stamp; }
   }
   const speed = pos.coords.speed;
   // a live fix clears any earlier denial; the tracked-speed credit refreshes here, past every refusal return
@@ -2070,18 +2275,28 @@ function acceptFix(pos) {
   if (inB) offRouteArmed = true;
   // route data is recorded ONLY by a clean's GPS - the Locate view-only watch never writes trail or coverage
   if (runStart && gpsFromRun && acc <= GPS_ACCURACY_M && !pending) {
-    if (recovery) {
-      // Commit the export/reload boundary before appending a point on the far side of the gap.
-      const sec = Math.floor(now / 1000);
-      if ((RUNDIST.cur.end && RUNDIST.cur.end[2] >= sec) || (trail.length && trail[trail.length - 1][2] >= sec)) return;
-      if (!saveSess(sec).ok) return;
-      lastGood = { ll, at: now }; lastGoodTs = stamp;
-      recovery = null;
+    if (boundary && recCand) {
+      // The boundary sits at the candidate's own second: the confirmed candidate opens the new segment as its first point.
+      const cand = recCand;
+      const taken = (/** @type {number} */ s) => (RUNDIST.cur.end && RUNDIST.cur.end[2] >= s) || (trail.length && trail[trail.length - 1][2] >= s);
+      let sec = Math.floor(cand.stamp / 1000), startAtCand = true;
+      if (taken(sec)) { sec = Math.floor(now / 1000); startAtCand = false; } // the candidate's second is already recorded: the segment opens at the confirming fix instead
+      if (taken(sec)) { recCand = { ll, stamp, acc }; return; } // both seconds taken: the confirming fix becomes the new candidate
+      if (!saveSess(sec).ok) return; // the candidate stays uncommitted on a failed save: the next agreeing fix retries the boundary whole
+      recCand = null; recUnc = false; kfRec = null;
+      lastGood = { ll, at: now }; lastGoodTs = stamp; lastGoodAcc = acc; // the deferred commit: the anchor moves only with the saved boundary behind it
+      if (startAtCand) {
+        const crec = kfStep(null, cand.ll, cand.acc, cand.stamp); kfRec = crec.st; // the filter re-seeds at the candidate: its point is the measured position, never a blend
+        const cPt = /** @type {TrailPoint} */ ([+crec.est[0].toFixed(6), +crec.est[1].toFixed(6), sec]);
+        RUNDIST.record(cPt); trail.push(cPt); markDirty('trail'); coverFix(crec.est);
+      }
     }
     // a stopped fix records nothing; coverage still runs, and the next fix measures from the last recorded point
     const stillFix = typeof speed === 'number' && speed >= 0 && speed < GPS_STILL_MPS;
+    // the recording filter is fed only by committed fixes: every recording consumer reads the same accepted decision
+    const rec = kfStep(kfRec, ll, acc, now); kfRec = rec.st;
     if (!stillFix) {
-      const newPt = /** @type {TrailPoint} */ ([+sm[0].toFixed(6), +sm[1].toFixed(6), Math.floor(now / 1000)]);
+      const newPt = /** @type {TrailPoint} */ ([+rec.est[0].toFixed(6), +rec.est[1].toFixed(6), Math.floor(now / 1000)]);
       // the counter's half is the owner's (RUNDIST.record); the trail append stays in acceptFix, eviction following it
       RUNDIST.record(newPt);
       trail.push(newPt);
@@ -2090,7 +2305,7 @@ function acceptFix(pos) {
       markDirty('trail');
     }
     PERSIST.flush(false);
-    coverFix(sm);
+    coverFix(rec.est);
   }
 }
 // coverage caches: per-street Sets persist across fixes and samples are boxed once, so a fix distance-tests streets it can reach
@@ -2161,6 +2376,7 @@ function startGps(fromRun, restart) {
 /** @param {boolean} [silent] @returns {void} */
 function stopGps(silent) {
   watchGen++; // invalidate any callback still queued from this watcher
+  gpsRecReset(); // a stopped watch keeps no pending evidence: a restart resumes from the durable anchor alone
   fixLogClose(); // the log session ends with the watch
   if (watchId != null) navigator.geolocation.clearWatch(watchId);
   // the beam spring resets here; the hold and snap retire with the watch, never freezing across sessions

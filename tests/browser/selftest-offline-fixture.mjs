@@ -23,6 +23,6 @@ if (frozen !== regenerated) {
   console.log('  A fixture change requires a contract version bump + reviewed set diff (docs/OFFLINE-CONTRACT.md).');
 }
 const pack = buildOfflinePack();
-if (pack.contract !== 1 || pack.count !== pack.urls.length || pack.count < 1) { fail++; console.log('FAIL generated pack shape is wrong'); }
+if (pack.contract !== 2 || pack.count !== pack.urls.length || pack.count < 1) { fail++; console.log('FAIL generated pack shape is wrong'); }
 console.log('offline-fixture selftest:', fail ? 'FAIL' : 'PASS', '(' + pack.count + ' urls, ' + pack.fingerprint + ')');
 process.exit(fail ? 1 : 0);

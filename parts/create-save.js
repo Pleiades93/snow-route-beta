@@ -61,6 +61,7 @@ async function saveDraftRoute() {
   crUnverified.delete(id);
   userPackCache[pack.id] = pack; // the backup picture joins the commit (create-packs.js: the cache moves only at verified commit points)
   ROUTE_PACKS.push(pack); // live in the runtime list at once - listed and switchable without a reload
+  instRegNote(pack.id, pack.gen); // the new instance announces itself synchronously: a stale tab holding this id fences itself in the same tick
   // a new route's preload record is honest: nothing downloaded yet; Status offers the (grown) union download
   try { lsSet(routeKeys(pack.id).pre, JSON.stringify({ at: 0, saved: 0, total: preloadUrlList().length, routeSaved: 0, routeTotal: packTileUrls(pack).size }))
     /* write-safe: every reader treats a missing record as this same zero state */; } catch (e) {}

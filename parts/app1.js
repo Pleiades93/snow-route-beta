@@ -28,7 +28,11 @@ const FIXLOG_MAX_CHARS = 200000; // the character cap: 200,000 (this log), sized
 // null-prototype: a '__proto__' street must land as an entry, not run the prototype setter and vanish
 /** @type {RoadsMap} */ const ROADS = Object.create(null);
 /** @type {RoadsMap} */ const REFERENCE = Object.create(null);
-/** @param {string} id @returns {RouteKeys} */ function routeKeys(id) { const p = 'snowroute.' + id + '.'; return { done: p + 'v2', times: p + 'v2.times', hist: p + 'v2.history', notes: p + 'v4.notes', via: p + 'v4.via', trail: p + 'v4.trail', cov: p + 'v4.cov', start: p + 'v5.start', flip: p + 'v5.flip', sides: p + 'v5.sides', sess: p + 'v5.sess', pre: p + 'v5.preload', snap: p + 'v5.snap', mig: p + 'v2.migrated', migfill: p + 'v2.migfill', finclean: p + 'v5.finclean', rundist: p + 'v5.rundist', rundist2: p + 'v5.rundist2' }; } // Beta 1.94 (deep audit SR-193-02/03): two slot-local records join the layout - 'snap' is the running clean's persisted pre-Start board (Start writes it, Finish/Cancel delete it; transient, and not a ROUTE_FIELDS member - it rides backups only in normalized form, via snapForExport in app4, since Beta 1.96/1.97) and 'mig' is the legacy migration's explicit completion marker (see migrateLegacyRoute) and never a backup field. Beta 1.141 (Package A, DA-10): 'finclean' joins them on the same terms - the durable finish-cleanup obligation (finishRun's transaction writes it, saveAll's success discharges it, completeFinishCleanup completes it at load); transient, never backed up, not in ROUTE_FIELDS. Beta 1.150 (security-audit fix round): 'migfill' joins them on the same terms - the migration's per-field fill record (see migrateLegacyRoute); written only while a migration is incomplete, deleted when its marker commits. Beta 1.167 (run/pace fix round, B5): 'rundist' joins on the finclean terms WITHOUT any backup ride - the running clean's accumulated-distance record (app3's runDist), genuinely never backed up: Finish bakes its value into the archive entry's km, and a lost record re-derives from the surviving trail (RUNDIST.adopt, app3).
+/** @param {string} id @returns {RouteKeys} */ function routeKeys(id) { const p = 'snowroute.' + id + '.';
+  return { done: p + 'v2', times: p + 'v2.times', hist: p + 'v2.history', notes: p + 'v4.notes', via: p + 'v4.via',
+    trail: p + 'v4.trail', cov: p + 'v4.cov', start: p + 'v5.start', flip: p + 'v5.flip', sides: p + 'v5.sides',
+    sess: p + 'v5.sess', pre: p + 'v5.preload', snap: p + 'v5.snap', mig: p + 'v2.migrated', migfill: p + 'v2.migfill',
+    finclean: p + 'v5.finclean', rundist: p + 'v5.rundist', rundist2: p + 'v5.rundist2', rev: p + 'v5.rev' }; } // rev: the slot revision counter; snap/mig/migfill/finclean/rundist stay transient, never backed up
 // lastArea pre-fills the area; fixlog + dp are device records (global, spanning routes); dp is never backed up
 const LS_GLOBAL = { night: 'snowroute.v2.night', nightExp: 'snowroute.v2.nightExp', exp: 'snowroute.v5.export', lastArea: 'snowroute.v2.lastarea', fixlog: 'snowroute.v1.fixlog', dp: 'snowroute.v1.dp' };
 const LEGACY_KEYS = { done: 'snowroute.v2', times: 'snowroute.v2.times', hist: 'snowroute.v2.history', notes: 'snowroute.v4.notes', via: 'snowroute.v4.via', trail: 'snowroute.v4.trail', cov: 'snowroute.v4.cov', start: 'snowroute.v5.start', flip: 'snowroute.v5.flip', sides: 'snowroute.v5.sides', sess: 'snowroute.v5.sess', pre: 'snowroute.5w.v5.preload', snap: 'snowroute.v5.snap', finclean: 'snowroute.v5.finclean', rundist: 'snowroute.v5.rundist', rundist2: 'snowroute.v5.rundist2' }; // Beta 1.193: 'rundist2' rides here on rundist's terms - the counter's second copy (bankRunDistMirror, app3), written only by the trail-flush path in PERSIST.flush below, never backed up; adoption reads it when the primary is lost (RUNDIST.adopt, app3). snap rides here too so LS.snap is defined on a legacy-fallback boot (the pre-1.76 app never wrote one - the key is simply absent there, which the cancel path already treats as 'no snapshot'); finclean rides for the same reason (Beta 1.141); rundist rides for the same reason (Beta 1.167, B5). Beta 1.254 (O-01): 'pre' rides too, naming the LIVE slot (routeKeys('5w').pre) - through 1.253 a fallback boot had LS.pre undefined, so the preload writer stored its record under a localStorage key literally named "undefined" and the readers read it back from there; the fallback session's preload record now lands where a later migrated boot looks for it
@@ -508,6 +512,7 @@ const HIST = { // the history repository: the one owner of the record's load, pr
   // the delete handler branches on this; no trim on the way out: history writes whole
   /** @returns {boolean} */ save() {
     if (!this.current()) return false;
+    if (activeInstanceStale()) return false; // history is a durable writer too: a superseded instance's archive never lands on the replacement
     const next = this.serialise();
     this.pending = !lsSet(LS.hist, next);
     if (this.pending) { markDirty('primary'); return false; }
@@ -723,7 +728,7 @@ const BOARD = {
 };
 let routeLoaded = false, activeRoute = /** @type {IdentifiedRoutePack | null} */ (null); // set by loadRoute (app4) once a pack is chosen; app2's paint/render gates read them
 /** @param {string} id @returns {void} */ function loadRouteState(id) {
-  LS = migrateLegacyRoute(id) ? { ...routeKeys(id), ...LS_GLOBAL } : { ...LEGACY_KEYS, ...LS_GLOBAL };
+  LS = migrateLegacyRoute(id) ? { ...routeKeys(id), ...LS_GLOBAL } : { ...LEGACY_KEYS, ...LS_GLOBAL, rev: routeKeys(id).rev }; // a fallback session's revision lives on the live slot key: LEGACY_KEYS has none of its own
 BOARD.loadDoneMeta(); // Arch-2: the board's load-repair lives in the module (BOARD.loadDoneMeta / loadCoverage / loadSides)
 notes = parseJ(lsGet(LS.notes), {});
 // notes normalize at load: non-arrays dropped; entries keep object shapes, string kinds and parseable dates only
@@ -758,6 +763,7 @@ BOARD.loadSides();
   if (HIST.current()) reconcileInterruptedFinish(rawHistory); // resolve a finish that died between gates using raw history
   completeFinishCleanup(); // complete a committed finish's metadata cleanup if its writes failed and a reload outlived the in-memory retry
   maybeSeedDemoClean() /* write-safe: the seed verifies every write itself and stays silent on failure */; // the one-time demo clean (app3), planted only into an empty cleans store
+  captureSlotBase(); // the revision baseline is the stored state this load just read: later saves judge movement against exactly this
 }
 // every side of every street untouched: the cleared-board test both finish paths judge by
 /** @returns {boolean} */ function boardIsClear() { return STREETNAMES.every(n => pieces[n].every(v => v === 0)); }
@@ -863,6 +869,122 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
   return s; }
 /** @returns {number} */ function totalWorkM() { let s = 0; for (const n of STREETNAMES) s += STRETCH[n].total * 2; return s; }
 /** @returns {string} */ function serialiseNotes() { return JSON.stringify({ ...notesAside, ...notes }); }
+let slotRevSeen = 0; // the revision this session loaded: saveAll writes only on top of it
+/** @type {Record<string,any>} */ let slotBaseNotes = {}; // the load-time notes: the merge base for conflicts
+/** @type {Record<string,any>|null} */ let slotUnackedNotes = null; // notes this session landed without the revision that acknowledges them
+/** @type {Record<string,string|null>|null} */ let slotUnackedBoard = null; // board fields this session landed unacknowledged, judged like the notes
+/** @type {Record<string,string|null>|null} */ let slotBaseBoard = null; // the load-time board strings: any movement is a conflict
+/** @param {any} v @returns {boolean} */
+function boardContentEmpty(v) { // a board value carrying no mark, time or coverage: absent and materialized-empty are the same board
+  if (v === null || v === undefined || v === 0 || v === '') return true;
+  if (Array.isArray(v)) return v.every(boardContentEmpty);
+  if (typeof v === 'object') return Object.values(v).every(boardContentEmpty);
+  return false;
+}
+/** @param {*} raw @param {number} count @returns {number[]} */
+function canonPiecesList(raw, count) { // a pieces list in canonical form, bounded to the street's real part count like the loader's read
+  /** @type {number[]} */
+  const out = [];
+  if (Array.isArray(raw)) { const n = Math.min(raw.length, count); for (let i = 0; i < n; i++) out[i] = (raw[i] === 1 || raw[i] === 2 || raw[i] === 3) ? raw[i] : 0; }
+  while (out.length && out[out.length - 1] === 0) out.pop();
+  return out;
+}
+/** @param {*} raw @param {number} count @returns {PieceTimePair[]} */
+function canonTimesList(raw, count) { // a stamp list canonicalized by the loader's own sanitizer at the street's real part count
+  const pairs = sanitizePieceTimes(raw, count);
+  /** @type {PieceTimePair[]} */
+  const dense = [];
+  for (let i = 0; i < pairs.length; i++) dense[i] = pairs[i] || [null, null];
+  while (dense.length && dense[dense.length - 1][0] === null && dense[dense.length - 1][1] === null) dense.pop();
+  return dense;
+}
+/** @param {string} key @param {*} v @returns {*} */
+function canonBoardVal(key, v) { // one stored board field in canonical form: representation differences (object vs array maps, key order, set order) wash out
+  if (key === 'done') return Array.isArray(v) ? [...new Set(v.filter(x => typeof x === 'string'))].sort() : [];
+  if (key === 'times' || key === 'via') { if (!v || typeof v !== 'object' || Array.isArray(v)) return {};
+    // the loader keeps only string values, and only parseable dates for times
+    const o = /** @type {Record<string, *>} */ ({});
+    for (const k of Object.keys(v).sort()) { const val = v[k];
+      if (typeof val !== 'string') continue; if (key === 'times' && isNaN(Date.parse(val))) continue; o[k] = val; } return o; }
+  if (key === 'cov') { if (!v || typeof v !== 'object' || Array.isArray(v)) return {};
+    /** @type {Record<string, *>} */ const o = {};
+    for (const k of Object.keys(v).sort()) if (SAMPLES[k] && Array.isArray(v[k])) { const f = [...new Set(v[k].filter((/** @type {*} */ i) => Number.isInteger(i) && i >= 0 && i < SAMPLES[k].length))].sort(cmpAsc); if (f.length) o[k] = f; }
+    return o; }
+  return {}; // sides have their own canonicalizer (sidesCanon): no other key reaches this function
+}
+/** @param {number} x @returns {boolean} */
+const isFullMark = x => x === 3; // a part carrying both sides, in the loader's normalized range
+/** @param {string|null} doneRaw @param {string|null} timesRaw @returns {*} */
+function derivedSidesCanon(doneRaw, timesRaw) { // the canonical sides the loader derives when no sides record exists: completions become marks, done-times their stamps
+  const done = canonBoardVal('done', parseJ(doneRaw, null)), times = canonBoardVal('times', parseJ(timesRaw, null));
+  /** @type {Record<string, *>} */ const o = {};
+  for (const n of done) { if (!STRETCH[n]) continue; const count = STRETCH[n].parts.length, dt = times[n]; // done is the sorted canon: derived entries land in the present path's key order
+    /** @type {PieceTimePair[]} */ const tc = [];
+    if (typeof dt === 'string') for (let i = 0; i < count; i++) tc[i] = [dt, dt];
+    o[n] = [new Array(count).fill(3), tc]; }
+  return o;
+}
+/** @param {string|null} str @param {string|null} doneRaw @param {string|null} timesRaw @returns {*} */
+function sidesCanon(str, doneRaw, timesRaw) { // a sides record in canonical form; an absent record derives from its own done/times, as loadSides derives it
+  if (str === null) return derivedSidesCanon(doneRaw, timesRaw);
+  const v = parseJ(str, undefined);
+  if (v === undefined) return undefined;
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return {};
+  const done = canonBoardVal('done', parseJ(doneRaw, null)), times = canonBoardVal('times', parseJ(timesRaw, null));
+  const P = (v.p && typeof v.p === 'object') ? v.p : v, T = (v.p && typeof v.p === 'object' && v.t && typeof v.t === 'object') ? v.t : {};
+  /** @type {Record<string, *>} */ const o = {};
+  for (const n of [...new Set([...Object.keys(P), ...Object.keys(T), ...done])].sort()) { const count = STRETCH[n] ? STRETCH[n].parts.length : 0; if (!count) continue;
+    // a pieces list of any other length is no list to the loader: the street re-derives from done
+    const pc = (Array.isArray(P[n]) && P[n].length === count) ? canonPiecesList(P[n], count) : (done.includes(n) ? new Array(count).fill(3) : []);
+    const tc = canonTimesList(T[n], count); if (pc.length || tc.length) o[n] = [pc, tc]; }
+  for (const n of Object.keys(o)) { const dt = times[n]; if (typeof dt !== 'string') continue; // a complete street inherits its done-time on marked sides, as loadSides fills it
+    const pc = o[n][0], tc = o[n][1], count = STRETCH[n] ? STRETCH[n].parts.length : 0;
+    if (!count || pc.length !== count || !pc.every(isFullMark)) continue;
+    for (let i = 0; i < count; i++) { const pair = tc[i] || [null, null];
+      tc[i] = [pair[0] || (pc[i] & 1 ? dt : null), pair[1] || (pc[i] & 2 ? dt : null)]; } }
+  return o;
+}
+/** @param {string|null} a @param {string|null} b @param {string} key @returns {boolean} */
+function boardStrEqual(a, b, key) { if (a === b) return true; const pa = a === null ? null : parseJ(a, undefined), pb = b === null ? null : parseJ(b, undefined);
+  if (boardContentEmpty(pa) && boardContentEmpty(pb)) return true;
+  if (pa === undefined || pb === undefined || pa === null || pb === null) return false;
+  return JSON.stringify(canonBoardVal(key, pa)) === JSON.stringify(canonBoardVal(key, pb)); }
+/** @returns {boolean} */
+/** @param {Record<string,string|null>} baseBoard @returns {boolean} */
+function boardMovedVs(baseBoard) { // the stored board's CONTENT against one candidate baseline: representation alone never moves it
+  const cur = sidesCanon(lsGet(LS.sides), lsGet(LS.done), lsGet(LS.times)), base = sidesCanon(baseBoard.sides, baseBoard.done, baseBoard.times);
+  if (cur === undefined || base === undefined) return lsGet(LS.sides) !== baseBoard.sides;
+  if (JSON.stringify(cur) !== JSON.stringify(base)) return true;
+  // the loader re-derives completion from the marks and prunes its metadata: compare that board, not the raw fields
+  const doneOf = (/** @type {Record<string, *>} */ s) => Object.keys(s).filter(n => { const pc = s[n][0], count = STRETCH[n] ? STRETCH[n].parts.length : 0;
+    return count > 0 && pc.length === count && pc.every(isFullMark); }).sort();
+  const done = doneOf(cur); // one derivation serves both boards: equal canonical sides derive equal completions
+  for (const k of /** @type {('times'|'via')[]} */ (['times', 'via'])) {
+    const prune = (/** @type {string|null} */ raw, /** @type {string[]} */ keep) => { const o = canonBoardVal(k, parseJ(raw, null)), p = /** @type {Record<string, *>} */ ({}); for (const n of keep) if (n in o) p[n] = o[n]; return p; };
+    if (JSON.stringify(prune(lsGet(LS[k]), done)) !== JSON.stringify(prune(baseBoard[k], done))) return true; }
+  return !boardStrEqual(lsGet(LS.cov), baseBoard.cov, 'cov');
+}
+/** @returns {boolean} */
+function slotBoardMoved() { // moved against the acknowledged baseline and against this session's unacknowledged commit alike
+  if (!slotBaseBoard) return true;
+  if (!boardMovedVs(slotBaseBoard)) return false;
+  return slotUnackedBoard ? boardMovedVs(slotUnackedBoard) : true;
+}
+/** @returns {boolean} */
+function slotRevisionMoved() { // the stored revision no longer matches this session's baseline: a re-pick must reload
+  if (!activeRoute) return false;
+  const rv = lsGet(LS.rev); // the session's resolved key: writer, baseline and this check all read the same one
+  return (rv === null ? 0 : (+rv || 0)) !== slotRevSeen;
+}
+/** @returns {void} */ function captureSlotBase() { // the conflict baseline, taken where the slot was just read whole
+  const rv = lsGet(LS.rev); slotRevSeen = rv === null ? 0 : (+rv || 0); slotUnackedNotes = null; slotUnackedBoard = null;
+  const nb = parseJ(lsGet(LS.notes), {}); slotBaseNotes = (nb && typeof nb === 'object' && !Array.isArray(nb)) ? nb : {};
+  slotBaseBoard = { done: lsGet(LS.done), times: lsGet(LS.times), sides: lsGet(LS.sides), via: lsGet(LS.via), cov: lsGet(LS.cov) };
+}
+/** @param {Record<string,any>} mine @returns {void} */ function quarantineNoteDrafts(mine) { // a refused save keeps its changed notes as drafts
+  if (!activeRoute) return;
+  for (const n of Object.keys(mine)) if (JSON.stringify(slotBaseNotes[n]) !== JSON.stringify(mine[n])) stashStaleNoteDraft(/** @type {string} */ (activeRoute.id), n, noteTextOf(n));
+}
 // the sides record is the authority for completion, so it writes first: on failure the earlier coherent state survives
 // returns the result (failedKey names the first failure; the primary flag arms a retry); storage never speaks
 /** @returns {StorageOutcome} */ function saveAll() {
@@ -870,19 +992,52 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
   let failedKey = null;
   if (activeInstanceStale()) return storeFail('Route changed. Reopen the route', false); // a session whose route instance was replaced writes nothing over the replacement's records
   if (!HIST.current()) return storeFail('History changed. Reopen the route', false);
+  const revRaw = lsGet(LS.rev); const storedRev = revRaw === null ? 0 : (+revRaw || 0);
+  if (storedRev !== slotRevSeen) { // written by another session since this one loaded: merge disjoint note edits; refuse concurrent board changes
+    const storedNotes = parseJ(lsGet(LS.notes), null);
+    const boardMoved = slotBoardMoved();
+    const mine = parseJ(serialiseNotes(), {});
+    if (!storedNotes || typeof storedNotes !== 'object' || Array.isArray(storedNotes) || boardMoved) { quarantineNoteDrafts(mine); return storeFail('Changed in another tab. Reopen the route', false); }
+    const streets = new Set([...Object.keys(slotBaseNotes), ...Object.keys(storedNotes), ...Object.keys(mine)]);
+    const changedStored = new Set(), changedMine = new Set();
+    // a street still holding this session's unacknowledged commit is judged from that commit, not the older base
+    for (const n of streets) { const b = (slotUnackedNotes && JSON.stringify(storedNotes[n]) === JSON.stringify(slotUnackedNotes[n])) ? slotUnackedNotes[n] : slotBaseNotes[n];
+      if (JSON.stringify(b) !== JSON.stringify(storedNotes[n])) changedStored.add(n); if (JSON.stringify(b) !== JSON.stringify(mine[n])) changedMine.add(n); }
+    for (const n of changedStored) if (changedMine.has(n)) { quarantineNoteDrafts(mine); return storeFail('Changed in another tab. Reopen the route', false); } // both sessions touched one street: no silent last-writer loss
+    for (const n of changedStored) { // disjoint: the other session's streets join memory, this session's write then carries both
+      if (storedNotes[n] === undefined) { delete notes[n]; delete notesAside[n]; }
+      else if (n in notes || !(n in notesAside)) notes[n] = storedNotes[n];
+      else notesAside[n] = storedNotes[n];
+    }
+    slotRevSeen = storedRev; slotBaseNotes = storedNotes;
+  }
   const ser = BOARD.serialiseLive(); // Arch-2: the board's stored strings are built once, in the module
+  const notesSer = serialiseNotes();
+  let notesLanded = false;
   if (!lsSet(LS.sides, ser.sides)) failedKey = 'sides';
   else {
     if (!lsSet(LS.done, ser.done)) failedKey = 'done';
     if (!lsSet(LS.times, ser.times) && !failedKey) failedKey = 'times';
     if (!lsSet(LS.via, ser.via) && !failedKey) failedKey = 'via';
-    if (!lsSet(LS.notes, serialiseNotes()) && !failedKey) failedKey = 'notes';
+    if (!lsSet(LS.notes, notesSer)) { if (!failedKey) failedKey = 'notes'; } else notesLanded = true;
     if (HIST.pending && !HIST.save() && !failedKey) failedKey = 'history';
     if (!saveStart().ok && !failedKey) failedKey = 'start';
     if (!lsSet(LS.cov, ser.cov) && !failedKey) failedKey = 'coverage';
   }
-  if (failedKey) { markDirty('primary'); return storeFail(failedKey, true); }
+  if (failedKey) { markDirty('primary');
+    { const un = slotBaseBoard ? { ...slotBaseBoard } : null; // the fields this save DID land form the unacknowledged commit: neither foreign movement nor lost to an overwrite
+      if (un) { for (const k of /** @type {('done'|'times'|'sides'|'via'|'cov')[]} */ (['done', 'times', 'sides', 'via', 'cov'])) { const v = lsGet(LS[k]);
+        if (v === ser[k]) un[k] = v; } slotUnackedBoard = un; } }
+    if (notesLanded) slotUnackedNotes = parseJ(notesSer, {}); // the notes landed unacknowledged: a later merge must still read them as this session's own
+    return storeFail(failedKey, true); }
+  if (!lsSet(LS.rev, String(storedRev + 1))) { markDirty('primary');
+    slotUnackedBoard = { done: ser.done, times: ser.times, sides: ser.sides, via: ser.via, cov: ser.cov }; // every field landed; only the counter failed - the commit stands as this session's unacknowledged board
+    if (notesLanded) slotUnackedNotes = parseJ(notesSer, {});
+    return storeFail('rev', true); } // the commit is incomplete until the counter lands: success without it disarms every other tab's conflict detection
+  slotRevSeen = storedRev + 1; slotUnackedNotes = null; slotUnackedBoard = null;
   markClean('primary');
+  slotBaseNotes = parseJ(notesSer, {});
+  slotBaseBoard = { done: ser.done, times: ser.times, sides: ser.sides, via: ser.via, cov: ser.cov }; // the baseline follows the write: the next conflict judges from what this session landed
   if (lsGet(LS.finclean) !== null) lsDel(LS.finclean); // a landed save discharges the cleanup obligation: stored notes/coverage are the in-memory ones now
   return storeOk();
 }
@@ -904,7 +1059,10 @@ const PERSIST = {
   /** @param {string} kind @returns {void} */ noteWrite(kind) { if (kind === 'trail') this.windows.trail = Date.now(); }, // a writer that landed its own write outside the flush (clearTrailAll, app4) restarts the kind's throttle window here
   /** @param {boolean} [force] @returns {void} */ flush(force) {
     if (this.fence) return;
-    if (this.flags.aux && (force || Date.now() - this.windows.cov >= COV_SAVE_MS)) { if (lsSet(LS.cov, BOARD.serialiseCov())) this.flags.aux = false; this.windows.cov = Date.now(); }
+    if (activeInstanceStale()) return; // a superseded instance's buffered writes never land on the replacement, on any flush
+    // a landed coverage flush moves this session's own baseline: its write is not another tab's board change
+    if (this.flags.aux && (force || Date.now() - this.windows.cov >= COV_SAVE_MS)) { const covStr = BOARD.serialiseCov();
+      if (lsSet(LS.cov, covStr)) { this.flags.aux = false; if (slotBaseBoard) slotBaseBoard.cov = covStr; } this.windows.cov = Date.now(); }
     if (this.flags.trail && (force || Date.now() - this.windows.trail > TRAIL_FLUSH_MS)) { if (saveTrail().ok) this.flags.trail = false; this.windows.trail = Date.now(); }
     // a failed write retries on the heartbeat cadence, never per GPS fix; forced flushes always write
     const retryDue = force || Date.now() - this.windows.retry >= RETRY_MS;

@@ -7,6 +7,7 @@ const part = name => read('parts/' + name + '.js');
 const a = part('app4'), b = part('app5');
 const manifest = extractFn(a, 'async function freshPackManifest(');
 const migrate = extractFn(b, 'async function migratePack(');
+const assess = extractFn(a, 'async function bodyIsHtml(') + '\n' + extractFn(a, 'async function assessPackBody('); // 1.347: migratePack judges bodies through the shared assessment, so the world carries it like the handler's other helpers
 const known = 'https://example.org/5w', north = 'https://example.org/north';
 const tiles = new Set([known, north]);
 let stored = null, releases = 0, flags = 0, locked = false, registered = [known];
@@ -16,7 +17,7 @@ const cache = {
 };
 let initCalls = 0;
 const boot = {state:'done', fromLegacy:3, drained:3, migrated:true, legacyDeleted:true};
-const run = Function('env', 'with(env){' + manifest + migrate + ';return migratePack}')({
+const run = Function('env', 'with(env){' + manifest + assess + migrate + ';return migratePack}')({
   window: { caches: {}, __userPacksReady: Promise.resolve(boot) }, caches: {open: async () => cache}, noop(){},
   takePackWriteTurn: async () => { locked = true; return () => { locked = false; releases++; }; },
   initUserPacks: async () => { initCalls++; return {state:'done'}; },
@@ -24,8 +25,8 @@ const run = Function('env', 'with(env){' + manifest + migrate + ';return migrate
   normalizePack: raw => ({ok:true,pack:raw}), packTileUrls: pack => [pack.url],
   preloadUrlList: () => registered, hrefOf: u => u, packMigFingerprint: () => 'fp',
   anyPreloadRecord: () => true, lsGet: () => null, PACKMIG_KEY:'flag', PACKSIZE_KEY:'sizes',
-  PACKMIG_CENSUS_KEY:'counts', lsSet: () => {flags++; return true;}, lsDel(){},
-  packSizesLoad: () => new Map(), packSizesSave(){}, OFFLINE_PACK_CAP_BYTES:1000
+  PACKMIG_CENSUS_KEY:'counts', PACKPROOF_KEY:'proof', lsSet: () => {flags++; return true;}, lsDel(){},
+  packSizesLoad: () => new Map(), packSizesSave(){}, packProofLoad: () => new Set(), packProofSave(){}, OFFLINE_PACK_CAP_BYTES:1000
 });
 assert.equal((await run()).why, 'registration');
 stored = {north:{url:north}};
@@ -49,6 +50,102 @@ assert.equal(releases, 4);
 
 console.log('PASS: migration preserves unproven tiles and prunes verified orphans');
 
+// a deleted entry's weight is released before its replacement is judged
+{
+  const BAD = 'https://example.org/bad';
+  const goodBody = new Blob([new Uint8Array(250).fill(2)]);
+  const badBody = new Blob(['<html>' + 'x'.repeat(236) + '</html>']); // 250 bytes of maintenance page
+  const knownBody = new Blob([new Uint8Array(600).fill(1)]);
+  boot.state = 'done';
+  stored = { 'route-a': { url: known }, 'route-b': { url: BAD } };
+  registered = [known, BAD];
+  tiles.clear(); tiles.add(known); tiles.add(BAD);
+  let badReads = 0;
+  const puts = [];
+  cache.put = async (url) => { puts.push(url.url || url); };
+  cache.match = async url => { const u = url.url || url;
+    if (u === BAD) { badReads++; return new Response(badReads <= 2 ? badBody : goodBody); } // census + existing-check reads see the pack's invalid copy; the tiles-cache read sees the usable replacement
+    if (u === known) return new Response(knownBody);
+    return undefined; };
+  const healed = await run();
+  assert.equal(healed.ok, true, 'the replacement fits once the deleted entry stops charging the budget: ' + JSON.stringify(healed));
+  assert.deepEqual(puts, [BAD], 'the usable replacement was promoted into the pack: ' + JSON.stringify(puts));
+  console.log('PASS: migration releases a deleted entry\'s weight before judging its replacement');
+}
+
+// an unreadable existing body is judged and replaced, never an abort for the whole migration
+{
+  const BAD2 = 'https://example.org/bad2';
+  const goodBody2 = new Blob([new Uint8Array(120).fill(3)]);
+  boot.state = 'done';
+  stored = { 'route-a': { url: known }, 'route-c': { url: BAD2 } };
+  registered = [known, BAD2];
+  tiles.clear(); tiles.add(known); tiles.add(BAD2);
+  let bad2Reads = 0;
+  const puts2 = [];
+  cache.put = async (url) => { puts2.push(url.url || url); };
+  cache.match = async url => { const u = url.url || url;
+    if (u === BAD2) { bad2Reads++; if (bad2Reads <= 2) return { blob: async () => { throw new Error('rig: body unreadable'); } }; return new Response(goodBody2); } // census + existing-check reads reject; the tiles read succeeds
+    if (u === known) return new Response(new Blob([new Uint8Array(600).fill(1)]));
+    return undefined; };
+  const healed2 = await run();
+  assert.equal(healed2.ok, true, 'one unreadable entry does not abort the migration: ' + JSON.stringify(healed2));
+  assert.deepEqual(puts2, [BAD2], 'the unreadable entry was replaced from the browsing cache: ' + JSON.stringify(puts2));
+  console.log('PASS: migration judges an unreadable body instead of aborting');
+}
+
+// a failed deletion keeps the entry's weight; a replacement is charged by delta
+{
+  const BAD3 = 'https://example.org/bad3';
+  const badBody3 = new Blob(['<html>' + 'x'.repeat(887) + '</html>']); // 900 bytes of maintenance page
+  const goodBody3 = new Blob([new Uint8Array(200).fill(4)]);
+  boot.state = 'done';
+  stored = { 'route-a': { url: known }, 'route-d': { url: BAD3 } };
+  registered = [known, BAD3];
+  tiles.clear(); tiles.add(known); tiles.add(BAD3);
+  let bad3Reads = 0;
+  const puts3 = [];
+  cache.put = async (url) => { puts3.push(url.url || url); };
+  cache.delete = async url => { if ((url.url || url) === BAD3) throw new Error('rig: delete fails'); return tiles.delete(url.url || url); };
+  cache.match = async url => { const u = url.url || url;
+    if (u === BAD3) { bad3Reads++; return new Response(bad3Reads <= 2 ? badBody3 : goodBody3); } // census + existing-check reads see the invalid copy; the tiles read sees the replacement
+    if (u === known) return new Response(new Blob([new Uint8Array(50).fill(1)]));
+    return undefined; };
+  const healed3 = await run();
+  assert.equal(healed3.ok, true, 'the migration completes with the undeletable entry retained in the accounting: ' + JSON.stringify(healed3));
+  assert.deepEqual(puts3, [BAD3], 'the replacement was promoted over the retained entry: ' + JSON.stringify(puts3));
+  // and in a fresh world at the Codex scale (cap 100), the retained weight still binds
+  const LATE = 'https://example.org/late';
+  const badBody3s = new Blob(['<html>' + 'x'.repeat(77) + '</html>']); // 90 bytes of maintenance page
+  const goodBody3s = new Blob([new Uint8Array(20).fill(4)]);
+  const tiles2 = new Set([known, BAD3]);
+  const puts3b = [];
+  const cache2 = {
+    keys: async () => [...tiles2].map(url => ({ url })), delete: async url => { if ((url.url || url) === BAD3) throw new Error('rig: delete fails'); return tiles2.delete(url.url || url); },
+    put: async (url) => { puts3b.push(url.url || url); },
+    match: async url => { const u = url.url || url;
+      if (u === BAD3) return new Response(badBody3s);
+      if (u === LATE) return new Response(goodBody3s);
+      if (u === known) return new Response(new Blob([new Uint8Array(10).fill(1)]));
+      return undefined; }
+  };
+  const run2 = Function('env', 'with(env){' + manifest + assess + migrate + ';return migratePack}')({
+    window: { caches: {}, __userPacksReady: Promise.resolve(boot) }, caches: { open: async () => cache2 }, noop(){},
+    takePackWriteTurn: async () => () => {},
+    initUserPacks: async () => ({ state: 'done' }),
+    upGetAll: async () => ({ 'route-a': { url: known }, 'route-d': { url: BAD3 }, 'route-e': { url: LATE } }), readUserPacks: () => ({}),
+    normalizePack: raw => ({ ok: true, pack: raw }), packTileUrls: pack => [pack.url],
+    preloadUrlList: () => [known, BAD3, LATE], hrefOf: u => u, packMigFingerprint: () => 'fp2',
+    anyPreloadRecord: () => true, lsGet: () => null, PACKMIG_KEY: 'flag', PACKSIZE_KEY: 'sizes',
+    PACKMIG_CENSUS_KEY: 'counts', PACKPROOF_KEY: 'proof', lsSet: () => true, lsDel(){},
+    packSizesLoad: () => new Map(), packSizesSave(){}, packProofLoad: () => new Set(), packProofSave(){}, OFFLINE_PACK_CAP_BYTES: 100
+  });
+  const healed3b = await run2();
+  assert.equal(healed3b.ok, false, 'the retained 90 still binds: the late 20 cannot fit and the migration reports it: ' + JSON.stringify(healed3b));
+  assert.deepEqual(puts3b, [], 'nothing was promoted past the retained weight: ' + JSON.stringify(puts3b));
+  console.log('PASS: migration keeps a failed deletion\'s weight and charges replacements by delta');
+}
+
 const packState = extractFn(a, 'async function packState(');
 const bodyIsHtml = extractFn(a, 'async function bodyIsHtml(');
 const status = a.slice(a.indexOf('async function renderStatus('), a.indexOf('  // HEALTH - each row')) + '}';
@@ -63,7 +160,7 @@ const env = {
   reqUrl:r=>r.url, hrefOf:u=>u,activeRoute:route,ROUTE_PACKS:[route],LS:{pre:'saved'},routeKeys:()=>({pre:'saved'}),
   lsGet:()=>previous,parseJ:JSON.parse,fmtStoreSize:()=>'',preloadRunning:false,$:id=>nodes[id]
 };
-const ui = Function('env','with(env){'+bodyIsHtml+packState+status+'; return {packState,renderStatus}}')(env);
+const ui = Function('env','with(env){'+bodyIsHtml+extractFn(a, 'async function assessPackBody(')+packState+status+'; return {packState,renderStatus}}')(env); // 1.347: packState judges through the shared assessment too
 assert.equal((await ui.packState()).complete, false, 'unavailable cache cannot verify a prior count');
 await ui.renderStatus(true);
 assert.match(nodes.stMapsLine.textContent,/Unverified/);
@@ -92,7 +189,7 @@ console.log('PASS: status verifies current URLs and preserves historical dates')
     window:{caches:faultCache},caches:faultCache,preloadUrlList:()=>[known,north],packTileUrls:()=>new Set([north]),
     reqUrl:r=>r.url, hrefOf:u=>u,ROUTE_PACKS:[route]
   };
-  const fui = Function('env','with(env){'+bodyIsHtml+packState+'; return {packState}}')(fenv);
+  const fui = Function('env','with(env){'+bodyIsHtml+extractFn(a, 'async function assessPackBody(')+packState+'; return {packState}}')(fenv);
   mode = 'ok';
   const okState = await fui.packState();
   assert.equal(okState.complete, true); assert.equal(okState.bytes, 2);
@@ -115,7 +212,7 @@ console.log('PASS: status verifies current URLs and preserves historical dates')
     window:{caches:htmlCache},caches:htmlCache,preloadUrlList:()=>[known,north],packTileUrls:()=>new Set([north]),
     reqUrl:r=>r.url, hrefOf:u=>u,ROUTE_PACKS:[route]
   };
-  const hui = Function('env','with(env){'+bodyIsHtml+packState+'; return {packState}}')(henv);
+  const hui = Function('env','with(env){'+bodyIsHtml+extractFn(a, 'async function assessPackBody(')+packState+'; return {packState}}')(henv);
   body = new Blob(['<!doctype html><html><head><title>Maintenance</title></head></html>'], {type:'text/html'});
   const htmlState = await hui.packState();
   assert.equal(htmlState.cached, 0, 'an HTML maintenance page must not count as a downloaded map file');

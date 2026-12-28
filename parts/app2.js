@@ -715,9 +715,8 @@ const NOTEEDIT = { // the note session owner: the editor's state and acts live h
   /** @returns {void} */
   reset() { this.openFor = null; this.edFor = null; if (this.saveTimer) { clearTimeout(this.saveTimer); this.saveTimer = 0; } },
   /** @param {string} n @param {string|null} draft @param {string|null} draftFor @returns {string} */
-  takeDraft(n, draft, draftFor) { this.edFor = n; if (draft !== null && draftFor === n) return draft;
-    const stashed = activeRoute ? peekStaleNoteDraft(/** @type {string} */ (activeRoute.id), n) : null; // a quarantined stale-session draft reopens in the editor, ahead of the stored note
-    return stashed !== null ? stashed : noteTextOf(n); },
+  takeDraft(n, draft, draftFor) { this.edFor = n; if (draft !== null && draftFor === n) return draft; // live editor text survives rebuilds; drafts are never seated
+    return noteTextOf(n); },
   /** @returns {void} */
   detach() { this.edFor = null; }
 };
@@ -835,6 +834,7 @@ function renderStreets() { // tap a street's name area to open its note editor (
       ed.insertBefore(buildPhotoSection(n), ed.querySelector('.nedActs')); // the photo section (app3's one builder) sits between the note text and the actions, as in the pop-up seat
       const ta = ed.querySelector('textarea');
       ta.value = NOTEEDIT.takeDraft(n, draft, draftFor);
+      const recRow = buildDraftRecovery(n, ta); if (recRow) ed.insertBefore(recRow, ed.querySelector('.nedActs')); // a quarantined draft for this street is offered here, never seated
       // a failed flush says so, never 'Saved': the editor tells the truth about the finalized save
       const hint = ed.querySelector('.nhint'); if (noteFlushFailed && n === draftFor) hint.textContent = 'Not saved - Storage problem'; else if (noteFlushed && n === draftFor) hint.textContent = 'Saved \u2713';
       const flush = () => { NOTEEDIT.saveNow(n, ta, hint, paintNt) /* write-safe: saveNow checks its write and paints the outcome in the hint */; };

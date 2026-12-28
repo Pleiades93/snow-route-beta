@@ -18,6 +18,7 @@ function scenario(failedReads = 0) {
     const $ = () => ({value:'North'}), draft = {primaries:[],osmNames:{}}, crCov = null;
     const crFilteredRoads = () => ({ 'Main St': [[[43, -79], [43.001, -79]]] });
     const lsSet = (k,v) => !!slots.set(k,v), lsDel = k => slots.delete(k), lsGet = k => slots.get(k) ?? null;
+    const parseJ = (s,d) => { try { const v = JSON.parse(s); return v == null ? d : v; } catch { return d; } }; // the instance witness (create-packs) reads its registry through app1's parser: the world supplies it
     const USERPACKS_KEY = 'legacy', localStorage = {getItem:k=>slots.get(k) ?? null};
     const rawRead = localStorage.getItem, RAW_READ_FAILED = {};
     const txDel = k => { if (k === 'north.notes') return {ok:false}; slots.delete(k); return {ok:true}; };

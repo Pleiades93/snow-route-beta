@@ -169,7 +169,7 @@ const prev = packWriteChain; packWriteChain = prev.then(() => held); await prev;
 function packMigFingerprint(list) { // the flag is a fingerprint of the manifest it certifies: a changed list means the full pass runs again
   let h = 0; const s = list.join('\n');
   for (let i = 0; i < s.length; i++) { h = ((h << 5) - h + s.charCodeAt(i)) | 0; }
-  return 'v1:' + list.length + ':' + (h >>> 0).toString(36);
+  return 'v2:' + list.length + ':' + (h >>> 0).toString(36);
 }
 /** @param {Iterable<string>} urls @returns {string} */
 function packCensusFingerprint(urls) { return packMigFingerprint([...urls].sort()); } // a stored pack's key-set fingerprint: the manifest fingerprint of the sorted set, so set equality is one string compare
@@ -183,6 +183,12 @@ function packSizesLoad() {
 /** @param {Map<string, number>} m @returns {void} */
 function packSizesSave(m) { const o = /** @type {Record<string, number>} */ ({}); for (const [k, v] of m) o[k] = v;
   if (!lsSet(PACKSIZE_KEY, JSON.stringify(o))) lsDel(PACKSIZE_KEY); } // a failed write deletes the map: stale sizes would be trusted, absent ones only cost a re-weigh
+const PACKPROOF_KEY = 'snowroute.v5.packproof'; // urls whose bodies a judging pass assessed usable: a persisted size is never proof
+/** @returns {Set<string>} */
+function packProofLoad() { const raw = parseJ(lsGet(PACKPROOF_KEY), null); const s = new Set();
+  if (Array.isArray(raw)) for (const k of raw) if (typeof k === 'string') s.add(k); return s; }
+/** @param {Set<string>} s @returns {void} */
+function packProofSave(s) { if (!lsSet(PACKPROOF_KEY, JSON.stringify([...s]))) lsDel(PACKPROOF_KEY); } // a failed write deletes the set: stale proof would be trusted, absent proof only costs an assessment
 /** @returns {boolean} */
 function anyPreloadRecord() { // ever downloaded under any route? Every route's own record is the test; the active route's alone misses others
   return ROUTE_PACKS.some(p => !!parseJ(lsGet(routeKeys(/** @type {string} */ (p.id)).pre), null));
@@ -226,22 +232,44 @@ async function migratePack() { let migRelease = noop; // the move, honestly: onl
     for (const rq of await oc.keys()) { if (!want.has(rq.url)) { try { await oc.delete(rq.url); } catch (e) { pruneOk = false; /* a stray that will not delete is inert - the pack still serves the manifest; Beta 1.96 (SR-195-07): the failure is REPORTED in the status now, not swallowed - copies are the readiness question, the prune is maintenance */ } } } // Beta 1.183 (Codex P2, PR #21): the prune runs FIRST - obsolete entries counted toward the heal budget below could refuse every copy and return before this loop ever ran, leaving their space unreclaimable on every boot; freed space counts toward the budget
     // the budget binds here too: a copy crossing OFFLINE_PACK_CAP_BYTES counts as failed (flag unset, next boot retries)
     let failed = 0, migBytes = 0, unweighed = false; const sizeMap = packSizesLoad(); const liveUrls = new Set();
+    // proofAtStart: bodies a judging pass assessed usable before this one; this pass's own learnings earn no skip
+    const proofAtStart = packProofLoad(); const provenNow = new Set();
     try { for (const req of await oc.keys()) { liveUrls.add(req.url); let sz = sizeMap.get(req.url);
       if (sz === undefined) { try { const r0 = await oc.match(req); if (r0) sz = (await r0.blob()).size; } catch (e) {} if (sz !== undefined) sizeMap.set(req.url, sz); }
       if (sz !== undefined) migBytes += sz; } } catch (e) {}
     lsDel(PACKSIZE_KEY); // the heal replaces bodies from here: the persisted map must not outlive a termination mid-heal
-    for (const u of list) {
-      if (await oc.match(u)) continue;
+    lsDel(PACKPROOF_KEY); // proof drops with the sizes, for the same reason
+    for (const u of list) { // presence is not possession: an entry counts only when the shared assessment calls it usable
+      const existing = await oc.match(u);
+      let existingUsable = false;
+      if (existing) { if (proofAtStart.has(hrefOf(u))) existingUsable = true; // a proven entry skips its body read: a judging pass already assessed it - a persisted size alone proves nothing
+        else { try { existingUsable = (await assessPackBody(u, await existing.blob())) === 'usable'; } catch (e) { existingUsable = false; } } } // an unreadable body is judged like any invalid one, never an abort
+      if (existingUsable) { provenNow.add(hrefOf(u)); continue; }
+      let exSz = 0, deleted = false;
+      if (existing) { try { deleted = await oc.delete(u); } catch (e) {} exSz = sizeMap.get(hrefOf(u)) || 0;
+        if (deleted) { migBytes -= exSz; liveUrls.delete(hrefOf(u)); sizeMap.delete(hrefOf(u)); } } // the weight leaves the budget only when the deletion is confirmed; a retained entry keeps charging
       const hit = await tc.match(u);
       if (!hit) continue; // exists in neither cache - nothing to migrate (a re-download rebuilds the pack directly)
-      let hSz = -1;
-      try { hSz = (await hit.clone().blob()).size; } catch (e) {} if (hSz >= 0 && migBytes + hSz > OFFLINE_PACK_CAP_BYTES) failed++;
-      else { try { await oc.put(u, hit); if (hSz >= 0) { migBytes += hSz; let href = u; try { href = new URL(u).href; } catch (e) {} sizeMap.set(href, hSz); liveUrls.add(href); } else unweighed = true; } catch (e) { failed++; } }
+      let hSz = -1, hitBlob = null;
+      try { hitBlob = await hit.clone().blob(); hSz = hitBlob.size; } catch (e) {}
+      if (hitBlob && (await assessPackBody(u, hitBlob)) !== 'usable') continue; // a bad browsing copy is never promoted into the pack
+      if (hSz >= 0 && migBytes + (deleted ? hSz : hSz - exSz) > OFFLINE_PACK_CAP_BYTES) failed++;
+      else { try { await oc.put(u, hit); provenNow.add(hrefOf(u)); // the promoted copy was assessed usable above: the landing earns its proof
+        if (hSz >= 0) { migBytes += deleted ? hSz : hSz - exSz;
+        let href = u; try { href = new URL(u).href; } catch (e) {} sizeMap.set(href, hSz); liveUrls.add(href); } else unweighed = true; } catch (e) { failed++; } }
     }
     for (const k of [...sizeMap.keys()]) if (!liveUrls.has(k)) sizeMap.delete(k);
     packSizesSave(sizeMap); // the sizes this pass learned ride to the next press, pruned to the pack's live keys
     if (failed > 0) return { ok: false, failed };
-    for (const u of list) { if (!(await oc.match(u)) && (await tc.match(u))) return { ok: false, why: 'verify' }; } // verify BEFORE the flag: everything recoverable must be in the pack cache
+    for (const u of list) { const ocNow = await oc.match(u);
+      // proven entries verify from the persisted proof, unproven ones by their body
+      const ocOk = ocNow ? (proofAtStart.has(hrefOf(u)) || provenNow.has(hrefOf(u)) || (await assessPackBody(u, await ocNow.blob())) === 'usable') : false;
+      if (ocOk) provenNow.add(hrefOf(u));
+      if (!ocOk) { if (ocNow) return { ok: false, why: 'verify' }; // a pack entry that exists but is not usable refuses certification, replacement or none
+        const tcHit = await tc.match(u); // the exemption: no pack entry at all and the only browsing copy proven invalid - nothing exists migration could land
+        if (tcHit && (await assessPackBody(u, await tcHit.blob())) !== 'invalid') return { ok: false, why: 'verify' }; } } // verify BEFORE the flag: a usable body, not merely a present key
+    for (const k of [...provenNow]) if (!liveUrls.has(k)) provenNow.delete(k);
+    packProofSave(provenNow); // the proof this pass earned rides to the next one, pruned to the pack's live keys like the sizes
     const flagOk = lsSet(PACKMIG_KEY, fp); // the flag write is checked: the fast path believes it, so an unpersisted flag must not report complete
     if (flagOk) { // A still-partial pack persists its census for recognition; a completed pack deletes it; an unweighed copy persists nothing
       try {
@@ -419,6 +447,7 @@ function introToRoute() { // a pick opens wide and flies in slowly as the splash
   setTimeout(() => { if (!map || liGen !== loadInGen) return; try { map.flyTo({ center: fit.center, zoom: fit.zoom, pitch: 45, duration: 3000, curve: 1.2, essential: false }); } catch (e) {} }, 800);
 }
 let loadInGen = 0;
+const staleRefreshTried = new Set(); // a generation-stale re-pick refreshes the definition from the store once, never in a loop
 
 /** @returns {void} */
 function resetSwitchSession() { // the reset a switch runs: everything naming the outgoing route's session dies here, before the new pack exists
@@ -431,16 +460,28 @@ function resetSwitchSession() { // the reset a switch runs: everything naming th
 function loadRoute(id) {
   liftChromeHold(); // a pick is the splash reveal: the held chrome stands from here
   const pack = /** @type {IdentifiedRoutePack|undefined} */ (ROUTE_PACKS.find(idEq(id))); if (!pack) return;
-  const staleReload = !!(routeLoaded && activeRoute && activeRoute.id === id && activeInstanceStale());
-  if (routeLoaded && activeRoute && activeRoute.id === id && !staleReload) return; // picking the loaded route changes nothing - unless the instance changed under it: then the pick loads the current instance
+  const sameRoute = !!(routeLoaded && activeRoute && activeRoute.id === id);
+  const instanceStale = sameRoute && activeInstanceStale();
+  const staleReload = instanceStale || (sameRoute && slotRevisionMoved());
+  if (sameRoute && !staleReload) return; // an unchanged pick of the loaded route is a no-op
   loadInGen++; // every effective pick starts a new generation: a pending intro flight from an earlier pick retires on it
   hideConfirm(); // a switch clears any pending confirmation: its question belongs to the route asked over, never the new one
+  const announced = instReg()[id];
+  if (!staleRefreshTried.has(id)
+    && typeof announced === 'string' && !!announced && pack.gen !== announced) { // the witness names a newer generation than this tab's entry, on any pick
+    staleRefreshTried.add(id);
+    const genAtPick = loadInGen;
+    refreshPickerFromStore().then(() => { if (loadInGen === genAtPick) loadRoute(id); }); // a newer pick during the refresh retires this re-dispatch
+    return;
+  }
   // boot pick and live switch alike: an in-progress run persists whole in its slot, resuming on re-pick
   const switching = routeLoaded;
   if (switching) {
     collapseNoteEditor(); // an open note draft finalizes against the OUTGOING street first (renderStreets' draft flush, through saveAllWarned)
-    // a stale reload's pending writes belong to the superseded instance: they never flush over its records
-    if (!staleReload) PERSIST.flush(true); // F2: the outgoing route's pending trail/session/snapshot/start/coverage writes land in ITS slot before LS repoints
+    // a genuine board change retires buffered coverage: it was earned against the board that is gone
+    if (!instanceStale && staleReload && slotBoardMoved()) markClean('aux');
+    // a superseded instance's pending writes never flush over its records; a mere revision move supersedes nothing
+    if (!instanceStale) PERSIST.flush(true); // F2: the outgoing route's pending trail/session/snapshot/start/coverage writes land in ITS slot before LS repoints
     // one verified retry of a failed save before the repoint; a failure is said out loud, never dropped
     if (writePending('primary')) { const okPrim = saveAll(); if (!okPrim.ok) showBanner('Changes not saved', 'Some changes on the route you left did not save'); }
     resetSwitchSession(); // F3/F4
@@ -450,6 +491,8 @@ function loadRoute(id) {
   pickOpeningFilter(); // the Streets opening group follows the incoming pack, not the outgoing one
   loadRouteState(id);
   activeRoute = pack; routeLoaded = true;
+  staleRefreshTried.delete(id); // a completed load re-arms the refresh for the next replacement
+  noteSessionRouteGen(typeof pack.gen === 'string' ? pack.gen : ''); // the instance witness judges this session against the generation it actually loaded
   renderRouteLists();
   if (map) {
     if (window.GLP) window.GLP.rebuildRoute(); // geometry + CUR follow the pack on every load via rebuildRoute, safe pre-style (its map touches are source-guarded)
@@ -517,6 +560,9 @@ async function deleteRoute(id) { // order is the safety: definition first, verif
     if (del !== 'deleted' && del !== 'absent') { showBanner('Route not deleted', 'It stays in your list'); return; } // removal is verified before any wipe: a surviving definition keeps its data and row
     const current = readUserPacks(); // 'absent' with a matching legacy copy lands here: the shadow removal below deletes that copy
     if (current === null || Object.prototype.hasOwnProperty.call(current, id)) {
+      // the copy is re-judged at removal: a later replacement is not this delete's to remove
+      if (current && Object.prototype.hasOwnProperty.call(current, id)) { const cv = normalizePack(current[id], {});
+        if (packInstanceDiffers(id, pack, cv.ok ? cv.pack : current[id])) { await refreshPickerFromStore(); showBanner('Route not deleted', 'A newer copy of this route was saved'); return; } }
       const shadow = { ...current }; delete shadow[id];
       const wrote = current && (Object.keys(shadow).length ? lsSet(USERPACKS_KEY, JSON.stringify(shadow)) : lsDel(USERPACKS_KEY));
       const back = wrote && readUserPacks();
@@ -524,12 +570,25 @@ async function deleteRoute(id) { // order is the safety: definition first, verif
       if (!okShadow) { await upPut(id, pack, true) /* write-safe: the legacy record still holds the route and re-drains on boot */; showBanner('Route not deleted', 'It stays in your list'); return; }
     }
   }
+  // the last word before the wipe: a replacement landed in any window of this delete survives whole
+  const legacyNow = readUserPacks();
+  if (legacyNow === null) { await refreshPickerFromStore(); showBanner('Route not deleted', 'Your list was refreshed from what is saved'); return; }
+  let shadowDiffers = false;
+  if (Object.prototype.hasOwnProperty.call(legacyNow, id)) { const v = normalizePack(legacyNow[id], {}); shadowDiffers = packInstanceDiffers(id, pack, v.ok ? v.pack : legacyNow[id]); }
+  const storedNow = SHIPPED_PACK_IDS.has(id) ? null : await upGet(id);
+  if (storedNow === UP_READ_FAILED) { await refreshPickerFromStore(); showBanner('Delete not verified', 'Your list was refreshed from what is saved'); return; }
+  if (shadowDiffers || (storedNow && packInstanceDiffers(id, pack, storedNow))) { await refreshPickerFromStore(); showBanner('Route not deleted', 'A newer copy of this route was saved'); return; }
+  const legacyFinal = readUserPacks(); // the legacy home is re-read AFTER the store await, and no await stands between this read and the wipe
+  if (legacyFinal === null) { await refreshPickerFromStore(); showBanner('Route not deleted', 'Your list was refreshed from what is saved'); return; }
+  if (Object.prototype.hasOwnProperty.call(legacyFinal, id)) { const v = normalizePack(legacyFinal[id], {});
+    if (packInstanceDiffers(id, pack, v.ok ? v.pack : legacyFinal[id])) { await refreshPickerFromStore(); showBanner('Route not deleted', 'A newer copy of this route was saved'); return; } }
   delete userPackCache[id]; // the backup picture joins the commit
   const wasActive = !!(activeRoute && activeRoute.id === id && routeLoaded);
   // the row is re-found by id at removal time: a recreated instance is never this delete's to remove
   const liveIndex = ROUTE_PACKS.findIndex(idEq(id));
   if (liveIndex >= 0 && !packInstanceDiffers(id, pack, ROUTE_PACKS[liveIndex])) ROUTE_PACKS.splice(liveIndex, 1);
   const rk = routeKeys(id); for (const k of Object.values(rk)) txDel(k); // the wipe is verified (txDel), every key attempted: residue would load as a later same-named route's state
+  instRegForget(id); // the deleted instance leaves the witness: a later recreation announces its own generation
   // nothing else keys on a route id (cache by city): removing the pack un-certifies the old union download
   if (wasActive) unloadRouteToBoot(); else renderRouteLists();
   } finally { deletingRouteIds.delete(id); }

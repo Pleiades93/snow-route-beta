@@ -199,6 +199,73 @@ function backupPhotoIds(o) { // every photo id the built backup references, read
 function photoRecordUsable(rec) { // one judgement for export and import: a photo counts as present only as a readable record holding a non-empty file
   return !!rec && rec !== UP_READ_FAILED && !!rec.blob && rec.blob.size > 0;
 }
+/** @param {any} blob @returns {Promise<boolean>} */
+async function photoBlobUsable(blob) { // a member counts only as a non-empty file this device can decode
+  if (!blob || typeof blob.size !== 'number' || !blob.size) return false;
+  const dec = await decodePhoto(blob);
+  if (dec && dec.src && dec.src.close) dec.src.close();
+  return !!dec;
+}
+/** @param {Blob} a @param {Blob} b @returns {Promise<boolean>} */
+async function blobsEqual(a, b) { // byte identity decides reuse: same size alone proves nothing
+  if (a.size !== b.size) return false;
+  try { const x = new Uint8Array(await a.arrayBuffer()), y = new Uint8Array(await b.arrayBuffer());
+    for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return false;
+    return true; } catch (e) { return false; } // unreadable bytes are not identical bytes: the caller takes its normal path
+}
+/** @param {Blob} blob @returns {Promise<string|null>} */
+async function stageFreshPhoto(blob) { // a fresh id, reserved create-only: an occupied mint is re-rolled, never overwritten
+  for (let tries = 0; tries < 5; tries++) { const cand = newPhotoId(); const r = await phPutNew(cand, blob); if (r === true) return cand; if (r === false) return null; }
+  return null;
+}
+/** @param {Map<string, Blob>} members @param {Set<string>} referenced
+ * @returns {Promise<any>} */
+async function planRestorePhotos(members, referenced) { // the photo decision, before any record moves: local bytes never replaced
+  const staged = new Map(), remap = new Map(), recovered = new Set(), reused = new Map();
+  let missing = 0, substituted = 0, unknown = 0;
+  for (const id of referenced) {
+    const inc = members.get(id);
+    const incOk = inc ? await photoBlobUsable(inc) : false;
+    const local = await phGet(id);
+    const localOk = (local && local !== UP_READ_FAILED && photoRecordUsable(local)) ? await photoBlobUsable(/** @type {any} */ (local).blob) : false; // a resident copy counts only if this device can decode it
+    const localState = local === UP_READ_FAILED ? 'unknown' : (local === null ? 'absent' : (localOk ? 'valid' : 'broken'));
+    if (incOk && inc) {
+      if (localState === 'valid' && await blobsEqual(inc, /** @type {any} */ (local).blob)) { reused.set(id, inc); continue; } // identical bytes: reuse the local file (the member rides along for the commit's re-proof)
+      if (localState === 'absent') { staged.set(id, inc); recovered.add(id); continue; } // no local file at all: the recovered copy takes the original id, so resident references heal as they stand
+      if (localState === 'unknown') unknown++; // an unreadable local record is never permission to overwrite: stage beside it and disclose
+      let nid = null;
+      for (let tries = 0; tries < 5 && !nid; tries++) { const cand = newPhotoId(); // the fresh id is proven free before anything stages under it
+        if (staged.has(cand) || [...remap.values()].includes(cand)) continue;
+        if ((await phGet(cand)) === null) nid = cand; }
+      if (!nid) { if (localState === 'valid') substituted++; else if (localState === 'broken') missing++; continue; } // no provably free id: the reference stays as it stands, and the report says so
+      remap.set(id, nid); staged.set(nid, inc);
+    } else if (localState === 'valid') { substituted++; reused.set(id, /** @type {any} */ (local).blob); } // the phone's copy is good: keep it and say so; its bytes ride along for the re-proof
+    else if (localState === 'unknown') unknown++;
+    else missing++; // absent, or a present-but-unusable husk: no usable copy exists anywhere
+  }
+  return { staged, remap, recovered, reused, missing, substituted, unknown };
+}
+/** @param {any} notes @param {Map<string, string>} remap @returns {void} */
+function remapNotesPhotoRefs(notes, remap) { // imported references move to the staged ids; local ones never touched
+  if (!notes || typeof notes !== 'object') return;
+  for (const st of Object.keys(notes)) { const arr = notes[st]; if (Array.isArray(arr)) for (const e of arr) if (e && e.k === 'photo' && remap.has(e.id)) e.id = remap.get(e.id); }
+}
+/** @param {any} parsed @param {Map<string, string>} remap @returns {void} */
+function remapBackupPhotoRefs(parsed, remap) { // every photo reference in the backup, v2 and v1 fields alike
+  /** @param {any} holder @param {string} key @param {boolean} isHist @returns {void} */
+  const fix = (holder, key, isHist) => {
+    const raw = holder && holder[key];
+    if (typeof raw !== 'string') return;
+    try {
+      const v = JSON.parse(raw);
+      if (isHist) { if (Array.isArray(v)) for (const h of v) if (h) remapNotesPhotoRefs(h.notes, remap); }
+      else remapNotesPhotoRefs(v, remap);
+      holder[key] = JSON.stringify(v);
+    } catch (e) { /* an unparsable field carries no references to remap */ }
+  };
+  if (parsed && parsed.routes) for (const id of Object.keys(parsed.routes)) { fix(parsed.routes[id], 'notes', false); fix(parsed.routes[id], 'hist', true); }
+  if (parsed && parsed.data) { fix(parsed.data, LEGACY_KEYS.notes, false); fix(parsed.data, LEGACY_KEYS.hist, true); }
+}
 /** @param {string} json @returns {Promise<{blob: Blob, missing: number}|null>} */
 async function buildBackupPackage(json) { // null when the backup references no photos: the plain JSON hand-off stands exactly as before
   let o; try { o = JSON.parse(json); } catch (e) { return null; }
@@ -576,7 +643,10 @@ function mergeRestoreEntries(entries, allPacks) {
 
     // The outstanding finish cleanup could erase merged notes/coverage at
     // boot. Discharge only an armed obligation for a slot actually changed.
-    if ([...ROUTE_FIELDS, 'snap'].some(f => merged.has(/** @type {Record<string,string>} */ (rk)[f])) && read(rk.finclean) !== null) merged.set(rk.finclean, null);
+    const slotChanged = [...ROUTE_FIELDS, 'snap'].some(f => merged.has(/** @type {Record<string,string>} */ (rk)[f]));
+    if (slotChanged && read(rk.finclean) !== null) merged.set(rk.finclean, null);
+    // the revision ADVANCES past every live session's seen value: its next save meets the conflict path, never a blind overwrite
+    if (slotChanged) merged.set(rk.rev, String((parseInt(read(rk.rev) || '0', 10) || 0) + 1));
   }
 
   if (incoming.has(SETTINGS_KEY)) {
@@ -603,7 +673,8 @@ function mergeRestoreEntries(entries, allPacks) {
 }
 // two halves: the planner validates and writes nothing; the coordinator transacts (fence, snapshot, writes, rollback, commit, report)
 const RESTORE = {
-  /** @param {*} parsed @param {Map<string,Blob>|null} [photos] @param {number} [photoMissing] @returns {any} */ plan(parsed, photos, photoMissing) {
+  /** @param {*} parsed @param {Map<string,Blob>|null} [photos] @param {number} [photoMissing] @param {number} [photoKept] @param {Set<string>} [recoveredIds] @param {Map<string,Blob>|null} [reusedPhotos]
+   * @returns {any} */ plan(parsed, photos, photoMissing, photoKept, recoveredIds, reusedPhotos) {
     if (!parsed || parsed.app !== 'snowroute-backup') { return null; }
     const FIELD_SHAPES = /** @type {Record<string,string>} */ ({ done: 'arr', times: 'obj', hist: 'arr', notes: 'obj', via: 'obj', trail: 'arr', cov: 'obj', sides: 'obj', sess: 'arr' });
     const entries = /** @type {[string,any][]} */ ([]); // validated backup candidates, before merge
@@ -687,12 +758,13 @@ const RESTORE = {
       let writes;
       try { writes = mergeRestoreEntries(entries, allPacks); }
       catch (e) { return null; }
-      const report = { snapDropped, droppedNames: countUnknownNames(parsed, allPacks), deadSkipped, photoMissing: photoMissing || 0 };
-      if (!writes.length && !restoredPacks) return null;
-      const scope = allPacks.flatMap(p => [...slotKeys(/** @type {string} */ (p.id)), routeKeys(/** @type {string} */ (p.id)).finclean]);
+      const report = { snapDropped, droppedNames: countUnknownNames(parsed, allPacks), deadSkipped, photoMissing: photoMissing || 0, photoKept: photoKept || 0 };
+      if (!writes.length && !restoredPacks && !(photos && photos.size)) return null; // staged photos alone still make a plan: a file-only recovery changes no record but must land its photos
+      const scope = allPacks.flatMap(p => { const rk = routeKeys(/** @type {string} */ (p.id));
+        return [...slotKeys(/** @type {string} */ (p.id)), rk.finclean, rk.rev]; }); // the revision rides the scope: a concurrent save that only advances it still aborts the restore
       if (restoredPacks) scope.push(USERPACKS_KEY);
       scope.push(LS_GLOBAL.night, LS_GLOBAL.nightExp, SETTINGS_KEY, LS.fixlog);
-      return { entries: writes, restoredPacks, packPriors, scope, photos: photos || null, ...report }; // the package's photos ride the plan; execute lands them only after the records do
+      return { entries: writes, restoredPacks, packPriors, scope, photos: photos || null, recoveredIds: recoveredIds || null, reusedPhotos: reusedPhotos || null, ...report }; // the staged photos ride the plan; execute lands them first
     };
     const packIds = Object.keys(restoredPacks || {});
     if (packIds.length) return (async () => {
@@ -733,10 +805,59 @@ const RESTORE = {
     const entries = plan.entries, restoredPacks = plan.restoredPacks, packPriors = plan.packPriors, SCOPE = /** @type {string[]} */ (plan.scope);
     PERSIST.fenceUp(); // the fence rises before the snapshot: a flush landing unfenced writes records rollback would silently discard
     // failure exits end here: fence down, flags re-armed - fenced work lives only in memory until flushed
-    const restoreFenceDown = () => { PERSIST.fenceDown(); markDirty('trail'); markDirty('sess'); markDirty('aux'); markDirty('primary'); markDirty('fixlog'); };
+    const leaseTok = takePhotoLease(); // this restore's lease: only its owner releases it, and overlapping restores hold theirs beside it
+    if (!leaseTok) { PERSIST.fenceDown(); showBanner('Restore failed', 'The restore could not be protected while saving'); return; } // no landed lease, no staging: the photos would be unprotected
+    const clearRestoreLease = () => { releasePhotoLease(leaseTok); };
+    const restoreFenceDown = () => { clearRestoreLease(); PERSIST.fenceDown(); markDirty('trail'); markDirty('sess'); markDirty('aux'); markDirty('primary'); markDirty('fixlog'); };
     const snap = /** @type {Record<string,any>} */ ({}); let snapOk = true;
     for (const k of SCOPE) { const v = rawRead(k); if (v === RAW_READ_FAILED) snapOk = false; else snap[k] = v; }
     if (!snapOk) { restoreFenceDown(); return; }
+    // the staged photos land first, under unreferenced ids, under the lease taken at the top of execute
+    if (plan.photos && plan.photos.size) {
+      let phFailed = 0;
+      const lateRemap = new Map();
+      for (const [pid, pblob] of plan.photos) {
+        renewPhotoLease(leaseTok); // a long staging (a suspended tab included) keeps its protection current, photo by photo
+        if (plan.recoveredIds && plan.recoveredIds.has(pid)) { const r = await phPutNew(pid, pblob); // judge occupied recovery IDs before accepting their bytes
+          if (r === 'occupied') { let occ = await phGet(pid);
+            // Replace only the occupant inspected before decoding.
+            for (let attempt = 0; attempt < 2; attempt++) {
+              const occOk = (occ && occ !== UP_READ_FAILED && photoRecordUsable(occ)) ? await photoBlobUsable(/** @type {any} */ (occ).blob) : false;
+              if (occOk && !(await blobsEqual(/** @type {any} */ (occ).blob, pblob))) { const nid = await stageFreshPhoto(pblob); // a DIFFERENT usable photo holds the id: stage fresh and remap, as a planned conflict does
+                if (nid) lateRemap.set(pid, nid); else phFailed++; break; }
+              if (occOk) break; // the occupant already holds these bytes: nothing to stage
+              if (occ === UP_READ_FAILED) { phFailed++; break; }
+              const rr = await phReplaceIfSame(pid, (occ && occ.blob) ? occ.blob : null, pblob); // the occupying copy cannot be displayed: the recovery copy replaces the inspected one
+              if (rr === true) break;
+              if (rr === false) { phFailed++; break; }
+              occ = await phGet(pid); // the occupant changed during the decode: judge the new one, once more at most
+              if (attempt === 1) phFailed++; } }
+          else if (r === false) phFailed++; }
+        else { const r = await phPutNew(pid, pblob); // a planned fresh id is written create-only too: a copy that landed since the plan is judged, never overwritten
+          if (r === false) phFailed++;
+          else if (r === 'occupied') { const occ = await phGet(pid);
+            const same = (occ && occ !== UP_READ_FAILED && photoRecordUsable(occ)) ? await blobsEqual(/** @type {any} */ (occ).blob, pblob) : false;
+            if (!same) { const nid = await stageFreshPhoto(pblob); if (nid) lateRemap.set(pid, nid); else phFailed++; } } }
+      }
+      if (phFailed) { restoreFenceDown(); showBanner('Restore failed', 'A photo could not be saved, so the restore stopped before changing anything'); return; }
+      // the revalidation below proves the FRESH ids: their staged copies are what the remapped references will name
+      if (lateRemap.size) { for (const [from, to] of lateRemap) { if (plan.photos.has(from)) { plan.photos.set(to, /** @type {Blob} */ (plan.photos.get(from))); plan.photos.delete(from); } }
+        const residentRefs = (/** @type {string} */ key) => { const set = new Set(); const sv = typeof snap[key] === 'string' ? parseJ(snap[key], null) : null;
+          if (sv && typeof sv === 'object') { // provenance is the containing clean and street: the same id and timestamp elsewhere is a different reference
+            const collectNotes = (/** @type {any} */ notesObj, /** @type {string} */ clean) => { if (notesObj && typeof notesObj === 'object') for (const st of Object.keys(notesObj)) { const arr = notesObj[st];
+              if (Array.isArray(arr)) for (const e of arr) if (e && e.k === 'photo' && typeof e.id === 'string') set.add(clean + '|' + st + '|' + e.id + '|' + e.at); } };
+            if (Array.isArray(sv)) { for (const h of sv) if (h && typeof h === 'object') collectNotes(h.notes, histId(h) || ''); }
+            else collectNotes(sv, ''); }
+          return set; };
+        const walkRefs = (/** @type {any} */ v, /** @type {Set<string>} */ resident) => {
+          const walkNotes = (/** @type {any} */ notesObj, /** @type {string} */ clean) => { if (notesObj && typeof notesObj === 'object') for (const st of Object.keys(notesObj)) { const arr = notesObj[st];
+            if (Array.isArray(arr)) for (const e of arr) if (e && e.k === 'photo' && lateRemap.has(e.id) && !resident.has(clean + '|' + st + '|' + e.id + '|' + e.at)) e.id = lateRemap.get(e.id); } };
+          if (Array.isArray(v)) { for (const h of v) if (h && typeof h === 'object') walkNotes(h.notes, histId(h) || ''); }
+          else if (v && typeof v === 'object') walkNotes(v, ''); };
+        for (const pair of entries) { // the late remap rewrites only IMPORTED references in the write set: a resident reference keeps the occupying photo
+          if (typeof pair[1] !== 'string' || ![...lateRemap.keys()].some(from => pair[1].includes('"' + from + '"'))) continue;
+          const v = parseJ(pair[1], null); if (v && typeof v === 'object') { walkRefs(v, residentRefs(pair[0])); pair[1] = JSON.stringify(v); } } }
+    }
     const rollback = () => { // the restore-all rollback on the verified primitives - every scoped key put back (or removed) and read back
       let okBack = true;
       for (const k of SCOPE) { const r = snap[k] === null ? txDel(k) : txSet(k, snap[k]); if (!r.ok) okBack = false; }
@@ -749,6 +870,11 @@ const RESTORE = {
         ? ['deleted', 'absent'].includes(await upDel(rid, restoredPacks[rid])) : await upPut(rid, packPriors[rid]); if (!r) okBack = false; }
       return okBack;
     };
+    /** @param {string} msg @returns {Promise<void>} */
+    const abortRestoreWithPacks = async (msg) => { const restored = restoredPacks ? await rollbackPacks() : true; // an abort after the packs phase undoes their inserts too
+      restoreFenceDown();
+      if (!restored) showBanner('Restore failed', 'The new routes could not be fully removed');
+      else if (msg) showBanner('Restore failed', msg); };
     if (restoredPacks) { // The created-route definitions still land before any localStorage write.
       let packFail = null;
       for (const rid of Object.keys(restoredPacks)) {
@@ -765,14 +891,25 @@ const RESTORE = {
         restoreFenceDown();
         return;
       }
-      // If scoped storage changed during the IDB await, another writer landed: abort before any localStorage write.
-      if (SCOPE.some(k => rawRead(k) !== snap[k])) {
-        const restored = await rollbackPacks();
-        restoreFenceDown();
-        if (!restored) showBanner('Restore failed', 'The new routes could not be fully removed');
-        return;
-      }
     }
+    // If scoped storage moved during the awaits above, abort before any localStorage write; an unmoved scope never yields.
+    const scopeMoved = () => SCOPE.some(k => rawRead(k) !== snap[k]);
+    if (scopeMoved()) { await abortRestoreWithPacks(''); return; }
+    renewPhotoLease(leaseTok); // the commit itself is protected: the lease is fresh at the moment the references land
+    if ((plan.photos && plan.photos.size) || (plan.reusedPhotos && plan.reusedPhotos.size)) { // every staged or reused photo is re-proven before any reference commits
+      let phGone = 0;
+      const restageBeside = async (/** @type {string} */ pid, /** @type {Blob} */ blob) => { const r = await phPutNew(pid, blob); // create-only, every arm alike: an occupant serves only when its bytes are the photo's own
+        if (r === true) return true;
+        if (r === 'occupied') { const occ = await phGet(pid); return (occ && occ !== UP_READ_FAILED && photoRecordUsable(occ)) ? await blobsEqual(/** @type {any} */ (occ).blob, blob) : false; }
+        return false; };
+      if (plan.photos) for (const [pid, pblob] of plan.photos) { const rec = await phGet(pid);
+        if (!photoRecordUsable(rec) || !(await blobsEqual(/** @type {any} */ (rec).blob, pblob))) { const okW = await restageBeside(pid, pblob); if (!okW) phGone++; } }
+      if (plan.reusedPhotos) for (const [pid, pblob] of plan.reusedPhotos) { const rec = await phGet(pid);
+        if (!photoRecordUsable(rec) || !(await blobsEqual(/** @type {any} */ (rec).blob, pblob))) { // swept - or replaced by different bytes: judged by the member the planner kept
+          const okW = await restageBeside(pid, pblob); if (!okW) phGone++; } }
+      if (phGone) { await abortRestoreWithPacks('A photo could not be saved, so the restore stopped before changing anything'); return; }
+    }
+    if (scopeMoved()) { await abortRestoreWithPacks(''); return; } // Abort if another writer changed scoped storage during staging.
     for (const pair of entries) {
       const k = pair[0], v = pair[1];
       const wr = v === null ? txDel(k) : txSet(k, v); // a null entry discharges an armed finish-cleanup obligation - every entry written and verified by the same primitives
@@ -783,13 +920,13 @@ const RESTORE = {
         return;
       }
     }
-    if (restoredPacks) for (const rid of Object.keys(restoredPacks)) userPackCache[rid] = restoredPacks[rid]; // the cache joins the commit: it must never describe a state that was rolled back or never written
-    // the package's photos land now - after the records, never before a rollback could strand them
-    if (plan.photos && plan.photos.size) { let phFailed = 0; for (const [pid, pblob] of plan.photos) { if (!(await phPut(pid, pblob))) phFailed++; } if (phFailed) plan.photoDropped = phFailed; }
+    clearRestoreLease(); // the records have landed: staged photos are referenced now, the lease's work is done
+    if (restoredPacks) for (const rid of Object.keys(restoredPacks)) { // the cache joins the commit, and the witness notes each recreated instance
+      userPackCache[rid] = restoredPacks[rid]; instRegNote(rid, restoredPacks[rid].gen); }
     // the drop report reaches the user: a restore that dropped something says so, once, in one line
     const dropped = [];
-    if (plan.photoDropped) dropped.push(plan.photoDropped + (plan.photoDropped === 1 ? ' photo' : ' photos') + ' could not be restored');
     if (plan.photoMissing) dropped.push(plan.photoMissing + (plan.photoMissing === 1 ? ' photo was' : ' photos were') + ' not in the backup file');
+    if (plan.photoKept) dropped.push(plan.photoKept + (plan.photoKept === 1 ? ' photo' : ' photos') + ' used the copy already on this phone (the backup copy was unusable)');
     if (plan.snapDropped) dropped.push('a run snapshot was dropped (it did not validate)');
     if (plan.droppedNames) dropped.push('the file names ' + plan.droppedNames + (plan.droppedNames === 1 ? ' street' : ' streets') + ' the routes do not know');
     if (plan.deadSkipped && plan.deadSkipped.length) dropped.push(plan.deadSkipped.length + (plan.deadSkipped.length === 1 ? ' route this phone no longer has was' : ' routes this phone no longer has were') + ' skipped');
@@ -799,8 +936,10 @@ const RESTORE = {
     setTimeout(() => location.reload(), dropped.length ? 3000 : 600); // a shown banner gets its full stay before the reload
   },
 };
-/** @param {any} parsed @param {Map<string,Blob>|null} [photos] @param {number} [photoMissing] @returns {Promise<void>} */
-function restoreBackup(parsed, photos, photoMissing) { const planned = /** @type {Promise<any>} */ (RESTORE.plan(parsed, photos || null, photoMissing || 0));
+/** @param {any} parsed @param {Map<string,Blob>|null} [photos] @param {number} [photoMissing] @param {number} [photoKept] @param {Set<string>} [recoveredIds] @param {Map<string,Blob>|null} [reusedPhotos]
+ * @returns {Promise<void>} */
+function restoreBackup(parsed, photos, photoMissing, photoKept, recoveredIds, reusedPhotos) { const planned = /** @type {Promise<any>} */ (RESTORE.plan(parsed, photos || null, photoMissing || 0, photoKept || 0,
+    recoveredIds || undefined, reusedPhotos || undefined));
 if (!planned) return Promise.resolve();
 if (typeof planned.then === 'function') return planned.then(plan => (plan ? RESTORE.execute(plan) : undefined));
 return RESTORE.execute(planned); } // the doorway: plan validates, execute transacts; a synchronous plan executes in the same tick
@@ -833,16 +972,31 @@ async function importBackup(file) {
     if (photos) {
       const referenced = new Set(backupPhotoIds(parsed));
       for (const id of photos.keys()) if (!referenced.has(id)) return; // unrelated photos refuse silently (Beta 1.296)
-      for (const id of referenced) { // a referenced photo with no member and no verified local copy is reported, never silently dropped
-        if (photos.has(id)) continue;
-        const local = await phGet(id);
-        if (!photoRecordUsable(local)) photoMissing++; // unreadable and empty local copies count as missing, exactly as the export side counts them
+      // every photo is judged before any record moves: valid local bytes are never replaced
+      const pp = await planRestorePhotos(photos, referenced);
+      photoMissing = pp.missing;
+      if (pp.remap.size) remapBackupPhotoRefs(parsed, pp.remap);
+      const anomalies = pp.missing + pp.substituted + pp.unknown;
+      if (anomalies) { // disclosure comes before commitment: the restore waits on the operator's explicit choice, the single-flight flag held across the wait
+        const bits = [];
+        if (pp.substituted) bits.push(pp.substituted + (pp.substituted === 1 ? ' photo' : ' photos') + ' will use the copy already on this phone');
+        if (pp.missing) bits.push(pp.missing + (pp.missing === 1 ? ' photo has' : ' photos have') + ' no usable copy anywhere');
+        if (pp.unknown) bits.push(pp.unknown + (pp.unknown === 1 ? " photo's" : " photos'") + ' copy on this phone could not be read');
+        pendingRestoreConfirm = true;
+        closeSetMenu(); // the disclosure must be reachable: the Backup takeover sits above the confirm layer
+        showConfirm({ title: 'Some photos cannot be restored as-is', sub: bits.join('; ') + '.', keep: 'Cancel', danger: 'Restore anyway',
+          onDanger: () => { pendingRestoreConfirm = false; restoreBackup(parsed, pp.staged, pp.missing, pp.substituted, pp.recovered, pp.reused).finally(() => { restoreInFlight = false; }); },
+          onKeep: () => { pendingRestoreConfirm = false; restoreInFlight = false; } });
+        return;
       }
+      await restoreBackup(parsed, pp.staged, pp.missing, pp.substituted, pp.recovered, pp.reused);
+      return;
     }
-    await restoreBackup(parsed, photos, photoMissing);
+    await restoreBackup(parsed, null, 0);
   } catch (e) { /* a backup that cannot be read or restored stays silent (Beta 1.296) */ }
-  finally { restoreInFlight = false; }
+  finally { if (!pendingRestoreConfirm) restoreInFlight = false; }
 }
+let pendingRestoreConfirm = false; // the B1 disclosure wait: importBackup's finally must not free the single-flight flag while the question stands
 $('xImp').addEventListener('click', () => { doRestore(); });
 
 // ===== PRELOAD (offline route maps) =====
@@ -973,16 +1127,24 @@ $('xPre').addEventListener('click', async ev => {
     let packCache = null; try { packCache = await caches.open('snowroute-offline-v1'); } catch (e) { packCache = null; }
     let done = 0, nextU = 0;
     // budgeted at its only write path: weigh stored files per URL first, so re-downloads replace weight, never double-count
-    let capHit = false, packBytes = 0; const packSizes = new Map(); const storedSizes = packSizesLoad();
-    if (packCache) { try { for (const req of await packCache.keys()) { let sz0 = storedSizes.get(req.url); if (sz0 === undefined) { try { const r0 = await packCache.match(req);
-    if (r0) sz0 = (await r0.blob()).size; } catch (e) {} } if (sz0 !== undefined) { packSizes.set(req.url, sz0); packBytes += sz0; } } } catch (e) {} }
+    let capHit = false, packBytes = 0; const packSizes = new Map(); const storedSizes = packSizesLoad(); const storedProof = packProofLoad(); const heldProof = new Set();
+    if (packCache) { try { for (const req of await packCache.keys()) { // the weigh pass: a proven entry weighs from its persisted size; anything else is body-judged
+      let sz0 = storedSizes.get(req.url); let charged = 0;
+      if (sz0 !== undefined) { packSizes.set(req.url, sz0); packBytes += sz0; charged = sz0; if (storedProof.has(req.url)) { heldProof.add(req.url); continue; } }
+      let verdict = 'unreadable';
+      try { const r0 = await packCache.match(req); if (r0) { const b0 = await r0.blob(); verdict = await assessPackBody(req.url, b0);
+        if (verdict === 'usable' || verdict === 'invalid') sz0 = b0.size; } } catch (e) {}
+      if (verdict === 'invalid') { let gone = false; try { gone = await packCache.delete(req.url); } catch (e) {}
+        if (gone) { if (charged) { packSizes.delete(req.url); packBytes -= charged; } continue; }
+        if (!charged && sz0 !== undefined) { packSizes.set(req.url, sz0); packBytes += sz0; } continue; } // an entry whose deletion failed stays cached: its weight stays charged, but it earns no proof
+      if (verdict === 'usable') { heldProof.add(req.url); if (!charged && sz0 !== undefined) { packSizes.set(req.url, sz0); packBytes += sz0; } } } } catch (e) {} }
     // prune what the manifest no longer names: orphans' weighed bytes otherwise block later downloads
     if (packCache && pruneProven) { const want = new Set(list.map(hrefOf));
     try { for (const req of await packCache.keys()) { if (!want.has(req.url)) { try { if (await packCache.delete(req.url)) { packBytes -= packSizes.get(req.url) || 0;
     packSizes.delete(req.url);
     } } catch (e) {} } } } catch (e) {} } // the prune runs only under the pruneProven gate computed above the manifest: an unproven registration read preserves the cache whole
-    // a retry fetches only census-missing entries; a complete pack's press stays the full refresh
-    const missing = list.filter(u => !packSizes.has(hrefOf(u)));
+    // a retry fetches only entries without a usability proof; a complete pack's press stays the full refresh
+    const missing = list.filter(u => !heldProof.has(hrefOf(u)));
     const targets = missing.length ? missing : list;
     done = list.length - targets.length; // entries already held count toward the progress below from the start
     // the count sweeps up to the real number (30ms easing): workers finish in clusters, so per-200 repaints leapt
@@ -992,32 +1154,37 @@ $('xPre').addEventListener('click', async ev => {
     const paint = () => { fill.style.width = (list.length ? shown / list.length * 100 : 0) + '%'; st.textContent = 'Downloading… ' + (list.length ? Math.round(shown / list.length * 100) : 0) + '%'; };
     bar.classList.add('on'); paint();
     const sweep = setInterval(() => { if (shown < done) { shown = Math.min(done, shown + Math.max(1, Math.ceil((done - shown) / 5))); paint(); } }, 30);
+    const fetchedOk = new Set(); // targets whose fresh body actually landed this press: the completion line's refreshed count reads only this
     // cache 'reload': a download must not be answered from the pack being refreshed (the worker honours it)
     /** @param {string} u @returns {Promise<void>} */
     const preFetch = async (u) => { if (capHit) return; const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 30000);
       try { const res = await fetch(u, { mode: 'cors', signal: ctl.signal, cache: 'reload' });
-        const htmlRes = !!res && /text\/html/i.test((res.headers && res.headers.get && res.headers.get('content-type')) || ''); // a maintenance page is never stored: it would replace a tile with a page and certify it as a map
-        // writes are weighed before landing; a file that would push the pack past OFFLINE_PACK_CAP_BYTES is refused, stopping the download
-        if (res && res.ok && packCache && !htmlRes) { let sz = -1; try { sz = (await res.clone().blob()).size; } catch (e) { sz = -1; }
+        const htmlRes = !!res && /text\/html/i.test((res.headers && res.headers.get && res.headers.get('content-type')) || ''); // declared HTML is refused before its body is read: a maintenance page is never a map file
+        // the fetched body is judged before it may replace anything: an invalid body is never stored
+        if (!htmlRes && res && res.ok && packCache) { let blob = null; try { blob = await res.clone().blob(); } catch (e) { blob = null; }
+        const verdict = blob ? await assessPackBody(u, blob) : 'unreadable';
+        if (verdict === 'usable' && blob) { const sz = blob.size;
         let href = u; try { href = new URL(u).href; } catch (e) {}
-        if (sz >= 0) { const prevSz = packSizes.get(href) || 0;
+        const prevSz = packSizes.get(href) || 0;
         const dSz = sz - prevSz;
         if (dSz > 0 && packBytes + dSz > OFFLINE_PACK_CAP_BYTES) capHit = true;
         else { if (dSz > 0) packBytes += dSz;
         try { await packCache.put(u, res.clone());
+        fetchedOk.add(href);
         packSizes.set(href, sz);
         if (dSz < 0) packBytes += dSz;
         } catch (e) { if (dSz > 0) packBytes -= dSz;
-        /* a failed pack write releases its reservation (growth only) and never confirms in the count below */ } } }
-        else { try { await packCache.put(u, res.clone()); packSizes.delete(href); }
-        catch (e) { /* a failed pack write simply never confirms in the count below */ } } } } catch (e) { /* failures and timeouts simply never confirm below */ } clearTimeout(to); }; // one stalled file gives up at 30 s
+        } } } } } catch (e) { /* a failed write releases its reservation; failures never confirm */ } clearTimeout(to); }; // one stalled file gives up at 30 s
     if (packCache) lsDel(PACKSIZE_KEY); // the refresh replaces bodies from here: the persisted map must not outlive a termination mid-refresh
+    if (packCache) lsDel(PACKPROOF_KEY); // proof drops with the sizes, for the same reason
     const preWorker = async () => { while (nextU < targets.length && !capHit) { const u = targets[nextU++]; await preFetch(u); done++; } }; // five at a time: one at a time was the slowest wait; a cap stop ends workers too
     await Promise.all([preWorker(), preWorker(), preWorker(), preWorker(), preWorker()]);
     clearInterval(sweep); shown = done; paint();
     let saved = 0; const confirmed = [];
-    // report only resources confirmed in the pack cache: a browsing-cache-only file could still be evicted
-    for (const u of list) { try { if (packCache && await packCache.match(u)) { saved++; confirmed.push(u); } } catch (e) {} }
+    let refreshed = 0, retained = 0; // refreshed this press, or retained usable from before: a failed refresh counts as retained
+    for (const u of list) { try { const m = packCache ? await packCache.match(u) : null; const b = m ? await m.blob() : null; const verdict = b ? await assessPackBody(u, b) : 'invalid';
+      if (verdict === 'usable') { saved++; confirmed.push(u); packSizes.set(hrefOf(u), b.size); // the completion census re-measures usable bodies into the persisted map
+        if (fetchedOk.has(hrefOf(u))) refreshed++; else retained++; } } catch (e) {} }
     // pass-through copies leave the browsing cache, confirmed URLs only: an unconfirmed file must keep its copy
     if (packCache) { try { const tc = await caches.open('snowroute-tiles-v1'); for (const u of confirmed) await tc.delete(u); } catch (e) {} }
     if (pruneProven && packCache && saved === list.length) lsSet(PACKMIG_KEY, packMigFingerprint(list)) /* write-safe: a missing fingerprint only sends the next boot through verification */;
@@ -1027,7 +1194,10 @@ $('xPre').addEventListener('click', async ev => {
     if (activeRoute) { const sub = packTileUrls(activeRoute); const confSet = new Set(confirmed); routeTotal = sub.size; routeSaved = 0; for (const u of sub) if (confSet.has(u)) routeSaved++; }
     lsSet(LS.pre, JSON.stringify({ at: Date.now(), saved, total: list.length, routeSaved, routeTotal })) /* write-safe: historical only, never proves current coverage */;
     if (packCache) packSizesSave(packSizes); // the press's weighed sizes persist for the next press (live keys only, by construction above)
-    st.textContent = capHit ? 'Offline maps: saved ' + saved + ' of ' + list.length + ' files. Stopped at the ' + fmtStoreSize(OFFLINE_PACK_CAP_BYTES) + ' storage limit' : 'Offline maps: saved ' + saved + ' of ' + list.length + ' files (tiles are kept by the offline cache)'; // Beta 1.183 (storage audit §3 item 4): a cap stop is reported in the completion line's own idiom - the confirmed saved-so-far count plus the reason; what is already stored stays stored (a partial pack is a supported, disclosed state - Status renders it 'Partial')
+    if (packCache) packProofSave(new Set(confirmed.map(u => hrefOf(u)))); // and its proof: only bodies the completion census assessed usable
+    const outcomeBits = []; if (refreshed) outcomeBits.push(refreshed + ' refreshed'); if (retained) outcomeBits.push(retained + ' kept from before'); if (saved < list.length) outcomeBits.push((list.length - saved) + ' still unavailable');
+    st.textContent = capHit ? 'Offline maps: saved ' + saved + ' of ' + list.length + ' files. Stopped at the ' + fmtStoreSize(OFFLINE_PACK_CAP_BYTES) + ' storage limit'
+      : 'Offline maps: saved ' + saved + ' of ' + list.length + ' files' + (outcomeBits.length ? ' (' + outcomeBits.join(', ') + ')' : ''); // a cap stop reports the confirmed count plus the reason; a partial pack is a disclosed state
   // when a download ends with Status on screen, its lines re-read the pack state it just wrote
   } catch (e) { st.textContent = 'Preload failed. Check connection and retry.'; } finally { preloadRunning = false; syncWake(); releasePack(); if ($('setStatusPane').classList.contains('on')) renderStatus(false); }
 });
@@ -1352,6 +1522,17 @@ async function bodyIsHtml(blob) { // a maintenance page is not a map file: type 
   try { const head = (await blob.slice(0, 256).text()).trimStart().toLowerCase(); return head.startsWith('<!doctype') || head.startsWith('<html') || head.startsWith('<head') || head.startsWith('<body'); }
   catch (e) { return false; }
 }
+/** @param {string} url @param {Blob|null} blob @returns {Promise<'usable'|'invalid'|'unreadable'>} */
+async function assessPackBody(url, blob) { // THE one resource assessment: targeting, write path, verification, Status and migration judge by this
+  if (!blob) return 'unreadable';
+  try {
+    if (await bodyIsHtml(blob)) return 'invalid'; // declared or sniffed, a maintenance page is never a map file, whatever its label claims
+    const path = String(url || '').split('?')[0];
+    if (path.endsWith('.json')) { try { JSON.parse(await blob.text()); return 'usable'; } catch (e) { return 'invalid'; } } // a sprite or style body counts only as JSON that parses
+    if (path.endsWith('.mvt') || !/\.[a-z0-9]+$/i.test(path)) return 'usable'; // an empty tile is legitimate, and extensionless URLs are the tile family
+    return blob.size > 0 ? 'usable' : 'invalid';
+  } catch (e) { return 'unreadable'; }
+}
 async function packState() { // Historical counts cannot verify the current URLs.
   const list = preloadUrlList(); const total = list.length;
   let cached = -1;
@@ -1362,8 +1543,10 @@ async function packState() { // Historical counts cannot verify the current URLs
       const oc = await caches.open('snowroute-offline-v1');
       const reqs = await oc.keys();
       const verified = new Set(); let unreadable = false; let sum = 0;
-      for (const req of reqs) { // one pass: a URL counts as cached when its body reads back in this pass and matches the manifest kind
-        try { const resp = await oc.match(req); if (!resp) continue; const blob = await resp.blob(); if (await bodyIsHtml(blob)) continue; sum += blob.size; verified.add(reqUrl(req)); }
+      for (const req of reqs) { // a URL counts only when its body judges usable; unreadable poisons the census, invalid merely fails to count
+        try { const resp = await oc.match(req); if (!resp) continue; const blob = await resp.blob();
+          const verdict = await assessPackBody(reqUrl(req), blob);
+          if (verdict === 'unreadable') { unreadable = true; continue; } if (verdict !== 'usable') continue; sum += blob.size; verified.add(reqUrl(req)); }
         catch (e) { unreadable = true; }
       }
       if (!unreadable) { // any unreadable body makes the whole census unverified: Status says so instead of counting keys

@@ -39,7 +39,7 @@ check('4: the danger button wears the app\'s destructive red (Beta 1.271: via th
 // ---------- the shared surface and its wiring ----------
 check('5: showConfirm / hideConfirm are the one shared surface, and the danger button runs only the stored callback, after hiding',
   app3.includes('function showConfirm(o)') && app3.includes('function hideConfirm()')
-  && app3.includes('const f = confirmDangerCb; hideConfirm(); if (f) f();')
+  && app3.includes('const f = confirmDangerCb; confirmKeepCb = null; hideConfirm(); if (f) f();') // 1.347: the danger path first retires the keep callback
   && app3.includes("$('cfKeep').addEventListener('click', hideConfirm);"));
 const paceLine = slice(app3, "const c = $('paceCancel');", '\n');
 const askBody = slice(app3, 'function askCancelStart()', '\n');

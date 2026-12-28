@@ -195,7 +195,7 @@ if (missing6.length) {
   baseKeys = await capturePackKeys();
   missing6 = missingOf(baseKeys);
 }
-ok('E6b the downloaded pack equals the Offline Contract v1 fixture set exactly (Phase 5: the app must match the contract, not itself) | base '
+ok('E6b the downloaded pack equals the Offline Contract v2 fixture set exactly (Phase 5: the app must match the contract, not itself) | base '
   + baseKeys.length + ' fixture ' + OFFLINE_FIXTURE.count + (missing6.length ? ' | still missing after the completion re-press: ' + missing6.join(' , ') : ''),
   baseKeys.length === FIX_SET.size && baseKeys.every(u => FIX_SET.has(u)));
 // ---- Phase 3 (Beta 1.72): E1-E6 prove the files land in the cache. These

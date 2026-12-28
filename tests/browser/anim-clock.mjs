@@ -5,13 +5,13 @@ export const scrubTransition = async ({ ev, poll, J }, menuId, trigger, times) =
   const base = await J(`(() => { const cs = getComputedStyle(document.getElementById('${menuId}')).transform;
     if (!cs || cs === 'none') return 0; const v = cs.slice(7, -1).split(',').map(Number); return v[5] || 0; })()`);
   await ev(`(() => { window.__acA = null; window.__acW = true; const el = document.getElementById('${menuId}');
-    const grab = () => { if (!window.__acW) return; const a = el.getAnimations().filter(x => x.transitionProperty === 'transform' && x.playState === 'running').pop();
-      if (a) { a.pause(); window.__acA = a; window.__acW = false; if (window.__acO) window.__acO.disconnect(); } };
+    const grab = () => { if (!window.__acW) return; const a = el.getAnimations().filter(x => x.transitionProperty === 'transform' && x.playState !== 'idle').pop();
+      if (a) { a.pause(); window.__acA = a; window.__acW = false; if (window.__acO) window.__acO.disconnect(); } }; // a starved frame clock can let the transition finish between frames: a finished one is caught and scrubbed the same way
     window.__acO = new MutationObserver(grab); window.__acO.observe(el, { attributes: true, attributeFilter: ['class'] });
     const step = () => { if (!window.__acW) return; grab(); if (window.__acW) requestAnimationFrame(step); };
     requestAnimationFrame(step); return true; })()`);
   await trigger();
-  const caught = await poll(`!!window.__acA`, 4000);
+  const caught = await poll(`!!window.__acA`, 10000);
   if (!caught) { await ev(`(() => { window.__acW = false; if (window.__acO) window.__acO.disconnect(); return true; })()`); return null; }
   return await J(`(() => { const el = document.getElementById('${menuId}'); const a = window.__acA;
     const ty = () => { const cs = getComputedStyle(el).transform; if (!cs || cs === 'none') return 0; const v = cs.slice(7, -1).split(',').map(Number); return v[5] || 0; };

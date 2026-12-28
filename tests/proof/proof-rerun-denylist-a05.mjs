@@ -77,6 +77,7 @@ function lsGet(k) { return store.has(k) ? store.get(k) : null; }
 function rawRead(k) { return lsGet(k); }
 function lsSet(k, v) { store.set(k, String(v)); return true; }
 function parseJ(t, fb) { if (t == null) return fb; try { return JSON.parse(t); } catch (e) { return fb; } }
+function activeInstanceStale() { return false; } // the 1.347 instance fence inside HIST.save: this world holds one current instance, so the fence never trips here
 const __out = {};
 `, ctx);
 vm.runInContext(histSrc, ctx);
