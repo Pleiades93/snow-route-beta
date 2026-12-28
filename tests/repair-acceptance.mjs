@@ -403,7 +403,7 @@ test('R1.14 a session\'s own coverage flush is not a board conflict: a disjoint 
   const rk = makeRoutesWorld().LS; // key layout only
   const seedNotes = { 'Main St': [{ k: 'note', at: '2026-12-20T00:00:00.000Z', text: 'base main' }], 'Second St': [{ k: 'note', at: '2026-12-20T00:00:00.000Z', text: 'base second' }] };
   shared.slots.set(rk.notes, JSON.stringify(seedNotes));
-  const board0 = { done: '{"a":1}', times: '{"a":2}', sides: '{"a":3}', via: '{"a":4}', cov: '{"a":5}' }; // non-empty JSON: the board comparison reads content, not placeholders
+  const board0 = { done: '{"a":1}', times: '{"a":2}', sides: '{"a":3}', via: '{"a":4}', cov: '{"Main St":[0]}' }; // non-empty JSON: the board comparison reads content, not placeholders
   for (const k of ['done', 'times', 'sides', 'via', 'cov']) shared.slots.set(rk[k], board0[k]);
   const pack = { ...structuredClone(OLD_PACK), gen: 'g1' };
   shared.routes.push(pack);
@@ -414,10 +414,10 @@ test('R1.14 a session\'s own coverage flush is not a board conflict: a disjoint 
   B.hook.boardSer = { sides: board0.sides, done: board0.done, times: board0.times, via: board0.via, cov: board0.cov }; // a note-only save rewrites the board as loaded
   const rb = B.setNote('Second St', 'B second edit');
   assert.equal(rb.ok, true, 'the other session\'s note-only save lands first');
-  A.hook.covSer = '{"a":6}'; // the recording session's own coverage, flushed by its own PERSIST
+  A.hook.covSer = '{"Main St":[0,1]}'; // the recording session's own coverage, flushed by its own PERSIST
   A.flushCov();
-  assert.equal(shared.slots.get(rk.cov), '{"a":6}', 'the coverage flush landed');
-  A.hook.boardSer = { sides: board0.sides, done: board0.done, times: board0.times, via: board0.via, cov: '{"a":6}' };
+  assert.equal(shared.slots.get(rk.cov), '{"Main St":[0,1]}', 'the coverage flush landed');
+  A.hook.boardSer = { sides: board0.sides, done: board0.done, times: board0.times, via: board0.via, cov: '{"Main St":[0,1]}' };
   const ra = A.setNote('Main St', 'A main edit');
   assert.equal(ra.ok, true, 'the disjoint edit merges: the only board movement is the session\'s own flush');
   const stored = JSON.parse(shared.slots.get(rk.notes));
