@@ -1822,7 +1822,7 @@ const makeImportWorld = () => {
     return { store, confirms, restores, env, importBackup, UP_READ_FAILED };`;
   return new Function(script)();
 };
-const plainBackup = id => JSON.stringify({ routes: { north: { notes: JSON.stringify({ 'Main St': [{ k: 'photo', id, at: '2026-12-23T00:00:00.000Z', gps: null }] }), hist: '[]' } } });
+const plainBackup = id => JSON.stringify({ app: 'snowroute-backup', v: 2, routes: { north: { notes: JSON.stringify({ 'Main St': [{ k: 'photo', id, at: '2026-12-23T00:00:00.000Z', gps: null }] }), hist: '[]' } } });
 
 test('P1.10 a plain backup referencing a missing photo discloses before restoring, through the same choice as the package path; a locally valid reference restores without a question', async () => {
   { // file entry: the referenced photo exists nowhere
@@ -1866,11 +1866,19 @@ test('P1.10 a plain backup referencing a missing photo discloses before restorin
   }
   { // no references at all: the doorway call is byte-for-byte the old one
     const w = makeImportWorld();
-    await w.importBackup(new Blob([JSON.stringify({ routes: { north: { notes: '{}', hist: '[]' } } })]));
+    await w.importBackup(new Blob([JSON.stringify({ app: 'snowroute-backup', v: 2, routes: { north: { notes: '{}', hist: '[]' } } })]));
     assert.equal(w.confirms.length, 0);
     assert.equal(w.restores.length, 1);
     assert.equal(w.restores[0].length, 3, 'a reference-free plain restore keeps its original call shape');
     assert.equal(w.restores[0][1], null);
     assert.equal(w.restores[0][2], 0);
+  }
+  { // no backup envelope: the planner refuses these in production, so no disclosure may precede the refusal
+    const w = makeImportWorld();
+    const bare = JSON.stringify({ routes: { north: { notes: JSON.stringify({ 'Main St': [{ k: 'photo', id: 'p-missing', at: '2026-12-23T00:00:00.000Z', gps: null }] }), hist: '[]' } } });
+    await w.importBackup(new Blob([bare]));
+    assert.equal(w.confirms.length, 0, 'an envelope-less file gets no disclosure: the restore stays the silent refusal it always was');
+    assert.equal(w.restores.length, 1, 'the doorway call is still made, for the planner to refuse');
+    assert.equal(w.restores[0].length, 3, 'the refusal path keeps the original call shape');
   }
 });

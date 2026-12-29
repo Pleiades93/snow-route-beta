@@ -969,7 +969,7 @@ async function importBackup(file) {
     }
     let parsed;
     try { parsed = JSON.parse(text); } catch (e) { if (file) throw e; return; }
-    // one disclosure for both backup formats: the restore waits on the operator's choice, the single-flight flag held across the wait
+    // one disclosure for both formats: the restore waits on the operator's choice
     /** @param {any} plan @param {number} kept @returns {void} */
     const discloseRestorePhotos = (plan, kept) => {
       const bits = [];
@@ -993,9 +993,9 @@ async function importBackup(file) {
       await restoreBackup(parsed, pp.staged, pp.missing, pp.substituted, pp.recovered, pp.reused);
       return;
     }
-    // a plain backup carries no photo files: its references are judged against this phone's copies, with the same disclosure
+    // a plain backup's references are judged against this phone's copies, same disclosure
     const referenced = new Set(backupPhotoIds(parsed));
-    if (!referenced.size) { await restoreBackup(parsed, null, 0); return; }
+    if (!referenced.size || !parsed || parsed.app !== 'snowroute-backup') { await restoreBackup(parsed, null, 0); return; }
     const jp = await planRestorePhotos(new Map(), referenced);
     if (jp.missing + jp.unknown) { discloseRestorePhotos(jp, 0); return; }
     await restoreBackup(parsed, jp.staged, jp.missing, 0, jp.recovered, jp.reused);

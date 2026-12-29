@@ -1039,7 +1039,7 @@ async function deleteLivePhoto(n, id) { // the durable op record lands first: af
   if (!saveAllWarned().ok) {
     if (before.length) notes[n] = before; else delete notes[n];
     saveAllWarned() /* write-safe: the delete is already reported as not saved; memory holds the reference and the next landed save re-persists it */;
-    // the report judges the persisted record as recovery will: a reference gone from storage means the delete completes on reload
+    // the report judges the stored record as recovery will: reference gone, the delete completes on reload
     const persisted = op.route ? photoOpRefPersisted(op.route, rawRead(routeKeys(op.route).notes), op) : null;
     if (persisted === false) showBanner('Delete pending', 'The photo will be removed on reload');
     else showBanner('Delete not saved');
@@ -2212,7 +2212,7 @@ function acceptFix(pos) {
   if (acc > GPS_ACCURACY_M && lastGood && now - lastGood.at < 10000) return;
   let pending = false; // this fix earns no recording: unproven, duplicate-stamped, or an excursion in progress
   let boundary = false; // this fix commits as a new segment: no distance or coverage bridges the gap before it
-  let recLL = ll; // the position the recording filter is fed: an envelope commit under doubt feeds the anchor's instead (below)
+  let recLL = ll; // the position the recording filter is fed: under doubt, an envelope commit feeds the anchor's
   if (acc <= GPS_ACCURACY_M) {
     if (gpsAccM > GPS_ACCURACY_M || recCand) kf = null;
     if (recording && RUNDIST.cur.run !== runStart) RUNDIST.adopt(); // the anchor seed below reads the counter's adopted end, never another run's
@@ -2238,7 +2238,7 @@ function acceptFix(pos) {
           else pending = true; // reachable but too soon: agreement needs its own second
         }
         else if (dA <= envelope) {
-          if (recUnc && dA > COV_RADIUS_M) recLL = lastGood.ll; // under doubt a far in-envelope fix records the anchor's position: its displacement is not priced as travel
+          if (recUnc && dA > COV_RADIUS_M) recLL = lastGood.ll; // under doubt a far in-envelope fix records the anchor's position, unpriced
           if (dtA > 0) { recUnc = false; commit(); }
           else { lastGood = { ll, at: now }; lastGoodAcc = acc; } // a stale-stamped fix at the anchor confirms the position; it never rewinds the measurement clock
         }

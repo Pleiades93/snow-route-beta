@@ -99,7 +99,7 @@ function packInstanceDiffers(id, a, b) { // generation decides when both instanc
 }
 const INSTREG_KEY = 'snowroute.v2.instreg'; // the pre-1.347 whole-map witness key: read as a fallback only, never written again
 const INSTREG_PREFIX = 'snowroute.v2.instreg.'; // one key per route: announcements never read-modify-write a shared map across tabs
-const INSTOMB_PREFIX = 'snowroute.v2.instomb.'; // one key per route: the generation a verified delete retired ('legacy' for a generation-less record)
+const INSTOMB_PREFIX = 'snowroute.v2.instomb.'; // one key per route: the generation a verified delete retired ('legacy': generation-less)
 /** @param {string} key @returns {Record<string,any>} */
 function lsGetObj(key) { const o = parseJ(lsGet(key), {}); return (o && typeof o === 'object' && !Array.isArray(o)) ? o : {}; }
 /** @returns {Record<string,string>} */
@@ -114,7 +114,7 @@ function instRegNote(id, gen) { // a verified replacement announces itself here 
   lsSet(INSTREG_PREFIX + id, gen) /* write-safe: a lost note only weakens detection back to the picker-row checks below */;
 }
 /** @param {string} id @param {string} gen @returns {void} */
-function instTombNote(id, gen) { // a verified delete retires its generation here: the wiped slot must stay wiped against the deleted session's writers
+function instTombNote(id, gen) { // a verified delete retires its generation here; stale writers cannot repopulate the slot
   if (!id) return;
   lsSet(INSTOMB_PREFIX + id, gen || 'legacy') /* write-safe: a lost note only weakens the fence back to the witness checks */; }
 /** @param {string} id @returns {string|null} */

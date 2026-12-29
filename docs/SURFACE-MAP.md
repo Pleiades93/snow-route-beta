@@ -36,7 +36,10 @@ new position, a sub-jump displacement after more than
 half the gap silence must confirm like a reacquisition,
 and an envelope commit under doubt beyond the coverage
 radius records the anchor's position instead of pricing
-the displacement.
+the displacement. Review fix-up (same round): a plain
+backup without the backup envelope keeps the planner's
+silent refusal - no disclosure precedes a restore that
+cannot proceed.
 
 Repair-plan round (2026-12-26) - Beta 1.347 fixes the seven
 confirmed 1.345-assessment areas at their causes. Two surface
