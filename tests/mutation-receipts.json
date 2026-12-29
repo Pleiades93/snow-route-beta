@@ -12405,6 +12405,97 @@
    "red": "P2.7 fails on 'the deletion was refused by the in-transaction guard, so the file survives', with two dependent cases (40 pass / 3 fail)",
    "green": "43/43 pass with the guard restored; parts/create-packs.js sha256-verified identical to the pushed head after the revert",
    "issued": "2026-12-27 repair-plan rework 2"
+  },
+  {
+   "id": "assess1348-proof-audit07-resave-mutation",
+   "check": "tests/proof/proof-audit-07.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-audit-07.mjs": "2a36d6b4f5055bbf95bd888fa74eac0070025563f10270d6743bf3a740f22062",
+    "parts/app3.js": "48486aea108d14b96c097c802f7e0695e07c05c208d1974549ccdf6c5b05e467"
+   },
+   "mutation": "the compensating re-save call removed from deleteLivePhoto's failure path in parts/app3.js (the second saveAllWarned() after the reference restore)",
+   "red": "proof-audit-07 fails: AssertionError 'a failed save re-persists the restored reference and never reaches the byte delete' (the order is ['save'], not ['save','save'])",
+   "green": "proof-audit-07 passes on the unmutated 1.348 tree (run-proofs.py 132/132)",
+   "issued": "2026-12-29 assess1347-fixes round"
+  },
+  {
+   "id": "assess1348-proof-packcache-c01-store-mutation",
+   "check": "tests/proof/proof-pack-cache-c01.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-pack-cache-c01.mjs": "6d6afc305e81b6eb8e37258be06eb49a6338afe84851ca3f729c0d1eed6da615",
+    "parts/app4.js": "cca4799fd70ea4d731917d3bbbb0e52ea855b267138aa51fc7d13f18fa48138d"
+   },
+   "mutation": "the pack download handler's store arm disabled in parts/app4.js (if (verdict === 'usable' && blob) made if (false && blob)): a judged-usable body is never stored",
+   "red": "proof-pack-cache-c01 fails 3 checks: 'pack holds exactly the manifest set after the download', 'all 3 manifest files saved (no early cap stop)', 'completion fingerprint written for the healed pack' (21 PASS / 3 FAIL, exit 1)",
+   "green": "proof-pack-cache-c01 passes 26/26 PASS lines on the unmutated 1.348 tree (run-proofs.py 132/132)",
+   "issued": "2026-12-29 assess1347-fixes round"
+  },
+  {
+   "id": "assess1348-proof-packcache-c01-store-mutation-r2",
+   "check": "tests/proof/proof-pack-cache-c01.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-pack-cache-c01.mjs": "6d6afc305e81b6eb8e37258be06eb49a6338afe84851ca3f729c0d1eed6da615",
+    "parts/app4.js": "d1a41be4c28731a1acc04254f59f3dbf46a1ca7c315459bdcb771fcc32b792ba"
+   },
+   "mutation": "the pack download handler's store arm disabled in parts/app4.js (if (verdict === 'usable' && blob) made if (false && blob)): a judged-usable body is never stored. Re-issue of assess1348-proof-packcache-c01-store-mutation after the importBackup disclosure refactor re-pinned app4.js; the observation is unchanged.",
+   "red": "proof-pack-cache-c01 fails 3 checks: 'pack holds exactly the manifest set after the download', 'all 3 manifest files saved (no early cap stop)', 'completion fingerprint written for the healed pack' (21 PASS / 3 FAIL, exit 1)",
+   "green": "proof-pack-cache-c01 passes 26/26 PASS lines on the unmutated 1.348 tree (run-proofs.py 132/132 after the refactor)",
+   "issued": "2026-12-29 assess1347-fixes round"
+  },
+  {
+   "id": "assess1348-proof-packcache-c01-store-mutation-r3",
+   "check": "tests/proof/proof-pack-cache-c01.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-pack-cache-c01.mjs": "6d6afc305e81b6eb8e37258be06eb49a6338afe84851ca3f729c0d1eed6da615",
+    "parts/app4.js": "2bd545130bc6ee89989d6eb305d725befd94c11c0678a75527a9c6627194bd69"
+   },
+   "mutation": "the pack download handler's store arm disabled in parts/app4.js (if (verdict === 'usable' && blob) made if (false && blob)): a judged-usable body is never stored. Re-issue r3 after the disclosure helper gained its JSDoc types; the observation is unchanged.",
+   "red": "proof-pack-cache-c01 fails 3 checks: 'pack holds exactly the manifest set after the download', 'all 3 manifest files saved (no early cap stop)', 'completion fingerprint written for the healed pack' (21 PASS / 3 FAIL, exit 1)",
+   "green": "proof-pack-cache-c01 passes on the unmutated 1.348 tree (run-proofs.py 132/132 after the final app4 touch)",
+   "issued": "2026-12-29 assess1347-fixes round"
+  },
+  {
+   "id": "assess1348-proof-audit07-resave-mutation-r2",
+   "check": "tests/proof/proof-audit-07.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-audit-07.mjs": "75e791e4fed025378951a8273a6e8c2821f3aca1e33e66bc5ba7a7f94174e221",
+    "parts/app3.js": "c11b72d2be19e9aeecd7d361880c6765e2ac309743c4d49575b301a85e45f686"
+   },
+   "mutation": "the compensating re-save call removed from deleteLivePhoto's failure path in parts/app3.js (the second saveAllWarned() after the reference restore). Re-issue r2 after a comment trim re-pinned app3.js; the observation is unchanged.",
+   "red": "proof-audit-07 fails: AssertionError 'a failed save re-persists the restored reference and never reaches the byte delete' (the order is ['save'], not ['save','save'])",
+   "green": "proof-audit-07 passes on the unmutated 1.348 tree (run-proofs.py 132/132 after the final trims)",
+   "issued": "2026-12-29 assess1347-fixes round"
+  },
+  {
+   "id": "assess1348-proof-packcache-c01-store-mutation-r4",
+   "check": "tests/proof/proof-pack-cache-c01.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-pack-cache-c01.mjs": "6d6afc305e81b6eb8e37258be06eb49a6338afe84851ca3f729c0d1eed6da615",
+    "parts/app4.js": "1941f943bcdf46ceaaab77696e3cc1726de143e64877fb6dbb944b683b15c669"
+   },
+   "mutation": "the pack download handler's store arm disabled in parts/app4.js (if (verdict === 'usable' && blob) made if (false && blob)): a judged-usable body is never stored. Re-issue r4 after a comment trim re-pinned app4.js; the observation is unchanged.",
+   "red": "proof-pack-cache-c01 fails 3 checks: 'pack holds exactly the manifest set after the download', 'all 3 manifest files saved (no early cap stop)', 'completion fingerprint written for the healed pack' (21 PASS / 3 FAIL, exit 1)",
+   "green": "proof-pack-cache-c01 passes on the unmutated 1.348 tree (run-proofs.py 132/132 after the final trims)",
+   "issued": "2026-12-29 assess1347-fixes round"
+  },
+  {
+   "id": "assess1348-proof-audit07-resave-mutation-r3",
+   "check": "tests/proof/proof-audit-07.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-audit-07.mjs": "478943a17870790c28bec7241f8959470f256892c9a03d5e95280990e8d4cc4f",
+    "parts/app3.js": "c11b72d2be19e9aeecd7d361880c6765e2ac309743c4d49575b301a85e45f686"
+   },
+   "mutation": "the compensating re-save call removed from deleteLivePhoto's failure path in parts/app3.js (the second saveAllWarned() after the reference restore). Re-issue r3 after a line wrap re-pinned the proof; the observation is unchanged.",
+   "red": "proof-audit-07 fails: AssertionError 'a failed save re-persists the restored reference and never reaches the byte delete' (the order is ['save'], not ['save','save'])",
+   "green": "proof-audit-07 passes on the unmutated 1.348 tree (run-proofs.py 132/132)",
+   "issued": "2026-12-29 assess1347-fixes round"
   }
  ]
 }

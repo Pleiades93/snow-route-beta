@@ -197,6 +197,55 @@
   clip axis factory), and seven CSS rule pairs ride grouped
   selectors. No behaviour change.
 
+## Beta 1.348 — 2026-12-29
+
+- Fix round for the six confirmed findings of the 1.347
+  audit (Andrew's order, 2026-12-29): each finding was
+  reproduced with the audit's own staging on 1.347 first,
+  then fixed and re-judged by the same staging; the
+  acceptance suite grows a convicting case per fix
+  (R1.34, R1.35, G1.5, G1.6, G1.7, P1.9, R3.5, P1.10),
+  each shown red without its fix and green with it.
+- Background save (A): the pagehide coverage flush now
+  takes the same decision as a full save - when another
+  tab has moved both the revision and the board, the
+  buffered coverage does not land; a note-only save by
+  the other tab still lets the flush through.
+- Photo delete report (B): when a photo delete's save
+  fails, the banner now judges the stored record the
+  way startup recovery will - a reference already gone
+  from storage is reported as "Delete pending" (it
+  completes on reload), never "not saved"; where the
+  reference stands, the old report stands.
+- GPS (C): a fix stamped no later than its anchor never
+  commits at a new position; a sub-jump displacement
+  after more than half the gap silence must confirm
+  like a reacquisition; and an envelope commit under
+  doubt records the anchor's position when the fix sits
+  beyond the coverage radius, so a sloppy fix's
+  displacement is not priced as travel. The audit's
+  three false credits (66.46 m, 34.95 m, 69.35 m) now
+  record zero; genuine travel, slow and sparse alike,
+  still records.
+- Route deletion (D): a verified delete now leaves a
+  durable tombstone naming the retired generation. A
+  stale tab of that generation can neither save nor
+  flush the deleted route's slots back, and a recreated
+  route of the same id - a fresh generation - loads and
+  saves normally.
+- Offline maps (E): the shared resource assessment now
+  decodes image bodies before crediting them: a text
+  body under an image name counts as not refreshed,
+  never as a saved asset, and the download report and
+  Status agree with the decode result. Tile and JSON
+  judgements are unchanged.
+- Plain backups (F): a JSON or pasted-text backup now
+  runs the same photo accounting as the package path -
+  referenced photos are judged against this phone's
+  copies, missing or unreadable ones are disclosed
+  before anything restores, and a fully covered restore
+  proceeds without a question.
+
 ## Beta 1.347 — 2026-12-26
 
 - Repair round for the 1.345 assessment (Andrew's order,

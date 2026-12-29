@@ -183,6 +183,8 @@ const sandbox = {
 sandbox.window = sandbox;
 const ctx = vm.createContext(sandbox);
 vm.runInContext(turnLine + '\n' + fingerprintSrc + '\n' + sizesSrc + '\n' + hrefSrc + '\n' + swWaitSrc + '\n' + extractFn('async function freshPackManifest(')
+  + '\n' + 'const decodePhoto = async () => ({ src: {} });' // this world's bodies are modelled readable bytes: the decode seam stands at its contract
+  + '\n' + extractFn('async function photoBlobUsable(')
   + '\n' + extractFn('async function bodyIsHtml(') + '\n' + extractFn('async function assessPackBody(') + '\n' + handlerSrc, ctx); // the handler judges through the shared assessment, so the world carries it
 if (typeof harness.click !== 'function') throw new Error('xPre click handler was not registered');
 

@@ -86,11 +86,11 @@ test('refused plans stay silent, preserve the import lock and permit a later val
   const warnings = [], applied = [];
   const text = {value:'{"v":99}'};
   let finish;
-  const api = Function('$','PERSIST','showBanner','RESTORE',code+';return {importBackup,doRestore}')(
+  const api = Function('$','PERSIST','showBanner','RESTORE','backupPhotoIds',code+';return {importBackup,doRestore}')(
     ()=>text,{fenced:()=>false},(...args)=>warnings.push(args),{
       plan: obj => obj.v === 99 ? null : obj.v === 0 ? new Promise(resolve=>{finish=resolve;}) : obj,
       execute: async obj=>{applied.push(obj.v);}
-    });
+    },obj=>obj.ids || []); // the plain path now consults the reference list first; these pastes carry none
   await api.importBackup(null);
   text.value='not json';
   await api.importBackup(null);

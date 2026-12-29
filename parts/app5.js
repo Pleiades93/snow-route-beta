@@ -589,6 +589,7 @@ async function deleteRoute(id) { // order is the safety: definition first, verif
   if (liveIndex >= 0 && !packInstanceDiffers(id, pack, ROUTE_PACKS[liveIndex])) ROUTE_PACKS.splice(liveIndex, 1);
   const rk = routeKeys(id); for (const k of Object.values(rk)) txDel(k); // the wipe is verified (txDel), every key attempted: residue would load as a later same-named route's state
   instRegForget(id); // the deleted instance leaves the witness: a later recreation announces its own generation
+  instTombNote(id, typeof pack.gen === 'string' ? pack.gen : ''); // the delete retires this generation: a stale session of it stays fenced from the wiped slot
   // nothing else keys on a route id (cache by city): removing the pack un-certifies the old union download
   if (wasActive) unloadRouteToBoot(); else renderRouteLists();
   } finally { deletingRouteIds.delete(id); }

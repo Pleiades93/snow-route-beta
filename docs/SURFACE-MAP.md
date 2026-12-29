@@ -6,6 +6,38 @@ and the rule that governs it. Seeded from the snow surface census of
 surface change - briefs reference this map when a change touches a
 surface.
 
+Audit fix round (2026-12-29) - Beta 1.348 fixes the six
+confirmed findings of the 1.347 audit. No new surface, no
+layout change; three notes touch what the user is told.
+(1) The photo-delete failure banner now judges the stored
+record the way startup recovery will: when the reference
+is already gone from storage it reads "Delete pending -
+The photo will be removed on reload" (the recovery
+completes the delete, as it always did); where the
+reference stands it still reads "Delete not saved".
+(2) A plain JSON or pasted-text backup now gets the
+package path's photo disclosure: referenced photos are
+judged against the phone's copies first, and any missing
+or unreadable one is disclosed on the same two-button
+decision pop-up before anything restores; a fully
+covered plain restore shows no pop-up. (3) The offline
+download report and Status now agree with a decode test
+for image bodies: an undecodable body under an image
+name counts as kept from before, never as refreshed.
+Everything else is below the surface: the pagehide
+coverage flush takes the same revision-and-board
+decision as a full save; a verified route delete leaves
+a durable tombstone retiring its generation, so a stale
+tab of that generation can neither save nor flush the
+wiped slots back (a recreated generation is unaffected);
+and the GPS recording decision hardens three edges - a
+fix stamped no later than its anchor never commits at a
+new position, a sub-jump displacement after more than
+half the gap silence must confirm like a reacquisition,
+and an envelope commit under doubt beyond the coverage
+radius records the anchor's position instead of pricing
+the displacement.
+
 Repair-plan round (2026-12-26) - Beta 1.347 fixes the seven
 confirmed 1.345-assessment areas at their causes. Two surface
 notes, no new surface and no layout change. (1) The restore

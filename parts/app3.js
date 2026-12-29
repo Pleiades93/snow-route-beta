@@ -1039,7 +1039,10 @@ async function deleteLivePhoto(n, id) { // the durable op record lands first: af
   if (!saveAllWarned().ok) {
     if (before.length) notes[n] = before; else delete notes[n];
     saveAllWarned() /* write-safe: the delete is already reported as not saved; memory holds the reference and the next landed save re-persists it */;
-    showBanner('Delete not saved');
+    // the report judges the persisted record as recovery will: a reference gone from storage means the delete completes on reload
+    const persisted = op.route ? photoOpRefPersisted(op.route, rawRead(routeKeys(op.route).notes), op) : null;
+    if (persisted === false) showBanner('Delete pending', 'The photo will be removed on reload');
+    else showBanner('Delete not saved');
     return; // the op stays pending on purpose: whichever way the persisted reference settles, startup recovery finishes the story consistently
   }
   queuePhotoReclaim(id); // the bytes are never destroyed here: the global ownership scan decides, with every route's evidence
@@ -2209,6 +2212,7 @@ function acceptFix(pos) {
   if (acc > GPS_ACCURACY_M && lastGood && now - lastGood.at < 10000) return;
   let pending = false; // this fix earns no recording: unproven, duplicate-stamped, or an excursion in progress
   let boundary = false; // this fix commits as a new segment: no distance or coverage bridges the gap before it
+  let recLL = ll; // the position the recording filter is fed: an envelope commit under doubt feeds the anchor's instead (below)
   if (acc <= GPS_ACCURACY_M) {
     if (gpsAccM > GPS_ACCURACY_M || recCand) kf = null;
     if (recording && RUNDIST.cur.run !== runStart) RUNDIST.adopt(); // the anchor seed below reads the counter's adopted end, never another run's
@@ -2234,10 +2238,12 @@ function acceptFix(pos) {
           else pending = true; // reachable but too soon: agreement needs its own second
         }
         else if (dA <= envelope) {
+          if (recUnc && dA > COV_RADIUS_M) recLL = lastGood.ll; // under doubt a far in-envelope fix records the anchor's position: its displacement is not priced as travel
           if (dtA > 0) { recUnc = false; commit(); }
           else { lastGood = { ll, at: now }; lastGoodAcc = acc; } // a stale-stamped fix at the anchor confirms the position; it never rewinds the measurement clock
         }
-        else if (recUnc || (dtA >= GPS_CONFIRM_MS && dA * 1000 > GPS_SPEED_MPS * dtA) || (dtA < GPS_CONFIRM_MS && dA > GPS_SPEED_MPS * GPS_CONFIRM_MS / 1000 + envelope) || (dtA >= GPS_GAP_MS && dA > envelope)) {
+        else if (recUnc || dtA <= 0 || (dtA > GPS_GAP_MS / 2 && dA <= GPS_JUMP_M) || (dtA >= GPS_CONFIRM_MS && dA * 1000 > GPS_SPEED_MPS * dtA)
+          || (dtA < GPS_CONFIRM_MS && dA > GPS_SPEED_MPS * GPS_CONFIRM_MS / 1000 + envelope) || (dtA >= GPS_GAP_MS && dA > envelope)) {
           recCand = { ll, stamp, acc }; recUnc = true; pending = true; } // displacement under doubt, at impossible speed, beyond a second's plausible travel, or across a gap must prove itself
         else commit();
       }
@@ -2294,7 +2300,7 @@ function acceptFix(pos) {
     // a stopped fix records nothing; coverage still runs, and the next fix measures from the last recorded point
     const stillFix = typeof speed === 'number' && speed >= 0 && speed < GPS_STILL_MPS;
     // the recording filter is fed only by committed fixes: every recording consumer reads the same accepted decision
-    const rec = kfStep(kfRec, ll, acc, now); kfRec = rec.st;
+    const rec = kfStep(kfRec, recLL, acc, now); kfRec = rec.st;
     if (!stillFix) {
       const newPt = /** @type {TrailPoint} */ ([+rec.est[0].toFixed(6), +rec.est[1].toFixed(6), Math.floor(now / 1000)]);
       // the counter's half is the owner's (RUNDIST.record); the trail append stays in acceptFix, eviction following it

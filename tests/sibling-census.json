@@ -47678,6 +47678,822 @@
     "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
    },
    "issued": "2026-12-28"
+  },
+  {
+   "id": "assess1347-fixes-1348",
+   "kind": "app",
+   "anchors": {
+    "functions": [
+     "acceptFix",
+     "deleteLivePhoto",
+     "deleteRoute",
+     "assessPackBody",
+     "importBackup",
+     "activeInstanceStale",
+     "instTombNote",
+     "planRestorePhotos",
+     "slotRevisionMoved",
+     "slotBoardMoved"
+    ],
+    "elements": [],
+    "guards": []
+   },
+   "changed": [
+    "parts/app1.js",
+    "parts/app3.js",
+    "parts/app4.js",
+    "parts/app5.js",
+    "parts/create-packs.js"
+   ],
+   "rows": [
+    {
+     "id": "caller:acceptFix:parts/app3.js:startGps",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - acceptFix() is called from startGps in parts/app3.js",
+     "status": "covered",
+     "note": "acceptFix's three 1.348 edges are judged by suite G1.5/G1.6/G1.7 and the audit's gps-c staging; this call path is unchanged in shape."
+    },
+    {
+     "id": "caller:activeInstanceStale:parts/app1.js:f",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - activeInstanceStale() is called from f in parts/app1.js",
+     "status": "covered",
+     "note": "The witness gained the tombstone arm; judged by suite R1.35 (stale after delete) and R1.34 (flush refusal); other callers keep their verdicts from the existing suite rows."
+    },
+    {
+     "id": "caller:activeInstanceStale:parts/app1.js:saveAll",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - activeInstanceStale() is called from saveAll in parts/app1.js",
+     "status": "covered",
+     "note": "The witness gained the tombstone arm; judged by suite R1.35 (stale after delete) and R1.34 (flush refusal); other callers keep their verdicts from the existing suite rows."
+    },
+    {
+     "id": "caller:activeInstanceStale:parts/app1.js:top-level",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - activeInstanceStale() is called from top-level in parts/app1.js",
+     "status": "covered",
+     "note": "The witness gained the tombstone arm; judged by suite R1.35 (stale after delete) and R1.34 (flush refusal); other callers keep their verdicts from the existing suite rows."
+    },
+    {
+     "id": "caller:activeInstanceStale:parts/app3.js:finishRun",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - activeInstanceStale() is called from finishRun in parts/app3.js",
+     "status": "covered",
+     "note": "The witness gained the tombstone arm; judged by suite R1.35 (stale after delete) and R1.34 (flush refusal); other callers keep their verdicts from the existing suite rows."
+    },
+    {
+     "id": "caller:activeInstanceStale:parts/app3.js:setNoteText",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - activeInstanceStale() is called from setNoteText in parts/app3.js",
+     "status": "covered",
+     "note": "The witness gained the tombstone arm; judged by suite R1.35 (stale after delete) and R1.34 (flush refusal); other callers keep their verdicts from the existing suite rows."
+    },
+    {
+     "id": "caller:activeInstanceStale:parts/app5.js:loadRoute",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - activeInstanceStale() is called from loadRoute in parts/app5.js",
+     "status": "covered",
+     "note": "The witness gained the tombstone arm; judged by suite R1.35 (stale after delete) and R1.34 (flush refusal); other callers keep their verdicts from the existing suite rows."
+    },
+    {
+     "id": "caller:assessPackBody:parts/app4.js:packState",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - assessPackBody() is called from packState in parts/app4.js",
+     "status": "covered",
+     "note": "The assessment gained the image decode arm; judged by suite R3.5 and the audit's e-sprite staging; tile/JSON arms unchanged (R3.2/R3.4 still green)."
+    },
+    {
+     "id": "caller:assessPackBody:parts/app4.js:xPre:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - assessPackBody() is called from xPre:click in parts/app4.js",
+     "status": "covered",
+     "note": "The assessment gained the image decode arm; judged by suite R3.5 and the audit's e-sprite staging; tile/JSON arms unchanged (R3.2/R3.4 still green)."
+    },
+    {
+     "id": "caller:assessPackBody:parts/app5.js:migratePack",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - assessPackBody() is called from migratePack in parts/app5.js",
+     "status": "covered",
+     "note": "The assessment gained the image decode arm; judged by suite R3.5 and the audit's e-sprite staging; tile/JSON arms unchanged (R3.2/R3.4 still green)."
+    },
+    {
+     "id": "caller:deleteLivePhoto:parts/app3.js:renderPhotoSection",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - deleteLivePhoto() is called from renderPhotoSection in parts/app3.js",
+     "status": "covered",
+     "note": "The failure report now reads the persisted record; judged by suite P1.9 and the audit's b-delete staging; the pinned recovery behaviour (P1.1) is unchanged."
+    },
+    {
+     "id": "caller:deleteRoute:parts/app5.js:askDeleteRoute",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - deleteRoute() is called from askDeleteRoute in parts/app5.js",
+     "status": "covered",
+     "note": "deleteRoute now notes the tombstone at the verified wipe; judged by suite R1.35 and R2/R3.1 delete rows still green."
+    },
+    {
+     "id": "caller:importBackup:parts/app4.js:doRestore",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - importBackup() is called from doRestore in parts/app4.js",
+     "status": "covered",
+     "note": "The plain tail now runs the photo accounting with disclosure; judged by suite P1.10 and session-integrity's import rows; the ZIP branch is byte-unchanged."
+    },
+    {
+     "id": "caller:importBackup:parts/app4.js:xFile:change",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - importBackup() is called from xFile:change in parts/app4.js",
+     "status": "covered",
+     "note": "The plain tail now runs the photo accounting with disclosure; judged by suite P1.10 and session-integrity's import rows; the ZIP branch is byte-unchanged."
+    },
+    {
+     "id": "caller:instTombNote:parts/app5.js:deleteRoute",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - instTombNote() is called from deleteRoute in parts/app5.js",
+     "status": "covered",
+     "note": "New helper: writes the retired generation at the verified delete; judged by suite R1.35."
+    },
+    {
+     "id": "caller:planRestorePhotos:parts/app4.js:importBackup",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - planRestorePhotos() is called from importBackup in parts/app4.js",
+     "status": "covered",
+     "note": "Unchanged; newly called from the plain restore tail - judged by suite P1.10 (missing/unknown/valid arms) and the planner rows of P1.3-P1.8."
+    },
+    {
+     "id": "caller:slotBoardMoved:parts/app1.js:f",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - slotBoardMoved() is called from f in parts/app1.js",
+     "status": "covered",
+     "note": "Unchanged; its verdict now also gates the background flush - judged by suite R1.34 both arms."
+    },
+    {
+     "id": "caller:slotBoardMoved:parts/app1.js:saveAll",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - slotBoardMoved() is called from saveAll in parts/app1.js",
+     "status": "covered",
+     "note": "Unchanged; its verdict now also gates the background flush - judged by suite R1.34 both arms."
+    },
+    {
+     "id": "caller:slotBoardMoved:parts/app5.js:loadRoute",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - slotBoardMoved() is called from loadRoute in parts/app5.js",
+     "status": "covered",
+     "note": "Unchanged; its verdict now also gates the background flush - judged by suite R1.34 both arms."
+    },
+    {
+     "id": "caller:slotRevisionMoved:parts/app1.js:f",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - slotRevisionMoved() is called from f in parts/app1.js",
+     "status": "covered",
+     "note": "Unchanged; its verdict now also gates the background flush - judged by suite R1.34 both arms."
+    },
+    {
+     "id": "caller:slotRevisionMoved:parts/app3.js:finishRun",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - slotRevisionMoved() is called from finishRun in parts/app3.js",
+     "status": "covered",
+     "note": "Unchanged; its verdict now also gates the background flush - judged by suite R1.34 both arms."
+    },
+    {
+     "id": "caller:slotRevisionMoved:parts/app5.js:loadRoute",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - slotRevisionMoved() is called from loadRoute in parts/app5.js",
+     "status": "covered",
+     "note": "Unchanged; its verdict now also gates the background flush - judged by suite R1.34 both arms."
+    }
+   ],
+   "files": {
+    "parts/app1.js": "57f4b153fb6734d80b4d698018ef75d9cce4beaf9d6b2f012cc9080e9d63f953",
+    "parts/app2.js": "77ad77b1bbdf142d9ff8413927e53f0afa0118d748a469bf56362baafc0346d2",
+    "parts/app3.js": "48486aea108d14b96c097c802f7e0695e07c05c208d1974549ccdf6c5b05e467",
+    "parts/app4.js": "cca4799fd70ea4d731917d3bbbb0e52ea855b267138aa51fc7d13f18fa48138d",
+    "parts/app5.js": "583b7b49bf390caebfd2e7cdab939bd55e278e438bb8284ba885b908d0b3708d",
+    "parts/brand-snow.js": "d7dcfb02c2c72c64cfcf85b1d49b0acd52a9a98f8ac956d4faa5969527cbc42e",
+    "parts/create-cache.js": "8d0e79fe4756db53410a9e1ba75e3a95265630b2a0c919b41fa1f5ec905e5f23",
+    "parts/create-citydata.js": "b674f7b1b2066d46ac79cdf20658d5ba71ec4b5e0616f0ef92853486080248e1",
+    "parts/create-fetch.js": "74f049d7f8163aad48c7c4fc0e3e7112fddfa7be827b038a9a6ececf4a1203be",
+    "parts/create-packs.js": "5498a92b21b16550d0b8f40fc932753b5b42eacf1b60f62858bf5a7ce65b9c55",
+    "parts/create-pick.js": "743de2b6f89613fdf49340cee6bd94e428a1a96abde3fa7e0b46f996f704b935",
+    "parts/create-save.js": "fa9625bfbaadde5086b8f7d3674cf893254f5d7fe2f87b156d7666493a64e12f",
+    "parts/data.js": "5dacad451e9a92b127cfa7a9c77c757edb0b8e6fe6e2f1150c08f08701a5016a",
+    "parts/engine.js": "34b83cf2e246ea353c1d0c68ccbc380bf8a3d5ddbc6398f75d86350445f823c4",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "7148980221163298544878bbddccce50cd1240be8f956df061b97ee66dd69fc9",
+    "parts/head.html": "6392483386a89e498009fbd9f1574e80bf02eaf3e21d7ed51d393a6ea1c798b2",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-12-29 assess1347-fixes round, before its first push"
+  },
+  {
+   "id": "assess1347-fixes-1348-r2",
+   "kind": "app",
+   "anchors": {
+    "functions": [
+     "acceptFix",
+     "deleteLivePhoto",
+     "deleteRoute",
+     "assessPackBody",
+     "importBackup",
+     "activeInstanceStale",
+     "instTombNote",
+     "planRestorePhotos",
+     "slotRevisionMoved",
+     "slotBoardMoved"
+    ],
+    "elements": [],
+    "guards": []
+   },
+   "changed": [
+    "parts/app1.js",
+    "parts/app3.js",
+    "parts/app4.js",
+    "parts/app5.js",
+    "parts/create-packs.js"
+   ],
+   "rows": [
+    {
+     "id": "caller:acceptFix:parts/app3.js:startGps",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - acceptFix() is called from startGps in parts/app3.js",
+     "status": "covered",
+     "note": "acceptFix's three 1.348 edges are judged by suite G1.5/G1.6/G1.7 and the audit's gps-c staging; this call path is unchanged in shape."
+    },
+    {
+     "id": "caller:activeInstanceStale:parts/app1.js:f",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - activeInstanceStale() is called from f in parts/app1.js",
+     "status": "covered",
+     "note": "The witness gained the tombstone arm; judged by suite R1.35 (stale after delete) and R1.34 (flush refusal); other callers keep their verdicts from the existing suite rows."
+    },
+    {
+     "id": "caller:activeInstanceStale:parts/app1.js:saveAll",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - activeInstanceStale() is called from saveAll in parts/app1.js",
+     "status": "covered",
+     "note": "The witness gained the tombstone arm; judged by suite R1.35 (stale after delete) and R1.34 (flush refusal); other callers keep their verdicts from the existing suite rows."
+    },
+    {
+     "id": "caller:activeInstanceStale:parts/app1.js:top-level",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - activeInstanceStale() is called from top-level in parts/app1.js",
+     "status": "covered",
+     "note": "The witness gained the tombstone arm; judged by suite R1.35 (stale after delete) and R1.34 (flush refusal); other callers keep their verdicts from the existing suite rows."
+    },
+    {
+     "id": "caller:activeInstanceStale:parts/app3.js:finishRun",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - activeInstanceStale() is called from finishRun in parts/app3.js",
+     "status": "covered",
+     "note": "The witness gained the tombstone arm; judged by suite R1.35 (stale after delete) and R1.34 (flush refusal); other callers keep their verdicts from the existing suite rows."
+    },
+    {
+     "id": "caller:activeInstanceStale:parts/app3.js:setNoteText",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - activeInstanceStale() is called from setNoteText in parts/app3.js",
+     "status": "covered",
+     "note": "The witness gained the tombstone arm; judged by suite R1.35 (stale after delete) and R1.34 (flush refusal); other callers keep their verdicts from the existing suite rows."
+    },
+    {
+     "id": "caller:activeInstanceStale:parts/app5.js:loadRoute",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - activeInstanceStale() is called from loadRoute in parts/app5.js",
+     "status": "covered",
+     "note": "The witness gained the tombstone arm; judged by suite R1.35 (stale after delete) and R1.34 (flush refusal); other callers keep their verdicts from the existing suite rows."
+    },
+    {
+     "id": "caller:assessPackBody:parts/app4.js:packState",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - assessPackBody() is called from packState in parts/app4.js",
+     "status": "covered",
+     "note": "The assessment gained the image decode arm; judged by suite R3.5 and the audit's e-sprite staging; tile/JSON arms unchanged (R3.2/R3.4 still green)."
+    },
+    {
+     "id": "caller:assessPackBody:parts/app4.js:xPre:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - assessPackBody() is called from xPre:click in parts/app4.js",
+     "status": "covered",
+     "note": "The assessment gained the image decode arm; judged by suite R3.5 and the audit's e-sprite staging; tile/JSON arms unchanged (R3.2/R3.4 still green)."
+    },
+    {
+     "id": "caller:assessPackBody:parts/app5.js:migratePack",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - assessPackBody() is called from migratePack in parts/app5.js",
+     "status": "covered",
+     "note": "The assessment gained the image decode arm; judged by suite R3.5 and the audit's e-sprite staging; tile/JSON arms unchanged (R3.2/R3.4 still green)."
+    },
+    {
+     "id": "caller:deleteLivePhoto:parts/app3.js:renderPhotoSection",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - deleteLivePhoto() is called from renderPhotoSection in parts/app3.js",
+     "status": "covered",
+     "note": "The failure report now reads the persisted record; judged by suite P1.9 and the audit's b-delete staging; the pinned recovery behaviour (P1.1) is unchanged."
+    },
+    {
+     "id": "caller:deleteRoute:parts/app5.js:askDeleteRoute",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - deleteRoute() is called from askDeleteRoute in parts/app5.js",
+     "status": "covered",
+     "note": "deleteRoute now notes the tombstone at the verified wipe; judged by suite R1.35 and R2/R3.1 delete rows still green."
+    },
+    {
+     "id": "caller:importBackup:parts/app4.js:doRestore",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - importBackup() is called from doRestore in parts/app4.js",
+     "status": "covered",
+     "note": "The plain tail now runs the photo accounting with disclosure; judged by suite P1.10 and session-integrity's import rows; the ZIP branch is byte-unchanged."
+    },
+    {
+     "id": "caller:importBackup:parts/app4.js:xFile:change",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - importBackup() is called from xFile:change in parts/app4.js",
+     "status": "covered",
+     "note": "The plain tail now runs the photo accounting with disclosure; judged by suite P1.10 and session-integrity's import rows; the ZIP branch is byte-unchanged."
+    },
+    {
+     "id": "caller:instTombNote:parts/app5.js:deleteRoute",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - instTombNote() is called from deleteRoute in parts/app5.js",
+     "status": "covered",
+     "note": "New helper: writes the retired generation at the verified delete; judged by suite R1.35."
+    },
+    {
+     "id": "caller:planRestorePhotos:parts/app4.js:importBackup",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - planRestorePhotos() is called from importBackup in parts/app4.js",
+     "status": "covered",
+     "note": "Unchanged; newly called from the plain restore tail - judged by suite P1.10 (missing/unknown/valid arms) and the planner rows of P1.3-P1.8."
+    },
+    {
+     "id": "caller:slotBoardMoved:parts/app1.js:f",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - slotBoardMoved() is called from f in parts/app1.js",
+     "status": "covered",
+     "note": "Unchanged; its verdict now also gates the background flush - judged by suite R1.34 both arms."
+    },
+    {
+     "id": "caller:slotBoardMoved:parts/app1.js:saveAll",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - slotBoardMoved() is called from saveAll in parts/app1.js",
+     "status": "covered",
+     "note": "Unchanged; its verdict now also gates the background flush - judged by suite R1.34 both arms."
+    },
+    {
+     "id": "caller:slotBoardMoved:parts/app5.js:loadRoute",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - slotBoardMoved() is called from loadRoute in parts/app5.js",
+     "status": "covered",
+     "note": "Unchanged; its verdict now also gates the background flush - judged by suite R1.34 both arms."
+    },
+    {
+     "id": "caller:slotRevisionMoved:parts/app1.js:f",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - slotRevisionMoved() is called from f in parts/app1.js",
+     "status": "covered",
+     "note": "Unchanged; its verdict now also gates the background flush - judged by suite R1.34 both arms."
+    },
+    {
+     "id": "caller:slotRevisionMoved:parts/app3.js:finishRun",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - slotRevisionMoved() is called from finishRun in parts/app3.js",
+     "status": "covered",
+     "note": "Unchanged; its verdict now also gates the background flush - judged by suite R1.34 both arms."
+    },
+    {
+     "id": "caller:slotRevisionMoved:parts/app5.js:loadRoute",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - slotRevisionMoved() is called from loadRoute in parts/app5.js",
+     "status": "covered",
+     "note": "Unchanged; its verdict now also gates the background flush - judged by suite R1.34 both arms."
+    }
+   ],
+   "files": {
+    "parts/app1.js": "57f4b153fb6734d80b4d698018ef75d9cce4beaf9d6b2f012cc9080e9d63f953",
+    "parts/app2.js": "77ad77b1bbdf142d9ff8413927e53f0afa0118d748a469bf56362baafc0346d2",
+    "parts/app3.js": "48486aea108d14b96c097c802f7e0695e07c05c208d1974549ccdf6c5b05e467",
+    "parts/app4.js": "d1a41be4c28731a1acc04254f59f3dbf46a1ca7c315459bdcb771fcc32b792ba",
+    "parts/app5.js": "583b7b49bf390caebfd2e7cdab939bd55e278e438bb8284ba885b908d0b3708d",
+    "parts/brand-snow.js": "d7dcfb02c2c72c64cfcf85b1d49b0acd52a9a98f8ac956d4faa5969527cbc42e",
+    "parts/create-cache.js": "8d0e79fe4756db53410a9e1ba75e3a95265630b2a0c919b41fa1f5ec905e5f23",
+    "parts/create-citydata.js": "b674f7b1b2066d46ac79cdf20658d5ba71ec4b5e0616f0ef92853486080248e1",
+    "parts/create-fetch.js": "74f049d7f8163aad48c7c4fc0e3e7112fddfa7be827b038a9a6ececf4a1203be",
+    "parts/create-packs.js": "5498a92b21b16550d0b8f40fc932753b5b42eacf1b60f62858bf5a7ce65b9c55",
+    "parts/create-pick.js": "743de2b6f89613fdf49340cee6bd94e428a1a96abde3fa7e0b46f996f704b935",
+    "parts/create-save.js": "fa9625bfbaadde5086b8f7d3674cf893254f5d7fe2f87b156d7666493a64e12f",
+    "parts/data.js": "5dacad451e9a92b127cfa7a9c77c757edb0b8e6fe6e2f1150c08f08701a5016a",
+    "parts/engine.js": "34b83cf2e246ea353c1d0c68ccbc380bf8a3d5ddbc6398f75d86350445f823c4",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "7148980221163298544878bbddccce50cd1240be8f956df061b97ee66dd69fc9",
+    "parts/head.html": "6392483386a89e498009fbd9f1574e80bf02eaf3e21d7ed51d393a6ea1c798b2",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-12-29 assess1347-fixes round, re-issued on the frozen tree after the disclosure refactor"
+  },
+  {
+   "id": "assess1347-fixes-1348-r3",
+   "kind": "app",
+   "anchors": {
+    "functions": [
+     "acceptFix",
+     "deleteLivePhoto",
+     "deleteRoute",
+     "assessPackBody",
+     "importBackup",
+     "activeInstanceStale",
+     "instTombNote",
+     "planRestorePhotos",
+     "slotRevisionMoved",
+     "slotBoardMoved"
+    ],
+    "elements": [],
+    "guards": []
+   },
+   "changed": [
+    "parts/app1.js",
+    "parts/app3.js",
+    "parts/app4.js",
+    "parts/app5.js",
+    "parts/create-packs.js"
+   ],
+   "rows": [
+    {
+     "id": "caller:acceptFix:parts/app3.js:startGps",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - acceptFix() is called from startGps in parts/app3.js",
+     "status": "covered",
+     "note": "acceptFix's three 1.348 edges are judged by suite G1.5/G1.6/G1.7 and the audit's gps-c staging; this call path is unchanged in shape."
+    },
+    {
+     "id": "caller:activeInstanceStale:parts/app1.js:f",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - activeInstanceStale() is called from f in parts/app1.js",
+     "status": "covered",
+     "note": "The witness gained the tombstone arm; judged by suite R1.35 (stale after delete) and R1.34 (flush refusal); other callers keep their verdicts from the existing suite rows."
+    },
+    {
+     "id": "caller:activeInstanceStale:parts/app1.js:saveAll",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - activeInstanceStale() is called from saveAll in parts/app1.js",
+     "status": "covered",
+     "note": "The witness gained the tombstone arm; judged by suite R1.35 (stale after delete) and R1.34 (flush refusal); other callers keep their verdicts from the existing suite rows."
+    },
+    {
+     "id": "caller:activeInstanceStale:parts/app1.js:top-level",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - activeInstanceStale() is called from top-level in parts/app1.js",
+     "status": "covered",
+     "note": "The witness gained the tombstone arm; judged by suite R1.35 (stale after delete) and R1.34 (flush refusal); other callers keep their verdicts from the existing suite rows."
+    },
+    {
+     "id": "caller:activeInstanceStale:parts/app3.js:finishRun",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - activeInstanceStale() is called from finishRun in parts/app3.js",
+     "status": "covered",
+     "note": "The witness gained the tombstone arm; judged by suite R1.35 (stale after delete) and R1.34 (flush refusal); other callers keep their verdicts from the existing suite rows."
+    },
+    {
+     "id": "caller:activeInstanceStale:parts/app3.js:setNoteText",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - activeInstanceStale() is called from setNoteText in parts/app3.js",
+     "status": "covered",
+     "note": "The witness gained the tombstone arm; judged by suite R1.35 (stale after delete) and R1.34 (flush refusal); other callers keep their verdicts from the existing suite rows."
+    },
+    {
+     "id": "caller:activeInstanceStale:parts/app5.js:loadRoute",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - activeInstanceStale() is called from loadRoute in parts/app5.js",
+     "status": "covered",
+     "note": "The witness gained the tombstone arm; judged by suite R1.35 (stale after delete) and R1.34 (flush refusal); other callers keep their verdicts from the existing suite rows."
+    },
+    {
+     "id": "caller:assessPackBody:parts/app4.js:packState",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - assessPackBody() is called from packState in parts/app4.js",
+     "status": "covered",
+     "note": "The assessment gained the image decode arm; judged by suite R3.5 and the audit's e-sprite staging; tile/JSON arms unchanged (R3.2/R3.4 still green)."
+    },
+    {
+     "id": "caller:assessPackBody:parts/app4.js:xPre:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - assessPackBody() is called from xPre:click in parts/app4.js",
+     "status": "covered",
+     "note": "The assessment gained the image decode arm; judged by suite R3.5 and the audit's e-sprite staging; tile/JSON arms unchanged (R3.2/R3.4 still green)."
+    },
+    {
+     "id": "caller:assessPackBody:parts/app5.js:migratePack",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - assessPackBody() is called from migratePack in parts/app5.js",
+     "status": "covered",
+     "note": "The assessment gained the image decode arm; judged by suite R3.5 and the audit's e-sprite staging; tile/JSON arms unchanged (R3.2/R3.4 still green)."
+    },
+    {
+     "id": "caller:deleteLivePhoto:parts/app3.js:renderPhotoSection",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - deleteLivePhoto() is called from renderPhotoSection in parts/app3.js",
+     "status": "covered",
+     "note": "The failure report now reads the persisted record; judged by suite P1.9 and the audit's b-delete staging; the pinned recovery behaviour (P1.1) is unchanged."
+    },
+    {
+     "id": "caller:deleteRoute:parts/app5.js:askDeleteRoute",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - deleteRoute() is called from askDeleteRoute in parts/app5.js",
+     "status": "covered",
+     "note": "deleteRoute now notes the tombstone at the verified wipe; judged by suite R1.35 and R2/R3.1 delete rows still green."
+    },
+    {
+     "id": "caller:importBackup:parts/app4.js:doRestore",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - importBackup() is called from doRestore in parts/app4.js",
+     "status": "covered",
+     "note": "The plain tail now runs the photo accounting with disclosure; judged by suite P1.10 and session-integrity's import rows; the ZIP branch is byte-unchanged."
+    },
+    {
+     "id": "caller:importBackup:parts/app4.js:xFile:change",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - importBackup() is called from xFile:change in parts/app4.js",
+     "status": "covered",
+     "note": "The plain tail now runs the photo accounting with disclosure; judged by suite P1.10 and session-integrity's import rows; the ZIP branch is byte-unchanged."
+    },
+    {
+     "id": "caller:instTombNote:parts/app5.js:deleteRoute",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - instTombNote() is called from deleteRoute in parts/app5.js",
+     "status": "covered",
+     "note": "New helper: writes the retired generation at the verified delete; judged by suite R1.35."
+    },
+    {
+     "id": "caller:planRestorePhotos:parts/app4.js:importBackup",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - planRestorePhotos() is called from importBackup in parts/app4.js",
+     "status": "covered",
+     "note": "Unchanged; newly called from the plain restore tail - judged by suite P1.10 (missing/unknown/valid arms) and the planner rows of P1.3-P1.8."
+    },
+    {
+     "id": "caller:slotBoardMoved:parts/app1.js:f",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - slotBoardMoved() is called from f in parts/app1.js",
+     "status": "covered",
+     "note": "Unchanged; its verdict now also gates the background flush - judged by suite R1.34 both arms."
+    },
+    {
+     "id": "caller:slotBoardMoved:parts/app1.js:saveAll",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - slotBoardMoved() is called from saveAll in parts/app1.js",
+     "status": "covered",
+     "note": "Unchanged; its verdict now also gates the background flush - judged by suite R1.34 both arms."
+    },
+    {
+     "id": "caller:slotBoardMoved:parts/app5.js:loadRoute",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - slotBoardMoved() is called from loadRoute in parts/app5.js",
+     "status": "covered",
+     "note": "Unchanged; its verdict now also gates the background flush - judged by suite R1.34 both arms."
+    },
+    {
+     "id": "caller:slotRevisionMoved:parts/app1.js:f",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - slotRevisionMoved() is called from f in parts/app1.js",
+     "status": "covered",
+     "note": "Unchanged; its verdict now also gates the background flush - judged by suite R1.34 both arms."
+    },
+    {
+     "id": "caller:slotRevisionMoved:parts/app3.js:finishRun",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - slotRevisionMoved() is called from finishRun in parts/app3.js",
+     "status": "covered",
+     "note": "Unchanged; its verdict now also gates the background flush - judged by suite R1.34 both arms."
+    },
+    {
+     "id": "caller:slotRevisionMoved:parts/app5.js:loadRoute",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - slotRevisionMoved() is called from loadRoute in parts/app5.js",
+     "status": "covered",
+     "note": "Unchanged; its verdict now also gates the background flush - judged by suite R1.34 both arms."
+    }
+   ],
+   "files": {
+    "parts/app1.js": "57f4b153fb6734d80b4d698018ef75d9cce4beaf9d6b2f012cc9080e9d63f953",
+    "parts/app2.js": "77ad77b1bbdf142d9ff8413927e53f0afa0118d748a469bf56362baafc0346d2",
+    "parts/app3.js": "48486aea108d14b96c097c802f7e0695e07c05c208d1974549ccdf6c5b05e467",
+    "parts/app4.js": "2bd545130bc6ee89989d6eb305d725befd94c11c0678a75527a9c6627194bd69",
+    "parts/app5.js": "583b7b49bf390caebfd2e7cdab939bd55e278e438bb8284ba885b908d0b3708d",
+    "parts/brand-snow.js": "d7dcfb02c2c72c64cfcf85b1d49b0acd52a9a98f8ac956d4faa5969527cbc42e",
+    "parts/create-cache.js": "8d0e79fe4756db53410a9e1ba75e3a95265630b2a0c919b41fa1f5ec905e5f23",
+    "parts/create-citydata.js": "b674f7b1b2066d46ac79cdf20658d5ba71ec4b5e0616f0ef92853486080248e1",
+    "parts/create-fetch.js": "74f049d7f8163aad48c7c4fc0e3e7112fddfa7be827b038a9a6ececf4a1203be",
+    "parts/create-packs.js": "5498a92b21b16550d0b8f40fc932753b5b42eacf1b60f62858bf5a7ce65b9c55",
+    "parts/create-pick.js": "743de2b6f89613fdf49340cee6bd94e428a1a96abde3fa7e0b46f996f704b935",
+    "parts/create-save.js": "fa9625bfbaadde5086b8f7d3674cf893254f5d7fe2f87b156d7666493a64e12f",
+    "parts/data.js": "5dacad451e9a92b127cfa7a9c77c757edb0b8e6fe6e2f1150c08f08701a5016a",
+    "parts/engine.js": "34b83cf2e246ea353c1d0c68ccbc380bf8a3d5ddbc6398f75d86350445f823c4",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "7148980221163298544878bbddccce50cd1240be8f956df061b97ee66dd69fc9",
+    "parts/head.html": "6392483386a89e498009fbd9f1574e80bf02eaf3e21d7ed51d393a6ea1c798b2",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-12-29 assess1347-fixes round, re-issued on the frozen tree (final)"
+  },
+  {
+   "id": "assess1347-fixes-1348-r4",
+   "kind": "app",
+   "anchors": {
+    "functions": [
+     "acceptFix",
+     "deleteLivePhoto",
+     "deleteRoute",
+     "assessPackBody",
+     "importBackup",
+     "activeInstanceStale",
+     "instTombNote",
+     "planRestorePhotos",
+     "slotRevisionMoved",
+     "slotBoardMoved"
+    ],
+    "elements": [],
+    "guards": []
+   },
+   "changed": [
+    "parts/app1.js",
+    "parts/app3.js",
+    "parts/app4.js",
+    "parts/app5.js",
+    "parts/create-packs.js"
+   ],
+   "rows": [
+    {
+     "id": "caller:acceptFix:parts/app3.js:startGps",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - acceptFix() is called from startGps in parts/app3.js",
+     "status": "covered",
+     "note": "acceptFix's three 1.348 edges are judged by suite G1.5/G1.6/G1.7 and the audit's gps-c staging; this call path is unchanged in shape."
+    },
+    {
+     "id": "caller:activeInstanceStale:parts/app1.js:f",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - activeInstanceStale() is called from f in parts/app1.js",
+     "status": "covered",
+     "note": "The witness gained the tombstone arm; judged by suite R1.35 (stale after delete) and R1.34 (flush refusal); other callers keep their verdicts from the existing suite rows."
+    },
+    {
+     "id": "caller:activeInstanceStale:parts/app1.js:saveAll",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - activeInstanceStale() is called from saveAll in parts/app1.js",
+     "status": "covered",
+     "note": "The witness gained the tombstone arm; judged by suite R1.35 (stale after delete) and R1.34 (flush refusal); other callers keep their verdicts from the existing suite rows."
+    },
+    {
+     "id": "caller:activeInstanceStale:parts/app1.js:top-level",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - activeInstanceStale() is called from top-level in parts/app1.js",
+     "status": "covered",
+     "note": "The witness gained the tombstone arm; judged by suite R1.35 (stale after delete) and R1.34 (flush refusal); other callers keep their verdicts from the existing suite rows."
+    },
+    {
+     "id": "caller:activeInstanceStale:parts/app3.js:finishRun",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - activeInstanceStale() is called from finishRun in parts/app3.js",
+     "status": "covered",
+     "note": "The witness gained the tombstone arm; judged by suite R1.35 (stale after delete) and R1.34 (flush refusal); other callers keep their verdicts from the existing suite rows."
+    },
+    {
+     "id": "caller:activeInstanceStale:parts/app3.js:setNoteText",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - activeInstanceStale() is called from setNoteText in parts/app3.js",
+     "status": "covered",
+     "note": "The witness gained the tombstone arm; judged by suite R1.35 (stale after delete) and R1.34 (flush refusal); other callers keep their verdicts from the existing suite rows."
+    },
+    {
+     "id": "caller:activeInstanceStale:parts/app5.js:loadRoute",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - activeInstanceStale() is called from loadRoute in parts/app5.js",
+     "status": "covered",
+     "note": "The witness gained the tombstone arm; judged by suite R1.35 (stale after delete) and R1.34 (flush refusal); other callers keep their verdicts from the existing suite rows."
+    },
+    {
+     "id": "caller:assessPackBody:parts/app4.js:packState",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - assessPackBody() is called from packState in parts/app4.js",
+     "status": "covered",
+     "note": "The assessment gained the image decode arm; judged by suite R3.5 and the audit's e-sprite staging; tile/JSON arms unchanged (R3.2/R3.4 still green)."
+    },
+    {
+     "id": "caller:assessPackBody:parts/app4.js:xPre:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - assessPackBody() is called from xPre:click in parts/app4.js",
+     "status": "covered",
+     "note": "The assessment gained the image decode arm; judged by suite R3.5 and the audit's e-sprite staging; tile/JSON arms unchanged (R3.2/R3.4 still green)."
+    },
+    {
+     "id": "caller:assessPackBody:parts/app5.js:migratePack",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - assessPackBody() is called from migratePack in parts/app5.js",
+     "status": "covered",
+     "note": "The assessment gained the image decode arm; judged by suite R3.5 and the audit's e-sprite staging; tile/JSON arms unchanged (R3.2/R3.4 still green)."
+    },
+    {
+     "id": "caller:deleteLivePhoto:parts/app3.js:renderPhotoSection",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - deleteLivePhoto() is called from renderPhotoSection in parts/app3.js",
+     "status": "covered",
+     "note": "The failure report now reads the persisted record; judged by suite P1.9 and the audit's b-delete staging; the pinned recovery behaviour (P1.1) is unchanged."
+    },
+    {
+     "id": "caller:deleteRoute:parts/app5.js:askDeleteRoute",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - deleteRoute() is called from askDeleteRoute in parts/app5.js",
+     "status": "covered",
+     "note": "deleteRoute now notes the tombstone at the verified wipe; judged by suite R1.35 and R2/R3.1 delete rows still green."
+    },
+    {
+     "id": "caller:importBackup:parts/app4.js:doRestore",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - importBackup() is called from doRestore in parts/app4.js",
+     "status": "covered",
+     "note": "The plain tail now runs the photo accounting with disclosure; judged by suite P1.10 and session-integrity's import rows; the ZIP branch is byte-unchanged."
+    },
+    {
+     "id": "caller:importBackup:parts/app4.js:xFile:change",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - importBackup() is called from xFile:change in parts/app4.js",
+     "status": "covered",
+     "note": "The plain tail now runs the photo accounting with disclosure; judged by suite P1.10 and session-integrity's import rows; the ZIP branch is byte-unchanged."
+    },
+    {
+     "id": "caller:instTombNote:parts/app5.js:deleteRoute",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - instTombNote() is called from deleteRoute in parts/app5.js",
+     "status": "covered",
+     "note": "New helper: writes the retired generation at the verified delete; judged by suite R1.35."
+    },
+    {
+     "id": "caller:planRestorePhotos:parts/app4.js:importBackup",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - planRestorePhotos() is called from importBackup in parts/app4.js",
+     "status": "covered",
+     "note": "Unchanged; newly called from the plain restore tail - judged by suite P1.10 (missing/unknown/valid arms) and the planner rows of P1.3-P1.8."
+    },
+    {
+     "id": "caller:slotBoardMoved:parts/app1.js:f",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - slotBoardMoved() is called from f in parts/app1.js",
+     "status": "covered",
+     "note": "Unchanged; its verdict now also gates the background flush - judged by suite R1.34 both arms."
+    },
+    {
+     "id": "caller:slotBoardMoved:parts/app1.js:saveAll",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - slotBoardMoved() is called from saveAll in parts/app1.js",
+     "status": "covered",
+     "note": "Unchanged; its verdict now also gates the background flush - judged by suite R1.34 both arms."
+    },
+    {
+     "id": "caller:slotBoardMoved:parts/app5.js:loadRoute",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - slotBoardMoved() is called from loadRoute in parts/app5.js",
+     "status": "covered",
+     "note": "Unchanged; its verdict now also gates the background flush - judged by suite R1.34 both arms."
+    },
+    {
+     "id": "caller:slotRevisionMoved:parts/app1.js:f",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - slotRevisionMoved() is called from f in parts/app1.js",
+     "status": "covered",
+     "note": "Unchanged; its verdict now also gates the background flush - judged by suite R1.34 both arms."
+    },
+    {
+     "id": "caller:slotRevisionMoved:parts/app3.js:finishRun",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - slotRevisionMoved() is called from finishRun in parts/app3.js",
+     "status": "covered",
+     "note": "Unchanged; its verdict now also gates the background flush - judged by suite R1.34 both arms."
+    },
+    {
+     "id": "caller:slotRevisionMoved:parts/app5.js:loadRoute",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - slotRevisionMoved() is called from loadRoute in parts/app5.js",
+     "status": "covered",
+     "note": "Unchanged; its verdict now also gates the background flush - judged by suite R1.34 both arms."
+    }
+   ],
+   "files": {
+    "parts/app1.js": "57f4b153fb6734d80b4d698018ef75d9cce4beaf9d6b2f012cc9080e9d63f953",
+    "parts/app2.js": "77ad77b1bbdf142d9ff8413927e53f0afa0118d748a469bf56362baafc0346d2",
+    "parts/app3.js": "c11b72d2be19e9aeecd7d361880c6765e2ac309743c4d49575b301a85e45f686",
+    "parts/app4.js": "1941f943bcdf46ceaaab77696e3cc1726de143e64877fb6dbb944b683b15c669",
+    "parts/app5.js": "583b7b49bf390caebfd2e7cdab939bd55e278e438bb8284ba885b908d0b3708d",
+    "parts/brand-snow.js": "d7dcfb02c2c72c64cfcf85b1d49b0acd52a9a98f8ac956d4faa5969527cbc42e",
+    "parts/create-cache.js": "8d0e79fe4756db53410a9e1ba75e3a95265630b2a0c919b41fa1f5ec905e5f23",
+    "parts/create-citydata.js": "b674f7b1b2066d46ac79cdf20658d5ba71ec4b5e0616f0ef92853486080248e1",
+    "parts/create-fetch.js": "74f049d7f8163aad48c7c4fc0e3e7112fddfa7be827b038a9a6ececf4a1203be",
+    "parts/create-packs.js": "5498a92b21b16550d0b8f40fc932753b5b42eacf1b60f62858bf5a7ce65b9c55",
+    "parts/create-pick.js": "743de2b6f89613fdf49340cee6bd94e428a1a96abde3fa7e0b46f996f704b935",
+    "parts/create-save.js": "fa9625bfbaadde5086b8f7d3674cf893254f5d7fe2f87b156d7666493a64e12f",
+    "parts/data.js": "5dacad451e9a92b127cfa7a9c77c757edb0b8e6fe6e2f1150c08f08701a5016a",
+    "parts/engine.js": "34b83cf2e246ea353c1d0c68ccbc380bf8a3d5ddbc6398f75d86350445f823c4",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "7148980221163298544878bbddccce50cd1240be8f956df061b97ee66dd69fc9",
+    "parts/head.html": "6392483386a89e498009fbd9f1574e80bf02eaf3e21d7ed51d393a6ea1c798b2",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-12-29 assess1347-fixes round, re-issued on the frozen tree (final)"
   }
  ]
 }

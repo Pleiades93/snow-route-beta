@@ -1131,6 +1131,8 @@ const packWorld = () => {
     const anyPreloadRecord = () => true;
     ${extractFn(app4, 'function hrefOf(')}
     ${extractFn(app4, 'function reqUrl(')}
+    const decodePhoto = async blob => { const u = new Uint8Array(await blob.arrayBuffer()); return (u[0] === 0x89 && u[1] === 0x50) ? { src: {} } : null; }; // the decode seam at its contract: PNG magic decides
+    ${extractFn(app4, 'async function photoBlobUsable(')}
     ${extractFn(app4, 'async function bodyIsHtml(')}
     ${extractFn(app4, 'async function assessPackBody(')}
     ${extractFn(app5, 'async function takePackWriteTurn()')}
@@ -1144,7 +1146,7 @@ const packWorld = () => {
     ${extractFn(app5, 'function packSizesSave(')}
     ${proofSrc}
     ${extractFn(app5, 'async function migratePack()')}
-    return { slots, caches, setList: l => { manifestList = l; }, migrate: () => migratePack(),
+    return { slots, caches, setList: l => { manifestList = l; }, migrate: () => migratePack(), assess: (u, b) => assessPackBody(u, b),
       proof: typeof packProofLoad === 'function' ? () => packProofLoad() : null,
       packMigKey: PACKMIG_KEY };`;
   const factory = new Function(script);
@@ -1631,4 +1633,244 @@ test('P2.7 a reference committed inside the deletion wait keeps its file: the gu
   await w.reclaim(false);
   assert.equal(shared.photoStore.has('victim'), true, 'the deletion was refused by the in-transaction guard, so the file survives');
   assert.equal(w.phDelCalls.filter(id => id === 'victim').length, 0);
+});
+
+// ================= 1.348 round: the six audit shapes, at the suite level =================
+
+test('R1.34 the background flush takes the same board decision as a save: a foreign board change refuses the buffered coverage, a note-only save does not', async () => {
+  const mk = () => {
+    const shared = { db: new Map(), slots: new Map(), routes: [] };
+    const rk = makeRoutesWorld().LS;
+    const seedNotes = { 'Main St': [{ k: 'note', at: '2026-12-20T00:00:00.000Z', text: 'base main' }] };
+    shared.slots.set(rk.notes, JSON.stringify(seedNotes));
+    const board0 = { done: '{"a":1}', times: '{"a":2}', via: '{"a":4}',
+      sides: JSON.stringify({ p: { 'Main St': [3, 0] }, t: {} }), cov: JSON.stringify({ 'Main St': [0, 1] }) };
+    for (const k of ['done', 'times', 'sides', 'via', 'cov']) shared.slots.set(rk[k], board0[k]);
+    const pack = { ...structuredClone(OLD_PACK), gen: 'g1' };
+    shared.routes.push(pack);
+    const A = makeRoutesWorld(shared), B = makeRoutesWorld(shared);
+    A.setActive(pack, true); B.setActive(pack, true);
+    A.setSessionNotes(structuredClone(seedNotes)); B.setSessionNotes(structuredClone(seedNotes));
+    A.captureSlotBase(); B.captureSlotBase();
+    A.hook.covSer = '{"a":6}'; // this session's buffered coverage, earned against the pre-change board
+    return { shared, rk, board0, A, B };
+  };
+  { // the other tab changed the board: the pagehide flush must not land the stale coverage
+    const { shared, rk, board0, A, B } = mk();
+    B.hook.boardSer = { ...board0, sides: JSON.stringify({ p: { 'Main St': [0, 0] }, t: {} }), cov: '{}' };
+    const rb = B.saveAll();
+    assert.equal(rb.ok, true, 'the other tab\'s board save lands');
+    A.flushCov(); // the pagehide doorway itself, no loadRoute pre-clean in front of it
+    assert.equal(shared.slots.get(rk.cov), '{}', 'the stale buffered coverage never landed over the changed board');
+  }
+  { // the other tab saved notes only: the flush still lands, exactly as before
+    const { shared, rk, board0, A, B } = mk();
+    B.hook.boardSer = { ...board0 };
+    const rb = B.setNote('Main St', 'B edit');
+    assert.equal(rb.ok, true, 'the other tab\'s note save lands');
+    A.flushCov();
+    assert.equal(shared.slots.get(rk.cov), '{"a":6}', 'a revision move without a board move does not refuse the flush');
+  }
+});
+
+test('R1.35 a verified delete retires its generation: the stale session can neither save nor flush the route back, and a recreated generation is unaffected', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const rk = makeRoutesWorld().LS;
+  const pack = { ...structuredClone(OLD_PACK), gen: 'gD' };
+  shared.db.set('north', structuredClone(pack));
+  shared.routes.push(structuredClone(pack));
+  shared.slots.set(rk.notes, JSON.stringify({ 'Main St': [] }));
+  shared.slots.set(rk.trail, JSON.stringify([[44.5, -79.5, 2000]]));
+  for (const k of ['done', 'times', 'sides', 'via', 'cov']) shared.slots.set(rk[k], '{}');
+  const A = makeRoutesWorld(shared), B = makeRoutesWorld(shared);
+  await A.load('north');
+  assert.equal(A.getActive().gen, 'gD');
+  assert.equal(A.stale(), false, 'the live session starts current');
+  A.hook.covSer = '{"stale":1}';
+  await B.remove('north'); // the other tab deletes the route, verified in both stores
+  assert.equal(shared.slots.get(rk.trail) ?? null, null, 'the delete wiped the trail slot');
+  assert.equal(A.stale(), true, 'the tombstone marks the deleted session stale in its own tab');
+  const ra = A.saveAll();
+  assert.equal(ra.ok, false, 'the stale session\'s save is refused');
+  A.flushCov();
+  assert.equal(shared.slots.get(rk.cov) ?? null, null, 'the stale session\'s flush repopulates nothing');
+  assert.equal(shared.slots.get(rk.trail) ?? null, null, 'the trail slot stays wiped');
+  // recreation: a fresh generation of the same id loads and saves normally
+  const pack2 = { ...structuredClone(OLD_PACK), gen: 'gNew' };
+  shared.db.set('north', structuredClone(pack2));
+  shared.routes.push(structuredClone(pack2));
+  const C = makeRoutesWorld(shared);
+  await C.load('north');
+  for (let i = 0; i < 50 && (!C.getActive() || C.getActive().gen !== 'gNew'); i++) await new Promise(r => setImmediate(r));
+  assert.equal(C.getActive().gen, 'gNew', 'the recreated route loads');
+  assert.equal(C.stale(), false, 'the tombstone retires the old generation only, not the id');
+  C.captureSlotBase();
+  const rc = C.saveAll();
+  assert.equal(rc.ok, true, 'the recreated generation saves');
+});
+
+test('G1.5 a fix carrying the anchor\'s own stamp never commits at a new position; the same stamp at the anchor, and a later-confirmed relocation, behave as before', () => {
+  const dLat = 44 + 35 / 111317; // the audit's 35 m duplicate-stamp shape
+  const dup = gpsRun([START, [12000, dLat, 5, null, 0], [13000, 44, 5, null, 1000]], dLat);
+  assert.equal(+dup.meters.toFixed(2), 0, 'the duplicate-stamp displacement prices nothing');
+  assert.equal(side(dup), false, 'no Side credit from the duplicate stamp');
+  const same = gpsRun([START, [12000, 44, 5, null, 0], [13000, 44, 5]], 44);
+  assert.equal(+same.meters.toFixed(2), 0, 'a true duplicate at the same position stays a no-op');
+  const conf = gpsRun([START, [12000, dLat, 5, null, 0], [13500, dLat, 5, null, 1500], [14500, dLat + 0.00004, 5, null, 2500]], dLat);
+  assert.ok(conf.meters > 0 && conf.meters < 6, 'a relocation first delivered with a stale stamp still confirms on a fresh one: post-move travel counts, got ' + conf.meters);
+});
+
+test('G1.6 the half-gap line: a sub-jump bounce after more than half the gap must confirm like a reacquisition; at or under half the gap the normal-cadence arm stands, and sparse genuine travel still records', () => {
+  const dLat = 44.00067; // 74.58 m, inside the jump threshold
+  for (const dt of [5001, 7500, 9999]) {
+    const r = gpsRun([START, [dt, dLat, 5], [dt + 1000, 44, 5]], dLat);
+    assert.equal(+r.meters.toFixed(2), 0, 'silence ' + dt + ' ms: the bounce prices nothing');
+    assert.equal(side(r), false, 'silence ' + dt + ' ms: no Side credit');
+  }
+  for (const dt of [4999, 5000]) { // the named boundary: indistinguishable from genuine 5 s-cadence travel, which G1.3 pins to price
+    const r = gpsRun([START, [dt, dLat, 5], [dt + 1000, 44, 5]], dLat);
+    assert.ok(r.meters > 50, 'silence ' + dt + ' ms: the cadence arm stands (accepted boundary), got ' + r.meters);
+  }
+  const supra = gpsRun([START, [9999, 44.0009, 5], [10999, 44, 5]], 44.0009); // 100 m after the same silence: the vehicular signature G1.3 pins to price on plausibility
+  assert.ok(supra.meters > 90, 'a supra-jump displacement after a sub-gap silence prices on plausibility (accepted boundary), got ' + supra.meters);
+  const L40 = 40 / 111317; // genuine sparse travel: 40 m legs every 6 s, continuing in one direction
+  const drive = gpsRun([START, [6000, 44 + L40, 5], [12000, 44 + 2 * L40, 5], [18000, 44 + 3 * L40, 5]], 44 + 3 * L40);
+  assert.ok(drive.meters > 25 && drive.meters < 60, 'the confirmed leg of sparse genuine travel records, got ' + drive.meters);
+});
+
+test('G1.7 a far in-envelope fix under doubt records the anchor, across the accuracy sweep; a small in-envelope move under doubt still prices, and without raised doubt the envelope judgement stands', () => {
+  const dLat = 44 + 35 / 111317; // the audit's 35 m accuracy shape
+  for (const acc of [5, 20, 40]) {
+    const r = gpsRun([START, [9999, dLat, 180], [12000, dLat, acc], [13000, 44, 5]], dLat);
+    assert.equal(+r.meters.toFixed(2), 0, 'weak fix then displaced fix at accuracy ' + acc + ': nothing prices');
+    assert.equal(side(r), false, 'no Side credit at accuracy ' + acc);
+  }
+  const rev = gpsRun([[0, 44, 5], [11000, 44.001, 180], [12000, 43.99996, 5], [13000, 44, 5]], 44.001); // proof-audit-04's reverse: a 4.45 m move against the weak fix's direction
+  assert.ok(rev.meters > 0 && rev.meters < 10, 'the small in-envelope move under doubt still prices, got ' + rev.meters);
+  const open = gpsRun([START, [12000, dLat, 40], [13000, 44, 5]], dLat); // no weak fix, no doubt raised: the envelope commit is the design's standing judgement (accepted boundary)
+  assert.ok(open.meters > 60, 'without raised doubt the 40 m-accuracy envelope commit prices as before, got ' + open.meters);
+});
+
+test('P1.9 the double-fault delete reports pending, not unsaved: the banner agrees with the recovery that completes it; single faults keep the unsaved report', async () => {
+  let notesWrites = 0;
+  const dbl = seededPhotos(LSx => k => {
+    if (k === LSx.cov) return true; // the coverage write never lands
+    if (k === LSx.notes) { notesWrites++; return notesWrites >= 2; } // the delete's notes write lands; the compensating re-save fails
+    return false;
+  });
+  await dbl.w.del('Main St', 'p1');
+  const heads = dbl.shared.banners.map(b => b[0]);
+  assert.ok(heads.includes('Delete pending'), 'the double fault is reported as pending: ' + JSON.stringify(heads));
+  assert.ok(!heads.includes('Delete not saved'), 'the report never claims unsaved for a delete recovery will complete');
+  for (const faultAt of ['cov', 'notes']) {
+    const s = seededPhotos(LSx => k => k === LSx[faultAt]);
+    await s.w.del('Main St', 'p1');
+    const hs = s.shared.banners.map(b => b[0]);
+    assert.ok(hs.includes('Delete not saved'), faultAt + ': the single fault keeps the unsaved report: ' + JSON.stringify(hs));
+    assert.ok(!hs.includes('Delete pending'), faultAt + ': no pending claim where the reference stands');
+  }
+});
+
+test('R3.5 an image body counts only as bytes this device can decode: the assessment refuses text under an image name, and migration heals a poisoned sprite from a decodable copy', async () => {
+  const w = packWorld();
+  const png = new Blob([Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', 'base64')], { type: 'image/png' });
+  const text = new Blob(['Service unavailable'], { type: 'image/png' });
+  assert.equal(await w.assess('https://tiles.example/sprite.png', text), 'invalid', 'a text body under an image name is not a usable asset');
+  assert.equal(await w.assess('https://tiles.example/sprite.png', png), 'usable', 'decodable image bytes pass');
+  assert.equal(await w.assess('https://tiles.example/a.mvt', new Blob(['Service unavailable'])), 'usable', 'the tile family keeps its existing judgement');
+  assert.equal(await w.assess('https://tiles.example/b.json', new Blob(['not json'])), 'invalid', 'the JSON rule is untouched');
+  const P = 'https://tiles.example/sprite.png', B = 'https://tiles.example/b.json';
+  w.setList([P, B]);
+  const pack = await w.caches.open('snowroute-offline-v1');
+  const tiles = await w.caches.open('snowroute-tiles-v1');
+  pack._m.set(P, new Blob(['Service unavailable'], { type: 'image/png' })); // the poisoned sprite the audit staged
+  pack._m.set(B, new Blob(['{"ok":true}'], { type: 'application/json' }));
+  tiles._m.set(P, png); // a decodable browsing copy waits to heal it
+  w.slots.set('snowroute.v5.packsizes', JSON.stringify({ [P]: 21, [B]: 11 }));
+  const r = await w.migrate();
+  assert.equal(r.ok, true, 'the migration completes');
+  const healed = new Uint8Array(await pack._m.get(P).arrayBuffer());
+  assert.ok(healed[0] === 0x89 && healed[1] === 0x50, 'the pack now holds the decodable sprite, not the text body');
+});
+
+// ---- the plain-backup import world: importBackup and the photo
+// planner extracted whole; the restore doorway is a capture stub.
+const makeImportWorld = () => {
+  const script = `
+    const UP_READ_FAILED = { failed: true };
+    const LEGACY_KEYS = { notes: 'snowroute.v4.notes', hist: 'snowroute.v2.history' };
+    const store = new Map(); const confirms = []; const restores = []; const env = { text: '' };
+    const parseJ = (s, d) => { try { const v = JSON.parse(s); return v == null ? d : v; } catch { return d; } };
+    const decodePhoto = async blob => { const t = await blob.text(); return t.includes('valid-image') ? { src: {} } : null; };
+    const phGet = async id => store.has(id) ? store.get(id) : null;
+    const phPutNew = async () => true;
+    const newPhotoId = () => 'fresh-x';
+    const $ = () => ({ value: env.text });
+    const zipRead = async () => null;
+    const closeSetMenu = () => {};
+    const showConfirm = o => { confirms.push(o); };
+    const PERSIST = { fenced: () => false };
+    const restoreBackup = (...args) => { restores.push(args); return Promise.resolve(); };
+    let restoreInFlight = false;
+    let pendingRestoreConfirm = false;
+    ${extractFn(app4src, 'function backupPhotoIds(')}
+    ${extractFn(app4src, 'function photoRecordUsable(')}
+    ${extractFn(app4src, 'async function photoBlobUsable(')}
+    ${extractFn(app4src, 'async function blobsEqual(')}
+    ${extractFn(app4src, 'async function planRestorePhotos(')}
+    ${extractFn(app4src, 'async function importBackup(')}
+    return { store, confirms, restores, env, importBackup, UP_READ_FAILED };`;
+  return new Function(script)();
+};
+const plainBackup = id => JSON.stringify({ routes: { north: { notes: JSON.stringify({ 'Main St': [{ k: 'photo', id, at: '2026-12-23T00:00:00.000Z', gps: null }] }), hist: '[]' } } });
+
+test('P1.10 a plain backup referencing a missing photo discloses before restoring, through the same choice as the package path; a locally valid reference restores without a question', async () => {
+  { // file entry: the referenced photo exists nowhere
+    const w = makeImportWorld();
+    await w.importBackup(new Blob([plainBackup('p-missing')]));
+    assert.equal(w.confirms.length, 1, 'the disclosure is shown before anything restores');
+    assert.equal(w.confirms[0].title, 'Some photos cannot be restored as-is');
+    assert.match(w.confirms[0].sub, /1 photo has no usable copy anywhere/);
+    assert.equal(w.restores.length, 0, 'nothing imports before the operator chooses');
+    w.confirms[0].onDanger();
+    assert.equal(w.restores.length, 1, 'the restore proceeds on the explicit choice');
+    assert.equal(w.restores[0][2], 1, 'the missing photo is counted for the drop report');
+    assert.equal(w.restores[0][3], 0, 'no kept wording is claimed for a format that carries no copies');
+  }
+  { // pasted-text entry: the same tail, the same disclosure; cancelling imports nothing
+    const w = makeImportWorld();
+    w.env.text = plainBackup('p-missing');
+    await w.importBackup(null);
+    assert.equal(w.confirms.length, 1, 'the pasted-text path discloses identically');
+    w.confirms[0].onKeep();
+    assert.equal(w.restores.length, 0, 'a cancelled disclosure imports nothing');
+  }
+  { // the local copy cannot even be read: the unknown arm discloses in its own words
+    const w = makeImportWorld();
+    w.store.set('p-unknown', w.UP_READ_FAILED);
+    await w.importBackup(new Blob([plainBackup('p-unknown')]));
+    assert.equal(w.confirms.length, 1, 'an unreadable local copy discloses before restoring');
+    assert.match(w.confirms[0].sub, /1 photo's copy on this phone could not be read/);
+    assert.equal(w.restores.length, 0, 'nothing imports before the operator chooses');
+    w.confirms[0].onKeep();
+    assert.equal(w.restores.length, 0, 'a cancelled disclosure imports nothing');
+  }
+  { // the referenced photo is present and decodable on this phone: no question, the local copy is reused
+    const w = makeImportWorld();
+    w.store.set('p-local', { id: 'p-local', blob: new Blob(['valid-image']) });
+    await w.importBackup(new Blob([plainBackup('p-local')]));
+    assert.equal(w.confirms.length, 0, 'a fully covered restore asks nothing');
+    assert.equal(w.restores.length, 1, 'the restore proceeds at once');
+    assert.equal(w.restores[0][2], 0, 'nothing is missing');
+    assert.ok(w.restores[0][5] && w.restores[0][5].has('p-local'), 'the local copy rides as reused, to be re-proved at commit');
+  }
+  { // no references at all: the doorway call is byte-for-byte the old one
+    const w = makeImportWorld();
+    await w.importBackup(new Blob([JSON.stringify({ routes: { north: { notes: '{}', hist: '[]' } } })]));
+    assert.equal(w.confirms.length, 0);
+    assert.equal(w.restores.length, 1);
+    assert.equal(w.restores[0].length, 3, 'a reference-free plain restore keeps its original call shape');
+    assert.equal(w.restores[0][1], null);
+    assert.equal(w.restores[0][2], 0);
+  }
 });
