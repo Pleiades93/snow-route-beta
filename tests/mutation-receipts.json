@@ -12548,6 +12548,58 @@
    "red": "CI on head 1299f1fe, browser-tests shard 7: drive123 A8c FAILED (saved 893 of 897, 4 still unavailable) and A8d FAILED (retry fetched 7, not the 4 deleted entries)",
    "green": "drive123 full run locally after the stubs answer .png URLs with a real 1x1 PNG body (final wrapped form): exit 0, A8 saved 897 of 897 (897 refreshed), A8c completes at 33 s, A8d fetches exactly the 4 deleted entries",
    "issued": "2026-12-29 assess1347-fixes round, CI fix-up 2 (final wrap)"
+  },
+  {
+   "id": "assess1348-proof-audit07-resave-mutation-r4",
+   "check": "tests/proof/proof-audit-07.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-audit-07.mjs": "478943a17870790c28bec7241f8959470f256892c9a03d5e95280990e8d4cc4f",
+    "parts/app3.js": "67f1ceb45b4300ec0e447b82c2aeb9bededdb4f5a20f46f2fb50902f6898b979"
+   },
+   "mutation": "the compensating re-save call removed from deleteLivePhoto's failure path in parts/app3.js (the second saveAllWarned() after the reference restore). Re-issue r4 after the codex comment trims re-pinned app3.js; the observation is unchanged.",
+   "red": "proof-audit-07 fails: AssertionError 'a failed save re-persists the restored reference and never reaches the byte delete' (the order is ['save'], not ['save','save'])",
+   "green": "proof-audit-07 passes on the unmutated 1.348 tree (run-proofs.py 132/132 after the codex fix-up)",
+   "issued": "2026-12-29 assess1347-fixes round, codex fix-up"
+  },
+  {
+   "id": "assess1348-proof-packcache-c01-store-mutation-r5",
+   "check": "tests/proof/proof-pack-cache-c01.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-pack-cache-c01.mjs": "6d6afc305e81b6eb8e37258be06eb49a6338afe84851ca3f729c0d1eed6da615",
+    "parts/app4.js": "6d642ccbec6109885ffb68b17845c3e8e49413ef171dfe7c48f148fff2223ba1"
+   },
+   "mutation": "the pack download handler's store arm disabled in parts/app4.js (if (verdict === 'usable' && blob) made if (false && blob)): a judged-usable body is never stored. Re-issue r5 after the envelope guard and comment trims re-pinned app4.js; the observation is unchanged.",
+   "red": "proof-pack-cache-c01 fails 3 checks: 'pack holds exactly the manifest set after the download', 'all 3 manifest files saved (no early cap stop)', 'completion fingerprint written for the healed pack' (21 PASS / 3 FAIL, exit 1)",
+   "green": "proof-pack-cache-c01 passes on the unmutated 1.348 tree (run-proofs.py 132/132 after the codex fix-up)",
+   "issued": "2026-12-29 assess1347-fixes round, codex fix-up"
+  },
+  {
+   "id": "assess1348-gpspackage-recll-harness-r2",
+   "check": "tests/browser/selftest-gps-package.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/selftest-gps-package.mjs": "214df719071f044dd002855db3bb5bdac55c1fcfa621d78da6241a022c2a25bb",
+    "parts/app3.js": "67f1ceb45b4300ec0e447b82c2aeb9bededdb4f5a20f46f2fb50902f6898b979"
+   },
+   "mutation": "the shipped trail block's recording feed renamed to recLL (parts/app3.js, Beta 1.348 finding C-iii) while the harness's composed scope declared no recLL: the block's new variable had no harness counterpart. Re-issue r2 after the codex comment trims re-pinned app3.js; the observation is unchanged.",
+   "red": "CI on head 6feb419d, build-and-test step 'GPS package fixtures (Beta 1.187 gate)': ReferenceError: recLL is not defined at the kfStep line; the selftest died before its assertions",
+   "green": "selftest-gps-package: 23 pass, 0 fail locally with the harness declaring recLL = ll for its committed fixes (the harness's contract: no doubt suppression in its shapes)",
+   "issued": "2026-12-29 assess1347-fixes round, codex fix-up"
+  },
+  {
+   "id": "assess1348-drive123-spritebody-r4",
+   "check": "tests/browser/drive123.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive123.mjs": "a27a66f42cc10c0403adadaa6e50484bd337ba3b79a387111f0305ee8a65c070",
+    "parts/app4.js": "6d642ccbec6109885ffb68b17845c3e8e49413ef171dfe7c48f148fff2223ba1"
+   },
+   "mutation": "the drive's fetch stubs answer every URL with a '{}' text body while the shipped assessment (Beta 1.348 finding E) decode-tests image bodies: the sprite .png entries judge invalid, never store, and every later census treats them as missing. Re-issue r4 after the envelope guard and comment trims re-pinned app4.js; the observation is unchanged.",
+   "red": "CI on head 1299f1fe, browser-tests shard 7: drive123 A8c FAILED (saved 893 of 897, 4 still unavailable) and A8d FAILED (retry fetched 7, not the 4 deleted entries)",
+   "green": "drive123 full run locally after the stubs answer .png URLs with a real 1x1 PNG body (final wrapped form): exit 0, A8 saved 897 of 897 (897 refreshed), A8c completes at 33 s, A8d fetches exactly the 4 deleted entries",
+   "issued": "2026-12-29 assess1347-fixes round, codex fix-up"
   }
  ]
 }
