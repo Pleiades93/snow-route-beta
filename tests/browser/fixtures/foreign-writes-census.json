@@ -17,7 +17,7 @@
   "totals": {
     "expressions": 28,
     "member": 31,
-    "storage": 66,
+    "storage": 67,
     "idb": 2,
     "byFile": {
       "app1.js": {
@@ -907,6 +907,13 @@
       "file": "create-packs.js",
       "fn": "instRegNote",
       "name": "storage:INSTREG_PREFIX",
+      "owner": "app1.js",
+      "occ": 1
+    },
+    {
+      "file": "create-packs.js",
+      "fn": "instTombNote",
+      "name": "storage:INSTOMB_PREFIX",
       "owner": "app1.js",
       "occ": 1
     },

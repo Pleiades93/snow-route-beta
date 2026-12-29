@@ -969,6 +969,19 @@ async function importBackup(file) {
     }
     let parsed;
     try { parsed = JSON.parse(text); } catch (e) { if (file) throw e; return; }
+    // one disclosure for both formats: the restore waits on the operator's choice
+    /** @param {any} plan @param {number} kept @returns {void} */
+    const discloseRestorePhotos = (plan, kept) => {
+      const bits = [];
+      if (kept) bits.push(kept + (kept === 1 ? ' photo' : ' photos') + ' will use the copy already on this phone');
+      if (plan.missing) bits.push(plan.missing + (plan.missing === 1 ? ' photo has' : ' photos have') + ' no usable copy anywhere');
+      if (plan.unknown) bits.push(plan.unknown + (plan.unknown === 1 ? " photo's" : " photos'") + ' copy on this phone could not be read');
+      pendingRestoreConfirm = true;
+      closeSetMenu(); // the disclosure must be reachable: the Backup takeover sits above the confirm layer
+      showConfirm({ title: 'Some photos cannot be restored as-is', sub: bits.join('; ') + '.', keep: 'Cancel', danger: 'Restore anyway',
+        onDanger: () => { pendingRestoreConfirm = false; restoreBackup(parsed, plan.staged, plan.missing, kept, plan.recovered, plan.reused).finally(() => { restoreInFlight = false; }); },
+        onKeep: () => { pendingRestoreConfirm = false; restoreInFlight = false; } });
+    };
     if (photos) {
       const referenced = new Set(backupPhotoIds(parsed));
       for (const id of photos.keys()) if (!referenced.has(id)) return; // unrelated photos refuse silently (Beta 1.296)
@@ -976,23 +989,16 @@ async function importBackup(file) {
       const pp = await planRestorePhotos(photos, referenced);
       photoMissing = pp.missing;
       if (pp.remap.size) remapBackupPhotoRefs(parsed, pp.remap);
-      const anomalies = pp.missing + pp.substituted + pp.unknown;
-      if (anomalies) { // disclosure comes before commitment: the restore waits on the operator's explicit choice, the single-flight flag held across the wait
-        const bits = [];
-        if (pp.substituted) bits.push(pp.substituted + (pp.substituted === 1 ? ' photo' : ' photos') + ' will use the copy already on this phone');
-        if (pp.missing) bits.push(pp.missing + (pp.missing === 1 ? ' photo has' : ' photos have') + ' no usable copy anywhere');
-        if (pp.unknown) bits.push(pp.unknown + (pp.unknown === 1 ? " photo's" : " photos'") + ' copy on this phone could not be read');
-        pendingRestoreConfirm = true;
-        closeSetMenu(); // the disclosure must be reachable: the Backup takeover sits above the confirm layer
-        showConfirm({ title: 'Some photos cannot be restored as-is', sub: bits.join('; ') + '.', keep: 'Cancel', danger: 'Restore anyway',
-          onDanger: () => { pendingRestoreConfirm = false; restoreBackup(parsed, pp.staged, pp.missing, pp.substituted, pp.recovered, pp.reused).finally(() => { restoreInFlight = false; }); },
-          onKeep: () => { pendingRestoreConfirm = false; restoreInFlight = false; } });
-        return;
-      }
+      if (pp.missing + pp.substituted + pp.unknown) { discloseRestorePhotos(pp, pp.substituted); return; } // disclosure comes before commitment
       await restoreBackup(parsed, pp.staged, pp.missing, pp.substituted, pp.recovered, pp.reused);
       return;
     }
-    await restoreBackup(parsed, null, 0);
+    // a plain backup's references are judged against this phone's copies, same disclosure
+    const referenced = new Set(backupPhotoIds(parsed));
+    if (!referenced.size || !parsed || parsed.app !== 'snowroute-backup') { await restoreBackup(parsed, null, 0); return; }
+    const jp = await planRestorePhotos(new Map(), referenced);
+    if (jp.missing + jp.unknown) { discloseRestorePhotos(jp, 0); return; }
+    await restoreBackup(parsed, jp.staged, jp.missing, 0, jp.recovered, jp.reused);
   } catch (e) { /* a backup that cannot be read or restored stays silent (Beta 1.296) */ }
   finally { if (!pendingRestoreConfirm) restoreInFlight = false; }
 }
@@ -1529,6 +1535,7 @@ async function assessPackBody(url, blob) { // THE one resource assessment: targe
     if (await bodyIsHtml(blob)) return 'invalid'; // declared or sniffed, a maintenance page is never a map file, whatever its label claims
     const path = String(url || '').split('?')[0];
     if (path.endsWith('.json')) { try { JSON.parse(await blob.text()); return 'usable'; } catch (e) { return 'invalid'; } } // a sprite or style body counts only as JSON that parses
+    if (/\.(png|jpe?g|gif|webp|avif|bmp)$/i.test(path)) return (await photoBlobUsable(blob)) ? 'usable' : 'invalid'; // an image body counts only as bytes this device can decode
     if (path.endsWith('.mvt') || !/\.[a-z0-9]+$/i.test(path)) return 'usable'; // an empty tile is legitimate, and extensionless URLs are the tile family
     return blob.size > 0 ? 'usable' : 'invalid';
   } catch (e) { return 'unreadable'; }

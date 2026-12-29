@@ -20173,6 +20173,184 @@
     "parts/whatsnew.js": "7148980221163298544878bbddccce50cd1240be8f956df061b97ee66dd69fc9"
    },
    "issued": "2026-12-28"
+  },
+  {
+   "id": "assess1347-fixes-1348-r4",
+   "kind": "cut",
+   "surface": "flush, delete report, GPS decision, delete tombstone, image assessment, plain-backup disclosure",
+   "cut": "the unconditional flush, the unjudged banner, stale-stamp commits, the witness-only fence, label-only image credit, the unaccounted plain restore",
+   "changed": [
+    "parts/app1.js",
+    "parts/app3.js",
+    "parts/app4.js",
+    "parts/app5.js",
+    "parts/create-packs.js"
+   ],
+   "rows": [
+    {
+     "behaviour": "A background coverage flush whose revision and board both moved under another tab is refused; a note-only foreign save still lets the flush land",
+     "case": "R1.34 the background flush takes the same board decision as a save: a foreign board change refuses the buffered coverage, a note-only save does not",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the stored coverage slot after a direct PERSIST.flush from the stale session, in both arms"
+    },
+    {
+     "behaviour": "A verified delete retires its generation: the stale session neither saves nor flushes the wiped slots back, and a recreated generation loads and saves",
+     "case": "R1.35 a verified delete retires its generation: the stale session can neither save nor flush the route back, and a recreated generation is unaffected",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the instance witness verdict, the refused save, the still-wiped slots, and the recreated generation's save"
+    },
+    {
+     "behaviour": "A fix stamped no later than its anchor never commits at a new position; a true duplicate stays a no-op and a later-confirmed relocation still opens its segment",
+     "case": "G1.5 a fix carrying the anchor\\'s own stamp never commits at a new position; the same stamp at the anchor, and a later-confirmed relocation, behave as before",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the recorded metres and Side coverage of the duplicate-stamp shapes"
+    },
+    {
+     "behaviour": "A sub-jump bounce after more than half the gap silence prices nothing; sparse genuine travel at the same cadence still records its confirmed leg",
+     "case": "G1.6 the half-gap line: a sub-jump bounce after more than half the gap must confirm like a reacquisition; at or under half the gap the normal-cadence arm stands, and sparse genuine travel still records",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the recorded metres across the silence sweep and the sparse-drive control"
+    },
+    {
+     "behaviour": "A far in-envelope fix under doubt records the anchor across the accuracy sweep; a small in-envelope move under doubt still prices",
+     "case": "G1.7 a far in-envelope fix under doubt records the anchor, across the accuracy sweep; a small in-envelope move under doubt still prices, and without raised doubt the envelope judgement stands",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the recorded metres and Side coverage of the accuracy shapes and the reverse control"
+    },
+    {
+     "behaviour": "The double-fault photo delete is reported as pending, matching the recovery that completes it; single faults keep the not-saved report",
+     "case": "P1.9 the double-fault delete reports pending, not unsaved: the banner agrees with the recovery that completes it; single faults keep the unsaved report",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the banners shown by the delete under the double fault and each single fault"
+    },
+    {
+     "behaviour": "An image body counts only as bytes this device can decode: text under an image name is refused by the shared assessment and a poisoned sprite heals from a decodable copy",
+     "case": "R3.5 an image body counts only as bytes this device can decode: the assessment refuses text under an image name, and migration heals a poisoned sprite from a decodable copy",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the assessment verdicts per asset family and the healed pack entry's bytes after migration"
+    },
+    {
+     "behaviour": "A plain backup referencing a missing or unreadable photo discloses before restoring; a locally valid reference restores at once and a reference-free backup keeps its original call",
+     "case": "P1.10 a plain backup referencing a missing photo discloses before restoring, through the same choice as the package path; a locally valid reference restores without a question",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the disclosure, the withheld restore, and the doorway call's arguments in each arm"
+    },
+    {
+     "behaviour": "The double-fault photo delete still reconciles at restart exactly as pinned: persisted reference, file and memory agree after reopen",
+     "case": "P1.1 the double fault reconciles at restart: persisted reference, file and memory agree after reopen",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the persisted reference, the photo file and the spent operation record after recovery"
+    },
+    {
+     "behaviour": "A same-route pick after another tab's note save still flushes this session's buffered coverage before reloading",
+     "case": "R1.20 a same-route pick after another tab\\'s note save still flushes this session\\'s buffered coverage before reloading",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the stored coverage after the pick reload"
+    },
+    {
+     "behaviour": "A same-route pick after another tab's board change still does not flush this session's stale coverage over it",
+     "case": "R1.21 a same-route pick after another tab\\'s board change does not flush this session\\'s stale coverage over it",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the stored coverage after the pick reload"
+    }
+   ],
+   "files": {
+    "parts/app1.js": "57f4b153fb6734d80b4d698018ef75d9cce4beaf9d6b2f012cc9080e9d63f953",
+    "parts/app3.js": "c11b72d2be19e9aeecd7d361880c6765e2ac309743c4d49575b301a85e45f686",
+    "parts/app4.js": "1941f943bcdf46ceaaab77696e3cc1726de143e64877fb6dbb944b683b15c669",
+    "parts/app5.js": "583b7b49bf390caebfd2e7cdab939bd55e278e438bb8284ba885b908d0b3708d",
+    "parts/create-packs.js": "5498a92b21b16550d0b8f40fc932753b5b42eacf1b60f62858bf5a7ce65b9c55"
+   },
+   "issued": "2026-12-29 assess1347-fixes round, re-issued on the frozen tree (final)"
+  },
+  {
+   "id": "assess1347-fixes-1348-r5",
+   "kind": "cut",
+   "surface": "flush, delete report, GPS decision, delete tombstone, image assessment, plain-backup disclosure",
+   "cut": "the unconditional flush, the unjudged banner, stale-stamp commits, the witness-only fence, label-only image credit, the unaccounted plain restore",
+   "changed": [
+    "parts/app1.js",
+    "parts/app3.js",
+    "parts/app4.js",
+    "parts/app5.js",
+    "parts/create-packs.js"
+   ],
+   "rows": [
+    {
+     "behaviour": "A background coverage flush whose revision and board both moved under another tab is refused; a note-only foreign save still lets the flush land",
+     "case": "R1.34 the background flush takes the same board decision as a save: a foreign board change refuses the buffered coverage, a note-only save does not",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the stored coverage slot after a direct PERSIST.flush from the stale session, in both arms"
+    },
+    {
+     "behaviour": "A verified delete retires its generation: the stale session neither saves nor flushes the wiped slots back, and a recreated generation loads and saves",
+     "case": "R1.35 a verified delete retires its generation: the stale session can neither save nor flush the route back, and a recreated generation is unaffected",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the instance witness verdict, the refused save, the still-wiped slots, and the recreated generation's save"
+    },
+    {
+     "behaviour": "A fix stamped no later than its anchor never commits at a new position; a true duplicate stays a no-op and a later-confirmed relocation still opens its segment",
+     "case": "G1.5 a fix carrying the anchor\\'s own stamp never commits at a new position; the same stamp at the anchor, and a later-confirmed relocation, behave as before",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the recorded metres and Side coverage of the duplicate-stamp shapes"
+    },
+    {
+     "behaviour": "A sub-jump bounce after more than half the gap silence prices nothing; sparse genuine travel at the same cadence still records its confirmed leg",
+     "case": "G1.6 the half-gap line: a sub-jump bounce after more than half the gap must confirm like a reacquisition; at or under half the gap the normal-cadence arm stands, and sparse genuine travel still records",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the recorded metres across the silence sweep and the sparse-drive control"
+    },
+    {
+     "behaviour": "A far in-envelope fix under doubt records the anchor across the accuracy sweep; a small in-envelope move under doubt still prices",
+     "case": "G1.7 a far in-envelope fix under doubt records the anchor, across the accuracy sweep; a small in-envelope move under doubt still prices, and without raised doubt the envelope judgement stands",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the recorded metres and Side coverage of the accuracy shapes and the reverse control"
+    },
+    {
+     "behaviour": "The double-fault photo delete is reported as pending, matching the recovery that completes it; single faults keep the not-saved report",
+     "case": "P1.9 the double-fault delete reports pending, not unsaved: the banner agrees with the recovery that completes it; single faults keep the unsaved report",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the banners shown by the delete under the double fault and each single fault"
+    },
+    {
+     "behaviour": "An image body counts only as bytes this device can decode: text under an image name is refused by the shared assessment and a poisoned sprite heals from a decodable copy",
+     "case": "R3.5 an image body counts only as bytes this device can decode: the assessment refuses text under an image name, and migration heals a poisoned sprite from a decodable copy",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the assessment verdicts per asset family and the healed pack entry's bytes after migration"
+    },
+    {
+     "behaviour": "A plain backup referencing a missing or unreadable photo discloses before restoring; a locally valid reference restores at once and a reference-free backup keeps its original call",
+     "case": "P1.10 a plain backup referencing a missing photo discloses before restoring, through the same choice as the package path; a locally valid reference restores without a question",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the disclosure, the withheld restore, and the doorway call's arguments in each arm"
+    },
+    {
+     "behaviour": "The double-fault photo delete still reconciles at restart exactly as pinned: persisted reference, file and memory agree after reopen",
+     "case": "P1.1 the double fault reconciles at restart: persisted reference, file and memory agree after reopen",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the persisted reference, the photo file and the spent operation record after recovery"
+    },
+    {
+     "behaviour": "A same-route pick after another tab's note save still flushes this session's buffered coverage before reloading",
+     "case": "R1.20 a same-route pick after another tab\\'s note save still flushes this session\\'s buffered coverage before reloading",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the stored coverage after the pick reload"
+    },
+    {
+     "behaviour": "A same-route pick after another tab's board change still does not flush this session's stale coverage over it",
+     "case": "R1.21 a same-route pick after another tab\\'s board change does not flush this session\\'s stale coverage over it",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "the stored coverage after the pick reload"
+    }
+   ],
+   "files": {
+    "parts/app1.js": "dc36fab7c2b4bd38811fe0b2db72d316c18167f14df4cf1abe13d78cc4db6b46",
+    "parts/app3.js": "67f1ceb45b4300ec0e447b82c2aeb9bededdb4f5a20f46f2fb50902f6898b979",
+    "parts/app4.js": "6d642ccbec6109885ffb68b17845c3e8e49413ef171dfe7c48f148fff2223ba1",
+    "parts/app5.js": "583b7b49bf390caebfd2e7cdab939bd55e278e438bb8284ba885b908d0b3708d",
+    "parts/create-packs.js": "1d0f266849b4fde19f23ee6640d09870c88320871afa8abb5db55977f9f27fd7"
+   },
+   "issued": "2026-12-29 assess1347-fixes round, codex fix-up"
   }
  ]
 }

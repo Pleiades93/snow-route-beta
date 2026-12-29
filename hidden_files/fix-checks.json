@@ -4,12 +4,12 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "7f0e3c7397d357f0d27c3561db2519dc44b1fbbbf8e16ace4393efbb0c905656",
+  "subset_sha256": "835444dfa4d244cf060957cfb318ce12affe15709ec413e0dad4a24b6a549d44",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "included": 2220
+   "included": 2229
   }
  },
  "checks": [
@@ -19872,6 +19872,87 @@
    "fix_id": "repair-plan-1347-rework3",
    "id": "repair1347-metadata-value-validation",
    "pattern": "isNaN(Date.parse(val))",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-29",
+   "file": "parts/app1.js",
+   "fix": "Beta 1.348 (audit A): the background coverage flush takes saveAll's revision decision - a moved revision with a moved board refuses the flush's coverage write; a note-only foreign save still lets it land (suite R1.34).",
+   "fix_id": "assess1347-fixes-1348",
+   "id": "assess1348-flush-board-decision",
+   "pattern": "if (!(slotRevisionMoved() && slotBoardMoved()) && lsSet(LS.cov, covStr))",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-29",
+   "file": "parts/app3.js",
+   "fix": "Beta 1.348 (audit B): a photo delete whose save fails is reported by the persisted record recovery will judge - reference already gone from storage reads 'Delete pending', never 'not saved' (suite P1.9).",
+   "fix_id": "assess1347-fixes-1348",
+   "id": "assess1348-photo-delete-pending-report",
+   "pattern": "showBanner('Delete pending', 'The photo will be removed on reload')",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-29",
+   "file": "parts/app3.js",
+   "fix": "Beta 1.348 (audit C-i): a fix whose measurement stamp does not advance past the anchor's is a confirmation candidate, never a commit at a new position (suite G1.5).",
+   "fix_id": "assess1347-fixes-1348",
+   "id": "assess1348-gps-stale-stamp-candidate",
+   "pattern": "recUnc || dtA <= 0 ||",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-29",
+   "file": "parts/app3.js",
+   "fix": "Beta 1.348 (audit C-ii): a sub-jump displacement after more than half the gap silence must confirm like a reacquisition before it prices (suite G1.6).",
+   "fix_id": "assess1347-fixes-1348",
+   "id": "assess1348-gps-half-gap-confirm",
+   "pattern": "(dtA > GPS_GAP_MS / 2 && dA <= GPS_JUMP_M)",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-29",
+   "file": "parts/app3.js",
+   "fix": "Beta 1.348 (audit C-iii): an envelope commit under doubt, displaced beyond the coverage radius, feeds the recording filter the anchor's position - the sloppy fix's displacement is not priced as travel (suite G1.7).",
+   "fix_id": "assess1347-fixes-1348",
+   "id": "assess1348-gps-envelope-anchor-feed",
+   "pattern": "if (recUnc && dA > COV_RADIUS_M) recLL = lastGood.ll;",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-29",
+   "file": "parts/create-packs.js",
+   "fix": "Beta 1.348 (audit D): a durable per-route tombstone records the generation a verified delete retired; the instance witness consults it, so the deleted session's writers stay fenced from the wiped slot (suite R1.35).",
+   "fix_id": "assess1347-fixes-1348",
+   "id": "assess1348-delete-tombstone",
+   "pattern": "const INSTOMB_PREFIX = 'snowroute.v2.instomb.';",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-29",
+   "file": "parts/app5.js",
+   "fix": "Beta 1.348 (audit D): deleteRoute notes the tombstone for the generation it verified and wiped, immediately after forgetting the live witness.",
+   "fix_id": "assess1347-fixes-1348",
+   "id": "assess1348-delete-tombstone-note",
+   "pattern": "instTombNote(id, typeof pack.gen === 'string' ? pack.gen : '');",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-29",
+   "file": "parts/app4.js",
+   "fix": "Beta 1.348 (audit E): the shared offline assessment decodes image-typed bodies before crediting them - an undecodable body counts as retained/failed, never refreshed (suite R3.5).",
+   "fix_id": "assess1347-fixes-1348",
+   "id": "assess1348-offline-image-decode",
+   "pattern": "if (/\\.(png|jpe?g|gif|webp|avif|bmp)$/i.test(path)) return (await photoBlobUsable(blob)) ? 'usable' : 'invalid';",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-29",
+   "file": "parts/app4.js",
+   "fix": "Beta 1.348 (audit F): plain JSON/text restores run the same photo-reference accounting as the package path - referenced photos are planned against this phone's copies and missing/unreadable ones disclose before anything restores (suite P1.10).",
+   "fix_id": "assess1347-fixes-1348",
+   "id": "assess1348-plain-backup-photo-plan",
+   "pattern": "const jp = await planRestorePhotos(new Map(), referenced);",
    "type": "grep_present"
   }
  ]

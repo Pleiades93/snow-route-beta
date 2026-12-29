@@ -44,14 +44,18 @@ console.log('PASS: out-of-order preview completions keep the newest photo');
   const order = [], banners = [];
   let saveOk = false;
   const notes = { Velmar: [{ k: 'photo', id: 'p1', at: 'x', gps: null }] };
-  const del = Function('notes','notesAside','history','phDel','saveAllWarned','showBanner','activeRoute','photoOpBegin','photoOpEnd','queuePhotoReclaim','runPhotoReclaim',
-    extractFn(src,'function withoutPhoto(') + extractFn(src,'function photoRefs(') + extractFn(src,'function allPhotoIds(') + extractFn(src,'async function deleteLivePhoto(') + ';return deleteLivePhoto')(
+  const del = Function('notes','notesAside','history','phDel','saveAllWarned','showBanner','activeRoute','photoOpBegin','photoOpEnd','queuePhotoReclaim','runPhotoReclaim','rawRead','routeKeys',
+    extractFn(src,'function withoutPhoto(') + extractFn(src,'function photoRefs(') + extractFn(src,'function allPhotoIds(')
+    + extractFn(src,'function photoOpRefPersisted(') + extractFn(src,'async function deleteLivePhoto(') + ';return deleteLivePhoto')(
     notes, {}, [],
     async id => { order.push('bytes:' + id); },
     () => { order.push('save'); return { ok: saveOk }; },
     (...a) => banners.push(a),
     { id: '5w', gen: 'g1' }, () => true, () => {},
-    id => { order.push('bytes:' + id); }, async () => {}); // 1.347: 'bytes:' marks the post-commit hand-off to the ownership reclaimer
+    id => { order.push('bytes:' + id); }, async () => {},
+    () => JSON.stringify({ Velmar: [{ k: 'photo', id: 'p1', at: 'x', gps: null }] }),
+    // the stored record still holds the reference: no save ever landed in this world
+    id => ({ notes: 'nk:' + id })); // 1.347: 'bytes:' marks the post-commit hand-off to the ownership reclaimer
   await del('Velmar', 'p1');
   assert.deepEqual(order, ['save', 'save'], 'a failed save re-persists the restored reference and never reaches the byte delete');
   assert.equal(notes.Velmar.length, 1, 'the in-memory reference is restored');

@@ -100,7 +100,10 @@ await ev(`(() => { $('setClose').click(); $('finModal').classList.add('hidden');
 // flight long enough for A8b's second tap below to land mid-download. (The note lives HERE,
 // in the source: a // comment inside the ev() string once commented out the IIFE's own
 // closing and silently uninstalled the stub - A8 read an empty recording and failed.)
-await ev(`(() => { window.__preSeen = []; window.__realFetch = window.fetch; window.fetch = (u) => { window.__preSeen.push(String(u)); return new Promise(res => setTimeout(() => res(new Response('{}', { status: 200 })), 5)); }; $('exportBtn').click(); return true; })()`); await sleep(300);
+await ev(`(() => { window.__preSeen = []; window.__realFetch = window.fetch;
+  window.__png1 = Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='), c => c.charCodeAt(0));
+  window.__bodyFor = (u) => String(u).includes('.png') ? new Response(window.__png1, { status: 200 }) : new Response('{}', { status: 200 });
+  window.fetch = (u) => { window.__preSeen.push(String(u)); return new Promise(res => setTimeout(() => res(window.__bodyFor(u)), 5)); }; $('exportBtn').click(); return true; })()`); await sleep(300);
 await ev(`(() => { $('xPre').click(); return true; })()`);
 await sleep(600);
 await ev(`(() => { $('xPre').click(); return true; })()`); // Beta 1.92 (audit F07): a second tap mid-download must start NO second job
@@ -116,7 +119,10 @@ ok('A8b the second tap was refused while the download ran (single-flight, Beta 1
 // A8c (Beta 1.93, follow-up audit V02): a genuinely STALLED file (a fetch that
 // never answers but honours the abort signal, as a real fetch does) is
 // abandoned by the 30 s timeout and the job still completes honestly.
-await ev(`(() => { window.__preSeen = []; window.__hangCalls = 0; window.fetch = (u, opts) => { window.__preSeen.push(String(u)); window.__hangCalls++; if (window.__hangCalls === 1) return new Promise((_, rej) => { if (opts && opts.signal) opts.signal.addEventListener('abort', () => rej(new Error('aborted'))); }); return Promise.resolve(new Response('{}', { status: 200 })); }; $('xPre').click(); return true; })()`);
+await ev(`(() => { window.__preSeen = []; window.__hangCalls = 0;
+  window.fetch = (u, opts) => { window.__preSeen.push(String(u)); window.__hangCalls++;
+    if (window.__hangCalls === 1) return new Promise((_, rej) => { if (opts && opts.signal) opts.signal.addEventListener('abort', () => rej(new Error('aborted'))); });
+    return Promise.resolve(window.__bodyFor(u)); }; $('xPre').click(); return true; })()`);
 const t8c = Date.now();
 let stat8c = '';
 for (let i = 0; i < 100; i++) { stat8c = await ev(`$('xPreStat').textContent`); if (/Offline maps: saved/.test(stat8c)) break; await sleep(500); }
@@ -127,7 +133,7 @@ ok('A8c one stalled file is aborted (~30 s) and the download still completes | '
 
 // A8d (#176): a retry on a partial pack fetches only the census-missing entries.
 const delSet = JSON.parse(await ev(`(async () => { const list = preloadUrlList(); const picks = [list[0], list[100], list[500], list[list.length - 1]]; const c = await caches.open('snowroute-offline-v1'); for (const u of picks) await c.delete(u); return JSON.stringify(picks); })()`));
-await ev(`(() => { window.__preSeen = []; window.fetch = (u) => { window.__preSeen.push(String(u)); return Promise.resolve(new Response('{}', { status: 200 })); }; $('xPre').click(); return true; })()`);
+await ev(`(() => { window.__preSeen = []; window.fetch = (u) => { window.__preSeen.push(String(u)); return Promise.resolve(window.__bodyFor(u)); }; $('xPre').click(); return true; })()`);
 let stat8d = '';
 for (let i = 0; i < 90; i++) { stat8d = await ev(`$('xPreStat').textContent`); if (/Offline maps: saved/.test(stat8d)) break; await sleep(250); }
 const A8d = JSON.parse(await ev(`(() => { const seen = [...new Set(window.__preSeen || [])]; window.fetch = window.__realFetch; return JSON.stringify({ seen, stat: $('xPreStat').textContent }); })()`));
@@ -147,7 +153,7 @@ ok('A8e no wake lock is requested while no download runs | ' + JSON.stringify(wa
 await poll(`performance.now() - (tapLast.xPre ?? -1e4) >= 450`, 10000); // wait out the app's 400 ms double-tap guard first: A8d's fast retry can land this click inside it, refused silently
 await ev(`(() => { window.__preSeen = []; window.fetch = (u) => { window.__preSeen.push(String(u));
     if (preloadRunning === true && window.__wake.held === true) window.__wake.heldWhileRunning = true;
-    return new Promise(res => setTimeout(() => res(new Response('{}', { status: 200 })), 15)); }; $('xPre').click(); return true; })()`);
+    return new Promise(res => setTimeout(() => res(window.__bodyFor(u)), 15)); }; $('xPre').click(); return true; })()`);
 let stat8e = '';
 for (let i = 0; i < 90; i++) { stat8e = await ev(`$('xPreStat').textContent`); if (/Offline maps: saved/.test(stat8e)) break; await sleep(250); }
 const A8e = JSON.parse(await ev(`(() => { const seen = window.__preSeen || []; window.fetch = window.__realFetch; return JSON.stringify({ total: seen.length, wake: window.__wake, running: preloadRunning }); })()`));
