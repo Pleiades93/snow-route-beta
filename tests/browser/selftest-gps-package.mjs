@@ -166,7 +166,7 @@ function makeTrailHarness() {
     ${rundistSrc}
     RUNDIST.cur = { m: 0, run: 1000000, capped: false }; // the pre-1.193 seed shape: the retired capped field rides the record and the owner must be indifferent to it
     const fix = (speed, sm, now) => {
-      const ll = sm, acc = 5; // the harness hands the block a committed fix at test accuracy, as acceptFix does after its decision
+      const ll = sm, acc = 5, recLL = ll; // the harness hands the block a committed fix at test accuracy, as acceptFix does after its decision (recLL: the recording feed, the fix itself here)
       ${trailBlock}
     };
     return { fix, owner: RUNDIST };

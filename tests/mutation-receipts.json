@@ -12496,6 +12496,19 @@
    "red": "proof-audit-07 fails: AssertionError 'a failed save re-persists the restored reference and never reaches the byte delete' (the order is ['save'], not ['save','save'])",
    "green": "proof-audit-07 passes on the unmutated 1.348 tree (run-proofs.py 132/132)",
    "issued": "2026-12-29 assess1347-fixes round"
+  },
+  {
+   "id": "assess1348-gpspackage-recll-harness",
+   "check": "tests/browser/selftest-gps-package.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/selftest-gps-package.mjs": "214df719071f044dd002855db3bb5bdac55c1fcfa621d78da6241a022c2a25bb",
+    "parts/app3.js": "c11b72d2be19e9aeecd7d361880c6765e2ac309743c4d49575b301a85e45f686"
+   },
+   "mutation": "the shipped trail block's recording feed renamed to recLL (parts/app3.js, Beta 1.348 finding C-iii) while the harness's composed scope declared no recLL: the block's new variable had no harness counterpart",
+   "red": "CI on head 6feb419d, build-and-test step 'GPS package fixtures (Beta 1.187 gate)': ReferenceError: recLL is not defined at the kfStep line; the selftest died before its assertions",
+   "green": "selftest-gps-package: 23 pass, 0 fail locally with the harness declaring recLL = ll for its committed fixes (the harness's contract: no doubt suppression in its shapes)",
+   "issued": "2026-12-29 assess1347-fixes round, CI fix-up"
   }
  ]
 }
