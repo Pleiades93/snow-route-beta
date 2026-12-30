@@ -8,7 +8,8 @@ surface.
 
 Beta 1.349 refreshes the existing What’s New text. The pending
 photo removal stays out of later note edits. The recording filter
-retains corroborated sparse travel. Coverage checks include changes
+retains corroborated sparse travel, and a fix reporting the
+device stopped never prices a leg through it. Coverage checks include changes
 made without a revision bump. Earlier route retirements remain in
 force. No new screens, layout changes or launch changes.
 

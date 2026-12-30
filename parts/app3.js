@@ -2307,6 +2307,8 @@ function acceptFix(pos) {
   if (inB) offRouteArmed = true;
   // route data is recorded ONLY by a clean's GPS - the Locate view-only watch never writes trail or coverage
   if (runStart && gpsFromRun && acc <= GPS_ACCURACY_M && !pending) {
+    // a stopped fix records nothing; coverage still runs, and the next fix measures from the last recorded point
+    const stillFix = typeof speed === 'number' && speed >= 0 && speed < GPS_STILL_MPS;
     if (boundary && recCand) {
       // The boundary sits at the candidate's own second: the confirmed candidate opens the new segment as its first point.
       const cand = recCand;
@@ -2315,7 +2317,7 @@ function acceptFix(pos) {
       if (taken(sec)) { sec = Math.floor(now / 1000); startAtCand = false; } // the candidate's second is already recorded: the segment opens at the confirming fix instead
       if (taken(sec)) { recCand = { ll, stamp, acc }; return; } // both seconds taken: the confirming fix becomes the new candidate
       // Two aligned, independently timed legs distinguish continuous sparse travel from an unobserved relocation.
-      const through = startAtCand && cand.sparseAt !== undefined && lastGood &&
+      const through = !stillFix && startAtCand && cand.sparseAt !== undefined && lastGood &&
         continuesLeg(lastGood.ll, cand.ll, ll, cand.stamp - lastGoodTs, stamp - cand.stamp, cand.acc + acc);
       if (through) sparseFrom = { ll: cand.ll, stamp: cand.stamp };
       else {
@@ -2331,8 +2333,6 @@ function acceptFix(pos) {
         RUNDIST.record(cPt); trail.push(cPt); markDirty('trail'); coverFix(crec.est);
       }
     }
-    // a stopped fix records nothing; coverage still runs, and the next fix measures from the last recorded point
-    const stillFix = typeof speed === 'number' && speed >= 0 && speed < GPS_STILL_MPS;
     // the recording filter is fed only by committed fixes: every recording consumer reads the same accepted decision
     const rec = kfStep(kfRec, recLL, acc, now); kfRec = rec.st;
     if (!stillFix) {

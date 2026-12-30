@@ -4,12 +4,12 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "835444dfa4d244cf060957cfb318ce12affe15709ec413e0dad4a24b6a549d44",
+  "subset_sha256": "b31d6b17701c0435901abebe0db49a6b14cf151cb12e7b3fa98508a552a3be2c",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "included": 2229
+   "included": 2230
   }
  },
  "checks": [
@@ -19953,6 +19953,15 @@
    "fix_id": "assess1347-fixes-1348",
    "id": "assess1348-plain-backup-photo-plan",
    "pattern": "const jp = await planRestorePhotos(new Map(), referenced);",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-30",
+   "file": "parts/app3.js",
+   "fix": "Beta 1.349 (PR #389 bridge fix): the corroborated-leg through-path is gated on the stopped-fix predicate, so a leg never prices when the confirming fix reports the device stopped (suite G1.10).",
+   "fix_id": "pr389-beta-1349",
+   "id": "pr389-gps-stopped-bridge-gate",
+   "pattern": "const through = !stillFix && startAtCand",
    "type": "grep_present"
   }
  ]
