@@ -6,6 +6,13 @@ and the rule that governs it. Seeded from the snow surface census of
 surface change - briefs reference this map when a change touches a
 surface.
 
+Beta 1.349 refreshes the existing What’s New text. The pending
+photo removal stays out of later note edits. The recording filter
+retains corroborated sparse travel, and a fix reporting the
+device stopped never prices a leg through it. Coverage checks include changes
+made without a revision bump. Earlier route retirements remain in
+force. No new screens, layout changes or launch changes.
+
 Audit fix round (2026-12-29) - Beta 1.348 fixes the six
 confirmed findings of the 1.347 audit. No new surface, no
 layout change; three notes touch what the user is told.

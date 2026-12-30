@@ -906,7 +906,7 @@ test('P1.1 the double fault reconciles at restart: persisted reference, file and
     return false;
   });
   await w.del('Main St', 'p1');
-  assert.equal(w.getNotes()['Main St'].some(f => f.id === 'p1'), true, 'in memory the delete was refused, as reported');
+  assert.equal(w.getNotes()['Main St'], undefined, 'the pending removal stays out of subsequent note saves');
   assert.equal(persistedRef(shared, LS), false, 'the persisted reference is already gone: the outcome is undecided without a durable record');
   assert.equal(shared.photoStore.has('p1'), true, 'the file is still present before recovery');
   const ops = JSON.parse(shared.slots.get('snowroute.v2.photoops') || '[]');
@@ -1655,6 +1655,19 @@ test('R1.34 the background flush takes the same board decision as a save: a fore
     A.hook.covSer = '{"a":6}'; // this session's buffered coverage, earned against the pre-change board
     return { shared, rk, board0, A, B };
   };
+  { // Neither background flush increments the primary revision.
+    const { shared, rk, A, B } = mk();
+    shared.slots.set(rk.cov, '{}'); A.captureSlotBase(); B.captureSlotBase();
+    A.hook.covSer = '{"Main St":[0]}';
+    B.hook.covSer = '{"Main St":[1]}';
+    B.flushCov();
+    assert.equal(B.moved(), false);
+    assert.equal(A.moved(), true);
+    A.flushCov();
+    assert.equal(shared.slots.get(rk.cov), B.hook.covSer);
+    assert.equal(A.saveAll().ok, false);
+    assert.equal(shared.slots.get(rk.cov), B.hook.covSer);
+  }
   { // the other tab changed the board: the pagehide flush must not land the stale coverage
     const { shared, rk, board0, A, B } = mk();
     B.hook.boardSer = { ...board0, sides: JSON.stringify({ p: { 'Main St': [0, 0] }, t: {} }), cov: '{}' };
@@ -1707,6 +1720,11 @@ test('R1.35 a verified delete retires its generation: the stale session can neit
   C.captureSlotBase();
   const rc = C.saveAll();
   assert.equal(rc.ok, true, 'the recreated generation saves');
+  await B.remove('north');
+  assert.equal(C.stale(), true);
+  assert.equal(A.stale(), true, 'a second retirement must not unblock the oldest session');
+  A.flushCov();
+  assert.equal(shared.slots.has(rk.cov), false);
 });
 
 test('G1.5 a fix carrying the anchor\'s own stamp never commits at a new position; the same stamp at the anchor, and a later-confirmed relocation, behave as before', () => {
@@ -1735,7 +1753,7 @@ test('G1.6 the half-gap line: a sub-jump bounce after more than half the gap mus
   assert.ok(supra.meters > 90, 'a supra-jump displacement after a sub-gap silence prices on plausibility (accepted boundary), got ' + supra.meters);
   const L40 = 40 / 111317; // genuine sparse travel: 40 m legs every 6 s, continuing in one direction
   const drive = gpsRun([START, [6000, 44 + L40, 5], [12000, 44 + 2 * L40, 5], [18000, 44 + 3 * L40, 5]], 44 + 3 * L40);
-  assert.ok(drive.meters > 25 && drive.meters < 60, 'the confirmed leg of sparse genuine travel records, got ' + drive.meters);
+  assert.ok(Math.abs(drive.meters - 120) < 2.4, 'all three continuous legs count, got ' + drive.meters);
 });
 
 test('G1.7 a far in-envelope fix under doubt records the anchor, across the accuracy sweep; a small in-envelope move under doubt still prices, and without raised doubt the envelope judgement stands', () => {
@@ -1759,6 +1777,12 @@ test('P1.9 the double-fault delete reports pending, not unsaved: the banner agre
     return false;
   });
   await dbl.w.del('Main St', 'p1');
+  const recovered = makePhotosWorld(dbl.shared, () => false);
+  await recovered.recover();
+  await recovered.reclaim();
+  assert.equal(dbl.shared.photoStore.has('p1'), false);
+  const next = [...(dbl.w.getNotes()['Main St'] || []), { k: 'note', text: 'after recovery' }];
+  assert.deepEqual(next, [{ k: 'note', text: 'after recovery' }], 'the old page cannot reattach the removed photo');
   const heads = dbl.shared.banners.map(b => b[0]);
   assert.ok(heads.includes('Delete pending'), 'the double fault is reported as pending: ' + JSON.stringify(heads));
   assert.ok(!heads.includes('Delete not saved'), 'the report never claims unsaved for a delete recovery will complete');
@@ -1881,4 +1905,53 @@ test('P1.10 a plain backup referencing a missing photo discloses before restorin
     assert.equal(w.restores.length, 1, 'the doorway call is still made, for the planner to refuse');
     assert.equal(w.restores[0].length, 3, 'the refusal path keeps the original call shape');
   }
+});
+
+test('G1.8 duplicate measurements inside a wide accuracy envelope cannot advance the recorder', () => {
+  const lat = 44 + 35 / 111320;
+  for (const accuracy of [35, 40, 60]) {
+    const r = gpsRun([START, [12000, lat, accuracy, null, 0], [13000, 44, 5, null, 1000]], lat);
+    assert.equal(r.meters, 0);
+    assert.equal(r.restored, 0);
+    assert.equal(side(r), false);
+    assert.ok(r.trail.every(p => p[0] === 44));
+  }
+});
+
+test('G1.9 steady travel keeps full distance across sparse sampling intervals without artificial segments', () => {
+  for (const dt of [4999, 5000, 5001, 6000, 9999]) for (const step of [20, 40, 70, 80]) {
+    const points = Array.from({length: 11}, (_, i) => [dt * i, 44 + i * step / 111320, 5]);
+    const r = gpsRun(points, 44.01);
+    assert.ok(Math.abs(r.meters - step * 10) < step * 0.2, [dt, step, r.meters].join(' '));
+    assert.equal(r.restored, r.meters);
+    assert.equal(r.trail.length, 11);
+    assert.deepEqual(r.saved, []);
+  }
+  const gap = gpsRun([START, [11000, 44.0004, 5], [17000, 44.0008, 5]], 44.01);
+  assert.equal(gap.saved.length, 1);
+  const weak = gpsRun([START, [4000, 44.0004, 180], [6000, 44.0004, 5], [12000, 44.0008, 5]], 44.01);
+  assert.equal(weak.saved.length, 1);
+});
+
+test('G1.10 a stopped device earns nothing through the corroborated-leg bridge: aligned wander at reported speed zero prices zero', () => {
+  const L12 = 12 / 111320; // 12 m of latitude: the staged displacement step
+  const r = gpsRun([START, [6000, 44 + L12, 5, 0], [12000, 44 + 2 * L12, 5, 0]], 44.01);
+  assert.equal(+r.meters.toFixed(2), 0, 'stationary drift through the bridge prices nothing, got ' + r.meters);
+  assert.equal(r.restored, 0, 'the restored distance agrees: nothing was recorded');
+});
+
+test('R1.36 both retired user route generations stay fenced after double recreation', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const a = makeRoutesWorld(shared), b = makeRoutesWorld(shared);
+  for (const gen of ['first', 'second']) {
+    const row = { ...structuredClone(OLD_PACK), gen };
+    shared.routes.push(row);
+    shared.db.set(row.id, structuredClone(row));
+    if (gen === 'first') await a.load(row.id);
+    await b.remove(row.id);
+    assert.equal(shared.db.has(row.id), false);
+    assert.equal(a.stale(), true);
+  }
+  a.flushCov();
+  assert.equal(shared.slots.has(a.LS.cov), false);
 });

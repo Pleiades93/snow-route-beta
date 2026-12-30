@@ -12600,6 +12600,60 @@
    "red": "CI on head 1299f1fe, browser-tests shard 7: drive123 A8c FAILED (saved 893 of 897, 4 still unavailable) and A8d FAILED (retry fetched 7, not the 4 deleted entries)",
    "green": "drive123 full run locally after the stubs answer .png URLs with a real 1x1 PNG body (final wrapped form): exit 0, A8 saved 897 of 897 (897 refreshed), A8c completes at 33 s, A8d fetches exactly the 4 deleted entries",
    "issued": "2026-12-29 assess1347-fixes round, codex fix-up"
+  },
+  {
+   "id": "audit-1349",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/repair-acceptance.mjs": "cae3b68473fda56e6aefe4b9b7c6337eccd015b4532b094093a8747a7218c4d4",
+    "parts/app1.js": "ef738e031be7b6a45e534b033bc80d00bada115f33c77d3b9664d656f92c60bf",
+    "parts/app3.js": "bccb1030b1aa30589e492d53e6ac8cceeb5805db843a5d48d22f30f3d9f6bd7f",
+    "parts/create-packs.js": "d2449436457ee13b7201d8475e162d61c3b4e5bbb3290bf889869ef785c04a56"
+   },
+   "mutation": "Test each change before its correction on the 1.348 baseline or its preceding scoped commit.",
+   "red": "G1.8 counted 69.35 m, G1.6 and G1.9 lost sparse distance, R1.34 missed a background update, R1.35 and R1.36 lost the oldest retirement, P1.1 and P1.9 retained the pending photo.",
+   "green": "73 repair acceptance tests passed including the added negative and positive controls.",
+   "issued": "2026-12-29"
+  },
+  {
+   "id": "pr389-gps-stopped-bridge-mutation",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/repair-acceptance.mjs": "8481ee0db82497312ac345ebf2ac5172ae2480d2e5cae8dba278186b605d03ea",
+    "parts/app3.js": "15bdb4e9247be6f2b370ef565269571fd69914d0c79d26af3c1cc0a6374391e1"
+   },
+   "mutation": "Drop the stopped gate from the corroborated-leg bridge in parts/app3.js: 'const through = !stillFix && startAtCand' becomes 'const through = startAtCand' (the PR #389 head ea7f47ba shape, before this fix).",
+   "red": "G1.10 fails: 'stationary drift through the bridge prices nothing, got 10.686719999911816' - observed on the unmodified PR head (suite 73/74, G1.10 the only failure) and again under the mutation applied to the fixed tree.",
+   "green": "Fixed tree: node --test route-identity + session-integrity + device-audit + repair-acceptance = 106/106 pass; G1.10 records exactly 0 m and the genuine-travel controls (G1.6 full-trajectory band, G1.9 sparse grid) still record in full.",
+   "issued": "2026-12-30"
+  },
+  {
+   "id": "pr389-gpspackage-stillfix-extraction",
+   "check": "tests/browser/selftest-gps-package.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/selftest-gps-package.mjs": "d9d17cc6459125f3b79928be96d307da75796d31c873be3a8292e67d6893d179",
+    "parts/app3.js": "15bdb4e9247be6f2b370ef565269571fd69914d0c79d26af3c1cc0a6374391e1"
+   },
+   "mutation": "In parts/app3.js, neuter the recording block's stopped gate: 'if (!stillFix) {' becomes 'if (true) {'.",
+   "red": "selftest-gps-package fails S2, S3, S4, S5 and S6 (18 pass, 5 fail): a stopped fix records a point and banks distance the guard exists to refuse.",
+   "green": "Fixed tree: selftest-gps-package 23 pass, 0 fail. The harness extracts the shipped stillFix declaration verbatim (hoisted above the boundary block by the PR #389 bridge fix) plus the shipped recording block from its filter comment, and runs both over stub state.",
+   "issued": "2026-12-30"
+  },
+  {
+   "id": "pr389-gps-stopped-bridge-mutation-r2",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/repair-acceptance.mjs": "b577178280c88cb9cae8a91b1fb67652600e3cec129bc91af950a35a370db63e",
+    "parts/app3.js": "15bdb4e9247be6f2b370ef565269571fd69914d0c79d26af3c1cc0a6374391e1"
+   },
+   "mutation": "Drop the stopped gate from the corroborated-leg bridge in parts/app3.js: 'const through = !stillFix && startAtCand' becomes 'const through = startAtCand' (the PR #389 head ea7f47ba shape, before this fix).",
+   "red": "G1.10 fails: 'stationary drift through the bridge prices nothing, got 10.686719999911816' - observed on the unmodified PR head (suite 73/74, G1.10 the only failure) and again under the mutation applied to the fixed tree.",
+   "green": "Fixed tree: node --test route-identity + session-integrity + device-audit + repair-acceptance = 106/106 pass; G1.10 records exactly 0 m and the genuine-travel controls (G1.6 full-trajectory band, G1.9 sparse grid) still record in full. (r2: re-issued after a comment-only edit to the check file on Codex's review.)",
+   "issued": "2026-12-30"
   }
  ]
 }

@@ -197,6 +197,16 @@
   clip axis factory), and seven CSS rule pairs ride grouped
   selectors. No behaviour change.
 
+## Beta 1.349 — 2026-12-29
+
+- Keep continuous GPS legs when successive sparse readings agree
+  on speed and direction. A duplicate time inside the accuracy
+  envelope no longer moves the recording filter.
+- Detect coverage changes even when both tabs save in the background.
+  Keep older route generations retired after another deletion.
+- Keep pending photo removals out of later note saves.
+- Plus 0 maintenance PRs since Beta 1.348.
+
 ## Beta 1.348 — 2026-12-29
 
 - Fix round for the six confirmed findings of the 1.347

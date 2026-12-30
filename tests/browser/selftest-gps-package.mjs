@@ -132,10 +132,11 @@ const herr = (z) => Math.abs(((((headFactory.get() - z + 180) % 360) + 360) % 36
 // it in-scope over the same stub locals - the proof still runs shipped code
 // (the owner itself, not a stub of it); "persists" counts the LS.rundist
 // writes the shipped bank lands in the stub store.
-const blkStart = app3.indexOf('const stillFix = typeof speed');
+const stillDecl = app3.slice(app3.indexOf('const stillFix = typeof speed'), app3.indexOf(';', app3.indexOf('const stillFix = typeof speed')) + 1);
+const blkStart = app3.indexOf('// the recording filter is fed only by committed fixes');
 const blkEnd = app3.indexOf('coverFix(rec.est);') + 'coverFix(rec.est);'.length;
-if (blkStart < 0 || blkEnd <= blkStart) throw new Error('trail block not found');
-const trailBlock = app3.slice(blkStart, blkEnd);
+if (blkStart < 0 || blkEnd <= blkStart || !stillDecl.startsWith('const stillFix')) throw new Error('trail block not found');
+const trailBlock = stillDecl + '\n' + app3.slice(blkStart, blkEnd);
 // Beta 1.347: the block records through the recording filter, so the harness composes it too
 const kfSrc = app3.slice(app3.indexOf('const KF_Q ='), app3.indexOf('function kfUpdate('));
 if (kfSrc.length < 100) throw new Error('kf block not found');

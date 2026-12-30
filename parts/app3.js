@@ -1041,7 +1041,11 @@ async function deleteLivePhoto(n, id) { // the durable op record lands first: af
     saveAllWarned() /* write-safe: the delete is already reported as not saved; memory holds the reference and the next landed save re-persists it */;
     // the report judges the stored record as recovery will: reference gone, the delete completes on reload
     const persisted = op.route ? photoOpRefPersisted(op.route, rawRead(routeKeys(op.route).notes), op) : null;
-    if (persisted === false) showBanner('Delete pending', 'The photo will be removed on reload');
+    if (persisted === false) {
+      // Recovery may reclaim the image in another tab before this editor saves again.
+      if (arr.length) notes[n] = arr; else delete notes[n];
+      showBanner('Delete pending', 'The photo will be removed on reload');
+    }
     else showBanner('Delete not saved');
     return; // the op stays pending on purpose: whichever way the persisted reference settles, startup recovery finishes the story consistently
   }
@@ -1789,12 +1793,22 @@ const GPS_JUMP_M = 75;
 const GPS_CONFIRM_MS = 1000; // a confirming fix must be measured at least this long after the candidate: one measurement delivered twice confirms nothing
 const GPS_GAP_MS = 10000; // a far fix measured this long after the last one is a reacquisition, not travel: it must confirm like one
 const GPS_SPEED_MPS = 30; // faster than any real travel between fixes: a farther leg in less time is a jump, not a drive
-let recCand = /** @type {{ll:number[], stamp:number, acc:number}|null} */ (null); // a displaced position awaiting independent confirmation: it earns nothing until a later fix agrees with it
+let recCand = /** @type {{ll:number[], stamp:number, acc:number, sparseAt?:number}|null} */ (null); // unconfirmed position, plus callback time for a possible continuous leg
+let sparseFrom = /** @type {{ll:number[], stamp:number}|null} */ (null);
+/** @param {number[]} a @param {number[]} b @param {number[]} c @param {number} first @param {number} second @param {number} tolerance */
+function continuesLeg(a, b, c, first, second, tolerance) {
+  if (first <= 0 || second < GPS_CONFIRM_MS || second >= GPS_GAP_MS) return false;
+  const next = distM(b, c);
+  if (next <= tolerance || next * 1000 > GPS_SPEED_MPS * second) return false;
+  const scale = second / first;
+  const expected = [b[0] + (b[0] - a[0]) * scale, b[1] + (b[1] - a[1]) * scale];
+  return distM(expected, c) <= tolerance;
+}
 let gpsRunSeen = 0; // the run the anchor and pending evidence belong to: a different run lapses both at its first fix
 let recUnc = false; // uncertainty from a weak fix or suspect leg: while it stands, displacement must prove itself
 let lastGoodAcc = 0; // the committed anchor's reported accuracy: the return envelope reads both fixes' accuracy, not one
 /** @returns {void} */
-function gpsRecReset() { recCand = null; recUnc = false; kfRec = null; } // pending evidence belongs to one run on one route: boundaries clear it whole
+function gpsRecReset() { sparseFrom = null; recCand = null; recUnc = false; kfRec = null; } // pending evidence belongs to one run on one route: boundaries clear it whole
 let lastGoodTs = 0; // the last trusted fix's MEASUREMENT stamp: protection derives from measurement time, never from callback or display timers
 const KF_Q = 0.5; // process noise: how much real acceleration to expect between fixes
 /** @param {number} z @param {KfAxis} ax @param {number} dt @param {number} R @returns {void} */
@@ -2203,10 +2217,12 @@ function acceptFix(pos) {
   if (typeof pos.timestamp === 'number' && lastFixTs && pos.timestamp < lastFixTs) return;
   const stamp = Number.isFinite(pos.timestamp) ? pos.timestamp : now; // the fix's own measurement time: every protection judgement below reads it, never the delivery clock
   const recording = runStart && gpsFromRun;
-  if (!recording) { recCand = null; recUnc = false; } // pending evidence belongs to a run: outside one it lapses, never into the next
+  if (!recording) { sparseFrom = null; recCand = null; recUnc = false; } // pending evidence belongs to a run: outside one it lapses, never into the next
   if (recording && gpsRunSeen !== runStart) { gpsRecReset(); lastGood = null; gpsRunSeen = runStart; } // a new run starts clean: the old run's anchor and pending evidence judge nothing in it
   if (acc > GPS_ACCURACY_M && recording) { // a weak fix raises uncertainty even when the display suppression below drops it: the doubt is real either way
     if (RUNDIST.cur.run !== runStart) RUNDIST.adopt();
+    sparseFrom = null;
+    if (recCand) delete recCand.sparseAt;
     recUnc = true;
   }
   if (acc > GPS_ACCURACY_M && lastGood && now - lastGood.at < 10000) return;
@@ -2228,7 +2244,10 @@ function acceptFix(pos) {
         const envelope = acc + lastGoodAcc; // a fix inside both accuracies of the anchor is the anchor, not travel
         /** @returns {void} */
         const commit = () => { lastGood = { ll, at: now }; lastGoodTs = stamp; lastGoodAcc = acc; };
-        if (recCand) {
+        const prior = sparseFrom;
+        sparseFrom = null;
+        if (dtA <= 0 && dA <= envelope) pending = true; // duplicate uncertainty cannot advance the anchor or recording filter
+        else if (recCand) {
           if (dA <= envelope) { recCand = null; recUnc = false; commit(); } // a return to the anchor cancels the excursion: nothing it touched is recorded
           else if (stamp <= recCand.stamp) pending = true; // a duplicate or backward stamp confirms nothing and replaces nothing
           else if (stamp - recCand.stamp > 10000) { recCand = { ll, stamp, acc }; pending = true; } // a stale candidate is replaced, still unproven
@@ -2239,12 +2258,19 @@ function acceptFix(pos) {
         }
         else if (dA <= envelope) {
           if (recUnc && dA > COV_RADIUS_M) recLL = lastGood.ll; // under doubt a far in-envelope fix records the anchor's position, unpriced
-          if (dtA > 0) { recUnc = false; commit(); }
-          else { lastGood = { ll, at: now }; lastGoodAcc = acc; } // a stale-stamped fix at the anchor confirms the position; it never rewinds the measurement clock
+          recUnc = false; commit();
+        }
+        else if (prior && !recUnc && continuesLeg(prior.ll, lastGood.ll, ll, lastGoodTs - prior.stamp, dtA, envelope)) {
+          sparseFrom = { ll: lastGood.ll, stamp: lastGoodTs };
+          commit();
         }
         else if (recUnc || dtA <= 0 || (dtA > GPS_GAP_MS / 2 && dA <= GPS_JUMP_M) || (dtA >= GPS_CONFIRM_MS && dA * 1000 > GPS_SPEED_MPS * dtA)
           || (dtA < GPS_CONFIRM_MS && dA > GPS_SPEED_MPS * GPS_CONFIRM_MS / 1000 + envelope) || (dtA >= GPS_GAP_MS && dA > envelope)) {
-          recCand = { ll, stamp, acc }; recUnc = true; pending = true; } // displacement under doubt, at impossible speed, beyond a second's plausible travel, or across a gap must prove itself
+          recCand = { ll, stamp, acc };
+          if (!recUnc && dtA > GPS_GAP_MS / 2 && dtA < GPS_GAP_MS && dA * 1000 <= GPS_SPEED_MPS * dtA) recCand.sparseAt = now;
+          recUnc = true;
+          pending = true;
+        }
         else commit();
       }
     }
@@ -2281,6 +2307,8 @@ function acceptFix(pos) {
   if (inB) offRouteArmed = true;
   // route data is recorded ONLY by a clean's GPS - the Locate view-only watch never writes trail or coverage
   if (runStart && gpsFromRun && acc <= GPS_ACCURACY_M && !pending) {
+    // a stopped fix records nothing; coverage still runs, and the next fix measures from the last recorded point
+    const stillFix = typeof speed === 'number' && speed >= 0 && speed < GPS_STILL_MPS;
     if (boundary && recCand) {
       // The boundary sits at the candidate's own second: the confirmed candidate opens the new segment as its first point.
       const cand = recCand;
@@ -2288,17 +2316,23 @@ function acceptFix(pos) {
       let sec = Math.floor(cand.stamp / 1000), startAtCand = true;
       if (taken(sec)) { sec = Math.floor(now / 1000); startAtCand = false; } // the candidate's second is already recorded: the segment opens at the confirming fix instead
       if (taken(sec)) { recCand = { ll, stamp, acc }; return; } // both seconds taken: the confirming fix becomes the new candidate
-      if (!saveSess(sec).ok) return; // the candidate stays uncommitted on a failed save: the next agreeing fix retries the boundary whole
-      recCand = null; recUnc = false; kfRec = null;
+      // Two aligned, independently timed legs distinguish continuous sparse travel from an unobserved relocation.
+      const through = !stillFix && startAtCand && cand.sparseAt !== undefined && lastGood &&
+        continuesLeg(lastGood.ll, cand.ll, ll, cand.stamp - lastGoodTs, stamp - cand.stamp, cand.acc + acc);
+      if (through) sparseFrom = { ll: cand.ll, stamp: cand.stamp };
+      else {
+        if (!saveSess(sec).ok) return; // leave the candidate pending until the boundary is durable
+        kfRec = null;
+      }
+      recCand = null; recUnc = false;
       lastGood = { ll, at: now }; lastGoodTs = stamp; lastGoodAcc = acc; // the deferred commit: the anchor moves only with the saved boundary behind it
       if (startAtCand) {
-        const crec = kfStep(null, cand.ll, cand.acc, cand.stamp); kfRec = crec.st; // the filter re-seeds at the candidate: its point is the measured position, never a blend
+        const crec = kfStep(kfRec, cand.ll, cand.acc, cand.sparseAt ?? cand.stamp);
+        kfRec = crec.st;
         const cPt = /** @type {TrailPoint} */ ([+crec.est[0].toFixed(6), +crec.est[1].toFixed(6), sec]);
         RUNDIST.record(cPt); trail.push(cPt); markDirty('trail'); coverFix(crec.est);
       }
     }
-    // a stopped fix records nothing; coverage still runs, and the next fix measures from the last recorded point
-    const stillFix = typeof speed === 'number' && speed >= 0 && speed < GPS_STILL_MPS;
     // the recording filter is fed only by committed fixes: every recording consumer reads the same accepted decision
     const rec = kfStep(kfRec, recLL, acc, now); kfRec = rec.st;
     if (!stillFix) {

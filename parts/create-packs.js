@@ -116,7 +116,15 @@ function instRegNote(id, gen) { // a verified replacement announces itself here 
 /** @param {string} id @param {string} gen @returns {void} */
 function instTombNote(id, gen) { // a verified delete retires its generation here; stale writers cannot repopulate the slot
   if (!id) return;
-  lsSet(INSTOMB_PREFIX + id, gen || 'legacy') /* write-safe: a lost note only weakens the fence back to the witness checks */; }
+  const previous = instTombGen(id);
+  if (previous !== null && previous !== gen && !lsSet(retiredKey(id, previous), '1')) {
+    lsSet(retiredKey(id, gen), '1') /* write-safe: retain the prior fence if the archive cannot grow */;
+    return;
+  }
+  lsSet(INSTOMB_PREFIX + id, gen || 'legacy') /* write-safe: keep the prior marker if storage fails */;
+}
+/** @param {string} id @param {string} gen @returns {string} */
+function retiredKey(id, gen) { return 'snowroute.v2.retired.' + JSON.stringify([id, gen]); }
 /** @param {string} id @returns {string|null} */
 function instTombGen(id) { const v = lsGet(INSTOMB_PREFIX + id); return v === null ? null : (v === 'legacy' ? '' : v); }
 /** @param {string} id @returns {void} */
@@ -133,6 +141,7 @@ function activeInstanceStale() { // the loaded route's stored instance no longer
   const reg = instReg()[id];
   if (typeof reg === 'string' && reg !== sessionRouteGen) return true; // a replacement registered synchronously: stale in the same tick it landed, before any async store read could notice
   const tomb = instTombGen(id);
+  if (lsGet(retiredKey(id, sessionRouteGen)) === '1') return true;
   if (tomb !== null && tomb === sessionRouteGen) return true; // this session's instance was deleted: nothing it buffers may repopulate the wiped slot
   const row = ROUTE_PACKS.find(idEq(id));
   if (row && row !== activeRoute && packInstanceDiffers(id, activeRoute, row)) return true;

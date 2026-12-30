@@ -20351,6 +20351,162 @@
     "parts/create-packs.js": "1d0f266849b4fde19f23ee6640d09870c88320871afa8abb5db55977f9f27fd7"
    },
    "issued": "2026-12-29 assess1347-fixes round, codex fix-up"
+  },
+  {
+   "id": "audit-1349",
+   "kind": "cut",
+   "surface": "GPS recording, route ownership, coverage and live photo recovery",
+   "cut": "Replace unconditional segment breaks and obsolete write assumptions with evidence from the current measurements and storage",
+   "changed": [
+    "parts/app1.js",
+    "parts/app3.js",
+    "parts/create-packs.js",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "behaviour": "Stationary displacement earns neither distance nor side credit",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "G1.1 a stationary bounce below the jump threshold earns no d",
+     "observes": "G1.1 in the repair acceptance suite checks the observable state."
+    },
+    {
+     "behaviour": "Genuine slow motion, turns and post-gap motion still count",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "G1.3 trace families: slow plowing, stop-and-go, turning, gap",
+     "observes": "G1.3 in the repair acceptance suite checks the observable state."
+    },
+    {
+     "behaviour": "A wide envelope cannot admit a duplicate timestamp",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "G1.8 duplicate measurements inside a wide accuracy envelope ",
+     "observes": "G1.8 in the repair acceptance suite checks the observable state."
+    },
+    {
+     "behaviour": "Regular travel at sparse cadence retains distance without segment breaks",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "G1.9 steady travel keeps full distance across sparse samplin",
+     "observes": "G1.9 in the repair acceptance suite checks the observable state."
+    },
+    {
+     "behaviour": "Foreign coverage survives both background and primary writes",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "R1.34 the background flush takes the same board decision as a",
+     "observes": "R1.34 in the repair acceptance suite checks the observable state."
+    },
+    {
+     "behaviour": "Deletion leaves the next live instance writable",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "R1.35 a verified delete retires its generation: the stale ses",
+     "observes": "R1.35 in the repair acceptance suite checks the observable state."
+    },
+    {
+     "behaviour": "Earlier route generations stay retired through a second deletion",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "R1.36 both retired user route generations stay fenced after d",
+     "observes": "R1.36 in the repair acceptance suite checks the observable state."
+    },
+    {
+     "behaviour": "Recovery reconciles the pending delete and removes unowned bytes once",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "P1.1 the double fault reconciles at restart: persisted refer",
+     "observes": "P1.1 in the repair acceptance suite checks the observable state."
+    },
+    {
+     "behaviour": "Later notes exclude removed photos, single failures retain their references",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "P1.9 the double-fault delete reports pending, not unsaved: t",
+     "observes": "P1.9 in the repair acceptance suite checks the observable state."
+    }
+   ],
+   "files": {
+    "parts/app1.js": "ef738e031be7b6a45e534b033bc80d00bada115f33c77d3b9664d656f92c60bf",
+    "parts/app3.js": "bccb1030b1aa30589e492d53e6ac8cceeb5805db843a5d48d22f30f3d9f6bd7f",
+    "parts/create-packs.js": "d2449436457ee13b7201d8475e162d61c3b4e5bbb3290bf889869ef785c04a56",
+    "parts/whatsnew.js": "3d87a69a3a576be68bad832227f171d127291fd0435bd306d4b41c0680cc8cdc"
+   },
+   "issued": "2026-12-29"
+  },
+  {
+   "id": "audit-1349-bridge-fix",
+   "kind": "cut",
+   "surface": "GPS recording, route ownership, coverage and live photo recovery",
+   "cut": "Replace unconditional segment breaks and obsolete write assumptions with evidence from the current measurements and storage; the corroborated-leg bridge is gated on the stopped-fix predicate",
+   "changed": [
+    "parts/app1.js",
+    "parts/app3.js",
+    "parts/create-packs.js",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "behaviour": "Stationary displacement earns neither distance nor side credit",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "G1.1 a stationary bounce below the jump threshold earns no d",
+     "observes": "G1.1 in the repair acceptance suite checks the observable state."
+    },
+    {
+     "behaviour": "Genuine slow motion, turns and post-gap motion still count",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "G1.3 trace families: slow plowing, stop-and-go, turning, gap",
+     "observes": "G1.3 in the repair acceptance suite checks the observable state."
+    },
+    {
+     "behaviour": "A wide envelope cannot admit a duplicate timestamp",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "G1.8 duplicate measurements inside a wide accuracy envelope ",
+     "observes": "G1.8 in the repair acceptance suite checks the observable state."
+    },
+    {
+     "behaviour": "Regular travel at sparse cadence retains distance without segment breaks",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "G1.9 steady travel keeps full distance across sparse samplin",
+     "observes": "G1.9 in the repair acceptance suite checks the observable state."
+    },
+    {
+     "behaviour": "Foreign coverage survives both background and primary writes",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "R1.34 the background flush takes the same board decision as a",
+     "observes": "R1.34 in the repair acceptance suite checks the observable state."
+    },
+    {
+     "behaviour": "Deletion leaves the next live instance writable",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "R1.35 a verified delete retires its generation: the stale ses",
+     "observes": "R1.35 in the repair acceptance suite checks the observable state."
+    },
+    {
+     "behaviour": "Earlier route generations stay retired through a second deletion",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "R1.36 both retired user route generations stay fenced after d",
+     "observes": "R1.36 in the repair acceptance suite checks the observable state."
+    },
+    {
+     "behaviour": "Recovery reconciles the pending delete and removes unowned bytes once",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "P1.1 the double fault reconciles at restart: persisted refer",
+     "observes": "P1.1 in the repair acceptance suite checks the observable state."
+    },
+    {
+     "behaviour": "Later notes exclude removed photos, single failures retain their references",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "P1.9 the double-fault delete reports pending, not unsaved: t",
+     "observes": "P1.9 in the repair acceptance suite checks the observable state."
+    },
+    {
+     "behaviour": "A stopped device earns nothing through the corroborated-leg bridge",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "G1.10 a stopped device earns nothing through the corroborated-leg bridge",
+     "observes": "G1.10 in the repair acceptance suite checks the observable state."
+    }
+   ],
+   "files": {
+    "parts/app1.js": "ef738e031be7b6a45e534b033bc80d00bada115f33c77d3b9664d656f92c60bf",
+    "parts/app3.js": "15bdb4e9247be6f2b370ef565269571fd69914d0c79d26af3c1cc0a6374391e1",
+    "parts/create-packs.js": "d2449436457ee13b7201d8475e162d61c3b4e5bbb3290bf889869ef785c04a56",
+    "parts/whatsnew.js": "3d87a69a3a576be68bad832227f171d127291fd0435bd306d4b41c0680cc8cdc"
+   },
+   "issued": "2026-12-30"
   }
  ]
 }

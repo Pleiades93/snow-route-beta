@@ -17,7 +17,7 @@
   "totals": {
     "expressions": 28,
     "member": 31,
-    "storage": 67,
+    "storage": 69,
     "idb": 2,
     "byFile": {
       "app1.js": {
@@ -916,6 +916,20 @@
       "name": "storage:INSTOMB_PREFIX",
       "owner": "app1.js",
       "occ": 1
+    },
+    {
+      "file": "create-packs.js",
+      "fn": "instTombNote",
+      "name": "storage:retiredKey(...)",
+      "owner": "app1.js",
+      "occ": 1
+    },
+    {
+      "file": "create-packs.js",
+      "fn": "instTombNote",
+      "name": "storage:retiredKey(...)",
+      "owner": "app1.js",
+      "occ": 2
     },
     {
       "file": "create-packs.js",
