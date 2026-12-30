@@ -1041,7 +1041,11 @@ async function deleteLivePhoto(n, id) { // the durable op record lands first: af
     saveAllWarned() /* write-safe: the delete is already reported as not saved; memory holds the reference and the next landed save re-persists it */;
     // the report judges the stored record as recovery will: reference gone, the delete completes on reload
     const persisted = op.route ? photoOpRefPersisted(op.route, rawRead(routeKeys(op.route).notes), op) : null;
-    if (persisted === false) showBanner('Delete pending', 'The photo will be removed on reload');
+    if (persisted === false) {
+      // Recovery may reclaim the image in another tab before this editor saves again.
+      if (arr.length) notes[n] = arr; else delete notes[n];
+      showBanner('Delete pending', 'The photo will be removed on reload');
+    }
     else showBanner('Delete not saved');
     return; // the op stays pending on purpose: whichever way the persisted reference settles, startup recovery finishes the story consistently
   }

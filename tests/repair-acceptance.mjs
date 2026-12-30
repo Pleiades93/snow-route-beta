@@ -906,7 +906,7 @@ test('P1.1 the double fault reconciles at restart: persisted reference, file and
     return false;
   });
   await w.del('Main St', 'p1');
-  assert.equal(w.getNotes()['Main St'].some(f => f.id === 'p1'), true, 'in memory the delete was refused, as reported');
+  assert.equal(w.getNotes()['Main St'], undefined, 'the pending removal stays out of subsequent note saves');
   assert.equal(persistedRef(shared, LS), false, 'the persisted reference is already gone: the outcome is undecided without a durable record');
   assert.equal(shared.photoStore.has('p1'), true, 'the file is still present before recovery');
   const ops = JSON.parse(shared.slots.get('snowroute.v2.photoops') || '[]');
@@ -1777,6 +1777,12 @@ test('P1.9 the double-fault delete reports pending, not unsaved: the banner agre
     return false;
   });
   await dbl.w.del('Main St', 'p1');
+  const recovered = makePhotosWorld(dbl.shared, () => false);
+  await recovered.recover();
+  await recovered.reclaim();
+  assert.equal(dbl.shared.photoStore.has('p1'), false);
+  const next = [...(dbl.w.getNotes()['Main St'] || []), { k: 'note', text: 'after recovery' }];
+  assert.deepEqual(next, [{ k: 'note', text: 'after recovery' }], 'the old page cannot reattach the removed photo');
   const heads = dbl.shared.banners.map(b => b[0]);
   assert.ok(heads.includes('Delete pending'), 'the double fault is reported as pending: ' + JSON.stringify(heads));
   assert.ok(!heads.includes('Delete not saved'), 'the report never claims unsaved for a delete recovery will complete');
