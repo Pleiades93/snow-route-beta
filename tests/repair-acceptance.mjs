@@ -1735,7 +1735,7 @@ test('G1.6 the half-gap line: a sub-jump bounce after more than half the gap mus
   assert.ok(supra.meters > 90, 'a supra-jump displacement after a sub-gap silence prices on plausibility (accepted boundary), got ' + supra.meters);
   const L40 = 40 / 111317; // genuine sparse travel: 40 m legs every 6 s, continuing in one direction
   const drive = gpsRun([START, [6000, 44 + L40, 5], [12000, 44 + 2 * L40, 5], [18000, 44 + 3 * L40, 5]], 44 + 3 * L40);
-  assert.ok(drive.meters > 25 && drive.meters < 60, 'the confirmed leg of sparse genuine travel records, got ' + drive.meters);
+  assert.ok(Math.abs(drive.meters - 120) < 2.4, 'all three continuous legs count, got ' + drive.meters);
 });
 
 test('G1.7 a far in-envelope fix under doubt records the anchor, across the accuracy sweep; a small in-envelope move under doubt still prices, and without raised doubt the envelope judgement stands', () => {
@@ -1892,4 +1892,19 @@ test('G1.8 duplicate measurements inside a wide accuracy envelope cannot advance
     assert.equal(side(r), false);
     assert.ok(r.trail.every(p => p[0] === 44));
   }
+});
+
+test('G1.9 steady travel keeps full distance across sparse sampling intervals without artificial segments', () => {
+  for (const dt of [4999, 5000, 5001, 6000, 9999]) for (const step of [20, 40, 70, 80]) {
+    const points = Array.from({length: 11}, (_, i) => [dt * i, 44 + i * step / 111320, 5]);
+    const r = gpsRun(points, 44.01);
+    assert.ok(Math.abs(r.meters - step * 10) < step * 0.2, [dt, step, r.meters].join(' '));
+    assert.equal(r.restored, r.meters);
+    assert.equal(r.trail.length, 11);
+    assert.deepEqual(r.saved, []);
+  }
+  const gap = gpsRun([START, [11000, 44.0004, 5], [17000, 44.0008, 5]], 44.01);
+  assert.equal(gap.saved.length, 1);
+  const weak = gpsRun([START, [4000, 44.0004, 180], [6000, 44.0004, 5], [12000, 44.0008, 5]], 44.01);
+  assert.equal(weak.saved.length, 1);
 });
