@@ -1934,7 +1934,7 @@ test('G1.9 steady travel keeps full distance across sparse sampling intervals wi
 });
 
 test('G1.10 a stopped device earns nothing through the corroborated-leg bridge: aligned wander at reported speed zero prices zero', () => {
-  const L12 = 12 / 111320; // the Codex replay on PR #389: two aligned 12 m displacements, 6 s apart, accuracy 5 m, speed 0
+  const L12 = 12 / 111320; // 12 m of latitude: the staged displacement step
   const r = gpsRun([START, [6000, 44 + L12, 5, 0], [12000, 44 + 2 * L12, 5, 0]], 44.01);
   assert.equal(+r.meters.toFixed(2), 0, 'stationary drift through the bridge prices nothing, got ' + r.meters);
   assert.equal(r.restored, 0, 'the restored distance agrees: nothing was recorded');

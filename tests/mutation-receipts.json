@@ -12641,6 +12641,19 @@
    "red": "selftest-gps-package fails S2, S3, S4, S5 and S6 (18 pass, 5 fail): a stopped fix records a point and banks distance the guard exists to refuse.",
    "green": "Fixed tree: selftest-gps-package 23 pass, 0 fail. The harness extracts the shipped stillFix declaration verbatim (hoisted above the boundary block by the PR #389 bridge fix) plus the shipped recording block from its filter comment, and runs both over stub state.",
    "issued": "2026-12-30"
+  },
+  {
+   "id": "pr389-gps-stopped-bridge-mutation-r2",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/repair-acceptance.mjs": "b577178280c88cb9cae8a91b1fb67652600e3cec129bc91af950a35a370db63e",
+    "parts/app3.js": "15bdb4e9247be6f2b370ef565269571fd69914d0c79d26af3c1cc0a6374391e1"
+   },
+   "mutation": "Drop the stopped gate from the corroborated-leg bridge in parts/app3.js: 'const through = !stillFix && startAtCand' becomes 'const through = startAtCand' (the PR #389 head ea7f47ba shape, before this fix).",
+   "red": "G1.10 fails: 'stationary drift through the bridge prices nothing, got 10.686719999911816' - observed on the unmodified PR head (suite 73/74, G1.10 the only failure) and again under the mutation applied to the fixed tree.",
+   "green": "Fixed tree: node --test route-identity + session-integrity + device-audit + repair-acceptance = 106/106 pass; G1.10 records exactly 0 m and the genuine-travel controls (G1.6 full-trajectory band, G1.9 sparse grid) still record in full. (r2: re-issued after a comment-only edit to the check file on Codex's review.)",
+   "issued": "2026-12-30"
   }
  ]
 }
