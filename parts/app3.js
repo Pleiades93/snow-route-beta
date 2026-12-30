@@ -2317,9 +2317,11 @@ function acceptFix(pos) {
       // Two aligned, independently timed legs distinguish continuous sparse travel from an unobserved relocation.
       const through = startAtCand && cand.sparseAt !== undefined && lastGood &&
         continuesLeg(lastGood.ll, cand.ll, ll, cand.stamp - lastGoodTs, stamp - cand.stamp, cand.acc + acc);
-      if (!through && !saveSess(sec).ok) return;
       if (through) sparseFrom = { ll: cand.ll, stamp: cand.stamp };
-      else kfRec = null;
+      else {
+        if (!saveSess(sec).ok) return; // leave the candidate pending until the boundary is durable
+        kfRec = null;
+      }
       recCand = null; recUnc = false;
       lastGood = { ll, at: now }; lastGoodTs = stamp; lastGoodAcc = acc; // the deferred commit: the anchor moves only with the saved boundary behind it
       if (startAtCand) {

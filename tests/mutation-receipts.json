@@ -12608,7 +12608,7 @@
    "files": {
     "tests/repair-acceptance.mjs": "cae3b68473fda56e6aefe4b9b7c6337eccd015b4532b094093a8747a7218c4d4",
     "parts/app1.js": "ef738e031be7b6a45e534b033bc80d00bada115f33c77d3b9664d656f92c60bf",
-    "parts/app3.js": "ac61efdd736c08c3e83ccab92872da3b46b23fe5054f19910d15b70e1704ae0e",
+    "parts/app3.js": "bccb1030b1aa30589e492d53e6ac8cceeb5805db843a5d48d22f30f3d9f6bd7f",
     "parts/create-packs.js": "d2449436457ee13b7201d8475e162d61c3b4e5bbb3290bf889869ef785c04a56"
    },
    "mutation": "Test each change before its correction on the 1.348 baseline or its preceding scoped commit.",

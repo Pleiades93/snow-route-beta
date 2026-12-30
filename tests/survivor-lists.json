@@ -20421,7 +20421,7 @@
    ],
    "files": {
     "parts/app1.js": "ef738e031be7b6a45e534b033bc80d00bada115f33c77d3b9664d656f92c60bf",
-    "parts/app3.js": "ac61efdd736c08c3e83ccab92872da3b46b23fe5054f19910d15b70e1704ae0e",
+    "parts/app3.js": "bccb1030b1aa30589e492d53e6ac8cceeb5805db843a5d48d22f30f3d9f6bd7f",
     "parts/create-packs.js": "d2449436457ee13b7201d8475e162d61c3b4e5bbb3290bf889869ef785c04a56",
     "parts/whatsnew.js": "3d87a69a3a576be68bad832227f171d127291fd0435bd306d4b41c0680cc8cdc"
    },
