@@ -1720,6 +1720,11 @@ test('R1.35 a verified delete retires its generation: the stale session can neit
   C.captureSlotBase();
   const rc = C.saveAll();
   assert.equal(rc.ok, true, 'the recreated generation saves');
+  await B.remove('north');
+  assert.equal(C.stale(), true);
+  assert.equal(A.stale(), true, 'a second retirement must not unblock the oldest session');
+  A.flushCov();
+  assert.equal(shared.slots.has(rk.cov), false);
 });
 
 test('G1.5 a fix carrying the anchor\'s own stamp never commits at a new position; the same stamp at the anchor, and a later-confirmed relocation, behave as before', () => {
@@ -1920,4 +1925,20 @@ test('G1.9 steady travel keeps full distance across sparse sampling intervals wi
   assert.equal(gap.saved.length, 1);
   const weak = gpsRun([START, [4000, 44.0004, 180], [6000, 44.0004, 5], [12000, 44.0008, 5]], 44.01);
   assert.equal(weak.saved.length, 1);
+});
+
+test('R1.36 both retired user route generations stay fenced after double recreation', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const a = makeRoutesWorld(shared), b = makeRoutesWorld(shared);
+  for (const gen of ['first', 'second']) {
+    const row = { ...structuredClone(OLD_PACK), gen };
+    shared.routes.push(row);
+    shared.db.set(row.id, structuredClone(row));
+    if (gen === 'first') await a.load(row.id);
+    await b.remove(row.id);
+    assert.equal(shared.db.has(row.id), false);
+    assert.equal(a.stale(), true);
+  }
+  a.flushCov();
+  assert.equal(shared.slots.has(a.LS.cov), false);
 });
