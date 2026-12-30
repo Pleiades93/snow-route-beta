@@ -1882,3 +1882,14 @@ test('P1.10 a plain backup referencing a missing photo discloses before restorin
     assert.equal(w.restores[0].length, 3, 'the refusal path keeps the original call shape');
   }
 });
+
+test('G1.8 duplicate measurements inside a wide accuracy envelope cannot advance the recorder', () => {
+  const lat = 44 + 35 / 111320;
+  for (const accuracy of [35, 40, 60]) {
+    const r = gpsRun([START, [12000, lat, accuracy, null, 0], [13000, 44, 5, null, 1000]], lat);
+    assert.equal(r.meters, 0);
+    assert.equal(r.restored, 0);
+    assert.equal(side(r), false);
+    assert.ok(r.trail.every(p => p[0] === 44));
+  }
+});

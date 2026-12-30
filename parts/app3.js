@@ -2228,7 +2228,8 @@ function acceptFix(pos) {
         const envelope = acc + lastGoodAcc; // a fix inside both accuracies of the anchor is the anchor, not travel
         /** @returns {void} */
         const commit = () => { lastGood = { ll, at: now }; lastGoodTs = stamp; lastGoodAcc = acc; };
-        if (recCand) {
+        if (dtA <= 0 && dA <= envelope) pending = true; // duplicate uncertainty cannot advance the anchor or recording filter
+        else if (recCand) {
           if (dA <= envelope) { recCand = null; recUnc = false; commit(); } // a return to the anchor cancels the excursion: nothing it touched is recorded
           else if (stamp <= recCand.stamp) pending = true; // a duplicate or backward stamp confirms nothing and replaces nothing
           else if (stamp - recCand.stamp > 10000) { recCand = { ll, stamp, acc }; pending = true; } // a stale candidate is replaced, still unproven
@@ -2239,8 +2240,7 @@ function acceptFix(pos) {
         }
         else if (dA <= envelope) {
           if (recUnc && dA > COV_RADIUS_M) recLL = lastGood.ll; // under doubt a far in-envelope fix records the anchor's position, unpriced
-          if (dtA > 0) { recUnc = false; commit(); }
-          else { lastGood = { ll, at: now }; lastGoodAcc = acc; } // a stale-stamped fix at the anchor confirms the position; it never rewinds the measurement clock
+          recUnc = false; commit();
         }
         else if (recUnc || dtA <= 0 || (dtA > GPS_GAP_MS / 2 && dA <= GPS_JUMP_M) || (dtA >= GPS_CONFIRM_MS && dA * 1000 > GPS_SPEED_MPS * dtA)
           || (dtA < GPS_CONFIRM_MS && dA > GPS_SPEED_MPS * GPS_CONFIRM_MS / 1000 + envelope) || (dtA >= GPS_GAP_MS && dA > envelope)) {
