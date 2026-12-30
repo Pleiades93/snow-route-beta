@@ -1655,6 +1655,19 @@ test('R1.34 the background flush takes the same board decision as a save: a fore
     A.hook.covSer = '{"a":6}'; // this session's buffered coverage, earned against the pre-change board
     return { shared, rk, board0, A, B };
   };
+  { // Neither background flush increments the primary revision.
+    const { shared, rk, A, B } = mk();
+    shared.slots.set(rk.cov, '{}'); A.captureSlotBase(); B.captureSlotBase();
+    A.hook.covSer = '{"Main St":[0]}';
+    B.hook.covSer = '{"Main St":[1]}';
+    B.flushCov();
+    assert.equal(B.moved(), false);
+    assert.equal(A.moved(), true);
+    A.flushCov();
+    assert.equal(shared.slots.get(rk.cov), B.hook.covSer);
+    assert.equal(A.saveAll().ok, false);
+    assert.equal(shared.slots.get(rk.cov), B.hook.covSer);
+  }
   { // the other tab changed the board: the pagehide flush must not land the stale coverage
     const { shared, rk, board0, A, B } = mk();
     B.hook.boardSer = { ...board0, sides: JSON.stringify({ p: { 'Main St': [0, 0] }, t: {} }), cov: '{}' };

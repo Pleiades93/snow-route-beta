@@ -971,10 +971,16 @@ function slotBoardMoved() { // moved against the acknowledged baseline and again
   return slotUnackedBoard ? boardMovedVs(slotUnackedBoard) : true;
 }
 /** @returns {boolean} */
+function foreignCoverage() {
+  if (!slotBaseBoard) return false;
+  const stored = lsGet(LS.cov);
+  return !boardStrEqual(stored, slotBaseBoard.cov, 'cov') && (!slotUnackedBoard || !boardStrEqual(stored, slotUnackedBoard.cov, 'cov'));
+}
+/** @returns {boolean} */
 function slotRevisionMoved() { // the stored revision no longer matches this session's baseline: a re-pick must reload
   if (!activeRoute) return false;
   const rv = lsGet(LS.rev); // the session's resolved key: writer, baseline and this check all read the same one
-  return (rv === null ? 0 : (+rv || 0)) !== slotRevSeen;
+  return (rv === null ? 0 : (+rv || 0)) !== slotRevSeen || foreignCoverage();
 }
 /** @returns {void} */ function captureSlotBase() { // the conflict baseline, taken where the slot was just read whole
   const rv = lsGet(LS.rev); slotRevSeen = rv === null ? 0 : (+rv || 0); slotUnackedNotes = null; slotUnackedBoard = null;
@@ -993,7 +999,7 @@ function slotRevisionMoved() { // the stored revision no longer matches this ses
   if (activeInstanceStale()) return storeFail('Route changed. Reopen the route', false); // a session whose route instance was replaced writes nothing over the replacement's records
   if (!HIST.current()) return storeFail('History changed. Reopen the route', false);
   const revRaw = lsGet(LS.rev); const storedRev = revRaw === null ? 0 : (+revRaw || 0);
-  if (storedRev !== slotRevSeen) { // written by another session since this one loaded: merge disjoint note edits; refuse concurrent board changes
+  if (storedRev !== slotRevSeen || foreignCoverage()) { // coverage-only writes leave the primary revision unchanged
     const storedNotes = parseJ(lsGet(LS.notes), null);
     const boardMoved = slotBoardMoved();
     const mine = parseJ(serialiseNotes(), {});
