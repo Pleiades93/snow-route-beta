@@ -12600,6 +12600,21 @@
    "red": "CI on head 1299f1fe, browser-tests shard 7: drive123 A8c FAILED (saved 893 of 897, 4 still unavailable) and A8d FAILED (retry fetched 7, not the 4 deleted entries)",
    "green": "drive123 full run locally after the stubs answer .png URLs with a real 1x1 PNG body (final wrapped form): exit 0, A8 saved 897 of 897 (897 refreshed), A8c completes at 33 s, A8d fetches exactly the 4 deleted entries",
    "issued": "2026-12-29 assess1347-fixes round, codex fix-up"
+  },
+  {
+   "id": "audit-1349",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/repair-acceptance.mjs": "cae3b68473fda56e6aefe4b9b7c6337eccd015b4532b094093a8747a7218c4d4",
+    "parts/app1.js": "ef738e031be7b6a45e534b033bc80d00bada115f33c77d3b9664d656f92c60bf",
+    "parts/app3.js": "ac61efdd736c08c3e83ccab92872da3b46b23fe5054f19910d15b70e1704ae0e",
+    "parts/create-packs.js": "d2449436457ee13b7201d8475e162d61c3b4e5bbb3290bf889869ef785c04a56"
+   },
+   "mutation": "Test each change before its correction on the 1.348 baseline or its preceding scoped commit.",
+   "red": "G1.8 counted 69.35 m, G1.6 and G1.9 lost sparse distance, R1.34 missed a background update, R1.35 and R1.36 lost the oldest retirement, P1.1 and P1.9 retained the pending photo.",
+   "green": "73 repair acceptance tests passed including the added negative and positive controls.",
+   "issued": "2026-12-29"
   }
  ]
 }
