@@ -538,8 +538,9 @@ async function deleteRoute(id) { // the pending fence is written and verified be
   deletingRouteIds.add(id);
   try {
     const gen = typeof pack.gen === 'string' ? pack.gen : '';
-    const op = delPendNote(id, gen);
-    if (op === null) { showBanner('Route not deleted', 'It stays in your list'); return; }
+    let op = delPendNote(id, gen);
+    if (op === 'deferred') op = await settlePendConflict(id, gen); // another generation's fence stands: settle it before the flow
+    if (op === null || op === 'deferred') { showBanner('Route not deleted', 'It stays in your list'); return; }
     const outcome = await deleteRouteFlow(id, pack);
     if (outcome === 'done') { // the retirement marker is verified before the fence comes down; unverified, the pending record stays as the fence
       if (instTombGen(id) === gen || lsGet(retiredKey(id, gen)) === '1') delPendClear(id, op);

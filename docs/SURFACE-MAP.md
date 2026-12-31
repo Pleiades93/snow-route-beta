@@ -25,7 +25,12 @@ replacement clears only once the old generation's
 retirement verifies. A deletion that finds a
 replacement standing where it already removed the
 original retires the removed generation before its
-fence clears. No new screens,
+fence clears. A deletion that finds another
+generation's pending record standing settles it first:
+that generation retires through its own retired key
+only once both homes prove it gone, and the deletion
+does not proceed while it still stands in either.
+No new screens,
 layout changes or launch changes.
 
 Repair-guide round (2026-12-30) - Beta 1.350 makes a

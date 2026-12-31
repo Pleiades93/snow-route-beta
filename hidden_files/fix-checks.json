@@ -4,12 +4,12 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "0aef62f8533a7460569afe641b88004af0e50fc8494ff2db1e7fc9bb22b7bffb",
+  "subset_sha256": "206d046fae136ac93b36f254c8ca01b8c48f4049bfe0540ea98027a2575d2678",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "included": 2244
+   "included": 2245
   }
  },
  "checks": [
@@ -20032,8 +20032,8 @@
    "file": "parts/app5.js",
    "fix_id": "repair-guide-deletion-1351",
    "id": "repair-guide-deletion-prepare-first",
-   "fix": "Beta 1.351 (repair guide Commit 3): deleteRoute establishes the verified pending fence before the deletion flow runs, and the fence comes down only against a verified retirement marker or a verified-intact route (suite R1.37-R1.38).",
-   "pattern": "const op = delPendNote(id, gen);",
+   "fix": "Beta 1.351 (Codex round on PR #391): deleteRoute's first act is delPendNote, settling a deferred conflict before deleteRouteFlow runs; the flow only runs with a verified operation id in hand.",
+   "pattern": "let op = delPendNote(id, gen);",
    "type": "grep_present"
   },
   {
@@ -20088,6 +20088,15 @@
    "fix_id": "repair-guide-deletion-1351",
    "id": "repair-guide-deletion-replaced-clear",
    "pattern": "} else if (outcome === 'replaced') {",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-30",
+   "file": "parts/create-packs.js",
+   "fix": "Beta 1.351 (Codex round on PR #391): a pending record naming a generation that still stands in either home is never retired or replaced by another deletion; the stale deletion refuses and the survivor keeps its fence.",
+   "fix_id": "repair-guide-deletion-1351",
+   "id": "repair-guide-deletion-settle-alive",
+   "pattern": "storedGen === cur.gen",
    "type": "grep_present"
   }
  ]

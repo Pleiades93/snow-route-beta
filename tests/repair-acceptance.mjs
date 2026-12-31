@@ -2543,6 +2543,35 @@ test('R1.48 a replacement landing after the verified removal retires the deleted
   assert.equal(shared2.slots.get(TOMB_KEY), 'first', 'the next launch retires the deleted generation');
   assert.equal(shared2.slots.has(DELPEND_KEY), false, 'the next launch clears the record against the retirement');
 });
+test('R1.49 a pending record naming a surviving generation is never retired by another deletion', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const rk = makeRoutesWorld().LS;
+  const A = makeRoutesWorld(shared), E = makeRoutesWorld(shared), C = makeRoutesWorld(shared);
+  const first = { ...structuredClone(OLD_PACK), gen: 'first' };
+  const second = { ...structuredClone(NEW_PACK), gen: 'second' };
+  // the survivor: generation 'second' is stored and live; its own deletion was interrupted after writing its record
+  shared.db.set('north', structuredClone(second));
+  shared.routes.push(structuredClone(second));
+  shared.slots.set(DELPEND_KEY, JSON.stringify({ gen: 'second', op: 'op-interrupted', at: 1 }));
+  await A.load('north');
+  assert.equal(A.getActive().gen, 'second');
+  // the stale picker still holds the older generation's row
+  shared.routes.splice(0, shared.routes.length, structuredClone(first));
+  await E.remove('north'); // the stale tab deletes the older generation: the flow refuses, as it should
+  assert.equal(shared.db.get('north').gen, 'second', 'the survivor definition stands');
+  assert.equal(shared.slots.get('snowroute.v2.retired.' + JSON.stringify(['north', 'second'])) ?? null, null,
+    'the surviving generation is not retired');
+  assert.equal(JSON.parse(shared.slots.get(DELPEND_KEY)).gen, 'second', 'the survivor record stands untouched');
+  // the next launch resolves the interrupted record beside its survivor; the survivor works again
+  await C.init();
+  assert.equal(shared.slots.has(DELPEND_KEY), false, 'the interrupted record clears beside its survivor');
+  const D = makeRoutesWorld(shared); // a fresh session on the survivor route, as the next launch would see it
+  await D.load('north');
+  assert.equal(D.stale(), false, 'the survivor session is not fenced');
+  D.setSessionNotes({ 'Main St': [] });
+  D.captureSlotBase();
+  assert.equal(D.saveAll().ok, true, 'the survivor route stays writable');
+});
 test('R1.43 a pending record fences only its own generation: a replacement session writes while another instance\'s deletion is in flight; an unreadable record fences', async () => {
   const shared = { db: new Map(), slots: new Map(), routes: [] };
   const second = { ...structuredClone(NEW_PACK), gen: 'second' };

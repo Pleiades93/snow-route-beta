@@ -884,15 +884,8 @@
     },
     {
       "file": "create-packs.js",
-      "fn": "delPendNote",
+      "fn": "delPendWrite",
       "name": "storage:DELPEND_PREFIX",
-      "owner": "app1.js",
-      "occ": 1
-    },
-    {
-      "file": "create-packs.js",
-      "fn": "delPendNote",
-      "name": "storage:retiredKey(...)",
       "owner": "app1.js",
       "occ": 1
     },
@@ -944,6 +937,13 @@
       "name": "storage:retiredKey(...)",
       "owner": "app1.js",
       "occ": 2
+    },
+    {
+      "file": "create-packs.js",
+      "fn": "settlePendConflict",
+      "name": "storage:retiredKey(...)",
+      "owner": "app1.js",
+      "occ": 1
     },
     {
       "file": "create-packs.js",

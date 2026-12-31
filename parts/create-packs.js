@@ -136,14 +136,32 @@ function delPendNote(id, gen) { // the fence goes up first: written, then read b
   if (!id) return null;
   const cur = delPendRead(id);
   if (cur === DELPEND_BAD) return null; // an unreadable record may be a generation's only fence: never overwritten blind
-  if (cur && cur.gen !== gen) { // an earlier record may be its generation's only fence: retire that generation durably first
-    const kept = instTombGen(id) === cur.gen || lsGet(retiredKey(id, cur.gen)) === '1';
-    if (!kept && (!lsSet(retiredKey(id, cur.gen), '1') || lsGet(retiredKey(id, cur.gen)) !== '1')) return null;
-  }
+  if (cur && cur.gen !== gen) return 'deferred'; // another generation's fence stands: the wrapper settles it against both homes first
+  return delPendWrite(id, gen);
+}
+/** @param {string} id @param {string} gen @returns {string|null} */
+function delPendWrite(id, gen) { // the record itself, written then read back strictly; the caller has judged any earlier record
   const op = Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
   if (!lsSet(DELPEND_PREFIX + id, JSON.stringify({ gen, op, at: Date.now() }))) return null;
   const back = delPendRead(id);
   return (back && back !== DELPEND_BAD && back.gen === gen && back.op === op) ? op : null;
+}
+/** @param {string} id @param {string} gen @returns {Promise<string|null>} */
+async function settlePendConflict(id, gen) { // another generation's record stands: retire it only once both homes prove that generation is gone
+  const cur = delPendRead(id);
+  if (!cur || cur === DELPEND_BAD) return null;
+  if (cur.gen === gen) return delPendWrite(id, gen);
+  const stored = await upGet(id);
+  if (stored === UP_READ_FAILED) return null;
+  const legacy = readUserPacks();
+  if (legacy === null) return null;
+  const legacyPack = Object.prototype.hasOwnProperty.call(legacy, id) ? legacy[id] : null;
+  const storedGen = stored && typeof stored.gen === 'string' ? stored.gen : '';
+  const legacyGen = legacyPack && typeof legacyPack.gen === 'string' ? legacyPack.gen : '';
+  if ((stored && storedGen === cur.gen) || (legacyPack && legacyGen === cur.gen)) return null; // that generation lives: its fence is not this deletion's to retire or replace
+  const kept = instTombGen(id) === cur.gen || lsGet(retiredKey(id, cur.gen)) === '1';
+  if (!kept && (!lsSet(retiredKey(id, cur.gen), '1') || lsGet(retiredKey(id, cur.gen)) !== '1')) return null;
+  return delPendWrite(id, gen);
 }
 /** @param {string} id @returns {{gen: string, op: string, at: number}|object|null} */
 /** @param {string} id @returns {any} the parsed record, DELPEND_BAD, or null */
