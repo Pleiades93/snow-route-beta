@@ -4,7 +4,7 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "f1309a6b2cd23f65a0c5896b4feb1685e7928ae67146c755cb58c0d4838ce86d",
+  "subset_sha256": "65c574a4ffe97a341fd4caef6a2045c7f2acf13449e7fb91951feae7a2a7a07c",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
@@ -20237,10 +20237,10 @@
   {
    "added": "2026-12-30",
    "file": "parts/app5.js",
-   "fix": "Beta 1.351 (Codex cycle 15 on PR #391): an absent-definition retry that finds residue of the earlier deletion still standing returns 'retain' instead of retiring and clearing the pending record, so the unfinished cleanup stays recovery's to retry at the next launch (case R1.65). Pattern re-pinned in Beta 1.351 cycle 17: the residue read became the shared residueStands helper, now also used by the last-word arms; the absent arm's check is unchanged. Pattern re-pinned in Beta 1.351 cycle 18: the absent arm's guard now also covers the restored-target check (its own probe: repair-guide-deletion-store-arm-recheck); the residue guard is unchanged.",
+   "fix": "Beta 1.351 (Codex cycle 15 on PR #391): an absent-definition retry that finds residue of the earlier deletion still standing returns 'retain' instead of retiring and clearing the pending record, so the unfinished cleanup stays recovery's to retry at the next launch (case R1.65). Pattern re-pinned in Beta 1.351 cycle 17: the residue read became the shared residueStands helper, now also used by the last-word arms; the absent arm's check is unchanged. Pattern re-pinned in Beta 1.351 cycle 18: the absent arm's guard now also covers the restored-target check (its own probe: repair-guide-deletion-store-arm-recheck); the residue guard is unchanged. Pattern re-pinned in Beta 1.351 cycle 19: the recheck became asynchronous when it widened to both homes; the residue guard is unchanged.",
    "fix_id": "repair-guide-deletion-1351",
    "id": "repair-guide-deletion-absent-retry-residue",
-   "pattern": "if (residueStands() || targetRestored()) return 'retain';",
+   "pattern": "if (residueStands() || (await targetRestored())) return 'retain';",
    "type": "grep_present"
   },
   {
@@ -20264,10 +20264,10 @@
   {
    "added": "2026-12-30",
    "file": "parts/app5.js",
-   "fix": "Beta 1.351 (Codex cycle 18 on PR #391): the changed-instance and absent-definition retry arms re-read the legacy home after the store removal (targetRestored) before retiring - a target generation restored into the legacy home during the IndexedDB await, or a home that can no longer be read, keeps the pending record instead of being permanently retired (case R1.68).",
+   "fix": "Beta 1.351 (Codex cycle 18 on PR #391): the changed-instance and absent-definition retry arms re-read the legacy home after the store removal (targetRestored) before retiring - a target generation restored into the legacy home during the IndexedDB await, or a home that can no longer be read, keeps the pending record instead of being permanently retired (case R1.68). Widened in Beta 1.351 cycle 19: the recheck now reads both homes after the picker refresh (a store-side restore during the refresh was missed by the legacy-only check, case R1.69); pattern re-pinned to the awaited call.",
    "fix_id": "repair-guide-deletion-1351",
    "id": "repair-guide-deletion-store-arm-recheck",
-   "pattern": "return targetRestored() ? 'retain' : retireReplaced(true);",
+   "pattern": "return (await targetRestored()) ? 'retain' : retireReplaced(true);",
    "type": "grep_present"
   }
  ]

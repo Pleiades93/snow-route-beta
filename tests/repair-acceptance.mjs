@@ -3022,3 +3022,28 @@ test('R1.68 a target restored into the legacy home during the store removal is n
   assert.equal(shared2.slots.has(TOMB_KEY), false, 'the absent arm writes no retirement over the restored generation either');
   assert.equal(shared2.slots.has(DELPEND_KEY), true, 'the absent arm keeps the pending record over the restored generation');
 });
+
+test('R1.69 a target restored into the store during the picker refresh is never retired: the recheck reads both homes', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const B = makeRoutesWorld(shared); // created before any route stands: its shipped set stays empty
+  const first = { ...structuredClone(OLD_PACK), gen: 'first' };
+  shared.routes.push(structuredClone(first)); // the retrying tab's row; the interrupted deletion already removed the definition and wiped the keys
+  shared.slots.set(DELPEND_KEY, JSON.stringify({ gen: 'first', op: 'op-crash', at: 1 }));
+  B.hook.onGetAll1 = () => { shared.db.set('north', structuredClone(first)); }; // the original is restored into IndexedDB inside the refresh's store read
+  await B.remove('north');
+  assert.equal(shared.slots.has(TOMB_KEY), false, 'no retirement was written over the restored generation');
+  assert.equal(shared.slots.has(DELPEND_KEY), true, 'the pending record stands: the restored generation is unresolved, not deleted');
+  assert.equal(shared.db.get('north').gen, 'first', 'the restored definition is untouched');
+  // the changed-outcome sibling: the store holds a replacement at the removal, the original is restored during the refresh
+  const shared2 = { db: new Map(), slots: new Map(), routes: [] };
+  const B2 = makeRoutesWorld(shared2);
+  const second = { ...structuredClone(NEW_PACK), gen: 'second' };
+  shared2.db.set('north', structuredClone(second));
+  shared2.routes.push(structuredClone(first));
+  shared2.slots.set(DELPEND_KEY, JSON.stringify({ gen: 'first', op: 'op-crash', at: 1 }));
+  B2.hook.onGetAll1 = () => { shared2.db.set('north', structuredClone(first)); };
+  await B2.remove('north');
+  assert.equal(shared2.slots.has(TOMB_KEY), false, 'the changed arm writes no retirement over the restored generation either');
+  assert.equal(shared2.slots.has(DELPEND_KEY), true, 'the changed arm keeps the pending record over the restored generation');
+  assert.equal(shared2.db.get('north').gen, 'first', 'the restored definition is untouched');
+});

@@ -559,10 +559,12 @@ async function deleteRouteFlow(id, pack) { // order is the safety: definition fi
   /** @returns {boolean} */
   // residue of the earlier deletion still stands: its cleanup is recovery's to retry, not a retry's to abandon
   const residueStands = () => { const rkR = routeKeys(id); for (const k of Object.values(rkR)) if (rawRead(k) !== null) return true; return false; };
-  /** @returns {boolean} */
-  // the legacy home is re-read after the store await: a target standing there again keeps the fence
-  const targetRestored = () => { const la = readUserPacks(); if (la === null) return true; if (!Object.prototype.hasOwnProperty.call(la, id)) return false;
-    const lv = normalizePack(la[id], {}); return !packInstanceDiffers(id, pack, lv.ok ? lv.pack : la[id]); };
+  /** @returns {Promise<boolean>} */
+  // both homes are re-read after the refresh await: a target standing in either again keeps the fence
+  const targetRestored = async () => { const la = readUserPacks(); if (la === null) return true;
+    if (Object.prototype.hasOwnProperty.call(la, id)) { const lv = normalizePack(la[id], {}); if (!packInstanceDiffers(id, pack, lv.ok ? lv.pack : la[id])) return true; }
+    const st = await upGet(id); if (st === UP_READ_FAILED) return true; if (!st) return false;
+    return !packInstanceDiffers(id, pack, st); };
   if (SHIPPED_PACK_IDS.has(id)) { // the shipped step (1): the tombstone write, verified before anything is wiped, on the same storage-outcome contract
     const dead = readShippedDeleted(); // strict: a tombstone record that cannot be read is never rewritten blind
     if (dead === null) { showBanner('Route not deleted', 'It stays in your list'); return 'retain'; }
@@ -577,7 +579,7 @@ async function deleteRouteFlow(id, pack) { // order is the safety: definition fi
     if (legacyHas && packInstanceDiffers(id, pack, legacyPack)) { await refreshPickerFromStore(); showBanner('Route not deleted', 'Your list was refreshed from what is saved'); return 'retain'; }
     const del = await upDel(id, pack);
     // the store holds a different instance and the legacy home is empty: the named generation is gone from both homes
-    if (del === 'changed' && !legacyHas) { await refreshPickerFromStore(); showBanner('Route not deleted', 'Your list was refreshed from what is saved'); return targetRestored() ? 'retain' : retireReplaced(true); }
+    if (del === 'changed' && !legacyHas) { await refreshPickerFromStore(); showBanner('Route not deleted', 'Your list was refreshed from what is saved'); return (await targetRestored()) ? 'retain' : retireReplaced(true); }
     if (del === 'changed' || del === 'unverified') { // the stored route disagrees with this row (or the check failed): trust the store, claim nothing
       await refreshPickerFromStore();
       showBanner(del === 'changed' ? 'Route not deleted' : 'Delete not verified', 'Your list was refreshed from what is saved');
@@ -585,7 +587,7 @@ async function deleteRouteFlow(id, pack) { // order is the safety: definition fi
     }
     // neither home holds the record this row claims: nothing vouches for the delete
     if (del === 'absent' && !legacyHas) { await refreshPickerFromStore(); showBanner('Route not deleted', 'Your list was refreshed from what is saved');
-      if (residueStands() || targetRestored()) return 'retain';
+      if (residueStands() || (await targetRestored())) return 'retain';
       return retireReplaced(false); }
     if (del !== 'deleted' && del !== 'absent') { showBanner('Route not deleted', 'It stays in your list'); return 'retain'; } // removal is verified before any wipe: a surviving definition keeps its data and row
     const current = readUserPacks(); // 'absent' with a matching legacy copy lands here: the shadow removal below deletes that copy
