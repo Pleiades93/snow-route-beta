@@ -4,12 +4,12 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "32532fafb95de8eab63b44931c9a5fe67ad464b3c210f9a82eb0afb98473e042",
+  "subset_sha256": "178fe2ebcde3671fe9ee12309263de140c11d0d2c6923e4b0e465dc933d4be07",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "included": 2267
+   "included": 2270
   }
  },
  "checks": [
@@ -20295,6 +20295,33 @@
    "fix_id": "repair-guide-deletion-1351",
    "id": "repair-guide-deletion-survival-derived",
    "pattern": "return retireReplaced(now === 'replacement');",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-31",
+   "file": "parts/app3.js",
+   "fix": "Beta 1.349 (PR #389): a non-advancing in-envelope reading pends instead of entering the candidate confirm/replace logic, so a duplicate measurement inside a wide accuracy envelope cannot advance the recorder or earn coverage credit (suite G1.8).",
+   "fix_id": "pr389-beta-1349",
+   "id": "pr389-gps-duplicate-envelope-pend",
+   "pattern": "if (dtA <= 0 && dA <= envelope) pending = true;",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-31",
+   "file": "parts/app3.js",
+   "fix": "Beta 1.349 (PR #389): a confirmed sparse candidate re-arms the continuity evidence (sparseFrom) instead of saving a segment boundary, so steady travel keeps full distance across sparse sampling intervals without artificial segments (suite G1.9; the through arm is PR #389's continuesLeg corroboration, the corner arm joined it in Beta 1.350).",
+   "fix_id": "pr389-beta-1349",
+   "id": "pr389-gps-sparse-confirmation",
+   "pattern": "if (through || corner) sparseFrom = { ll: cand.ll, stamp: cand.stamp };",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-31",
+   "file": "parts/create-packs.js",
+   "fix": "Beta 1.349 (PR #389): the instance witness treats a session whose generation stands under its retired marker as stale even after a newer generation takes the tombstone, so both retired generations of a twice-recreated route stay fenced (suite R1.36).",
+   "fix_id": "pr389-beta-1349",
+   "id": "pr389-retired-generation-fence",
+   "pattern": "if (lsGet(retiredKey(id, sessionRouteGen)) === '1') return true;",
    "type": "grep_present"
   }
  ]
