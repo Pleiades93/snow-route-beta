@@ -187,7 +187,8 @@ function makeRoutesWorld(shared = {}, opts = {}) {
         add: r => db.has(r.id) ? UP_TX_FAILED : db.set(r.id, r),
         put: r => db.set(r.id, r),
         delete: k => { const r = db.delete(k); if (hook.onStoreDelete) { const h = hook.onStoreDelete; hook.onStoreDelete = null; queueMicrotask(h); } return r; },
-        get: k => { lastKey = k; const r = mode === 'readwrite' ? { result: db.get(k) } : db.get(k); hook.getDone = true; if (hook.onGet) { const h = hook.onGet; hook.onGet = null; h(); } return r; }
+        get: k => { lastKey = k; const r = mode === 'readwrite' ? { result: db.get(k) } : db.get(k); hook.getDone = true; hook.getCount = (hook.getCount || 0) + 1;
+          if (hook.onGet) { const h = hook.onGet; hook.onGet = null; h(); } if (hook.onGetN && hook.getCount === hook.onGetAt) { const h = hook.onGetN; hook.onGetN = null; h(); } return r; }
       };
       const req = f(store);
       if (req && req.onsuccess) {
@@ -2972,4 +2973,28 @@ test('R1.66 retirement from a replacement snapshot is confirmed on a last-word r
   await A.load('north');
   assert.equal(A.getActive().gen, 'first', 'the restored generation loads');
   assert.equal(A.stale(), false, 'the restored survivor is not fenced');
+});
+
+test('R1.67 a final legacy read that fails keeps the cleanup record: the wipe is recovery\'s to retry, not the retirement\'s to abandon', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const rk = makeRoutesWorld().LS;
+  const A = makeRoutesWorld(shared), B = makeRoutesWorld(shared), C = makeRoutesWorld(shared); // created before any route stands
+  const first = { ...structuredClone(OLD_PACK), gen: 'first' };
+  shared.db.set('north', structuredClone(first));
+  shared.routes.push(structuredClone(first));
+  shared.slots.set(rk.notes, JSON.stringify({ 'Main St': [] }));
+  await A.load('north');
+  B.hook.onGetAt = 3; // the flow's third store read is the last-word one (after the removal's check and its verify re-read)
+  B.hook.onGetN = () => { shared.slots.set('snowroute.v2.userpacks', 'not json'); }; // the legacy home turns unreadable inside that read
+  await B.remove('north');
+  assert.equal(shared.db.has('north'), false, 'the definition is deleted');
+  assert.equal(shared.slots.has(TOMB_KEY), false, 'the retirement is not written either: the completion is recovery\'s, whole');
+  assert.equal(shared.slots.has(DELPEND_KEY), true, 'the pending record stands: the wipe never ran');
+  assert.equal(shared.slots.has(rk.notes), true, 'the residue stands for recovery');
+  assert.equal(A.stale(), true, 'the deleted session stays fenced');
+  shared.slots.set('snowroute.v2.userpacks', '{}'); // storage heals
+  await C.init(); // the next launch finishes the retirement and the cleanup, and only then clears the record
+  assert.equal(shared.slots.get(TOMB_KEY), 'first', 'recovery lands the retirement');
+  assert.equal(shared.slots.has(rk.notes), false, 'the retried cleanup removes the residue');
+  assert.equal(shared.slots.has(DELPEND_KEY), false, 'the pending record clears against the completed cleanup');
 });

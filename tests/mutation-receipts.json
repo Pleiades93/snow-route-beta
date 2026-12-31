@@ -13823,6 +13823,32 @@
    "red": "R1.66 fails: 'no retirement marker was written over the restored original'",
    "green": "R1.37-R1.66 pass and the node suites run 145/145 on the fixed tree",
    "issued": "2026-12-30 repair-guide-deletion-1351"
+  },
+  {
+   "id": "repair-guide-deletion-lastword-residue-retain-mutation",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/repair-acceptance.mjs": "5da9a4fbf31a9b5dcc532e60e2a9fef97e8510e647020c4069a54f4ce1aa3410",
+    "parts/app5.js": "8ccda63b4bde2d829793c29a1886a000547ee154151ebd0afb7ba73beb474ba0"
+   },
+   "mutation": "the final-legacy-read arm retires and clears the pending record before the wipe again, abandoning the residue cleanup",
+   "red": "R1.67 fails: 'the retirement is not written either: the completion is recovery's, whole' - the tombstone landed while the residue was abandoned",
+   "green": "R1.37-R1.67 pass and the node suites run 146/146 on the fixed tree",
+   "issued": "2026-12-30 repair-guide-deletion-1351"
+  },
+  {
+   "id": "repair-guide-deletion-lastword-residue-retain-mutation-r2",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/repair-acceptance.mjs": "7771f188e0ef7c8916142b3641314afe1e35ad38fc77dad5c441fdf78daf96d5",
+    "parts/app5.js": "6f8ca16493d7795b9f327986820922703569056e0cd873011e147ea5a611fb7c"
+   },
+   "mutation": "the final-legacy-read arm retires and clears the pending record before the wipe again, abandoning the residue cleanup",
+   "red": "R1.67 fails: 'the retirement is not written either: the completion is recovery's, whole' - the tombstone landed while the residue was abandoned",
+   "green": "R1.37-R1.67 pass and the node suites run 146/146 on the fixed tree",
+   "issued": "2026-12-30 repair-guide-deletion-1351"
   }
  ]
 }

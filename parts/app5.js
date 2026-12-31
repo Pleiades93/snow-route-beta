@@ -556,6 +556,9 @@ async function deleteRouteFlow(id, pack) { // order is the safety: definition fi
   // a generation-less marker names every generation-less instance: while a different one stands, the fence is kept instead
   /** @param {boolean} survivor @returns {string} */
   const retireReplaced = (survivor) => { if (survivor && !(typeof pack.gen === 'string' && pack.gen)) return 'retain'; instTombNote(id, typeof pack.gen === 'string' ? pack.gen : ''); return 'replaced'; };
+  /** @returns {boolean} */
+  // residue of the earlier deletion still stands: its cleanup is recovery's to retry, not a retry's to abandon
+  const residueStands = () => { const rkR = routeKeys(id); for (const k of Object.values(rkR)) if (rawRead(k) !== null) return true; return false; };
   if (SHIPPED_PACK_IDS.has(id)) { // the shipped step (1): the tombstone write, verified before anything is wiped, on the same storage-outcome contract
     const dead = readShippedDeleted(); // strict: a tombstone record that cannot be read is never rewritten blind
     if (dead === null) { showBanner('Route not deleted', 'It stays in your list'); return 'retain'; }
@@ -578,7 +581,7 @@ async function deleteRouteFlow(id, pack) { // order is the safety: definition fi
     }
     // neither home holds the record this row claims: nothing vouches for the delete
     if (del === 'absent' && !legacyHas) { await refreshPickerFromStore(); showBanner('Route not deleted', 'Your list was refreshed from what is saved');
-      const rkA = routeKeys(id); for (const k of Object.values(rkA)) if (rawRead(k) !== null) return 'retain'; // residue of the earlier deletion still stands: its cleanup is recovery's to retry, not this retry's to abandon
+      if (residueStands()) return 'retain';
       return retireReplaced(false); }
     if (del !== 'deleted' && del !== 'absent') { showBanner('Route not deleted', 'It stays in your list'); return 'retain'; } // removal is verified before any wipe: a surviving definition keeps its data and row
     const current = readUserPacks(); // 'absent' with a matching legacy copy lands here: the shadow removal below deletes that copy
@@ -596,14 +599,14 @@ async function deleteRouteFlow(id, pack) { // order is the safety: definition fi
   }
   // the last word before the wipe: a replacement landed in any window of this delete survives whole
   const legacyNow = readUserPacks();
-  if (legacyNow === null) { await refreshPickerFromStore(); showBanner('Route not deleted', 'Your list was refreshed from what is saved'); return retireReplaced(false); }
+  if (legacyNow === null) { await refreshPickerFromStore(); showBanner('Route not deleted', 'Your list was refreshed from what is saved'); return residueStands() ? 'retain' : retireReplaced(false); }
   let shadowDiffers = false;
   if (Object.prototype.hasOwnProperty.call(legacyNow, id)) { const v = normalizePack(legacyNow[id], {}); shadowDiffers = packInstanceDiffers(id, pack, v.ok ? v.pack : legacyNow[id]); }
   const storedNow = SHIPPED_PACK_IDS.has(id) ? null : await upGet(id);
   if (storedNow === UP_READ_FAILED) { await refreshPickerFromStore(); showBanner('Delete not verified', 'Your list was refreshed from what is saved'); return 'retain'; }
   if (shadowDiffers || (storedNow && packInstanceDiffers(id, pack, storedNow))) { await refreshPickerFromStore(); showBanner('Route not deleted', 'A newer copy of this route was saved'); return retireReplaced(true); }
   const legacyFinal = readUserPacks(); // the legacy home is re-read AFTER the store await, and no await stands between this read and the wipe
-  if (legacyFinal === null) { await refreshPickerFromStore(); showBanner('Route not deleted', 'Your list was refreshed from what is saved'); return retireReplaced(false); }
+  if (legacyFinal === null) { await refreshPickerFromStore(); showBanner('Route not deleted', 'Your list was refreshed from what is saved'); return residueStands() ? 'retain' : retireReplaced(false); }
   if (Object.prototype.hasOwnProperty.call(legacyFinal, id)) { const v = normalizePack(legacyFinal[id], {});
     if (packInstanceDiffers(id, pack, v.ok ? v.pack : legacyFinal[id])) { await refreshPickerFromStore(); showBanner('Route not deleted', 'A newer copy of this route was saved'); return retireReplaced(true); } }
   delete userPackCache[id]; // the backup picture joins the commit

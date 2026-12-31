@@ -71,7 +71,8 @@ retirement and the slot wipe both verify;
 an unverified wipe keeps it, and the next
 launch retries the cleanup - and a retry
 that finds the cleanup unfinished keeps
-the record for that same retry.
+the record for that same retry, as does a
+last-word read that fails before the wipe.
 No new screens,
 layout changes or launch changes.
 

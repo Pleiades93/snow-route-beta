@@ -4,12 +4,12 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "3a0ef289636b5ffb185c1a4666d2c1eae0714569bfb64097328754fa3773a938",
+  "subset_sha256": "345f9e723eae2064a1994308c4b11d8829a3d48948616db694b8605cd81b1dfd",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "included": 2262
+   "included": 2263
   }
  },
  "checks": [
@@ -20237,10 +20237,10 @@
   {
    "added": "2026-12-30",
    "file": "parts/app5.js",
-   "fix": "Beta 1.351 (Codex cycle 15 on PR #391): an absent-definition retry that finds residue of the earlier deletion still standing returns 'retain' instead of retiring and clearing the pending record, so the unfinished cleanup stays recovery's to retry at the next launch (case R1.65).",
+   "fix": "Beta 1.351 (Codex cycle 15 on PR #391): an absent-definition retry that finds residue of the earlier deletion still standing returns 'retain' instead of retiring and clearing the pending record, so the unfinished cleanup stays recovery's to retry at the next launch (case R1.65). Pattern re-pinned in Beta 1.351 cycle 17: the residue read became the shared residueStands helper, now also used by the last-word arms; the absent arm's check is unchanged.",
    "fix_id": "repair-guide-deletion-1351",
    "id": "repair-guide-deletion-absent-retry-residue",
-   "pattern": "if (rawRead(k) !== null) return 'retain';",
+   "pattern": "if (residueStands()) return 'retain';",
    "type": "grep_present"
   },
   {
@@ -20250,6 +20250,15 @@
    "fix_id": "repair-guide-deletion-1351",
    "id": "repair-guide-deletion-retire-confirmation",
    "pattern": "if (homeStore === fresh) {",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-30",
+   "file": "parts/app5.js",
+   "fix": "Beta 1.351 (Codex cycle 17 on PR #391): the last-word arms whose legacy read fails no longer retire-and-clear before the wipe - while residue of the deleted generation stands they return 'retain', so recovery retries the cleanup at the next launch; only a clean sweep retires there (case R1.67).",
+   "fix_id": "repair-guide-deletion-1351",
+   "id": "repair-guide-deletion-lastword-residue-retain",
+   "pattern": "return residueStands() ? 'retain' : retireReplaced(false);",
    "type": "grep_present"
   }
  ]
