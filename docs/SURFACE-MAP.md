@@ -6,6 +6,19 @@ and the rule that governs it. Seeded from the snow surface census of
 surface change - briefs reference this map when a change touches a
 surface.
 
+Leftovers round (2026-12-31) - Beta 1.352 restores the
+stop-then-resume shape below the surface: sparse travel
+confirmed at a point (a stop-arrival) and then continued
+from that same point counts as one continuous run - the
+confirmation hands the leg into the point forward as the
+continuity evidence at its measured interval, dwell
+readings at the point leave that evidence standing, and
+the onward leg prices without opening a segment. A
+reading that reports itself stopped still routes
+nowhere past a confirmed point: it becomes an excursion
+that cancels on return and never moves the anchor. No
+new screens, layout changes or launch changes.
+
 Repair-guide round 2 (2026-12-30) - Beta 1.351 hardens
 route deletion below the surface: a deletion first writes
 and verifies a pending record that fences every writer of

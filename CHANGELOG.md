@@ -197,6 +197,18 @@
   clip axis factory), and seven CSS rule pairs ride grouped
   selectors. No behaviour change.
 
+## Beta 1.352 — 2026-12-31
+
+- A pause at a confirmed point no longer strands the
+  travel after it: sparse travel confirmed at a point
+  and then continued from that same point counts as
+  one continuous run, so the onward leg is recorded
+  instead of being left unproven when the run ends.
+- A reading that reports the device stopped still
+  earns nothing past a confirmed point: it is treated
+  as an excursion and cancels on return, as elsewhere.
+- Plus 2 maintenance PRs since Beta 1.351.
+
 ## Beta 1.351 — 2026-12-30
 
 - Route deletion fences the instance before anything is

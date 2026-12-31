@@ -13953,6 +13953,110 @@
    "red": "R1.72 fails: 'the shared legacy marker was not written over the arriving replacement'",
    "green": "R1.37-R1.72 pass and the node suites run 151/151 on the fixed tree",
    "issued": "2026-12-30 repair-guide-deletion-1351"
+  },
+  {
+   "id": "leftovers-gps-resume-handoff-mutation",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/repair-acceptance.mjs": "b194ecd4e020221efc0cd12db3f0858dfa99b6b381e839c186738fdf3e937c7b",
+    "parts/app3.js": "c800ff99e7287ae0ceae4a447e8dc8e4b32385236333118d98990c3c93e3ad99"
+   },
+   "mutation": "Drop the stop-arrival hand-forward in acceptFix: a corner confirmation hands the candidate point forward on every arm (the Beta 1.351 shape).",
+   "red": "G1.19 and G1.20 fail: the stop-then-resume shape records 43.30 m with the onward leg left pending.",
+   "green": "G1.19 to G1.21 pass and the repair-acceptance suite runs 121/121 on the fixed tree.",
+   "issued": "2026-12-31 leftovers-gps-resume-1352"
+  },
+  {
+   "id": "leftovers-gps-resume-leg-interval-mutation",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/repair-acceptance.mjs": "b194ecd4e020221efc0cd12db3f0858dfa99b6b381e839c186738fdf3e937c7b",
+    "parts/app3.js": "c800ff99e7287ae0ceae4a447e8dc8e4b32385236333118d98990c3c93e3ad99"
+   },
+   "mutation": "Drop legMs at the decision block's continuity arm: the first interval falls back to the stamp difference (lastGoodTs - prior.stamp), which the dwell inflates.",
+   "red": "G1.19 and G1.20 fail: the pause-inflated first interval fails the through test and the onward leg goes candidate.",
+   "green": "G1.19 to G1.21 pass and the repair-acceptance suite runs 121/121 on the fixed tree.",
+   "issued": "2026-12-31 leftovers-gps-resume-1352"
+  },
+  {
+   "id": "leftovers-gps-resume-dwell-mutation",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/repair-acceptance.mjs": "b194ecd4e020221efc0cd12db3f0858dfa99b6b381e839c186738fdf3e937c7b",
+    "parts/app3.js": "c800ff99e7287ae0ceae4a447e8dc8e4b32385236333118d98990c3c93e3ad99"
+   },
+   "mutation": "Drop the dwell restore: an in-envelope fix at the anchor consumes standing continuity evidence again.",
+   "red": "G1.20 fails only: the multi-fix dwell shape records 45.98 m with the onward leg left pending.",
+   "green": "G1.19 to G1.21 pass and the repair-acceptance suite runs 121/121 on the fixed tree.",
+   "issued": "2026-12-31 leftovers-gps-resume-1352"
+  },
+  {
+   "id": "leftovers-gps-resume-stopped-guard-mutation",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/repair-acceptance.mjs": "b194ecd4e020221efc0cd12db3f0858dfa99b6b381e839c186738fdf3e937c7b",
+    "parts/app3.js": "c800ff99e7287ae0ceae4a447e8dc8e4b32385236333118d98990c3c93e3ad99"
+   },
+   "mutation": "Drop the stopped guard from the decision block's continuity arm: a fix reporting itself stopped can satisfy continuesLeg.",
+   "red": "G1.21 fails only: the stopped wander commits in the decision block and moves the anchor; the fix back at the point goes candidate (trail 3, excursion left standing).",
+   "green": "G1.19 to G1.21 pass and the repair-acceptance suite runs 121/121 on the fixed tree.",
+   "issued": "2026-12-31 leftovers-gps-resume-1352"
+  },
+  {
+   "id": "leftovers-gps-resume-handoff-mutation-r2",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/repair-acceptance.mjs": "b194ecd4e020221efc0cd12db3f0858dfa99b6b381e839c186738fdf3e937c7b",
+    "parts/app3.js": "2bae91d2ed91183834f92bbaba6d0a31561f9a456c360ee6f748aca9f40748c5"
+   },
+   "mutation": "Drop the stop-arrival hand-forward in acceptFix: a corner confirmation hands the candidate point forward on every arm (the Beta 1.351 shape).",
+   "red": "G1.19 and G1.20 fail: the stop-then-resume shape records 43.30 m with the onward leg left pending.",
+   "green": "G1.19 to G1.21 pass and the repair-acceptance suite runs 121/121 on the fixed tree.",
+   "issued": "2026-12-31 leftovers-gps-resume-1352"
+  },
+  {
+   "id": "leftovers-gps-resume-leg-interval-mutation-r2",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/repair-acceptance.mjs": "b194ecd4e020221efc0cd12db3f0858dfa99b6b381e839c186738fdf3e937c7b",
+    "parts/app3.js": "2bae91d2ed91183834f92bbaba6d0a31561f9a456c360ee6f748aca9f40748c5"
+   },
+   "mutation": "Drop legMs at the decision block's continuity arm: the first interval falls back to the stamp difference (lastGoodTs - prior.stamp), which the dwell inflates.",
+   "red": "G1.19 and G1.20 fail: the pause-inflated first interval fails the through test and the onward leg goes candidate.",
+   "green": "G1.19 to G1.21 pass and the repair-acceptance suite runs 121/121 on the fixed tree.",
+   "issued": "2026-12-31 leftovers-gps-resume-1352"
+  },
+  {
+   "id": "leftovers-gps-resume-dwell-mutation-r2",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/repair-acceptance.mjs": "b194ecd4e020221efc0cd12db3f0858dfa99b6b381e839c186738fdf3e937c7b",
+    "parts/app3.js": "2bae91d2ed91183834f92bbaba6d0a31561f9a456c360ee6f748aca9f40748c5"
+   },
+   "mutation": "Drop the dwell restore: an in-envelope fix at the anchor consumes standing continuity evidence again.",
+   "red": "G1.20 fails only: the multi-fix dwell shape records 45.98 m with the onward leg left pending.",
+   "green": "G1.19 to G1.21 pass and the repair-acceptance suite runs 121/121 on the fixed tree.",
+   "issued": "2026-12-31 leftovers-gps-resume-1352"
+  },
+  {
+   "id": "leftovers-gps-resume-stopped-guard-mutation-r2",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/repair-acceptance.mjs": "b194ecd4e020221efc0cd12db3f0858dfa99b6b381e839c186738fdf3e937c7b",
+    "parts/app3.js": "2bae91d2ed91183834f92bbaba6d0a31561f9a456c360ee6f748aca9f40748c5"
+   },
+   "mutation": "Drop the stopped guard from the decision block's continuity arm: a fix reporting itself stopped can satisfy continuesLeg.",
+   "red": "G1.21 fails only: the stopped wander commits in the decision block and moves the anchor; the fix back at the point goes candidate (trail 3, excursion left standing).",
+   "green": "G1.19 to G1.21 pass and the repair-acceptance suite runs 121/121 on the fixed tree.",
+   "issued": "2026-12-31 leftovers-gps-resume-1352"
   }
  ]
 }
