@@ -181,7 +181,8 @@ function makeRoutesWorld(shared = {}, opts = {}) {
       const store = {
         getAll: () => { const snap = [...db.values()]; hook.getAllCount = (hook.getAllCount || 0) + 1;
           if (hook.onGetAll1 && hook.getAllCount === 1) { const h = hook.onGetAll1; hook.onGetAll1 = null; h(); }
-          if (hook.onGetAll && hook.getAllCount === 2) { const h = hook.onGetAll; hook.onGetAll = null; h(); } return snap; },
+          if (hook.onGetAll && hook.getAllCount === 2) { const h = hook.onGetAll; hook.onGetAll = null; h(); }
+          if (hook.failGetAllAt === hook.getAllCount) return null; return snap; },
         add: r => db.has(r.id) ? UP_TX_FAILED : db.set(r.id, r),
         put: r => db.set(r.id, r),
         delete: k => { const r = db.delete(k); if (hook.onStoreDelete) { const h = hook.onStoreDelete; hook.onStoreDelete = null; queueMicrotask(h); } return r; },
@@ -2699,4 +2700,56 @@ test('R1.43 a pending record fences only its own generation: a replacement sessi
   assert.equal(rd.ok, true, 'the replacement session writes normally');
   shared.slots.set(DELPEND_KEY, '{corrupt'); // an unreadable ownership record blocks writes rather than waving them through
   assert.equal(D.stale(), true, 'an unreadable pending record fences the session');
+});
+
+test('R1.54 a retry whose legacy home cannot be read keeps the pending record: an unreadable home judges nothing', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const A = makeRoutesWorld(shared), B = makeRoutesWorld(shared); // created before any route stands: their shipped sets stay empty
+  const first = { ...structuredClone(OLD_PACK), gen: 'first' };
+  shared.db.set('north', structuredClone(first));
+  shared.routes.push(structuredClone(first));
+  await A.load('north');
+  B.hook.failKeys = new Set([TOMB_KEY]); // only the tombstone write fails
+  await B.remove('north'); // the deletion completes; the pending record is the only fence
+  assert.equal(shared.slots.has(TOMB_KEY), false, 'the tombstone never landed');
+  assert.equal(shared.slots.has(DELPEND_KEY), true, 'the pending record stands as the fence');
+  shared.slots.set('snowroute.v2.userpacks', 'not json'); // the legacy home turns unreadable
+  shared.routes.splice(0, shared.routes.length, structuredClone(first)); // the retrying tab's picker still holds the old row
+  await B.remove('north'); // a stale picker retries the same deletion
+  assert.equal(shared.slots.has(DELPEND_KEY), true, 'the retry keeps the pending record: nothing was judged');
+  assert.equal(shared.slots.has(TOMB_KEY), false, 'no marker was fabricated from an unreadable home');
+  assert.equal(A.stale(), true, 'the deleted generation stays fenced');
+});
+
+test('R1.55 a shipped deletion whose tombstone list cannot be read keeps the pending record', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const pack = { ...structuredClone(OLD_PACK) }; // gen-less, as shipped packs are
+  shared.routes.push(structuredClone(pack));
+  const B = makeRoutesWorld(shared); // created after the route stands: its shipped set captures it
+  shared.slots.set('snowroute.v2.shippeddeleted', 'not json'); // the shipped-deleted list turns unreadable
+  await B.remove('north');
+  assert.equal(shared.slots.has(DELPEND_KEY), true, 'the pending record stands: the unreadable list judged nothing');
+  assert.equal(shared.slots.get('snowroute.v2.shippeddeleted'), 'not json', 'the list is left exactly as it stands');
+});
+
+test('R1.56 reconciliation judges pending deletions only on its fresh reads: a failed fresh store read keeps the fence and retires nothing', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const C = makeRoutesWorld(shared); // created before any route stands: its shipped set stays empty
+  const first = { ...structuredClone(OLD_PACK), gen: 'first' };
+  shared.db.set('north', structuredClone(first));
+  shared.routes.push(structuredClone(first));
+  shared.slots.set(DELPEND_KEY, JSON.stringify({ gen: 'second', op: 'opS', at: Date.now() })); // the replacement's deletion is pending
+  C.hook.onGetAll1 = () => { const second = { ...structuredClone(OLD_PACK), gen: 'second' };
+    shared.db.set('north', second); // the replacement lands after the boot snapshot was taken
+    const ix = shared.routes.findIndex(p => p.id === 'north'); if (ix >= 0) shared.routes[ix] = second; else shared.routes.push(second); };
+  C.hook.failGetAllAt = 2; // the reconciliation-time store read fails: only the stale boot snapshot remains
+  await C.init();
+  assert.equal(shared.slots.has(TOMB_KEY), false, 'no retirement marker was written from a stale snapshot');
+  assert.equal(shared.slots.has(DELPEND_KEY), true, 'the pending record stands for a later launch');
+  const A = makeRoutesWorld(shared);
+  await A.load('north'); // the witness names the snapshot's generation: the pick defers to a store refresh first
+  await A.refresh();
+  await A.load('north');
+  assert.equal(A.getActive().gen, 'second', 'the replacement stands in the store');
+  assert.equal(A.stale(), true, 'the standing record fences until a later launch resolves it - nothing was retired');
 });

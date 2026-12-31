@@ -359,9 +359,9 @@ async function initUserPacks() { // migration + boot registration; never blocks 
           finishPendingDeletion(id, pend); // committed: finish the retirement the interruption left undone
           continue;
         }
-        if (!storeNow || !legacyNow) continue; // a home could not be read: the fence stands
-        let cur = Object.prototype.hasOwnProperty.call(legacyNow, id) ? legacyNow[id]
-          : (Object.prototype.hasOwnProperty.call(storeNow, id) ? storeNow[id] : null);
+        if (!fresh || !freshLegacy) continue; // the homes are judged only on this block's fresh reads: a failed re-read keeps the fence, never the boot snapshot
+        let cur = Object.prototype.hasOwnProperty.call(freshLegacy, id) ? freshLegacy[id]
+          : (Object.prototype.hasOwnProperty.call(fresh, id) ? fresh[id] : null);
         if (!cur) { // a recreation may have landed during the reads: one last-word read before any wipe
           const store2 = await upGetAll().catch(nullOnFail);
           const legacy2 = readUserPacks();

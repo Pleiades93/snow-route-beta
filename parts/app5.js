@@ -556,11 +556,11 @@ async function deleteRouteFlow(id, pack) { // order is the safety: definition fi
   const retireReplaced = () => { instTombNote(id, typeof pack.gen === 'string' ? pack.gen : ''); return 'replaced'; }; // the original is already gone from both homes: retire the removed generation, wipe nothing
   if (SHIPPED_PACK_IDS.has(id)) { // the shipped step (1): the tombstone write, verified before anything is wiped, on the same storage-outcome contract
     const dead = readShippedDeleted(); // strict: a tombstone record that cannot be read is never rewritten blind
-    if (dead === null) { showBanner('Route not deleted', 'It stays in your list'); return 'intact'; }
+    if (dead === null) { showBanner('Route not deleted', 'It stays in your list'); return 'retain'; }
     if (!dead.includes(id) && !(lsSet(SHIPPED_DELETED_KEY, JSON.stringify([...dead, id])) && (readShippedDeleted() || []).includes(id))) { showBanner('Route not deleted', 'It stays in your list'); return 'intact'; }
   } else {
     const legacy = readUserPacks(); // strict: an unreadable legacy record is never rewritten blind - one deletion must never cost every created route
-    if (legacy === null) { showBanner('Route not deleted', 'It stays in your list'); return 'intact'; }
+    if (legacy === null) { showBanner('Route not deleted', 'It stays in your list'); return 'retain'; }
     // both homes are judged before anything is deleted: a legacy copy of a different instance stops the delete
     const legacyHas = Object.prototype.hasOwnProperty.call(legacy, id);
     let legacyPack = null;

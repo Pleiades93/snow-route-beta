@@ -13499,6 +13499,45 @@
    "red": "R1.53 fails: 'the retry retires the deleted generation' - no tombstone stands and the record was cleared",
    "green": "R1.37-R1.53 pass and the node suites run 131/131 on the fixed tree",
    "issued": "2026-12-30 repair-guide-deletion-1351"
+  },
+  {
+   "id": "repair-guide-deletion-unreadable-legacy-retain-mutation",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/repair-acceptance.mjs": "ed5cd7c590d594bb045c9b7c669faa60dfbbab9a24211e43c8951d0f76cde4f6",
+    "parts/app5.js": "fbe3b7f168df66daa11592c003baa035b6d07b7de4dd94738a7d15f1909f9bd3"
+   },
+   "mutation": "the legacy-unreadable arm of deleteRouteFlow returns 'intact' again, so the wrapper clears the pending record a failed-tombstone deletion left as its only fence",
+   "red": "R1.54 fails: 'the retry keeps the pending record: nothing was judged' - the record was cleared with the legacy home unreadable",
+   "green": "R1.37-R1.56 pass and the node suites run 134/134 on the fixed tree",
+   "issued": "2026-12-30 repair-guide-deletion-1351"
+  },
+  {
+   "id": "repair-guide-deletion-shipped-unreadable-retain-mutation",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/repair-acceptance.mjs": "ed5cd7c590d594bb045c9b7c669faa60dfbbab9a24211e43c8951d0f76cde4f6",
+    "parts/app5.js": "fbe3b7f168df66daa11592c003baa035b6d07b7de4dd94738a7d15f1909f9bd3"
+   },
+   "mutation": "the shipped arm whose tombstone list cannot be read returns 'intact' again, clearing the pending record on no judgement",
+   "red": "R1.55 fails: 'the pending record stands: the unreadable list judged nothing'",
+   "green": "R1.37-R1.56 pass and the node suites run 134/134 on the fixed tree",
+   "issued": "2026-12-30 repair-guide-deletion-1351"
+  },
+  {
+   "id": "repair-guide-deletion-reconcile-fresh-reads-mutation",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/repair-acceptance.mjs": "ed5cd7c590d594bb045c9b7c669faa60dfbbab9a24211e43c8951d0f76cde4f6",
+    "parts/create-packs.js": "eddcd64d3471aff8701c999d4e3058b3145388d49254228ec9f2d5f3e01938a4"
+   },
+   "mutation": "startup reconciliation judges a pending deletion from the boot's first store snapshot again when the reconcile-time fresh read fails (the storeNow/legacyNow fallback restored)",
+   "red": "R1.56 fails: 'no retirement marker was written from a stale snapshot' - the tombstone named the generation still standing in the store",
+   "green": "R1.37-R1.56 pass and the node suites run 134/134 on the fixed tree",
+   "issued": "2026-12-30 repair-guide-deletion-1351"
   }
  ]
 }

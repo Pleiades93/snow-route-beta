@@ -4,12 +4,12 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "1b67ed22047c4887f489c72e0f6840072bb6e90b634b638b6830c97ecdea5b2d",
+  "subset_sha256": "bd83b1eca84785189966bbfd9fabc9deafb46412d461c599c9600ead0bb6a428",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "included": 2249
+   "included": 2252
   }
  },
  "checks": [
@@ -20133,6 +20133,33 @@
    "fix_id": "repair-guide-deletion-1351",
    "id": "repair-guide-deletion-changed-retire",
    "pattern": "del === 'changed' && !legacyHas",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-30",
+   "file": "parts/app5.js",
+   "fix": "Beta 1.351 (Codex cycle 8 on PR #391): a retry whose legacy home cannot be read returns 'retain', so the wrapper keeps the pending record - the only fence a failed-tombstone deletion left - instead of clearing it as 'intact' on no judgement at all (case R1.54).",
+   "fix_id": "repair-guide-deletion-1351",
+   "id": "repair-guide-deletion-unreadable-legacy-retain",
+   "pattern": "legacy === null) { showBanner('Route not deleted', 'It stays in your list'); return 'retain'; }",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-30",
+   "file": "parts/app5.js",
+   "fix": "Beta 1.351 (Codex cycle 8 on PR #391): a shipped deletion whose tombstone list cannot be read returns 'retain' on the same principle - an unreadable home judges nothing and the pending record stands (case R1.55).",
+   "fix_id": "repair-guide-deletion-1351",
+   "id": "repair-guide-deletion-shipped-unreadable-retain",
+   "pattern": "dead === null) { showBanner('Route not deleted', 'It stays in your list'); return 'retain'; }",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-30",
+   "file": "parts/create-packs.js",
+   "fix": "Beta 1.351 (Codex cycle 8 on PR #391): startup reconciliation judges a pending deletion only on the reconcile block's fresh reads of both homes; a failed fresh read keeps the fence for a later launch instead of judging ownership from the boot's first snapshot, which could retire a generation that still stands (case R1.56).",
+   "fix_id": "repair-guide-deletion-1351",
+   "id": "repair-guide-deletion-reconcile-fresh-reads",
+   "pattern": "if (!fresh || !freshLegacy) continue;",
    "type": "grep_present"
   }
  ]
