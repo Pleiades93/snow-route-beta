@@ -609,12 +609,12 @@ async function deleteRouteFlow(id, pack) { // order is the safety: definition fi
   // the row is re-found by id at removal time: a recreated instance is never this delete's to remove
   const liveIndex = ROUTE_PACKS.findIndex(idEq(id));
   if (liveIndex >= 0 && !packInstanceDiffers(id, pack, ROUTE_PACKS[liveIndex])) ROUTE_PACKS.splice(liveIndex, 1);
-  const rk = routeKeys(id); for (const k of Object.values(rk)) txDel(k); // the wipe is verified (txDel), every key attempted: residue would load as a later same-named route's state
+  const rk = routeKeys(id); let wiped = true; for (const k of Object.values(rk)) { if (!txDel(k).ok) wiped = false; } // the wipe is verified (txDel), every key attempted: residue would load as a later same-named route's state
   instRegForget(id); // the deleted instance leaves the witness: a later recreation announces its own generation
   instTombNote(id, typeof pack.gen === 'string' ? pack.gen : ''); // the delete retires this generation: a stale session of it stays fenced from the wiped slot
   // nothing else keys on a route id (cache by city): removing the pack un-certifies the old union download
   if (wasActive) unloadRouteToBoot(); else renderRouteLists();
-  return 'done';
+  return wiped ? 'done' : 'retain'; // an unverified wipe keeps the pending record: recovery retries the cleanup at the next launch
 }
 /** @param {string} id @returns {void} */
 function askDeleteRoute(id) { // Delete on a row: the shared confirm asks with the deletion labels, for EVERY route, shipped included

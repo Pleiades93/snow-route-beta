@@ -140,13 +140,13 @@ function makeRoutesWorld(shared = {}, opts = {}) {
     let activeRoute = session.active, routeLoaded = session.loaded;
     const showBanner = (...args) => banners.push(args);
     const $ = () => ({ value: 'North', classList: { add(){}, remove(){} }, style: {} });
-    const lsSet = (k, v) => { if (hook.failKeys && hook.failKeys.has(k)) return false; slots.set(k, String(v)); return true; }, lsDel = k => slots.delete(k), lsGet = k => slots.get(k) ?? null;
+    const lsSet = (k, v) => { if (hook.failKeys && hook.failKeys.has(k)) return false; slots.set(k, String(v)); return true; }, lsDel = k => { slots.delete(k); return true; }, lsGet = k => slots.get(k) ?? null;
     const localStorage = { getItem: k => { if (hook.failReadKeys && hook.failReadKeys.has(k)) throw new Error('storage read denied');
         if (hook.arrival && k === 'snowroute.v2.userpacks') { const a = hook.arrival; hook.arrival = null; a(); }
         if (hook.stageArrival && hook.getDone && k === 'snowroute.v2.userpacks') { const a = hook.stageArrival; hook.stageArrival = null; a(); }
         return slots.get(k) ?? null; }, setItem: (k, v) => slots.set(k, String(v)), removeItem: k => slots.delete(k),
       get length() { return slots.size; }, key: i => [...slots.keys()][i] ?? null };
-    const rawRead = localStorage.getItem, RAW_READ_FAILED = {};
+    const rawRead = k => { try { return localStorage.getItem(k); } catch (e) { return RAW_READ_FAILED; } }, RAW_READ_FAILED = {};
     const parseJ = (s, d) => { try { const v = JSON.parse(s); return v == null ? d : v; } catch { return d; } };
     const noop = () => {}, renderRouteLists = noop, liftChromeHold = noop, hideConfirm = noop;
     const buildGeometry = () => { calls.push('buildGeometry'); }, loadRouteState = () => { calls.push('loadRouteState'); };
@@ -1114,7 +1114,7 @@ const packWorld = () => {
   try { proofSrc = extractFn(app5, 'function packProofLoad(') + '\n' + extractFn(app5, 'function packProofSave('); } catch (e) { /* absent pre-fix: the case reports it */ }
   const script = `
     const slots = new Map();
-    const lsGet = k => slots.get(k) ?? null, lsSet = (k, v) => { slots.set(k, String(v)); return true; }, lsDel = k => slots.delete(k);
+    const lsGet = k => slots.get(k) ?? null, lsSet = (k, v) => { slots.set(k, String(v)); return true; }, lsDel = k => { slots.delete(k); return true; };
     const parseJ = (s, d) => { try { const v = JSON.parse(s); return v == null ? d : v; } catch { return d; } };
     const noop = () => {};
     const OFFLINE_PACK_CAP_BYTES = 250 * 1024 * 1024;
@@ -2881,4 +2881,47 @@ test('R1.62 an unverified shadow rollback keeps the pending fence: only a landed
   assert.equal(shared.slots.has(TOMB_KEY), false, 'no retirement was written either: the generation is fenced, not retired');
   assert.equal(shared.db.get('north').gen, 'second', 'the replacement is untouched');
   assert.equal(A.stale(), true, 'the removed generation stays fenced');
+});
+
+test('R1.63 recovery keeps the pending record when its cleanup cannot be verified: a later launch retries the wipe', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const rk = makeRoutesWorld().LS;
+  const C = makeRoutesWorld(shared); // created before any route stands: its shipped set stays empty
+  const pack = { ...structuredClone(OLD_PACK), gen: 'gD' };
+  shared.routes.push(structuredClone(pack));
+  shared.db.set('north', structuredClone(pack));
+  // the crash state: the definition is gone, its deletion pending, residue notes standing
+  shared.db.delete('north');
+  shared.routes.splice(shared.routes.findIndex(p => p.id === 'north'), 1);
+  shared.slots.set(rk.notes, JSON.stringify({ 'Main St': [{ k: 'note', at: '2026-12-30T00:00:00.000Z', text: 'residue' }] }));
+  shared.slots.set(DELPEND_KEY, JSON.stringify({ gen: 'gD', op: 'op-crash', at: 1 }));
+  C.hook.failReadKeys = new Set([rk.notes]); // the notes key's deletion cannot be verified this launch
+  await C.init();
+  assert.equal(shared.slots.get(TOMB_KEY), 'gD', 'the retirement landed');
+  assert.equal(shared.slots.has(DELPEND_KEY), true, 'the pending record stands: the cleanup is unfinished');
+  const C2 = makeRoutesWorld(shared);
+  await C2.init(); // storage recovered: the next launch retries and completes the cleanup
+  assert.equal(shared.slots.has(rk.notes), false, 'the retried cleanup removes the residue');
+  assert.equal(shared.slots.has(DELPEND_KEY), false, 'the pending record clears against the completed cleanup');
+});
+
+test('R1.64 a live deletion whose wipe cannot be verified keeps its pending record for the same retry', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const rk = makeRoutesWorld().LS;
+  const A = makeRoutesWorld(shared), B = makeRoutesWorld(shared); // created before any route stands: their shipped sets stay empty
+  const first = { ...structuredClone(OLD_PACK), gen: 'first' };
+  shared.db.set('north', structuredClone(first));
+  shared.routes.push(structuredClone(first));
+  shared.slots.set(rk.notes, JSON.stringify({ 'Main St': [] }));
+  await A.load('north');
+  B.hook.failReadKeys = new Set([rk.notes]); // the notes key's deletion cannot be verified during the wipe
+  await B.remove('north');
+  assert.equal(shared.db.has('north'), false, 'the definition is deleted');
+  assert.equal(shared.slots.get(TOMB_KEY), 'first', 'the retirement landed');
+  assert.equal(shared.slots.has(DELPEND_KEY), true, 'the pending record stands: the wipe is unfinished');
+  assert.equal(A.stale(), true, 'the deleted session stays fenced');
+  const C = makeRoutesWorld(shared);
+  await C.init(); // the next launch finishes the cleanup and retires the record
+  assert.equal(shared.slots.has(rk.notes), false, 'the retried cleanup removes the residue');
+  assert.equal(shared.slots.has(DELPEND_KEY), false, 'the pending record clears against the completed cleanup');
 });

@@ -4,12 +4,12 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "0d35c976718b26388d857a3adec50292d869cb5855751bfca9cceb053e154020",
+  "subset_sha256": "3f85dc969c2436d5d32a458f2017eac857ec4a11746ecb27e30ff108ff044008",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "included": 2258
+   "included": 2260
   }
  },
  "checks": [
@@ -4708,10 +4708,10 @@
     "release-stamp-arch1"
    ],
    "file": "parts/app5.js",
-   "fix": "Beta 1.146 (census C2): deleteRoute's slot wipe goes through txDel (verified deletes), every key attempted, failures collected - the old lsDel loop ignored every result and could leave residue a same-named new route would inherit. (File rolled app4.js -> app5.js in Arch-1, round-release-stamp, 2026-11-18: the guarded code moved with app4's tail split at the What's New seam; the invariant is unchanged.) Re-pinned in the popup-round2 round (Beta 1.296): the wipe still attempts every key through txDel; the failure tracking existed only to fire the row-22 message, which the notification audit cut, so the loop stands bare.",
+   "fix": "Beta 1.146 (census C2): deleteRoute's slot wipe goes through txDel (verified deletes), every key attempted, failures collected - the old lsDel loop ignored every result and could leave residue a same-named new route would inherit. (File rolled app4.js -> app5.js in Arch-1, round-release-stamp, 2026-11-18: the guarded code moved with app4's tail split at the What's New seam; the invariant is unchanged.) Re-pinned in the popup-round2 round (Beta 1.296): the wipe still attempts every key through txDel; the failure tracking existed only to fire the row-22 message, which the notification audit cut, so the loop stands bare. Pattern re-pinned in Beta 1.351 cycle 14: the wipe loop now also honours each txDel outcome (an unverified wipe reports 'retain'); every key is still attempted through the verified txDel.",
    "fix_id": "census-c2-delete-verified",
    "id": "census-c2-delete-verified-wipe",
-   "pattern": "for (const k of Object.values(rk)) txDel(k);",
+   "pattern": "let wiped = true; for (const k of Object.values(rk)) { if (!txDel(k).ok) wiped = false; }",
    "type": "grep_present"
   },
   {
@@ -20214,6 +20214,24 @@
    "fix_id": "repair-guide-deletion-1351",
    "id": "repair-guide-deletion-shadow-rollback-retain",
    "pattern": "return restored ? 'intact' : 'retain';",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-30",
+   "file": "parts/create-packs.js",
+   "fix": "Beta 1.351 (Codex cycle 14 on PR #391): startup recovery's finishPendingDeletion clears the pending record only when every route-key deletion verifies as well as the retirement marker; an unverified wipe keeps the record so the next launch retries the cleanup instead of stranding residue forever (case R1.63).",
+   "fix_id": "repair-guide-deletion-1351",
+   "id": "repair-guide-deletion-finish-verified-wipe",
+   "pattern": "if (!txDel(k).ok) wiped = false;",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-30",
+   "file": "parts/app5.js",
+   "fix": "Beta 1.351 (Codex cycle 14 on PR #391): a live deletion whose slot wipe cannot be verified reports 'retain' instead of 'done', so its pending record stands for the same next-launch retry (case R1.64).",
+   "fix_id": "repair-guide-deletion-1351",
+   "id": "repair-guide-deletion-flow-verified-wipe",
+   "pattern": "return wiped ? 'done' : 'retain';",
    "type": "grep_present"
   }
  ]

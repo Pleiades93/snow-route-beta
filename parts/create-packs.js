@@ -181,11 +181,11 @@ function delPendClear(id, op) { // only this operation's record is this operatio
   lsDel(DELPEND_PREFIX + id); // a record that survives the clear stays as a fence: reconciliation retries it
 }
 /** @param {string} id @param {any} pend */
-function finishPendingDeletion(id, pend) { // retire the pending generation and wipe its keys; the record clears only against the verified marker
+function finishPendingDeletion(id, pend) { // retire the pending generation and wipe its keys; the record clears only against the verified marker and a verified wipe
   instTombNote(id, pend.gen);
-  const rk = routeKeys(id); for (const k of Object.values(rk)) txDel(k);
+  const rk = routeKeys(id); let wiped = true; for (const k of Object.values(rk)) { if (!txDel(k).ok) wiped = false; }
   instRegForget(id);
-  if (instTombGen(id) === pend.gen || lsGet(retiredKey(id, pend.gen)) === '1') delPendClear(id, pend.op);
+  if (wiped && (instTombGen(id) === pend.gen || lsGet(retiredKey(id, pend.gen)) === '1')) delPendClear(id, pend.op);
 }
 /** @param {string} id @returns {void} */
 function instRegForget(id) { lsDel(INSTREG_PREFIX + id);
