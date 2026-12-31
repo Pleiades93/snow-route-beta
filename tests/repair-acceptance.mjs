@@ -141,7 +141,8 @@ function makeRoutesWorld(shared = {}, opts = {}) {
     const showBanner = (...args) => banners.push(args);
     const $ = () => ({ value: 'North', classList: { add(){}, remove(){} }, style: {} });
     const lsSet = (k, v) => { if (hook.failKeys && hook.failKeys.has(k)) return false; slots.set(k, String(v)); return true; }, lsDel = k => slots.delete(k), lsGet = k => slots.get(k) ?? null;
-    const localStorage = { getItem: k => { if (hook.arrival && k === 'snowroute.v2.userpacks') { const a = hook.arrival; hook.arrival = null; a(); }
+    const localStorage = { getItem: k => { if (hook.failReadKeys && hook.failReadKeys.has(k)) throw new Error('storage read denied');
+        if (hook.arrival && k === 'snowroute.v2.userpacks') { const a = hook.arrival; hook.arrival = null; a(); }
         if (hook.stageArrival && hook.getDone && k === 'snowroute.v2.userpacks') { const a = hook.stageArrival; hook.stageArrival = null; a(); }
         return slots.get(k) ?? null; }, setItem: (k, v) => slots.set(k, String(v)), removeItem: k => slots.delete(k),
       get length() { return slots.size; }, key: i => [...slots.keys()][i] ?? null };
@@ -2571,6 +2572,57 @@ test('R1.49 a pending record naming a surviving generation is never retired by a
   D.setSessionNotes({ 'Main St': [] });
   D.captureSlotBase();
   assert.equal(D.saveAll().ok, true, 'the survivor route stays writable');
+});
+test('R1.50 a retry that finds the definition already gone retires the generation before its fence clears', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const rk = makeRoutesWorld().LS;
+  const A = makeRoutesWorld(shared), B = makeRoutesWorld(shared);
+  const R = makeRoutesWorld(shared), R2 = makeRoutesWorld(shared); // created before any route stands: their shipped sets stay empty
+  const pack = { ...structuredClone(OLD_PACK), gen: 'gD' };
+  shared.db.set('north', structuredClone(pack));
+  shared.routes.push(structuredClone(pack));
+  shared.slots.set(rk.notes, JSON.stringify({ 'Main St': [] }));
+  await A.load('north');
+  A.setSessionNotes({ 'Main St': [] });
+  A.captureSlotBase();
+  B.hook.failKeys = new Set([TOMB_KEY]); // the first deletion's tombstone write fails
+  await B.remove('north');
+  B.hook.failKeys = null;
+  assert.equal(shared.db.has('north'), false, 'the first deletion completes');
+  assert.equal(shared.slots.has(TOMB_KEY), false, 'no tombstone landed');
+  assert.equal(JSON.parse(shared.slots.get(DELPEND_KEY)).gen, 'gD', 'the pending record is the only fence');
+  assert.equal(A.stale(), true, 'the deleted session is fenced by the record');
+  // a second tab whose picker still holds the row retries the deletion, the tombstone write still failing
+  shared.routes.push(structuredClone(pack)); // the retrying tab's picker holds the stored pack, as its own launch read it
+  R.hook.failKeys = new Set([TOMB_KEY]);
+  await R.remove('north');
+  R.hook.failKeys = null;
+  assert.equal(shared.slots.has(DELPEND_KEY), true, 'the retry leaves the fence standing when the retirement cannot land');
+  assert.equal(A.stale(), true, 'the deleted session stays fenced after the retry');
+  // and when the retirement can land, the fence converts to the tombstone and the record clears
+  shared.routes.push(structuredClone(pack));
+  await R2.remove('north');
+  assert.equal(shared.slots.get(TOMB_KEY), 'gD', 'the retry retires the generation');
+  assert.equal(shared.slots.has(DELPEND_KEY), false, 'the record clears against the verified tombstone');
+  assert.equal(A.stale(), true, 'the deleted session stays fenced by the tombstone');
+});
+test('R1.51 a pending record that cannot be read blocks deletion instead of reading as absent', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const B = makeRoutesWorld(shared); // created before any route stands: its shipped set stays empty
+  const pack = { ...structuredClone(OLD_PACK), gen: 'gD' };
+  shared.db.set('north', structuredClone(pack));
+  shared.routes.push(structuredClone(pack));
+  shared.slots.set(DELPEND_KEY, JSON.stringify({ gen: 'gD', op: 'op-standing', at: 1 }));
+  B.hook.failReadKeys = new Set([DELPEND_KEY]); // the record's read throws: unreadable, not absent
+  await B.remove('north');
+  B.hook.failReadKeys = null;
+  assert.equal(shared.db.has('north'), true, 'the deletion does not proceed over an unreadable record');
+  assert.equal(JSON.parse(shared.slots.get(DELPEND_KEY)).op, 'op-standing', 'the standing record is not overwritten');
+  // with reads restored, the same deletion proceeds and completes
+  await B.remove('north');
+  assert.equal(shared.db.has('north'), false, 'the deletion proceeds once the record reads');
+  assert.equal(shared.slots.get(TOMB_KEY), 'gD', 'the generation retires');
+  assert.equal(shared.slots.has(DELPEND_KEY), false, 'the record clears against the verified tombstone');
 });
 test('R1.43 a pending record fences only its own generation: a replacement session writes while another instance\'s deletion is in flight; an unreadable record fences', async () => {
   const shared = { db: new Map(), slots: new Map(), routes: [] };

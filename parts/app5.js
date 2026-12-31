@@ -553,7 +553,7 @@ async function deleteRoute(id) { // the pending fence is written and verified be
 }
 /** @param {string} id @param {any} pack @returns {Promise<string>} */
 async function deleteRouteFlow(id, pack) { // order is the safety: definition first, verified (failure touches nothing); then unregister, wipe, picker, re-render
-  const retireReplaced = () => { instTombNote(id, typeof pack.gen === 'string' ? pack.gen : ''); return 'replaced'; }; // a replacement stands where this delete already removed the original: retire the removed generation, wipe nothing
+  const retireReplaced = () => { instTombNote(id, typeof pack.gen === 'string' ? pack.gen : ''); return 'replaced'; }; // the original is already gone from both homes: retire the removed generation, wipe nothing
   if (SHIPPED_PACK_IDS.has(id)) { // the shipped step (1): the tombstone write, verified before anything is wiped, on the same storage-outcome contract
     const dead = readShippedDeleted(); // strict: a tombstone record that cannot be read is never rewritten blind
     if (dead === null) { showBanner('Route not deleted', 'It stays in your list'); return 'intact'; }
@@ -573,7 +573,7 @@ async function deleteRouteFlow(id, pack) { // order is the safety: definition fi
       return del === 'changed' ? 'intact' : 'retain';
     }
     // neither home holds the record this row claims: nothing vouches for the delete
-    if (del === 'absent' && !legacyHas) { await refreshPickerFromStore(); showBanner('Route not deleted', 'Your list was refreshed from what is saved'); return 'intact'; }
+    if (del === 'absent' && !legacyHas) { await refreshPickerFromStore(); showBanner('Route not deleted', 'Your list was refreshed from what is saved'); return retireReplaced(); }
     if (del !== 'deleted' && del !== 'absent') { showBanner('Route not deleted', 'It stays in your list'); return 'retain'; } // removal is verified before any wipe: a surviving definition keeps its data and row
     const current = readUserPacks(); // 'absent' with a matching legacy copy lands here: the shadow removal below deletes that copy
     if (current === null || Object.prototype.hasOwnProperty.call(current, id)) {

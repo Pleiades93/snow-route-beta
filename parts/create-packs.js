@@ -166,7 +166,8 @@ async function settlePendConflict(id, gen) { // another generation's record stan
 /** @param {string} id @returns {{gen: string, op: string, at: number}|object|null} */
 /** @param {string} id @returns {any} the parsed record, DELPEND_BAD, or null */
 function delPendRead(id) { // null: no deletion pending; a present-but-unreadable record returns the sentinel, never absence
-  const raw = lsGet(DELPEND_PREFIX + id);
+  let raw = null;
+  try { raw = localStorage.getItem(DELPEND_PREFIX + id); } catch (e) { return DELPEND_BAD; } // a thrown read is unreadable, not absent: lsGet cannot tell the two apart
   if (raw === null) return null;
   const v = parseJ(raw, null);
   return (v && typeof v === 'object' && typeof v.gen === 'string' && typeof v.op === 'string') ? v : DELPEND_BAD;
