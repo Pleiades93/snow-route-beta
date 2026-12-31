@@ -2430,6 +2430,7 @@ test('R1.46 reconciliation clears the pending record beside a replacement only a
   const shared = { db: new Map(), slots: new Map(), routes: [] };
   const rk = makeRoutesWorld().LS;
   const C = makeRoutesWorld(shared); // created before any route stands: its shipped set is captured at eval
+  const D = makeRoutesWorld(shared); // likewise: the replacement's deleting world must judge it a user route, not a shipped one
   const first = { ...structuredClone(OLD_PACK), gen: 'first' };
   shared.db.set('north', structuredClone(first));
   shared.routes.push(structuredClone(first));
@@ -2449,8 +2450,8 @@ test('R1.46 reconciliation clears the pending record beside a replacement only a
   assert.equal(shared.slots.has(DELPEND_KEY), true, 'the pending record stays as the fence');
   assert.equal(A.stale(), true, 'the first session stays fenced');
   // the replacement is then deleted cleanly; the first session must stay fenced
-  const D = makeRoutesWorld(shared);
   await D.remove('north');
+  assert.equal(shared.db.has('north'), false, 'the replacement definition is deleted from the store');
   assert.equal(shared.slots.get(TOMB_KEY), 'second', 'the replacement deletion completes');
   assert.equal(A.stale(), true, 'the first session stays fenced after the replacement deletion');
 });
