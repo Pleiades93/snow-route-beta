@@ -127,6 +127,30 @@ function instTombNote(id, gen) { // a verified delete retires its generation her
 function retiredKey(id, gen) { return 'snowroute.v2.retired.' + JSON.stringify([id, gen]); }
 /** @param {string} id @returns {string|null} */
 function instTombGen(id) { const v = lsGet(INSTOMB_PREFIX + id); return v === null ? null : (v === 'legacy' ? '' : v); }
+const DELPEND_PREFIX = 'snowroute.v2.delpend.'; // one key per route: a deletion in flight or interrupted, written and verified before any destructive step
+const DELPEND_BAD = { bad: true }; // a pending record that is present but unreadable: writers treat it as a fence, never as absence
+/** @param {string} id @param {string} gen @returns {string|null} */
+function delPendNote(id, gen) { // the fence goes up first: written, then read back strictly before a delete may proceed
+  if (!id) return null;
+  const op = Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+  if (!lsSet(DELPEND_PREFIX + id, JSON.stringify({ gen, op, at: Date.now() }))) return null;
+  const back = delPendRead(id);
+  return (back && back !== DELPEND_BAD && back.gen === gen && back.op === op) ? op : null;
+}
+/** @param {string} id @returns {{gen: string, op: string, at: number}|object|null} */
+/** @param {string} id @returns {any} the parsed record, DELPEND_BAD, or null */
+function delPendRead(id) { // null: no deletion pending; a present-but-unreadable record returns the sentinel, never absence
+  const raw = lsGet(DELPEND_PREFIX + id);
+  if (raw === null) return null;
+  const v = parseJ(raw, null);
+  return (v && typeof v === 'object' && typeof v.gen === 'string' && typeof v.op === 'string') ? v : DELPEND_BAD;
+}
+/** @param {string} id @param {string} op @returns {void} */
+function delPendClear(id, op) { // only this operation's record is this operation's to clear, and the clear is verified
+  const cur = delPendRead(id);
+  if (!cur || cur === DELPEND_BAD || cur.op !== op) return;
+  lsDel(DELPEND_PREFIX + id); // a record that survives the clear stays as a fence: reconciliation retries it
+}
 /** @param {string} id @returns {void} */
 function instRegForget(id) { lsDel(INSTREG_PREFIX + id);
   const all = lsGetObj(INSTREG_KEY); if (!(id in all)) return; delete all[id]; // the legacy map residue goes too, so the fallback can never resurrect the instance
@@ -140,6 +164,9 @@ function activeInstanceStale() { // the loaded route's stored instance no longer
   const id = /** @type {string} */ (activeRoute.id);
   const reg = instReg()[id];
   if (typeof reg === 'string' && reg !== sessionRouteGen) return true; // a replacement registered synchronously: stale in the same tick it landed, before any async store read could notice
+  const pend = delPendRead(id);
+  if (pend === DELPEND_BAD) return true; // an ownership record that cannot be read blocks writes
+  if (pend && pend.gen === sessionRouteGen) return true; // this instance's deletion is in flight or interrupted: its writers stay fenced
   const tomb = instTombGen(id);
   if (lsGet(retiredKey(id, sessionRouteGen)) === '1') return true;
   if (tomb !== null && tomb === sessionRouteGen) return true; // this session's instance was deleted: nothing it buffers may repopulate the wiped slot
@@ -280,6 +307,40 @@ async function initUserPacks() { // migration + boot registration; never blocks 
     if (storeNow) for (const id of Object.keys(storeNow)) { const sp = storeNow[id]; const g = (sp && typeof sp === 'object') ? /** @type {any} */ (sp).gen : undefined; if (typeof g === 'string' && g && !seen.has(id)) seen.set(id, g); }
     for (const [id, g] of seen) { if (reg[id] !== regBefore[id]) continue; // an announcement landed during the read: it is newer than the read and wins
       if (reg[id] !== g) { if (!lsSet(INSTREG_PREFIX + id, g)) { /* a lost correction repeats next boot; the row checks still stand */ } } } // each correction lands on its own key
+    { // deletion reconciliation: each pending record resolves against the same fresh reads, before any route loads
+      let pendIds = [];
+      try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i);
+        if (k && k.startsWith(DELPEND_PREFIX)) pendIds.push(k.slice(DELPEND_PREFIX.length)); } }
+      catch (e) { pendIds = []; /* enumeration denied: the records stand and fence; a later boot retries */ }
+      for (const id of pendIds) {
+        const pend = delPendRead(id);
+        if (!pend || pend === DELPEND_BAD) continue; // unreadable: the fence stands
+        if (SHIPPED_PACK_IDS.has(id)) {
+          const dead = readShippedDeleted();
+          if (dead === null) continue; // the shipped list cannot be read: the fence stands
+          if (!dead.includes(id)) { delPendClear(id, pend.op); continue; } // never committed: the operation aborts, the route stands
+          instTombNote(id, pend.gen); // committed: finish the retirement the interruption left undone
+          const rk = routeKeys(id); for (const k of Object.values(rk)) txDel(k);
+          instRegForget(id);
+          if (instTombGen(id) === pend.gen || lsGet(retiredKey(id, pend.gen)) === '1') delPendClear(id, pend.op);
+          continue;
+        }
+        if (!storeNow || !legacyNow) continue; // a home could not be read: the fence stands
+        const cur = Object.prototype.hasOwnProperty.call(legacyNow, id) ? legacyNow[id]
+          : (Object.prototype.hasOwnProperty.call(storeNow, id) ? storeNow[id] : null);
+        if (cur) {
+          const curGen = (cur && typeof cur === 'object' && typeof cur.gen === 'string') ? cur.gen : '';
+          if (curGen === pend.gen) { delPendClear(id, pend.op); continue; } // the exact original survives: the operation aborts
+          instTombNote(id, pend.gen); // a replacement stands: retire only the old generation, wipe nothing
+          delPendClear(id, pend.op);
+          continue;
+        }
+        instTombNote(id, pend.gen); // no definition in either home: finish the retirement
+        const rk = routeKeys(id); for (const k of Object.values(rk)) txDel(k);
+        instRegForget(id);
+        if (instTombGen(id) === pend.gen || lsGet(retiredKey(id, pend.gen)) === '1') delPendClear(id, pend.op);
+      }
+    }
   }
   upStatus = result;
   if (typeof renderRouteLists === 'function') renderRouteLists();

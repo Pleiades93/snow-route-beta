@@ -6,6 +6,17 @@ and the rule that governs it. Seeded from the snow surface census of
 surface change - briefs reference this map when a change touches a
 surface.
 
+Repair-guide round 2 (2026-12-30) - Beta 1.351 hardens
+route deletion below the surface: a deletion first writes
+and verifies a pending record that fences every writer of
+the instance being deleted, so a failed tombstone write
+can no longer leave an old tab able to save or flush the
+wiped slots back. An interrupted deletion is reconciled
+at the next launch: finished when the definition is gone,
+aborted when the original stands, and a replacement at
+the same id keeps its data while only the old generation
+retires. No new screens, layout changes or launch changes.
+
 Repair-guide round (2026-12-30) - Beta 1.350 makes a
 redelivered GPS measurement inert: a duplicate callback
 changes no recording decision, consumes no continuity

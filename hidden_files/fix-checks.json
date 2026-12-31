@@ -4,12 +4,12 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "233142459000528cdf706e743303b7bc3fc41d89cf03e5f614fed8fd75af7722",
+  "subset_sha256": "484c33c1ae9afad84e67bf7a28d2b657717f046d0e2976582c51b50fdd44cc47",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "included": 2235
+   "included": 2239
   }
  },
  "checks": [
@@ -19212,10 +19212,10 @@
   {
    "added": "2026-12-26",
    "file": "parts/app5.js",
-   "fix": "Beta 1.347 (R2): deleteRoute re-verifies ownership immediately before the slot wipe - a replacement arriving in the post-removal window survives with definition and data.",
+   "fix": "Beta 1.347 (R2): deleteRoute re-verifies ownership immediately before the slot wipe - a replacement arriving in the post-removal window survives with definition and data. Beta 1.351: the recheck now sits in deleteRouteFlow and returns the classified 'intact' outcome; the re-verification itself is unchanged.",
    "fix_id": "repair-plan-1347",
    "id": "repair1347-delete-final-recheck",
-   "pattern": "if (shadowDiffers || (storedNow && packInstanceDiffers(id, pack, storedNow))) { await refreshPickerFromStore(); showBanner('Route not deleted', 'A newer copy of this route was saved'); return; }",
+   "pattern": "if (shadowDiffers || (storedNow && packInstanceDiffers(id, pack, storedNow))) { await refreshPickerFromStore(); showBanner('Route not deleted', 'A newer copy of this route was saved'); return 'intact'; }",
    "type": "grep_present"
   },
   {
@@ -20008,6 +20008,42 @@
    "pattern": "stamp - recCand.stamp < GPS_GAP_MS",
    "type": "grep_present",
    "fix": "Beta 1.350 (repair guide Commit 2, Codex fix round): the credible-return gate fires only inside the gap window and never for a candidate that reported itself stopped (suite G1.17/G1.18)."
+  },
+  {
+   "added": "2026-12-30",
+   "file": "parts/create-packs.js",
+   "fix_id": "repair-guide-deletion-1351",
+   "id": "repair-guide-deletion-pending-note",
+   "fix": "Beta 1.351 (repair guide Commit 3): a deletion's pending record is written and read back strictly before any destructive step; a failed preparation aborts the delete with the route intact (suite R1.38).",
+   "pattern": "if (!lsSet(DELPEND_PREFIX + id, JSON.stringify({ gen, op, at: Date.now() }))) return null;",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-30",
+   "file": "parts/create-packs.js",
+   "fix_id": "repair-guide-deletion-1351",
+   "id": "repair-guide-deletion-fence-arm",
+   "fix": "Beta 1.351 (repair guide Commit 3): the stale-instance witness fences a session whose generation has a deletion pending, so a failed tombstone write can no longer unfence the deleted instance (suite R1.37, R1.40-R1.43).",
+   "pattern": "if (pend && pend.gen === sessionRouteGen) return true;",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-30",
+   "file": "parts/app5.js",
+   "fix_id": "repair-guide-deletion-1351",
+   "id": "repair-guide-deletion-prepare-first",
+   "fix": "Beta 1.351 (repair guide Commit 3): deleteRoute establishes the verified pending fence before the deletion flow runs, and the fence comes down only against a verified retirement marker or a verified-intact route (suite R1.37-R1.38).",
+   "pattern": "const op = delPendNote(id, gen);",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-30",
+   "file": "parts/create-packs.js",
+   "fix_id": "repair-guide-deletion-1351",
+   "id": "repair-guide-deletion-reconciliation",
+   "fix": "Beta 1.351 (repair guide Commit 3): startup reconciliation resolves every pending deletion record against fresh store and legacy reads - finish, abort, or retire only the old generation beside a replacement (suite R1.39, R1.42).",
+   "pattern": "if (k && k.startsWith(DELPEND_PREFIX)) pendIds.push(k.slice(DELPEND_PREFIX.length));",
+   "type": "grep_present"
   }
  ]
 }
