@@ -42,7 +42,10 @@ restored into either home during the
 removal or the refresh, or a home that
 can no longer be read, is never retired.
 Every retirement written after a wait is
-rechecked against both homes first.
+rechecked against both homes first, the
+legacy home read last, after the store
+read, so no wait stands between the
+final read and the marker.
 A settlement that finds the standing record changed
 while it read the homes refuses, leaving the newer
 fence untouched.

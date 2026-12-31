@@ -4,12 +4,12 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "2a5239d57be6997cdbdb1821047343da72148280b2cdcc459b01b9645a3185e0",
+  "subset_sha256": "40e6f416b021c1b58844f4bfc25572728a4f33ea11948dc0e81ef580b2eaafd6",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "included": 2265
+   "included": 2266
   }
  },
  "checks": [
@@ -20277,6 +20277,15 @@
    "fix_id": "repair-guide-deletion-1351",
    "id": "repair-guide-deletion-retire-checked",
    "pattern": "const retireChecked = async (survivor) => (await targetRestored()) ? 'retain' : retireReplaced(survivor);",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-30",
+   "file": "parts/app5.js",
+   "fix": "Beta 1.351 (Codex cycle 21 on PR #391): inside targetRestored, the legacy home is read after the store await, so no await stands between the final legacy read and the retirement - a target restored into legacy storage during the store read is seen and never retired (case R1.71).",
+   "fix_id": "repair-guide-deletion-1351",
+   "id": "repair-guide-deletion-recheck-last-word",
+   "pattern": "const la = readUserPacks(); if (la === null) return true; // the legacy home is read after the store await",
    "type": "grep_present"
   }
  ]

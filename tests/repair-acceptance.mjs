@@ -3081,3 +3081,20 @@ test('R1.70 a retirement written after a picker refresh is rechecked against bot
   assert.equal(shared2.slots.has(DELPEND_KEY), true, 'the last-word arm keeps the pending record over the restored generation');
   assert.equal(shared2.db.get('north').gen, 'first', 'the restored definition is untouched');
 });
+
+test('R1.71 the recheck reads the legacy home after its store await: a target restored into legacy during that await is never retired', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const B = makeRoutesWorld(shared); // created before any route stands: its shipped set stays empty
+  const first = { ...structuredClone(OLD_PACK), gen: 'first' };
+  const second = { ...structuredClone(NEW_PACK), gen: 'second' };
+  shared.db.set('north', structuredClone(second)); // the store holds a different instance
+  shared.routes.push(structuredClone(first)); // the deleting tab's row is the first generation
+  B.hook.onGetAt = 3; // the recheck's store read is the flow's third (after the removal's check and its verify re-read)
+  B.hook.onGetN = () => { shared.slots.set('snowroute.v2.userpacks', JSON.stringify({ north: structuredClone(first) })); }; // the target is restored into the legacy home inside that read
+  await B.remove('north');
+  assert.equal(shared.slots.has(TOMB_KEY), false, 'no retirement was written over the restored generation');
+  assert.equal(shared.slots.has(DELPEND_KEY), true, 'the pending record stands: the restored generation is unresolved, not deleted');
+  const legacy = JSON.parse(shared.slots.get('snowroute.v2.userpacks') || '{}');
+  assert.equal(legacy.north.gen, 'first', 'the restored legacy copy is untouched');
+  assert.equal(shared.db.get('north').gen, 'second', 'the store replacement is untouched');
+});

@@ -561,9 +561,10 @@ async function deleteRouteFlow(id, pack) { // order is the safety: definition fi
   const residueStands = () => { const rkR = routeKeys(id); for (const k of Object.values(rkR)) if (rawRead(k) !== null) return true; return false; };
   /** @returns {Promise<boolean>} */
   // both homes are re-read after the refresh await: a target standing in either again keeps the fence
-  const targetRestored = async () => { const la = readUserPacks(); if (la === null) return true;
+  const targetRestored = async () => { const st = await upGet(id); if (st === UP_READ_FAILED) return true;
+    const la = readUserPacks(); if (la === null) return true; // the legacy home is read after the store await: no await stands between this read and the retirement
     if (Object.prototype.hasOwnProperty.call(la, id)) { const lv = normalizePack(la[id], {}); if (!packInstanceDiffers(id, pack, lv.ok ? lv.pack : la[id])) return true; }
-    const st = await upGet(id); if (st === UP_READ_FAILED) return true; if (!st) return false;
+    if (!st) return false;
     return !packInstanceDiffers(id, pack, st); };
   /** @param {boolean} survivor @returns {Promise<string>} */
   // a retirement written after an await is rechecked against both homes: a target standing in either again keeps the fence
