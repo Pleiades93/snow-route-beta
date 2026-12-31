@@ -197,6 +197,18 @@
   clip axis factory), and seven CSS rule pairs ride grouped
   selectors. No behaviour change.
 
+## Beta 1.350 — 2026-12-30
+
+- Sparse GPS movement keeps its first leg: a turn, a brake, a
+  move-then-stop or a credible out-and-back just past half the
+  gap threshold records what the same movement records at
+  tighter intervals. True-gap and weak-fix reacquisitions are
+  unchanged, and the bounce verdicts stand.
+- A GPS measurement delivered twice changes nothing: it
+  consumes no continuity evidence, raises no weak-fix doubt,
+  and cannot cancel a pending candidate.
+- Plus 0 maintenance PRs since Beta 1.349.
+
 ## Beta 1.349 — 2026-12-29
 
 - Keep continuous GPS legs when successive sparse readings agree

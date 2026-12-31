@@ -10,8 +10,12 @@ Repair-guide round (2026-12-30) - Beta 1.350 makes a
 redelivered GPS measurement inert: a duplicate callback
 changes no recording decision, consumes no continuity
 evidence, raises no weak-fix doubt, and cannot cancel a
-pending candidate. No new screens, layout changes or
-launch changes.
+pending candidate. Sparse movement keeps its first leg:
+a credible following reading confirms a turn, a brake, a
+stop-arrival or an out-and-back as continuous travel
+instead of opening a new segment, while a genuine gap or
+a weak fix still confirms like a reacquisition. No new
+screens, layout changes or launch changes.
 
 Beta 1.349 refreshes the existing What’s New text. The pending
 photo removal stays out of later note edits. The recording filter

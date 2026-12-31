@@ -1793,7 +1793,7 @@ const GPS_JUMP_M = 75;
 const GPS_CONFIRM_MS = 1000; // a confirming fix must be measured at least this long after the candidate: one measurement delivered twice confirms nothing
 const GPS_GAP_MS = 10000; // a far fix measured this long after the last one is a reacquisition, not travel: it must confirm like one
 const GPS_SPEED_MPS = 30; // faster than any real travel between fixes: a farther leg in less time is a jump, not a drive
-let recCand = /** @type {{ll:number[], stamp:number, acc:number, sparseAt?:number}|null} */ (null); // unconfirmed position, plus callback time for a possible continuous leg
+let recCand = /** @type {{ll:number[], stamp:number, acc:number, spd?:number|null, sparseAt?:number}|null} */ (null); // unconfirmed position, plus callback time for a possible continuous leg
 let sparseFrom = /** @type {{ll:number[], stamp:number}|null} */ (null);
 /** @param {number[]} a @param {number[]} b @param {number[]} c @param {number} first @param {number} second @param {number} tolerance */
 function continuesLeg(a, b, c, first, second, tolerance) {
@@ -2254,11 +2254,15 @@ function acceptFix(pos) {
         if (dtA <= 0 && dA <= envelope) pending = true; // duplicate uncertainty cannot advance the anchor or recording filter
         else if (recCand) {
           if (stamp <= recCand.stamp) pending = true; // a stamp no newer than the candidate's confirms nothing, cancels nothing, replaces nothing
-          else if (dA <= envelope) { recCand = null; recUnc = false; commit(); } // a return to the anchor cancels the excursion: nothing it touched is recorded
-          else if (stamp - recCand.stamp > 10000) { recCand = { ll, stamp, acc }; pending = true; } // a stale candidate is replaced, still unproven
+          else if (dA <= envelope) {
+            if (recCand.sparseAt !== undefined && stamp - recCand.stamp >= GPS_CONFIRM_MS
+              && distM(recCand.ll, ll) * 1000 <= GPS_SPEED_MPS * (stamp - recCand.stamp) + acc + recCand.acc) boundary = true; // a credible return leg: an out-and-back pass, not a bounce
+            else { recCand = null; recUnc = false; commit(); } // a return to the anchor cancels the excursion: nothing it touched is recorded
+          }
+          else if (stamp - recCand.stamp > 10000) { recCand = { ll, stamp, acc, spd }; pending = true; } // a stale candidate is replaced, still unproven
           else if (stamp - recCand.stamp >= GPS_CONFIRM_MS
             && distM(recCand.ll, ll) <= GPS_SPEED_MPS * (stamp - recCand.stamp) / 1000 + acc + recCand.acc) boundary = true; // reachable from the candidate at a plausible speed: real travel, confirmed
-          else if (distM(recCand.ll, ll) > GPS_SPEED_MPS * (stamp - recCand.stamp) / 1000 + acc + recCand.acc) { recCand = { ll, stamp, acc }; pending = true; } // unreachable from the candidate: a new displacement to prove
+          else if (distM(recCand.ll, ll) > GPS_SPEED_MPS * (stamp - recCand.stamp) / 1000 + acc + recCand.acc) { recCand = { ll, stamp, acc, spd }; pending = true; } // unreachable from the candidate: a new displacement to prove
           else pending = true; // reachable but too soon: agreement needs its own second
         }
         else if (dA <= envelope) {
@@ -2271,7 +2275,7 @@ function acceptFix(pos) {
         }
         else if (recUnc || dtA <= 0 || (dtA > GPS_GAP_MS / 2 && dA <= GPS_JUMP_M) || (dtA >= GPS_CONFIRM_MS && dA * 1000 > GPS_SPEED_MPS * dtA)
           || (dtA < GPS_CONFIRM_MS && dA > GPS_SPEED_MPS * GPS_CONFIRM_MS / 1000 + envelope) || (dtA >= GPS_GAP_MS && dA > envelope)) {
-          recCand = { ll, stamp, acc };
+          recCand = { ll, stamp, acc, spd };
           if (!recUnc && dtA > GPS_GAP_MS / 2 && dtA < GPS_GAP_MS && dA * 1000 <= GPS_SPEED_MPS * dtA) recCand.sparseAt = now;
           recUnc = true;
           pending = true;
@@ -2319,11 +2323,17 @@ function acceptFix(pos) {
       const taken = (/** @type {number} */ s) => (RUNDIST.cur.end && RUNDIST.cur.end[2] >= s) || (trail.length && trail[trail.length - 1][2] >= s);
       let sec = Math.floor(cand.stamp / 1000), startAtCand = true;
       if (taken(sec)) { sec = Math.floor(now / 1000); startAtCand = false; } // the candidate's second is already recorded: the segment opens at the confirming fix instead
-      if (taken(sec)) { recCand = { ll, stamp, acc }; return; } // both seconds taken: the confirming fix becomes the new candidate
+      if (taken(sec)) { recCand = { ll, stamp, acc, spd }; return; } // both seconds taken: the confirming fix becomes the new candidate
       // Two aligned, independently timed legs distinguish continuous sparse travel from an unobserved relocation.
       const through = !stillFix && startAtCand && cand.sparseAt !== undefined && lastGood &&
         continuesLeg(lastGood.ll, cand.ll, ll, cand.stamp - lastGoodTs, stamp - cand.stamp, cand.acc + acc);
-      if (through) sparseFrom = { ll: cand.ll, stamp: cand.stamp };
+      // a credible next leg confirms the corner: agreement there, onward motion, or arrival back at the anchor
+      const corner = !through && startAtCand && cand.sparseAt !== undefined && lastGood && stamp - cand.stamp < GPS_GAP_MS && (
+        (distM(cand.ll, ll) <= cand.acc + acc && !(cand.spd != null && cand.spd < GPS_STILL_MPS))
+        || (!stillFix && distM(cand.ll, ll) > cand.acc + acc)
+        || (distM(lastGood.ll, ll) <= acc + lastGoodAcc && !(cand.spd != null && cand.spd < GPS_STILL_MPS)
+          && distM(cand.ll, ll) * 1000 <= GPS_SPEED_MPS * (stamp - cand.stamp) + cand.acc + acc));
+      if (through || corner) sparseFrom = { ll: cand.ll, stamp: cand.stamp };
       else {
         if (!saveSess(sec).ok) return; // leave the candidate pending until the boundary is durable
         kfRec = null;

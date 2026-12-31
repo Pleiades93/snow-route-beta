@@ -4,12 +4,12 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "3e5e3cdef153fd1d681f8afebfe19a0c3d64a798b0914bcb3bb97a7cf92e43bd",
+  "subset_sha256": "48f44e86ccb11d1b21c6f04317949a56c7d89ded80b8f3ed539d0b8efbc45054",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "included": 2231
+   "included": 2234
   }
  },
  "checks": [
@@ -19972,6 +19972,33 @@
    "id": "repair-guide-gps-redelivery-inert",
    "pattern": "const redelivered = stamp <= lastFixTs;",
    "type": "grep_present"
+  },
+  {
+   "added": "2026-12-30",
+   "file": "parts/app3.js",
+   "fix_id": "repair-guide-gps-1350",
+   "id": "repair-guide-gps-corner-confirmation",
+   "pattern": "const corner = !through && startAtCand",
+   "type": "grep_present",
+   "fix": "Beta 1.350 (repair guide Commit 2): a sparse candidate is confirmed as a corner by a credible following reading (agreement, onward motion, or arrival back at the anchor) instead of opening a segment (suite G1.12/G1.14)."
+  },
+  {
+   "added": "2026-12-30",
+   "file": "parts/app3.js",
+   "fix_id": "repair-guide-gps-1350",
+   "id": "repair-guide-gps-credible-return",
+   "pattern": "recCand.sparseAt !== undefined && stamp - recCand.stamp >= GPS_CONFIRM_MS",
+   "type": "grep_present",
+   "fix": "Beta 1.350 (repair guide Commit 2): a return to the anchor with a sparse candidate and a plausible return leg is a boundary (an out-and-back pass), not a cancellation (suite G1.13)."
+  },
+  {
+   "added": "2026-12-30",
+   "file": "parts/app3.js",
+   "fix_id": "repair-guide-gps-1350",
+   "id": "repair-guide-gps-boundary-retry",
+   "pattern": "if (!saveSess(sec).ok) return;",
+   "type": "grep_present",
+   "fix": "Beta 1.350 (repair guide GPS-07): a failed segment save leaves the candidate pending and the anchor unmoved; the boundary lands exactly once on retry (suite G1.15)."
   }
  ]
 }

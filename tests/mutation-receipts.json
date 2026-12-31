@@ -12693,6 +12693,71 @@
    "red": "G1.11 fails: 'a conflicting fix at the candidate's own stamp cancels nothing' - the run records 0 against the 30 m control's 60.",
    "green": "G1.11 passes and the node suites run 107/107 on the fixed tree.",
    "issued": "2026-12-30 repair-guide-gps-1350"
+  },
+  {
+   "id": "repair-guide-gps-corner-mutation",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/repair-acceptance.mjs": "7985d6d6065926d28ee23a812484044c45675e4a55fd0c86a8d41bb013fb934b",
+    "parts/app3.js": "625ff5f8e51d062015c0889c1236fd53603bc0a197598ac40f03a0ccb96c1134"
+   },
+   "mutation": "Drop the corner confirmation from the boundary handling in acceptFix: sparseFrom is set on the through leg only (the Beta 1.349 shape).",
+   "red": "G1.12 fails: 'turn at 5001 ms within 2 m of its 5,000 ms value: 120.49861399963635 vs 156.92756189454275'.",
+   "green": "G1.12 passes and the node suites run 112/112 on the fixed tree.",
+   "issued": "2026-12-30 repair-guide-gps-1350"
+  },
+  {
+   "id": "repair-guide-gps-return-gate-mutation",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/repair-acceptance.mjs": "7985d6d6065926d28ee23a812484044c45675e4a55fd0c86a8d41bb013fb934b",
+    "parts/app3.js": "625ff5f8e51d062015c0889c1236fd53603bc0a197598ac40f03a0ccb96c1134"
+   },
+   "mutation": "Return the anchor-return arm in acceptFix to unconditional cancellation (the Beta 1.349 shape): a credible sparse return leg no longer routes to a boundary.",
+   "red": "G1.13 fails: 'reversals at 5001 ms within 2 m of the 5,000 ms value: 0'.",
+   "green": "G1.13 passes and the node suites run 112/112 on the fixed tree.",
+   "issued": "2026-12-30 repair-guide-gps-1350"
+  },
+  {
+   "id": "repair-guide-gps-classifier-historical",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/repair-acceptance.mjs": "7985d6d6065926d28ee23a812484044c45675e4a55fd0c86a8d41bb013fb934b",
+    "parts/app3.js": "625ff5f8e51d062015c0889c1236fd53603bc0a197598ac40f03a0ccb96c1134"
+   },
+   "mutation": "The unmodified Beta 1.349 tree (no classifier): a sparse candidate at the boundary opens a new segment instead of confirming as a corner.",
+   "red": "G1.14 fails on the unmodified 1.349 tree: 'acceleration from rest: 5,001 ms matches 5,000 ms' - 105.09 m at 5,001 ms against 120.00 m at 5,000 ms.",
+   "green": "G1.14 passes and the node suites run 112/112 on the fixed tree.",
+   "issued": "2026-12-30 repair-guide-gps-1350"
+  },
+  {
+   "id": "repair-guide-gps-save-outcome-mutation",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/repair-acceptance.mjs": "7985d6d6065926d28ee23a812484044c45675e4a55fd0c86a8d41bb013fb934b",
+    "parts/app3.js": "625ff5f8e51d062015c0889c1236fd53603bc0a197598ac40f03a0ccb96c1134"
+   },
+   "mutation": "Ignore the segment save outcome at the boundary in acceptFix: saveSess is called and its result unused, so the candidate advances even when the save failed.",
+   "red": "G1.15 fails: 'while the save fails, nothing prices and the anchor does not advance'.",
+   "green": "G1.15 passes and the node suites run 112/112 on the fixed tree.",
+   "issued": "2026-12-30 repair-guide-gps-1350"
+  },
+  {
+   "id": "repair-guide-gps-corner-stopped-guard-mutation",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/repair-acceptance.mjs": "7985d6d6065926d28ee23a812484044c45675e4a55fd0c86a8d41bb013fb934b",
+    "parts/app3.js": "625ff5f8e51d062015c0889c1236fd53603bc0a197598ac40f03a0ccb96c1134"
+   },
+   "mutation": "Drop the stopped-report guard from the corner agreement arm in acceptFix: a candidate that reported itself stopped can be confirmed by a second stopped reading beside it.",
+   "red": "G1.16 fails: 'agreement between two stopped readings confirms nothing, got 10.686719999911816'.",
+   "green": "G1.16 passes and the node suites run 112/112 on the fixed tree.",
+   "issued": "2026-12-30 repair-guide-gps-1350"
   }
  ]
 }
