@@ -2796,3 +2796,53 @@ test('R1.58 reconciliation revalidates a pending record written while its home r
   await A.load('north');
   assert.equal(A.getActive().gen, 'second', 'the replacement stands in the store');
 });
+
+test('R1.59 a generation-less recreation that survives a deletion stays writable: the shared legacy marker is not retired over it', async () => {
+  const w = makeRoutesWorld();
+  w.db.set('north', structuredClone(OLD_PACK));
+  w.routes.push(structuredClone(OLD_PACK));
+  w.slots.set(w.LS.notes, 'old notes');
+  w.hook.stageArrival = () => { // the recreation lands while the final upGet is in flight: that read still returns absent
+    w.slots.set('snowroute.v2.userpacks', JSON.stringify({ north: NEW_PACK }));
+    w.slots.set(w.LS.notes, 'final-window replacement notes');
+  };
+  await w.remove('north');
+  const legacy = JSON.parse(w.slots.get('snowroute.v2.userpacks') || '{}');
+  assert.equal('north' in legacy, true, 'the replacement definition survives');
+  assert.equal(w.slots.get(w.LS.notes), 'final-window replacement notes', 'the replacement data survives');
+  assert.equal(w.slots.has(TOMB_KEY), false, 'the shared legacy marker is never retired over a surviving generation-less replacement');
+  w.db.set('north', structuredClone(NEW_PACK)); // the next launch's drain lands the legacy copy in the store
+  if (!w.routes.some(p => p.id === 'north')) w.routes.push(structuredClone(NEW_PACK));
+  w.slots.set(DELPEND_KEY, JSON.stringify({ gen: '', op: 'op-old', at: 1 })); // the kept record ages past the live-operation margin
+  await w.init(); // the next launch resolves it against the standing replacement and clears it
+  assert.equal(w.slots.has(DELPEND_KEY), false, 'the kept record clears once it is stale beside the standing replacement');
+  await w.load('north');
+  assert.ok(w.getActive(), 'the replacement loads');
+  assert.equal(w.stale(), false, 'the surviving generation-less replacement is not fenced');
+  w.setSessionNotes({ 'Main St': [] });
+  w.captureSlotBase();
+  const r = w.saveAll();
+  assert.equal(r.ok, true, 'the replacement saves normally');
+});
+
+test('R1.60 reconciliation retires a pending generation only when it is gone from both homes: a stored survivor is never retired over a legacy shadow', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const C = makeRoutesWorld(shared); // created before any route stands: its shipped set stays empty
+  const first = { ...structuredClone(OLD_PACK), gen: 'first' };
+  const second = { ...structuredClone(NEW_PACK), gen: 'second' };
+  shared.db.set('north', structuredClone(first)); // the store still holds the first generation
+  shared.routes.push(structuredClone(first));
+  shared.slots.set('snowroute.v2.userpacks', JSON.stringify({ north: structuredClone(second) })); // the legacy home holds a different instance
+  shared.slots.set(DELPEND_KEY, JSON.stringify({ gen: 'first', op: 'opX', at: 1 })); // its deletion is pending
+  await C.init();
+  assert.equal(shared.slots.has(TOMB_KEY), false, 'no retirement marker was fabricated over the stored survivor');
+  const legacy = JSON.parse(shared.slots.get('snowroute.v2.userpacks') || '{}');
+  assert.equal(legacy.north.gen, 'second', 'the legacy shadow is untouched');
+  shared.slots.delete('snowroute.v2.userpacks'); // the legacy shadow is removed: the stored generation is the route again
+  const E = makeRoutesWorld(shared);
+  await E.init(); // a fresh launch re-witnesses the stored generation from the homes as they now stand
+  const A = makeRoutesWorld(shared);
+  await A.load('north');
+  assert.equal(A.getActive().gen, 'first', 'the stored generation loads');
+  assert.equal(A.stale(), false, 'the stored survivor is not fenced');
+});

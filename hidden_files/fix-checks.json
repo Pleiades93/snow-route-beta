@@ -4,12 +4,12 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "5da9148e3b1060e05a050216ed377abee8fa113c4888eb4be376143f91eafadf",
+  "subset_sha256": "c83f7e4c8d8fdaeea20fa83d7656c26143ad77df3b664f48e1baa62fdb4c50cb",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "included": 2254
+   "included": 2256
   }
  },
  "checks": [
@@ -19212,10 +19212,10 @@
   {
    "added": "2026-12-26",
    "file": "parts/app5.js",
-   "fix": "Beta 1.347 (R2): deleteRoute re-verifies ownership immediately before the slot wipe - a replacement arriving in the post-removal window survives with definition and data. Beta 1.351: the recheck now sits in deleteRouteFlow and returns the classified 'intact' outcome; the re-verification itself is unchanged. Beta 1.351 (Codex cycle 3): the recheck now returns the 'replaced' outcome and retires the removed generation first; the re-verification itself is unchanged.",
+   "fix": "Beta 1.347 (R2): deleteRoute re-verifies ownership immediately before the slot wipe - a replacement arriving in the post-removal window survives with definition and data. Beta 1.351: the recheck now sits in deleteRouteFlow and returns the classified 'intact' outcome; the re-verification itself is unchanged. Beta 1.351 (Codex cycle 3): the recheck now returns the 'replaced' outcome and retires the removed generation first; the re-verification itself is unchanged. Pattern re-pinned in Beta 1.351 cycle 10: retireReplaced gained the survivor argument; the recheck and its retirement are unchanged.",
    "fix_id": "repair-plan-1347",
    "id": "repair1347-delete-final-recheck",
-   "pattern": "if (shadowDiffers || (storedNow && packInstanceDiffers(id, pack, storedNow))) { await refreshPickerFromStore(); showBanner('Route not deleted', 'A newer copy of this route was saved'); return retireReplaced(); }",
+   "pattern": "if (shadowDiffers || (storedNow && packInstanceDiffers(id, pack, storedNow))) { await refreshPickerFromStore(); showBanner('Route not deleted', 'A newer copy of this route was saved'); return retireReplaced(true); }",
    "type": "grep_present"
   },
   {
@@ -20102,10 +20102,10 @@
   {
    "added": "2026-12-30",
    "file": "parts/app5.js",
-   "fix": "Beta 1.351 (Codex cycle 5 on PR #391): a retry deletion that finds the definition already gone retires the generation and reports 'replaced', so its pending fence clears only against the verified marker, never on an 'intact' clear.",
+   "fix": "Beta 1.351 (Codex cycle 5 on PR #391): a retry deletion that finds the definition already gone retires the generation and reports 'replaced', so its pending fence clears only against the verified marker, never on an 'intact' clear. Pattern re-pinned in Beta 1.351 cycle 10: retireReplaced gained the survivor argument (false here: nothing stands); the retirement is unchanged.",
    "fix_id": "repair-guide-deletion-1351",
    "id": "repair-guide-deletion-retry-retire",
-   "pattern": "!legacyHas) { await refreshPickerFromStore(); showBanner('Route not deleted', 'Your list was refreshed from what is saved'); return retireReplaced(); }",
+   "pattern": "!legacyHas) { await refreshPickerFromStore(); showBanner('Route not deleted', 'Your list was refreshed from what is saved'); return retireReplaced(false); }",
    "type": "grep_present"
   },
   {
@@ -20178,6 +20178,24 @@
    "fix_id": "repair-guide-deletion-1351",
    "id": "repair-guide-deletion-reconcile-revalidate",
    "pattern": "pend.at >= readAt",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-30",
+   "file": "parts/app5.js",
+   "fix": "Beta 1.351 (Codex cycle 10 on PR #391): retireReplaced never writes the shared generation-less ('legacy') tombstone while a different generation-less instance stands - the marker cannot tell generation-less generations apart, so the outcome is 'retain' and the pending record (temporary, reconcilable) is kept instead of a permanent fence over the survivor (case R1.59).",
+   "fix_id": "repair-guide-deletion-1351",
+   "id": "repair-guide-deletion-genless-survivor-retain",
+   "pattern": "const retireReplaced = (survivor) => { if (survivor && !(typeof pack.gen === 'string' && pack.gen)) return 'retain';",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-30",
+   "file": "parts/create-packs.js",
+   "fix": "Beta 1.351 (Codex cycle 10 on PR #391): startup reconciliation retires a pending generation only when it stands in neither home - the record's generation is checked against the store and the legacy home separately, never judged from the legacy-first selection alone, which retired a stored survivor over a legacy shadow (case R1.60).",
+   "fix_id": "repair-guide-deletion-1351",
+   "id": "repair-guide-deletion-reconcile-both-homes",
+   "pattern": "if (storeGen === pend.gen || legacyGen === pend.gen)",
    "type": "grep_present"
   }
  ]

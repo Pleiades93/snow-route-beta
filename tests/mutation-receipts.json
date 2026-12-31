@@ -13577,6 +13577,45 @@
    "red": "R1.58 fails: 'no retirement marker was written against the older snapshot' - the tombstone named the generation whose deletion had just begun",
    "green": "R1.37-R1.58 pass and the node suites run 137/137 on the fixed tree",
    "issued": "2026-12-30 repair-guide-deletion-1351"
+  },
+  {
+   "id": "repair-guide-deletion-genless-survivor-retain-mutation",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/repair-acceptance.mjs": "48ceeb423d6fbeaff2441f364a4e8eb4625120fb710723489090670ba8d3607a",
+    "parts/app5.js": "8e396b7e853a407789e3a39c6f139a32a340a4ba4c69cbfdb1bd773f4dab9b24"
+   },
+   "mutation": "retireReplaced writes the shared generation-less tombstone even while a different generation-less instance stands (the survivor guard removed)",
+   "red": "R1.59 fails: 'the shared legacy marker is never retired over a surviving generation-less replacement'",
+   "green": "R1.37-R1.60 pass and the node suites run 139/139 on the fixed tree",
+   "issued": "2026-12-30 repair-guide-deletion-1351"
+  },
+  {
+   "id": "repair-guide-deletion-reconcile-both-homes-mutation",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/repair-acceptance.mjs": "48ceeb423d6fbeaff2441f364a4e8eb4625120fb710723489090670ba8d3607a",
+    "parts/create-packs.js": "54989f17799e08c7e2e846390262068bf2f1db86cb60957eeda1547e106c1f97"
+   },
+   "mutation": "startup reconciliation retires a pending generation judged from the legacy home alone, without checking whether the generation still stands in the store",
+   "red": "R1.60 fails: 'no retirement marker was fabricated over the stored survivor'",
+   "green": "R1.37-R1.60 pass and the node suites run 139/139 on the fixed tree",
+   "issued": "2026-12-30 repair-guide-deletion-1351"
+  },
+  {
+   "id": "repair-guide-deletion-genless-survivor-retain-mutation-r2",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/repair-acceptance.mjs": "48ceeb423d6fbeaff2441f364a4e8eb4625120fb710723489090670ba8d3607a",
+    "parts/app5.js": "db84c753274325d51fa6611cfd4352d66de6d92444307f9eeb8791078a54fb40"
+   },
+   "mutation": "retireReplaced writes the shared generation-less tombstone even while a different generation-less instance stands (the survivor guard removed)",
+   "red": "R1.59 fails: 'the shared legacy marker is never retired over a surviving generation-less replacement'",
+   "green": "R1.37-R1.60 pass and the node suites run 139/139 on the fixed tree",
+   "issued": "2026-12-30 repair-guide-deletion-1351"
   }
  ]
 }

@@ -54946,6 +54946,680 @@
     "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
    },
    "issued": "2026-12-30 repair-guide-deletion-1351"
+  },
+  {
+   "id": "repair-guide-deletion-1351-r16",
+   "kind": "app",
+   "anchors": {
+    "functions": [
+     "deleteRoute",
+     "deleteRouteFlow",
+     "delPendNote",
+     "delPendRead",
+     "delPendClear",
+     "instTombNote",
+     "instTombGen",
+     "retiredKey",
+     "activeInstanceStale",
+     "initUserPacks",
+     "saveAll",
+     "WHATSNEW"
+    ],
+    "guards": [],
+    "elements": []
+   },
+   "changed": [
+    "parts/app5.js",
+    "parts/create-packs.js",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "id": "caller:activeInstanceStale:parts/app1.js:f",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - activeInstanceStale() is called from f in parts/app1.js",
+     "status": "covered",
+     "note": "The flush's late-resolved writers use activeInstanceStale at the PERSIST.flush head. R1.37 stages the flush doorway against a tombstone-failed delete; R1.34 pins the flush's revision-and-board decision."
+    },
+    {
+     "id": "caller:activeInstanceStale:parts/app1.js:saveAll",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - activeInstanceStale() is called from saveAll in parts/app1.js",
+     "status": "covered",
+     "note": "saveAll uses activeInstanceStale. R1.37 and R1.41 stage the refused save and note edit after a failed tombstone write; R1.35 pins the verified-delete refusal."
+    },
+    {
+     "id": "caller:activeInstanceStale:parts/app1.js:top-level",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - activeInstanceStale() is called from top-level in parts/app1.js",
+     "status": "covered",
+     "note": "The PERSIST.flush and HIST.save definitions use activeInstanceStale. R1.37 stages the flush; the history writer shares the same gate and is covered by the R1.35/R1.37 refusal cases."
+    },
+    {
+     "id": "caller:activeInstanceStale:parts/app3.js:finishRun",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - activeInstanceStale() is called from finishRun in parts/app3.js",
+     "status": "covered",
+     "note": "finishRun uses activeInstanceStale. R1.37 stages the Finish-stopped refusal after a tombstone-failed delete."
+    },
+    {
+     "id": "caller:activeInstanceStale:parts/app3.js:setNoteText",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - activeInstanceStale() is called from setNoteText in parts/app3.js",
+     "status": "covered",
+     "note": "setNoteText uses activeInstanceStale. R1.37 stages the refused note edit: it lands nowhere and is quarantined as a stale draft."
+    },
+    {
+     "id": "caller:activeInstanceStale:parts/app5.js:loadRoute",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - activeInstanceStale() is called from loadRoute in parts/app5.js",
+     "status": "covered",
+     "note": "loadRoute uses activeInstanceStale. R1.35 and R1.39 cover loading against retired and replaced instances."
+    },
+    {
+     "id": "caller:delPendClear:parts/app5.js:deleteRoute",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - delPendClear() is called from deleteRoute in parts/app5.js",
+     "status": "covered",
+     "note": "deleteRoute uses delPendClear on its intact and verified-done outcomes. R1.38 covers the intact clear; R1.37 and R1.41 the verified-marker clear."
+    },
+    {
+     "id": "caller:delPendClear:parts/create-packs.js:finishPendingDeletion",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - delPendClear() is called from finishPendingDeletion in parts/create-packs.js",
+     "status": "covered",
+     "note": "The shared recovery tail clears the pending record only after the retirement marker verifies. R1.37/R1.42 stage the finish; R1.44 stages it diverting around a replacement."
+    },
+    {
+     "id": "caller:delPendClear:parts/create-packs.js:initUserPacks",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - delPendClear() is called from initUserPacks in parts/create-packs.js",
+     "status": "covered",
+     "note": "initUserPacks' reconciliation uses delPendClear. R1.39 and R1.42 cover the abort, replacement and finish arms."
+    },
+    {
+     "id": "caller:delPendNote:parts/app5.js:deleteRoute",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - delPendNote() is called from deleteRoute in parts/app5.js",
+     "status": "covered",
+     "note": "deleteRoute uses delPendNote before any destructive step. R1.38 covers the failed preparation; R1.37 the established fence."
+    },
+    {
+     "id": "caller:delPendRead:parts/create-packs.js:activeInstanceStale",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - delPendRead() is called from activeInstanceStale in parts/create-packs.js",
+     "status": "covered",
+     "note": "activeInstanceStale uses delPendRead. R1.43 covers the generation match and the unreadable-record fence."
+    },
+    {
+     "id": "caller:delPendRead:parts/create-packs.js:delPendClear",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - delPendRead() is called from delPendClear in parts/create-packs.js",
+     "status": "covered",
+     "note": "delPendClear uses delPendRead to clear only its own operation's record. R1.38's retry and R1.42's idempotent recovery cover it."
+    },
+    {
+     "id": "caller:delPendRead:parts/create-packs.js:delPendNote",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - delPendRead() is called from delPendNote in parts/create-packs.js",
+     "status": "covered",
+     "note": "delPendNote uses delPendRead for its strict read-back. R1.38 covers the unverifiable preparation."
+    },
+    {
+     "id": "caller:delPendRead:parts/create-packs.js:delPendWrite",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - delPendRead() is called from delPendWrite in parts/create-packs.js",
+     "status": "covered",
+     "note": "The shared record writer reads its own write back strictly; every fence stands through it. R1.37-R1.49 exercise it on every deletion path."
+    },
+    {
+     "id": "caller:delPendRead:parts/create-packs.js:initUserPacks",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - delPendRead() is called from initUserPacks in parts/create-packs.js",
+     "status": "covered",
+     "note": "initUserPacks' reconciliation uses delPendRead. R1.39 and R1.42 cover its verdicts, including the unreadable record left standing."
+    },
+    {
+     "id": "caller:delPendRead:parts/create-packs.js:settlePendConflict",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - delPendRead() is called from settlePendConflict in parts/create-packs.js",
+     "status": "covered",
+     "note": "The settle step reads the standing record before judging it; an unreadable record refuses the deletion. R1.49 stages the judgement."
+    },
+    {
+     "id": "caller:deleteRoute:parts/app5.js:askDeleteRoute",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - deleteRoute() is called from askDeleteRoute in parts/app5.js",
+     "status": "covered",
+     "note": "askDeleteRoute uses deleteRoute after the shared confirm. R1.35-R1.42 cover the flow through the routes-world remove doorway, the same function the confirm calls."
+    },
+    {
+     "id": "caller:deleteRouteFlow:parts/app5.js:deleteRoute",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - deleteRouteFlow() is called from deleteRoute in parts/app5.js",
+     "status": "covered",
+     "note": "deleteRoute uses deleteRouteFlow for the verified deletion sequence and reports only its outcome. R2.1-R2.5 and R1.35-R1.42 cover the flow's branches."
+    },
+    {
+     "id": "caller:initUserPacks:parts/app4.js:xPre:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - initUserPacks() is called from xPre:click in parts/app4.js",
+     "status": "covered",
+     "note": "The backup-restore click path uses initUserPacks. Boot and drain behaviour is covered by R2.3 and R2.5; this round adds the deletion reconciliation inside the same function (R1.39, R1.42)."
+    },
+    {
+     "id": "caller:initUserPacks:parts/create-packs.js:top-level",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - initUserPacks() is called from top-level in parts/create-packs.js",
+     "status": "covered",
+     "note": "The boot call uses initUserPacks. R1.37, R1.39, R1.40 and R1.42 stage its reconciliation arms through the routes-world init doorway."
+    },
+    {
+     "id": "caller:instTombGen:parts/app5.js:deleteRoute",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - instTombGen() is called from deleteRoute in parts/app5.js",
+     "status": "covered",
+     "note": "deleteRoute uses instTombGen to verify the retirement before clearing the fence. R1.37 and R1.41 cover the unverified case, where the fence is retained."
+    },
+    {
+     "id": "caller:instTombGen:parts/create-packs.js:activeInstanceStale",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - instTombGen() is called from activeInstanceStale in parts/create-packs.js",
+     "status": "covered",
+     "note": "activeInstanceStale uses instTombGen. R1.35, R1.36 and R1.41 pin the tombstone and rotation verdicts."
+    },
+    {
+     "id": "caller:instTombGen:parts/create-packs.js:finishPendingDeletion",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - instTombGen() is called from finishPendingDeletion in parts/create-packs.js",
+     "status": "covered",
+     "note": "The shared recovery tail judges its own clear by the tombstone it just wrote. R1.37/R1.42 stage the finish path."
+    },
+    {
+     "id": "caller:instTombGen:parts/create-packs.js:initUserPacks",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - instTombGen() is called from initUserPacks in parts/create-packs.js",
+     "status": "covered",
+     "note": "Reconciliation's replacement branch reads the tombstone back before clearing the pending record: an unverified retirement keeps the fence. R1.46 stages the failed write."
+    },
+    {
+     "id": "caller:instTombGen:parts/create-packs.js:instTombNote",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - instTombGen() is called from instTombNote in parts/create-packs.js",
+     "status": "covered",
+     "note": "instTombNote uses instTombGen to read the standing marker before rotating. R1.41 covers both rotation failure arms."
+    },
+    {
+     "id": "caller:instTombGen:parts/create-packs.js:settlePendConflict",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - instTombGen() is called from settlePendConflict in parts/create-packs.js",
+     "status": "covered",
+     "note": "The settle step accepts a tombstone naming the earlier generation as its retirement already verified. R1.45 stages the preserve."
+    },
+    {
+     "id": "caller:instTombNote:parts/app5.js:deleteRouteFlow",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - instTombNote() is called from deleteRouteFlow in parts/app5.js",
+     "status": "covered",
+     "note": "deleteRouteFlow uses instTombNote as its final retirement step. R1.35-R1.41 cover it, including the failed-write arms."
+    },
+    {
+     "id": "caller:instTombNote:parts/app5.js:retireReplaced",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - instTombNote() is called from retireReplaced in parts/app5.js",
+     "status": "covered",
+     "note": "The flow retires the generation it already removed when a replacement stands at the last-word recheck, before the wrapper judges the fence. R1.48 stages the mid-delete arrival, both retirement outcomes."
+    },
+    {
+     "id": "caller:instTombNote:parts/create-packs.js:finishPendingDeletion",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - instTombNote() is called from finishPendingDeletion in parts/create-packs.js",
+     "status": "covered",
+     "note": "The shared recovery tail (both the shipped finish and the no-definition finish) retires the pending generation through the one writer. R1.37/R1.39/R1.42 stage its branches."
+    },
+    {
+     "id": "caller:instTombNote:parts/create-packs.js:initUserPacks",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - instTombNote() is called from initUserPacks in parts/create-packs.js",
+     "status": "covered",
+     "note": "initUserPacks' reconciliation uses instTombNote to finish or rotate a retirement. R1.39, R1.41 and R1.42 cover it."
+    },
+    {
+     "id": "caller:retiredKey:parts/app5.js:deleteRoute",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - retiredKey() is called from deleteRoute in parts/app5.js",
+     "status": "covered",
+     "note": "deleteRoute uses retiredKey in its finalize verification. R1.41's archive-failure arm covers the fallback standing in for the marker."
+    },
+    {
+     "id": "caller:retiredKey:parts/create-packs.js:activeInstanceStale",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - retiredKey() is called from activeInstanceStale in parts/create-packs.js",
+     "status": "covered",
+     "note": "activeInstanceStale uses retiredKey. R1.36 and R1.41 pin the retired-key fence across generations."
+    },
+    {
+     "id": "caller:retiredKey:parts/create-packs.js:finishPendingDeletion",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - retiredKey() is called from finishPendingDeletion in parts/create-packs.js",
+     "status": "covered",
+     "note": "The shared recovery tail accepts a standing retired key as the verified marker for its clear. R1.41 stages the marker shapes."
+    },
+    {
+     "id": "caller:retiredKey:parts/create-packs.js:initUserPacks",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - retiredKey() is called from initUserPacks in parts/create-packs.js",
+     "status": "covered",
+     "note": "Reconciliation's replacement branch accepts a standing retired key as the verified marker for its clear. R1.46 stages the marker judgement."
+    },
+    {
+     "id": "caller:retiredKey:parts/create-packs.js:instTombNote",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - retiredKey() is called from instTombNote in parts/create-packs.js",
+     "status": "covered",
+     "note": "instTombNote uses retiredKey to archive the prior marker. R1.41 covers the archive and fallback arms."
+    },
+    {
+     "id": "caller:retiredKey:parts/create-packs.js:settlePendConflict",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - retiredKey() is called from settlePendConflict in parts/create-packs.js",
+     "status": "covered",
+     "note": "The settle step retires a proven-gone earlier generation through its retired key before the new record is written; a failed write refuses the deletion. R1.45 stages both arms, R1.49 the living-generation refusal."
+    },
+    {
+     "id": "caller:saveAll:parts/app1.js:f",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - saveAll() is called from f in parts/app1.js",
+     "status": "covered",
+     "note": "The flush's primary writer uses saveAll. R1.34 covers the flush/save decision agreement; R1.37 stages the refused save."
+    },
+    {
+     "id": "caller:saveAll:parts/app2.js:saveAllWarned",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - saveAll() is called from saveAllWarned in parts/app2.js",
+     "status": "covered",
+     "note": "saveAllWarned uses saveAll. R1.37 stages the note doorway's refused result."
+    },
+    {
+     "id": "caller:saveAll:parts/app3.js:finishRun",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - saveAll() is called from finishRun in parts/app3.js",
+     "status": "covered",
+     "note": "finishRun uses saveAll on its completion path. R1.37 stages the finish gate's refusal ahead of it."
+    },
+    {
+     "id": "caller:saveAll:parts/app4.js:top-level",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - saveAll() is called from top-level in parts/app4.js",
+     "status": "covered",
+     "note": "The photo and coverage writers use saveAll. R1.34 and R1.37 cover the save decision they ride on."
+    },
+    {
+     "id": "caller:saveAll:parts/app5.js:loadRoute",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - saveAll() is called from loadRoute in parts/app5.js",
+     "status": "covered",
+     "note": "loadRoute uses saveAll. R1.35 covers the load against a retired generation."
+    }
+   ],
+   "files": {
+    "parts/app1.js": "ef738e031be7b6a45e534b033bc80d00bada115f33c77d3b9664d656f92c60bf",
+    "parts/app2.js": "77ad77b1bbdf142d9ff8413927e53f0afa0118d748a469bf56362baafc0346d2",
+    "parts/app3.js": "1585860f803e8da9818f0f5caabe84e4d69e592e2afe5a1c1e189b60616286d5",
+    "parts/app4.js": "6d642ccbec6109885ffb68b17845c3e8e49413ef171dfe7c48f148fff2223ba1",
+    "parts/app5.js": "8e396b7e853a407789e3a39c6f139a32a340a4ba4c69cbfdb1bd773f4dab9b24",
+    "parts/brand-snow.js": "d7dcfb02c2c72c64cfcf85b1d49b0acd52a9a98f8ac956d4faa5969527cbc42e",
+    "parts/create-cache.js": "8d0e79fe4756db53410a9e1ba75e3a95265630b2a0c919b41fa1f5ec905e5f23",
+    "parts/create-citydata.js": "b674f7b1b2066d46ac79cdf20658d5ba71ec4b5e0616f0ef92853486080248e1",
+    "parts/create-fetch.js": "74f049d7f8163aad48c7c4fc0e3e7112fddfa7be827b038a9a6ececf4a1203be",
+    "parts/create-packs.js": "54989f17799e08c7e2e846390262068bf2f1db86cb60957eeda1547e106c1f97",
+    "parts/create-pick.js": "743de2b6f89613fdf49340cee6bd94e428a1a96abde3fa7e0b46f996f704b935",
+    "parts/create-save.js": "fa9625bfbaadde5086b8f7d3674cf893254f5d7fe2f87b156d7666493a64e12f",
+    "parts/data.js": "5dacad451e9a92b127cfa7a9c77c757edb0b8e6fe6e2f1150c08f08701a5016a",
+    "parts/engine.js": "34b83cf2e246ea353c1d0c68ccbc380bf8a3d5ddbc6398f75d86350445f823c4",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "bf4c0f7491f8e91f8b5fe24034c7b602dc0c21cc7b53e37d106e94072cd86527",
+    "parts/head.html": "6392483386a89e498009fbd9f1574e80bf02eaf3e21d7ed51d393a6ea1c798b2",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-12-30 repair-guide-deletion-1351"
+  },
+  {
+   "id": "repair-guide-deletion-1351-r17",
+   "kind": "app",
+   "anchors": {
+    "functions": [
+     "deleteRoute",
+     "deleteRouteFlow",
+     "delPendNote",
+     "delPendRead",
+     "delPendClear",
+     "instTombNote",
+     "instTombGen",
+     "retiredKey",
+     "activeInstanceStale",
+     "initUserPacks",
+     "saveAll",
+     "WHATSNEW"
+    ],
+    "guards": [],
+    "elements": []
+   },
+   "changed": [
+    "parts/app5.js",
+    "parts/create-packs.js",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "id": "caller:activeInstanceStale:parts/app1.js:f",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - activeInstanceStale() is called from f in parts/app1.js",
+     "status": "covered",
+     "note": "The flush's late-resolved writers use activeInstanceStale at the PERSIST.flush head. R1.37 stages the flush doorway against a tombstone-failed delete; R1.34 pins the flush's revision-and-board decision."
+    },
+    {
+     "id": "caller:activeInstanceStale:parts/app1.js:saveAll",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - activeInstanceStale() is called from saveAll in parts/app1.js",
+     "status": "covered",
+     "note": "saveAll uses activeInstanceStale. R1.37 and R1.41 stage the refused save and note edit after a failed tombstone write; R1.35 pins the verified-delete refusal."
+    },
+    {
+     "id": "caller:activeInstanceStale:parts/app1.js:top-level",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - activeInstanceStale() is called from top-level in parts/app1.js",
+     "status": "covered",
+     "note": "The PERSIST.flush and HIST.save definitions use activeInstanceStale. R1.37 stages the flush; the history writer shares the same gate and is covered by the R1.35/R1.37 refusal cases."
+    },
+    {
+     "id": "caller:activeInstanceStale:parts/app3.js:finishRun",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - activeInstanceStale() is called from finishRun in parts/app3.js",
+     "status": "covered",
+     "note": "finishRun uses activeInstanceStale. R1.37 stages the Finish-stopped refusal after a tombstone-failed delete."
+    },
+    {
+     "id": "caller:activeInstanceStale:parts/app3.js:setNoteText",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - activeInstanceStale() is called from setNoteText in parts/app3.js",
+     "status": "covered",
+     "note": "setNoteText uses activeInstanceStale. R1.37 stages the refused note edit: it lands nowhere and is quarantined as a stale draft."
+    },
+    {
+     "id": "caller:activeInstanceStale:parts/app5.js:loadRoute",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - activeInstanceStale() is called from loadRoute in parts/app5.js",
+     "status": "covered",
+     "note": "loadRoute uses activeInstanceStale. R1.35 and R1.39 cover loading against retired and replaced instances."
+    },
+    {
+     "id": "caller:delPendClear:parts/app5.js:deleteRoute",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - delPendClear() is called from deleteRoute in parts/app5.js",
+     "status": "covered",
+     "note": "deleteRoute uses delPendClear on its intact and verified-done outcomes. R1.38 covers the intact clear; R1.37 and R1.41 the verified-marker clear."
+    },
+    {
+     "id": "caller:delPendClear:parts/create-packs.js:finishPendingDeletion",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - delPendClear() is called from finishPendingDeletion in parts/create-packs.js",
+     "status": "covered",
+     "note": "The shared recovery tail clears the pending record only after the retirement marker verifies. R1.37/R1.42 stage the finish; R1.44 stages it diverting around a replacement."
+    },
+    {
+     "id": "caller:delPendClear:parts/create-packs.js:initUserPacks",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - delPendClear() is called from initUserPacks in parts/create-packs.js",
+     "status": "covered",
+     "note": "initUserPacks' reconciliation uses delPendClear. R1.39 and R1.42 cover the abort, replacement and finish arms."
+    },
+    {
+     "id": "caller:delPendNote:parts/app5.js:deleteRoute",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - delPendNote() is called from deleteRoute in parts/app5.js",
+     "status": "covered",
+     "note": "deleteRoute uses delPendNote before any destructive step. R1.38 covers the failed preparation; R1.37 the established fence."
+    },
+    {
+     "id": "caller:delPendRead:parts/create-packs.js:activeInstanceStale",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - delPendRead() is called from activeInstanceStale in parts/create-packs.js",
+     "status": "covered",
+     "note": "activeInstanceStale uses delPendRead. R1.43 covers the generation match and the unreadable-record fence."
+    },
+    {
+     "id": "caller:delPendRead:parts/create-packs.js:delPendClear",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - delPendRead() is called from delPendClear in parts/create-packs.js",
+     "status": "covered",
+     "note": "delPendClear uses delPendRead to clear only its own operation's record. R1.38's retry and R1.42's idempotent recovery cover it."
+    },
+    {
+     "id": "caller:delPendRead:parts/create-packs.js:delPendNote",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - delPendRead() is called from delPendNote in parts/create-packs.js",
+     "status": "covered",
+     "note": "delPendNote uses delPendRead for its strict read-back. R1.38 covers the unverifiable preparation."
+    },
+    {
+     "id": "caller:delPendRead:parts/create-packs.js:delPendWrite",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - delPendRead() is called from delPendWrite in parts/create-packs.js",
+     "status": "covered",
+     "note": "The shared record writer reads its own write back strictly; every fence stands through it. R1.37-R1.49 exercise it on every deletion path."
+    },
+    {
+     "id": "caller:delPendRead:parts/create-packs.js:initUserPacks",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - delPendRead() is called from initUserPacks in parts/create-packs.js",
+     "status": "covered",
+     "note": "initUserPacks' reconciliation uses delPendRead. R1.39 and R1.42 cover its verdicts, including the unreadable record left standing."
+    },
+    {
+     "id": "caller:delPendRead:parts/create-packs.js:settlePendConflict",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - delPendRead() is called from settlePendConflict in parts/create-packs.js",
+     "status": "covered",
+     "note": "The settle step reads the standing record before judging it; an unreadable record refuses the deletion. R1.49 stages the judgement."
+    },
+    {
+     "id": "caller:deleteRoute:parts/app5.js:askDeleteRoute",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - deleteRoute() is called from askDeleteRoute in parts/app5.js",
+     "status": "covered",
+     "note": "askDeleteRoute uses deleteRoute after the shared confirm. R1.35-R1.42 cover the flow through the routes-world remove doorway, the same function the confirm calls."
+    },
+    {
+     "id": "caller:deleteRouteFlow:parts/app5.js:deleteRoute",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - deleteRouteFlow() is called from deleteRoute in parts/app5.js",
+     "status": "covered",
+     "note": "deleteRoute uses deleteRouteFlow for the verified deletion sequence and reports only its outcome. R2.1-R2.5 and R1.35-R1.42 cover the flow's branches."
+    },
+    {
+     "id": "caller:initUserPacks:parts/app4.js:xPre:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - initUserPacks() is called from xPre:click in parts/app4.js",
+     "status": "covered",
+     "note": "The backup-restore click path uses initUserPacks. Boot and drain behaviour is covered by R2.3 and R2.5; this round adds the deletion reconciliation inside the same function (R1.39, R1.42)."
+    },
+    {
+     "id": "caller:initUserPacks:parts/create-packs.js:top-level",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - initUserPacks() is called from top-level in parts/create-packs.js",
+     "status": "covered",
+     "note": "The boot call uses initUserPacks. R1.37, R1.39, R1.40 and R1.42 stage its reconciliation arms through the routes-world init doorway."
+    },
+    {
+     "id": "caller:instTombGen:parts/app5.js:deleteRoute",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - instTombGen() is called from deleteRoute in parts/app5.js",
+     "status": "covered",
+     "note": "deleteRoute uses instTombGen to verify the retirement before clearing the fence. R1.37 and R1.41 cover the unverified case, where the fence is retained."
+    },
+    {
+     "id": "caller:instTombGen:parts/create-packs.js:activeInstanceStale",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - instTombGen() is called from activeInstanceStale in parts/create-packs.js",
+     "status": "covered",
+     "note": "activeInstanceStale uses instTombGen. R1.35, R1.36 and R1.41 pin the tombstone and rotation verdicts."
+    },
+    {
+     "id": "caller:instTombGen:parts/create-packs.js:finishPendingDeletion",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - instTombGen() is called from finishPendingDeletion in parts/create-packs.js",
+     "status": "covered",
+     "note": "The shared recovery tail judges its own clear by the tombstone it just wrote. R1.37/R1.42 stage the finish path."
+    },
+    {
+     "id": "caller:instTombGen:parts/create-packs.js:initUserPacks",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - instTombGen() is called from initUserPacks in parts/create-packs.js",
+     "status": "covered",
+     "note": "Reconciliation's replacement branch reads the tombstone back before clearing the pending record: an unverified retirement keeps the fence. R1.46 stages the failed write."
+    },
+    {
+     "id": "caller:instTombGen:parts/create-packs.js:instTombNote",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - instTombGen() is called from instTombNote in parts/create-packs.js",
+     "status": "covered",
+     "note": "instTombNote uses instTombGen to read the standing marker before rotating. R1.41 covers both rotation failure arms."
+    },
+    {
+     "id": "caller:instTombGen:parts/create-packs.js:settlePendConflict",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - instTombGen() is called from settlePendConflict in parts/create-packs.js",
+     "status": "covered",
+     "note": "The settle step accepts a tombstone naming the earlier generation as its retirement already verified. R1.45 stages the preserve."
+    },
+    {
+     "id": "caller:instTombNote:parts/app5.js:deleteRouteFlow",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - instTombNote() is called from deleteRouteFlow in parts/app5.js",
+     "status": "covered",
+     "note": "deleteRouteFlow uses instTombNote as its final retirement step. R1.35-R1.41 cover it, including the failed-write arms."
+    },
+    {
+     "id": "caller:instTombNote:parts/app5.js:retireReplaced",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - instTombNote() is called from retireReplaced in parts/app5.js",
+     "status": "covered",
+     "note": "The flow retires the generation it already removed when a replacement stands at the last-word recheck, before the wrapper judges the fence. R1.48 stages the mid-delete arrival, both retirement outcomes."
+    },
+    {
+     "id": "caller:instTombNote:parts/create-packs.js:finishPendingDeletion",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - instTombNote() is called from finishPendingDeletion in parts/create-packs.js",
+     "status": "covered",
+     "note": "The shared recovery tail (both the shipped finish and the no-definition finish) retires the pending generation through the one writer. R1.37/R1.39/R1.42 stage its branches."
+    },
+    {
+     "id": "caller:instTombNote:parts/create-packs.js:initUserPacks",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - instTombNote() is called from initUserPacks in parts/create-packs.js",
+     "status": "covered",
+     "note": "initUserPacks' reconciliation uses instTombNote to finish or rotate a retirement. R1.39, R1.41 and R1.42 cover it."
+    },
+    {
+     "id": "caller:retiredKey:parts/app5.js:deleteRoute",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - retiredKey() is called from deleteRoute in parts/app5.js",
+     "status": "covered",
+     "note": "deleteRoute uses retiredKey in its finalize verification. R1.41's archive-failure arm covers the fallback standing in for the marker."
+    },
+    {
+     "id": "caller:retiredKey:parts/create-packs.js:activeInstanceStale",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - retiredKey() is called from activeInstanceStale in parts/create-packs.js",
+     "status": "covered",
+     "note": "activeInstanceStale uses retiredKey. R1.36 and R1.41 pin the retired-key fence across generations."
+    },
+    {
+     "id": "caller:retiredKey:parts/create-packs.js:finishPendingDeletion",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - retiredKey() is called from finishPendingDeletion in parts/create-packs.js",
+     "status": "covered",
+     "note": "The shared recovery tail accepts a standing retired key as the verified marker for its clear. R1.41 stages the marker shapes."
+    },
+    {
+     "id": "caller:retiredKey:parts/create-packs.js:initUserPacks",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - retiredKey() is called from initUserPacks in parts/create-packs.js",
+     "status": "covered",
+     "note": "Reconciliation's replacement branch accepts a standing retired key as the verified marker for its clear. R1.46 stages the marker judgement."
+    },
+    {
+     "id": "caller:retiredKey:parts/create-packs.js:instTombNote",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - retiredKey() is called from instTombNote in parts/create-packs.js",
+     "status": "covered",
+     "note": "instTombNote uses retiredKey to archive the prior marker. R1.41 covers the archive and fallback arms."
+    },
+    {
+     "id": "caller:retiredKey:parts/create-packs.js:settlePendConflict",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - retiredKey() is called from settlePendConflict in parts/create-packs.js",
+     "status": "covered",
+     "note": "The settle step retires a proven-gone earlier generation through its retired key before the new record is written; a failed write refuses the deletion. R1.45 stages both arms, R1.49 the living-generation refusal."
+    },
+    {
+     "id": "caller:saveAll:parts/app1.js:f",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - saveAll() is called from f in parts/app1.js",
+     "status": "covered",
+     "note": "The flush's primary writer uses saveAll. R1.34 covers the flush/save decision agreement; R1.37 stages the refused save."
+    },
+    {
+     "id": "caller:saveAll:parts/app2.js:saveAllWarned",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - saveAll() is called from saveAllWarned in parts/app2.js",
+     "status": "covered",
+     "note": "saveAllWarned uses saveAll. R1.37 stages the note doorway's refused result."
+    },
+    {
+     "id": "caller:saveAll:parts/app3.js:finishRun",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - saveAll() is called from finishRun in parts/app3.js",
+     "status": "covered",
+     "note": "finishRun uses saveAll on its completion path. R1.37 stages the finish gate's refusal ahead of it."
+    },
+    {
+     "id": "caller:saveAll:parts/app4.js:top-level",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - saveAll() is called from top-level in parts/app4.js",
+     "status": "covered",
+     "note": "The photo and coverage writers use saveAll. R1.34 and R1.37 cover the save decision they ride on."
+    },
+    {
+     "id": "caller:saveAll:parts/app5.js:loadRoute",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - saveAll() is called from loadRoute in parts/app5.js",
+     "status": "covered",
+     "note": "loadRoute uses saveAll. R1.35 covers the load against a retired generation."
+    }
+   ],
+   "files": {
+    "parts/app1.js": "ef738e031be7b6a45e534b033bc80d00bada115f33c77d3b9664d656f92c60bf",
+    "parts/app2.js": "77ad77b1bbdf142d9ff8413927e53f0afa0118d748a469bf56362baafc0346d2",
+    "parts/app3.js": "1585860f803e8da9818f0f5caabe84e4d69e592e2afe5a1c1e189b60616286d5",
+    "parts/app4.js": "6d642ccbec6109885ffb68b17845c3e8e49413ef171dfe7c48f148fff2223ba1",
+    "parts/app5.js": "db84c753274325d51fa6611cfd4352d66de6d92444307f9eeb8791078a54fb40",
+    "parts/brand-snow.js": "d7dcfb02c2c72c64cfcf85b1d49b0acd52a9a98f8ac956d4faa5969527cbc42e",
+    "parts/create-cache.js": "8d0e79fe4756db53410a9e1ba75e3a95265630b2a0c919b41fa1f5ec905e5f23",
+    "parts/create-citydata.js": "b674f7b1b2066d46ac79cdf20658d5ba71ec4b5e0616f0ef92853486080248e1",
+    "parts/create-fetch.js": "74f049d7f8163aad48c7c4fc0e3e7112fddfa7be827b038a9a6ececf4a1203be",
+    "parts/create-packs.js": "54989f17799e08c7e2e846390262068bf2f1db86cb60957eeda1547e106c1f97",
+    "parts/create-pick.js": "743de2b6f89613fdf49340cee6bd94e428a1a96abde3fa7e0b46f996f704b935",
+    "parts/create-save.js": "fa9625bfbaadde5086b8f7d3674cf893254f5d7fe2f87b156d7666493a64e12f",
+    "parts/data.js": "5dacad451e9a92b127cfa7a9c77c757edb0b8e6fe6e2f1150c08f08701a5016a",
+    "parts/engine.js": "34b83cf2e246ea353c1d0c68ccbc380bf8a3d5ddbc6398f75d86350445f823c4",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "bf4c0f7491f8e91f8b5fe24034c7b602dc0c21cc7b53e37d106e94072cd86527",
+    "parts/head.html": "6392483386a89e498009fbd9f1574e80bf02eaf3e21d7ed51d393a6ea1c798b2",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-12-30 repair-guide-deletion-1351"
   }
  ]
 }

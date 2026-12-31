@@ -49,7 +49,14 @@ a failed fresh read keeps the fence for a
 later launch rather than judging from the
 launch's first snapshot, and a record
 written while those reads were in flight
-is judged on a last-word re-read.
+is judged on a last-word re-read, a
+generation is retired only once it stands
+in neither home, and a generation-less
+retirement is never written over a
+standing generation-less replacement:
+the shared marker cannot tell those
+generations apart, so the fence is kept
+until a later launch resolves it.
 No new screens,
 layout changes or launch changes.
 

@@ -378,12 +378,15 @@ async function initUserPacks() { // migration + boot registration; never blocks 
             : (Object.prototype.hasOwnProperty.call(store2, id) ? store2[id] : null);
         }
         if (cur) {
-          const curGen = (cur && typeof cur === 'object' && typeof cur.gen === 'string') ? cur.gen : '';
-          if (curGen === pend.gen) { // the operation aborts: keep recent records, their deletion may still be running
+          /** @param {any} p @returns {string} */
+          const genOf = p => (p && typeof p === 'object' && typeof p.gen === 'string') ? p.gen : '';
+          const storeGen = Object.prototype.hasOwnProperty.call(homeStore, id) ? genOf(homeStore[id]) : null;
+          const legacyGen = Object.prototype.hasOwnProperty.call(homeLegacy, id) ? genOf(homeLegacy[id]) : null;
+          if (storeGen === pend.gen || legacyGen === pend.gen) { // the named generation still stands in a home: the operation aborts
             if (typeof pend.at === 'number' && pend.at + 60000 <= bootAt) delPendClear(id, pend.op);
             continue;
           }
-          instTombNote(id, pend.gen); // a replacement stands: retire only the old generation, wipe nothing
+          instTombNote(id, pend.gen); // the named generation is gone from both homes and a replacement stands: retire only the old generation, wipe nothing
           if (instTombGen(id) === pend.gen || lsGet(retiredKey(id, pend.gen)) === '1') delPendClear(id, pend.op);
           continue;
         }
