@@ -2494,6 +2494,55 @@ test('R1.47 reconciliation never clears a live operation\'s fence; an old record
   D2.captureSlotBase();
   assert.equal(D2.saveAll().ok, true, 'the survivor route stays writable');
 });
+test('R1.48 a replacement landing after the verified removal retires the deleted generation before the fence clears', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const rk = makeRoutesWorld().LS;
+  const A = makeRoutesWorld(shared), E = makeRoutesWorld(shared), D = makeRoutesWorld(shared);
+  const first = { ...structuredClone(OLD_PACK), gen: 'first' };
+  shared.db.set('north', structuredClone(first));
+  shared.routes.push(structuredClone(first));
+  shared.slots.set(rk.notes, JSON.stringify({ 'Main St': [] }));
+  await A.load('north');
+  A.setSessionNotes({ 'Main St': [] });
+  A.captureSlotBase();
+  const second = { ...structuredClone(NEW_PACK), gen: 'second' };
+  E.hook.onStoreDelete = () => { E.hook.arrival = () => {
+    shared.db.set('north', structuredClone(second));
+    shared.routes.splice(0, shared.routes.length, structuredClone(second));
+    shared.slots.set('snowroute.v2.instreg.north', 'second');
+  }; };
+  await E.remove('north');
+  assert.equal(shared.db.get('north').gen, 'second', 'the replacement definition survives');
+  assert.equal(shared.slots.get(TOMB_KEY), 'first', 'the deleted generation is retired');
+  assert.equal(shared.slots.has(DELPEND_KEY), false, 'the pending record clears against the verified retirement');
+  assert.equal(A.stale(), true, 'the deleted session stays fenced');
+  // the replacement is then deleted cleanly; the first session must stay fenced
+  await D.remove('north');
+  assert.equal(shared.slots.get(TOMB_KEY), 'second', 'the replacement deletion completes');
+  assert.equal(A.stale(), true, 'the first session stays fenced after the replacement deletion');
+  // and when the retirement write itself fails on that path, the record stays as the fence
+  const shared2 = { db: new Map(), slots: new Map(), routes: [] };
+  const A2 = makeRoutesWorld(shared2), E2 = makeRoutesWorld(shared2), C2 = makeRoutesWorld(shared2);
+  shared2.db.set('north', structuredClone(first));
+  shared2.routes.push(structuredClone(first));
+  shared2.slots.set(rk.notes, JSON.stringify({ 'Main St': [] }));
+  await A2.load('north');
+  A2.setSessionNotes({ 'Main St': [] });
+  A2.captureSlotBase();
+  E2.hook.onStoreDelete = () => { E2.hook.arrival = () => {
+    shared2.db.set('north', structuredClone(second));
+    shared2.routes.splice(0, shared2.routes.length, structuredClone(second));
+    shared2.slots.set('snowroute.v2.instreg.north', 'second');
+  }; };
+  E2.hook.failKeys = new Set([TOMB_KEY]);
+  await E2.remove('north');
+  E2.hook.failKeys = null;
+  assert.equal(shared2.slots.has(DELPEND_KEY), true, 'the pending record stays when the retirement never landed');
+  assert.equal(A2.stale(), true, 'the first session stays fenced');
+  await C2.init();
+  assert.equal(shared2.slots.get(TOMB_KEY), 'first', 'the next launch retires the deleted generation');
+  assert.equal(shared2.slots.has(DELPEND_KEY), false, 'the next launch clears the record against the retirement');
+});
 test('R1.43 a pending record fences only its own generation: a replacement session writes while another instance\'s deletion is in flight; an unreadable record fences', async () => {
   const shared = { db: new Map(), slots: new Map(), routes: [] };
   const second = { ...structuredClone(NEW_PACK), gen: 'second' };

@@ -4,12 +4,12 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "63d07d9ad07c3587348eeb4b229ad921303eb859f388a1bed69c58a9030750e4",
+  "subset_sha256": "0aef62f8533a7460569afe641b88004af0e50fc8494ff2db1e7fc9bb22b7bffb",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "included": 2243
+   "included": 2244
   }
  },
  "checks": [
@@ -19212,10 +19212,10 @@
   {
    "added": "2026-12-26",
    "file": "parts/app5.js",
-   "fix": "Beta 1.347 (R2): deleteRoute re-verifies ownership immediately before the slot wipe - a replacement arriving in the post-removal window survives with definition and data. Beta 1.351: the recheck now sits in deleteRouteFlow and returns the classified 'intact' outcome; the re-verification itself is unchanged.",
+   "fix": "Beta 1.347 (R2): deleteRoute re-verifies ownership immediately before the slot wipe - a replacement arriving in the post-removal window survives with definition and data. Beta 1.351: the recheck now sits in deleteRouteFlow and returns the classified 'intact' outcome; the re-verification itself is unchanged. Beta 1.351 (Codex cycle 3): the recheck now returns the 'replaced' outcome and retires the removed generation first; the re-verification itself is unchanged.",
    "fix_id": "repair-plan-1347",
    "id": "repair1347-delete-final-recheck",
-   "pattern": "if (shadowDiffers || (storedNow && packInstanceDiffers(id, pack, storedNow))) { await refreshPickerFromStore(); showBanner('Route not deleted', 'A newer copy of this route was saved'); return 'intact'; }",
+   "pattern": "if (shadowDiffers || (storedNow && packInstanceDiffers(id, pack, storedNow))) { await refreshPickerFromStore(); showBanner('Route not deleted', 'A newer copy of this route was saved'); return retireReplaced(); }",
    "type": "grep_present"
   },
   {
@@ -20079,6 +20079,15 @@
    "fix_id": "repair-guide-deletion-1351",
    "id": "repair-guide-deletion-abort-margin",
    "pattern": "pend.at + 60000 <= bootAt",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-30",
+   "file": "parts/app5.js",
+   "fix": "Beta 1.351 (Codex cycle 3 on PR #391): a deletion that already removed the original and then finds a replacement standing retires the removed generation in the flow (retireReplaced) and the wrapper clears its pending record only against the verified marker.",
+   "fix_id": "repair-guide-deletion-1351",
+   "id": "repair-guide-deletion-replaced-clear",
+   "pattern": "} else if (outcome === 'replaced') {",
    "type": "grep_present"
   }
  ]

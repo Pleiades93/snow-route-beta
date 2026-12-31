@@ -350,7 +350,7 @@ async function initUserPacks() { // migration + boot registration; never blocks 
         }
         if (cur) {
           const curGen = (cur && typeof cur === 'object' && typeof cur.gen === 'string') ? cur.gen : '';
-          if (curGen === pend.gen) { // the exact original survives: the operation aborts; a record too new to be a previous launch's remains is never cleared
+          if (curGen === pend.gen) { // the operation aborts: keep recent records, their deletion may still be running
             if (typeof pend.at === 'number' && pend.at + 60000 <= bootAt) delPendClear(id, pend.op);
             continue;
           }

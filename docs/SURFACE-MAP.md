@@ -22,7 +22,10 @@ homes last-word before wiping anything. A record young
 enough to belong to a deletion still running is never
 cleared by another launch, and a record beside a
 replacement clears only once the old generation's
-retirement verifies. No new screens,
+retirement verifies. A deletion that finds a
+replacement standing where it already removed the
+original retires the removed generation before its
+fence clears. No new screens,
 layout changes or launch changes.
 
 Repair-guide round (2026-12-30) - Beta 1.350 makes a
