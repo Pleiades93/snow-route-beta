@@ -588,7 +588,8 @@ async function deleteRouteFlow(id, pack) { // order is the safety: definition fi
       const wrote = current && (Object.keys(shadow).length ? lsSet(USERPACKS_KEY, JSON.stringify(shadow)) : lsDel(USERPACKS_KEY));
       const back = wrote && readUserPacks();
       const okShadow = back && upCanon(back) === upCanon(shadow);
-      if (!okShadow) { await upPut(id, pack, true) /* write-safe: the legacy record still holds the route and re-drains on boot */; showBanner('Route not deleted', 'It stays in your list'); return 'intact'; }
+      // the shadow removal is unverified: the definition is restored, and only a landed restore earns 'intact'
+      if (!okShadow) { const restored = await upPut(id, pack, true); showBanner('Route not deleted', 'It stays in your list'); return restored ? 'intact' : 'retain'; }
     }
   }
   // the last word before the wipe: a replacement landed in any window of this delete survives whole

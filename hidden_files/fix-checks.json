@@ -4,12 +4,12 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "96376a870c20e8f615a1c55ea39fd7791cb8dfc8d5e8cb9271990560257ee1c5",
+  "subset_sha256": "0d35c976718b26388d857a3adec50292d869cb5855751bfca9cceb053e154020",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "included": 2257
+   "included": 2258
   }
  },
  "checks": [
@@ -20205,6 +20205,15 @@
    "fix_id": "repair-guide-deletion-1351",
    "id": "repair-guide-deletion-lastword-homes",
    "pattern": "homeStore = store2; homeLegacy = legacy2;",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-30",
+   "file": "parts/app5.js",
+   "fix": "Beta 1.351 (Codex cycle 13 on PR #391): when the legacy shadow removal after a verified store removal cannot be verified, the flow restores the definition create-only, and only a landed restore earns the 'intact' outcome that clears the pending record; a refused or failed restore returns 'retain', so a removed generation is never left unfenced and unretired (case R1.62).",
+   "fix_id": "repair-guide-deletion-1351",
+   "id": "repair-guide-deletion-shadow-rollback-retain",
+   "pattern": "return restored ? 'intact' : 'retain';",
    "type": "grep_present"
   }
  ]

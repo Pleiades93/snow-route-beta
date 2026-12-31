@@ -13680,6 +13680,32 @@
    "red": "R1.46 fails: 'the replacement definition is deleted from the store' - the shipped branch leaves the definition in IndexedDB while the tombstone assertion passes",
    "green": "R1.37-R1.61 pass and the node suites run 140/140 on the repaired tree",
    "issued": "2026-12-30 repair-guide-deletion-1351"
+  },
+  {
+   "id": "repair-guide-deletion-shadow-rollback-retain-mutation",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/repair-acceptance.mjs": "07fdf237015ac902e531b91f782fd2cfaddd116689a7258e71cc9effeacb4952",
+    "parts/app5.js": "fed4e6d1593cec3ac08349caa92022fa7b49ddeb98d63ba7b8d2f18ca4fc7987"
+   },
+   "mutation": "the unverified shadow rollback returns 'intact' unconditionally again, clearing the pending record even when the create-only restore of the removed definition was refused",
+   "red": "R1.62 fails: 'the pending record stands: the rollback never landed, so nothing about the delete is intact'",
+   "green": "R1.37-R1.62 pass and the node suites run 141/141 on the fixed tree",
+   "issued": "2026-12-30 repair-guide-deletion-1351"
+  },
+  {
+   "id": "repair-guide-deletion-shadow-rollback-retain-mutation-r2",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/repair-acceptance.mjs": "07fdf237015ac902e531b91f782fd2cfaddd116689a7258e71cc9effeacb4952",
+    "parts/app5.js": "7201a7e9d9358fddbcaf8298d7fe7ddd2cedae9581a0a24953b826ae385ef881"
+   },
+   "mutation": "the unverified shadow rollback returns 'intact' unconditionally again, clearing the pending record even when the create-only restore of the removed definition was refused",
+   "red": "R1.62 fails: 'the pending record stands: the rollback never landed, so nothing about the delete is intact'",
+   "green": "R1.37-R1.62 pass and the node suites run 141/141 on the fixed tree",
+   "issued": "2026-12-30 repair-guide-deletion-1351"
   }
  ]
 }

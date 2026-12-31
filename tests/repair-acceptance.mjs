@@ -2862,3 +2862,23 @@ test('R1.61 a generation restored by the last-word read is judged from that read
   assert.equal(A.getActive().gen, 'first', 'the restored generation loads');
   assert.equal(A.stale(), false, 'the restored survivor is not fenced');
 });
+
+test('R1.62 an unverified shadow rollback keeps the pending fence: only a landed restore earns the intact outcome', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const A = makeRoutesWorld(shared), B = makeRoutesWorld(shared); // created before any route stands: their shipped sets stay empty
+  const first = { ...structuredClone(OLD_PACK), gen: 'first' };
+  const second = { ...structuredClone(NEW_PACK), gen: 'second' };
+  shared.db.set('north', structuredClone(first));
+  shared.routes.push(structuredClone(first));
+  shared.slots.set('snowroute.v2.userpacks', JSON.stringify({ north: structuredClone(first) })); // the legacy home holds the same instance
+  await A.load('north');
+  B.hook.stageArrival = () => { // after the store removal: the legacy read turns unreadable and a replacement stands in the store
+    shared.db.set('north', structuredClone(second));
+    shared.slots.set('snowroute.v2.userpacks', 'not json');
+  };
+  await B.remove('north');
+  assert.equal(shared.slots.has(DELPEND_KEY), true, 'the pending record stands: the rollback never landed, so nothing about the delete is intact');
+  assert.equal(shared.slots.has(TOMB_KEY), false, 'no retirement was written either: the generation is fenced, not retired');
+  assert.equal(shared.db.get('north').gen, 'second', 'the replacement is untouched');
+  assert.equal(A.stale(), true, 'the removed generation stays fenced');
+});

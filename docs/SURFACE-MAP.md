@@ -39,6 +39,10 @@ as absent.
 A settlement that finds the standing record changed
 while it read the homes refuses, leaving the newer
 fence untouched.
+A delete whose legacy cleanup cannot be
+verified restores the definition, and only
+a landed restore ends it as intact: an
+unlanded one keeps the fence.
 A retry that cannot read the home it must
 judge, or that finds a different instance
 standing in the legacy home, keeps its
