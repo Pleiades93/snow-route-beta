@@ -13732,6 +13732,84 @@
    "red": "R1.64 fails: 'the pending record stands: the wipe is unfinished'",
    "green": "R1.37-R1.64 pass and the node suites run 143/143 on the fixed tree",
    "issued": "2026-12-30 repair-guide-deletion-1351"
+  },
+  {
+   "id": "repair-guide-deletion-absent-retry-residue-mutation",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/repair-acceptance.mjs": "4df48f66e6d9d50b48f4207e02509e5275afc649a7f74fb198edce89a417607f",
+    "parts/app5.js": "5825508819bab28fced18cef754815a7820d6998ef0f87d0495ed037406b2ea1"
+   },
+   "mutation": "the absent-definition retry retires and clears the pending record without checking whether residue of the earlier deletion still stands",
+   "red": "R1.65 fails: 'the retry keeps the pending record: the cleanup is still unfinished'",
+   "green": "R1.37-R1.65 pass and the node suites run 144/144 on the fixed tree",
+   "issued": "2026-12-30 repair-guide-deletion-1351"
+  },
+  {
+   "id": "repair-guide-deletion-finish-verified-wipe-mutation-r2",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/repair-acceptance.mjs": "4df48f66e6d9d50b48f4207e02509e5275afc649a7f74fb198edce89a417607f",
+    "parts/create-packs.js": "de6ef5b8a048eade829c22c1caba3459b0b8cf7588d58796e301d93c8d3b8b2c"
+   },
+   "mutation": "startup recovery's finishPendingDeletion discards the wipe outcomes again and clears the pending record as soon as the retirement marker verifies",
+   "red": "R1.63 fails at 'the pending record stands: the cleanup is unfinished' against the restaged control whose notes removal itself fails, leaving physical residue",
+   "green": "R1.37-R1.65 pass and the node suites run 144/144 on the fixed tree",
+   "issued": "2026-12-30 repair-guide-deletion-1351"
+  },
+  {
+   "id": "repair-guide-deletion-flow-verified-wipe-mutation-r2",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/repair-acceptance.mjs": "4df48f66e6d9d50b48f4207e02509e5275afc649a7f74fb198edce89a417607f",
+    "parts/app5.js": "5825508819bab28fced18cef754815a7820d6998ef0f87d0495ed037406b2ea1"
+   },
+   "mutation": "a live deletion reports 'done' unconditionally again, clearing its pending record even when the slot wipe could not be verified",
+   "red": "R1.64 fails at 'the pending record stands: the wipe is unfinished' against the restaged control whose notes removal itself fails, leaving physical residue",
+   "green": "R1.37-R1.65 pass and the node suites run 144/144 on the fixed tree",
+   "issued": "2026-12-30 repair-guide-deletion-1351"
+  },
+  {
+   "id": "repair-guide-deletion-absent-retry-residue-mutation-r2",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/repair-acceptance.mjs": "ae8ef493f01942e81e40f37213d2e20c139936ff8e3f3735b1a54407afaa0637",
+    "parts/app5.js": "5825508819bab28fced18cef754815a7820d6998ef0f87d0495ed037406b2ea1"
+   },
+   "mutation": "the absent-definition retry retires and clears the pending record without checking whether residue of the earlier deletion still stands",
+   "red": "R1.65 fails: 'the retry keeps the pending record: the cleanup is still unfinished'",
+   "green": "R1.37-R1.65 pass and the node suites run 144/144 on the fixed tree",
+   "issued": "2026-12-30 repair-guide-deletion-1351"
+  },
+  {
+   "id": "repair-guide-deletion-finish-verified-wipe-mutation-r3",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/repair-acceptance.mjs": "ae8ef493f01942e81e40f37213d2e20c139936ff8e3f3735b1a54407afaa0637",
+    "parts/create-packs.js": "de6ef5b8a048eade829c22c1caba3459b0b8cf7588d58796e301d93c8d3b8b2c"
+   },
+   "mutation": "startup recovery's finishPendingDeletion discards the wipe outcomes again and clears the pending record as soon as the retirement marker verifies",
+   "red": "R1.63 fails at 'the pending record stands: the cleanup is unfinished' against the restaged control whose notes removal itself fails, leaving physical residue",
+   "green": "R1.37-R1.65 pass and the node suites run 144/144 on the fixed tree",
+   "issued": "2026-12-30 repair-guide-deletion-1351"
+  },
+  {
+   "id": "repair-guide-deletion-flow-verified-wipe-mutation-r3",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/repair-acceptance.mjs": "ae8ef493f01942e81e40f37213d2e20c139936ff8e3f3735b1a54407afaa0637",
+    "parts/app5.js": "5825508819bab28fced18cef754815a7820d6998ef0f87d0495ed037406b2ea1"
+   },
+   "mutation": "a live deletion reports 'done' unconditionally again, clearing its pending record even when the slot wipe could not be verified",
+   "red": "R1.64 fails at 'the pending record stands: the wipe is unfinished' against the restaged control whose notes removal itself fails, leaving physical residue",
+   "green": "R1.37-R1.65 pass and the node suites run 144/144 on the fixed tree",
+   "issued": "2026-12-30 repair-guide-deletion-1351"
   }
  ]
 }

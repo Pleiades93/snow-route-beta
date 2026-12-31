@@ -66,7 +66,9 @@ until a later launch resolves it.
 The pending record clears only once the
 retirement and the slot wipe both verify;
 an unverified wipe keeps it, and the next
-launch retries the cleanup.
+launch retries the cleanup - and a retry
+that finds the cleanup unfinished keeps
+the record for that same retry.
 No new screens,
 layout changes or launch changes.
 

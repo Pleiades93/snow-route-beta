@@ -577,7 +577,9 @@ async function deleteRouteFlow(id, pack) { // order is the safety: definition fi
       return del === 'changed' ? 'intact' : 'retain';
     }
     // neither home holds the record this row claims: nothing vouches for the delete
-    if (del === 'absent' && !legacyHas) { await refreshPickerFromStore(); showBanner('Route not deleted', 'Your list was refreshed from what is saved'); return retireReplaced(false); }
+    if (del === 'absent' && !legacyHas) { await refreshPickerFromStore(); showBanner('Route not deleted', 'Your list was refreshed from what is saved');
+      const rkA = routeKeys(id); for (const k of Object.values(rkA)) if (rawRead(k) !== null) return 'retain'; // residue of the earlier deletion still stands: its cleanup is recovery's to retry, not this retry's to abandon
+      return retireReplaced(false); }
     if (del !== 'deleted' && del !== 'absent') { showBanner('Route not deleted', 'It stays in your list'); return 'retain'; } // removal is verified before any wipe: a surviving definition keeps its data and row
     const current = readUserPacks(); // 'absent' with a matching legacy copy lands here: the shadow removal below deletes that copy
     if (current === null || Object.prototype.hasOwnProperty.call(current, id)) {

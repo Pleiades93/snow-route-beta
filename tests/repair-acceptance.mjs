@@ -140,7 +140,8 @@ function makeRoutesWorld(shared = {}, opts = {}) {
     let activeRoute = session.active, routeLoaded = session.loaded;
     const showBanner = (...args) => banners.push(args);
     const $ = () => ({ value: 'North', classList: { add(){}, remove(){} }, style: {} });
-    const lsSet = (k, v) => { if (hook.failKeys && hook.failKeys.has(k)) return false; slots.set(k, String(v)); return true; }, lsDel = k => { slots.delete(k); return true; }, lsGet = k => slots.get(k) ?? null;
+    const lsSet = (k, v) => { if (hook.failKeys && hook.failKeys.has(k)) return false; slots.set(k, String(v)); return true; }, lsGet = k => slots.get(k) ?? null;
+    const lsDel = k => { if (hook.failDelKeys && hook.failDelKeys.has(k)) return false; slots.delete(k); return true; };
     const localStorage = { getItem: k => { if (hook.failReadKeys && hook.failReadKeys.has(k)) throw new Error('storage read denied');
         if (hook.arrival && k === 'snowroute.v2.userpacks') { const a = hook.arrival; hook.arrival = null; a(); }
         if (hook.stageArrival && hook.getDone && k === 'snowroute.v2.userpacks') { const a = hook.stageArrival; hook.stageArrival = null; a(); }
@@ -2895,10 +2896,11 @@ test('R1.63 recovery keeps the pending record when its cleanup cannot be verifie
   shared.routes.splice(shared.routes.findIndex(p => p.id === 'north'), 1);
   shared.slots.set(rk.notes, JSON.stringify({ 'Main St': [{ k: 'note', at: '2026-12-30T00:00:00.000Z', text: 'residue' }] }));
   shared.slots.set(DELPEND_KEY, JSON.stringify({ gen: 'gD', op: 'op-crash', at: 1 }));
-  C.hook.failReadKeys = new Set([rk.notes]); // the notes key's deletion cannot be verified this launch
+  C.hook.failDelKeys = new Set([rk.notes]); // the notes key's removal itself fails this launch: the residue physically stands
   await C.init();
   assert.equal(shared.slots.get(TOMB_KEY), 'gD', 'the retirement landed');
   assert.equal(shared.slots.has(DELPEND_KEY), true, 'the pending record stands: the cleanup is unfinished');
+  assert.equal(shared.slots.has(rk.notes), true, 'the residue stands for a later launch');
   const C2 = makeRoutesWorld(shared);
   await C2.init(); // storage recovered: the next launch retries and completes the cleanup
   assert.equal(shared.slots.has(rk.notes), false, 'the retried cleanup removes the residue');
@@ -2914,14 +2916,39 @@ test('R1.64 a live deletion whose wipe cannot be verified keeps its pending reco
   shared.routes.push(structuredClone(first));
   shared.slots.set(rk.notes, JSON.stringify({ 'Main St': [] }));
   await A.load('north');
-  B.hook.failReadKeys = new Set([rk.notes]); // the notes key's deletion cannot be verified during the wipe
+  B.hook.failDelKeys = new Set([rk.notes]); // the notes key's removal itself fails during the wipe: the residue physically stands
   await B.remove('north');
   assert.equal(shared.db.has('north'), false, 'the definition is deleted');
   assert.equal(shared.slots.get(TOMB_KEY), 'first', 'the retirement landed');
   assert.equal(shared.slots.has(DELPEND_KEY), true, 'the pending record stands: the wipe is unfinished');
+  assert.equal(shared.slots.has(rk.notes), true, 'the residue stands for a later launch');
   assert.equal(A.stale(), true, 'the deleted session stays fenced');
   const C = makeRoutesWorld(shared);
   await C.init(); // the next launch finishes the cleanup and retires the record
+  assert.equal(shared.slots.has(rk.notes), false, 'the retried cleanup removes the residue');
+  assert.equal(shared.slots.has(DELPEND_KEY), false, 'the pending record clears against the completed cleanup');
+});
+
+test('R1.65 an absent-definition retry preserves unfinished cleanup: the record stands until recovery retries the wipe', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const rk = makeRoutesWorld().LS;
+  const A = makeRoutesWorld(shared), B = makeRoutesWorld(shared), R = makeRoutesWorld(shared), C = makeRoutesWorld(shared); // created before any route stands
+  const first = { ...structuredClone(OLD_PACK), gen: 'first' };
+  shared.db.set('north', structuredClone(first));
+  shared.routes.push(structuredClone(first));
+  shared.slots.set(rk.notes, JSON.stringify({ 'Main St': [] }));
+  await A.load('north');
+  B.hook.failDelKeys = new Set([rk.notes]); // the first deletion's wipe fails at the notes key
+  await B.remove('north');
+  assert.equal(shared.db.has('north'), false, 'the definition is deleted');
+  assert.equal(shared.slots.get(TOMB_KEY), 'first', 'the retirement landed');
+  assert.equal(shared.slots.has(DELPEND_KEY), true, 'the pending record stands over the unfinished cleanup');
+  assert.equal(shared.slots.has(rk.notes), true, 'the residue stands');
+  shared.routes.splice(0, shared.routes.length, structuredClone(first)); // the retrying tab's picker still holds the old row
+  await R.remove('north'); // a stale picker retries the same deletion
+  assert.equal(shared.slots.has(DELPEND_KEY), true, 'the retry keeps the pending record: the cleanup is still unfinished');
+  assert.equal(shared.slots.has(rk.notes), true, 'the residue still stands for recovery');
+  await C.init(); // the next launch retries the cleanup and only then clears the record
   assert.equal(shared.slots.has(rk.notes), false, 'the retried cleanup removes the residue');
   assert.equal(shared.slots.has(DELPEND_KEY), false, 'the pending record clears against the completed cleanup');
 });
