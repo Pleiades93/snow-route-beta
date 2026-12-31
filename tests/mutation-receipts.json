@@ -13005,6 +13005,123 @@
    "red": "R1.44 fails: 'the replacement data survives the recovery' - a recreation landing during the reads loses its notes slot to the wipe",
    "green": "R1.37-R1.45 pass and the node suites run 123/123 on the fixed tree.",
    "issued": "2026-12-30 repair-guide-deletion-1351"
+  },
+  {
+   "id": "repair-guide-deletion-fence-arm-mutation-r4",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/repair-acceptance.mjs": "5f7d52497d30be9a3ef365d4aa2fd9c2ee65827250bdfa0f3d0534949dccfea4",
+    "parts/create-packs.js": "3d655b9348b7614b904d2be7781661c1073c6edf2c8987f6fd227af8f7e94229"
+   },
+   "mutation": "The pending arm's generation match in activeInstanceStale names a generation that never occurs ('never-match'), so the pending record fences nobody (the Beta 1.349 exposure shape).",
+   "red": "R1.37 fails: 'the pending record fences the stale session' - the stale session reads current after a tombstone-failed delete",
+   "green": "R1.37-R1.47 pass and the node suites run 125/125 on the fixed tree.",
+   "issued": "2026-12-30 repair-guide-deletion-1351"
+  },
+  {
+   "id": "repair-guide-deletion-prepare-mutation-r4",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/repair-acceptance.mjs": "5f7d52497d30be9a3ef365d4aa2fd9c2ee65827250bdfa0f3d0534949dccfea4",
+    "parts/create-packs.js": "3d655b9348b7614b904d2be7781661c1073c6edf2c8987f6fd227af8f7e94229"
+   },
+   "mutation": "delPendNote returns the operation id without writing the pending record or reading it back, so the deletion proceeds with no fence established.",
+   "red": "R1.37 fails: 'the pending record stands as the fence' - no record stands after a tombstone-failed delete; R1.38 also fails (the delete proceeds despite the failed preparation)",
+   "green": "R1.37-R1.47 pass and the node suites run 125/125 on the fixed tree.",
+   "issued": "2026-12-30 repair-guide-deletion-1351"
+  },
+  {
+   "id": "repair-guide-deletion-finalize-mutation-r4",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/repair-acceptance.mjs": "5f7d52497d30be9a3ef365d4aa2fd9c2ee65827250bdfa0f3d0534949dccfea4",
+    "parts/app5.js": "e590d0156069a8b50a6f0699ab2502fa0ed40266eb1665388cbe378ad137db54"
+   },
+   "mutation": "deleteRoute clears the pending record unconditionally after a completed flow, without verifying the retirement marker (instTombGen or the retired key).",
+   "red": "R1.37 fails: 'the pending record stands as the fence' - the fence came down against a tombstone that never landed",
+   "green": "R1.37-R1.47 pass and the node suites run 125/125 on the fixed tree.",
+   "issued": "2026-12-30 repair-guide-deletion-1351"
+  },
+  {
+   "id": "repair-guide-deletion-reconciliation-mutation-r4",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/repair-acceptance.mjs": "5f7d52497d30be9a3ef365d4aa2fd9c2ee65827250bdfa0f3d0534949dccfea4",
+    "parts/create-packs.js": "3d655b9348b7614b904d2be7781661c1073c6edf2c8987f6fd227af8f7e94229"
+   },
+   "mutation": "Startup reconciliation enumerates a key prefix that never occurs, so no pending record is ever resolved at boot.",
+   "red": "R1.37 fails: 'reconciliation writes the retired marker' - the interrupted retirement is never finished; R1.39 and R1.42 also fail",
+   "green": "R1.37-R1.47 pass and the node suites run 125/125 on the fixed tree.",
+   "issued": "2026-12-30 repair-guide-deletion-1351"
+  },
+  {
+   "id": "repair-guide-deletion-generation-match-mutation-r4",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/repair-acceptance.mjs": "5f7d52497d30be9a3ef365d4aa2fd9c2ee65827250bdfa0f3d0534949dccfea4",
+    "parts/create-packs.js": "3d655b9348b7614b904d2be7781661c1073c6edf2c8987f6fd227af8f7e94229"
+   },
+   "mutation": "The pending arm in activeInstanceStale fences on any pending record for the route, ignoring which generation it names.",
+   "red": "R1.43 fails: 'the fence names a different generation' - a replacement session is fenced by another instance's in-flight deletion",
+   "green": "R1.37-R1.47 pass and the node suites run 125/125 on the fixed tree.",
+   "issued": "2026-12-30 repair-guide-deletion-1351"
+  },
+  {
+   "id": "repair-guide-deletion-preserve-mutation-r2",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/repair-acceptance.mjs": "5f7d52497d30be9a3ef365d4aa2fd9c2ee65827250bdfa0f3d0534949dccfea4",
+    "parts/create-packs.js": "3d655b9348b7614b904d2be7781661c1073c6edf2c8987f6fd227af8f7e94229"
+   },
+   "mutation": "delPendNote's preserve condition names the same generation (cur.gen === gen), so an earlier generation's pending record is overwritten without being retired first.",
+   "red": "R1.45 fails: 'the first session stays fenced after the replacement deletion' - the first generation's only fence was overwritten",
+   "green": "R1.37-R1.47 pass and the node suites run 125/125 on the fixed tree.",
+   "issued": "2026-12-30 repair-guide-deletion-1351"
+  },
+  {
+   "id": "repair-guide-deletion-lastword-mutation-r2",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/repair-acceptance.mjs": "5f7d52497d30be9a3ef365d4aa2fd9c2ee65827250bdfa0f3d0534949dccfea4",
+    "parts/create-packs.js": "3d655b9348b7614b904d2be7781661c1073c6edf2c8987f6fd227af8f7e94229"
+   },
+   "mutation": "Reconciliation's last-word re-read is gated on a generation that never occurs, so the finish wipes from the first reads' snapshot alone.",
+   "red": "R1.44 fails: 'the replacement data survives the recovery' - a recreation landing during the reads loses its notes slot to the wipe",
+   "green": "R1.37-R1.47 pass and the node suites run 125/125 on the fixed tree.",
+   "issued": "2026-12-30 repair-guide-deletion-1351"
+  },
+  {
+   "id": "repair-guide-deletion-stands-clear-mutation",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/repair-acceptance.mjs": "5f7d52497d30be9a3ef365d4aa2fd9c2ee65827250bdfa0f3d0534949dccfea4",
+    "parts/create-packs.js": "3d655b9348b7614b904d2be7781661c1073c6edf2c8987f6fd227af8f7e94229"
+   },
+   "mutation": "Reconciliation's replacement branch clears the pending record unconditionally after calling instTombNote, without verifying the retirement marker.",
+   "red": "R1.46 fails: 'the pending record stays as the fence' - the record was cleared against a tombstone write that never landed",
+   "green": "R1.37-R1.47 pass and the node suites run 125/125 on the fixed tree.",
+   "issued": "2026-12-30 repair-guide-deletion-1351"
+  },
+  {
+   "id": "repair-guide-deletion-abort-margin-mutation",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/repair-acceptance.mjs": "5f7d52497d30be9a3ef365d4aa2fd9c2ee65827250bdfa0f3d0534949dccfea4",
+    "parts/create-packs.js": "3d655b9348b7614b904d2be7781661c1073c6edf2c8987f6fd227af8f7e94229"
+   },
+   "mutation": "Reconciliation's survivor branch clears the pending record unconditionally, whatever the record's age.",
+   "red": "R1.47 fails: 'the fence of a live operation is never cleared by another launch' - a fresh record beside its standing original was cleared mid-operation",
+   "green": "R1.37-R1.47 pass and the node suites run 125/125 on the fixed tree.",
+   "issued": "2026-12-30 repair-guide-deletion-1351"
   }
  ]
 }

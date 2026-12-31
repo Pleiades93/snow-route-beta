@@ -18,7 +18,11 @@ the same id keeps its data while only the old generation
 retires. A later deletion at the same id first retires an
 earlier deletion's generation durably, so its fence is
 never overwritten blind, and the recovery re-reads both
-homes last-word before wiping anything. No new screens,
+homes last-word before wiping anything. A record young
+enough to belong to a deletion still running is never
+cleared by another launch, and a record beside a
+replacement clears only once the old generation's
+retirement verifies. No new screens,
 layout changes or launch changes.
 
 Repair-guide round (2026-12-30) - Beta 1.350 makes a

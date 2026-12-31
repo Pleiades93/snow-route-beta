@@ -284,6 +284,7 @@ async function phGetAll() { const all = await phTx('readonly', st => { return st
 const map = new Map(); for (const rec of all) if (rec && typeof rec.id === 'string' && rec.blob) map.set(rec.id, rec.blob); return map; }
 /** @returns {Promise<UserPacksStatus>} */
 async function initUserPacks() { // migration + boot registration; never blocks boot: on failure the app runs on legacy data and the drain retries
+  const bootAt = Date.now(); // this launch's start: pending deletion records are judged against it below
   const result = { state: 'done', fromStore: 0, fromLegacy: 0, drained: 0, migrated: false, legacyDeleted: false };
   /** @type {Record<string,any>|null} */ let legacy = null;
   /** @type {Record<string,any>|null} */ let stored = null;
@@ -349,9 +350,12 @@ async function initUserPacks() { // migration + boot registration; never blocks 
         }
         if (cur) {
           const curGen = (cur && typeof cur === 'object' && typeof cur.gen === 'string') ? cur.gen : '';
-          if (curGen === pend.gen) { delPendClear(id, pend.op); continue; } // the exact original survives: the operation aborts
+          if (curGen === pend.gen) { // the exact original survives: the operation aborts; a record too new to be a previous launch's remains is never cleared
+            if (typeof pend.at === 'number' && pend.at + 60000 <= bootAt) delPendClear(id, pend.op);
+            continue;
+          }
           instTombNote(id, pend.gen); // a replacement stands: retire only the old generation, wipe nothing
-          delPendClear(id, pend.op);
+          if (instTombGen(id) === pend.gen || lsGet(retiredKey(id, pend.gen)) === '1') delPendClear(id, pend.op);
           continue;
         }
         finishPendingDeletion(id, pend); // no definition in either home: finish the retirement

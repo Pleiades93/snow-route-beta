@@ -4,12 +4,12 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "abc7dda5bbed69d2a39821792b187eb1a90f7456851e5a0b555edc1abdc935b6",
+  "subset_sha256": "63d07d9ad07c3587348eeb4b229ad921303eb859f388a1bed69c58a9030750e4",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "included": 2241
+   "included": 2243
   }
  },
  "checks": [
@@ -20061,6 +20061,24 @@
    "fix_id": "repair-guide-deletion-1351",
    "id": "repair-guide-deletion-reconcile-lastword",
    "pattern": "const legacy2 = readUserPacks();",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-30",
+   "file": "parts/create-packs.js",
+   "fix": "Beta 1.351 (Codex cycle 2 on PR #391): reconciliation's replacement branch clears the pending record only against a verified retirement marker, never on the strength of an unchecked tombstone call.",
+   "fix_id": "repair-guide-deletion-1351",
+   "id": "repair-guide-deletion-stands-verified",
+   "pattern": "if (instTombGen(id) === pend.gen || lsGet(retiredKey(id, pend.gen)) === '1') delPendClear(id, pend.op);\n          continue;",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-30",
+   "file": "parts/create-packs.js",
+   "fix": "Beta 1.351 (Codex cycle 2 on PR #391): reconciliation's survivor branch clears a pending record only when it is old enough to be a previous launch's remains (60 s before this launch), so a live operation's fence is never cleared by another launch.",
+   "fix_id": "repair-guide-deletion-1351",
+   "id": "repair-guide-deletion-abort-margin",
+   "pattern": "pend.at + 60000 <= bootAt",
    "type": "grep_present"
   }
  ]
