@@ -4,12 +4,12 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "b31d6b17701c0435901abebe0db49a6b14cf151cb12e7b3fa98508a552a3be2c",
+  "subset_sha256": "233142459000528cdf706e743303b7bc3fc41d89cf03e5f614fed8fd75af7722",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "included": 2230
+   "included": 2235
   }
  },
  "checks": [
@@ -19963,6 +19963,51 @@
    "id": "pr389-gps-stopped-bridge-gate",
    "pattern": "const through = !stillFix && startAtCand",
    "type": "grep_present"
+  },
+  {
+   "added": "2026-12-30",
+   "file": "parts/app3.js",
+   "fix": "Beta 1.350 (repair guide Commit 1): a redelivered measurement (stamp no newer than the last delivery) consumes no continuity evidence, raises no weak-fix doubt, and cannot cancel a pending candidate (suite G1.11).",
+   "fix_id": "repair-guide-gps-1350",
+   "id": "repair-guide-gps-redelivery-inert",
+   "pattern": "const redelivered = stamp <= lastFixTs;",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-30",
+   "file": "parts/app3.js",
+   "fix_id": "repair-guide-gps-1350",
+   "id": "repair-guide-gps-corner-confirmation",
+   "pattern": "const corner = !through && startAtCand",
+   "type": "grep_present",
+   "fix": "Beta 1.350 (repair guide Commit 2): a sparse candidate is confirmed as a corner by a credible following reading (agreement, onward motion, or arrival back at the anchor) instead of opening a segment (suite G1.12/G1.14)."
+  },
+  {
+   "added": "2026-12-30",
+   "file": "parts/app3.js",
+   "fix_id": "repair-guide-gps-1350",
+   "id": "repair-guide-gps-credible-return",
+   "pattern": "recCand.sparseAt !== undefined && stamp - recCand.stamp >= GPS_CONFIRM_MS",
+   "type": "grep_present",
+   "fix": "Beta 1.350 (repair guide Commit 2): a return to the anchor with a sparse candidate and a plausible return leg is a boundary (an out-and-back pass), not a cancellation (suite G1.13)."
+  },
+  {
+   "added": "2026-12-30",
+   "file": "parts/app3.js",
+   "fix_id": "repair-guide-gps-1350",
+   "id": "repair-guide-gps-boundary-retry",
+   "pattern": "if (!saveSess(sec).ok) return;",
+   "type": "grep_present",
+   "fix": "Beta 1.350 (repair guide GPS-07): a failed segment save leaves the candidate pending and the anchor unmoved; the boundary lands exactly once on retry (suite G1.15)."
+  },
+  {
+   "added": "2026-12-30",
+   "file": "parts/app3.js",
+   "fix_id": "repair-guide-gps-1350",
+   "id": "repair-guide-gps-return-window",
+   "pattern": "stamp - recCand.stamp < GPS_GAP_MS",
+   "type": "grep_present",
+   "fix": "Beta 1.350 (repair guide Commit 2, Codex fix round): the credible-return gate fires only inside the gap window and never for a candidate that reported itself stopped (suite G1.17/G1.18)."
   }
  ]
 }

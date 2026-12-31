@@ -23,7 +23,7 @@ const app1src = readFileSync('parts/app1.js', 'utf8');
 const app4src = readFileSync('parts/app4.js', 'utf8');
 const gpsConstants = ['MLAT', 'GPS_ACCURACY_M', 'GPS_STILL_MPS', 'TRAIL_WINDOW_S', 'COV_RADIUS_M']
   .map(k => app1src.split('\n').find(l => l.startsWith('const ' + k + ' ='))).join('\n');
-const gpsRun = Function('points', 'sideLat', gpsConstants + '\n'
+const gpsRun = Function('points', 'sideLat', 'failLeft', gpsConstants + '\n'
   + extractFn(app1src, 'function distM(') + extractFn(app1src, 'function trailSegments(') + extractFn(app1src, 'function saveSess(')
   + extractFn(app3src, 'function trailKm(') + extractFn(app3src, 'function buildSnap(') + extractFn(app4src, 'function buildGpx(')
   + app3src.slice(app3src.indexOf('let kf = null'), app3src.indexOf('let facingDeg'))
@@ -34,7 +34,7 @@ let lastFixTs=0,lastGood,lastFixAt,gpsAccM,gpsDenied,lastFixSpd,gpsPos,dispPos,d
 let clock=runStart; class Date extends globalThis.Date {static now(){return clock;}}
 let trailSessions=[],saved=[],attempts=0;
 const lsGet=()=>null,LS={sess:'sess'}, storeOk=()=>({ok:true}), storeFail=()=>({ok:false});
-function lsSet(k,v){ attempts++; saved=JSON.parse(v); return true; }
+function lsSet(k,v){ attempts++; if (failLeft > 0) { failLeft--; return false; } saved=JSON.parse(v); return true; }
 const RUNDIST={cur:{run:runStart,m:0,end:null},bank:noop,${extractFn(app3src, 'record(newPt) {')},${extractFn(app3src, 'adopt() {')},${extractFn(app3src, 'distance() {')},${extractFn(app3src, 'reset() {')}};
 let runSnap=null,histOpen=false,cleanIdx=null,cleanDelArmed=false,cleanDelArmedAt=NaN,cleanDelTimer=0,noteFor=null;
 const $=()=>({classList:{add:noop}});
@@ -1940,6 +1940,151 @@ test('G1.10 a stopped device earns nothing through the corroborated-leg bridge: 
   assert.equal(r.restored, 0, 'the restored distance agrees: nothing was recorded');
 });
 
+test('G1.11 a redelivered measurement changes no recording decision: the guide duplicate, every index, degraded accuracy, a same-stamp conflict', () => {
+  const mk = (n, dt, ft, acc = 5, spd = 6.67) => [dt, 44 + n / 111320, acc, spd, ft, -79];
+  const control = [mk(0, 0, 0), mk(40, 6000, 6000), mk(80, 12000, 12000), mk(120, 18000, 18000)];
+  const c = gpsRun(control, 44.01);
+  assert.equal(+c.meters.toFixed(2), 120.34, 'the control prices the full sparse run');
+  const same = (pts, label) => {
+    const r = gpsRun(pts, 44.01);
+    assert.equal(+r.meters.toFixed(2), +c.meters.toFixed(2), label + ': metres identical to the control');
+    assert.equal(r.restored, r.meters, label + ': the reloaded counter agrees');
+    assert.equal(r.trail.length, c.trail.length, label + ': trail points identical');
+    assert.equal(r.saved.length, c.saved.length, label + ': segment boundaries identical');
+  };
+  same([mk(0, 0, 0), mk(40, 6000, 6000), mk(80, 12000, 12000), mk(80, 12050, 12000), mk(120, 18000, 18000)], 'the guide duplicate at 12 s, 50 ms late');
+  for (let i = 0; i < control.length; i++) {
+    const pts = control.slice();
+    const src = control[i];
+    pts.splice(i + 1, 0, [src[0] + 50, src[1], src[2], src[3], src[4], src[5]]);
+    same(pts, 'a duplicate of point ' + i);
+  }
+  same([mk(0, 0, 0), mk(40, 6000, 6000), mk(80, 12000, 12000), mk(80, 12050, 12000), mk(80, 12100, 12000), mk(80, 12150, 12000), mk(120, 18000, 18000)], 'three redeliveries of the 12 s point');
+  same([mk(0, 0, 0), mk(40, 6000, 6000), mk(80, 12000, 12000), mk(80, 12050, 12000, 180), mk(120, 18000, 18000)], 'the 12 s point redelivered with degraded accuracy');
+  same([mk(0, 0, 0), mk(40, 6000, 6000), mk(40, 6050, 6000, 180), mk(80, 12000, 12000), mk(120, 18000, 18000)], 'the candidate redelivered with degraded accuracy');
+  same([mk(0, 0, 0), mk(40, 6000, 6000), mk(80, 12000, 12000), mk(80, 18000, 12000), mk(120, 18000, 18000)], 'the duplicate delivered in the same batch as the next fix');
+  const weakBase = [mk(0, 0, 0), mk(40, 6000, 6000), mk(40, 9000, 9000, 180), mk(80, 12000, 12000), mk(120, 18000, 18000)];
+  const w0 = gpsRun(weakBase, 44.01);
+  const w1 = gpsRun([mk(0, 0, 0), mk(40, 6000, 6000), mk(40, 9000, 9000, 180), mk(80, 12000, 12000), mk(80, 12050, 12000), mk(120, 18000, 18000)], 44.01);
+  assert.equal(+w1.meters.toFixed(2), +w0.meters.toFixed(2), 'a duplicate after a genuine weak fix changes nothing either');
+  assert.equal(w1.trail.length, w0.trail.length, 'weak-fix run: trail identical with the duplicate');
+  assert.equal(w1.saved.length, w0.saved.length, 'weak-fix run: boundaries identical with the duplicate');
+  const c30 = gpsRun([mk(0, 0, 0, 5, null), mk(30, 6000, 6000, 5, null), mk(60, 12000, 12000, 5, null)], 44.01);
+  assert.equal(+c30.meters.toFixed(2), 60, 'the 30 m control prices both legs through the bridge');
+  const conf = gpsRun([mk(0, 0, 0, 5, null), mk(30, 6000, 6000, 5, null), mk(0, 6050, 6000, 5, null), mk(60, 12000, 12000, 5, null)], 44.01);
+  assert.equal(+conf.meters.toFixed(2), +c30.meters.toFixed(2), 'a conflicting fix at the candidate\'s own stamp cancels nothing');
+  assert.equal(conf.trail.length, c30.trail.length, 'the conflict leaves the trail identical');
+});
+
+// Guide replay coordinates are north/east metres; reported speed is the previous leg's average.
+const guidePt = (n, e) => [44 + n / 111320, -79 + e / 80300];
+function guideRun(path, interval, withSpeed = true) {
+  return gpsRun(path.map((p, i) => {
+    const [lat, lng] = guidePt(p[0], p[1]);
+    let spd = null;
+    if (withSpeed && i > 0) spd = Math.hypot(p[0] - path[i - 1][0], p[1] - path[i - 1][1]) / (interval / 1000);
+    return [interval * i, lat, 5, spd, interval * i, lng];
+  }), 44.01);
+}
+const GUIDE_TURN = [[0, 0], [40, 0], [40, 40], [40, 80], [40, 120]];
+const GUIDE_BRAKE = [[0, 0], [40, 0], [65, 0], [80, 0], [95, 0]];
+const GUIDE_STOP = [[0, 0], [40, 0], [40, 0], [40, 0]];
+const GUIDE_REVERSE = [[0, 0], [40, 0], [0, 0], [40, 0], [0, 0], [40, 0], [0, 0], [40, 0], [0, 0], [40, 0], [0, 0]];
+
+test('G1.12 a change in motion is not a loss of signal: the guide turn, brake and stop record at 5,001 ms what they record at 5,000 ms', () => {
+  for (const [path, nominal, label] of [[GUIDE_TURN, 160, 'turn'], [GUIDE_BRAKE, 95, 'brake']]) {
+    const base = guideRun(path, 5000);
+    assert.ok(Math.abs(base.meters - nominal) <= nominal * 0.05, label + ' at 5,000 ms inside 5% of nominal: ' + base.meters);
+    for (const dt of [5001, 6000]) {
+      const r = guideRun(path, dt);
+      assert.ok(Math.abs(r.meters - base.meters) <= 2, label + ' at ' + dt + ' ms within 2 m of its 5,000 ms value: ' + r.meters + ' vs ' + base.meters);
+      assert.deepEqual(r.saved, [], label + ' at ' + dt + ' ms: no artificial segment boundary');
+      assert.equal(r.trail.length, base.trail.length, label + ' at ' + dt + ' ms: every point recorded');
+    }
+  }
+  const stopBase = guideRun(GUIDE_STOP, 5000);
+  for (const dt of [5001, 6000]) {
+    const r = guideRun(GUIDE_STOP, dt);
+    assert.ok(Math.abs(r.meters - stopBase.meters) <= 2, 'stop at ' + dt + ' ms within 2 m of its 5,000 ms value: ' + r.meters + ' vs ' + stopBase.meters);
+    assert.deepEqual(r.saved, [], 'stop at ' + dt + ' ms: no artificial segment boundary');
+  }
+  const longer = guideRun([[0, 0], [40, 0], [40, 0], [40, 0], [40, 0], [40, 0]], 5001);
+  assert.equal(+longer.meters.toFixed(2), +guideRun(GUIDE_STOP, 5001).meters.toFixed(2), 'later stationary repeats add nothing');
+});
+
+test('G1.13 credible reversals price both legs past the half-gap line; an impossible return still cancels, and a weak fix still costs its passes', () => {
+  const base = guideRun(GUIDE_REVERSE, 5000);
+  assert.equal(+base.meters.toFixed(2), 291.88, 'the 5,000 ms reversal baseline (the filter residue is standing, at every cadence)');
+  for (const dt of [5001, 6000]) {
+    const r = guideRun(GUIDE_REVERSE, dt);
+    assert.ok(Math.abs(r.meters - base.meters) <= 2, 'reversals at ' + dt + ' ms within 2 m of the 5,000 ms value: ' + r.meters);
+    assert.deepEqual(r.saved, [], 'reversals at ' + dt + ' ms: no artificial segment boundary');
+  }
+  const imp = gpsRun([START, [5001, 44 + 40 / 111320, 5, 8], [6001, 44, 5, 8]], 44.01); // 40 m out, back 1 s later: no leg can be that fast
+  assert.equal(+imp.meters.toFixed(2), 0, 'an impossible return still cancels the excursion');
+  const home = gpsRun([START, [5001, 44 + 40 / 111320, 5, 8], [10002, 44, 5, 0]], 44.01); // out at pace, back at pace, already stopped on arrival
+  const homeBase = gpsRun([START, [5000, 44 + 40 / 111320, 5, 8], [10000, 44, 5, 0]], 44.01);
+  assert.equal(+home.meters.toFixed(2), +homeBase.meters.toFixed(2), 'the stopped-arrival pass prices its out leg exactly as at 5,000 ms cadence: ' + home.meters);
+  assert.deepEqual(home.saved, [], 'the stopped-arrival pass opens no boundary');
+  const weak = gpsRun(GUIDE_REVERSE.map((p, i) => {
+    const [lat, lng] = guidePt(p[0], p[1]);
+    return [5001 * i, lat, i === 2 ? 180 : 5, i === 0 ? null : 40 / 5.001, 5001 * i, lng];
+  }), 44.01);
+  assert.ok(weak.meters > 100 && weak.meters < base.meters - 60, 'the weak fix costs its own passes and no more: travel resumes, got ' + weak.meters);
+});
+
+test('G1.14 the sparse family beyond the guide stagings: acceleration, an S-curve, missing speed, a weak fix mid-turn, and the true-gap boundary', () => {
+  const accel = [[0, 0], [15, 0], [40, 0], [80, 0], [120, 0]];
+  const ab = guideRun(accel, 5000);
+  assert.ok(Math.abs(guideRun(accel, 5001).meters - ab.meters) <= 2, 'acceleration from rest: 5,001 ms matches 5,000 ms');
+  const scurve = [[0, 0], [40, 0], [75, 10], [105, 25], [130, 45]];
+  const sb = guideRun(scurve, 5000);
+  assert.ok(Math.abs(sb.meters - 141.96) <= 141.96 * 0.05, 'the S-curve at 5,000 ms inside 5% of nominal: ' + sb.meters);
+  assert.ok(Math.abs(guideRun(scurve, 5001).meters - sb.meters) <= 2, 'the S-curve: 5,001 ms matches 5,000 ms');
+  const nsb = guideRun(GUIDE_TURN, 5000, false);
+  assert.ok(Math.abs(guideRun(GUIDE_TURN, 5001, false).meters - nsb.meters) <= 2, 'the turn with no reported speed: positions and time decide, 5,001 ms matches');
+  const nss = guideRun(GUIDE_STOP, 5000, false);
+  assert.ok(Math.abs(guideRun(GUIDE_STOP, 5001, false).meters - nss.meters) <= 2, 'the stop with no reported speed: 5,001 ms matches 5,000 ms');
+  const weakTurn = gpsRun([
+    [0, 44, 5, null, 0, -79],
+    [5001, ...(() => { const [lat, lng] = guidePt(40, 0); return [lat, 180, 8, 5001, lng]; })()],
+    [10002, ...(() => { const [lat, lng] = guidePt(40, 40); return [lat, 5, 8, 10002, lng]; })()],
+    [15003, ...(() => { const [lat, lng] = guidePt(40, 80); return [lat, 5, 8, 15003, lng]; })()],
+    [20004, ...(() => { const [lat, lng] = guidePt(40, 120); return [lat, 5, 8, 20004, lng]; })()],
+  ], 44.01);
+  assert.equal(+weakTurn.meters.toFixed(2), 35.69, 'floor pin: a weak fix mid-turn stays a reacquisition - nothing prices across it, travel resumes after the boundary');
+  assert.equal(weakTurn.saved.length, 1, 'the weak mid-turn confirmation is a saved boundary, as before');
+  const atGap = guideRun(GUIDE_TURN, 10000);
+  assert.equal(+atGap.meters.toFixed(2), 71.38, 'boundary pin: at the true gap the turn is a reacquisition - the pre-gap leg stays unpriced');
+  assert.equal(atGap.saved.length, 2, 'boundary pin: the at-gap turn keeps its two boundaries');
+  assert.equal(+guideRun(GUIDE_TURN, 10001).meters.toFixed(2), 0, 'boundary pin: past the true gap the first leg stays unproven');
+});
+
+test('G1.15 a failed segment save leaves the candidate pending and the anchor unmoved; the retry lands the boundary exactly once', () => {
+  const dLat = 44.0006, step = 0.00004; // the G1.2 genuine-relocation shape: the jump never prices, post-move travel does
+  const pts = [START, [12000, dLat, 5], [13500, dLat, 5], [14500, dLat + step, 5], [15500, dLat + step, 5]];
+  const control = gpsRun(pts, dLat + 0.001, 0);
+  assert.ok(control.meters > 3.5 && control.meters < 6, 'the control prices only the post-move travel: ' + control.meters);
+  assert.equal(control.saved.length, 1, 'the control lands exactly one boundary');
+  const stalled = gpsRun(pts.slice(0, 3), dLat + 0.001, 1);
+  assert.equal(+stalled.meters.toFixed(2), 0, 'while the save fails, nothing prices and the anchor does not advance');
+  assert.equal(stalled.trail.length, 1, 'while the save fails, only the anchor point stands');
+  assert.equal(stalled.saved.length, 0, 'the failed save publishes no boundary');
+  const retried = gpsRun(pts, dLat + 0.001, 1);
+  assert.ok(retried.meters > 3.5 && retried.meters < 6, 'the retry prices the same post-move travel, in the control band: ' + retried.meters);
+  assert.ok(Math.abs(retried.meters - control.meters) <= 1, 'the retry stays within a metre of the control (the failed attempt consumed one filter feed at the candidate position): ' + retried.meters + ' vs ' + control.meters);
+  assert.equal(retried.saved.length, 1, 'the boundary lands exactly once across the failure and the retry');
+  assert.equal(retried.trail.length, control.trail.length - 1, 'the confirming fix\'s own point is the only one the failed attempt consumes - it stood at the candidate, so no travel is lost or doubled');
+});
+
+test('G1.16 a stopped device earns nothing through the corner either: wander settling beside its own candidate prices zero', () => {
+  const L12 = 12 / 111320, L14 = 14 / 111320;
+  const r = gpsRun([START, [6000, 44 + L12, 5, 0], [12000, 44 + L14, 5, 0]], 44.01); // the second reading agrees with the candidate's position - but both report the device stopped
+  assert.equal(+r.meters.toFixed(2), 0, 'agreement between two stopped readings confirms nothing, got ' + r.meters);
+  assert.equal(r.restored, 0, 'the restored distance agrees: nothing was recorded');
+  assert.equal(r.saved.length, 1, 'the candidate still opens its own segment: the corner never fired');
+});
+
 test('R1.36 both retired user route generations stay fenced after double recreation', async () => {
   const shared = { db: new Map(), slots: new Map(), routes: [] };
   const a = makeRoutesWorld(shared), b = makeRoutesWorld(shared);
@@ -1954,4 +2099,20 @@ test('R1.36 both retired user route generations stay fenced after double recreat
   }
   a.flushCov();
   assert.equal(shared.slots.has(a.LS.cov), false);
+});
+
+test('G1.17 a return after a genuine gap confirms nothing: the stale candidate is replaced, not routed to a boundary', () => {
+  const out = 44 + 40 / 111320;
+  const r = gpsRun([START, [6000, out, 5, null], [30000, 44, 5, null]], out); // 40 m out at 6 s, home at 30 s: the candidate is 24 s old
+  assert.equal(+r.meters.toFixed(2), 0, 'a return a genuine gap after the excursion prices nothing, got ' + r.meters);
+  assert.ok(r.trail.every(p => Math.abs(p[0] - 44) < 0.0001), 'no trail point stands at the excursion: the return fix records at the anchor only');
+  assert.equal(side(r), false, 'no coverage is credited at the excursion');
+});
+
+test('G1.18 an excursion reported as stopped still cancels on return: stopped evidence routes nowhere', () => {
+  const out = 44 + 40 / 111320;
+  const r = gpsRun([START, [6000, out, 5, 0], [12000, 44, 5, 0]], out); // out and back at 6 s intervals, every fix reporting speed zero
+  assert.equal(+r.meters.toFixed(2), 0, 'a stopped excursion prices nothing, got ' + r.meters);
+  assert.equal(r.trail.length, 1, 'the excursion point never enters the trail');
+  assert.equal(side(r), false, 'no coverage is credited at the excursion');
 });
