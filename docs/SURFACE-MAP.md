@@ -15,7 +15,11 @@ wiped slots back. An interrupted deletion is reconciled
 at the next launch: finished when the definition is gone,
 aborted when the original stands, and a replacement at
 the same id keeps its data while only the old generation
-retires. No new screens, layout changes or launch changes.
+retires. A later deletion at the same id first retires an
+earlier deletion's generation durably, so its fence is
+never overwritten blind, and the recovery re-reads both
+homes last-word before wiping anything. No new screens,
+layout changes or launch changes.
 
 Repair-guide round (2026-12-30) - Beta 1.350 makes a
 redelivered GPS measurement inert: a duplicate callback

@@ -44,6 +44,8 @@ let req; try { const tx = db.transaction(UP_IDB_STORE, mode); tx.oncomplete = ()
 async function upGetAll() { const all = await upTx('readonly', st => st.getAll()); if (all === UP_TX_FAILED || !Array.isArray(all)) return null;
 const map = /** @type {Record<string,any>} */ ({});
 for (const rec of all) if (rec && typeof rec === 'object' && typeof rec.id === 'string') map[rec.id] = rec; return map; } // {id: pack} for the whole store; null on any failure
+/** @returns {null} */
+function nullOnFail() { return null; } // a failed store read degrades to null at the catch sites that share this handler
 // one pack: the pack, null when absent, UP_READ_FAILED when the read itself failed - the distinction is the point
 /** @param {string} id @returns {Promise<any>} */
 async function upGet(id) { const rec = await upTx('readonly', st => st.get(id)); if (rec === UP_TX_FAILED) return UP_READ_FAILED; return rec === undefined ? null : rec; }
@@ -132,6 +134,12 @@ const DELPEND_BAD = { bad: true }; // a pending record that is present but unrea
 /** @param {string} id @param {string} gen @returns {string|null} */
 function delPendNote(id, gen) { // the fence goes up first: written, then read back strictly before a delete may proceed
   if (!id) return null;
+  const cur = delPendRead(id);
+  if (cur === DELPEND_BAD) return null; // an unreadable record may be a generation's only fence: never overwritten blind
+  if (cur && cur.gen !== gen) { // an earlier record may be its generation's only fence: retire that generation durably first
+    const kept = instTombGen(id) === cur.gen || lsGet(retiredKey(id, cur.gen)) === '1';
+    if (!kept && (!lsSet(retiredKey(id, cur.gen), '1') || lsGet(retiredKey(id, cur.gen)) !== '1')) return null;
+  }
   const op = Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
   if (!lsSet(DELPEND_PREFIX + id, JSON.stringify({ gen, op, at: Date.now() }))) return null;
   const back = delPendRead(id);
@@ -150,6 +158,13 @@ function delPendClear(id, op) { // only this operation's record is this operatio
   const cur = delPendRead(id);
   if (!cur || cur === DELPEND_BAD || cur.op !== op) return;
   lsDel(DELPEND_PREFIX + id); // a record that survives the clear stays as a fence: reconciliation retries it
+}
+/** @param {string} id @param {any} pend */
+function finishPendingDeletion(id, pend) { // retire the pending generation and wipe its keys; the record clears only against the verified marker
+  instTombNote(id, pend.gen);
+  const rk = routeKeys(id); for (const k of Object.values(rk)) txDel(k);
+  instRegForget(id);
+  if (instTombGen(id) === pend.gen || lsGet(retiredKey(id, pend.gen)) === '1') delPendClear(id, pend.op);
 }
 /** @param {string} id @returns {void} */
 function instRegForget(id) { lsDel(INSTREG_PREFIX + id);
@@ -297,7 +312,7 @@ async function initUserPacks() { // migration + boot registration; never blocks 
   } catch (e) { result.state = 'failed'; }
   { // the witness reconciles against a FRESH store read, never this run's earlier snapshot
     const regBefore = instReg();
-    const fresh = await upGetAll().catch(/** @returns {null} */ () => null);
+    const fresh = await upGetAll().catch(nullOnFail);
     const storeNow = fresh || stored;
     const freshLegacy = readUserPacks();
     const legacyNow = freshLegacy || legacy; // the legacy home is re-read at reconcile time too, never judged from the first read's snapshot
@@ -319,15 +334,19 @@ async function initUserPacks() { // migration + boot registration; never blocks 
           const dead = readShippedDeleted();
           if (dead === null) continue; // the shipped list cannot be read: the fence stands
           if (!dead.includes(id)) { delPendClear(id, pend.op); continue; } // never committed: the operation aborts, the route stands
-          instTombNote(id, pend.gen); // committed: finish the retirement the interruption left undone
-          const rk = routeKeys(id); for (const k of Object.values(rk)) txDel(k);
-          instRegForget(id);
-          if (instTombGen(id) === pend.gen || lsGet(retiredKey(id, pend.gen)) === '1') delPendClear(id, pend.op);
+          finishPendingDeletion(id, pend); // committed: finish the retirement the interruption left undone
           continue;
         }
         if (!storeNow || !legacyNow) continue; // a home could not be read: the fence stands
-        const cur = Object.prototype.hasOwnProperty.call(legacyNow, id) ? legacyNow[id]
+        let cur = Object.prototype.hasOwnProperty.call(legacyNow, id) ? legacyNow[id]
           : (Object.prototype.hasOwnProperty.call(storeNow, id) ? storeNow[id] : null);
+        if (!cur) { // a recreation may have landed during the reads: one last-word read before any wipe
+          const store2 = await upGetAll().catch(nullOnFail);
+          const legacy2 = readUserPacks();
+          if (!store2 || !legacy2) continue; // the confirmation could not be read: the fence stands
+          cur = Object.prototype.hasOwnProperty.call(legacy2, id) ? legacy2[id]
+            : (Object.prototype.hasOwnProperty.call(store2, id) ? store2[id] : null);
+        }
         if (cur) {
           const curGen = (cur && typeof cur === 'object' && typeof cur.gen === 'string') ? cur.gen : '';
           if (curGen === pend.gen) { delPendClear(id, pend.op); continue; } // the exact original survives: the operation aborts
@@ -335,10 +354,7 @@ async function initUserPacks() { // migration + boot registration; never blocks 
           delPendClear(id, pend.op);
           continue;
         }
-        instTombNote(id, pend.gen); // no definition in either home: finish the retirement
-        const rk = routeKeys(id); for (const k of Object.values(rk)) txDel(k);
-        instRegForget(id);
-        if (instTombGen(id) === pend.gen || lsGet(retiredKey(id, pend.gen)) === '1') delPendClear(id, pend.op);
+        finishPendingDeletion(id, pend); // no definition in either home: finish the retirement
       }
     }
   }

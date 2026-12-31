@@ -17,7 +17,7 @@
   "totals": {
     "expressions": 28,
     "member": 31,
-    "storage": 70,
+    "storage": 71,
     "idb": 2,
     "byFile": {
       "app1.js": {
@@ -886,6 +886,13 @@
       "file": "create-packs.js",
       "fn": "delPendNote",
       "name": "storage:DELPEND_PREFIX",
+      "owner": "app1.js",
+      "occ": 1
+    },
+    {
+      "file": "create-packs.js",
+      "fn": "delPendNote",
+      "name": "storage:retiredKey(...)",
       "owner": "app1.js",
       "occ": 1
     },
