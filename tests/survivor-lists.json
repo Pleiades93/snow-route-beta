@@ -20632,6 +20632,65 @@
     "parts/app3.js": "1585860f803e8da9818f0f5caabe84e4d69e592e2afe5a1c1e189b60616286d5"
    },
    "issued": "2026-12-30 repair-guide-gps-1350"
+  },
+  {
+   "id": "repair-guide-gps-c4-full-diff",
+   "kind": "cut",
+   "surface": "GPS recording",
+   "cut": "Judge a sparse candidate by its next leg, bounded by the gap window and stopped evidence; redeliveries inert (full PR-diff coverage entry)",
+   "changed": [
+    "parts/app3.js",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "behaviour": "A change in motion is not a loss of signal past the half-gap line",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "G1.12 a change in motion is not a loss of signal: the guide t",
+     "observes": "G1.12 in the repair acceptance suite checks the observable state."
+    },
+    {
+     "behaviour": "Credible reversals and out-and-back passes price both legs; an impossible return still cancels",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "G1.13 credible reversals price both legs past the half-gap li",
+     "observes": "G1.13 in the repair acceptance suite checks the observable state."
+    },
+    {
+     "behaviour": "The sparse family holds beyond the guide stagings: acceleration, S-curve, missing speed, weak fix, true gap",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "G1.14 the sparse family beyond the guide stagings: accelerati",
+     "observes": "G1.14 in the repair acceptance suite checks the observable state."
+    },
+    {
+     "behaviour": "A failed segment save leaves the candidate pending; the boundary lands exactly once on retry",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "G1.15 a failed segment save leaves the candidate pending and ",
+     "observes": "G1.15 in the repair acceptance suite checks the observable state."
+    },
+    {
+     "behaviour": "A stopped device earns nothing through the corner: stopped agreement confirms nothing",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "G1.16 a stopped device earns nothing through the corner eithe",
+     "observes": "G1.16 in the repair acceptance suite checks the observable state."
+    },
+    {
+     "behaviour": "A return after a genuine gap confirms nothing: the stale candidate is replaced, not confirmed",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "G1.17 a return after a genuine gap confirms nothing: the stal",
+     "observes": "G1.17 in the repair acceptance suite checks the observable state."
+    },
+    {
+     "behaviour": "An excursion reported as stopped still cancels on return: stopped evidence routes nowhere",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "G1.18 an excursion reported as stopped still cancels on retur",
+     "observes": "G1.18 in the repair acceptance suite checks the observable state."
+    }
+   ],
+   "files": {
+    "parts/app3.js": "1585860f803e8da9818f0f5caabe84e4d69e592e2afe5a1c1e189b60616286d5",
+    "parts/whatsnew.js": "28ce97cb66024c5dcfc210b11d4a58e0aa413597c394c04057d8e542d7a22579"
+   },
+   "issued": "2026-12-30 repair-guide-gps-1350"
   }
  ]
 }
