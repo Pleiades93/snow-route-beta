@@ -2255,7 +2255,8 @@ function acceptFix(pos) {
         else if (recCand) {
           if (stamp <= recCand.stamp) pending = true; // a stamp no newer than the candidate's confirms nothing, cancels nothing, replaces nothing
           else if (dA <= envelope) {
-            if (recCand.sparseAt !== undefined && stamp - recCand.stamp >= GPS_CONFIRM_MS
+            if (recCand.sparseAt !== undefined && stamp - recCand.stamp >= GPS_CONFIRM_MS && stamp - recCand.stamp < GPS_GAP_MS
+              && !(recCand.spd != null && recCand.spd < GPS_STILL_MPS)
               && distM(recCand.ll, ll) * 1000 <= GPS_SPEED_MPS * (stamp - recCand.stamp) + acc + recCand.acc) boundary = true; // a credible return leg: an out-and-back pass, not a bounce
             else { recCand = null; recUnc = false; commit(); } // a return to the anchor cancels the excursion: nothing it touched is recorded
           }

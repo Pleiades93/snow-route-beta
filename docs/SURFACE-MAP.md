@@ -13,7 +13,9 @@ evidence, raises no weak-fix doubt, and cannot cancel a
 pending candidate. Sparse movement keeps its first leg:
 a credible following reading confirms a turn, a brake, a
 stop-arrival or an out-and-back as continuous travel
-instead of opening a new segment, while a genuine gap or
+inside the gap window - and never for a reading that
+reported itself stopped - instead of opening a new
+segment, while a genuine gap or
 a weak fix still confirms like a reacquisition. No new
 screens, layout changes or launch changes.
 

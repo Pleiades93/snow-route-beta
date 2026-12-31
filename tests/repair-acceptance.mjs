@@ -23,7 +23,7 @@ const app1src = readFileSync('parts/app1.js', 'utf8');
 const app4src = readFileSync('parts/app4.js', 'utf8');
 const gpsConstants = ['MLAT', 'GPS_ACCURACY_M', 'GPS_STILL_MPS', 'TRAIL_WINDOW_S', 'COV_RADIUS_M']
   .map(k => app1src.split('\n').find(l => l.startsWith('const ' + k + ' ='))).join('\n');
-const gpsRun = Function('points', 'sideLat', gpsConstants + '\n'
+const gpsRun = Function('points', 'sideLat', 'failLeft', gpsConstants + '\n'
   + extractFn(app1src, 'function distM(') + extractFn(app1src, 'function trailSegments(') + extractFn(app1src, 'function saveSess(')
   + extractFn(app3src, 'function trailKm(') + extractFn(app3src, 'function buildSnap(') + extractFn(app4src, 'function buildGpx(')
   + app3src.slice(app3src.indexOf('let kf = null'), app3src.indexOf('let facingDeg'))
@@ -34,7 +34,7 @@ let lastFixTs=0,lastGood,lastFixAt,gpsAccM,gpsDenied,lastFixSpd,gpsPos,dispPos,d
 let clock=runStart; class Date extends globalThis.Date {static now(){return clock;}}
 let trailSessions=[],saved=[],attempts=0;
 const lsGet=()=>null,LS={sess:'sess'}, storeOk=()=>({ok:true}), storeFail=()=>({ok:false});
-function lsSet(k,v){ attempts++; saved=JSON.parse(v); return true; }
+function lsSet(k,v){ attempts++; if (failLeft > 0) { failLeft--; return false; } saved=JSON.parse(v); return true; }
 const RUNDIST={cur:{run:runStart,m:0,end:null},bank:noop,${extractFn(app3src, 'record(newPt) {')},${extractFn(app3src, 'adopt() {')},${extractFn(app3src, 'distance() {')},${extractFn(app3src, 'reset() {')}};
 let runSnap=null,histOpen=false,cleanIdx=null,cleanDelArmed=false,cleanDelArmedAt=NaN,cleanDelTimer=0,noteFor=null;
 const $=()=>({classList:{add:noop}});
@@ -1976,7 +1976,7 @@ test('G1.11 a redelivered measurement changes no recording decision: the guide d
   assert.equal(conf.trail.length, c30.trail.length, 'the conflict leaves the trail identical');
 });
 
-// the repair guide's replay shapes (02-Replay-data): [north, east] metres through the guide's own conversions; speeds are the previous leg's average
+// Guide replay coordinates are north/east metres; reported speed is the previous leg's average.
 const guidePt = (n, e) => [44 + n / 111320, -79 + e / 80300];
 function guideRun(path, interval, withSpeed = true) {
   return gpsRun(path.map((p, i) => {
@@ -2060,45 +2060,17 @@ test('G1.14 the sparse family beyond the guide stagings: acceleration, an S-curv
   assert.equal(+guideRun(GUIDE_TURN, 10001).meters.toFixed(2), 0, 'boundary pin: past the true gap the first leg stays unproven');
 });
 
-// the GPS world with a segment save that fails a set number of times before landing
-const gpsRunFlaky = Function('points', 'sideLat', 'failLeft', gpsConstants + '\n'
-  + extractFn(app1src, 'function distM(') + extractFn(app1src, 'function trailSegments(') + extractFn(app1src, 'function saveSess(')
-  + extractFn(app3src, 'function trailKm(') + extractFn(app3src, 'function buildSnap(') + extractFn(app4src, 'function buildGpx(')
-  + app3src.slice(app3src.indexOf('let kf = null'), app3src.indexOf('let facingDeg'))
-  + app3src.slice(app3src.indexOf('let covSetsFor'), app3src.indexOf('let weakToastAt'))
-  + extractFn(app3src, 'function acceptFix(') + `
-const noop=()=>{},fixLogRaw=noop,fixLogOut=noop,renderTick=noop,startRenderLoop=noop,updateHeading=noop,dispHoldFix=noop,snapFix=noop,setSpdNum=noop,map=null,routeBox=null,PERSIST={flush:noop},markDirty=noop,streetComplete=()=>false;
-let lastFixTs=0,lastGood,lastFixAt,gpsAccM,gpsDenied,lastFixSpd,gpsPos,dispPos,dispOff,offRouteArmed,runStart=1000000,gpsFromRun=true,trail=[],coveredIdx={},STREETNAMES=['Main','Side'],SAMPLES={Main:[[44,-79]],Side:[[sideLat,-79]]};
-let clock=runStart; class Date extends globalThis.Date {static now(){return clock;}}
-let trailSessions=[],saved=[],attempts=0;
-const lsGet=()=>null,LS={sess:'sess'}, storeOk=()=>({ok:true}), storeFail=()=>({ok:false});
-function lsSet(k,v){ attempts++; if (failLeft > 0) { failLeft--; return false; } saved=JSON.parse(v); return true; }
-const RUNDIST={cur:{run:runStart,m:0,end:null},bank:noop,${extractFn(app3src, 'record(newPt) {')},${extractFn(app3src, 'adopt() {')},${extractFn(app3src, 'distance() {')},${extractFn(app3src, 'reset() {')}};
-let runSnap=null,histOpen=false,cleanIdx=null,cleanDelArmed=false,cleanDelArmedAt=NaN,cleanDelTimer=0,noteFor=null;
-const $=()=>({classList:{add:noop}});
-const RUN={${extractFn(app3src, 'switchReset() {')}};
-for(const st of points){
-  const [dt,latitude,accuracy,speed=null,fixTime=dt,lng=-79]=st;
-  clock=1000000+dt;
-  acceptFix({timestamp:1000000+fixTime,coords:{latitude,longitude:lng,accuracy,speed,heading:null}});
-}
-trailSessions=saved;
-const meters=RUNDIST.cur.m;
-RUNDIST.adopt();
-const doneSet=new Set(['Main']),doneTsSorted=()=>[],doneVia={},doneTimes={},notes={},BOARD={sidesCopy:()=>({p:{}})},totalWorkM=()=>0,geoFingerprint=()=>'',gpsGapRuns=new Map();
-return {trail,meters,coveredIdx,gpsPos,restored:RUNDIST.cur.m,gpx:buildGpx(),archive:buildSnap().km,saved};`);
-
 test('G1.15 a failed segment save leaves the candidate pending and the anchor unmoved; the retry lands the boundary exactly once', () => {
   const dLat = 44.0006, step = 0.00004; // the G1.2 genuine-relocation shape: the jump never prices, post-move travel does
   const pts = [START, [12000, dLat, 5], [13500, dLat, 5], [14500, dLat + step, 5], [15500, dLat + step, 5]];
-  const control = gpsRunFlaky(pts, dLat + 0.001, 0);
+  const control = gpsRun(pts, dLat + 0.001, 0);
   assert.ok(control.meters > 3.5 && control.meters < 6, 'the control prices only the post-move travel: ' + control.meters);
   assert.equal(control.saved.length, 1, 'the control lands exactly one boundary');
-  const stalled = gpsRunFlaky(pts.slice(0, 3), dLat + 0.001, 1);
+  const stalled = gpsRun(pts.slice(0, 3), dLat + 0.001, 1);
   assert.equal(+stalled.meters.toFixed(2), 0, 'while the save fails, nothing prices and the anchor does not advance');
   assert.equal(stalled.trail.length, 1, 'while the save fails, only the anchor point stands');
   assert.equal(stalled.saved.length, 0, 'the failed save publishes no boundary');
-  const retried = gpsRunFlaky(pts, dLat + 0.001, 1);
+  const retried = gpsRun(pts, dLat + 0.001, 1);
   assert.ok(retried.meters > 3.5 && retried.meters < 6, 'the retry prices the same post-move travel, in the control band: ' + retried.meters);
   assert.ok(Math.abs(retried.meters - control.meters) <= 1, 'the retry stays within a metre of the control (the failed attempt consumed one filter feed at the candidate position): ' + retried.meters + ' vs ' + control.meters);
   assert.equal(retried.saved.length, 1, 'the boundary lands exactly once across the failure and the retry');
@@ -2127,4 +2099,20 @@ test('R1.36 both retired user route generations stay fenced after double recreat
   }
   a.flushCov();
   assert.equal(shared.slots.has(a.LS.cov), false);
+});
+
+test('G1.17 a return after a genuine gap confirms nothing: the stale candidate is replaced, not routed to a boundary', () => {
+  const out = 44 + 40 / 111320;
+  const r = gpsRun([START, [6000, out, 5, null], [30000, 44, 5, null]], out); // 40 m out at 6 s, home at 30 s: the candidate is 24 s old
+  assert.equal(+r.meters.toFixed(2), 0, 'a return a genuine gap after the excursion prices nothing, got ' + r.meters);
+  assert.ok(r.trail.every(p => Math.abs(p[0] - 44) < 0.0001), 'no trail point stands at the excursion: the return fix records at the anchor only');
+  assert.equal(side(r), false, 'no coverage is credited at the excursion');
+});
+
+test('G1.18 an excursion reported as stopped still cancels on return: stopped evidence routes nowhere', () => {
+  const out = 44 + 40 / 111320;
+  const r = gpsRun([START, [6000, out, 5, 0], [12000, 44, 5, 0]], out); // out and back at 6 s intervals, every fix reporting speed zero
+  assert.equal(+r.meters.toFixed(2), 0, 'a stopped excursion prices nothing, got ' + r.meters);
+  assert.equal(r.trail.length, 1, 'the excursion point never enters the trail');
+  assert.equal(side(r), false, 'no coverage is credited at the excursion');
 });

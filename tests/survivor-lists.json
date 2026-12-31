@@ -20605,6 +20605,33 @@
     "parts/whatsnew.js": "28ce97cb66024c5dcfc210b11d4a58e0aa413597c394c04057d8e542d7a22579"
    },
    "issued": "2026-12-30 repair-guide-gps-1350"
+  },
+  {
+   "id": "repair-guide-gps-c3-codex-fixes",
+   "kind": "cut",
+   "surface": "GPS recording",
+   "cut": "Bound the credible-return gate to the gap window and to candidates that did not report themselves stopped (Codex review fix round)",
+   "changed": [
+    "parts/app3.js"
+   ],
+   "rows": [
+    {
+     "behaviour": "A return after a genuine gap confirms nothing: the stale candidate is replaced, not confirmed",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "G1.17 a return after a genuine gap confirms nothing: the stal",
+     "observes": "G1.17 in the repair acceptance suite checks the observable state."
+    },
+    {
+     "behaviour": "An excursion reported as stopped still cancels on return: stopped evidence routes nowhere",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "G1.18 an excursion reported as stopped still cancels on retur",
+     "observes": "G1.18 in the repair acceptance suite checks the observable state."
+    }
+   ],
+   "files": {
+    "parts/app3.js": "1585860f803e8da9818f0f5caabe84e4d69e592e2afe5a1c1e189b60616286d5"
+   },
+   "issued": "2026-12-30 repair-guide-gps-1350"
   }
  ]
 }
