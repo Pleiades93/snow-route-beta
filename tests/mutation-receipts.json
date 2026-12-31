@@ -13473,6 +13473,32 @@
    "red": "R1.52 fails: 'the deletion refuses when the standing record changed under its settlement' - the settlement overwrote the newer record and the deletion completed",
    "green": "R1.37-R1.52 pass and the node suites run 130/130 on the fixed tree",
    "issued": "2026-12-30 repair-guide-deletion-1351"
+  },
+  {
+   "id": "repair-guide-deletion-changed-retire-mutation",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/repair-acceptance.mjs": "453def8f74110effd775b42701173f3898ac215ee3a0d485c832e3be4c6f9aee",
+    "parts/app5.js": "e96e42cd24d40baaed6cb82a896cc1104e961cc67cca4531273ebb4b761c20a3"
+   },
+   "mutation": "the changed-with-empty-legacy arm of deleteRouteFlow returns 'intact' again, so the wrapper clears the pending record without retiring the generation",
+   "red": "R1.53 fails: 'the retry retires the deleted generation' - no tombstone stands and the record was cleared",
+   "green": "R1.37-R1.53 pass and the node suites run 131/131 on the fixed tree",
+   "issued": "2026-12-30 repair-guide-deletion-1351"
+  },
+  {
+   "id": "repair-guide-deletion-changed-retire-mutation-r2",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/repair-acceptance.mjs": "453def8f74110effd775b42701173f3898ac215ee3a0d485c832e3be4c6f9aee",
+    "parts/app5.js": "88187ff8ff94fe61f818776de3d011d0745002604b9973b3cc2b144247445378"
+   },
+   "mutation": "the changed-with-empty-legacy arm of deleteRouteFlow returns 'intact' again, so the wrapper clears the pending record without retiring the generation",
+   "red": "R1.53 fails: 'the retry retires the deleted generation' - no tombstone stands and the record was cleared",
+   "green": "R1.37-R1.53 pass and the node suites run 131/131 on the fixed tree",
+   "issued": "2026-12-30 repair-guide-deletion-1351"
   }
  ]
 }

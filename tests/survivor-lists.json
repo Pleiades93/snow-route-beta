@@ -21541,6 +21541,248 @@
     "parts/whatsnew.js": "bf4c0f7491f8e91f8b5fe24034c7b602dc0c21cc7b53e37d106e94072cd86527"
    },
    "issued": "2026-12-30 repair-guide-deletion-1351"
+  },
+  {
+   "id": "repair-guide-deletion-1351-final11",
+   "kind": "cut",
+   "surface": "Route deletion",
+   "cut": "A deletion's fence is a pending record written and verified before any destructive step; an interrupted deletion is reconciled at the next launch",
+   "changed": [
+    "parts/app5.js",
+    "parts/create-packs.js",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "behaviour": "A failed tombstone write leaves the deleted instance fenced by its pending record until reconciliation finishes the retirement",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "R1.37 a failed tombstone write no longer unfences the delete",
+     "observes": "R1.37 stages the guide's tombstone-failure shape verbatim and checks the stale session's note edit, save, flush and finish are all refused, then the next launch's recovery."
+    },
+    {
+     "behaviour": "A deletion whose preparation cannot be verified never proceeds, and a later retry succeeds whole",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "R1.38 a deletion whose preparation cannot be verified never ",
+     "observes": "R1.38 fails the pending write itself and checks no destructive step ran, the route stayed writable, and the retry deleted cleanly."
+    },
+    {
+     "behaviour": "An interrupted deletion reconciles around a replacement: the old generation retires, the replacement keeps its data and stays writable",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "R1.39 an interrupted deletion reconciles around a replacemen",
+     "observes": "R1.39 seeds the crash state beside a standing replacement and checks the old generation's retirement, the replacement's bytes and its writability."
+    },
+    {
+     "behaviour": "A generation-less route fences through the pending record exactly as a generated one",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "R1.40 a generation-less route fences through the pending rec",
+     "observes": "R1.40 repeats the tombstone-failure staging on a generation-less pack and checks the legacy-class fence and recovery."
+    },
+    {
+     "behaviour": "Marker rotation under failure: the fallback fences when the archive fails; the pending record fences when both fail",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "R1.41 marker rotation under failure: the archive failure alo",
+     "observes": "R1.41 stages both rotation failure arms across two generations and checks which fence holds in each."
+    },
+    {
+     "behaviour": "An interrupted deletion fences before any launch and reconciles idempotently across two restarts",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "R1.42 an interrupted deletion fences before any launch and r",
+     "observes": "R1.42 seeds the half-wiped crash state and checks the fence holds at once and two restarts converge to one state."
+    },
+    {
+     "behaviour": "A pending record fences only its own generation; an unreadable record fences rather than waving writes through",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "R1.43 a pending record fences only its own generation: a rep",
+     "observes": "R1.43 checks a live replacement session against another generation's pending record and against an unreadable record."
+    },
+    {
+     "behaviour": "A recreation landing during reconciliation's ownership read survives the recovery: the finish re-reads both homes last-word before any wipe and diverts around the replacement.",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "R1.44 reconciliation rechecks ownership on a last-word read ",
+     "observes": "the replacement definition, its notes slot and its registration standing after boot, the old generation retired, the pending record cleared"
+    },
+    {
+     "behaviour": "A deletion whose predecessor's fence is unresolved retires that generation durably (its retired key) before its own pending record replaces it; when the preserve write fails, the new deletion does not proceed.",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "R1.45 a new deletion preserves an unresolved earlier fence b",
+     "observes": "the first session still fenced after the replacement's clean deletion completes, and the replacement standing intact when the preserve write fails"
+    },
+    {
+     "behaviour": "Reconciliation beside a replacement clears the pending record only when the old generation's retirement verifies (tombstone or retired key); a failed retirement write keeps the fence.",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "R1.46 reconciliation clears the pending record beside a repl",
+     "observes": "the pending record and the first session's fence standing after a reconciliation whose tombstone write failed"
+    },
+    {
+     "behaviour": "Reconciliation never clears a pending record young enough to belong to a live operation; an old record beside its exact survivor clears and the survivor stays writable.",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "R1.47 reconciliation never clears a live operation\\",
+     "observes": "the live record standing after another launch's boot, the fence standing at the completed deletion's end, and the old record cleared beside its survivor"
+    },
+    {
+     "behaviour": "A deletion that already removed the original and then finds a replacement standing retires the removed generation before its pending record may clear; a failed retirement keeps the record for the next launch's recovery.",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "R1.48 a replacement landing after the verified removal retir",
+     "observes": "the tombstone naming the removed generation, the record clearing only against it, both sessions' fences, and the next launch finishing a failed retirement"
+    },
+    {
+     "behaviour": "A pending record naming a generation that still lives in either home is never retired or replaced by another deletion: the stale deletion refuses and the survivor's record, generation and writability survive.",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "R1.49 a pending record naming a surviving generation is neve",
+     "observes": "the retired key staying absent for the surviving generation, its record standing untouched, and a fresh session on the survivor saving after the next launch resolves the record"
+    },
+    {
+     "behaviour": "A retry deletion that finds the definition already gone retires the generation before its fence clears: while the retirement cannot land the record stands; once it lands, the record clears against the tombstone.",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "R1.50 a retry that finds the definition already gone retires",
+     "observes": "the pending record standing and the deleted session staying fenced while the tombstone write fails on the retry, then the tombstone landing, the record clearing and the session staying fenced once it succeeds"
+    },
+    {
+     "behaviour": "A pending record whose read throws is unreadable, never absent: a deletion over it does not proceed and the standing record is not overwritten; once the record reads, the deletion proceeds.",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "R1.51 a pending record that cannot be read blocks deletion i",
+     "observes": "the route definition standing and the standing record's operation id unchanged while its read throws, then the deletion completing once reads are restored"
+    },
+    {
+     "behaviour": "A settlement that finds the standing pending record changed while its store read was in flight refuses: the newer record is never retired or overwritten, and the deletion does not proceed.",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "R1.52 a pending record replaced while settlement reads the h",
+     "observes": "the newer record standing untouched with its operation id, the settled generation not retired, and the route definition standing; then the same settlement completing cleanly with no interleaving"
+    },
+    {
+     "behaviour": "A stale retry whose store read reports a different instance while the legacy home is empty retires its named generation before the fence clears; a generation still standing in the legacy home is never retired.",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "R1.53 a stale retry that finds a replacement in the store re",
+     "observes": "the tombstone naming the deleted generation, the record clearing against it, the deleted session staying fenced and the replacement untouched; in the control, no tombstone and the store replacement intact"
+    }
+   ],
+   "files": {
+    "parts/app5.js": "e96e42cd24d40baaed6cb82a896cc1104e961cc67cca4531273ebb4b761c20a3",
+    "parts/create-packs.js": "7ae68798d33bffb6adc897ff7876b9b1ec530d34ef9236518a9e62e5b2a48414",
+    "parts/whatsnew.js": "bf4c0f7491f8e91f8b5fe24034c7b602dc0c21cc7b53e37d106e94072cd86527"
+   },
+   "issued": "2026-12-30 repair-guide-deletion-1351"
+  },
+  {
+   "id": "repair-guide-deletion-1351-final12",
+   "kind": "cut",
+   "surface": "Route deletion",
+   "cut": "A deletion's fence is a pending record written and verified before any destructive step; an interrupted deletion is reconciled at the next launch",
+   "changed": [
+    "parts/app5.js",
+    "parts/create-packs.js",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "behaviour": "A failed tombstone write leaves the deleted instance fenced by its pending record until reconciliation finishes the retirement",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "R1.37 a failed tombstone write no longer unfences the delete",
+     "observes": "R1.37 stages the guide's tombstone-failure shape verbatim and checks the stale session's note edit, save, flush and finish are all refused, then the next launch's recovery."
+    },
+    {
+     "behaviour": "A deletion whose preparation cannot be verified never proceeds, and a later retry succeeds whole",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "R1.38 a deletion whose preparation cannot be verified never ",
+     "observes": "R1.38 fails the pending write itself and checks no destructive step ran, the route stayed writable, and the retry deleted cleanly."
+    },
+    {
+     "behaviour": "An interrupted deletion reconciles around a replacement: the old generation retires, the replacement keeps its data and stays writable",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "R1.39 an interrupted deletion reconciles around a replacemen",
+     "observes": "R1.39 seeds the crash state beside a standing replacement and checks the old generation's retirement, the replacement's bytes and its writability."
+    },
+    {
+     "behaviour": "A generation-less route fences through the pending record exactly as a generated one",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "R1.40 a generation-less route fences through the pending rec",
+     "observes": "R1.40 repeats the tombstone-failure staging on a generation-less pack and checks the legacy-class fence and recovery."
+    },
+    {
+     "behaviour": "Marker rotation under failure: the fallback fences when the archive fails; the pending record fences when both fail",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "R1.41 marker rotation under failure: the archive failure alo",
+     "observes": "R1.41 stages both rotation failure arms across two generations and checks which fence holds in each."
+    },
+    {
+     "behaviour": "An interrupted deletion fences before any launch and reconciles idempotently across two restarts",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "R1.42 an interrupted deletion fences before any launch and r",
+     "observes": "R1.42 seeds the half-wiped crash state and checks the fence holds at once and two restarts converge to one state."
+    },
+    {
+     "behaviour": "A pending record fences only its own generation; an unreadable record fences rather than waving writes through",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "R1.43 a pending record fences only its own generation: a rep",
+     "observes": "R1.43 checks a live replacement session against another generation's pending record and against an unreadable record."
+    },
+    {
+     "behaviour": "A recreation landing during reconciliation's ownership read survives the recovery: the finish re-reads both homes last-word before any wipe and diverts around the replacement.",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "R1.44 reconciliation rechecks ownership on a last-word read ",
+     "observes": "the replacement definition, its notes slot and its registration standing after boot, the old generation retired, the pending record cleared"
+    },
+    {
+     "behaviour": "A deletion whose predecessor's fence is unresolved retires that generation durably (its retired key) before its own pending record replaces it; when the preserve write fails, the new deletion does not proceed.",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "R1.45 a new deletion preserves an unresolved earlier fence b",
+     "observes": "the first session still fenced after the replacement's clean deletion completes, and the replacement standing intact when the preserve write fails"
+    },
+    {
+     "behaviour": "Reconciliation beside a replacement clears the pending record only when the old generation's retirement verifies (tombstone or retired key); a failed retirement write keeps the fence.",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "R1.46 reconciliation clears the pending record beside a repl",
+     "observes": "the pending record and the first session's fence standing after a reconciliation whose tombstone write failed"
+    },
+    {
+     "behaviour": "Reconciliation never clears a pending record young enough to belong to a live operation; an old record beside its exact survivor clears and the survivor stays writable.",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "R1.47 reconciliation never clears a live operation\\",
+     "observes": "the live record standing after another launch's boot, the fence standing at the completed deletion's end, and the old record cleared beside its survivor"
+    },
+    {
+     "behaviour": "A deletion that already removed the original and then finds a replacement standing retires the removed generation before its pending record may clear; a failed retirement keeps the record for the next launch's recovery.",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "R1.48 a replacement landing after the verified removal retir",
+     "observes": "the tombstone naming the removed generation, the record clearing only against it, both sessions' fences, and the next launch finishing a failed retirement"
+    },
+    {
+     "behaviour": "A pending record naming a generation that still lives in either home is never retired or replaced by another deletion: the stale deletion refuses and the survivor's record, generation and writability survive.",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "R1.49 a pending record naming a surviving generation is neve",
+     "observes": "the retired key staying absent for the surviving generation, its record standing untouched, and a fresh session on the survivor saving after the next launch resolves the record"
+    },
+    {
+     "behaviour": "A retry deletion that finds the definition already gone retires the generation before its fence clears: while the retirement cannot land the record stands; once it lands, the record clears against the tombstone.",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "R1.50 a retry that finds the definition already gone retires",
+     "observes": "the pending record standing and the deleted session staying fenced while the tombstone write fails on the retry, then the tombstone landing, the record clearing and the session staying fenced once it succeeds"
+    },
+    {
+     "behaviour": "A pending record whose read throws is unreadable, never absent: a deletion over it does not proceed and the standing record is not overwritten; once the record reads, the deletion proceeds.",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "R1.51 a pending record that cannot be read blocks deletion i",
+     "observes": "the route definition standing and the standing record's operation id unchanged while its read throws, then the deletion completing once reads are restored"
+    },
+    {
+     "behaviour": "A settlement that finds the standing pending record changed while its store read was in flight refuses: the newer record is never retired or overwritten, and the deletion does not proceed.",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "R1.52 a pending record replaced while settlement reads the h",
+     "observes": "the newer record standing untouched with its operation id, the settled generation not retired, and the route definition standing; then the same settlement completing cleanly with no interleaving"
+    },
+    {
+     "behaviour": "A stale retry whose store read reports a different instance while the legacy home is empty retires its named generation before the fence clears; a generation still standing in the legacy home is never retired.",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "R1.53 a stale retry that finds a replacement in the store re",
+     "observes": "the tombstone naming the deleted generation, the record clearing against it, the deleted session staying fenced and the replacement untouched; in the control, no tombstone and the store replacement intact"
+    }
+   ],
+   "files": {
+    "parts/app5.js": "88187ff8ff94fe61f818776de3d011d0745002604b9973b3cc2b144247445378",
+    "parts/create-packs.js": "7ae68798d33bffb6adc897ff7876b9b1ec530d34ef9236518a9e62e5b2a48414",
+    "parts/whatsnew.js": "bf4c0f7491f8e91f8b5fe24034c7b602dc0c21cc7b53e37d106e94072cd86527"
+   },
+   "issued": "2026-12-30 repair-guide-deletion-1351"
   }
  ]
 }

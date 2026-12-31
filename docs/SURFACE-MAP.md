@@ -30,10 +30,12 @@ generation's pending record standing settles it first:
 that generation retires through its own retired key
 only once both homes prove it gone, and the deletion
 does not proceed while it still stands in either.
-A retry that finds the definition already gone
-retires the generation before its fence clears, and
-a pending record that cannot be read blocks a
-deletion outright rather than reading as absent.
+A retry that finds its generation gone from both
+homes - the store empty of it or holding a
+replacement - retires the generation before its
+fence clears, and a pending record that cannot be
+read blocks a deletion outright rather than reading
+as absent.
 A settlement that finds the standing record changed
 while it read the homes refuses, leaving the newer
 fence untouched.

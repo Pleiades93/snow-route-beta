@@ -4,12 +4,12 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "20540f056bdf4c9a495f2f1a49d834e4418ecdad4395fa9b2f6b1ec67c1bc8d6",
+  "subset_sha256": "1b67ed22047c4887f489c72e0f6840072bb6e90b634b638b6830c97ecdea5b2d",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "included": 2248
+   "included": 2249
   }
  },
  "checks": [
@@ -20124,6 +20124,15 @@
    "fix_id": "repair-guide-deletion-1351",
    "id": "repair-guide-deletion-settle-revalidate",
    "pattern": "again.gen !== cur.gen || again.op !== cur.op",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-30",
+   "file": "parts/app5.js",
+   "fix": "Beta 1.351 (Codex cycle 7 on PR #391): a retry whose store read reports a different instance while the legacy home is empty retires its named generation and reports 'replaced', so the pending fence clears only against the verified marker on that arm too.",
+   "fix_id": "repair-guide-deletion-1351",
+   "id": "repair-guide-deletion-changed-retire",
+   "pattern": "del === 'changed' && !legacyHas",
    "type": "grep_present"
   }
  ]
