@@ -36,6 +36,11 @@ replacement - retires the generation before its
 fence clears, and a pending record that cannot be
 read blocks a deletion outright rather than reading
 as absent.
+Both store-outcome retries re-read the
+legacy home after the store removal: a
+target restored there during the removal,
+or a home that can no longer be read, is
+never retired.
 A settlement that finds the standing record changed
 while it read the homes refuses, leaving the newer
 fence untouched.

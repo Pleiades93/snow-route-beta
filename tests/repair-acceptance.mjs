@@ -2998,3 +2998,27 @@ test('R1.67 a final legacy read that fails keeps the cleanup record: the wipe is
   assert.equal(shared.slots.has(rk.notes), false, 'the retried cleanup removes the residue');
   assert.equal(shared.slots.has(DELPEND_KEY), false, 'the pending record clears against the completed cleanup');
 });
+
+test('R1.68 a target restored into the legacy home during the store removal is never retired: both store-outcome arms recheck the home', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const B = makeRoutesWorld(shared); // created before any route stands: its shipped set stays empty
+  const first = { ...structuredClone(OLD_PACK), gen: 'first' };
+  const second = { ...structuredClone(NEW_PACK), gen: 'second' };
+  shared.db.set('north', structuredClone(second)); // the store holds a different instance
+  shared.routes.push(structuredClone(first)); // the deleting tab's row is the first generation
+  B.hook.onGet = () => { shared.slots.set('snowroute.v2.userpacks', JSON.stringify({ north: structuredClone(first) })); }; // the target is restored into the legacy home inside the store removal
+  await B.remove('north');
+  assert.equal(shared.slots.has(TOMB_KEY), false, 'no retirement was written over the restored generation');
+  assert.equal(shared.slots.has(DELPEND_KEY), true, 'the pending record stands: the restored generation is unresolved, not deleted');
+  const legacy = JSON.parse(shared.slots.get('snowroute.v2.userpacks') || '{}');
+  assert.equal(legacy.north.gen, 'first', 'the restored legacy copy is untouched');
+  assert.equal(shared.db.get('north').gen, 'second', 'the store replacement is untouched');
+  // the absent-outcome sibling: the store holds nothing, the same restore lands during the removal
+  const shared2 = { db: new Map(), slots: new Map(), routes: [] };
+  const B2 = makeRoutesWorld(shared2);
+  shared2.routes.push(structuredClone(first));
+  B2.hook.onGet = () => { shared2.slots.set('snowroute.v2.userpacks', JSON.stringify({ north: structuredClone(first) })); };
+  await B2.remove('north');
+  assert.equal(shared2.slots.has(TOMB_KEY), false, 'the absent arm writes no retirement over the restored generation either');
+  assert.equal(shared2.slots.has(DELPEND_KEY), true, 'the absent arm keeps the pending record over the restored generation');
+});
