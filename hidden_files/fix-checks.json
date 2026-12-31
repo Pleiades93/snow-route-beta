@@ -4,12 +4,12 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "b31d6b17701c0435901abebe0db49a6b14cf151cb12e7b3fa98508a552a3be2c",
+  "subset_sha256": "3e5e3cdef153fd1d681f8afebfe19a0c3d64a798b0914bcb3bb97a7cf92e43bd",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "included": 2230
+   "included": 2231
   }
  },
  "checks": [
@@ -19962,6 +19962,15 @@
    "fix_id": "pr389-beta-1349",
    "id": "pr389-gps-stopped-bridge-gate",
    "pattern": "const through = !stillFix && startAtCand",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-30",
+   "file": "parts/app3.js",
+   "fix": "Beta 1.350 (repair guide Commit 1): a redelivered measurement (stamp no newer than the last delivery) consumes no continuity evidence, raises no weak-fix doubt, and cannot cancel a pending candidate (suite G1.11).",
+   "fix_id": "repair-guide-gps-1350",
+   "id": "repair-guide-gps-redelivery-inert",
+   "pattern": "const redelivered = stamp <= lastFixTs;",
    "type": "grep_present"
   }
  ]

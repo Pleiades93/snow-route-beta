@@ -12654,6 +12654,45 @@
    "red": "G1.10 fails: 'stationary drift through the bridge prices nothing, got 10.686719999911816' - observed on the unmodified PR head (suite 73/74, G1.10 the only failure) and again under the mutation applied to the fixed tree.",
    "green": "Fixed tree: node --test route-identity + session-integrity + device-audit + repair-acceptance = 106/106 pass; G1.10 records exactly 0 m and the genuine-travel controls (G1.6 full-trajectory band, G1.9 sparse grid) still record in full. (r2: re-issued after a comment-only edit to the check file on Codex's review.)",
    "issued": "2026-12-30"
+  },
+  {
+   "id": "repair-guide-gps-duplicate-consumption-mutation",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/repair-acceptance.mjs": "2c861d34c9db6220bfb8ebbca8c872aa6b0114bd4f3f2f970abc1cc0fe45dfa7",
+    "parts/app3.js": "6e2e575648b58acddb7c3f3b99164039e3ccaabd73ea6e215fcc774b27d6c253"
+   },
+   "mutation": "Drop the redelivery guard on continuity-evidence consumption in acceptFix: 'if (!redelivered) sparseFrom = null' becomes an unconditional 'sparseFrom = null' (the Beta 1.349 shape).",
+   "red": "G1.11 fails: 'the guide duplicate at 12 s, 50 ms late: metres identical to the control' - 80.04 recorded against the control's 120.34.",
+   "green": "G1.11 passes and the node suites run 107/107 on the fixed tree.",
+   "issued": "2026-12-30 repair-guide-gps-1350"
+  },
+  {
+   "id": "repair-guide-gps-weak-arm-redelivery-mutation",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/repair-acceptance.mjs": "2c861d34c9db6220bfb8ebbca8c872aa6b0114bd4f3f2f970abc1cc0fe45dfa7",
+    "parts/app3.js": "6e2e575648b58acddb7c3f3b99164039e3ccaabd73ea6e215fcc774b27d6c253"
+   },
+   "mutation": "Drop the redelivery guard on the weak-fix arm in acceptFix: a weak fix clears sparseFrom, deletes recCand.sparseAt and raises recUnc regardless of its stamp (the Beta 1.349 shape).",
+   "red": "G1.11 fails: 'the 12 s point redelivered with degraded accuracy: metres identical to the control' - the degraded redelivery clears the evidence and the run records 80.04 against 120.34.",
+   "green": "G1.11 passes and the node suites run 107/107 on the fixed tree.",
+   "issued": "2026-12-30 repair-guide-gps-1350"
+  },
+  {
+   "id": "repair-guide-gps-candidate-stamp-order-mutation",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/repair-acceptance.mjs": "2c861d34c9db6220bfb8ebbca8c872aa6b0114bd4f3f2f970abc1cc0fe45dfa7",
+    "parts/app3.js": "6e2e575648b58acddb7c3f3b99164039e3ccaabd73ea6e215fcc774b27d6c253"
+   },
+   "mutation": "Restore the Beta 1.349 arm order in the candidate branch: the return-to-anchor arm ahead of the stamp arm, so a fix at the anchor carrying the candidate's own stamp cancels the candidate.",
+   "red": "G1.11 fails: 'a conflicting fix at the candidate's own stamp cancels nothing' - the run records 0 against the 30 m control's 60.",
+   "green": "G1.11 passes and the node suites run 107/107 on the fixed tree.",
+   "issued": "2026-12-30 repair-guide-gps-1350"
   }
  ]
 }

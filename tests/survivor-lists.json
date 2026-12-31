@@ -20507,6 +20507,57 @@
     "parts/whatsnew.js": "3d87a69a3a576be68bad832227f171d127291fd0435bd306d4b41c0680cc8cdc"
    },
    "issued": "2026-12-30"
+  },
+  {
+   "id": "repair-guide-gps-c1-duplicate",
+   "kind": "cut",
+   "surface": "GPS recording",
+   "cut": "Judge redelivery ahead of every evidence doorway: a duplicate consumes no continuity evidence, raises no weak-fix doubt, and cannot cancel a pending candidate",
+   "changed": [
+    "parts/app3.js"
+   ],
+   "rows": [
+    {
+     "behaviour": "Stationary displacement earns neither distance nor side credit",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "G1.1 a stationary bounce below the jump threshold earns no d",
+     "observes": "G1.1 in the repair acceptance suite checks the observable state."
+    },
+    {
+     "behaviour": "Genuine slow motion, turns and post-gap motion still count",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "G1.3 trace families: slow plowing, stop-and-go, turning, gap",
+     "observes": "G1.3 in the repair acceptance suite checks the observable state."
+    },
+    {
+     "behaviour": "A wide envelope cannot admit a duplicate timestamp",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "G1.8 duplicate measurements inside a wide accuracy envelope ",
+     "observes": "G1.8 in the repair acceptance suite checks the observable state."
+    },
+    {
+     "behaviour": "Regular travel at sparse cadence retains distance without segment breaks",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "G1.9 steady travel keeps full distance across sparse samplin",
+     "observes": "G1.9 in the repair acceptance suite checks the observable state."
+    },
+    {
+     "behaviour": "A stopped device earns nothing through the corroborated-leg bridge",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "G1.10 a stopped device earns nothing through the corroborated-leg bridge",
+     "observes": "G1.10 in the repair acceptance suite checks the observable state."
+    },
+    {
+     "behaviour": "A redelivered measurement changes no recording decision",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "G1.11 a redelivered measurement changes no recording decision",
+     "observes": "G1.11 in the repair acceptance suite checks the observable state."
+    }
+   ],
+   "files": {
+    "parts/app3.js": "6e2e575648b58acddb7c3f3b99164039e3ccaabd73ea6e215fcc774b27d6c253"
+   },
+   "issued": "2026-12-30"
   }
  ]
 }

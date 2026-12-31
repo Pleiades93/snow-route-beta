@@ -1940,6 +1940,42 @@ test('G1.10 a stopped device earns nothing through the corroborated-leg bridge: 
   assert.equal(r.restored, 0, 'the restored distance agrees: nothing was recorded');
 });
 
+test('G1.11 a redelivered measurement changes no recording decision: the guide duplicate, every index, degraded accuracy, a same-stamp conflict', () => {
+  const mk = (n, dt, ft, acc = 5, spd = 6.67) => [dt, 44 + n / 111320, acc, spd, ft, -79];
+  const control = [mk(0, 0, 0), mk(40, 6000, 6000), mk(80, 12000, 12000), mk(120, 18000, 18000)];
+  const c = gpsRun(control, 44.01);
+  assert.equal(+c.meters.toFixed(2), 120.34, 'the control prices the full sparse run');
+  const same = (pts, label) => {
+    const r = gpsRun(pts, 44.01);
+    assert.equal(+r.meters.toFixed(2), +c.meters.toFixed(2), label + ': metres identical to the control');
+    assert.equal(r.restored, r.meters, label + ': the reloaded counter agrees');
+    assert.equal(r.trail.length, c.trail.length, label + ': trail points identical');
+    assert.equal(r.saved.length, c.saved.length, label + ': segment boundaries identical');
+  };
+  same([mk(0, 0, 0), mk(40, 6000, 6000), mk(80, 12000, 12000), mk(80, 12050, 12000), mk(120, 18000, 18000)], 'the guide duplicate at 12 s, 50 ms late');
+  for (let i = 0; i < control.length; i++) {
+    const pts = control.slice();
+    const src = control[i];
+    pts.splice(i + 1, 0, [src[0] + 50, src[1], src[2], src[3], src[4], src[5]]);
+    same(pts, 'a duplicate of point ' + i);
+  }
+  same([mk(0, 0, 0), mk(40, 6000, 6000), mk(80, 12000, 12000), mk(80, 12050, 12000), mk(80, 12100, 12000), mk(80, 12150, 12000), mk(120, 18000, 18000)], 'three redeliveries of the 12 s point');
+  same([mk(0, 0, 0), mk(40, 6000, 6000), mk(80, 12000, 12000), mk(80, 12050, 12000, 180), mk(120, 18000, 18000)], 'the 12 s point redelivered with degraded accuracy');
+  same([mk(0, 0, 0), mk(40, 6000, 6000), mk(40, 6050, 6000, 180), mk(80, 12000, 12000), mk(120, 18000, 18000)], 'the candidate redelivered with degraded accuracy');
+  same([mk(0, 0, 0), mk(40, 6000, 6000), mk(80, 12000, 12000), mk(80, 18000, 12000), mk(120, 18000, 18000)], 'the duplicate delivered in the same batch as the next fix');
+  const weakBase = [mk(0, 0, 0), mk(40, 6000, 6000), mk(40, 9000, 9000, 180), mk(80, 12000, 12000), mk(120, 18000, 18000)];
+  const w0 = gpsRun(weakBase, 44.01);
+  const w1 = gpsRun([mk(0, 0, 0), mk(40, 6000, 6000), mk(40, 9000, 9000, 180), mk(80, 12000, 12000), mk(80, 12050, 12000), mk(120, 18000, 18000)], 44.01);
+  assert.equal(+w1.meters.toFixed(2), +w0.meters.toFixed(2), 'a duplicate after a genuine weak fix changes nothing either');
+  assert.equal(w1.trail.length, w0.trail.length, 'weak-fix run: trail identical with the duplicate');
+  assert.equal(w1.saved.length, w0.saved.length, 'weak-fix run: boundaries identical with the duplicate');
+  const c30 = gpsRun([mk(0, 0, 0, 5, null), mk(30, 6000, 6000, 5, null), mk(60, 12000, 12000, 5, null)], 44.01);
+  assert.equal(+c30.meters.toFixed(2), 60, 'the 30 m control prices both legs through the bridge');
+  const conf = gpsRun([mk(0, 0, 0, 5, null), mk(30, 6000, 6000, 5, null), mk(0, 6050, 6000, 5, null), mk(60, 12000, 12000, 5, null)], 44.01);
+  assert.equal(+conf.meters.toFixed(2), +c30.meters.toFixed(2), 'a conflicting fix at the candidate\'s own stamp cancels nothing');
+  assert.equal(conf.trail.length, c30.trail.length, 'the conflict leaves the trail identical');
+});
+
 test('R1.36 both retired user route generations stay fenced after double recreation', async () => {
   const shared = { db: new Map(), slots: new Map(), routes: [] };
   const a = makeRoutesWorld(shared), b = makeRoutesWorld(shared);

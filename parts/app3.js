@@ -2216,14 +2216,19 @@ function acceptFix(pos) {
   // a delayed or out-of-order callback must not move the dot, trail or coverage backwards
   if (typeof pos.timestamp === 'number' && lastFixTs && pos.timestamp < lastFixTs) return;
   const stamp = Number.isFinite(pos.timestamp) ? pos.timestamp : now; // the fix's own measurement time: every protection judgement below reads it, never the delivery clock
+  const speed = pos.coords.speed;
+  const spd = typeof speed === 'number' && Number.isFinite(speed) && speed >= 0 ? speed : null; // the fix's own motion report, normalized: candidates carry it as their evidence
+  const redelivered = stamp <= lastFixTs; // a stamp no newer than the last delivery: the same measurement again, or a conflict at its stamp
   const recording = runStart && gpsFromRun;
   if (!recording) { sparseFrom = null; recCand = null; recUnc = false; } // pending evidence belongs to a run: outside one it lapses, never into the next
   if (recording && gpsRunSeen !== runStart) { gpsRecReset(); lastGood = null; gpsRunSeen = runStart; } // a new run starts clean: the old run's anchor and pending evidence judge nothing in it
   if (acc > GPS_ACCURACY_M && recording) { // a weak fix raises uncertainty even when the display suppression below drops it: the doubt is real either way
     if (RUNDIST.cur.run !== runStart) RUNDIST.adopt();
-    sparseFrom = null;
-    if (recCand) delete recCand.sparseAt;
-    recUnc = true;
+    if (!redelivered) { // a redelivery raises no new doubt: the standing evidence survives it whole
+      sparseFrom = null;
+      if (recCand) delete recCand.sparseAt;
+      recUnc = true;
+    }
   }
   if (acc > GPS_ACCURACY_M && lastGood && now - lastGood.at < 10000) return;
   let pending = false; // this fix earns no recording: unproven, duplicate-stamped, or an excursion in progress
@@ -2245,11 +2250,11 @@ function acceptFix(pos) {
         /** @returns {void} */
         const commit = () => { lastGood = { ll, at: now }; lastGoodTs = stamp; lastGoodAcc = acc; };
         const prior = sparseFrom;
-        sparseFrom = null;
+        if (!redelivered) sparseFrom = null; // only a genuinely newer measurement consumes the continuity evidence
         if (dtA <= 0 && dA <= envelope) pending = true; // duplicate uncertainty cannot advance the anchor or recording filter
         else if (recCand) {
-          if (dA <= envelope) { recCand = null; recUnc = false; commit(); } // a return to the anchor cancels the excursion: nothing it touched is recorded
-          else if (stamp <= recCand.stamp) pending = true; // a duplicate or backward stamp confirms nothing and replaces nothing
+          if (stamp <= recCand.stamp) pending = true; // a stamp no newer than the candidate's confirms nothing, cancels nothing, replaces nothing
+          else if (dA <= envelope) { recCand = null; recUnc = false; commit(); } // a return to the anchor cancels the excursion: nothing it touched is recorded
           else if (stamp - recCand.stamp > 10000) { recCand = { ll, stamp, acc }; pending = true; } // a stale candidate is replaced, still unproven
           else if (stamp - recCand.stamp >= GPS_CONFIRM_MS
             && distM(recCand.ll, ll) <= GPS_SPEED_MPS * (stamp - recCand.stamp) / 1000 + acc + recCand.acc) boundary = true; // reachable from the candidate at a plausible speed: real travel, confirmed
@@ -2275,7 +2280,6 @@ function acceptFix(pos) {
       }
     }
   }
-  const speed = pos.coords.speed;
   // a live fix clears any earlier denial; the tracked-speed credit refreshes here, past every refusal return
   lastFixAt = now; if (typeof pos.timestamp === 'number') lastFixTs = pos.timestamp; gpsAccM = acc; gpsDenied = false; if (typeof speed === 'number' && isFinite(speed) && speed >= 0) lastFixSpd = speed;
   // advance the display to now on the old track first: re-anchoring stale makes the dot chase leftovers

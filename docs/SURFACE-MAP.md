@@ -6,6 +6,13 @@ and the rule that governs it. Seeded from the snow surface census of
 surface change - briefs reference this map when a change touches a
 surface.
 
+Repair-guide round (2026-12-30) - Beta 1.350 makes a
+redelivered GPS measurement inert: a duplicate callback
+changes no recording decision, consumes no continuity
+evidence, raises no weak-fix doubt, and cannot cancel a
+pending candidate. No new screens, layout changes or
+launch changes.
+
 Beta 1.349 refreshes the existing What’s New text. The pending
 photo removal stays out of later note edits. The recording filter
 retains corroborated sparse travel, and a fix reporting the

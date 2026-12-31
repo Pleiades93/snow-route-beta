@@ -49148,6 +49148,228 @@
     "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
    },
    "issued": "2026-12-30"
+  },
+  {
+   "id": "repair-guide-gps-c1-duplicate",
+   "kind": "app",
+   "anchors": {
+    "functions": [
+     "acceptFix",
+     "continuesLeg",
+     "gpsRecReset",
+     "foreignCoverage",
+     "slotRevisionMoved",
+     "saveAll",
+     "deleteLivePhoto",
+     "instTombNote",
+     "retiredKey",
+     "activeInstanceStale",
+     "WHATSNEW"
+    ],
+    "guards": [],
+    "elements": []
+   },
+   "changed": [
+    "parts/app3.js"
+   ],
+   "rows": [
+    {
+     "id": "caller:acceptFix:parts/app3.js:startGps",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - acceptFix() is called from startGps in parts/app3.js",
+     "status": "covered",
+     "note": "startGps uses acceptFix. G1.1 through G1.11 cover speed, segment and duplicate decisions; G1.11 pins redelivery inertness. proof-audit-04 covers cancellation and route switching. The browser replay uses the assembled recorder."
+    },
+    {
+     "id": "caller:activeInstanceStale:parts/app1.js:f",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - activeInstanceStale() is called from f in parts/app1.js",
+     "status": "covered",
+     "note": "f uses activeInstanceStale. R1.35 and R1.36 cover retirement through two deletes. The two-page replay checks stale edit refusal and trail suppression."
+    },
+    {
+     "id": "caller:activeInstanceStale:parts/app1.js:saveAll",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - activeInstanceStale() is called from saveAll in parts/app1.js",
+     "status": "covered",
+     "note": "saveAll uses activeInstanceStale. R1.35 and R1.36 cover retirement through two deletes. The two-page replay checks stale edit refusal and trail suppression."
+    },
+    {
+     "id": "caller:activeInstanceStale:parts/app1.js:top-level",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - activeInstanceStale() is called from top-level in parts/app1.js",
+     "status": "covered",
+     "note": "top-level uses activeInstanceStale. R1.35 and R1.36 cover retirement through two deletes. The two-page replay checks stale edit refusal and trail suppression."
+    },
+    {
+     "id": "caller:activeInstanceStale:parts/app3.js:finishRun",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - activeInstanceStale() is called from finishRun in parts/app3.js",
+     "status": "covered",
+     "note": "finishRun uses activeInstanceStale. R1.35 and R1.36 cover retirement through two deletes. The two-page replay checks stale edit refusal and trail suppression."
+    },
+    {
+     "id": "caller:activeInstanceStale:parts/app3.js:setNoteText",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - activeInstanceStale() is called from setNoteText in parts/app3.js",
+     "status": "covered",
+     "note": "setNoteText uses activeInstanceStale. R1.35 and R1.36 cover retirement through two deletes. The two-page replay checks stale edit refusal and trail suppression."
+    },
+    {
+     "id": "caller:activeInstanceStale:parts/app5.js:loadRoute",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - activeInstanceStale() is called from loadRoute in parts/app5.js",
+     "status": "covered",
+     "note": "loadRoute uses activeInstanceStale. R1.35 and R1.36 cover retirement through two deletes. The two-page replay checks stale edit refusal and trail suppression."
+    },
+    {
+     "id": "caller:continuesLeg:parts/app3.js:acceptFix",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - continuesLeg() is called from acceptFix in parts/app3.js",
+     "status": "covered",
+     "note": "acceptFix uses continuesLeg. G1.6, G1.9 and G1.10 cover the corroborated leg: continuous travel records in full, and a stopped device earns nothing through the bridge. proof-audit-04 covers cancellation and route switching. The browser replay uses the assembled recorder."
+    },
+    {
+     "id": "caller:deleteLivePhoto:parts/app3.js:renderPhotoSection",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - deleteLivePhoto() is called from renderPhotoSection in parts/app3.js",
+     "status": "covered",
+     "note": "renderPhotoSection uses deleteLivePhoto. P1.1 and P1.9 cover the pending and refused branches. The two-page recovery replay exercises the subsequent note save."
+    },
+    {
+     "id": "caller:foreignCoverage:parts/app1.js:saveAll",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - foreignCoverage() is called from saveAll in parts/app1.js",
+     "status": "covered",
+     "note": "saveAll uses foreignCoverage. R1.34 covers coverage-only writes and ordinary saves. R1.14 checks the local flush baseline. R1.16 and R1.17 cover Finish conflicts."
+    },
+    {
+     "id": "caller:foreignCoverage:parts/app1.js:slotRevisionMoved",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - foreignCoverage() is called from slotRevisionMoved in parts/app1.js",
+     "status": "covered",
+     "note": "slotRevisionMoved uses foreignCoverage. R1.34 covers coverage-only writes and ordinary saves. R1.14 checks the local flush baseline. R1.16 and R1.17 cover Finish conflicts."
+    },
+    {
+     "id": "caller:gpsRecReset:parts/app3.js:acceptFix",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - gpsRecReset() is called from acceptFix in parts/app3.js",
+     "status": "covered",
+     "note": "acceptFix uses gpsRecReset. G1.1 through G1.11 cover speed, segment and duplicate decisions. proof-audit-04 covers cancellation and route switching. The browser replay uses the assembled recorder."
+    },
+    {
+     "id": "caller:gpsRecReset:parts/app3.js:gpsGapRuns",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - gpsRecReset() is called from gpsGapRuns in parts/app3.js",
+     "status": "covered",
+     "note": "gpsGapRuns uses gpsRecReset. G1.1 through G1.11 cover speed, segment and duplicate decisions. proof-audit-04 covers cancellation and route switching. The browser replay uses the assembled recorder."
+    },
+    {
+     "id": "caller:gpsRecReset:parts/app3.js:stopGps",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - gpsRecReset() is called from stopGps in parts/app3.js",
+     "status": "covered",
+     "note": "stopGps uses gpsRecReset. G1.1 through G1.11 cover speed, segment and duplicate decisions. proof-audit-04 covers cancellation and route switching. The browser replay uses the assembled recorder."
+    },
+    {
+     "id": "caller:instTombNote:parts/app5.js:deleteRoute",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - instTombNote() is called from deleteRoute in parts/app5.js",
+     "status": "covered",
+     "note": "deleteRoute uses instTombNote. R1.35 and R1.36 cover retirement through two deletes. The two-page replay checks stale edit refusal and trail suppression."
+    },
+    {
+     "id": "caller:retiredKey:parts/create-packs.js:activeInstanceStale",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - retiredKey() is called from activeInstanceStale in parts/create-packs.js",
+     "status": "covered",
+     "note": "activeInstanceStale uses retiredKey. R1.35 and R1.36 cover retirement through two deletes. The two-page replay checks stale edit refusal and trail suppression."
+    },
+    {
+     "id": "caller:retiredKey:parts/create-packs.js:instTombNote",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - retiredKey() is called from instTombNote in parts/create-packs.js",
+     "status": "covered",
+     "note": "instTombNote uses retiredKey. R1.35 and R1.36 cover retirement through two deletes. The two-page replay checks stale edit refusal and trail suppression."
+    },
+    {
+     "id": "caller:saveAll:parts/app1.js:f",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - saveAll() is called from f in parts/app1.js",
+     "status": "covered",
+     "note": "f uses saveAll. R1.34 covers coverage-only writes and ordinary saves. R1.14 checks the local flush baseline. R1.16 and R1.17 cover Finish conflicts."
+    },
+    {
+     "id": "caller:saveAll:parts/app2.js:saveAllWarned",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - saveAll() is called from saveAllWarned in parts/app2.js",
+     "status": "covered",
+     "note": "saveAllWarned uses saveAll. R1.34 covers coverage-only writes and ordinary saves. R1.14 checks the local flush baseline. R1.16 and R1.17 cover Finish conflicts."
+    },
+    {
+     "id": "caller:saveAll:parts/app3.js:finishRun",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - saveAll() is called from finishRun in parts/app3.js",
+     "status": "covered",
+     "note": "finishRun uses saveAll. R1.34 covers coverage-only writes and ordinary saves. R1.14 checks the local flush baseline. R1.16 and R1.17 cover Finish conflicts."
+    },
+    {
+     "id": "caller:saveAll:parts/app4.js:top-level",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - saveAll() is called from top-level in parts/app4.js",
+     "status": "covered",
+     "note": "top-level uses saveAll. R1.34 covers coverage-only writes and ordinary saves. R1.14 checks the local flush baseline. R1.16 and R1.17 cover Finish conflicts."
+    },
+    {
+     "id": "caller:saveAll:parts/app5.js:loadRoute",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - saveAll() is called from loadRoute in parts/app5.js",
+     "status": "covered",
+     "note": "loadRoute uses saveAll. R1.34 covers coverage-only writes and ordinary saves. R1.14 checks the local flush baseline. R1.16 and R1.17 cover Finish conflicts."
+    },
+    {
+     "id": "caller:slotRevisionMoved:parts/app1.js:f",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - slotRevisionMoved() is called from f in parts/app1.js",
+     "status": "covered",
+     "note": "f uses slotRevisionMoved. R1.34 covers coverage-only writes and ordinary saves. R1.14 checks the local flush baseline. R1.16 and R1.17 cover Finish conflicts."
+    },
+    {
+     "id": "caller:slotRevisionMoved:parts/app3.js:finishRun",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - slotRevisionMoved() is called from finishRun in parts/app3.js",
+     "status": "covered",
+     "note": "finishRun uses slotRevisionMoved. R1.34 covers coverage-only writes and ordinary saves. R1.14 checks the local flush baseline. R1.16 and R1.17 cover Finish conflicts."
+    },
+    {
+     "id": "caller:slotRevisionMoved:parts/app5.js:loadRoute",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - slotRevisionMoved() is called from loadRoute in parts/app5.js",
+     "status": "covered",
+     "note": "loadRoute uses slotRevisionMoved. R1.34 covers coverage-only writes and ordinary saves. R1.14 checks the local flush baseline. R1.16 and R1.17 cover Finish conflicts."
+    }
+   ],
+   "files": {
+    "parts/app1.js": "ef738e031be7b6a45e534b033bc80d00bada115f33c77d3b9664d656f92c60bf",
+    "parts/app2.js": "77ad77b1bbdf142d9ff8413927e53f0afa0118d748a469bf56362baafc0346d2",
+    "parts/app3.js": "6e2e575648b58acddb7c3f3b99164039e3ccaabd73ea6e215fcc774b27d6c253",
+    "parts/app4.js": "6d642ccbec6109885ffb68b17845c3e8e49413ef171dfe7c48f148fff2223ba1",
+    "parts/app5.js": "583b7b49bf390caebfd2e7cdab939bd55e278e438bb8284ba885b908d0b3708d",
+    "parts/brand-snow.js": "d7dcfb02c2c72c64cfcf85b1d49b0acd52a9a98f8ac956d4faa5969527cbc42e",
+    "parts/create-cache.js": "8d0e79fe4756db53410a9e1ba75e3a95265630b2a0c919b41fa1f5ec905e5f23",
+    "parts/create-citydata.js": "b674f7b1b2066d46ac79cdf20658d5ba71ec4b5e0616f0ef92853486080248e1",
+    "parts/create-fetch.js": "74f049d7f8163aad48c7c4fc0e3e7112fddfa7be827b038a9a6ececf4a1203be",
+    "parts/create-packs.js": "d2449436457ee13b7201d8475e162d61c3b4e5bbb3290bf889869ef785c04a56",
+    "parts/create-pick.js": "743de2b6f89613fdf49340cee6bd94e428a1a96abde3fa7e0b46f996f704b935",
+    "parts/create-save.js": "fa9625bfbaadde5086b8f7d3674cf893254f5d7fe2f87b156d7666493a64e12f",
+    "parts/data.js": "5dacad451e9a92b127cfa7a9c77c757edb0b8e6fe6e2f1150c08f08701a5016a",
+    "parts/engine.js": "34b83cf2e246ea353c1d0c68ccbc380bf8a3d5ddbc6398f75d86350445f823c4",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "3d87a69a3a576be68bad832227f171d127291fd0435bd306d4b41c0680cc8cdc",
+    "parts/head.html": "6392483386a89e498009fbd9f1574e80bf02eaf3e21d7ed51d393a6ea1c798b2",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-12-30 repair-guide-gps-1350 commit 1"
   }
  ]
 }
