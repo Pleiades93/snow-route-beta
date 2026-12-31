@@ -2121,6 +2121,60 @@ test('G1.18 an excursion reported as stopped still cancels on return: stopped ev
   assert.equal(side(r), false, 'no coverage is credited at the excursion');
 });
 
+// Stop-then-resume shapes carry explicit stamps: the pause is the variable under test.
+function resumeRun(fixes) {
+  return gpsRun(fixes.map(([dt, n, e, spd = 6.67]) => {
+    const [lat, lng] = guidePt(n, e);
+    return [dt, lat, 5, spd, dt, lng];
+  }), 44.01);
+}
+
+test('G1.19 a pause at a confirmed point does not strand the onward leg: the re-check staging, a short pause, a long dwell, no reported speed', () => {
+  const s0 = resumeRun([[0, 0, 0], [6000, 40, 0], [12000, 40, 0], [18000, 80, 0]]);
+  assert.ok(s0.meters >= 70 && s0.meters <= 82, 'the stop-then-resume shape prices both legs (the 75.47 class): ' + s0.meters);
+  assert.deepEqual(s0.saved, [], 'no artificial segment boundary');
+  assert.equal(s0.trail.length, 4, 'every fix recorded: the onward leg is not left pending');
+  const short = resumeRun([[0, 0, 0], [6000, 40, 0], [8000, 40, 0], [14000, 80, 0]]);
+  assert.ok(short.meters >= 70 && short.meters <= 82, 'a 2 s pause prices both legs: ' + short.meters);
+  assert.equal(short.trail.length, 4, 'the short-pause onward leg records');
+  const dwell = resumeRun([[0, 0, 0], [6000, 40, 0], [15999, 40, 0], [21999, 80, 0]]);
+  assert.ok(dwell.meters >= 70 && dwell.meters <= 82, 'a 9,999 ms dwell prices both legs: ' + dwell.meters);
+  assert.equal(dwell.trail.length, 4, 'the long-dwell onward leg records');
+  const ns = resumeRun([[0, 0, 0, null], [6000, 40, 0, null], [12000, 40, 0, null], [18000, 80, 0, null]]);
+  assert.ok(ns.meters >= 70 && ns.meters <= 82, 'with no reported speed the shape prices both legs: ' + ns.meters);
+  assert.equal(ns.trail.length, 4, 'the speed-less onward leg records');
+});
+
+test('G1.20 the pause family around the confirmed point: repeated dwell fixes, a corner resume, a reversal resume, stopping for good, a slow resume', () => {
+  const dwell = resumeRun([[0, 0, 0], [6000, 40, 0], [12000, 40, 0], [18000, 40, 0], [24000, 80, 0]]);
+  assert.ok(dwell.meters >= 70 && dwell.meters <= 82, 'repeated dwell fixes at the point do not strand the onward leg: ' + dwell.meters);
+  assert.equal(dwell.trail.length, 5, 'the dwell fixes and the onward leg all record');
+  const corner = resumeRun([[0, 0, 0], [6000, 40, 0], [12000, 40, 0], [18000, 40, 40]]);
+  assert.ok(corner.meters < 50, 'the turn leg alone is still a candidate: one displaced fix is unproven, got ' + corner.meters);
+  const cornerFull = resumeRun([[0, 0, 0], [6000, 40, 0], [12000, 40, 0], [18000, 40, 40], [24000, 40, 80]]);
+  assert.ok(cornerFull.meters >= 112, 'the turn leg prices in full on its own confirmation: ' + cornerFull.meters);
+  assert.deepEqual(cornerFull.saved, [], 'the corner resume opens no boundary');
+  const back = resumeRun([[0, 0, 0], [6000, 40, 0], [12000, 40, 0], [18000, 0, 0]]);
+  assert.ok(back.meters < 50, 'the return leg alone is still a candidate: ' + back.meters);
+  const backFull = resumeRun([[0, 0, 0], [6000, 40, 0], [12000, 40, 0], [18000, 0, 0], [24000, 0, 0]]);
+  assert.ok(backFull.meters >= 84 && backFull.meters <= 96, 'the return leg prices through its confirmation and the confirmed leg stands: ' + backFull.meters);
+  const stopped = resumeRun([[0, 0, 0], [6000, 40, 0], [12000, 40, 0], [18000, 40, 0], [24000, 40, 0]]);
+  assert.ok(stopped.meters < 52, 'stopping for good adds no leg-scale credit: ' + stopped.meters);
+  assert.ok(stopped.trail.every(p => p[0] <= 44 + 40 / 111320 + 0.0001), 'no trail point stands past the confirmed point');
+  const slow = resumeRun([[0, 0, 0], [6000, 40, 0], [12000, 40, 0], [21999, 80, 0]]);
+  assert.ok(slow.meters < 50, 'a resume leg 9,999 ms after the confirm takes the candidate route: ' + slow.meters);
+  const slowFull = resumeRun([[0, 0, 0], [6000, 40, 0], [12000, 40, 0], [21999, 80, 0], [27999, 120, 0]]);
+  assert.ok(slowFull.meters >= 112, 'its continuation prices it through the onward arm: ' + slowFull.meters);
+  assert.deepEqual(slowFull.saved, [], 'the slow resume opens no boundary');
+});
+
+test('G1.21 a stopped reading past a confirmed point routes nowhere: the wander excursion cancels and the anchor stands', () => {
+  const r = resumeRun([[0, 0, 0], [6000, 40, 0], [12000, 40, 0], [18000, 80, 0, 0], [24000, 40, 0]]);
+  assert.ok(r.meters >= 40 && r.meters <= 50, 'only the confirmed leg prices: ' + r.meters);
+  assert.ok(r.trail.every(p => p[0] <= 44 + 40 / 111320 + 0.0001), 'no trail point stands at the stopped excursion');
+  assert.equal(r.trail.length, 4, 'the fix back at the point records at the anchor: the excursion never moved it');
+});
+
 // ================= Deletion pending fence (guide Commit 3) =================
 const DELPEND_KEY = 'snowroute.v2.delpend.north';
 const TOMB_KEY = 'snowroute.v2.instomb.north';

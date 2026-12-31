@@ -4,12 +4,12 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "512297507557c417ac7b7387110e125a15ed449d9fda9e94abadb13b36817248",
+  "subset_sha256": "94c7b6081aeec519649da7d0ac18448a33bf9e54bd4abfd923a0132c4e65742b",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "included": 2270
+   "included": 2274
   }
  },
  "checks": [
@@ -20010,6 +20010,42 @@
    "fix": "Beta 1.350 (repair guide Commit 2, Codex fix round): the credible-return gate fires only inside the gap window and never for a candidate that reported itself stopped (suite G1.17/G1.18)."
   },
   {
+   "added": "2026-12-31",
+   "file": "parts/app3.js",
+   "fix_id": "leftovers-gps-resume-1352",
+   "id": "leftovers-gps-resume-agreement-handoff",
+   "pattern": "corner && agreed && lastGood && distM(lastGood.ll, ll) > acc + lastGoodAcc",
+   "type": "grep_present",
+   "fix": "Beta 1.352 (leftovers): a stop-arrival corner confirmation hands the leg into the candidate forward as the continuity evidence, so a pause at the confirmed point no longer strands the onward leg (suite G1.19/G1.20)."
+  },
+  {
+   "added": "2026-12-31",
+   "file": "parts/app3.js",
+   "fix_id": "leftovers-gps-resume-1352",
+   "id": "leftovers-gps-resume-leg-interval",
+   "pattern": "prior.legMs ?? lastGoodTs - prior.stamp",
+   "type": "grep_present",
+   "fix": "Beta 1.352 (leftovers): continuity evidence carries the prior leg's measured travel interval (legMs), so dwell time at the anchor cannot inflate the through test's first interval (suite G1.19)."
+  },
+  {
+   "added": "2026-12-31",
+   "file": "parts/app3.js",
+   "fix_id": "leftovers-gps-resume-1352",
+   "id": "leftovers-gps-resume-dwell-preservation",
+   "pattern": "if (prior) sparseFrom = prior;",
+   "type": "grep_present",
+   "fix": "Beta 1.352 (leftovers): an in-envelope fix at the anchor restores standing continuity evidence instead of consuming it - a pause is not a judgement (suite G1.20)."
+  },
+  {
+   "added": "2026-12-31",
+   "file": "parts/app3.js",
+   "fix_id": "leftovers-gps-resume-1352",
+   "id": "leftovers-gps-resume-stopped-guard",
+   "pattern": "!(spd != null && spd < GPS_STILL_MPS)",
+   "type": "grep_present",
+   "fix": "Beta 1.352 (leftovers): the decision block's continuity arm refuses a fix that reports itself stopped, so stopped wander past a confirmed point routes nowhere and never moves the anchor (suite G1.21)."
+  },
+  {
    "added": "2026-12-30",
    "file": "parts/create-packs.js",
    "fix_id": "repair-guide-deletion-1351",
@@ -20315,10 +20351,10 @@
     "pr389-probes-g18-g19-r136"
    ],
    "file": "parts/app3.js",
-   "fix": "Beta 1.349 (PR #389): a confirmed sparse candidate re-arms the continuity evidence (sparseFrom) instead of saving a segment boundary, so steady travel keeps full distance across sparse sampling intervals without artificial segments (suite G1.9; the through arm is PR #389's continuesLeg corroboration, the corner arm joined it in Beta 1.350).",
+   "fix": "Beta 1.349 (PR #389): a confirmed sparse candidate re-arms the continuity evidence (sparseFrom) instead of saving a segment boundary, so steady travel keeps full distance across sparse sampling intervals without artificial segments (suite G1.9; the through arm is PR #389's continuesLeg corroboration, the corner arm joined it in Beta 1.350; pattern re-pinned in Beta 1.352, where the hand-forward gained the legMs interval and a stop-arrival ternary - the candidate-form hand-forward survives verbatim as the ternary's other branch, intent unchanged).",
    "fix_id": "pr389-beta-1349",
    "id": "pr389-gps-sparse-confirmation",
-   "pattern": "if (through || corner) sparseFrom = { ll: cand.ll, stamp: cand.stamp };",
+   "pattern": ": { ll: cand.ll, stamp: cand.stamp, legMs: stamp - cand.stamp };",
    "type": "grep_present"
   },
   {

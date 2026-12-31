@@ -25842,6 +25842,76 @@
     "parts/whatsnew.js": "bf4c0f7491f8e91f8b5fe24034c7b602dc0c21cc7b53e37d106e94072cd86527"
    },
    "issued": "2026-12-30 repair-guide-deletion-1351"
+  },
+  {
+   "id": "leftovers-gps-resume-c1",
+   "kind": "cut",
+   "surface": "GPS recording",
+   "cut": "A confirmed point hands the leg into it forward as continuity evidence; dwell at the point preserves it; stopped readings route nowhere",
+   "changed": [
+    "parts/app3.js",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "behaviour": "A pause at a confirmed point does not strand the onward leg",
+     "case": "G1.19 a pause at a confirmed point does not strand the onward",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "G1.19 in the repair acceptance suite checks the observable state."
+    },
+    {
+     "behaviour": "The pause family holds around the confirmed point: dwell repeats, corner and reversal resumes, stopping for good, a slow resume",
+     "case": "G1.20 the pause family around the confirmed point: repeated d",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "G1.20 in the repair acceptance suite checks the observable state."
+    },
+    {
+     "behaviour": "A stopped reading past a confirmed point routes nowhere and never moves the anchor",
+     "case": "G1.21 a stopped reading past a confirmed point routes nowher",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "G1.21 in the repair acceptance suite checks the observable state."
+    }
+   ],
+   "files": {
+    "parts/app3.js": "c800ff99e7287ae0ceae4a447e8dc8e4b32385236333118d98990c3c93e3ad99",
+    "parts/whatsnew.js": "e31e582e3eb33952664cf393b38e033e5ff7a8a5454bb51e85008fcb5698da62"
+   },
+   "issued": "2026-12-31 leftovers-gps-resume-1352"
+  },
+  {
+   "id": "leftovers-gps-resume-c2",
+   "kind": "cut",
+   "surface": "GPS recording",
+   "cut": "A confirmed point hands the leg into it forward as continuity evidence; dwell at the point preserves it; stopped readings route nowhere",
+   "changed": [
+    "parts/app3.js",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "behaviour": "A pause at a confirmed point does not strand the onward leg",
+     "case": "G1.19 a pause at a confirmed point does not strand the onward",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "G1.19 in the repair acceptance suite checks the observable state."
+    },
+    {
+     "behaviour": "The pause family holds around the confirmed point: dwell repeats, corner and reversal resumes, stopping for good, a slow resume",
+     "case": "G1.20 the pause family around the confirmed point: repeated d",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "G1.20 in the repair acceptance suite checks the observable state."
+    },
+    {
+     "behaviour": "A stopped reading past a confirmed point routes nowhere and never moves the anchor",
+     "case": "G1.21 a stopped reading past a confirmed point routes nowher",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "G1.21 in the repair acceptance suite checks the observable state."
+    }
+   ],
+   "files": {
+    "parts/app3.js": "2bae91d2ed91183834f92bbaba6d0a31561f9a456c360ee6f748aca9f40748c5",
+    "parts/whatsnew.js": "e31e582e3eb33952664cf393b38e033e5ff7a8a5454bb51e85008fcb5698da62"
+   },
+   "issued": "2026-12-31 leftovers-gps-resume-1352"
   }
  ]
 }

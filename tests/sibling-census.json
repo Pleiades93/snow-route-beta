@@ -61012,6 +61012,114 @@
     "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
    },
    "issued": "2026-12-30 repair-guide-deletion-1351"
+  },
+  {
+   "id": "leftovers-gps-resume-c1",
+   "kind": "app",
+   "anchors": {
+    "elements": [],
+    "functions": [
+     "acceptFix",
+     "continuesLeg",
+     "WHATSNEW"
+    ],
+    "guards": []
+   },
+   "changed": [
+    "parts/app3.js",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "id": "caller:acceptFix:parts/app3.js:startGps",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - acceptFix() is called from startGps in parts/app3.js",
+     "status": "covered",
+     "note": "startGps uses acceptFix. G1.1 through G1.18 cover speed, segment, duplicate and sparse-motion decisions; G1.19 to G1.21 pin the stop-then-resume family: the confirmed point's hand-forward, dwell preservation and the stopped guard. proof-audit-04 covers cancellation and route switching. The browser replay uses the assembled recorder."
+    },
+    {
+     "id": "caller:continuesLeg:parts/app3.js:acceptFix",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - continuesLeg() is called from acceptFix in parts/app3.js",
+     "status": "covered",
+     "note": "acceptFix uses continuesLeg at two sites: the decision block's continuity arm, now fed the prior leg's measured interval (legMs), and the recording block's through test. G1.9 pins the sparse grid the arm chains; G1.12 to G1.14 pin the through test; G1.19 to G1.21 pin the hand-forward the arm consumes."
+    }
+   ],
+   "files": {
+    "parts/app1.js": "ef738e031be7b6a45e534b033bc80d00bada115f33c77d3b9664d656f92c60bf",
+    "parts/app2.js": "77ad77b1bbdf142d9ff8413927e53f0afa0118d748a469bf56362baafc0346d2",
+    "parts/app3.js": "c800ff99e7287ae0ceae4a447e8dc8e4b32385236333118d98990c3c93e3ad99",
+    "parts/app4.js": "6d642ccbec6109885ffb68b17845c3e8e49413ef171dfe7c48f148fff2223ba1",
+    "parts/app5.js": "0f1164789cf7e60534643a06535596ca8fc2a10cba26d5f49f5508dcae525653",
+    "parts/brand-snow.js": "d7dcfb02c2c72c64cfcf85b1d49b0acd52a9a98f8ac956d4faa5969527cbc42e",
+    "parts/create-cache.js": "8d0e79fe4756db53410a9e1ba75e3a95265630b2a0c919b41fa1f5ec905e5f23",
+    "parts/create-citydata.js": "b674f7b1b2066d46ac79cdf20658d5ba71ec4b5e0616f0ef92853486080248e1",
+    "parts/create-fetch.js": "74f049d7f8163aad48c7c4fc0e3e7112fddfa7be827b038a9a6ececf4a1203be",
+    "parts/create-packs.js": "2a7ec8d1e61566d32d02b38f8cbef2748b0597917ec96d29c251d271688019a4",
+    "parts/create-pick.js": "743de2b6f89613fdf49340cee6bd94e428a1a96abde3fa7e0b46f996f704b935",
+    "parts/create-save.js": "fa9625bfbaadde5086b8f7d3674cf893254f5d7fe2f87b156d7666493a64e12f",
+    "parts/data.js": "5dacad451e9a92b127cfa7a9c77c757edb0b8e6fe6e2f1150c08f08701a5016a",
+    "parts/engine.js": "34b83cf2e246ea353c1d0c68ccbc380bf8a3d5ddbc6398f75d86350445f823c4",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "e31e582e3eb33952664cf393b38e033e5ff7a8a5454bb51e85008fcb5698da62",
+    "parts/head.html": "6392483386a89e498009fbd9f1574e80bf02eaf3e21d7ed51d393a6ea1c798b2",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-12-31 leftovers-gps-resume-1352"
+  },
+  {
+   "id": "leftovers-gps-resume-c2",
+   "kind": "app",
+   "anchors": {
+    "elements": [],
+    "functions": [
+     "acceptFix",
+     "continuesLeg",
+     "WHATSNEW"
+    ],
+    "guards": []
+   },
+   "changed": [
+    "parts/app3.js",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "id": "caller:acceptFix:parts/app3.js:startGps",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - acceptFix() is called from startGps in parts/app3.js",
+     "status": "covered",
+     "note": "startGps uses acceptFix. G1.1 through G1.18 cover speed, segment, duplicate and sparse-motion decisions; G1.19 to G1.21 pin the stop-then-resume family: the confirmed point's hand-forward, dwell preservation and the stopped guard. proof-audit-04 covers cancellation and route switching. The browser replay uses the assembled recorder."
+    },
+    {
+     "id": "caller:continuesLeg:parts/app3.js:acceptFix",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - continuesLeg() is called from acceptFix in parts/app3.js",
+     "status": "covered",
+     "note": "acceptFix uses continuesLeg at two sites: the decision block's continuity arm, now fed the prior leg's measured interval (legMs), and the recording block's through test. G1.9 pins the sparse grid the arm chains; G1.12 to G1.14 pin the through test; G1.19 to G1.21 pin the hand-forward the arm consumes."
+    }
+   ],
+   "files": {
+    "parts/app1.js": "ef738e031be7b6a45e534b033bc80d00bada115f33c77d3b9664d656f92c60bf",
+    "parts/app2.js": "77ad77b1bbdf142d9ff8413927e53f0afa0118d748a469bf56362baafc0346d2",
+    "parts/app3.js": "2bae91d2ed91183834f92bbaba6d0a31561f9a456c360ee6f748aca9f40748c5",
+    "parts/app4.js": "6d642ccbec6109885ffb68b17845c3e8e49413ef171dfe7c48f148fff2223ba1",
+    "parts/app5.js": "0f1164789cf7e60534643a06535596ca8fc2a10cba26d5f49f5508dcae525653",
+    "parts/brand-snow.js": "d7dcfb02c2c72c64cfcf85b1d49b0acd52a9a98f8ac956d4faa5969527cbc42e",
+    "parts/create-cache.js": "8d0e79fe4756db53410a9e1ba75e3a95265630b2a0c919b41fa1f5ec905e5f23",
+    "parts/create-citydata.js": "b674f7b1b2066d46ac79cdf20658d5ba71ec4b5e0616f0ef92853486080248e1",
+    "parts/create-fetch.js": "74f049d7f8163aad48c7c4fc0e3e7112fddfa7be827b038a9a6ececf4a1203be",
+    "parts/create-packs.js": "2a7ec8d1e61566d32d02b38f8cbef2748b0597917ec96d29c251d271688019a4",
+    "parts/create-pick.js": "743de2b6f89613fdf49340cee6bd94e428a1a96abde3fa7e0b46f996f704b935",
+    "parts/create-save.js": "fa9625bfbaadde5086b8f7d3674cf893254f5d7fe2f87b156d7666493a64e12f",
+    "parts/data.js": "5dacad451e9a92b127cfa7a9c77c757edb0b8e6fe6e2f1150c08f08701a5016a",
+    "parts/engine.js": "34b83cf2e246ea353c1d0c68ccbc380bf8a3d5ddbc6398f75d86350445f823c4",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "e31e582e3eb33952664cf393b38e033e5ff7a8a5454bb51e85008fcb5698da62",
+    "parts/head.html": "6392483386a89e498009fbd9f1574e80bf02eaf3e21d7ed51d393a6ea1c798b2",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2026-12-31 leftovers-gps-resume-1352"
   }
  ]
 }

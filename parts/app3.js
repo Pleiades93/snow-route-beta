@@ -1794,7 +1794,7 @@ const GPS_CONFIRM_MS = 1000; // a confirming fix must be measured at least this 
 const GPS_GAP_MS = 10000; // a far fix measured this long after the last one is a reacquisition, not travel: it must confirm like one
 const GPS_SPEED_MPS = 30; // faster than any real travel between fixes: a farther leg in less time is a jump, not a drive
 let recCand = /** @type {{ll:number[], stamp:number, acc:number, spd?:number|null, sparseAt?:number}|null} */ (null); // unconfirmed position, plus callback time for a possible continuous leg
-let sparseFrom = /** @type {{ll:number[], stamp:number}|null} */ (null);
+let sparseFrom = /** @type {{ll:number[], stamp:number, legMs?:number}|null} */ (null);
 /** @param {number[]} a @param {number[]} b @param {number[]} c @param {number} first @param {number} second @param {number} tolerance */
 function continuesLeg(a, b, c, first, second, tolerance) {
   if (first <= 0 || second < GPS_CONFIRM_MS || second >= GPS_GAP_MS) return false;
@@ -2269,9 +2269,11 @@ function acceptFix(pos) {
         else if (dA <= envelope) {
           if (recUnc && dA > COV_RADIUS_M) recLL = lastGood.ll; // under doubt a far in-envelope fix records the anchor's position, unpriced
           recUnc = false; commit();
+          if (prior) sparseFrom = prior; // a fix at the anchor is a pause, not a judgement: standing continuity evidence survives it
         }
-        else if (prior && !recUnc && continuesLeg(prior.ll, lastGood.ll, ll, lastGoodTs - prior.stamp, dtA, envelope)) {
-          sparseFrom = { ll: lastGood.ll, stamp: lastGoodTs };
+        else if (prior && !recUnc && !(spd != null && spd < GPS_STILL_MPS)
+          && continuesLeg(prior.ll, lastGood.ll, ll, prior.legMs ?? lastGoodTs - prior.stamp, dtA, envelope)) {
+          sparseFrom = { ll: lastGood.ll, stamp: lastGoodTs, legMs: dtA };
           commit();
         }
         else if (recUnc || dtA <= 0 || (dtA > GPS_GAP_MS / 2 && dA <= GPS_JUMP_M) || (dtA >= GPS_CONFIRM_MS && dA * 1000 > GPS_SPEED_MPS * dtA)
@@ -2329,12 +2331,18 @@ function acceptFix(pos) {
       const through = !stillFix && startAtCand && cand.sparseAt !== undefined && lastGood &&
         continuesLeg(lastGood.ll, cand.ll, ll, cand.stamp - lastGoodTs, stamp - cand.stamp, cand.acc + acc);
       // a credible next leg confirms the corner: agreement there, onward motion, or arrival back at the anchor
+      const agreed = distM(cand.ll, ll) <= cand.acc + acc && !(cand.spd != null && cand.spd < GPS_STILL_MPS);
       const corner = !through && startAtCand && cand.sparseAt !== undefined && lastGood && stamp - cand.stamp < GPS_GAP_MS && (
-        (distM(cand.ll, ll) <= cand.acc + acc && !(cand.spd != null && cand.spd < GPS_STILL_MPS))
+        agreed
         || (!stillFix && distM(cand.ll, ll) > cand.acc + acc)
         || (distM(lastGood.ll, ll) <= acc + lastGoodAcc && !(cand.spd != null && cand.spd < GPS_STILL_MPS)
           && distM(cand.ll, ll) * 1000 <= GPS_SPEED_MPS * (stamp - cand.stamp) + cand.acc + acc));
-      if (through || corner) sparseFrom = { ll: cand.ll, stamp: cand.stamp };
+      if (through || corner) {
+        // a pause at the candidate hands the leg into it forward as the continuity evidence
+        sparseFrom = corner && agreed && lastGood && distM(lastGood.ll, ll) > acc + lastGoodAcc
+          ? { ll: lastGood.ll, stamp: lastGoodTs, legMs: cand.stamp - lastGoodTs }
+          : { ll: cand.ll, stamp: cand.stamp, legMs: stamp - cand.stamp };
+      }
       else {
         if (!saveSess(sec).ok) return; // leave the candidate pending until the boundary is durable
         kfRec = null;
