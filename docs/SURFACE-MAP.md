@@ -45,7 +45,10 @@ Every retirement written after a wait is
 rechecked against both homes first, the
 legacy home read last, after the store
 read, so no wait stands between the
-final read and the marker.
+final read and the marker, and whether
+a replacement survives is derived from
+those final reads, never assumed from
+before them.
 A settlement that finds the standing record changed
 while it read the homes refuses, leaving the newer
 fence untouched.

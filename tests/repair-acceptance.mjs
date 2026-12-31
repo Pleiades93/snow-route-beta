@@ -3098,3 +3098,17 @@ test('R1.71 the recheck reads the legacy home after its store await: a target re
   assert.equal(legacy.north.gen, 'first', 'the restored legacy copy is untouched');
   assert.equal(shared.db.get('north').gen, 'second', 'the store replacement is untouched');
 });
+
+test('R1.72 survival is derived from the final reads: a generation-less replacement arriving during the recheck is never retired over', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const B = makeRoutesWorld(shared); // created before any route stands: its shipped set stays empty
+  shared.routes.push(structuredClone(OLD_PACK)); // the retrying tab's row; the interrupted generation-less deletion already removed the definition and wiped the keys
+  shared.slots.set(DELPEND_KEY, JSON.stringify({ gen: '', op: 'op-crash', at: 1 }));
+  B.hook.onGetAt = 3; // the recheck's store read is the flow's third (after the removal's check and its verify re-read)
+  B.hook.onGetN = () => { shared.slots.set('snowroute.v2.userpacks', JSON.stringify({ north: structuredClone(NEW_PACK) })); }; // a generation-less replacement lands in the legacy home inside that read
+  await B.remove('north');
+  assert.equal(shared.slots.has(TOMB_KEY), false, 'the shared legacy marker was not written over the arriving replacement');
+  assert.equal(shared.slots.has(DELPEND_KEY), true, 'the pending record stands: the replacement survives, so the fence is kept');
+  const legacy = JSON.parse(shared.slots.get('snowroute.v2.userpacks') || '{}');
+  assert.equal(legacy.north.name, 'North', 'the replacement definition is untouched');
+});

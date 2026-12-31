@@ -13927,6 +13927,32 @@
    "red": "R1.71 fails: 'no retirement was written over the restored generation'",
    "green": "R1.37-R1.71 pass and the node suites run 150/150 on the fixed tree",
    "issued": "2026-12-30 repair-guide-deletion-1351"
+  },
+  {
+   "id": "repair-guide-deletion-survival-derived-mutation",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/repair-acceptance.mjs": "1e29066050b198db4fc3af4838f069c20544487af1c2b712663650edbfa64c84",
+    "parts/app5.js": "8cf89208802fd77ecd03d6d147619b103f667c6c84d5cfc93f197fbf766b1085"
+   },
+   "mutation": "retireChecked assumes no replacement survives again, retiring on the caller's stale flag instead of the recheck's final reads",
+   "red": "R1.72 fails: 'the shared legacy marker was not written over the arriving replacement'",
+   "green": "R1.37-R1.72 pass and the node suites run 151/151 on the fixed tree",
+   "issued": "2026-12-30 repair-guide-deletion-1351"
+  },
+  {
+   "id": "repair-guide-deletion-survival-derived-mutation-r2",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/repair-acceptance.mjs": "1e29066050b198db4fc3af4838f069c20544487af1c2b712663650edbfa64c84",
+    "parts/app5.js": "0f1164789cf7e60534643a06535596ca8fc2a10cba26d5f49f5508dcae525653"
+   },
+   "mutation": "retireChecked assumes no replacement survives again, retiring on the caller's stale flag instead of the recheck's final reads",
+   "red": "R1.72 fails: 'the shared legacy marker was not written over the arriving replacement'",
+   "green": "R1.37-R1.72 pass and the node suites run 151/151 on the fixed tree",
+   "issued": "2026-12-30 repair-guide-deletion-1351"
   }
  ]
 }
