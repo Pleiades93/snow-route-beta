@@ -4,12 +4,12 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "65c574a4ffe97a341fd4caef6a2045c7f2acf13449e7fb91951feae7a2a7a07c",
+  "subset_sha256": "2a5239d57be6997cdbdb1821047343da72148280b2cdcc459b01b9645a3185e0",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "included": 2264
+   "included": 2265
   }
  },
  "checks": [
@@ -19212,10 +19212,10 @@
   {
    "added": "2026-12-26",
    "file": "parts/app5.js",
-   "fix": "Beta 1.347 (R2): deleteRoute re-verifies ownership immediately before the slot wipe - a replacement arriving in the post-removal window survives with definition and data. Beta 1.351: the recheck now sits in deleteRouteFlow and returns the classified 'intact' outcome; the re-verification itself is unchanged. Beta 1.351 (Codex cycle 3): the recheck now returns the 'replaced' outcome and retires the removed generation first; the re-verification itself is unchanged. Pattern re-pinned in Beta 1.351 cycle 10: retireReplaced gained the survivor argument; the recheck and its retirement are unchanged.",
+   "fix": "Beta 1.347 (R2): deleteRoute re-verifies ownership immediately before the slot wipe - a replacement arriving in the post-removal window survives with definition and data. Beta 1.351: the recheck now sits in deleteRouteFlow and returns the classified 'intact' outcome; the re-verification itself is unchanged. Beta 1.351 (Codex cycle 3): the recheck now returns the 'replaced' outcome and retires the removed generation first; the re-verification itself is unchanged. Pattern re-pinned in Beta 1.351 cycle 10: retireReplaced gained the survivor argument; the recheck and its retirement are unchanged. Pattern re-pinned in Beta 1.351 cycle 20: the arm's retirement now routes through retireChecked (the both-homes recheck); the final recheck itself is unchanged.",
    "fix_id": "repair-plan-1347",
    "id": "repair1347-delete-final-recheck",
-   "pattern": "if (shadowDiffers || (storedNow && packInstanceDiffers(id, pack, storedNow))) { await refreshPickerFromStore(); showBanner('Route not deleted', 'A newer copy of this route was saved'); return retireReplaced(true); }",
+   "pattern": "if (shadowDiffers || (storedNow && packInstanceDiffers(id, pack, storedNow))) { await refreshPickerFromStore(); showBanner('Route not deleted', 'A newer copy of this route was saved'); return retireChecked(true); }",
    "type": "grep_present"
   },
   {
@@ -20255,19 +20255,28 @@
   {
    "added": "2026-12-30",
    "file": "parts/app5.js",
-   "fix": "Beta 1.351 (Codex cycle 17 on PR #391): the last-word arms whose legacy read fails no longer retire-and-clear before the wipe - while residue of the deleted generation stands they return 'retain', so recovery retries the cleanup at the next launch; only a clean sweep retires there (case R1.67).",
+   "fix": "Beta 1.351 (Codex cycle 17 on PR #391): the last-word arms whose legacy read fails no longer retire-and-clear before the wipe - while residue of the deleted generation stands they return 'retain', so recovery retries the cleanup at the next launch; only a clean sweep retires there (case R1.67). Pattern re-pinned in Beta 1.351 cycle 20: the retirement after the residue guard now routes through retireChecked; the guard is unchanged.",
    "fix_id": "repair-guide-deletion-1351",
    "id": "repair-guide-deletion-lastword-residue-retain",
-   "pattern": "return residueStands() ? 'retain' : retireReplaced(false);",
+   "pattern": "return residueStands() ? 'retain' : retireChecked(false);",
    "type": "grep_present"
   },
   {
    "added": "2026-12-30",
    "file": "parts/app5.js",
-   "fix": "Beta 1.351 (Codex cycle 18 on PR #391): the changed-instance and absent-definition retry arms re-read the legacy home after the store removal (targetRestored) before retiring - a target generation restored into the legacy home during the IndexedDB await, or a home that can no longer be read, keeps the pending record instead of being permanently retired (case R1.68). Widened in Beta 1.351 cycle 19: the recheck now reads both homes after the picker refresh (a store-side restore during the refresh was missed by the legacy-only check, case R1.69); pattern re-pinned to the awaited call.",
+   "fix": "Beta 1.351 (Codex cycle 18 on PR #391): the changed-instance and absent-definition retry arms re-read the legacy home after the store removal (targetRestored) before retiring - a target generation restored into the legacy home during the IndexedDB await, or a home that can no longer be read, keeps the pending record instead of being permanently retired (case R1.68). Widened in Beta 1.351 cycle 19: the recheck now reads both homes after the picker refresh (a store-side restore during the refresh was missed by the legacy-only check, case R1.69); pattern re-pinned to the awaited call. Re-pinned in Beta 1.351 cycle 20: the recheck moved into the shared retireChecked wrapper used by every post-await retirement; the changed arm's behaviour is unchanged.",
    "fix_id": "repair-guide-deletion-1351",
    "id": "repair-guide-deletion-store-arm-recheck",
-   "pattern": "return (await targetRestored()) ? 'retain' : retireReplaced(true);",
+   "pattern": "return retireChecked(true);",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-30",
+   "file": "parts/app5.js",
+   "fix": "Beta 1.351 (Codex cycle 20 on PR #391): every retirement written after an await goes through retireChecked, which re-reads both homes (targetRestored) before the marker is written - a target restored into either home during a picker refresh is never retired beside its own standing definition (case R1.70).",
+   "fix_id": "repair-guide-deletion-1351",
+   "id": "repair-guide-deletion-retire-checked",
+   "pattern": "const retireChecked = async (survivor) => (await targetRestored()) ? 'retain' : retireReplaced(survivor);",
    "type": "grep_present"
   }
  ]

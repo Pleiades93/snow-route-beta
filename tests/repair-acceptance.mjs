@@ -3047,3 +3047,37 @@ test('R1.69 a target restored into the store during the picker refresh is never 
   assert.equal(shared2.slots.has(DELPEND_KEY), true, 'the changed arm keeps the pending record over the restored generation');
   assert.equal(shared2.db.get('north').gen, 'first', 'the restored definition is untouched');
 });
+
+test('R1.70 a retirement written after a picker refresh is rechecked against both homes: a target restored during the refresh is never retired', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const rk = makeRoutesWorld().LS;
+  const A = makeRoutesWorld(shared), E = makeRoutesWorld(shared); // created before any route stands: their shipped sets stay empty
+  const first = { ...structuredClone(OLD_PACK), gen: 'first' };
+  const second = { ...structuredClone(NEW_PACK), gen: 'second' };
+  shared.db.set('north', structuredClone(first));
+  shared.routes.push(structuredClone(first));
+  shared.slots.set(rk.notes, JSON.stringify({ 'Main St': [] }));
+  await A.load('north');
+  E.hook.onStoreDelete = () => { E.hook.arrival = () => { shared.slots.set('snowroute.v2.userpacks', JSON.stringify({ north: structuredClone(second) })); }; }; // a replacement lands in the legacy home at the next legacy read
+  E.hook.onGetAll1 = () => { shared.db.set('north', structuredClone(first)); }; // the original is restored into the store during the arm's picker refresh
+  await E.remove('north');
+  assert.equal(shared.slots.has(TOMB_KEY), false, 'no retirement was written over the restored generation');
+  assert.equal(shared.slots.has(DELPEND_KEY), true, 'the pending record stands: the restored generation is unresolved, not deleted');
+  assert.equal(shared.db.get('north').gen, 'first', 'the restored definition is untouched');
+  const legacy = JSON.parse(shared.slots.get('snowroute.v2.userpacks') || '{}');
+  assert.equal(legacy.north.gen, 'second', 'the legacy replacement is untouched');
+  // the last-word sibling arm: the replacement lands in the legacy home inside the final store read instead
+  const shared2 = { db: new Map(), slots: new Map(), routes: [] };
+  const A2 = makeRoutesWorld(shared2), E2 = makeRoutesWorld(shared2);
+  shared2.db.set('north', structuredClone(first));
+  shared2.routes.push(structuredClone(first));
+  shared2.slots.set(rk.notes, JSON.stringify({ 'Main St': [] }));
+  await A2.load('north');
+  E2.hook.onGetAt = 3; // the flow's third store read is the last-word one
+  E2.hook.onGetN = () => { shared2.slots.set('snowroute.v2.userpacks', JSON.stringify({ north: structuredClone(second) })); };
+  E2.hook.onGetAll1 = () => { shared2.db.set('north', structuredClone(first)); };
+  await E2.remove('north');
+  assert.equal(shared2.slots.has(TOMB_KEY), false, 'the last-word arm writes no retirement over the restored generation either');
+  assert.equal(shared2.slots.has(DELPEND_KEY), true, 'the last-word arm keeps the pending record over the restored generation');
+  assert.equal(shared2.db.get('north').gen, 'first', 'the restored definition is untouched');
+});
