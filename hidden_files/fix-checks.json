@@ -4,12 +4,12 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "3dddb021eaf6864ebd4cce05095479f224cbfa6a8903c6cf2c55ff4fd4411367",
+  "subset_sha256": "3a0ef289636b5ffb185c1a4666d2c1eae0714569bfb64097328754fa3773a938",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "included": 2261
+   "included": 2262
   }
  },
  "checks": [
@@ -20241,6 +20241,15 @@
    "fix_id": "repair-guide-deletion-1351",
    "id": "repair-guide-deletion-absent-retry-residue",
    "pattern": "if (rawRead(k) !== null) return 'retain';",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-30",
+   "file": "parts/create-packs.js",
+   "fix": "Beta 1.351 (Codex cycle 16 on PR #391): when reconciliation's retirement judgement rests on the block's first fresh reads, ownership is confirmed on a last-word re-read of both homes before the marker is written - a generation restored during the read takes the abort branch, an empty last word finishes the retirement whole, and an unreadable confirmation keeps the fence (case R1.66).",
+   "fix_id": "repair-guide-deletion-1351",
+   "id": "repair-guide-deletion-retire-confirmation",
+   "pattern": "if (homeStore === fresh) {",
    "type": "grep_present"
   }
  ]

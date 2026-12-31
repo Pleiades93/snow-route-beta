@@ -387,6 +387,18 @@ async function initUserPacks() { // migration + boot registration; never blocks 
             if (typeof pend.at === 'number' && pend.at + 60000 <= bootAt) delPendClear(id, pend.op);
             continue;
           }
+          if (homeStore === fresh) { // the judgement rests on the first fresh reads: confirm ownership on a last-word re-read before retiring
+            const store3 = await upGetAll().catch(nullOnFail);
+            const legacy3 = readUserPacks();
+            if (!store3 || !legacy3) continue; // the confirmation could not be read: the fence stands
+            const storeGen3 = Object.prototype.hasOwnProperty.call(store3, id) ? genOf(store3[id]) : null;
+            const legacyGen3 = Object.prototype.hasOwnProperty.call(legacy3, id) ? genOf(legacy3[id]) : null;
+            if (storeGen3 === pend.gen || legacyGen3 === pend.gen) { // the named generation stands again: the operation aborts
+              if (typeof pend.at === 'number' && pend.at + 60000 <= bootAt) delPendClear(id, pend.op);
+              continue;
+            }
+            if (storeGen3 === null && legacyGen3 === null) { finishPendingDeletion(id, pend); continue; } // nothing stands on the last word: finish the retirement whole
+          }
           instTombNote(id, pend.gen); // the named generation is gone from both homes and a replacement stands: retire only the old generation, wipe nothing
           if (instTombGen(id) === pend.gen || lsGet(retiredKey(id, pend.gen)) === '1') delPendClear(id, pend.op);
           continue;

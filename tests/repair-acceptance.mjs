@@ -2952,3 +2952,24 @@ test('R1.65 an absent-definition retry preserves unfinished cleanup: the record 
   assert.equal(shared.slots.has(rk.notes), false, 'the retried cleanup removes the residue');
   assert.equal(shared.slots.has(DELPEND_KEY), false, 'the pending record clears against the completed cleanup');
 });
+
+test('R1.66 retirement from a replacement snapshot is confirmed on a last-word re-read: a restored original takes the abort branch', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const C = makeRoutesWorld(shared); // created before any route stands: its shipped set stays empty
+  const first = { ...structuredClone(OLD_PACK), gen: 'first' };
+  const second = { ...structuredClone(NEW_PACK), gen: 'second' };
+  shared.db.set('north', structuredClone(second)); // the reconciliation snapshot will contain the replacement
+  shared.routes.push(structuredClone(second));
+  shared.slots.set(DELPEND_KEY, JSON.stringify({ gen: 'first', op: 'op-crash', at: 1 })); // the first generation's deletion is pending
+  C.hook.onGetAll = () => { shared.db.set('north', structuredClone(first)); // the in-flight deletion rolls back while the read completes: the original is restored
+    const ix = shared.routes.findIndex(p => p.id === 'north'); if (ix >= 0) shared.routes[ix] = structuredClone(first); };
+  await C.init();
+  assert.equal(shared.slots.has(TOMB_KEY), false, 'no retirement marker was written over the restored original');
+  assert.equal(shared.slots.has(DELPEND_KEY), false, 'the old record clears beside its survivor through the abort branch');
+  const E = makeRoutesWorld(shared);
+  await E.init(); // a fresh launch re-witnesses the restored generation from the homes as they now stand
+  const A = makeRoutesWorld(shared);
+  await A.load('north');
+  assert.equal(A.getActive().gen, 'first', 'the restored generation loads');
+  assert.equal(A.stale(), false, 'the restored survivor is not fenced');
+});

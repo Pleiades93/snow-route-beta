@@ -56,7 +56,10 @@ written while those reads were in flight
 is judged on a last-word re-read, a
 generation is retired only once it stands
 in neither home - judged from the same
-last-word state that found it - and a
+last-word state that found it, and a
+retirement resting on the first reads is
+confirmed on a last-word re-read before
+the marker is written - and a
 generation-less
 retirement is never written over a
 standing generation-less replacement:
