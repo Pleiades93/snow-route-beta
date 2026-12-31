@@ -334,6 +334,7 @@ async function initUserPacks() { // migration + boot registration; never blocks 
   } catch (e) { result.state = 'failed'; }
   { // the witness reconciles against a FRESH store read, never this run's earlier snapshot
     const regBefore = instReg();
+    const readAt = Date.now(); // the fresh reads' moment: a record written at or after it postdates the snapshot and is re-judged last-word below
     const fresh = await upGetAll().catch(nullOnFail);
     const storeNow = fresh || stored;
     const freshLegacy = readUserPacks();
@@ -360,8 +361,15 @@ async function initUserPacks() { // migration + boot registration; never blocks 
           continue;
         }
         if (!fresh || !freshLegacy) continue; // the homes are judged only on this block's fresh reads: a failed re-read keeps the fence, never the boot snapshot
-        let cur = Object.prototype.hasOwnProperty.call(freshLegacy, id) ? freshLegacy[id]
-          : (Object.prototype.hasOwnProperty.call(fresh, id) ? fresh[id] : null);
+        let homeStore = fresh, homeLegacy = freshLegacy;
+        if (typeof pend.at === 'number' && pend.at >= readAt) { // the operation began while the homes were being read: judge it on a last-word re-read of both homes
+          const store2 = await upGetAll().catch(nullOnFail);
+          const legacy2 = readUserPacks();
+          if (!store2 || !legacy2) continue; // the confirmation could not be read: the fence stands
+          homeStore = store2; homeLegacy = legacy2;
+        }
+        let cur = Object.prototype.hasOwnProperty.call(homeLegacy, id) ? homeLegacy[id]
+          : (Object.prototype.hasOwnProperty.call(homeStore, id) ? homeStore[id] : null);
         if (!cur) { // a recreation may have landed during the reads: one last-word read before any wipe
           const store2 = await upGetAll().catch(nullOnFail);
           const legacy2 = readUserPacks();

@@ -4,12 +4,12 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "bd83b1eca84785189966bbfd9fabc9deafb46412d461c599c9600ead0bb6a428",
+  "subset_sha256": "5da9148e3b1060e05a050216ed377abee8fa113c4888eb4be376143f91eafadf",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "included": 2252
+   "included": 2254
   }
  },
  "checks": [
@@ -20160,6 +20160,24 @@
    "fix_id": "repair-guide-deletion-1351",
    "id": "repair-guide-deletion-reconcile-fresh-reads",
    "pattern": "if (!fresh || !freshLegacy) continue;",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-30",
+   "file": "parts/app5.js",
+   "fix": "Beta 1.351 (Codex cycle 9 on PR #391): a stale retry that finds a different instance standing in the legacy home returns 'retain', so the pending record - the only fence a failed-tombstone deletion left - survives until reconciliation or the replacement's own deletion settles the named generation (case R1.57).",
+   "fix_id": "repair-guide-deletion-1351",
+   "id": "repair-guide-deletion-legacy-replacement-retain",
+   "pattern": "if (legacyHas && packInstanceDiffers(id, pack, legacyPack)) { await refreshPickerFromStore(); showBanner('Route not deleted', 'Your list was refreshed from what is saved'); return 'retain'; }",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-30",
+   "file": "parts/create-packs.js",
+   "fix": "Beta 1.351 (Codex cycle 9 on PR #391): startup reconciliation re-judges a pending record on a last-word re-read of both homes when the record was written at or after the moment the reconcile block's fresh reads were taken, so a deletion that began while the reads were in flight is never judged against the older snapshot (case R1.58).",
+   "fix_id": "repair-guide-deletion-1351",
+   "id": "repair-guide-deletion-reconcile-revalidate",
+   "pattern": "pend.at >= readAt",
    "type": "grep_present"
   }
  ]

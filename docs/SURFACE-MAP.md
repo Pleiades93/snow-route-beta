@@ -40,12 +40,16 @@ A settlement that finds the standing record changed
 while it read the homes refuses, leaving the newer
 fence untouched.
 A retry that cannot read the home it must
-judge keeps its pending record and clears
-nothing, and reconciliation judges a pending
-deletion only on fresh reads of both homes:
+judge, or that finds a different instance
+standing in the legacy home, keeps its
+pending record and clears nothing, and
+reconciliation judges a pending deletion
+only on fresh reads of both homes:
 a failed fresh read keeps the fence for a
 later launch rather than judging from the
-launch's first snapshot.
+launch's first snapshot, and a record
+written while those reads were in flight
+is judged on a last-word re-read.
 No new screens,
 layout changes or launch changes.
 

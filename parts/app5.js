@@ -565,7 +565,7 @@ async function deleteRouteFlow(id, pack) { // order is the safety: definition fi
     const legacyHas = Object.prototype.hasOwnProperty.call(legacy, id);
     let legacyPack = null;
     if (legacyHas) { const v = normalizePack(legacy[id], {}); legacyPack = v.ok ? v.pack : legacy[id]; }
-    if (legacyHas && packInstanceDiffers(id, pack, legacyPack)) { await refreshPickerFromStore(); showBanner('Route not deleted', 'Your list was refreshed from what is saved'); return 'intact'; }
+    if (legacyHas && packInstanceDiffers(id, pack, legacyPack)) { await refreshPickerFromStore(); showBanner('Route not deleted', 'Your list was refreshed from what is saved'); return 'retain'; }
     const del = await upDel(id, pack);
     // the store holds a different instance and the legacy home is empty: the named generation is gone from both homes
     if (del === 'changed' && !legacyHas) { await refreshPickerFromStore(); showBanner('Route not deleted', 'Your list was refreshed from what is saved'); return retireReplaced(); }
