@@ -51,7 +51,9 @@ launch's first snapshot, and a record
 written while those reads were in flight
 is judged on a last-word re-read, a
 generation is retired only once it stands
-in neither home, and a generation-less
+in neither home - judged from the same
+last-word state that found it - and a
+generation-less
 retirement is never written over a
 standing generation-less replacement:
 the shared marker cannot tell those

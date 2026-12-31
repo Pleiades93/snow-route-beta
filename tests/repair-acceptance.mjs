@@ -2482,11 +2482,11 @@ test('R1.47 reconciliation never clears a live operation\'s fence; an old record
   assert.equal(A.stale(), true, 'the deleted session stays fenced');
   // an old record beside its exact survivor is an interrupted operation's remains: it clears
   const shared2 = { db: new Map(), slots: new Map(), routes: [] };
+  const C2 = makeRoutesWorld(shared2); // constructed before the route stands in the picker: its shipped set stays empty, so the user-route branch runs
   const pack2 = { ...structuredClone(OLD_PACK), gen: 'gE' };
   shared2.db.set('north', structuredClone(pack2));
   shared2.routes.push(structuredClone(pack2));
   shared2.slots.set(DELPEND_KEY, JSON.stringify({ gen: 'gE', op: 'op-old', at: 1 }));
-  const C2 = makeRoutesWorld(shared2);
   await C2.init();
   assert.equal(shared2.slots.has(DELPEND_KEY), false, 'the old record clears beside its survivor');
   const D2 = makeRoutesWorld(shared2);
@@ -2845,4 +2845,19 @@ test('R1.60 reconciliation retires a pending generation only when it is gone fro
   await A.load('north');
   assert.equal(A.getActive().gen, 'first', 'the stored generation loads');
   assert.equal(A.stale(), false, 'the stored survivor is not fenced');
+});
+
+test('R1.61 a generation restored by the last-word read is judged from that read: the survivor takes the abort branch, never retirement', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const C = makeRoutesWorld(shared); // created before any route stands: its shipped set stays empty
+  const first = { ...structuredClone(OLD_PACK), gen: 'first' };
+  shared.slots.set(DELPEND_KEY, JSON.stringify({ gen: 'first', op: 'opR', at: 1 })); // an interrupted deletion of the first generation
+  C.hook.onGetAll = () => { shared.db.set('north', structuredClone(first)); shared.routes.push(structuredClone(first)); }; // the in-flight deletion rolls back while reconciliation reads: the definition is restored
+  await C.init();
+  assert.equal(shared.slots.has(TOMB_KEY), false, 'no retirement marker was written over the restored survivor');
+  assert.equal(shared.slots.has(DELPEND_KEY), false, 'the old record clears beside its survivor through the abort branch');
+  const A = makeRoutesWorld(shared);
+  await A.load('north');
+  assert.equal(A.getActive().gen, 'first', 'the restored generation loads');
+  assert.equal(A.stale(), false, 'the restored survivor is not fenced');
 });

@@ -4,12 +4,12 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "c83f7e4c8d8fdaeea20fa83d7656c26143ad77df3b664f48e1baa62fdb4c50cb",
+  "subset_sha256": "96376a870c20e8f615a1c55ea39fd7791cb8dfc8d5e8cb9271990560257ee1c5",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "included": 2256
+   "included": 2257
   }
  },
  "checks": [
@@ -20196,6 +20196,15 @@
    "fix_id": "repair-guide-deletion-1351",
    "id": "repair-guide-deletion-reconcile-both-homes",
    "pattern": "if (storeGen === pend.gen || legacyGen === pend.gen)",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-30",
+   "file": "parts/create-packs.js",
+   "fix": "Beta 1.351 (Codex cycle 11 on PR #391): when reconciliation's last-word read restores a definition the first reads missed, the both-homes generation checks judge from that last-word state (homeStore/homeLegacy are updated with cur), so a rolled-back survivor takes the abort branch instead of being retired against the earlier empty snapshots (case R1.61).",
+   "fix_id": "repair-guide-deletion-1351",
+   "id": "repair-guide-deletion-lastword-homes",
+   "pattern": "homeStore = store2; homeLegacy = legacy2;",
    "type": "grep_present"
   }
  ]

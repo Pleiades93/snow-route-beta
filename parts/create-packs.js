@@ -376,6 +376,7 @@ async function initUserPacks() { // migration + boot registration; never blocks 
           if (!store2 || !legacy2) continue; // the confirmation could not be read: the fence stands
           cur = Object.prototype.hasOwnProperty.call(legacy2, id) ? legacy2[id]
             : (Object.prototype.hasOwnProperty.call(store2, id) ? store2[id] : null);
+          homeStore = store2; homeLegacy = legacy2; // the last-word read is the judgement's home state: the generation checks below read it too
         }
         if (cur) {
           /** @param {any} p @returns {string} */

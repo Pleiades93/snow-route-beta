@@ -13616,6 +13616,58 @@
    "red": "R1.59 fails: 'the shared legacy marker is never retired over a surviving generation-less replacement'",
    "green": "R1.37-R1.60 pass and the node suites run 139/139 on the fixed tree",
    "issued": "2026-12-30 repair-guide-deletion-1351"
+  },
+  {
+   "id": "repair-guide-deletion-lastword-homes-mutation",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/repair-acceptance.mjs": "c3c9dda737e01f06a2a648f059828858bbbf38a3e1dfbaad5e12b021cdb4f3f4",
+    "parts/create-packs.js": "5091d394049a71aada2ea058a91a72dc814346bba5f38e2444e8949158ce9a0c"
+   },
+   "mutation": "reconciliation's last-word read updates only the selected definition, leaving the both-homes generation checks reading the earlier empty snapshots",
+   "red": "R1.61 fails: 'no retirement marker was written over the restored survivor'",
+   "green": "R1.37-R1.61 pass and the node suites run 140/140 on the fixed tree",
+   "issued": "2026-12-30 repair-guide-deletion-1351"
+  },
+  {
+   "id": "repair-guide-deletion-abort-clear-mutation",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/repair-acceptance.mjs": "c3c9dda737e01f06a2a648f059828858bbbf38a3e1dfbaad5e12b021cdb4f3f4",
+    "parts/create-packs.js": "5091d394049a71aada2ea058a91a72dc814346bba5f38e2444e8949158ce9a0c"
+   },
+   "mutation": "reconciliation's abort branch never clears a stale pending record beside its standing generation (the 60-second clear disabled)",
+   "red": "R1.47 fails at 'the old record clears beside its survivor' - the control that stayed green under this mutation before its world-construction repair",
+   "green": "R1.37-R1.61 pass and the node suites run 140/140 on the fixed tree",
+   "issued": "2026-12-30 repair-guide-deletion-1351"
+  },
+  {
+   "id": "repair-guide-deletion-lastword-homes-mutation-r2",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/repair-acceptance.mjs": "e7bfacae82e53689cb3973b1021941d5678db408d90138d9682903e731b1dfcf",
+    "parts/create-packs.js": "5091d394049a71aada2ea058a91a72dc814346bba5f38e2444e8949158ce9a0c"
+   },
+   "mutation": "reconciliation's last-word read updates only the selected definition, leaving the both-homes generation checks reading the earlier empty snapshots",
+   "red": "R1.61 fails: 'no retirement marker was written over the restored survivor'",
+   "green": "R1.37-R1.61 pass and the node suites run 140/140 on the fixed tree",
+   "issued": "2026-12-30 repair-guide-deletion-1351"
+  },
+  {
+   "id": "repair-guide-deletion-abort-clear-mutation-r2",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/repair-acceptance.mjs": "e7bfacae82e53689cb3973b1021941d5678db408d90138d9682903e731b1dfcf",
+    "parts/create-packs.js": "5091d394049a71aada2ea058a91a72dc814346bba5f38e2444e8949158ce9a0c"
+   },
+   "mutation": "reconciliation's abort branch never clears a stale pending record beside its standing generation (the 60-second clear disabled)",
+   "red": "R1.47 fails at 'the old record clears beside its survivor' - the control that stayed green under this mutation before its world-construction repair",
+   "green": "R1.37-R1.61 pass and the node suites run 140/140 on the fixed tree",
+   "issued": "2026-12-30 repair-guide-deletion-1351"
   }
  ]
 }
