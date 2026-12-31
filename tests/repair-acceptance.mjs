@@ -185,7 +185,7 @@ function makeRoutesWorld(shared = {}, opts = {}) {
         add: r => db.has(r.id) ? UP_TX_FAILED : db.set(r.id, r),
         put: r => db.set(r.id, r),
         delete: k => { const r = db.delete(k); if (hook.onStoreDelete) { const h = hook.onStoreDelete; hook.onStoreDelete = null; queueMicrotask(h); } return r; },
-        get: k => { lastKey = k; const r = mode === 'readwrite' ? { result: db.get(k) } : db.get(k); hook.getDone = true; return r; }
+        get: k => { lastKey = k; const r = mode === 'readwrite' ? { result: db.get(k) } : db.get(k); hook.getDone = true; if (hook.onGet) { const h = hook.onGet; hook.onGet = null; h(); } return r; }
       };
       const req = f(store);
       if (req && req.onsuccess) {
@@ -2622,6 +2622,28 @@ test('R1.51 a pending record that cannot be read blocks deletion instead of read
   await B.remove('north');
   assert.equal(shared.db.has('north'), false, 'the deletion proceeds once the record reads');
   assert.equal(shared.slots.get(TOMB_KEY), 'gD', 'the generation retires');
+  assert.equal(shared.slots.has(DELPEND_KEY), false, 'the record clears against the verified tombstone');
+});
+test('R1.52 a pending record replaced while settlement reads the homes is never overwritten by the settlement', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const E = makeRoutesWorld(shared); // created before any route stands: its shipped set stays empty
+  const third = { ...structuredClone(NEW_PACK), gen: 'third' };
+  shared.db.set('north', structuredClone(third));
+  shared.routes.push(structuredClone(third));
+  shared.slots.set(DELPEND_KEY, JSON.stringify({ gen: 'first', op: 'op-a', at: 1 })); // 'first' is gone from both homes; its record stands
+  E.hook.onGet = () => { // while the settlement's store read is in flight, another tab's operation replaces the record
+    shared.slots.set(DELPEND_KEY, JSON.stringify({ gen: 'second', op: 'op-b', at: Date.now() }));
+  };
+  await E.remove('north');
+  assert.equal(shared.db.has('north'), true, 'the deletion refuses when the standing record changed under its settlement');
+  assert.equal(JSON.parse(shared.slots.get(DELPEND_KEY)).op, 'op-b', 'the newer record stands untouched');
+  assert.equal(shared.slots.has('snowroute.v2.retired.' + JSON.stringify(['north', 'first'])), false, 'the settled generation is not retired on a refused settlement');
+  // with no interleaving, the same settlement completes: the gone generation retires and the deletion proceeds
+  shared.slots.set(DELPEND_KEY, JSON.stringify({ gen: 'first', op: 'op-a', at: 1 }));
+  await E.remove('north');
+  assert.equal(shared.slots.get('snowroute.v2.retired.' + JSON.stringify(['north', 'first'])), '1', 'the gone generation retires through its own key');
+  assert.equal(shared.db.has('north'), false, 'the deletion completes after a clean settlement');
+  assert.equal(shared.slots.get(TOMB_KEY), 'third', 'the deleted generation retires');
   assert.equal(shared.slots.has(DELPEND_KEY), false, 'the record clears against the verified tombstone');
 });
 test('R1.43 a pending record fences only its own generation: a replacement session writes while another instance\'s deletion is in flight; an unreadable record fences', async () => {

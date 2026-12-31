@@ -153,6 +153,8 @@ async function settlePendConflict(id, gen) { // another generation's record stan
   if (cur.gen === gen) return delPendWrite(id, gen);
   const stored = await upGet(id);
   if (stored === UP_READ_FAILED) return null;
+  const again = delPendRead(id);
+  if (!again || again === DELPEND_BAD || again.gen !== cur.gen || again.op !== cur.op) return null; // the standing record changed while the homes were read: its fence is not this settlement's to retire
   const legacy = readUserPacks();
   if (legacy === null) return null;
   const legacyPack = Object.prototype.hasOwnProperty.call(legacy, id) ? legacy[id] : null;

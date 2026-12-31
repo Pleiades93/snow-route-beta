@@ -13460,6 +13460,19 @@
    "red": "R1.51 fails: 'the deletion does not proceed over an unreadable record' - the deletion overwrote the unreadable record and completed",
    "green": "R1.37-R1.51 pass and the node suites run 129/129 on the fixed tree",
    "issued": "2026-12-30 repair-guide-deletion-1351"
+  },
+  {
+   "id": "repair-guide-deletion-settle-revalidate-mutation",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/repair-acceptance.mjs": "e7f02761b1459b5c1e20f0ec9b46dc85d9a49d50544425ecc0d6f1c8f80b370d",
+    "parts/create-packs.js": "7ae68798d33bffb6adc897ff7876b9b1ec530d34ef9236518a9e62e5b2a48414"
+   },
+   "mutation": "settlePendConflict acts on the record it read before its store-read await, never re-reading it, so a record replaced during the await is retired and overwritten",
+   "red": "R1.52 fails: 'the deletion refuses when the standing record changed under its settlement' - the settlement overwrote the newer record and the deletion completed",
+   "green": "R1.37-R1.52 pass and the node suites run 130/130 on the fixed tree",
+   "issued": "2026-12-30 repair-guide-deletion-1351"
   }
  ]
 }
