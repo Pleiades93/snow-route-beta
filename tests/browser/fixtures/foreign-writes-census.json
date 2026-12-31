@@ -17,7 +17,7 @@
   "totals": {
     "expressions": 28,
     "member": 31,
-    "storage": 69,
+    "storage": 71,
     "idb": 2,
     "byFile": {
       "app1.js": {
@@ -835,14 +835,14 @@
     },
     {
       "file": "app5.js",
-      "fn": "deleteRoute",
+      "fn": "deleteRouteFlow",
       "name": "storage:SHIPPED_DELETED_KEY",
       "owner": "app1.js",
       "occ": 1
     },
     {
       "file": "app5.js",
-      "fn": "deleteRoute",
+      "fn": "deleteRouteFlow",
       "name": "storage:USERPACKS_KEY",
       "owner": "app1.js",
       "occ": 1
@@ -879,6 +879,13 @@
       "file": "create-packs.js",
       "fn": "clearStaleNoteDraft",
       "name": "storage:STALE_DRAFT_KEY",
+      "owner": "app1.js",
+      "occ": 1
+    },
+    {
+      "file": "create-packs.js",
+      "fn": "delPendWrite",
+      "name": "storage:DELPEND_PREFIX",
       "owner": "app1.js",
       "occ": 1
     },
@@ -930,6 +937,13 @@
       "name": "storage:retiredKey(...)",
       "owner": "app1.js",
       "occ": 2
+    },
+    {
+      "file": "create-packs.js",
+      "fn": "settlePendConflict",
+      "name": "storage:retiredKey(...)",
+      "owner": "app1.js",
+      "occ": 1
     },
     {
       "file": "create-packs.js",

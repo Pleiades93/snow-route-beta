@@ -4,12 +4,12 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "233142459000528cdf706e743303b7bc3fc41d89cf03e5f614fed8fd75af7722",
+  "subset_sha256": "32532fafb95de8eab63b44931c9a5fe67ad464b3c210f9a82eb0afb98473e042",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "included": 2235
+   "included": 2267
   }
  },
  "checks": [
@@ -4708,10 +4708,10 @@
     "release-stamp-arch1"
    ],
    "file": "parts/app5.js",
-   "fix": "Beta 1.146 (census C2): deleteRoute's slot wipe goes through txDel (verified deletes), every key attempted, failures collected - the old lsDel loop ignored every result and could leave residue a same-named new route would inherit. (File rolled app4.js -> app5.js in Arch-1, round-release-stamp, 2026-11-18: the guarded code moved with app4's tail split at the What's New seam; the invariant is unchanged.) Re-pinned in the popup-round2 round (Beta 1.296): the wipe still attempts every key through txDel; the failure tracking existed only to fire the row-22 message, which the notification audit cut, so the loop stands bare.",
+   "fix": "Beta 1.146 (census C2): deleteRoute's slot wipe goes through txDel (verified deletes), every key attempted, failures collected - the old lsDel loop ignored every result and could leave residue a same-named new route would inherit. (File rolled app4.js -> app5.js in Arch-1, round-release-stamp, 2026-11-18: the guarded code moved with app4's tail split at the What's New seam; the invariant is unchanged.) Re-pinned in the popup-round2 round (Beta 1.296): the wipe still attempts every key through txDel; the failure tracking existed only to fire the row-22 message, which the notification audit cut, so the loop stands bare. Pattern re-pinned in Beta 1.351 cycle 14: the wipe loop now also honours each txDel outcome (an unverified wipe reports 'retain'); every key is still attempted through the verified txDel.",
    "fix_id": "census-c2-delete-verified",
    "id": "census-c2-delete-verified-wipe",
-   "pattern": "for (const k of Object.values(rk)) txDel(k);",
+   "pattern": "let wiped = true; for (const k of Object.values(rk)) { if (!txDel(k).ok) wiped = false; }",
    "type": "grep_present"
   },
   {
@@ -19212,10 +19212,10 @@
   {
    "added": "2026-12-26",
    "file": "parts/app5.js",
-   "fix": "Beta 1.347 (R2): deleteRoute re-verifies ownership immediately before the slot wipe - a replacement arriving in the post-removal window survives with definition and data.",
+   "fix": "Beta 1.347 (R2): deleteRoute re-verifies ownership immediately before the slot wipe - a replacement arriving in the post-removal window survives with definition and data. Beta 1.351: the recheck now sits in deleteRouteFlow and returns the classified 'intact' outcome; the re-verification itself is unchanged. Beta 1.351 (Codex cycle 3): the recheck now returns the 'replaced' outcome and retires the removed generation first; the re-verification itself is unchanged. Pattern re-pinned in Beta 1.351 cycle 10: retireReplaced gained the survivor argument; the recheck and its retirement are unchanged. Pattern re-pinned in Beta 1.351 cycle 20: the arm's retirement now routes through retireChecked (the both-homes recheck); the final recheck itself is unchanged. Pattern re-pinned in Beta 1.351 cycle 22: retireChecked became parameterless.",
    "fix_id": "repair-plan-1347",
    "id": "repair1347-delete-final-recheck",
-   "pattern": "if (shadowDiffers || (storedNow && packInstanceDiffers(id, pack, storedNow))) { await refreshPickerFromStore(); showBanner('Route not deleted', 'A newer copy of this route was saved'); return; }",
+   "pattern": "if (shadowDiffers || (storedNow && packInstanceDiffers(id, pack, storedNow))) { await refreshPickerFromStore(); showBanner('Route not deleted', 'A newer copy of this route was saved'); return retireChecked(); }",
    "type": "grep_present"
   },
   {
@@ -20008,6 +20008,294 @@
    "pattern": "stamp - recCand.stamp < GPS_GAP_MS",
    "type": "grep_present",
    "fix": "Beta 1.350 (repair guide Commit 2, Codex fix round): the credible-return gate fires only inside the gap window and never for a candidate that reported itself stopped (suite G1.17/G1.18)."
+  },
+  {
+   "added": "2026-12-30",
+   "file": "parts/create-packs.js",
+   "fix_id": "repair-guide-deletion-1351",
+   "id": "repair-guide-deletion-pending-note",
+   "fix": "Beta 1.351 (repair guide Commit 3): a deletion's pending record is written and read back strictly before any destructive step; a failed preparation aborts the delete with the route intact (suite R1.38).",
+   "pattern": "if (!lsSet(DELPEND_PREFIX + id, JSON.stringify({ gen, op, at: Date.now() }))) return null;",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-30",
+   "file": "parts/create-packs.js",
+   "fix_id": "repair-guide-deletion-1351",
+   "id": "repair-guide-deletion-fence-arm",
+   "fix": "Beta 1.351 (repair guide Commit 3): the stale-instance witness fences a session whose generation has a deletion pending, so a failed tombstone write can no longer unfence the deleted instance (suite R1.37, R1.40-R1.43).",
+   "pattern": "if (pend && pend.gen === sessionRouteGen) return true;",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-30",
+   "file": "parts/app5.js",
+   "fix_id": "repair-guide-deletion-1351",
+   "id": "repair-guide-deletion-prepare-first",
+   "fix": "Beta 1.351 (Codex round on PR #391): deleteRoute's first act is delPendNote, settling a deferred conflict before deleteRouteFlow runs; the flow only runs with a verified operation id in hand.",
+   "pattern": "let op = delPendNote(id, gen);",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-30",
+   "file": "parts/create-packs.js",
+   "fix_id": "repair-guide-deletion-1351",
+   "id": "repair-guide-deletion-reconciliation",
+   "fix": "Beta 1.351 (repair guide Commit 3): startup reconciliation resolves every pending deletion record against fresh store and legacy reads - finish, abort, or retire only the old generation beside a replacement (suite R1.39, R1.42).",
+   "pattern": "if (k && k.startsWith(DELPEND_PREFIX)) pendIds.push(k.slice(DELPEND_PREFIX.length));",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-30",
+   "file": "parts/create-packs.js",
+   "fix": "Beta 1.351 (Codex round on PR #391): delPendNote retires an earlier unresolved generation through its retired key before its record may be replaced; a failed preserve aborts the deletion, so a pending record is never overwritten blind.",
+   "fix_id": "repair-guide-deletion-1351",
+   "id": "repair-guide-deletion-preserve-prior",
+   "pattern": "const kept = instTombGen(id) === cur.gen || lsGet(retiredKey(id, cur.gen)) === '1';",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-30",
+   "file": "parts/create-packs.js",
+   "fix": "Beta 1.351 (Codex round on PR #391): startup reconciliation re-reads both homes last-word before its finish wipes anything, so a recreation landing during the first reads is diverted around, never wiped.",
+   "fix_id": "repair-guide-deletion-1351",
+   "id": "repair-guide-deletion-reconcile-lastword",
+   "pattern": "const legacy2 = readUserPacks();",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-30",
+   "file": "parts/create-packs.js",
+   "fix": "Beta 1.351 (Codex cycle 2 on PR #391): reconciliation's replacement branch clears the pending record only against a verified retirement marker, never on the strength of an unchecked tombstone call.",
+   "fix_id": "repair-guide-deletion-1351",
+   "id": "repair-guide-deletion-stands-verified",
+   "pattern": "if (instTombGen(id) === pend.gen || lsGet(retiredKey(id, pend.gen)) === '1') delPendClear(id, pend.op);\n          continue;",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-30",
+   "file": "parts/create-packs.js",
+   "fix": "Beta 1.351 (Codex cycle 2 on PR #391): reconciliation's survivor branch clears a pending record only when it is old enough to be a previous launch's remains (60 s before this launch), so a live operation's fence is never cleared by another launch.",
+   "fix_id": "repair-guide-deletion-1351",
+   "id": "repair-guide-deletion-abort-margin",
+   "pattern": "pend.at + 60000 <= bootAt",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-30",
+   "file": "parts/app5.js",
+   "fix": "Beta 1.351 (Codex cycle 3 on PR #391): a deletion that already removed the original and then finds a replacement standing retires the removed generation in the flow (retireReplaced) and the wrapper clears its pending record only against the verified marker.",
+   "fix_id": "repair-guide-deletion-1351",
+   "id": "repair-guide-deletion-replaced-clear",
+   "pattern": "} else if (outcome === 'replaced') {",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-30",
+   "file": "parts/create-packs.js",
+   "fix": "Beta 1.351 (Codex round on PR #391): a pending record naming a generation that still stands in either home is never retired or replaced by another deletion; the stale deletion refuses and the survivor keeps its fence.",
+   "fix_id": "repair-guide-deletion-1351",
+   "id": "repair-guide-deletion-settle-alive",
+   "pattern": "storedGen === cur.gen",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-30",
+   "file": "parts/app5.js",
+   "fix": "Beta 1.351 (Codex cycle 5 on PR #391): a retry deletion that finds the definition already gone retires the generation and reports 'replaced', so its pending fence clears only against the verified marker, never on an 'intact' clear. Pattern re-pinned in Beta 1.351 cycle 10: retireReplaced gained the survivor argument (false here: nothing stands); the retirement is unchanged. Pattern re-pinned in Beta 1.351 cycle 15: the arm grew a residue check ahead of the retirement (its own probe: repair-guide-deletion-absent-retry-residue); the retirement itself is unchanged.",
+   "fix_id": "repair-guide-deletion-1351",
+   "id": "repair-guide-deletion-retry-retire",
+   "pattern": "if (del === 'absent' && !legacyHas) { await refreshPickerFromStore();",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-30",
+   "file": "parts/create-packs.js",
+   "fix": "Beta 1.351 (Codex cycle 5 on PR #391): delPendRead reads the pending record through a strict raw read, so a thrown storage read returns DELPEND_BAD (unreadable) instead of the absence lsGet reports when it swallows the exception.",
+   "fix_id": "repair-guide-deletion-1351",
+   "id": "repair-guide-deletion-strict-read",
+   "pattern": "try { raw = localStorage.getItem(DELPEND_PREFIX + id); } catch (e) { return DELPEND_BAD; }",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-30",
+   "file": "parts/create-packs.js",
+   "fix": "Beta 1.351 (Codex cycle 6 on PR #391): settlePendConflict re-reads the pending record after its store-read await and refuses when the standing record changed, so a settlement never retires or overwrites a newer operation's fence.",
+   "fix_id": "repair-guide-deletion-1351",
+   "id": "repair-guide-deletion-settle-revalidate",
+   "pattern": "again.gen !== cur.gen || again.op !== cur.op",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-30",
+   "file": "parts/app5.js",
+   "fix": "Beta 1.351 (Codex cycle 7 on PR #391): a retry whose store read reports a different instance while the legacy home is empty retires its named generation and reports 'replaced', so the pending fence clears only against the verified marker on that arm too.",
+   "fix_id": "repair-guide-deletion-1351",
+   "id": "repair-guide-deletion-changed-retire",
+   "pattern": "del === 'changed' && !legacyHas",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-30",
+   "file": "parts/app5.js",
+   "fix": "Beta 1.351 (Codex cycle 8 on PR #391): a retry whose legacy home cannot be read returns 'retain', so the wrapper keeps the pending record - the only fence a failed-tombstone deletion left - instead of clearing it as 'intact' on no judgement at all (case R1.54).",
+   "fix_id": "repair-guide-deletion-1351",
+   "id": "repair-guide-deletion-unreadable-legacy-retain",
+   "pattern": "legacy === null) { showBanner('Route not deleted', 'It stays in your list'); return 'retain'; }",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-30",
+   "file": "parts/app5.js",
+   "fix": "Beta 1.351 (Codex cycle 8 on PR #391): a shipped deletion whose tombstone list cannot be read returns 'retain' on the same principle - an unreadable home judges nothing and the pending record stands (case R1.55).",
+   "fix_id": "repair-guide-deletion-1351",
+   "id": "repair-guide-deletion-shipped-unreadable-retain",
+   "pattern": "dead === null) { showBanner('Route not deleted', 'It stays in your list'); return 'retain'; }",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-30",
+   "file": "parts/create-packs.js",
+   "fix": "Beta 1.351 (Codex cycle 8 on PR #391): startup reconciliation judges a pending deletion only on the reconcile block's fresh reads of both homes; a failed fresh read keeps the fence for a later launch instead of judging ownership from the boot's first snapshot, which could retire a generation that still stands (case R1.56).",
+   "fix_id": "repair-guide-deletion-1351",
+   "id": "repair-guide-deletion-reconcile-fresh-reads",
+   "pattern": "if (!fresh || !freshLegacy) continue;",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-30",
+   "file": "parts/app5.js",
+   "fix": "Beta 1.351 (Codex cycle 9 on PR #391): a stale retry that finds a different instance standing in the legacy home returns 'retain', so the pending record - the only fence a failed-tombstone deletion left - survives until reconciliation or the replacement's own deletion settles the named generation (case R1.57).",
+   "fix_id": "repair-guide-deletion-1351",
+   "id": "repair-guide-deletion-legacy-replacement-retain",
+   "pattern": "if (legacyHas && packInstanceDiffers(id, pack, legacyPack)) { await refreshPickerFromStore(); showBanner('Route not deleted', 'Your list was refreshed from what is saved'); return 'retain'; }",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-30",
+   "file": "parts/create-packs.js",
+   "fix": "Beta 1.351 (Codex cycle 9 on PR #391): startup reconciliation re-judges a pending record on a last-word re-read of both homes when the record was written at or after the moment the reconcile block's fresh reads were taken, so a deletion that began while the reads were in flight is never judged against the older snapshot (case R1.58).",
+   "fix_id": "repair-guide-deletion-1351",
+   "id": "repair-guide-deletion-reconcile-revalidate",
+   "pattern": "pend.at >= readAt",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-30",
+   "file": "parts/app5.js",
+   "fix": "Beta 1.351 (Codex cycle 10 on PR #391): retireReplaced never writes the shared generation-less ('legacy') tombstone while a different generation-less instance stands - the marker cannot tell generation-less generations apart, so the outcome is 'retain' and the pending record (temporary, reconcilable) is kept instead of a permanent fence over the survivor (case R1.59).",
+   "fix_id": "repair-guide-deletion-1351",
+   "id": "repair-guide-deletion-genless-survivor-retain",
+   "pattern": "const retireReplaced = (survivor) => { if (survivor && !(typeof pack.gen === 'string' && pack.gen)) return 'retain';",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-30",
+   "file": "parts/create-packs.js",
+   "fix": "Beta 1.351 (Codex cycle 10 on PR #391): startup reconciliation retires a pending generation only when it stands in neither home - the record's generation is checked against the store and the legacy home separately, never judged from the legacy-first selection alone, which retired a stored survivor over a legacy shadow (case R1.60).",
+   "fix_id": "repair-guide-deletion-1351",
+   "id": "repair-guide-deletion-reconcile-both-homes",
+   "pattern": "if (storeGen === pend.gen || legacyGen === pend.gen)",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-30",
+   "file": "parts/create-packs.js",
+   "fix": "Beta 1.351 (Codex cycle 11 on PR #391): when reconciliation's last-word read restores a definition the first reads missed, the both-homes generation checks judge from that last-word state (homeStore/homeLegacy are updated with cur), so a rolled-back survivor takes the abort branch instead of being retired against the earlier empty snapshots (case R1.61).",
+   "fix_id": "repair-guide-deletion-1351",
+   "id": "repair-guide-deletion-lastword-homes",
+   "pattern": "homeStore = store2; homeLegacy = legacy2;",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-30",
+   "file": "parts/app5.js",
+   "fix": "Beta 1.351 (Codex cycle 13 on PR #391): when the legacy shadow removal after a verified store removal cannot be verified, the flow restores the definition create-only, and only a landed restore earns the 'intact' outcome that clears the pending record; a refused or failed restore returns 'retain', so a removed generation is never left unfenced and unretired (case R1.62).",
+   "fix_id": "repair-guide-deletion-1351",
+   "id": "repair-guide-deletion-shadow-rollback-retain",
+   "pattern": "return restored ? 'intact' : 'retain';",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-30",
+   "file": "parts/create-packs.js",
+   "fix": "Beta 1.351 (Codex cycle 14 on PR #391): startup recovery's finishPendingDeletion clears the pending record only when every route-key deletion verifies as well as the retirement marker; an unverified wipe keeps the record so the next launch retries the cleanup instead of stranding residue forever (case R1.63).",
+   "fix_id": "repair-guide-deletion-1351",
+   "id": "repair-guide-deletion-finish-verified-wipe",
+   "pattern": "if (!txDel(k).ok) wiped = false;",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-30",
+   "file": "parts/app5.js",
+   "fix": "Beta 1.351 (Codex cycle 14 on PR #391): a live deletion whose slot wipe cannot be verified reports 'retain' instead of 'done', so its pending record stands for the same next-launch retry (case R1.64).",
+   "fix_id": "repair-guide-deletion-1351",
+   "id": "repair-guide-deletion-flow-verified-wipe",
+   "pattern": "return wiped ? 'done' : 'retain';",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-30",
+   "file": "parts/app5.js",
+   "fix": "Beta 1.351 (Codex cycle 15 on PR #391): an absent-definition retry that finds residue of the earlier deletion still standing returns 'retain' instead of retiring and clearing the pending record, so the unfinished cleanup stays recovery's to retry at the next launch (case R1.65). Pattern re-pinned in Beta 1.351 cycle 17: the residue read became the shared residueStands helper, now also used by the last-word arms; the absent arm's check is unchanged. Pattern re-pinned in Beta 1.351 cycle 18: the absent arm's guard now also covers the restored-target check (its own probe: repair-guide-deletion-store-arm-recheck); the residue guard is unchanged. Pattern re-pinned in Beta 1.351 cycle 19: the recheck became asynchronous when it widened to both homes; the residue guard is unchanged. Pattern re-pinned in Beta 1.351 cycle 22: the restored-target half of the guard moved inside retireChecked's derived-survival recheck; the residue guard is unchanged.",
+   "fix_id": "repair-guide-deletion-1351",
+   "id": "repair-guide-deletion-absent-retry-residue",
+   "pattern": "if (residueStands()) return 'retain';",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-30",
+   "file": "parts/create-packs.js",
+   "fix": "Beta 1.351 (Codex cycle 16 on PR #391): when reconciliation's retirement judgement rests on the block's first fresh reads, ownership is confirmed on a last-word re-read of both homes before the marker is written - a generation restored during the read takes the abort branch, an empty last word finishes the retirement whole, and an unreadable confirmation keeps the fence (case R1.66).",
+   "fix_id": "repair-guide-deletion-1351",
+   "id": "repair-guide-deletion-retire-confirmation",
+   "pattern": "if (homeStore === fresh) {",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-30",
+   "file": "parts/app5.js",
+   "fix": "Beta 1.351 (Codex cycle 17 on PR #391): the last-word arms whose legacy read fails no longer retire-and-clear before the wipe - while residue of the deleted generation stands they return 'retain', so recovery retries the cleanup at the next launch; only a clean sweep retires there (case R1.67). Pattern re-pinned in Beta 1.351 cycle 20: the retirement after the residue guard now routes through retireChecked; the guard is unchanged. Pattern re-pinned in Beta 1.351 cycle 22: retireChecked became parameterless.",
+   "fix_id": "repair-guide-deletion-1351",
+   "id": "repair-guide-deletion-lastword-residue-retain",
+   "pattern": "return residueStands() ? 'retain' : retireChecked();",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-30",
+   "file": "parts/app5.js",
+   "fix": "Beta 1.351 (Codex cycle 18 on PR #391): the changed-instance and absent-definition retry arms re-read the legacy home after the store removal (targetRestored) before retiring - a target generation restored into the legacy home during the IndexedDB await, or a home that can no longer be read, keeps the pending record instead of being permanently retired (case R1.68). Widened in Beta 1.351 cycle 19: the recheck now reads both homes after the picker refresh (a store-side restore during the refresh was missed by the legacy-only check, case R1.69); pattern re-pinned to the awaited call. Re-pinned in Beta 1.351 cycle 20: the recheck moved into the shared retireChecked wrapper used by every post-await retirement; the changed arm's behaviour is unchanged. Re-pinned in Beta 1.351 cycle 22: retireChecked became parameterless - survival is derived from the final reads inside it.",
+   "fix_id": "repair-guide-deletion-1351",
+   "id": "repair-guide-deletion-store-arm-recheck",
+   "pattern": "return retireChecked();",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-30",
+   "file": "parts/app5.js",
+   "fix": "Beta 1.351 (Codex cycle 20 on PR #391): every retirement written after an await goes through retireChecked, which re-reads both homes (targetRestored) before the marker is written - a target restored into either home during a picker refresh is never retired beside its own standing definition (case R1.70). Updated in Beta 1.351 cycle 22: the wrapper is parameterless and derives survival from the recheck's tri-state result.",
+   "fix_id": "repair-guide-deletion-1351",
+   "id": "repair-guide-deletion-retire-checked",
+   "pattern": "const retireChecked = async () => { const now = await targetRestored(); if (now === 'target' || now === 'unknown') return 'retain'; return retireReplaced(now === 'replacement'); };",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-30",
+   "file": "parts/app5.js",
+   "fix": "Beta 1.351 (Codex cycle 21 on PR #391): inside targetRestored, the legacy home is read after the store await, so no await stands between the final legacy read and the retirement - a target restored into legacy storage during the store read is seen and never retired (case R1.71). Pattern re-pinned in Beta 1.351 cycle 22: the helper now reports the tri-state result ('unknown' for an unreadable home); the read order is unchanged.",
+   "fix_id": "repair-guide-deletion-1351",
+   "id": "repair-guide-deletion-recheck-last-word",
+   "pattern": "const la = readUserPacks(); if (la === null) return 'unknown'; // the legacy home is read after the store await",
+   "type": "grep_present"
+  },
+  {
+   "added": "2026-12-30",
+   "file": "parts/app5.js",
+   "fix": "Beta 1.351 (Codex cycle 22 on PR #391): whether a replacement survives a post-await retirement is derived from the recheck's final reads (targetRestored reports 'target', 'replacement', 'gone', or 'unknown'), never from the caller's earlier assumption - a generation-less replacement arriving during the final check is kept, not retired over with the shared legacy marker (case R1.72).",
+   "fix_id": "repair-guide-deletion-1351",
+   "id": "repair-guide-deletion-survival-derived",
+   "pattern": "return retireReplaced(now === 'replacement');",
+   "type": "grep_present"
   }
  ]
 }

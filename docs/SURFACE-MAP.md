@@ -6,6 +6,89 @@ and the rule that governs it. Seeded from the snow surface census of
 surface change - briefs reference this map when a change touches a
 surface.
 
+Repair-guide round 2 (2026-12-30) - Beta 1.351 hardens
+route deletion below the surface: a deletion first writes
+and verifies a pending record that fences every writer of
+the instance being deleted, so a failed tombstone write
+can no longer leave an old tab able to save or flush the
+wiped slots back. An interrupted deletion is reconciled
+at the next launch: finished when the definition is gone,
+aborted when the original stands, and a replacement at
+the same id keeps its data while only the old generation
+retires. A later deletion at the same id first retires an
+earlier deletion's generation durably, so its fence is
+never overwritten blind, and the recovery re-reads both
+homes last-word before wiping anything. A record young
+enough to belong to a deletion still running is never
+cleared by another launch, and a record beside a
+replacement clears only once the old generation's
+retirement verifies. A deletion that finds a
+replacement standing where it already removed the
+original retires the removed generation before its
+fence clears. A deletion that finds another
+generation's pending record standing settles it first:
+that generation retires through its own retired key
+only once both homes prove it gone, and the deletion
+does not proceed while it still stands in either.
+A retry that finds its generation gone from both
+homes - the store empty of it or holding a
+replacement - retires the generation before its
+fence clears, and a pending record that cannot be
+read blocks a deletion outright rather than reading
+as absent.
+Both store-outcome retries re-read both
+homes after the picker refresh: a target
+restored into either home during the
+removal or the refresh, or a home that
+can no longer be read, is never retired.
+Every retirement written after a wait is
+rechecked against both homes first, the
+legacy home read last, after the store
+read, so no wait stands between the
+final read and the marker, and whether
+a replacement survives is derived from
+those final reads, never assumed from
+before them.
+A settlement that finds the standing record changed
+while it read the homes refuses, leaving the newer
+fence untouched.
+A delete whose legacy cleanup cannot be
+verified restores the definition, and only
+a landed restore ends it as intact: an
+unlanded one keeps the fence.
+A retry that cannot read the home it must
+judge, or that finds a different instance
+standing in the legacy home, keeps its
+pending record and clears nothing, and
+reconciliation judges a pending deletion
+only on fresh reads of both homes:
+a failed fresh read keeps the fence for a
+later launch rather than judging from the
+launch's first snapshot, and a record
+written while those reads were in flight
+is judged on a last-word re-read, a
+generation is retired only once it stands
+in neither home - judged from the same
+last-word state that found it, and a
+retirement resting on the first reads is
+confirmed on a last-word re-read before
+the marker is written - and a
+generation-less
+retirement is never written over a
+standing generation-less replacement:
+the shared marker cannot tell those
+generations apart, so the fence is kept
+until a later launch resolves it.
+The pending record clears only once the
+retirement and the slot wipe both verify;
+an unverified wipe keeps it, and the next
+launch retries the cleanup - and a retry
+that finds the cleanup unfinished keeps
+the record for that same retry, as does a
+last-word read that fails before the wipe.
+No new screens,
+layout changes or launch changes.
+
 Repair-guide round (2026-12-30) - Beta 1.350 makes a
 redelivered GPS measurement inert: a duplicate callback
 changes no recording decision, consumes no continuity

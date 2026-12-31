@@ -197,6 +197,19 @@
   clip axis factory), and seven CSS rule pairs ride grouped
   selectors. No behaviour change.
 
+## Beta 1.351 — 2026-12-30
+
+- Route deletion fences the instance before anything is
+  removed: a pending record, written and verified first,
+  blocks every writer of the generation being deleted, so
+  a failed final write can no longer leave an old tab able
+  to save the deleted route back.
+- An interrupted deletion reconciles on the next launch:
+  finished when the definition is gone, undone when the
+  route still stands, and a recreated route keeps its own
+  data while only the deleted generation retires.
+- Plus 0 maintenance PRs since Beta 1.350.
+
 ## Beta 1.350 — 2026-12-30
 
 - Sparse GPS movement keeps its first leg: a turn, a brake, a
