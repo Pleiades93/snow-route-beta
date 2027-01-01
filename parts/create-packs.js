@@ -140,6 +140,7 @@ const INSTREG_KEY = 'snowroute.v2.instreg'; // the pre-1.347 whole-map witness k
 const INSTREG_PREFIX = 'snowroute.v2.instreg.'; // one key per route: announcements never read-modify-write a shared map across tabs
 const INSTOMB_PREFIX = 'snowroute.v2.instomb.'; // one key per route: the generation a verified delete retired ('legacy': generation-less)
 const RETSET_PREFIX = 'snowroute.v2.retset.'; // one key per route: every archived retired generation in a single record
+const RETARM_PREFIX = 'snowroute.v2.retarm.'; // one key per retired generation beside the record: a stale record write cannot clobber it
 /** @param {string} key @returns {Record<string,any>} */
 function lsGetObj(key) { const o = parseJ(lsGet(key), {}); return (o && typeof o === 'object' && !Array.isArray(o)) ? o : {}; }
 /** @returns {Record<string,string>} */
@@ -165,10 +166,13 @@ function instTombNote(id, gen) { // a verified delete retires its generation her
 }
 /** @param {string} id @param {string} gen @returns {string} */
 function retiredKey(id, gen) { return 'snowroute.v2.retired.' + JSON.stringify([id, gen]); }
+/** @param {string} id @param {string} gen @returns {string} */
+function retArmKey(id, gen) { return RETARM_PREFIX + JSON.stringify([id, gen]); }
 /** @param {string} id @param {string} gen @returns {boolean} */
-function retiredHas(id, gen) { // a retired generation fences from the consolidated record, or from a scattered key the migration has not folded yet
+function retiredHas(id, gen) { // a retired generation fences from the record, its durable arm, or an unfolded scattered key
   const rec = parseJ(lsGet(RETSET_PREFIX + id), null);
   if (Array.isArray(rec) && rec.includes(gen)) return true;
+  if (lsGet(retArmKey(id, gen)) === '1') return true;
   return lsGet(retiredKey(id, gen)) === '1';
 }
 /** @param {string} id @param {string} gen @returns {boolean} */
@@ -178,29 +182,46 @@ function retiredNote(id, gen) { // the verified write into the route's retired r
   try { raw = localStorage.getItem(key); } catch (e) { return false; } // a read that failed is not an absent record: the fold refuses rather than rebuild from empty
   let gens = [];
   if (raw !== null) { const cur = parseJ(raw, null); if (!Array.isArray(cur)) return false; gens = cur.filter(isStrVal); } // a record that cannot be read is never overwritten blind
+  lsSet(retArmKey(id, gen), '1') /* write-safe: the durable arm stands before the record write, so a stale cross-tab write cannot lose this retirement */;
   if (!gens.includes(gen)) gens.push(gen);
-  if (!lsSet(key, JSON.stringify(gens))) return false;
+  if (!lsSet(key, JSON.stringify(gens))) { lsDel(retArmKey(id, gen)) /* write-safe: the arm protects a landed write; this retirement never landed */; return false; }
   const back = parseJ(lsGet(key), null);
-  return Array.isArray(back) && back.includes(gen);
+  if (!(Array.isArray(back) && back.includes(gen))) return false;
+  retiredScatterSync(id);
+  return true;
 }
-function migrateRetiredKeys() { // fold scattered per-generation retired keys into one record per route; a route's keys go only after its record verifies
+/** @param {string} id @returns {void} */
+function retiredScatterSync(id) { // old builds read only scattered keys: the newest archived generation keeps one standing, the rest are removed
+  const rec = parseJ(lsGet(RETSET_PREFIX + id), null);
+  if (!Array.isArray(rec)) return;
+  const gens = rec.filter(isStrVal);
+  const keep = gens.length ? gens[gens.length - 1] : null;
+  for (const gen of gens) { if (gen !== keep) lsDel(retiredKey(id, gen)) /* write-safe: a surviving key still fences through the fallback arm */; }
+  if (keep !== null) lsSet(retiredKey(id, keep), '1') /* write-safe: the record fences this generation in this build */;
+}
+function migrateRetiredKeys() { // fold scattered and arm keys into one record per route; a route's keys go only after its record verifies
   const RETIRED_PREFIX = 'snowroute.v2.retired.';
   let keys = [];
-  try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith(RETIRED_PREFIX)) keys.push(k); } }
+  try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && (k.startsWith(RETIRED_PREFIX) || k.startsWith(RETARM_PREFIX))) keys.push(k); } }
   catch (e) { return; } // enumeration denied: the scattered keys still fence through retiredHas; a later boot retries
   /** @type {Map<string, string[]>} */ const byId = new Map();
+  /** @type {Map<string, string[]>} */ const armById = new Map();
   for (const k of keys) {
+    const arm = k.startsWith(RETARM_PREFIX);
     let pair = null;
-    try { pair = JSON.parse(k.slice(RETIRED_PREFIX.length)); } catch (e) { pair = null; }
+    try { pair = JSON.parse(k.slice(arm ? RETARM_PREFIX.length : RETIRED_PREFIX.length)); } catch (e) { pair = null; }
     if (!Array.isArray(pair) || typeof pair[0] !== 'string' || typeof pair[1] !== 'string') continue; // unparseable: left standing; it fences nothing a lookup can construct and is never deleted blind
-    if (!byId.has(pair[0])) byId.set(pair[0], []);
-    (byId.get(pair[0]) || []).push(pair[1]);
+    const map = arm ? armById : byId;
+    if (!map.has(pair[0])) map.set(pair[0], []);
+    (map.get(pair[0]) || []).push(pair[1]);
   }
-  for (const [id, gens] of byId) {
+  for (const id of new Set([...byId.keys(), ...armById.keys()])) {
+    const gens = [...(byId.get(id) || []), ...(armById.get(id) || [])];
     let ok = true;
     for (const gen of gens) { if (!retiredNote(id, gen)) { ok = false; break; } }
-    if (!ok) continue; // a failed fold leaves this route's keys exactly as they stand
-    for (const gen of gens) lsDel(retiredKey(id, gen)) /* write-safe: a surviving key still fences through the fallback arm */;
+    if (!ok) continue; // a failed fold leaves this route's un-folded keys exactly as they stand
+    retiredScatterSync(id); // the newest archived generation keeps its scattered key: old-build readers keep that one fence
+    for (const gen of armById.get(id) || []) lsDel(retArmKey(id, gen)) /* write-safe: the generation verifies in the record now; the arm has done its work */;
   }
 }
 /** @param {string} id @returns {string|null} */
@@ -457,10 +478,14 @@ async function initUserPacks() { // migration + boot registration; never blocks 
             else { const packs = readUserPacks(); const cur = packs ? packs[id] : null; // roll back only the entry this boot mirrored: a concurrent replacement is preserved
               if (packs && cur && typeof cur === 'object' && cur.gen === cand && upCanonPack(id, { ...cur, gen: '' }) === upCanonPack(id, { ...legacyRec, gen: '' })) { packs[id] = legacyRec;
                 if (!lsSet(USERPACKS_KEY, JSON.stringify(packs))) adopted = ''; } } } // the anchor failed after the mirror landed: restore the legacy copy
-          if (adopted && (legacyRec || storeRec)) { const nowLegacy = readUserPacks(); const nl = (nowLegacy && Object.prototype.hasOwnProperty.call(nowLegacy, id)) ? nowLegacy[id] : null;
-            if (nl && typeof nl === 'object' && nl.gen !== adopted && !mirrorGen(id, adopted, legacyRec || storeRec)) { // a landed copy of this instance that cannot take the generation undoes this boot's mint instead
-              if (adopted === cand && upCanonPack(id, { ...nl, gen: '' }) === upCanonPack(id, { ...(legacyRec || storeRec), gen: '' })) await upUnanchorGen(id, cand, storeRec);
-              adopted = ''; } } } }
+          if (adopted && (legacyRec || storeRec)) { const nowLegacy = readUserPacks();
+            if (nowLegacy === null) { // the legacy home cannot be verified after the anchor: this boot's mint is undone or unpublished, never left half-checked
+              if (adopted === cand) await upUnanchorGen(id, cand, storeRec);
+              adopted = ''; }
+            else { const nl = Object.prototype.hasOwnProperty.call(nowLegacy, id) ? nowLegacy[id] : null;
+              if (nl && typeof nl === 'object' && nl.gen !== adopted && !mirrorGen(id, adopted, legacyRec || storeRec)) { // a landed copy of this instance that cannot take the generation undoes this boot's mint instead
+                if (adopted === cand && upCanonPack(id, { ...nl, gen: '' }) === upCanonPack(id, { ...(legacyRec || storeRec), gen: '' })) await upUnanchorGen(id, cand, storeRec);
+                adopted = ''; } } } } }
       else adopted = storeGen || legacyGen; // a single home already carrying a generation, or agreeing homes: nothing to write
       if (!adopted) continue; // a failed write leaves the route generation-less for this boot: today's behaviour, retried next boot
       if (routeLoaded && activeRoute && activeRoute.id === id) { // a session opened during this boot's reads: it takes the anchored generation only if it loaded this very instance

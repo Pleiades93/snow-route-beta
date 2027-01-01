@@ -47,7 +47,20 @@ exactly as it stands, never rebuilt from a
 partial read. If a copy that arrived during
 launch cannot be brought onto the new
 generation, the update is undone instead of
-leaving the two copies disagreeing.
+leaving the two copies disagreeing. The newest
+archived generation also keeps its own key, so a
+copy still running the older build keeps its
+lock-out for the latest retirement; each
+retirement moves that key forward. Every
+retirement is also kept beside the record under
+its own key, so a launch folding an older copy's
+record over a newer retirement cannot lose it:
+the next launch restores it to the record, and
+until then the separate copy still locks the
+route out. A launch whose final check on an
+older copy cannot be read leaves that route
+without a generation for that launch rather
+than trusting the copy it could not see.
 No new screens, layout changes or
 launch changes.
 

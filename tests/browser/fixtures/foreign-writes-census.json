@@ -17,7 +17,7 @@
   "totals": {
     "expressions": 29,
     "member": 31,
-    "storage": 71,
+    "storage": 73,
     "idb": 2,
     "byFile": {
       "app1.js": {
@@ -949,6 +949,20 @@
       "file": "create-packs.js",
       "fn": "retiredNote",
       "name": "storage:key",
+      "owner": "app1.js",
+      "occ": 1
+    },
+    {
+      "file": "create-packs.js",
+      "fn": "retiredNote",
+      "name": "storage:retArmKey(...)",
+      "owner": "app1.js",
+      "occ": 1
+    },
+    {
+      "file": "create-packs.js",
+      "fn": "retiredScatterSync",
+      "name": "storage:retiredKey(...)",
       "owner": "app1.js",
       "occ": 1
     },
