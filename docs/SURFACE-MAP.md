@@ -63,8 +63,11 @@ judging: a copy the second read can see is
 brought onto the anchored generation, and only
 a home that stays unreadable leaves the route
 without the new generation in that launch's
-hands - the generation itself stays landed in
-both copies for the next launch to take up. A
+hands. Where the generation also landed in the
+older copy it stays landed in both for the next
+launch to take up; where it never reached the
+older copy it is taken back out of the store
+copy, so the two never disagree. A
 retirement whose record cannot be written keeps
 the separate copy it already had: only a copy
 the retirement itself just made is taken back.

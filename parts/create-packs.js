@@ -481,7 +481,9 @@ async function initUserPacks() { // migration + boot registration; never blocks 
                 if (!lsSet(USERPACKS_KEY, JSON.stringify(packs))) adopted = ''; } } } // the anchor failed after the mirror landed: restore the legacy copy
           if (adopted && (legacyRec || storeRec)) { let nowLegacy = readUserPacks();
             if (nowLegacy === null) nowLegacy = readUserPacks(); // one retry: the judgement below is made on a read, never on the failure itself
-            if (nowLegacy === null) adopted = ''; // still unverifiable: the landed mint stands in both homes, unpublished until a later launch
+            if (nowLegacy === null) { // still unverifiable: a store-only mint is recovered; a mirrored one stands in both homes, unpublished
+              if (adopted === cand && !legacyRec) await upUnanchorGen(id, cand, storeRec);
+              adopted = ''; }
             else { const nl = Object.prototype.hasOwnProperty.call(nowLegacy, id) ? nowLegacy[id] : null;
               if (nl && typeof nl === 'object' && nl.gen !== adopted && !mirrorGen(id, adopted, legacyRec || storeRec)) { // a landed copy of this instance that cannot take the generation undoes this boot's mint instead
                 if (adopted === cand && upCanonPack(id, { ...nl, gen: '' }) === upCanonPack(id, { ...(legacyRec || storeRec), gen: '' })) await upUnanchorGen(id, cand, storeRec);

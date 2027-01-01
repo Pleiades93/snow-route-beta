@@ -27724,6 +27724,136 @@
     "parts/whatsnew.js": "ceaf9f5244dbd757a4053acd0b4f74c1944474f0d765148acc755c89fbdc4617"
    },
    "issued": "2027-01-01 leftovers-storage-1353 finisher push 2"
+  },
+  {
+   "id": "leftovers-storage-c25",
+   "kind": "cut",
+   "surface": "Route-instance storage: retired-generation markers and generation presence",
+   "cut": "F26 fix lands: a store-only mint whose legacy home stays unreadable is recovered by undoing its anchor",
+   "changed": [
+    "parts/app5.js",
+    "parts/create-packs.js",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "behaviour": "Both retired generations stay fenced after a double recreation",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "R1.36 both retired user route generations stay fenced after double recreation",
+     "observes": "R1.36 in the repair acceptance suite checks two successive retirements both keep fencing their sessions; after this round both generations sit in the one per-route record and the case runs unmodified."
+    },
+    {
+     "behaviour": "A failed tombstone write never unfences the deleted instance; the pending record fences until reconciliation finishes the retirement",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "R1.37 a failed tombstone write no longer unfences the deleted instance",
+     "observes": "R1.37 checks the pending record carries the fence when the tombstone write fails; instTombNote's verified-retirement gate is unchanged and the case runs unmodified."
+    },
+    {
+     "behaviour": "Marker rotation under failure never loses the fence",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "R1.41 marker rotation under failure: a failed record write fences",
+     "observes": "R1.41 was re-armed for the consolidated write surface: a failed record write fences through the pending record; a failed tombstone write defers the rotation to the next launch."
+    },
+    {
+     "behaviour": "An interrupted deletion fences before any launch and reconciles idempotently",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "R1.42 an interrupted deletion fences before any launch and reconciles",
+     "observes": "R1.42 checks startup reconciliation finishing a deletion whose destructive steps landed; its clear gate now reads the record through retiredHas and the case runs unmodified."
+    },
+    {
+     "behaviour": "A new deletion preserves an unresolved earlier fence before overwriting the record",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "R1.45 a new deletion preserves an unresolved earlier fence before",
+     "observes": "R1.45 checks the settlement preserves the earlier generation before retiring its own or aborts; the preserve write now targets the record and the failure injection was re-targeted to the record key."
+    },
+    {
+     "behaviour": "Reconciliation clears the pending record beside a replacement only against a verified retirement",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "R1.46 reconciliation clears the pending record beside a replacement",
+     "observes": "R1.46 checks the pending record survives an unverified retirement; the gate now reads retiredHas and the case runs unmodified."
+    },
+    {
+     "behaviour": "A pending record naming a surviving generation is never retired by another deletion",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "R1.49 a pending record naming a surviving generation is never",
+     "observes": "R1.49 checks the surviving generation is not retired by another route's deletion; this round added the record-side twin of its not-retired assertion."
+    },
+    {
+     "behaviour": "A pending record replaced while settlement reads the homes is never overwritten by the settlement",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "R1.52 a pending record replaced while settlement reads the homes",
+     "observes": "R1.52 checks the settlement's abort and clear discipline; its retirement assertions were re-pinned from the scattered key to record membership."
+    },
+    {
+     "behaviour": "A generation-less replacement arriving during the recheck is never retired over",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "R1.72 survival is derived from the final reads: a generation-less",
+     "observes": "R1.72 checks the retired-marker guard for generation-less instances; instTombNote's guard is unchanged and the retirement now also records the generation-less class in the record (R1.77)."
+    },
+    {
+     "behaviour": "Legacy migration drains once with parity and is idempotent",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "R2.3 legacy migration drains once with parity, is idempotent",
+     "observes": "R2.3 checks the legacy drain; the backfill block runs after the drain in the same boot and the case runs unmodified, its second boot now also spanning the adopted generation."
+    },
+    {
+     "behaviour": "Retired generations fold into one record per route and every one stays fenced; the newest archived generation keeps its scattered key",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "R1.73 retired generations fold into one record per route: after a consolidation boot",
+     "observes": "R1.73 was re-staged for the middle-path ruling: the record names both archived generations, the older key is gone, the newest stands for old-build readers, and both sessions stay fenced."
+    },
+    {
+     "behaviour": "A store seeded with the old scattered-key layout folds at boot with every fence intact",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "R1.74 a store seeded with the old scattered-key layout folds at boot",
+     "observes": "R1.74 was re-staged at the finisher push: both seeded generations fold into the record, the older key is released, the newest key stands, the second route keeps its single key, and the unparseable key is left standing."
+    },
+    {
+     "behaviour": "The middle path: the newest archived generation keeps its old-build fence and the kept key rotates with each retirement",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "R1.99 the middle path: the fold keeps the newest archived generation",
+     "observes": "R1.99 judges the fold against an old-build-shaped reader (tombstone or scattered key only): the newest archived generation stays fenced, the older loses its fence as ruled, and a later retirement rotates the kept key."
+    },
+    {
+     "behaviour": "A retirement clobbered by a stale cross-tab record write is recovered, never lost",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "R1.100 a retirement clobbered by a stale fold write survives on its durable arm",
+     "observes": "R1.100 stages the Finding 4 interleaving inside the fold's record write: the victim leaves the record, its arm fences its session alone, and the next boot folds the arm back and prunes it."
+    },
+    {
+     "behaviour": "A mint whose post-anchor legacy read fails is treated as unverified and undone",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "R1.101 a post-anchor legacy read that fails is retried: the landed copy is reconciled onto the anchored generation",
+     "observes": "R1.101 was re-staged at the F24 fix: the post-anchor read fails once, the retry verifies the landed copy, and it is reconciled onto the anchored generation instead of the anchor being undone."
+    },
+    {
+     "family": "Route-instance storage (1.353 finisher, Finding 24)",
+     "behaviour": "A legacy home that stays unreadable after the anchor leaves the landed mint standing in both homes, unpublished for that boot",
+     "case": "R1.102 a post-anchor legacy read that fails twice leaves the landed mint standing in both homes, unpublished",
+     "observes": "R1.102 fails the post-anchor read and its retry with the legacy copy surviving: the anchor and the mirrored generation both stand, the homes never disagree, and the route later loads on the landed generation.",
+     "check": "tests/repair-acceptance.mjs"
+    },
+    {
+     "family": "Route-instance storage (1.353 finisher, Finding 23)",
+     "behaviour": "A failed record write rolls back only an arm the note itself created: a pre-existing arm that is a generation's only fence survives a failed fold",
+     "case": "R1.103 a fold that cannot write the record leaves a pre-existing arm standing as the only fence",
+     "observes": "R1.103 seeds a record without the victim and an arm for it, then refuses record writes through the fold: the arm survives, the record is untouched, and the victim session stays fenced through the arm alone.",
+     "check": "tests/repair-acceptance.mjs"
+    },
+    {
+     "family": "Route-instance storage (1.353 finisher, Finding 26)",
+     "behaviour": "A store-only mint whose legacy home stays unreadable after the anchor is recovered: the anchor is undone so the homes agree",
+     "case": "R1.104 a store-only mint whose legacy home stays unreadable is recovered: the anchor is undone, the homes agree",
+     "check": "tests/repair-acceptance.mjs",
+     "observes": "R1.104 lands a generation-less legacy copy during a store-only anchor and fails the post-anchor read and its retry: the anchor is undone, the landed copy stays generation-less, and the route loads live after recovery."
+    }
+   ],
+   "files": {
+    "parts/app5.js": "d638c61b8c500a6491c038f29616aedd606c8d038b548a077bb925e3b90c2a81",
+    "parts/create-packs.js": "c9787fa70af25061319566fe1e8cc3a23cb401b4eaaf8dfd3d6ed6a7bca3b179",
+    "parts/whatsnew.js": "ceaf9f5244dbd757a4053acd0b4f74c1944474f0d765148acc755c89fbdc4617"
+   },
+   "issued": "2027-01-01 leftovers-storage-1353 finisher push 3"
   }
  ]
 }

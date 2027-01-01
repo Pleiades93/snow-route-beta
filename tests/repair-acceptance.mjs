@@ -3804,3 +3804,25 @@ test('R1.103 a fold that cannot write the record leaves a pre-existing arm stand
   assert.equal(shared.slots.has(retiredK('victim')), false, 'and no scattered key carries it: the arm is its only fence');
   assert.equal(S.stale(), true, 'the victim session stays fenced, through the arm alone');
 });
+
+test('R1.104 a store-only mint whose legacy home stays unreadable is recovered: the anchor is undone, the homes agree', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const W = makeRoutesWorld(shared);
+  shared.db.set('north', structuredClone(OLD_PACK));
+  const origGet = shared.slots.get.bind(shared.slots);
+  let reads = 0;
+  shared.slots.get = k => { if (k === 'snowroute.v2.userpacks') { reads++;
+      if (reads === 3) { shared.slots.set('snowroute.v2.userpacks', JSON.stringify({ north: structuredClone(OLD_PACK) })); throw new Error('transient read failure'); }
+      if (reads === 4) throw new Error('transient read failure'); } return origGet(k); };
+  // no legacy copy stands at the backfill's reads: one lands during the anchor; both post-anchor reads fail
+  await W.init();
+  shared.slots.get = origGet;
+  const rec = shared.db.get('north');
+  assert.ok(!rec.gen, 'the store-only anchor is undone: no mirrored copy holds the generation, so recovery restores the pre-mint state');
+  const legacy = JSON.parse(shared.slots.get('snowroute.v2.userpacks')).north;
+  assert.ok(!legacy.gen, 'the landed copy stays generation-less too: the homes agree');
+  await W.load('north'); await W.refresh(); await W.load('north');
+  assert.equal(W.getActive().id, 'north', 'the route loads');
+  assert.equal(W.stale(), false, 'and reads as the live instance after recovery, not a stranger');
+  assert.doesNotThrow(() => W.saveAll(), 'and stays writable in the same boot');
+});

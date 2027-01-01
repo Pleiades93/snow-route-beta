@@ -4,7 +4,7 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "53fbc316d8d0df03c99ed4ce72217b978780dc3a7286d01e0fed8e04bb729523",
+  "subset_sha256": "604667f9bc507bfa6c3e371cc27e37c2e4b345fc3efecd1e0aba48805aefcf3a",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
@@ -20588,10 +20588,10 @@
   {
    "added": "2027-01-01",
    "file": "parts/create-packs.js",
-   "fix": "Beta 1.353 (leftovers storage round, Finding 22): when the backfill mint's post-anchor legacy read fails, the landed copy is unverified, so this boot's own anchor is undone and the adoption unpublished - the route stays generation-less and writable this boot and the next boot completes the backfill, instead of leaving a standing gen-less copy to stale the settled session (suite R1.101). Re-pinned at the F24 fix (same round): the branch was restructured around a single retry of the post-anchor read; the still-unverifiable line is now the unpublish-only residue, and the retry itself is pinned by leftovers-storage-anchor-retry-read.",
+   "fix": "Beta 1.353 (leftovers storage round, Finding 22): when the backfill mint's post-anchor legacy read fails, the landed copy is unverified, so this boot's own anchor is undone and the adoption unpublished - the route stays generation-less and writable this boot and the next boot completes the backfill, instead of leaving a standing gen-less copy to stale the settled session (suite R1.101). Re-pinned at the F24 fix (same round): the branch was restructured around a single retry of the post-anchor read; the still-unverifiable line is now the unpublish-only residue, and the retry itself is pinned by leftovers-storage-anchor-retry-read. Re-pinned at the F26 fix (same round): the still-unverifiable branch now recovers a store-only mint (no mirrored copy stands) by undoing the anchor, while a mirrored mint stands in both homes; the pinned line is that recovery.",
    "fix_id": "leftovers-storage-1353",
    "id": "leftovers-storage-anchor-unverified-read",
-   "pattern": "if (nowLegacy === null) adopted = '';",
+   "pattern": "if (adopted === cand && !legacyRec) await upUnanchorGen(id, cand, storeRec);",
    "type": "grep_present"
   },
   {
