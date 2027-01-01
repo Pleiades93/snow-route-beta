@@ -31,7 +31,9 @@ cannot land in both copies, it is taken back out of
 the one it reached - and only out of the entry that
 launch itself wrote. A route replaced by a newer
 one during that first pass is never given the older
-route's generation.
+route's generation. A route opened during that
+first pass keeps working: it takes the new
+generation as its own.
 No new screens, layout changes or
 launch changes.
 

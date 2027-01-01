@@ -92,21 +92,24 @@ if (back === UP_READ_FAILED) return 'unverified';
 if (back === null) return seen || want === null ? 'deleted' : 'absent';
 return want !== null && upCanon(back) !== want ? 'changed' : 'failed';
 } // outcomes: deleted, changed, unverified, failed, absent - each names what the caller may claim happened
-/** @param {string} id @param {string} gen @param {boolean} [displace] @returns {Promise<string|null>} */
-async function upBackfillGen(id, gen, displace = false) { // one transaction: adopt the stored generation (first writer wins), refuse an absent record, write only the gen field
+/** @param {string} id @param {string} gen @param {boolean} [displace] @param {any} [expect] @returns {Promise<string|null>} */
+async function upBackfillGen(id, gen, displace = false, expect) { // one transaction: adopt the stored generation (first writer wins), refuse an absent record, write only the gen field
+  let refused = false;
   const w = await upTx('readwrite', st => {
     const check = st.get(id);
     check.onsuccess = () => {
       const rec = check.result;
       if (!rec || typeof rec !== 'object') return; // absent: the drain owns creation, the backfill never creates a record
+      if (expect && upCanonPack(id, { ...rec, gen: '' }) !== upCanonPack(id, { ...expect, gen: '' })) { refused = true; return; } // not the verified instance: nothing is adopted from it
       const cur = typeof rec.gen === 'string' ? rec.gen : '';
       if (cur && (cur === gen || !displace)) return; // a generation stands: it is adopted as-is
       try { st.put({ ...rec, gen }); } catch (e) { return; }
     };
     return check;
   });
-  if (w === UP_TX_FAILED) return null;
+  if (w === UP_TX_FAILED || refused) return null;
   const back = await upGet(id);
+  if (expect && (!back || back === UP_READ_FAILED || typeof back !== 'object' || upCanonPack(id, { ...back, gen: '' }) !== upCanonPack(id, { ...expect, gen: '' }))) return null; // the read-back must still be the verified instance
   return (back && back !== UP_READ_FAILED && typeof back.gen === 'string' && back.gen) ? back.gen : null;
 } // the read-back is the truth: the adopted generation is whatever the store now holds
 /** @returns {string} */
@@ -420,13 +423,13 @@ async function initUserPacks() { // migration + boot registration; never blocks 
         if (storeRec && legacyRec && upCanonPack(id, { ...storeRec, gen: '' }) !== upCanonPack(id, { ...legacyRec, gen: '' })) continue; // the two homes hold different instances: no generation is shared across them
       }
       let adopted = '';
-      if (storeGen && legacyGen && storeGen !== legacyGen) adopted = (await upBackfillGen(id, legacyGen, true)) || ''; // the legacy copy is the surfaced instance: its generation wins a disagreement
-      else if (legacyGen && !storeGen && storeRec) adopted = (await upBackfillGen(id, legacyGen, false)) || ''; // anchor the legacy generation into the store
+      if (storeGen && legacyGen && storeGen !== legacyGen) adopted = (await upBackfillGen(id, legacyGen, true, storeRec)) || ''; // the legacy copy is the surfaced instance: its generation wins a disagreement
+      else if (legacyGen && !storeGen && storeRec) adopted = (await upBackfillGen(id, legacyGen, false, storeRec)) || ''; // anchor the legacy generation into the store
       else if (storeGen && !legacyGen && legacyRec) adopted = mirrorGen(id, storeGen, legacyRec) ? storeGen : ''; // the store generation mirrors into the standing legacy copy; no new mint
       else if (!storeGen && !legacyGen && storeRec) { const cand = newRouteGen(); // the creation mint itself, mirrored into the legacy copy before anchoring
         const mirrored = legacyRec ? mirrorGen(id, cand, legacyRec) : false; // a legacy copy that cannot take the generation leaves nothing anchored either
         if (legacyRec && !mirrored) adopted = '';
-        else { adopted = (await upBackfillGen(id, cand, false)) || ''; // a concurrent boot may have won: reconcile the legacy copy to the adopted generation
+        else { adopted = (await upBackfillGen(id, cand, false, storeRec)) || ''; // a concurrent boot may have won: reconcile the legacy copy to the adopted generation
           if (!adopted && mirrored) { const packs = readUserPacks(); const cur = packs ? packs[id] : null; // roll back only the entry this boot mirrored: a concurrent replacement is preserved
             if (packs && cur && typeof cur === 'object' && cur.gen === cand && upCanonPack(id, { ...cur, gen: '' }) === upCanonPack(id, { ...legacyRec, gen: '' })) { packs[id] = legacyRec;
               if (!lsSet(USERPACKS_KEY, JSON.stringify(packs))) adopted = ''; } } // the anchor failed after the mirror landed: restore the legacy copy
@@ -434,6 +437,9 @@ async function initUserPacks() { // migration + boot registration; never blocks 
             if (nl && typeof nl === 'object' && nl.gen !== adopted && !mirrorGen(id, adopted, legacyRec)) adopted = ''; } } }
       else adopted = storeGen || legacyGen; // a single home already carrying a generation, or agreeing homes: nothing to write
       if (!adopted) continue; // a failed write leaves the route generation-less for this boot: today's behaviour, retried next boot
+      if (routeLoaded && activeRoute && activeRoute.id === id) { // a session opened during this boot's reads: it takes the anchored generation only if it loaded this very instance
+        if (!sessionRouteGen && upCanonPack(id, { ...activeRoute, gen: '' }) === upCanonPack(id, { ...(storeRec || legacyRec), gen: '' })) { activeRoute = { ...activeRoute, gen: adopted }; noteSessionRouteGen(adopted); }
+        else continue; }
       const cachePack = userPackCache[id];
       if (cachePack && typeof cachePack === 'object' && !(typeof cachePack.gen === 'string' && cachePack.gen)) userPackCache[id] = { ...cachePack, gen: adopted };
       // a row already carrying a generation is a different instance: the standing checks judge it, never overwritten here

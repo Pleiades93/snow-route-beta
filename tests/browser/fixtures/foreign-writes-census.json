@@ -15,7 +15,7 @@
     "engine.js"
   ],
   "totals": {
-    "expressions": 28,
+    "expressions": 29,
     "member": 31,
     "storage": 71,
     "idb": 2,
@@ -36,7 +36,7 @@
         "expressions": 12
       },
       "create-packs.js": {
-        "expressions": 0
+        "expressions": 1
       },
       "create-fetch.js": {
         "expressions": 0
@@ -245,6 +245,13 @@
       "file": "app5.js",
       "fn": "unloadRouteToBoot",
       "name": "trailSessions",
+      "owner": "app1.js",
+      "occ": 1
+    },
+    {
+      "file": "create-packs.js",
+      "fn": "initUserPacks",
+      "name": "activeRoute",
       "owner": "app1.js",
       "occ": 1
     },

@@ -3538,3 +3538,34 @@ test('R1.90 the reconcile-back never stamps the adopted generation onto a legacy
   assert.ok(!legacy.gen, 'and never gains the old instance generation');
   assert.ok(typeof shared.db.get('north').gen === 'string' && shared.db.get('north').gen.length > 0, 'the anchor itself still landed for the stored instance');
 });
+
+test('R1.91 a session opened while the backfill is underway keeps its identity: the boot does not publish over it', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const W = makeRoutesWorld(shared);
+  shared.db.set('north', structuredClone(OLD_PACK));
+  shared.routes.push(structuredClone(OLD_PACK));
+  let loadP = null;
+  W.hook.onGetN = () => { loadP = W.load('north'); }; // the user opens the route inside the verification read
+  W.hook.onGetAt = 1;
+  await W.init();
+  if (loadP) await loadP;
+  assert.equal(W.getActive() && W.getActive().id, 'north', 'the route is open');
+  assert.equal(W.stale(), false, 'the session is not staled by its own boot');
+});
+
+test('R1.92 a store replacement landing between the verification read and the anchor is never adopted onto the snapshot', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const W = makeRoutesWorld(shared);
+  shared.db.set('north', structuredClone(OLD_PACK));
+  shared.routes.push(structuredClone(OLD_PACK));
+  W.hook.onGetN = () => { // the replacement lands inside the verification read: that read still returns the snapshot record
+    shared.db.set('north', { ...structuredClone(NEW_PACK), gen: 'replacement' });
+  };
+  W.hook.onGetAt = 1;
+  await W.init();
+  const row = W.routes.find(r => r.id === 'north');
+  assert.notEqual(row.gen, 'replacement', 'the snapshot row never takes the replacement generation');
+  const rec = shared.db.get('north');
+  assert.equal(rec.gen, 'replacement', 'the replacement itself stands untouched');
+  assert.equal(rec.name, NEW_PACK.name, 'with its own definition');
+});
