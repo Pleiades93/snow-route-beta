@@ -409,6 +409,13 @@ async function initUserPacks() { // migration + boot registration; never blocks 
       const legacyRec = (freshLegacy && Object.prototype.hasOwnProperty.call(freshLegacy, id)) ? freshLegacy[id] : null;
       const storeGen = (storeRec && typeof storeRec.gen === 'string') ? storeRec.gen : '';
       const legacyGen = (legacyRec && typeof legacyRec.gen === 'string') ? legacyRec.gen : '';
+      const wouldAct = (storeGen && legacyGen && storeGen !== legacyGen) || (legacyGen && !storeGen && !!storeRec) || (storeGen && !legacyGen && !!legacyRec) || (!storeGen && !legacyGen && !!storeRec);
+      if (wouldAct) { // the snapshot is the boot's first read: a replacement landing since is never adopted onto it
+        const ref = storeRec || legacyRec;
+        const fresh = await upGet(id);
+        if (!ref || !fresh || fresh === UP_READ_FAILED || typeof fresh !== 'object') continue;
+        if (upCanonPack(id, { ...fresh, gen: '' }) !== upCanonPack(id, { ...ref, gen: '' })) continue; // unverified or replaced since the snapshot: this boot writes nothing for the id
+      }
       let adopted = '';
       if (storeGen && legacyGen && storeGen !== legacyGen) adopted = (await upBackfillGen(id, legacyGen, true)) || ''; // the legacy copy is the surfaced instance: its generation wins a disagreement
       else if (legacyGen && !storeGen && storeRec) adopted = (await upBackfillGen(id, legacyGen, false)) || ''; // anchor the legacy generation into the store

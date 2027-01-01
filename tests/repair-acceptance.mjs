@@ -3384,3 +3384,28 @@ test('R1.82 both homes disagree: a gen-less legacy copy gains the store generati
   const legacy2 = JSON.parse(shared2.slots.get('snowroute.v2.userpacks') || '{}');
   assert.equal(legacy2.north.gen, 'leggen', 'the legacy copy is untouched');
 });
+
+test('R1.83 a replacement landing during the boot read is never adopted onto the snapshot: the backfill verifies the stored instance before applying a generation', async () => {
+  const REPLACEMENT = { ...structuredClone(OLD_PACK), roads: { 'Replacement Rd': OLD_PACK.roads['Astona Cres'] }, gen: 'replacement' };
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const W = makeRoutesWorld(shared);
+  shared.db.set('north', structuredClone(OLD_PACK));
+  W.hook.onGetAll1 = () => { shared.db.set('north', structuredClone(REPLACEMENT)); }; // the replacement lands while the boot snapshot is being read
+  await W.init();
+  const rec = shared.db.get('north');
+  assert.equal(rec.gen, 'replacement', 'the replacement record stands untouched');
+  assert.deepEqual(rec.roads, REPLACEMENT.roads, 'the replacement geometry stands');
+  const row = shared.routes.find(p => p.id === 'north');
+  assert.equal(row.gen, '', 'the snapshot row keeps its own generation: the replacement generation is never labelled onto the old geometry');
+  assert.ok(!('Replacement Rd' in row.roads), 'the row does not carry the replacement geometry');
+  assert.equal(Object.keys(row.roads).length, Object.keys(OLD_PACK.roads).length, 'the row still carries the snapshot geometry');
+  const shared2 = { db: new Map(), slots: new Map(), routes: [] };
+  const W2 = makeRoutesWorld(shared2);
+  shared2.db.set('north', structuredClone(OLD_PACK));
+  shared2.slots.set('snowroute.v2.userpacks', JSON.stringify({ north: structuredClone(OLD_PACK) }));
+  W2.hook.onGetAll1 = () => { shared2.db.set('north', structuredClone(REPLACEMENT)); };
+  await W2.init();
+  const legacy2 = JSON.parse(shared2.slots.get('snowroute.v2.userpacks')).north;
+  assert.ok(!(typeof legacy2.gen === 'string' && legacy2.gen), 'the legacy copy gains no generation from a replaced store record');
+  assert.equal(shared2.db.get('north').gen, 'replacement', 'the replacement stands in the second world too');
+});

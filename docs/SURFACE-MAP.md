@@ -17,7 +17,10 @@ existed gain one at first launch through the creation
 mint itself - data untouched, two tabs converging on
 the first writer's generation - and a route whose
 deletion is still pending is skipped until that
-record resolves. No new screens, layout changes or
+record resolves. The gain is verified against the
+stored record first: a replacement landing during the
+launch read is never adopted onto the older copy.
+No new screens, layout changes or
 launch changes.
 
 Leftovers round (2026-12-31) - Beta 1.352 restores the

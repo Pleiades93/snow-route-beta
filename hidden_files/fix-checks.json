@@ -4,12 +4,12 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "512336c1bd5f917bd66a85a8193806327ba27ef782e6274562e13c530ef96e96",
+  "subset_sha256": "ce7baffebcd0a6827e04b2e86ecd0fd6c95bcf955433f63edaf227a9ecaffaf6",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "included": 2279
+   "included": 2280
   }
  },
  "checks": [
@@ -20412,6 +20412,15 @@
    "fix_id": "leftovers-storage-1353",
    "id": "leftovers-storage-backfill-anchor-adopt",
    "pattern": "if (cur && (cur === gen || !displace)) return; // a generation stands: it is adopted as-is",
+   "type": "grep_present"
+  },
+  {
+   "added": "2027-01-01",
+   "file": "parts/create-packs.js",
+   "fix": "Beta 1.353 (Codex P1 on PR #395): the backfill verifies the stored record still matches the boot snapshot's instance before it anchors, mirrors or applies a generation, so a replacement landing during the boot read is never adopted onto the snapshot geometry (suite R1.83).",
+   "fix_id": "leftovers-storage-1353",
+   "id": "leftovers-storage-backfill-verify-instance",
+   "pattern": "upCanonPack(id, { ...fresh, gen: '' }) !== upCanonPack(id, { ...ref, gen: '' })",
    "type": "grep_present"
   }
  ]
