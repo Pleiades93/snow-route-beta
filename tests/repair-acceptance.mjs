@@ -185,7 +185,7 @@ function makeRoutesWorld(shared = {}, opts = {}) {
           if (hook.onGetAll && hook.getAllCount === 2) { const h = hook.onGetAll; hook.onGetAll = null; h(); }
           if (hook.failGetAllAt === hook.getAllCount) return null; return snap; },
         add: r => db.has(r.id) ? UP_TX_FAILED : db.set(r.id, r),
-        put: r => db.set(r.id, r),
+        put: r => { if (hook.failGenPut && r && typeof r.gen === 'string' && r.gen) throw new Error('injected anchor failure'); return db.set(r.id, r); },
         delete: k => { const r = db.delete(k); if (hook.onStoreDelete) { const h = hook.onStoreDelete; hook.onStoreDelete = null; queueMicrotask(h); } return r; },
         get: k => { lastKey = k; const r = mode === 'readwrite' ? { result: db.get(k) } : db.get(k); hook.getDone = true; hook.getCount = (hook.getCount || 0) + 1;
           if (hook.onGet) { const h = hook.onGet; hook.onGet = null; h(); } if (hook.onGetN && hook.getCount === hook.onGetAt) { const h = hook.onGetN; hook.onGetN = null; h(); } return r; }
@@ -3386,7 +3386,7 @@ test('R1.82 both homes disagree: a gen-less legacy copy gains the store generati
 });
 
 test('R1.83 a replacement landing during the boot read is never adopted onto the snapshot: the backfill verifies the stored instance before applying a generation', async () => {
-  const REPLACEMENT = { ...structuredClone(OLD_PACK), roads: { 'Replacement Rd': OLD_PACK.roads['Astona Cres'] }, gen: 'replacement' };
+  const REPLACEMENT = { ...structuredClone(OLD_PACK), roads: { 'Replacement Rd': OLD_PACK.roads['Main St'] }, gen: 'replacement' };
   const shared = { db: new Map(), slots: new Map(), routes: [] };
   const W = makeRoutesWorld(shared);
   shared.db.set('north', structuredClone(OLD_PACK));
@@ -3484,4 +3484,22 @@ test('R1.87 two tabs booting one gen-less route concurrently converge on one gen
   assert.ok(typeof rec.gen === 'string' && rec.gen.length > 0, 'the store record gained a generation');
   const legacy = JSON.parse(shared.slots.get('snowroute.v2.userpacks')).north;
   assert.equal(legacy.gen, rec.gen, 'the legacy copy carries the adopted generation, not a losing candidate');
+});
+
+test('R1.88 a mirror that lands before a failed anchor is rolled back, leaving no half of the update standing', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const W = makeRoutesWorld(shared);
+  shared.db.set('north', structuredClone(OLD_PACK));
+  shared.slots.set('snowroute.v2.userpacks', JSON.stringify({ north: structuredClone(OLD_PACK) }));
+  W.hook.failKeys = new Set(['snowroute.v2.userpacks.migrated']); // the legacy copy stands for this boot
+  W.hook.failGenPut = true; // the anchor's generation write fails; the mirror (a local write) already landed
+  await W.init();
+  const legacy = JSON.parse(shared.slots.get('snowroute.v2.userpacks')).north;
+  assert.ok(!legacy.gen, 'the legacy copy is back to generation-less: the failed anchor took its mirror with it');
+  assert.ok(!shared.db.get('north').gen, 'the store record stayed generation-less');
+  W.hook.failGenPut = false;
+  await W.init();
+  const rec = shared.db.get('north');
+  assert.ok(rec.gen, 'a later healthy boot backfills the route');
+  assert.equal(JSON.parse(shared.slots.get('snowroute.v2.userpacks')).north.gen, rec.gen, 'and both homes carry the same generation');
 });

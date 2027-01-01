@@ -4,12 +4,12 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "39ae310c1d442e171674ae993113a01340a6ac51117de83d8e135f67f1965a47",
+  "subset_sha256": "a6fb602b14fd1b830c37d9fc936e15b1abfb79658a99152e934d4c3d607ea135",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "included": 2284
+   "included": 2285
   }
  },
  "checks": [
@@ -20435,10 +20435,19 @@
   {
    "added": "2027-01-01",
    "file": "parts/create-packs.js",
-   "fix": "Beta 1.353 (Codex P2 on PR #395, third review): a minted generation whose legacy mirror fails is not published to the cache or picker row for that boot, so the route stays writable exactly as on the parent build and the next boot retries (suite R1.85). Pattern re-pinned in the fourth review round: the mint arm now mirrors the candidate into the legacy copy BEFORE anchoring, so a failed mirror leaves nothing anchored either - the two-home update lands whole or not at all; R1.85's settled-load writability check (strengthened on Codex's own P1 against its first form) verifies the outcome.",
+   "fix": "Beta 1.353 (Codex P2 on PR #395, third review): a minted generation whose legacy mirror fails is not published to the cache or picker row for that boot, so the route stays writable exactly as on the parent build and the next boot retries (suite R1.85). Pattern re-pinned in the fourth review round: the mint arm now mirrors the candidate into the legacy copy BEFORE anchoring, so a failed mirror leaves nothing anchored either - the two-home update lands whole or not at all; R1.85's settled-load writability check (strengthened on Codex's own P1 against its first form) verifies the outcome. Pattern re-pinned again in the sixth review round: the mirror result is held in a variable so the anchor-failure rollback (sibling probe) can read it.",
    "fix_id": "leftovers-storage-1353",
    "id": "leftovers-storage-backfill-mirror-unpublished",
-   "pattern": "if (legacyRec && !mirrorGen(id, cand)) adopted = ''; // a legacy copy that could not take the generation keeps this boot unpublished: nothing anchors either",
+   "pattern": "if (legacyRec && !mirrored) adopted = '';",
+   "type": "grep_present"
+  },
+  {
+   "added": "2027-01-01",
+   "file": "parts/create-packs.js",
+   "fix": "Beta 1.353 (Codex P2 on PR #395, sixth review): when the anchor fails after the mirror landed, the mint arm restores the legacy copy's previous record, so no half of the two-home update stands (suite R1.88).",
+   "fix_id": "leftovers-storage-1353",
+   "id": "leftovers-storage-backfill-mirror-rollback",
+   "pattern": "packs[id] = legacyRec; if (!lsSet(USERPACKS_KEY, JSON.stringify(packs))) adopted = '';",
    "type": "grep_present"
   },
   {

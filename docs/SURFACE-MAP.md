@@ -26,7 +26,9 @@ route exactly as it was for that launch; the next
 launch retries. A route open on screen when the
 launch reaches it is left alone until a later launch.
 Two launches racing the same older route settle on
-the one generation both copies carry.
+the one generation both copies carry. If the update
+cannot land in both copies, it is taken back out of
+the one it reached.
 No new screens, layout changes or
 launch changes.
 

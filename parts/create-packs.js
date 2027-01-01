@@ -422,10 +422,13 @@ async function initUserPacks() { // migration + boot registration; never blocks 
       if (storeGen && legacyGen && storeGen !== legacyGen) adopted = (await upBackfillGen(id, legacyGen, true)) || ''; // the legacy copy is the surfaced instance: its generation wins a disagreement
       else if (legacyGen && !storeGen && storeRec) adopted = (await upBackfillGen(id, legacyGen, false)) || ''; // anchor the legacy generation into the store
       else if (storeGen && !legacyGen && legacyRec) adopted = mirrorGen(id, storeGen) ? storeGen : ''; // the store generation mirrors into the standing legacy copy; no new mint
-      else if (!storeGen && !legacyGen && storeRec) { const cand = newRouteGen(); // the creation mint itself: mirrored into a standing legacy copy first, anchored only once both homes can hold it
-        if (legacyRec && !mirrorGen(id, cand)) adopted = ''; // a legacy copy that could not take the generation keeps this boot unpublished: nothing anchors either
-        else { adopted = (await upBackfillGen(id, cand, false)) || ''; // a concurrent boot may have won the anchor: the legacy copy is then reconciled to the adopted generation
-          if (adopted && legacyRec) { const nowLegacy = readUserPacks(); const nl = (nowLegacy && Object.prototype.hasOwnProperty.call(nowLegacy, id)) ? nowLegacy[id] : null;
+      else if (!storeGen && !legacyGen && storeRec) { const cand = newRouteGen(); // the creation mint itself, mirrored into the legacy copy before anchoring
+        const mirrored = legacyRec ? mirrorGen(id, cand) : false; // a legacy copy that cannot take the generation leaves nothing anchored either
+        if (legacyRec && !mirrored) adopted = '';
+        else { adopted = (await upBackfillGen(id, cand, false)) || ''; // a concurrent boot may have won: reconcile the legacy copy to the adopted generation
+          if (!adopted && mirrored) { const packs = readUserPacks(); if (packs) { packs[id] = legacyRec; if (!lsSet(USERPACKS_KEY, JSON.stringify(packs))) adopted = '';
+            } } // the anchor failed after the mirror landed: restore the legacy copy
+          else if (adopted && legacyRec) { const nowLegacy = readUserPacks(); const nl = (nowLegacy && Object.prototype.hasOwnProperty.call(nowLegacy, id)) ? nowLegacy[id] : null;
             if (nl && typeof nl === 'object' && nl.gen !== adopted && !mirrorGen(id, adopted)) adopted = ''; } } }
       else adopted = storeGen || legacyGen; // a single home already carrying a generation, or agreeing homes: nothing to write
       if (!adopted) continue; // a failed write leaves the route generation-less for this boot: today's behaviour, retried next boot
