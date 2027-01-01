@@ -29,7 +29,9 @@ Two launches racing the same older route settle on
 the one generation both copies carry. If the update
 cannot land in both copies, it is taken back out of
 the one it reached - and only out of the entry that
-launch itself wrote.
+launch itself wrote. A route replaced by a newer
+one during that first pass is never given the older
+route's generation.
 No new screens, layout changes or
 launch changes.
 

@@ -62934,6 +62934,306 @@
     "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
    },
    "issued": "2027-01-01 leftovers-storage-1353"
+  },
+  {
+   "id": "leftovers-storage-c13",
+   "kind": "app",
+   "anchors": {
+    "functions": [
+     "retiredHas",
+     "retiredNote",
+     "migrateRetiredKeys",
+     "upBackfillGen",
+     "instTombNote",
+     "settlePendConflict",
+     "WHATSNEW"
+    ],
+    "elements": [],
+    "guards": []
+   },
+   "changed": [
+    "parts/app5.js",
+    "parts/create-packs.js",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "id": "caller:instTombNote:parts/app5.js:deleteRouteFlow",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - instTombNote() is called from deleteRouteFlow in parts/app5.js",
+     "status": "covered",
+     "note": "deleteRouteFlow's retirement step archives the rotated generation through retiredNote into the per-route record. The deletion family R1.37-R1.72 covers the flow end to end; R1.73 and R1.77 pin the record the archive lands in, including the generation-less class."
+    },
+    {
+     "id": "caller:instTombNote:parts/app5.js:retireReplaced",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - instTombNote() is called from retireReplaced in parts/app5.js",
+     "status": "covered",
+     "note": "retireReplaced retires the removed generation through the same shared note. R1.53, R1.70-R1.72 cover the replaced arms; the generation-less retain shape is unchanged and R1.72 still fences it."
+    },
+    {
+     "id": "caller:instTombNote:parts/create-packs.js:finishPendingDeletion",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - instTombNote() is called from finishPendingDeletion in parts/create-packs.js",
+     "status": "covered",
+     "note": "Reconciliation's retirement now archives through the record. R1.42 (idempotent recovery), R1.44 (last-word recheck) and R1.46 (verified retirement before the clear) cover this caller; R1.41's completion arms pin the rotation it finishes."
+    },
+    {
+     "id": "caller:instTombNote:parts/create-packs.js:initUserPacks",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - instTombNote() is called from initUserPacks in parts/create-packs.js",
+     "status": "covered",
+     "note": "The reconciliation retire-only arm (a replacement stands, wipe nothing) calls instTombNote inside initUserPacks. R1.46, R1.47 and R1.49 cover the arm's judgements against both homes."
+    },
+    {
+     "id": "caller:migrateRetiredKeys:parts/create-packs.js:initUserPacks",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - migrateRetiredKeys() is called from initUserPacks in parts/create-packs.js",
+     "status": "covered",
+     "note": "The boot fold runs before the witness and deletion reconciliation read the records. R1.74 stages the seeded old layout, R1.75 the failed fold, R1.76 the late scattered key an older build writes."
+    },
+    {
+     "id": "caller:retiredHas:parts/app5.js:deleteRoute",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - retiredHas() is called from deleteRoute in parts/app5.js",
+     "status": "covered",
+     "note": "Both finalize checks in deleteRoute now read the fence through retiredHas (record, then the scattered fallback). R1.37 (unverified marker keeps the record), R1.45 and R1.53 cover the checks' outcomes."
+    },
+    {
+     "id": "caller:retiredHas:parts/create-packs.js:activeInstanceStale",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - retiredHas() is called from activeInstanceStale in parts/create-packs.js",
+     "status": "covered",
+     "note": "The session fence reads retiredHas. R1.36 (double recreation), R1.73, R1.74, R1.76 and R1.77 pin a stale session for every retired generation, before and after the fold."
+    },
+    {
+     "id": "caller:retiredHas:parts/create-packs.js:finishPendingDeletion",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - retiredHas() is called from finishPendingDeletion in parts/create-packs.js",
+     "status": "covered",
+     "note": "The pending record clears only when the retirement verifies through retiredHas or the tombstone. R1.42 and R1.46 cover the clear gate; R1.41 arm 2 pins the unverifiable-marker retention."
+    },
+    {
+     "id": "caller:retiredHas:parts/create-packs.js:initUserPacks",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - retiredHas() is called from initUserPacks in parts/create-packs.js",
+     "status": "covered",
+     "note": "Reconciliation's clear beside a replacement judges the retirement through retiredHas. R1.46 and R1.49 cover it; R1.49 gained the record-side not-retired assertion in this round."
+    },
+    {
+     "id": "caller:retiredHas:parts/create-packs.js:settlePendConflict",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - retiredHas() is called from settlePendConflict in parts/create-packs.js",
+     "status": "covered",
+     "note": "The settlement's kept judgement reads retiredHas. R1.45 (preserved fence lets the deletion proceed) and R1.52 (refused settlement retires nothing) cover both outcomes."
+    },
+    {
+     "id": "caller:retiredNote:parts/create-packs.js:instTombNote",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - retiredNote() is called from instTombNote in parts/create-packs.js",
+     "status": "covered",
+     "note": "The rotation archive and its fallback are the same verified record write now. R1.41 was re-armed for the moved failure surface: a failed record write fences through the pending record; a failed tombstone write defers the rotation. R1.73 and R1.77 pin where the archive lands."
+    },
+    {
+     "id": "caller:retiredNote:parts/create-packs.js:migrateRetiredKeys",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - retiredNote() is called from migrateRetiredKeys in parts/create-packs.js",
+     "status": "covered",
+     "note": "The fold writes each scattered generation through retiredNote and deletes the key only after the verified fold of its whole route. R1.74 covers the fold; R1.75 the failed write leaving every key standing."
+    },
+    {
+     "id": "caller:retiredNote:parts/create-packs.js:settlePendConflict",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - retiredNote() is called from settlePendConflict in parts/create-packs.js",
+     "status": "covered",
+     "note": "The settlement's preserve is retiredNote's verified write or the settlement aborts. R1.45's second arm injects the record-key failure and the deletion refuses; R1.52 pins the clean settlement retiring into the record."
+    },
+    {
+     "id": "caller:settlePendConflict:parts/app5.js:deleteRoute",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - settlePendConflict() is called from deleteRoute in parts/app5.js",
+     "status": "covered",
+     "note": "The deferred path's caller is unchanged; only the settlement's preserve write moved into the record. R1.45, R1.49 and R1.52 cover the deferred deletion's outcomes."
+    },
+    {
+     "id": "caller:upBackfillGen:parts/create-packs.js:initUserPacks",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - upBackfillGen() is called from initUserPacks in parts/create-packs.js",
+     "status": "covered",
+     "note": "All three of the backfill block's anchor call sites (disagreement, legacy-anchor, mint) sit in initUserPacks; the scanner's earlier legacyRec attribution for the mint arm merged into this row after the verification block landed. R1.81 pins first-writer-wins adoption at the anchor itself; R1.82 pins the legacy generation winning the store; R1.78 and R1.79 cover the mint arm; R1.83 pins the snapshot verification ahead of every arm."
+    }
+   ],
+   "files": {
+    "parts/app1.js": "ef738e031be7b6a45e534b033bc80d00bada115f33c77d3b9664d656f92c60bf",
+    "parts/app2.js": "77ad77b1bbdf142d9ff8413927e53f0afa0118d748a469bf56362baafc0346d2",
+    "parts/app3.js": "2bae91d2ed91183834f92bbaba6d0a31561f9a456c360ee6f748aca9f40748c5",
+    "parts/app4.js": "6d642ccbec6109885ffb68b17845c3e8e49413ef171dfe7c48f148fff2223ba1",
+    "parts/app5.js": "d638c61b8c500a6491c038f29616aedd606c8d038b548a077bb925e3b90c2a81",
+    "parts/brand-snow.js": "d7dcfb02c2c72c64cfcf85b1d49b0acd52a9a98f8ac956d4faa5969527cbc42e",
+    "parts/create-cache.js": "8d0e79fe4756db53410a9e1ba75e3a95265630b2a0c919b41fa1f5ec905e5f23",
+    "parts/create-citydata.js": "b674f7b1b2066d46ac79cdf20658d5ba71ec4b5e0616f0ef92853486080248e1",
+    "parts/create-fetch.js": "74f049d7f8163aad48c7c4fc0e3e7112fddfa7be827b038a9a6ececf4a1203be",
+    "parts/create-packs.js": "894d007241bd0113a9efa802bcc90f03d419c4674d5abf274528909988b1d8f9",
+    "parts/create-pick.js": "743de2b6f89613fdf49340cee6bd94e428a1a96abde3fa7e0b46f996f704b935",
+    "parts/create-save.js": "fa9625bfbaadde5086b8f7d3674cf893254f5d7fe2f87b156d7666493a64e12f",
+    "parts/data.js": "5dacad451e9a92b127cfa7a9c77c757edb0b8e6fe6e2f1150c08f08701a5016a",
+    "parts/engine.js": "34b83cf2e246ea353c1d0c68ccbc380bf8a3d5ddbc6398f75d86350445f823c4",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "ceaf9f5244dbd757a4053acd0b4f74c1944474f0d765148acc755c89fbdc4617",
+    "parts/head.html": "6392483386a89e498009fbd9f1574e80bf02eaf3e21d7ed51d393a6ea1c798b2",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2027-01-01 leftovers-storage-1353"
+  },
+  {
+   "id": "leftovers-storage-c14",
+   "kind": "app",
+   "anchors": {
+    "functions": [
+     "retiredHas",
+     "retiredNote",
+     "migrateRetiredKeys",
+     "upBackfillGen",
+     "instTombNote",
+     "settlePendConflict",
+     "WHATSNEW"
+    ],
+    "elements": [],
+    "guards": []
+   },
+   "changed": [
+    "parts/app5.js",
+    "parts/create-packs.js",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "id": "caller:instTombNote:parts/app5.js:deleteRouteFlow",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - instTombNote() is called from deleteRouteFlow in parts/app5.js",
+     "status": "covered",
+     "note": "deleteRouteFlow's retirement step archives the rotated generation through retiredNote into the per-route record. The deletion family R1.37-R1.72 covers the flow end to end; R1.73 and R1.77 pin the record the archive lands in, including the generation-less class."
+    },
+    {
+     "id": "caller:instTombNote:parts/app5.js:retireReplaced",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - instTombNote() is called from retireReplaced in parts/app5.js",
+     "status": "covered",
+     "note": "retireReplaced retires the removed generation through the same shared note. R1.53, R1.70-R1.72 cover the replaced arms; the generation-less retain shape is unchanged and R1.72 still fences it."
+    },
+    {
+     "id": "caller:instTombNote:parts/create-packs.js:finishPendingDeletion",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - instTombNote() is called from finishPendingDeletion in parts/create-packs.js",
+     "status": "covered",
+     "note": "Reconciliation's retirement now archives through the record. R1.42 (idempotent recovery), R1.44 (last-word recheck) and R1.46 (verified retirement before the clear) cover this caller; R1.41's completion arms pin the rotation it finishes."
+    },
+    {
+     "id": "caller:instTombNote:parts/create-packs.js:initUserPacks",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - instTombNote() is called from initUserPacks in parts/create-packs.js",
+     "status": "covered",
+     "note": "The reconciliation retire-only arm (a replacement stands, wipe nothing) calls instTombNote inside initUserPacks. R1.46, R1.47 and R1.49 cover the arm's judgements against both homes."
+    },
+    {
+     "id": "caller:migrateRetiredKeys:parts/create-packs.js:initUserPacks",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - migrateRetiredKeys() is called from initUserPacks in parts/create-packs.js",
+     "status": "covered",
+     "note": "The boot fold runs before the witness and deletion reconciliation read the records. R1.74 stages the seeded old layout, R1.75 the failed fold, R1.76 the late scattered key an older build writes."
+    },
+    {
+     "id": "caller:retiredHas:parts/app5.js:deleteRoute",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - retiredHas() is called from deleteRoute in parts/app5.js",
+     "status": "covered",
+     "note": "Both finalize checks in deleteRoute now read the fence through retiredHas (record, then the scattered fallback). R1.37 (unverified marker keeps the record), R1.45 and R1.53 cover the checks' outcomes."
+    },
+    {
+     "id": "caller:retiredHas:parts/create-packs.js:activeInstanceStale",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - retiredHas() is called from activeInstanceStale in parts/create-packs.js",
+     "status": "covered",
+     "note": "The session fence reads retiredHas. R1.36 (double recreation), R1.73, R1.74, R1.76 and R1.77 pin a stale session for every retired generation, before and after the fold."
+    },
+    {
+     "id": "caller:retiredHas:parts/create-packs.js:finishPendingDeletion",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - retiredHas() is called from finishPendingDeletion in parts/create-packs.js",
+     "status": "covered",
+     "note": "The pending record clears only when the retirement verifies through retiredHas or the tombstone. R1.42 and R1.46 cover the clear gate; R1.41 arm 2 pins the unverifiable-marker retention."
+    },
+    {
+     "id": "caller:retiredHas:parts/create-packs.js:initUserPacks",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - retiredHas() is called from initUserPacks in parts/create-packs.js",
+     "status": "covered",
+     "note": "Reconciliation's clear beside a replacement judges the retirement through retiredHas. R1.46 and R1.49 cover it; R1.49 gained the record-side not-retired assertion in this round."
+    },
+    {
+     "id": "caller:retiredHas:parts/create-packs.js:settlePendConflict",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - retiredHas() is called from settlePendConflict in parts/create-packs.js",
+     "status": "covered",
+     "note": "The settlement's kept judgement reads retiredHas. R1.45 (preserved fence lets the deletion proceed) and R1.52 (refused settlement retires nothing) cover both outcomes."
+    },
+    {
+     "id": "caller:retiredNote:parts/create-packs.js:instTombNote",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - retiredNote() is called from instTombNote in parts/create-packs.js",
+     "status": "covered",
+     "note": "The rotation archive and its fallback are the same verified record write now. R1.41 was re-armed for the moved failure surface: a failed record write fences through the pending record; a failed tombstone write defers the rotation. R1.73 and R1.77 pin where the archive lands."
+    },
+    {
+     "id": "caller:retiredNote:parts/create-packs.js:migrateRetiredKeys",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - retiredNote() is called from migrateRetiredKeys in parts/create-packs.js",
+     "status": "covered",
+     "note": "The fold writes each scattered generation through retiredNote and deletes the key only after the verified fold of its whole route. R1.74 covers the fold; R1.75 the failed write leaving every key standing."
+    },
+    {
+     "id": "caller:retiredNote:parts/create-packs.js:settlePendConflict",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - retiredNote() is called from settlePendConflict in parts/create-packs.js",
+     "status": "covered",
+     "note": "The settlement's preserve is retiredNote's verified write or the settlement aborts. R1.45's second arm injects the record-key failure and the deletion refuses; R1.52 pins the clean settlement retiring into the record."
+    },
+    {
+     "id": "caller:settlePendConflict:parts/app5.js:deleteRoute",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - settlePendConflict() is called from deleteRoute in parts/app5.js",
+     "status": "covered",
+     "note": "The deferred path's caller is unchanged; only the settlement's preserve write moved into the record. R1.45, R1.49 and R1.52 cover the deferred deletion's outcomes."
+    },
+    {
+     "id": "caller:upBackfillGen:parts/create-packs.js:initUserPacks",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - upBackfillGen() is called from initUserPacks in parts/create-packs.js",
+     "status": "covered",
+     "note": "All three of the backfill block's anchor call sites (disagreement, legacy-anchor, mint) sit in initUserPacks; the scanner's earlier legacyRec attribution for the mint arm merged into this row after the verification block landed. R1.81 pins first-writer-wins adoption at the anchor itself; R1.82 pins the legacy generation winning the store; R1.78 and R1.79 cover the mint arm; R1.83 pins the snapshot verification ahead of every arm."
+    }
+   ],
+   "files": {
+    "parts/app1.js": "ef738e031be7b6a45e534b033bc80d00bada115f33c77d3b9664d656f92c60bf",
+    "parts/app2.js": "77ad77b1bbdf142d9ff8413927e53f0afa0118d748a469bf56362baafc0346d2",
+    "parts/app3.js": "2bae91d2ed91183834f92bbaba6d0a31561f9a456c360ee6f748aca9f40748c5",
+    "parts/app4.js": "6d642ccbec6109885ffb68b17845c3e8e49413ef171dfe7c48f148fff2223ba1",
+    "parts/app5.js": "d638c61b8c500a6491c038f29616aedd606c8d038b548a077bb925e3b90c2a81",
+    "parts/brand-snow.js": "d7dcfb02c2c72c64cfcf85b1d49b0acd52a9a98f8ac956d4faa5969527cbc42e",
+    "parts/create-cache.js": "8d0e79fe4756db53410a9e1ba75e3a95265630b2a0c919b41fa1f5ec905e5f23",
+    "parts/create-citydata.js": "b674f7b1b2066d46ac79cdf20658d5ba71ec4b5e0616f0ef92853486080248e1",
+    "parts/create-fetch.js": "74f049d7f8163aad48c7c4fc0e3e7112fddfa7be827b038a9a6ececf4a1203be",
+    "parts/create-packs.js": "6dcf63c7eb21a882c071c4bf51d4b85d8c7a79a977286105fd0b57c198135aed",
+    "parts/create-pick.js": "743de2b6f89613fdf49340cee6bd94e428a1a96abde3fa7e0b46f996f704b935",
+    "parts/create-save.js": "fa9625bfbaadde5086b8f7d3674cf893254f5d7fe2f87b156d7666493a64e12f",
+    "parts/data.js": "5dacad451e9a92b127cfa7a9c77c757edb0b8e6fe6e2f1150c08f08701a5016a",
+    "parts/engine.js": "34b83cf2e246ea353c1d0c68ccbc380bf8a3d5ddbc6398f75d86350445f823c4",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "ceaf9f5244dbd757a4053acd0b4f74c1944474f0d765148acc755c89fbdc4617",
+    "parts/head.html": "6392483386a89e498009fbd9f1574e80bf02eaf3e21d7ed51d393a6ea1c798b2",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2027-01-01 leftovers-storage-1353"
   }
  ]
 }

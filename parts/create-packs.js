@@ -390,12 +390,13 @@ async function initUserPacks() { // migration + boot registration; never blocks 
   migrateRetiredKeys(); // the retired generations fold into one record per route before any judgement reads them this boot
   if (stored) { // generation backfill: after the drain, before the witness reads - a legacy route gains the creation mint, its data untouched
     const freshLegacy = readUserPacks();
-    /** @param {string} mid @param {string} gen @returns {boolean} */
-    const mirrorGen = (mid, gen) => { // the standing legacy copy gains the adopted generation, read back before it counts
+    /** @param {string} mid @param {string} gen @param {any} expect @returns {boolean} */
+    const mirrorGen = (mid, gen, expect) => { // the standing legacy copy gains the adopted generation, read back before it counts
       const all = readUserPacks();
       if (!all || !Object.prototype.hasOwnProperty.call(all, mid)) return false;
       const rec = all[mid];
       if (!rec || typeof rec !== 'object') return false;
+      if (expect && upCanonPack(mid, { ...rec, gen: '' }) !== upCanonPack(mid, { ...expect, gen: '' })) return false; // a replaced entry is never stamped with this instance's generation
       all[mid] = { ...rec, gen };
       if (!lsSet(USERPACKS_KEY, JSON.stringify(all))) return false;
       const back = readUserPacks();
@@ -421,16 +422,16 @@ async function initUserPacks() { // migration + boot registration; never blocks 
       let adopted = '';
       if (storeGen && legacyGen && storeGen !== legacyGen) adopted = (await upBackfillGen(id, legacyGen, true)) || ''; // the legacy copy is the surfaced instance: its generation wins a disagreement
       else if (legacyGen && !storeGen && storeRec) adopted = (await upBackfillGen(id, legacyGen, false)) || ''; // anchor the legacy generation into the store
-      else if (storeGen && !legacyGen && legacyRec) adopted = mirrorGen(id, storeGen) ? storeGen : ''; // the store generation mirrors into the standing legacy copy; no new mint
+      else if (storeGen && !legacyGen && legacyRec) adopted = mirrorGen(id, storeGen, legacyRec) ? storeGen : ''; // the store generation mirrors into the standing legacy copy; no new mint
       else if (!storeGen && !legacyGen && storeRec) { const cand = newRouteGen(); // the creation mint itself, mirrored into the legacy copy before anchoring
-        const mirrored = legacyRec ? mirrorGen(id, cand) : false; // a legacy copy that cannot take the generation leaves nothing anchored either
+        const mirrored = legacyRec ? mirrorGen(id, cand, legacyRec) : false; // a legacy copy that cannot take the generation leaves nothing anchored either
         if (legacyRec && !mirrored) adopted = '';
         else { adopted = (await upBackfillGen(id, cand, false)) || ''; // a concurrent boot may have won: reconcile the legacy copy to the adopted generation
           if (!adopted && mirrored) { const packs = readUserPacks(); const cur = packs ? packs[id] : null; // roll back only the entry this boot mirrored: a concurrent replacement is preserved
             if (packs && cur && typeof cur === 'object' && cur.gen === cand && upCanonPack(id, { ...cur, gen: '' }) === upCanonPack(id, { ...legacyRec, gen: '' })) { packs[id] = legacyRec;
               if (!lsSet(USERPACKS_KEY, JSON.stringify(packs))) adopted = ''; } } // the anchor failed after the mirror landed: restore the legacy copy
           else if (adopted && legacyRec) { const nowLegacy = readUserPacks(); const nl = (nowLegacy && Object.prototype.hasOwnProperty.call(nowLegacy, id)) ? nowLegacy[id] : null;
-            if (nl && typeof nl === 'object' && nl.gen !== adopted && !mirrorGen(id, adopted)) adopted = ''; } } }
+            if (nl && typeof nl === 'object' && nl.gen !== adopted && !mirrorGen(id, adopted, legacyRec)) adopted = ''; } } }
       else adopted = storeGen || legacyGen; // a single home already carrying a generation, or agreeing homes: nothing to write
       if (!adopted) continue; // a failed write leaves the route generation-less for this boot: today's behaviour, retried next boot
       const cachePack = userPackCache[id];

@@ -4,12 +4,12 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "07c3bac513541ac64125c58ed102f57fac9e6d012ac7d5ca0095542dc4633837",
+  "subset_sha256": "40bebb2abb828ec0e679fbd38cc2b6cec1611a4e83917c870822a6b506004a05",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "included": 2285
+   "included": 2286
   }
  },
  "checks": [
@@ -20465,7 +20465,16 @@
    "fix": "Beta 1.353 (Codex P2 on PR #395, fifth review): when a concurrent boot wins the anchor, the mint arm reconciles the legacy copy to the adopted generation, so the two homes never stand with different generations for one route (suite R1.87).",
    "fix_id": "leftovers-storage-1353",
    "id": "leftovers-storage-backfill-reconcile-winner",
-   "pattern": "if (nl && typeof nl === 'object' && nl.gen !== adopted && !mirrorGen(id, adopted)) adopted = '';",
+   "pattern": "if (nl && typeof nl === 'object' && nl.gen !== adopted && !mirrorGen(id, adopted, legacyRec)) adopted = '';",
+   "type": "grep_present"
+  },
+  {
+   "added": "2027-01-01",
+   "file": "parts/create-packs.js",
+   "fix": "Beta 1.353 (Codex P1 on PR #395, eighth review): mirrorGen takes the instance it judged and refuses to stamp a generation onto a legacy entry whose content no longer matches it, at every call site - the store-mirror arm, the mint mirror, and the reconcile-back - so a replacement landing mid-backfill is never given the old instance's generation (suite R1.90).",
+   "fix_id": "leftovers-storage-1353",
+   "id": "leftovers-storage-backfill-mirror-instance-guard",
+   "pattern": "if (expect && upCanonPack(mid, { ...rec, gen: '' }) !== upCanonPack(mid, { ...expect, gen: '' })) return false;",
    "type": "grep_present"
   }
  ]

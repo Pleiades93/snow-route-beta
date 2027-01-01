@@ -3521,3 +3521,20 @@ test('R1.89 the mirror rollback never overwrites a legacy replacement that lande
   assert.equal(legacy.name, NEW_PACK.name, 'with its own definition');
   assert.ok(!shared.db.get('north').gen, 'the store record stayed generation-less: the anchor still failed');
 });
+
+test('R1.90 the reconcile-back never stamps the adopted generation onto a legacy replacement', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const W = makeRoutesWorld(shared);
+  shared.db.set('north', structuredClone(OLD_PACK));
+  shared.slots.set('snowroute.v2.userpacks', JSON.stringify({ north: structuredClone(OLD_PACK) }));
+  W.hook.failKeys = new Set(['snowroute.v2.userpacks.migrated']); // the legacy copy stands for this boot
+  W.hook.onGetN = () => { // the replacement lands inside the anchor's read, after the mirror
+    shared.slots.set('snowroute.v2.userpacks', JSON.stringify({ north: structuredClone(NEW_PACK) }));
+  };
+  W.hook.onGetAt = 2; // the anchor transaction's read (the verification read is the first)
+  await W.init();
+  const legacy = JSON.parse(shared.slots.get('snowroute.v2.userpacks')).north;
+  assert.equal(legacy.name, NEW_PACK.name, 'the replacement keeps its own definition');
+  assert.ok(!legacy.gen, 'and never gains the old instance generation');
+  assert.ok(typeof shared.db.get('north').gen === 'string' && shared.db.get('north').gen.length > 0, 'the anchor itself still landed for the stored instance');
+});
