@@ -35,7 +35,8 @@ route's generation. A route opened during that
 first pass keeps working: it takes the new
 generation as its own. An update that landed in one
 copy is never taken back out of the other on a
-guessed failure.
+guessed failure. A generation is only ever written
+onto the route it was verified on.
 No new screens, layout changes or
 launch changes.
 

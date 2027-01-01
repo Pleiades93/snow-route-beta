@@ -425,7 +425,9 @@ async function initUserPacks() { // migration + boot registration; never blocks 
       let adopted = '';
       if (storeGen && legacyGen && storeGen !== legacyGen) adopted = (await upBackfillGen(id, legacyGen, true, storeRec)) || ''; // the legacy copy is the surfaced instance: its generation wins a disagreement
       else if (legacyGen && !storeGen && storeRec) adopted = (await upBackfillGen(id, legacyGen, false, storeRec)) || ''; // anchor the legacy generation into the store
-      else if (storeGen && !legacyGen && legacyRec) adopted = mirrorGen(id, storeGen, legacyRec) ? storeGen : ''; // the store generation mirrors into the standing legacy copy; no new mint
+      else if (storeGen && !legacyGen && legacyRec) { const now = await upGet(id); // the snapshot's generation is published only while the stored instance still stands
+        adopted = (now && now !== UP_READ_FAILED && typeof now === 'object' && now.gen === storeGen && upCanonPack(id, { ...now, gen: '' }) === upCanonPack(id, { ...storeRec, gen: '' })
+          && mirrorGen(id, storeGen, legacyRec)) ? storeGen : ''; }
       else if (!storeGen && !legacyGen && storeRec) { const cand = newRouteGen(); // the creation mint itself, mirrored into the legacy copy before anchoring
         const mirrored = legacyRec ? mirrorGen(id, cand, legacyRec) : false; // a legacy copy that cannot take the generation leaves nothing anchored either
         if (legacyRec && !mirrored) adopted = '';

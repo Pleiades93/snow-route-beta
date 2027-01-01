@@ -4,12 +4,12 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "2bf5061cd2b802d1c2cfc548ddf0c98c529b02b95b191aa2a878f3c642eaad8d",
+  "subset_sha256": "b10c8df276ebde7a94dad2b6a19d6628ee91dd2ea33798fbdb5a3cca15540398",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "included": 2289
+   "included": 2290
   }
  },
  "checks": [
@@ -20502,6 +20502,15 @@
    "fix_id": "leftovers-storage-1353",
    "id": "leftovers-storage-anchor-landed-reconcile",
    "pattern": "if (ng && upCanonPack(id, { ...now, gen: '' }) === upCanonPack(id, { ...storeRec, gen: '' })) adopted = ng;",
+   "type": "grep_present"
+  },
+  {
+   "added": "2027-01-01",
+   "file": "parts/create-packs.js",
+   "fix": "Beta 1.353 (Codex P1 on PR #395, eleventh review): the mirror-only arm re-reads the store and publishes the snapshot generation only while the stored instance and its generation still stand, so a replacement landing during the verification read is never mirrored over (suite R1.94).",
+   "fix_id": "leftovers-storage-1353",
+   "id": "leftovers-storage-mirror-arm-revalidate",
+   "pattern": "now.gen === storeGen && upCanonPack(id, { ...now, gen: '' }) === upCanonPack(id, { ...storeRec, gen: '' })",
    "type": "grep_present"
   }
  ]

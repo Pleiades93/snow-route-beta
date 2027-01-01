@@ -3589,3 +3589,21 @@ test('R1.93 an anchor whose commit lands but whose read-back fails keeps its mir
   assert.ok(W.getActive(), 'the route loads');
   assert.equal(W.stale(), false, 'and the loaded session is writable');
 });
+
+test('R1.94 the mirror-only arm revalidates the stored instance before publishing the snapshot generation', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const W = makeRoutesWorld(shared);
+  shared.db.set('north', { ...structuredClone(OLD_PACK), gen: 'snap-gen' });
+  shared.routes.push({ ...structuredClone(OLD_PACK), gen: 'snap-gen' });
+  shared.slots.set('snowroute.v2.userpacks', JSON.stringify({ north: structuredClone(OLD_PACK) }));
+  W.hook.failKeys = new Set(['snowroute.v2.userpacks.migrated']); // the legacy copy stands for this boot
+  W.hook.onGetN = () => { // the replacement lands inside the verification read: that read still returns the snapshot record
+    shared.db.set('north', { ...structuredClone(NEW_PACK), gen: 'replacement' });
+  };
+  W.hook.onGetAt = 1;
+  await W.init();
+  const legacy = JSON.parse(shared.slots.get('snowroute.v2.userpacks')).north;
+  assert.ok(!legacy.gen, 'the legacy copy is never stamped with the snapshot generation');
+  const rec = shared.db.get('north');
+  assert.equal(rec.gen, 'replacement', 'the replacement itself stands untouched');
+});
