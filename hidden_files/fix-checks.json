@@ -4,12 +4,12 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "5beae103aeb18c12bdcb13b2ba9e84422ab35daa09e4c2a82be4b0df6f774840",
+  "subset_sha256": "0461aa471a0914d34cf7c93c0423cceecda0d12d47f69a82e8531f9aa7fa33cb",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "included": 2282
+   "included": 2283
   }
  },
  "checks": [
@@ -20435,10 +20435,19 @@
   {
    "added": "2027-01-01",
    "file": "parts/create-packs.js",
-   "fix": "Beta 1.353 (Codex P2 on PR #395, third review): a minted generation whose legacy mirror fails is not published to the cache or picker row for that boot, so the route stays writable exactly as on the parent build and the next boot retries (suite R1.85).",
+   "fix": "Beta 1.353 (Codex P2 on PR #395, third review): a minted generation whose legacy mirror fails is not published to the cache or picker row for that boot, so the route stays writable exactly as on the parent build and the next boot retries (suite R1.85). Pattern re-pinned in the fourth review round: the mint arm now mirrors the candidate into the legacy copy BEFORE anchoring, so a failed mirror leaves nothing anchored either - the two-home update lands whole or not at all; R1.85's settled-load writability check (strengthened on Codex's own P1 against its first form) verifies the outcome.",
    "fix_id": "leftovers-storage-1353",
    "id": "leftovers-storage-backfill-mirror-unpublished",
-   "pattern": "if (adopted && legacyRec && !mirrorGen(id, adopted)) adopted = '';",
+   "pattern": "if (legacyRec && !mirrorGen(id, cand)) adopted = ''; // a legacy copy that could not take the generation keeps this boot unpublished: nothing anchors either",
+   "type": "grep_present"
+  },
+  {
+   "added": "2027-01-01",
+   "file": "parts/create-packs.js",
+   "fix": "Beta 1.353 (Codex P1 on PR #395, fourth review): the backfill defers any route this tab has loaded - a live session keeps the identity it loaded under, and the route backfills on a later boot with no session live (suite R1.86).",
+   "fix_id": "leftovers-storage-1353",
+   "id": "leftovers-storage-backfill-session-defer",
+   "pattern": "if (routeLoaded && activeRoute && activeRoute.id === id) continue;",
    "type": "grep_present"
   }
  ]

@@ -23,7 +23,8 @@ launch read is never adopted onto the older copy, and
 two copies holding different routes never share one.
 A copy that cannot take the new generation keeps the
 route exactly as it was for that launch; the next
-launch retries.
+launch retries. A route open on screen when the
+launch reaches it is left alone until a later launch.
 No new screens, layout changes or
 launch changes.
 

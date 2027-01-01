@@ -3439,11 +3439,34 @@ test('R1.85 a legacy mirror that fails keeps the minted generation unpublished f
   W.hook.failKeys = new Set(['snowroute.v2.userpacks.migrated', 'snowroute.v2.userpacks']); // the legacy writes are refused; IndexedDB still works
   await W.init();
   const rec = shared.db.get('north');
-  assert.ok(typeof rec.gen === 'string' && rec.gen.length > 0, 'the anchor still lands in the store');
+  assert.ok(!(typeof rec.gen === 'string' && rec.gen), 'the store record gains no generation either: the two-home update lands whole or not at all');
   const row = shared.routes.find(p => p.id === 'north');
   assert.equal(row.gen, '', 'the row is not labelled with a generation the legacy copy could not take');
-  W.load('north');
+  await W.load('north');
+  await W.refresh();
+  await W.load('north');
+  assert.ok(W.getActive(), 'the route is active after the settled load');
   assert.equal(W.stale(), false, 'the loaded route stays writable, as on the parent build');
   const legacy = JSON.parse(shared.slots.get('snowroute.v2.userpacks')).north;
   assert.ok(!(typeof legacy.gen === 'string' && legacy.gen), 'the legacy copy stands generation-less this boot');
+});
+
+test('R1.86 a route loaded before the backfill reaches it keeps its session: the backfill defers to a later boot', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const W = makeRoutesWorld(shared);
+  shared.db.set('north', structuredClone(OLD_PACK));
+  shared.slots.set(DELPEND_KEY, JSON.stringify({ gen: '', op: 'op-hold', at: 1 })); // the first boot is reconciliation's: the backfill skips, the route stays generation-less
+  await W.init();
+  assert.ok(!(typeof shared.db.get('north').gen === 'string' && shared.db.get('north').gen), 'the route is still generation-less after the held boot');
+  await W.load('north');
+  await W.refresh();
+  await W.load('north');
+  assert.ok(W.getActive(), 'the route is active');
+  assert.equal(W.stale(), false, 'the loaded session is writable before the second boot');
+  await W.init(); // the backfill reaches the route while its session is live
+  assert.equal(W.stale(), false, 'the live session is never staled by its own backfill');
+  assert.ok(!(typeof shared.db.get('north').gen === 'string' && shared.db.get('north').gen), 'no generation is minted under the live session');
+  W.setActive(null, false);
+  await W.init();
+  assert.ok(typeof shared.db.get('north').gen === 'string' && shared.db.get('north').gen.length > 0, 'with no live session, the next boot backfills normally');
 });

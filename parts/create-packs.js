@@ -405,6 +405,7 @@ async function initUserPacks() { // migration + boot registration; never blocks 
     for (const id of Object.keys(userPackCache)) {
       if (SHIPPED_PACK_IDS.has(id)) continue;
       if (delPendRead(id) !== null) continue; // a standing or unreadable pending record governs this id: reconciliation judges it, never the backfill
+      if (routeLoaded && activeRoute && activeRoute.id === id) continue; // a live session holds this route under its loaded identity: the backfill defers to a later boot
       const storeRec = Object.prototype.hasOwnProperty.call(stored, id) ? stored[id] : null;
       const legacyRec = (freshLegacy && Object.prototype.hasOwnProperty.call(freshLegacy, id)) ? freshLegacy[id] : null;
       const storeGen = (storeRec && typeof storeRec.gen === 'string') ? storeRec.gen : '';
@@ -421,8 +422,9 @@ async function initUserPacks() { // migration + boot registration; never blocks 
       if (storeGen && legacyGen && storeGen !== legacyGen) adopted = (await upBackfillGen(id, legacyGen, true)) || ''; // the legacy copy is the surfaced instance: its generation wins a disagreement
       else if (legacyGen && !storeGen && storeRec) adopted = (await upBackfillGen(id, legacyGen, false)) || ''; // anchor the legacy generation into the store
       else if (storeGen && !legacyGen && legacyRec) adopted = mirrorGen(id, storeGen) ? storeGen : ''; // the store generation mirrors into the standing legacy copy; no new mint
-      else if (!storeGen && !legacyGen && storeRec) { adopted = (await upBackfillGen(id, newRouteGen(), false)) || ''; // the creation mint itself, adopted through the anchor
-        if (adopted && legacyRec && !mirrorGen(id, adopted)) adopted = ''; } // a legacy copy that could not take the generation keeps this boot unpublished
+      else if (!storeGen && !legacyGen && storeRec) { const cand = newRouteGen(); // the creation mint itself: mirrored into a standing legacy copy first, anchored only once both homes can hold it
+        if (legacyRec && !mirrorGen(id, cand)) adopted = ''; // a legacy copy that could not take the generation keeps this boot unpublished: nothing anchors either
+        else adopted = (await upBackfillGen(id, cand, false)) || ''; }
       else adopted = storeGen || legacyGen; // a single home already carrying a generation, or agreeing homes: nothing to write
       if (!adopted) continue; // a failed write leaves the route generation-less for this boot: today's behaviour, retried next boot
       const cachePack = userPackCache[id];
