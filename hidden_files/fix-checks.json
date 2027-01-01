@@ -4,12 +4,12 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "604667f9bc507bfa6c3e371cc27e37c2e4b345fc3efecd1e0aba48805aefcf3a",
+  "subset_sha256": "d642b06dcc7dc8ab95b26a956036aa74567375f8c77169706f3b294e79d569e4",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "included": 2301
+   "included": 2302
   }
  },
  "checks": [
@@ -20610,6 +20610,16 @@
    "fix": "Finding 24 (Codex, PR #395 finisher push): the F22 unverified-read undo cleared only the IndexedDB anchor while the mirrored legacy copy kept the minted generation, leaving the two homes disagreeing (deletion of the route stayed refused). The post-anchor legacy read is now retried once and judged on a read: a verified landed copy is reconciled onto the anchored generation, and a still-unverifiable home leaves the landed mint standing in both homes, unpublished for that boot, instead of undoing one home.",
    "file": "parts/create-packs.js",
    "pattern": "if (nowLegacy === null) nowLegacy = readUserPacks();",
+   "expect": "present",
+   "type": "grep_present",
+   "added": "2027-01-01"
+  },
+  {
+   "id": "leftovers-storage-mirror-readback-retry",
+   "fix_id": "leftovers-storage-1353",
+   "fix": "Finding 27 (Codex, PR #395 ship review): mirrorGen treated a transient read-back failure after a landed mirror write as a rejected mirror, so the backfill abandoned the mint with the legacy copy carrying the candidate generation and the store record generation-less - the two homes disagreed and the loaded route's deletion stayed refused. The mirror's read-back verdict is now made on a retry read: a landed mirror counts and the mint proceeds; a write that truly never landed still abandons the mint for the boot.",
+   "file": "parts/create-packs.js",
+   "pattern": "return verified() || verified();",
    "expect": "present",
    "type": "grep_present",
    "added": "2027-01-01"

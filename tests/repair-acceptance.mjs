@@ -3826,3 +3826,24 @@ test('R1.104 a store-only mint whose legacy home stays unreadable is recovered: 
   assert.equal(W.stale(), false, 'and reads as the live instance after recovery, not a stranger');
   assert.doesNotThrow(() => W.saveAll(), 'and stays writable in the same boot');
 });
+
+test('R1.105 a mirror whose read-back fails once is judged on a retry read: the landed mirror counts and the homes agree', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const W = makeRoutesWorld(shared);
+  shared.db.set('north', structuredClone(OLD_PACK));
+  shared.slots.set('snowroute.v2.userpacks', JSON.stringify({ north: structuredClone(OLD_PACK) }));
+  W.hook.failKeys = new Set(['snowroute.v2.userpacks.migrated']); // the legacy copy stands for this boot
+  const origGet = shared.slots.get.bind(shared.slots);
+  let reads = 0;
+  shared.slots.get = k => { if (k === 'snowroute.v2.userpacks') { reads++; if (reads === 4) throw new Error('transient read failure'); } return origGet(k); };
+  // the mirror's reads are third (before its write) and fourth (the read-back): only the read-back fails, the write itself landed
+  await W.init();
+  shared.slots.get = origGet;
+  const rec = shared.db.get('north');
+  assert.ok(typeof rec.gen === 'string' && rec.gen.length > 0, 'the store record gained the anchored generation: the landed mirror was not abandoned on one failed read');
+  const legacy = JSON.parse(shared.slots.get('snowroute.v2.userpacks')).north;
+  assert.equal(legacy.gen, rec.gen, 'the legacy copy carries the same generation: the homes agree');
+  await W.load('north'); await W.refresh(); await W.load('north');
+  assert.equal(W.getActive().id, 'north', 'the route loads');
+  assert.equal(W.stale(), false, 'and the loaded session is writable: the two homes hold one instance');
+});

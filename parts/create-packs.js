@@ -442,9 +442,9 @@ async function initUserPacks() { // migration + boot registration; never blocks 
       if (expect && upCanonPack(mid, { ...rec, gen: '' }) !== upCanonPack(mid, { ...expect, gen: '' })) return false; // a replaced entry is never stamped with this instance's generation
       all[mid] = { ...rec, gen };
       if (!lsSet(USERPACKS_KEY, JSON.stringify(all))) return false;
-      const back = readUserPacks();
-      const bp = back ? back[mid] : null;
-      return !!(bp && typeof bp === 'object' && bp.gen === gen);
+      const verified = () => { const back = readUserPacks(); const bp = back ? back[mid] : null; // the landed write, read back
+        return !!(bp && typeof bp === 'object' && bp.gen === gen); };
+      return verified() || verified(); // one retry: the verdict rests on a read, never on one failed read-back
     };
     for (const id of Object.keys(userPackCache)) {
       if (freshLegacy === null) continue; // the legacy home could not be read this boot: nothing is judged or anchored against an unverified home

@@ -71,7 +71,12 @@ copy, so the two never disagree. A
 retirement whose record cannot be written keeps
 the separate copy it already had: only a copy
 the retirement itself just made is taken back.
-No new screens, layout changes or
+A write to the older copy is judged the same
+way when its first check cannot see it: the
+check asks once more, and a write that landed
+still counts, so the launch finishes the update
+instead of leaving the two copies carrying
+different generations. No new screens, layout changes or
 launch changes.
 
 Leftovers round (2026-12-31) - Beta 1.352 restores the

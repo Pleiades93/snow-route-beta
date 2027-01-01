@@ -18581,6 +18581,32 @@
    "red": "R1.104 fails: IndexedDB keeps the minted generation while the landed legacy copy stays generation-less, and the recovered route reads stale.",
    "green": "The named cases pass and the repair-acceptance suite runs 153/153 on the fixed tree (final re-pin after the PR-limits comment trim to the test file; app code and case content unchanged).",
    "issued": "2027-01-01 leftovers-storage-1353 finisher push 3"
+  },
+  {
+   "id": "leftovers-storage-mirror-readback-mutation",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "mutation",
+   "files": {
+    "parts/create-packs.js": "85279f114d557f22acea5f5cac41cf34a7e06031426689fdac6874c908e47ae1",
+    "tests/repair-acceptance.mjs": "94aa205906e8d501c8cd02b299dc0235927364dc92d947b747cf7968b63c7295"
+   },
+   "mutation": "Restore mirrorGen's single read-back (the retry read removed): the mirror's verdict rests on the first read-back alone, exactly the pre-fix shape Codex staged in Finding 27.",
+   "red": "R1.105 fails only: the mirror write landed but its single read-back throws, the mint is abandoned, the store record stays generation-less while the legacy copy carries the candidate generation, and the homes disagree (suite 153/154).",
+   "green": "R1.105 passes and the repair-acceptance suite runs 154/154 on the fixed tree; route-identity 21/21, session-integrity 10/10.",
+   "issued": "2027-01-01 leftovers-storage-1353 ship push (F27 fix)"
+  },
+  {
+   "id": "leftovers-storage-drive183-parity-mutation-r8",
+   "check": "tests/browser/drive183.mjs",
+   "kind": "mutation",
+   "files": {
+    "parts/create-packs.js": "85279f114d557f22acea5f5cac41cf34a7e06031426689fdac6874c908e47ae1",
+    "tests/browser/drive183.mjs": "1f4ace82bc07672991587bb1d40904a01529b6ba44e75a9bc561a071855812ba"
+   },
+   "mutation": "Drop the gen field from upBackfillGen's write (st.put({ ...rec, gen }) becomes st.put({ ...rec })): the anchor transaction lands without anchoring anything.",
+   "red": "drive183 runs 10/11 with M1b FAILED (bigParity=false): the migrated large route gains no generation, so the parity check's generation assertion fails. Re-run at the ship push on the F27-fixed tree.",
+   "green": "drive183 runs 11/11 on the fixed tree (verified locally through the platform-policy Chromium wrapper).",
+   "issued": "2027-01-01 leftovers-storage-1353 ship push (F27 fix)"
   }
  ]
 }
