@@ -3847,3 +3847,37 @@ test('R1.105 a mirror whose read-back fails once is judged on a retry read: the 
   assert.equal(W.getActive().id, 'north', 'the route loads');
   assert.equal(W.stale(), false, 'and the loaded session is writable: the two homes hold one instance');
 });
+
+test('R1.106 a same-geometry recreation landing during the disagreement anchor is never displaced by the obsolete legacy generation', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const W = makeRoutesWorld(shared);
+  shared.db.set('north', { ...structuredClone(OLD_PACK), gen: 'stored-old' });
+  shared.slots.set('snowroute.v2.userpacks', JSON.stringify({ north: { ...structuredClone(OLD_PACK), gen: 'legacy-old' } }));
+  W.hook.failKeys = new Set(['snowroute.v2.userpacks.migrated']); // the legacy copy stands for this boot
+  W.hook.onGetAt = 1; // the backfill's verification read: the recreation lands inside it
+  W.hook.onGetN = () => { shared.db.set('north', { ...structuredClone(OLD_PACK), gen: 'replacement' });
+    shared.slots.set('snowroute.v2.userpacks', JSON.stringify({}));
+    shared.slots.set('snowroute.v2.instreg.north', 'replacement'); };
+  await W.init();
+  const rec = shared.db.get('north');
+  assert.equal(rec.gen, 'replacement', 'the recreation keeps its own generation: the obsolete legacy generation never displaces it');
+  assert.equal(shared.slots.get('snowroute.v2.instreg.north'), 'replacement', 'the witness keeps the recreation announcement');
+  const legacy = JSON.parse(shared.slots.get('snowroute.v2.userpacks') || '{}');
+  assert.ok(!('north' in legacy), 'the removed legacy home stays removed');
+});
+
+test('R1.107 a same-geometry recreation landing in the legacy home during the mirror is never stamped with the stored generation', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const W = makeRoutesWorld(shared);
+  shared.db.set('north', { ...structuredClone(OLD_PACK), gen: 'stored-old' });
+  shared.slots.set('snowroute.v2.userpacks', JSON.stringify({ north: structuredClone(OLD_PACK) }));
+  W.hook.failKeys = new Set(['snowroute.v2.userpacks.migrated']); // the legacy copy stands for this boot
+  W.hook.onGetAt = 1; // the mirror arm's verification read: the recreation lands in the legacy home inside it
+  W.hook.onGetN = () => { shared.slots.set('snowroute.v2.userpacks', JSON.stringify({ north: { ...structuredClone(OLD_PACK), gen: 'replacement' } }));
+    shared.slots.set('snowroute.v2.instreg.north', 'replacement'); };
+  await W.init();
+  const legacy = JSON.parse(shared.slots.get('snowroute.v2.userpacks')).north;
+  assert.equal(legacy.gen, 'replacement', 'the legacy recreation keeps its own generation: the stored generation is never stamped over it');
+  assert.equal(shared.db.get('north').gen, 'stored-old', 'the store record stands untouched');
+  assert.equal(shared.slots.get('snowroute.v2.instreg.north'), 'replacement', 'the witness keeps the recreation announcement');
+});

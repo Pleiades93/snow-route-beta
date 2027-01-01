@@ -18607,6 +18607,45 @@
    "red": "drive183 runs 10/11 with M1b FAILED (bigParity=false): the migrated large route gains no generation, so the parity check's generation assertion fails. Re-run at the ship push on the F27-fixed tree.",
    "green": "drive183 runs 11/11 on the fixed tree (verified locally through the platform-policy Chromium wrapper).",
    "issued": "2027-01-01 leftovers-storage-1353 ship push (F27 fix)"
+  },
+  {
+   "id": "leftovers-storage-displace-verified-gen-mutation",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "mutation",
+   "files": {
+    "parts/create-packs.js": "9fef95ab0f67e7f1a104a46098a373e7538687f381e76694910265fffc04e0c1",
+    "tests/repair-acceptance.mjs": "0a5448917d4ea235c75176562194a4c932c7f3f686228afcf53c9f8e95a97c24"
+   },
+   "mutation": "Remove upBackfillGen's displacement guard (the standing generation is never compared with the verified snapshot's): displacement again reaches any same-geometry record, exactly the pre-fix shape Codex staged in Finding 28.",
+   "red": "R1.106 fails only: a same-geometry recreation landing during the verification read is displaced by the obsolete legacy generation, and the store and the witness both revert to it (suite 155/156).",
+   "green": "R1.106 passes and the repair-acceptance suite runs 156/156 on the fixed tree; route-identity, session-integrity and device-audit 32/32.",
+   "issued": "2027-01-01 leftovers-storage-1353 ship push 2 (F28 fix)"
+  },
+  {
+   "id": "leftovers-storage-mirror-gen-identity-mutation",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "mutation",
+   "files": {
+    "parts/create-packs.js": "9fef95ab0f67e7f1a104a46098a373e7538687f381e76694910265fffc04e0c1",
+    "tests/repair-acceptance.mjs": "0a5448917d4ea235c75176562194a4c932c7f3f686228afcf53c9f8e95a97c24"
+   },
+   "mutation": "Remove mirrorGen's generation-identity check (the standing entry's generation is never compared with the verified snapshot's): the mirror again stamps any same-geometry entry, exactly the pre-fix shape Codex staged in Finding 29.",
+   "red": "R1.107 fails only: a same-geometry recreation landing in the legacy home during the mirror is stamped with the stored generation, and the witness reverts to it (suite 155/156).",
+   "green": "R1.107 passes and the repair-acceptance suite runs 156/156 on the fixed tree; route-identity, session-integrity and device-audit 32/32.",
+   "issued": "2027-01-01 leftovers-storage-1353 ship push 2 (F29 fix)"
+  },
+  {
+   "id": "leftovers-storage-drive183-parity-mutation-r9",
+   "check": "tests/browser/drive183.mjs",
+   "kind": "mutation",
+   "files": {
+    "parts/create-packs.js": "9fef95ab0f67e7f1a104a46098a373e7538687f381e76694910265fffc04e0c1",
+    "tests/browser/drive183.mjs": "1f4ace82bc07672991587bb1d40904a01529b6ba44e75a9bc561a071855812ba"
+   },
+   "mutation": "Drop the gen field from upBackfillGen's write (st.put({ ...rec, gen }) becomes st.put({ ...rec })): the anchor transaction lands without anchoring anything.",
+   "red": "drive183 runs 10/11 with M1b FAILED (bigParity=false): the migrated large route gains no generation, so the parity check's generation assertion fails. Re-run at ship push 2 on the F28/F29-fixed tree.",
+   "green": "drive183 runs 11/11 on the fixed tree (verified locally through the platform-policy Chromium wrapper).",
+   "issued": "2027-01-01 leftovers-storage-1353 ship push 2 (F28/F29 fixes)"
   }
  ]
 }

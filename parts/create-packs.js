@@ -102,6 +102,7 @@ async function upBackfillGen(id, gen, displace = false, expect) { // one transac
       if (!rec || typeof rec !== 'object') return; // absent: the drain owns creation, the backfill never creates a record
       if (expect && upCanonPack(id, { ...rec, gen: '' }) !== upCanonPack(id, { ...expect, gen: '' })) { refused = true; return; } // not the verified instance: nothing is adopted from it
       const cur = typeof rec.gen === 'string' ? rec.gen : '';
+      if (displace && expect && cur && cur !== (typeof expect.gen === 'string' ? expect.gen : '')) { refused = true; return; } // displacement reaches only the verified generation: a replacement's own generation is never overwritten
       if (cur && (cur === gen || !displace)) return; // a generation stands: it is adopted as-is
       try { st.put({ ...rec, gen }); } catch (e) { return; }
     };
@@ -440,6 +441,7 @@ async function initUserPacks() { // migration + boot registration; never blocks 
       const rec = all[mid];
       if (!rec || typeof rec !== 'object') return false;
       if (expect && upCanonPack(mid, { ...rec, gen: '' }) !== upCanonPack(mid, { ...expect, gen: '' })) return false; // a replaced entry is never stamped with this instance's generation
+      if (expect && (typeof rec.gen === 'string' ? rec.gen : '') !== (typeof expect.gen === 'string' ? expect.gen : '')) return false; // a recreation carrying its own generation is a different instance, however equal its geometry
       all[mid] = { ...rec, gen };
       if (!lsSet(USERPACKS_KEY, JSON.stringify(all))) return false;
       const verified = () => { const back = readUserPacks(); const bp = back ? back[mid] : null; // the landed write, read back

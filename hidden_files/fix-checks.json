@@ -4,12 +4,12 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "d642b06dcc7dc8ab95b26a956036aa74567375f8c77169706f3b294e79d569e4",
+  "subset_sha256": "2c3861e7a029fd4fecb2d282a906fe2e72eb9b616873f358c09b4e5f73236f12",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "included": 2302
+   "included": 2304
   }
  },
  "checks": [
@@ -20620,6 +20620,26 @@
    "fix": "Finding 27 (Codex, PR #395 ship review): mirrorGen treated a transient read-back failure after a landed mirror write as a rejected mirror, so the backfill abandoned the mint with the legacy copy carrying the candidate generation and the store record generation-less - the two homes disagreed and the loaded route's deletion stayed refused. The mirror's read-back verdict is now made on a retry read: a landed mirror counts and the mint proceeds; a write that truly never landed still abandons the mint for the boot.",
    "file": "parts/create-packs.js",
    "pattern": "return verified() || verified();",
+   "expect": "present",
+   "type": "grep_present",
+   "added": "2027-01-01"
+  },
+  {
+   "id": "leftovers-storage-displace-verified-gen",
+   "fix_id": "leftovers-storage-1353",
+   "fix": "Finding 28 (Codex, PR #395 ship review): the disagreement anchor's in-transaction comparison removed the generation, so a same-geometry recreation landing during the verification read was displaced by the obsolete legacy generation - the store and the witness both reverted to it and the obsolete session turned writable. upBackfillGen now refuses to displace any standing generation other than the verified snapshot's own.",
+   "file": "parts/create-packs.js",
+   "pattern": "if (displace && expect && cur && cur !== (typeof expect.gen === 'string' ? expect.gen : '')) { refused = true; return; }",
+   "expect": "present",
+   "type": "grep_present",
+   "added": "2027-01-01"
+  },
+  {
+   "id": "leftovers-storage-mirror-gen-identity",
+   "fix_id": "leftovers-storage-1353",
+   "fix": "Finding 29 (Codex, PR #395 ship review): mirrorGen's expected-instance comparison removed the generation, so a same-geometry recreation landing in the legacy home during the mirror was stamped with the stored generation and the witness reverted to it. mirrorGen now refuses any entry whose standing generation differs from the verified snapshot's, however equal its geometry.",
+   "file": "parts/create-packs.js",
+   "pattern": "if (expect && (typeof rec.gen === 'string' ? rec.gen : '') !== (typeof expect.gen === 'string' ? expect.gen : '')) return false;",
    "expect": "present",
    "type": "grep_present",
    "added": "2027-01-01"

@@ -76,7 +76,13 @@ way when its first check cannot see it: the
 check asks once more, and a write that landed
 still counts, so the launch finishes the update
 instead of leaving the two copies carrying
-different generations. No new screens, layout changes or
+different generations. A generation standing
+in a copy is only ever replaced by the one
+that launch verified: a route recreated during
+the launch read, however alike it looks, keeps
+its own generation in both copies and in the
+witness, and the older generation is never
+stamped over it. No new screens, layout changes or
 launch changes.
 
 Leftovers round (2026-12-31) - Beta 1.352 restores the
