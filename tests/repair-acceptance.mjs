@@ -3660,3 +3660,26 @@ test('R1.97 a failed retirement-record read refuses the fold: the standing recor
   assert.deepEqual(JSON.parse(shared.slots.get('snowroute.v2.retset.north')), ['g1'], 'the archived generation survives: the record was not rebuilt from an empty start');
   assert.equal(shared.slots.get('snowroute.v2.retired.' + JSON.stringify(['north', 'g2'])), '1', 'and the unfolded scattered key still stands');
 });
+
+test('R1.98 a landed legacy copy whose mirror is refused rolls the anchor back: the route stays generation-less and writable this boot', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const W = makeRoutesWorld(shared);
+  shared.db.set('north', structuredClone(OLD_PACK));
+  const origGet = shared.slots.get.bind(shared.slots);
+  let reads = 0;
+  shared.slots.get = k => { const v = origGet(k);
+    if (k === 'snowroute.v2.userpacks') { reads++; if (reads === 2) shared.slots.set('snowroute.v2.userpacks', JSON.stringify({ north: structuredClone(OLD_PACK) })); } return v; };
+  // the second legacy read is the backfill's own: the copy lands just after it, its mirror refused below
+  W.hook.failKeys = new Set(['snowroute.v2.userpacks']); // and its mirror write is refused this boot
+  await W.init();
+  shared.slots.get = origGet;
+  W.hook.failKeys = new Set();
+  const rec = shared.db.get('north');
+  assert.ok(!rec.gen, 'the committed anchor is rolled back when the landed copy cannot be reconciled');
+  const legacy = JSON.parse(shared.slots.get('snowroute.v2.userpacks')).north;
+  assert.ok(!legacy.gen, 'the legacy copy stays generation-less too: the homes agree');
+  await W.load('north'); await W.refresh(); await W.load('north');
+  assert.equal(W.getActive().id, 'north', 'the route loads');
+  assert.equal(W.stale(), false, 'and reads as the live instance, not a stranger');
+  assert.doesNotThrow(() => W.saveAll(), 'and stays writable in the same boot');
+});

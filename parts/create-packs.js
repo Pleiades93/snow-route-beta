@@ -112,6 +112,23 @@ async function upBackfillGen(id, gen, displace = false, expect) { // one transac
   if (expect && (!back || back === UP_READ_FAILED || typeof back !== 'object' || upCanonPack(id, { ...back, gen: '' }) !== upCanonPack(id, { ...expect, gen: '' }))) return null; // the read-back must still be the verified instance
   return (back && back !== UP_READ_FAILED && typeof back.gen === 'string' && back.gen) ? back.gen : null;
 } // the read-back is the truth: the adopted generation is whatever the store now holds
+/** @param {string} id @param {string} gen @param {any} expect @returns {Promise<boolean>} */
+async function upUnanchorGen(id, gen, expect) { // undo this boot's own mint: clear the gen field only while the record is still the verified instance carrying it
+  let refused = false;
+  const w = await upTx('readwrite', st => {
+    const check = st.get(id);
+    check.onsuccess = () => {
+      const rec = check.result;
+      if (!rec || typeof rec !== 'object' || rec.gen !== gen) { refused = true; return; } // not this boot's mint: another writer's generation is never cleared
+      if (upCanonPack(id, { ...rec, gen: '' }) !== upCanonPack(id, { ...expect, gen: '' })) { refused = true; return; }
+      try { st.put({ ...rec, gen: '' }); } catch (e) { refused = true; }
+    };
+    return check;
+  });
+  if (w === UP_TX_FAILED || refused) return false;
+  const back = await upGet(id);
+  return !!(back && back !== UP_READ_FAILED && typeof back === 'object' && !(typeof back.gen === 'string' && back.gen));
+}
 /** @returns {string} */
 function newRouteGen() { return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10); } // a creation generation: two instances of one route id never share one
 /** @param {string} id @param {any} a @param {any} b @returns {boolean} */
@@ -441,7 +458,9 @@ async function initUserPacks() { // migration + boot registration; never blocks 
               if (packs && cur && typeof cur === 'object' && cur.gen === cand && upCanonPack(id, { ...cur, gen: '' }) === upCanonPack(id, { ...legacyRec, gen: '' })) { packs[id] = legacyRec;
                 if (!lsSet(USERPACKS_KEY, JSON.stringify(packs))) adopted = ''; } } } // the anchor failed after the mirror landed: restore the legacy copy
           if (adopted && (legacyRec || storeRec)) { const nowLegacy = readUserPacks(); const nl = (nowLegacy && Object.prototype.hasOwnProperty.call(nowLegacy, id)) ? nowLegacy[id] : null;
-            if (nl && typeof nl === 'object' && nl.gen !== adopted && !mirrorGen(id, adopted, legacyRec || storeRec)) adopted = ''; } } }
+            if (nl && typeof nl === 'object' && nl.gen !== adopted && !mirrorGen(id, adopted, legacyRec || storeRec)) { // a landed copy of this instance that cannot take the generation undoes this boot's mint instead
+              if (adopted === cand && upCanonPack(id, { ...nl, gen: '' }) === upCanonPack(id, { ...(legacyRec || storeRec), gen: '' })) await upUnanchorGen(id, cand, storeRec);
+              adopted = ''; } } } }
       else adopted = storeGen || legacyGen; // a single home already carrying a generation, or agreeing homes: nothing to write
       if (!adopted) continue; // a failed write leaves the route generation-less for this boot: today's behaviour, retried next boot
       if (routeLoaded && activeRoute && activeRoute.id === id) { // a session opened during this boot's reads: it takes the anchored generation only if it loaded this very instance

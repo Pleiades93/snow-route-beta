@@ -4,12 +4,12 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "434b43217ad15afd78c761b4376c643b216a21d1980ce3b8d5eedaee82b8e394",
+  "subset_sha256": "e8a15def896f3fedba968b0b3c68daa636c50bd03ea7155e53f090fc2d9d4b74",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "included": 2293
+   "included": 2294
   }
  },
  "checks": [
@@ -20465,7 +20465,7 @@
    "fix": "Beta 1.353 (Codex P2 on PR #395, fifth review): when a concurrent boot wins the anchor, the mint arm reconciles the legacy copy to the adopted generation, so the two homes never stand with different generations for one route (suite R1.87).",
    "fix_id": "leftovers-storage-1353",
    "id": "leftovers-storage-backfill-reconcile-winner",
-   "pattern": "if (nl && typeof nl === 'object' && nl.gen !== adopted && !mirrorGen(id, adopted, legacyRec || storeRec)) adopted = '';",
+   "pattern": "if (nl && typeof nl === 'object' && nl.gen !== adopted && !mirrorGen(id, adopted, legacyRec || storeRec)) { // a landed copy of this instance that cannot take the generation undoes this boot's mint instead",
    "type": "grep_present"
   },
   {
@@ -20538,6 +20538,15 @@
    "fix_id": "leftovers-storage-1353",
    "id": "leftovers-storage-retset-verified-read",
    "pattern": "try { raw = localStorage.getItem(key); } catch (e) { return false; }",
+   "type": "grep_present"
+  },
+  {
+   "added": "2027-01-01",
+   "file": "parts/create-packs.js",
+   "fix": "Beta 1.353 (Codex P2 on PR #395, seventeenth review): when a legacy copy of the verified instance lands during the mint and its mirror write is refused, the boot rolls its own anchor back (upUnanchorGen clears only this boot's mint on the verified instance) so the route stays generation-less and writable instead of stale until the next boot (suite R1.98).",
+   "fix_id": "leftovers-storage-1353",
+   "id": "leftovers-storage-anchor-rollback",
+   "pattern": "async function upUnanchorGen(id, gen, expect)",
    "type": "grep_present"
   }
  ]

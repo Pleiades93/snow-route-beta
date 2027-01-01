@@ -44,7 +44,10 @@ itself is brought onto the same generation
 before the launch finishes judging it. A
 record that cannot be read at launch is left
 exactly as it stands, never rebuilt from a
-partial read.
+partial read. If a copy that arrived during
+launch cannot be brought onto the new
+generation, the update is undone instead of
+leaving the two copies disagreeing.
 No new screens, layout changes or
 launch changes.
 
