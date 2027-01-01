@@ -58,9 +58,16 @@ record over a newer retirement cannot lose it:
 the next launch restores it to the record, and
 until then the separate copy still locks the
 route out. A launch whose final check on an
-older copy cannot be read leaves that route
-without a generation for that launch rather
-than trusting the copy it could not see.
+older copy cannot be read asks once more before
+judging: a copy the second read can see is
+brought onto the anchored generation, and only
+a home that stays unreadable leaves the route
+without the new generation in that launch's
+hands - the generation itself stays landed in
+both copies for the next launch to take up. A
+retirement whose record cannot be written keeps
+the separate copy it already had: only a copy
+the retirement itself just made is taken back.
 No new screens, layout changes or
 launch changes.
 

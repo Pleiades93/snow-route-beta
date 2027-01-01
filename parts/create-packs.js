@@ -182,9 +182,10 @@ function retiredNote(id, gen) { // the verified write into the route's retired r
   try { raw = localStorage.getItem(key); } catch (e) { return false; } // a read that failed is not an absent record: the fold refuses rather than rebuild from empty
   let gens = [];
   if (raw !== null) { const cur = parseJ(raw, null); if (!Array.isArray(cur)) return false; gens = cur.filter(isStrVal); } // a record that cannot be read is never overwritten blind
+  const armHad = lsGet(retArmKey(id, gen)) === '1';
   lsSet(retArmKey(id, gen), '1') /* write-safe: the durable arm stands before the record write, so a stale cross-tab write cannot lose this retirement */;
   if (!gens.includes(gen)) gens.push(gen);
-  if (!lsSet(key, JSON.stringify(gens))) { lsDel(retArmKey(id, gen)) /* write-safe: the arm protects a landed write; this retirement never landed */; return false; }
+  if (!lsSet(key, JSON.stringify(gens))) { if (!armHad) lsDel(retArmKey(id, gen)) /* write-safe: the arm protects a landed write; this retirement never landed */; return false; }
   const back = parseJ(lsGet(key), null);
   if (!(Array.isArray(back) && back.includes(gen))) return false;
   retiredScatterSync(id);
@@ -478,10 +479,9 @@ async function initUserPacks() { // migration + boot registration; never blocks 
             else { const packs = readUserPacks(); const cur = packs ? packs[id] : null; // roll back only the entry this boot mirrored: a concurrent replacement is preserved
               if (packs && cur && typeof cur === 'object' && cur.gen === cand && upCanonPack(id, { ...cur, gen: '' }) === upCanonPack(id, { ...legacyRec, gen: '' })) { packs[id] = legacyRec;
                 if (!lsSet(USERPACKS_KEY, JSON.stringify(packs))) adopted = ''; } } } // the anchor failed after the mirror landed: restore the legacy copy
-          if (adopted && (legacyRec || storeRec)) { const nowLegacy = readUserPacks();
-            if (nowLegacy === null) { // the legacy home cannot be verified after the anchor: this boot's mint is undone or unpublished, never left half-checked
-              if (adopted === cand) await upUnanchorGen(id, cand, storeRec);
-              adopted = ''; }
+          if (adopted && (legacyRec || storeRec)) { let nowLegacy = readUserPacks();
+            if (nowLegacy === null) nowLegacy = readUserPacks(); // one retry: the judgement below is made on a read, never on the failure itself
+            if (nowLegacy === null) adopted = ''; // still unverifiable: the landed mint stands in both homes, unpublished until a later launch
             else { const nl = Object.prototype.hasOwnProperty.call(nowLegacy, id) ? nowLegacy[id] : null;
               if (nl && typeof nl === 'object' && nl.gen !== adopted && !mirrorGen(id, adopted, legacyRec || storeRec)) { // a landed copy of this instance that cannot take the generation undoes this boot's mint instead
                 if (adopted === cand && upCanonPack(id, { ...nl, gen: '' }) === upCanonPack(id, { ...(legacyRec || storeRec), gen: '' })) await upUnanchorGen(id, cand, storeRec);

@@ -18334,6 +18334,84 @@
    "red": "R1.101 fails only: the committed anchor stands while the landed legacy copy stays generation-less, and the settled route reads stale in the same boot.",
    "green": "The named cases pass and the repair-acceptance suite runs 150/150 on the fixed tree (receipts re-issued after the PR-limits line trims to the test file; app code and case content unchanged).",
    "issued": "2027-01-01 leftovers-storage-1353 finisher"
+  },
+  {
+   "id": "leftovers-storage-keep-key-write-mutation-r3",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "mutation",
+   "files": {
+    "parts/create-packs.js": "45361331bf752d66dc8867260988a44b785db90ae963ebbf74613578d901c7c3",
+    "tests/repair-acceptance.mjs": "7f3f19f5405c600b3e50aa4bbca454e8226f3bfd0180d4ccba9704e16f771706"
+   },
+   "mutation": "Disable the kept-key write in retiredScatterSync (the keep branch becomes if (false)): the newest archived generation's scattered key is never (re)written, though the older keys are still released.",
+   "red": "R1.73, R1.77 and R1.99 fail: the newest archived generation has no scattered key standing where no key pre-existed it, and the old-build-shaped reader in R1.99 loses its fence. Re-run on the F23/F24-fixed tree.",
+   "green": "The named cases pass and the repair-acceptance suite runs 152/152 on the fixed tree.",
+   "issued": "2027-01-01 leftovers-storage-1353 finisher push 2"
+  },
+  {
+   "id": "leftovers-storage-keep-key-release-mutation-r3",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "mutation",
+   "files": {
+    "parts/create-packs.js": "45361331bf752d66dc8867260988a44b785db90ae963ebbf74613578d901c7c3",
+    "tests/repair-acceptance.mjs": "7f3f19f5405c600b3e50aa4bbca454e8226f3bfd0180d4ccba9704e16f771706"
+   },
+   "mutation": "Disable the release half of retiredScatterSync (the per-generation delete becomes if (false)): the older generations' scattered keys are never removed, though the newest is still written.",
+   "red": "R1.73, R1.74, R1.75, R1.77, R1.99 and R1.100 fail: superseded scattered keys linger past the fold and past the kept-key rotation. Re-run on the F23/F24-fixed tree.",
+   "green": "The named cases pass and the repair-acceptance suite runs 152/152 on the fixed tree.",
+   "issued": "2027-01-01 leftovers-storage-1353 finisher push 2"
+  },
+  {
+   "id": "leftovers-storage-retarm-write-mutation-r3",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "mutation",
+   "files": {
+    "parts/create-packs.js": "45361331bf752d66dc8867260988a44b785db90ae963ebbf74613578d901c7c3",
+    "tests/repair-acceptance.mjs": "7f3f19f5405c600b3e50aa4bbca454e8226f3bfd0180d4ccba9704e16f771706"
+   },
+   "mutation": "Disable retiredNote's durable-arm write (the arm lsSet becomes if (false)): a retirement is recorded only in the consolidated record, exactly the pre-ruling shape.",
+   "red": "R1.100 fails only: the stale fold write clobbers the just-verified retirement from the record, no arm stands, and the victim generation's session reads unfenced and is never recovered. Re-run on the F23/F24-fixed tree.",
+   "green": "The named cases pass and the repair-acceptance suite runs 152/152 on the fixed tree.",
+   "issued": "2027-01-01 leftovers-storage-1353 finisher push 2"
+  },
+  {
+   "id": "leftovers-storage-retarm-rollback-guard",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "mutation",
+   "files": {
+    "parts/create-packs.js": "45361331bf752d66dc8867260988a44b785db90ae963ebbf74613578d901c7c3",
+    "tests/repair-acceptance.mjs": "7f3f19f5405c600b3e50aa4bbca454e8226f3bfd0180d4ccba9704e16f771706"
+   },
+   "mutation": "Remove retiredNote's armHad guard so a failed record write always deletes the arm key (the shape the first finisher push shipped): a pre-existing arm is rolled back as if the note had created it.",
+   "red": "R1.103 fails: the failed fold's note deletes the pre-existing arm, the victim generation loses its only fence, and its session reads writable.",
+   "green": "R1.103 passes and the repair-acceptance suite runs 152/152 on the fixed tree.",
+   "issued": "2027-01-01 leftovers-storage-1353 finisher push 2"
+  },
+  {
+   "id": "leftovers-storage-anchor-retry",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "mutation",
+   "files": {
+    "parts/create-packs.js": "45361331bf752d66dc8867260988a44b785db90ae963ebbf74613578d901c7c3",
+    "tests/repair-acceptance.mjs": "7f3f19f5405c600b3e50aa4bbca454e8226f3bfd0180d4ccba9704e16f771706"
+   },
+   "mutation": "Remove the post-anchor read's retry and restore the shipped branch (undo the anchor on the first failed read): the mint is judged on the failure itself instead of on a read.",
+   "red": "R1.101 and R1.102 fail: the anchor is undone on a single transient failure, and in R1.102 the mirrored legacy copy keeps the generation the store no longer holds - the homes disagree.",
+   "green": "R1.101 and R1.102 pass and the repair-acceptance suite runs 152/152 on the fixed tree.",
+   "issued": "2027-01-01 leftovers-storage-1353 finisher push 2"
+  },
+  {
+   "id": "leftovers-storage-drive183-parity-mutation-r6",
+   "check": "tests/browser/drive183.mjs",
+   "kind": "mutation",
+   "files": {
+    "parts/create-packs.js": "45361331bf752d66dc8867260988a44b785db90ae963ebbf74613578d901c7c3",
+    "tests/browser/drive183.mjs": "1f4ace82bc07672991587bb1d40904a01529b6ba44e75a9bc561a071855812ba"
+   },
+   "mutation": "Drop the gen field from upBackfillGen's write (st.put({ ...rec, gen }) becomes st.put({ ...rec })): the anchor transaction lands without anchoring anything.",
+   "red": "drive183 runs 10/11 with M1b FAILED (bigParity=false): the migrated large route gains no generation, so the parity check's generation assertion fails. Re-run at the finisher's second push on the F23/F24-fixed tree.",
+   "green": "drive183 runs 11/11 on the fixed tree (verified locally through the platform-policy Chromium wrapper).",
+   "issued": "2027-01-01 leftovers-storage-1353 finisher push 2"
   }
  ]
 }

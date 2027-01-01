@@ -4,12 +4,12 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "d6badcd5bc3e014c5161ef60faa1615e2470db0bcb73008b264e0a106341807d",
+  "subset_sha256": "53fbc316d8d0df03c99ed4ce72217b978780dc3a7286d01e0fed8e04bb729523",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "included": 2299
+   "included": 2301
   }
  },
  "checks": [
@@ -20588,11 +20588,31 @@
   {
    "added": "2027-01-01",
    "file": "parts/create-packs.js",
-   "fix": "Beta 1.353 (leftovers storage round, Finding 22): when the backfill mint's post-anchor legacy read fails, the landed copy is unverified, so this boot's own anchor is undone and the adoption unpublished - the route stays generation-less and writable this boot and the next boot completes the backfill, instead of leaving a standing gen-less copy to stale the settled session (suite R1.101).",
+   "fix": "Beta 1.353 (leftovers storage round, Finding 22): when the backfill mint's post-anchor legacy read fails, the landed copy is unverified, so this boot's own anchor is undone and the adoption unpublished - the route stays generation-less and writable this boot and the next boot completes the backfill, instead of leaving a standing gen-less copy to stale the settled session (suite R1.101). Re-pinned at the F24 fix (same round): the branch was restructured around a single retry of the post-anchor read; the still-unverifiable line is now the unpublish-only residue, and the retry itself is pinned by leftovers-storage-anchor-retry-read.",
    "fix_id": "leftovers-storage-1353",
    "id": "leftovers-storage-anchor-unverified-read",
-   "pattern": "if (nowLegacy === null) { // the legacy home cannot be verified after the anchor",
+   "pattern": "if (nowLegacy === null) adopted = '';",
    "type": "grep_present"
+  },
+  {
+   "id": "leftovers-storage-retarm-rollback-own",
+   "fix_id": "leftovers-storage-1353",
+   "fix": "Finding 23 (Codex, PR #395 finisher push): retiredNote's failed-record-write rollback deleted the durable arm unconditionally, so a pre-existing arm that was a generation's only fence (record already clobbered) was destroyed by a later boot whose fold could not write the record, and the deleted session turned writable. The rollback now removes only an arm the note itself created (armHad), leaving pre-existing arms standing.",
+   "file": "parts/create-packs.js",
+   "pattern": "if (!armHad) lsDel(retArmKey(id, gen))",
+   "expect": "present",
+   "type": "grep_present",
+   "added": "2027-01-01"
+  },
+  {
+   "id": "leftovers-storage-anchor-retry-read",
+   "fix_id": "leftovers-storage-1353",
+   "fix": "Finding 24 (Codex, PR #395 finisher push): the F22 unverified-read undo cleared only the IndexedDB anchor while the mirrored legacy copy kept the minted generation, leaving the two homes disagreeing (deletion of the route stayed refused). The post-anchor legacy read is now retried once and judged on a read: a verified landed copy is reconciled onto the anchored generation, and a still-unverifiable home leaves the landed mint standing in both homes, unpublished for that boot, instead of undoing one home.",
+   "file": "parts/create-packs.js",
+   "pattern": "if (nowLegacy === null) nowLegacy = readUserPacks();",
+   "expect": "present",
+   "type": "grep_present",
+   "added": "2027-01-01"
   }
  ]
 }
