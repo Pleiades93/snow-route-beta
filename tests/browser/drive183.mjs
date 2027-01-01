@@ -44,7 +44,12 @@ ok('S0 app boots for the migration tests', await poll(`!!window.maplibregl && !!
 const seedInfo = JSON.parse(await seedLegacy());
 ok('M0 setup: the seeded monolith is genuinely large (' + seedInfo.bytes + ' bytes, big pack ' + seedInfo.bigPts + ' points)', seedInfo.bytes > 2000000 && seedInfo.bigPts === 120000);
 await navigate(); await waitInit();
-const m1 = JSON.parse(await ev(`(async () => { const stored = await upGetAll(); const big = ${BIG_BUILDER}; return JSON.stringify({ status: window.__userPacksStatus(), storeKeys: stored ? Object.keys(stored).sort() : null, bigParity: !!stored && !!stored['route-big'] && upCanon(stored['route-big']) === upCanon({ ...big, id: 'route-big' }), aParity: !!stored && !!stored['route-small-a'] && stored['route-small-a'].name === 'Small A' && !!stored['route-small-a'].roads['Alpha Street'], registered: ROUTE_PACKS.map(p => p.id).sort(), marker: localStorage.getItem('${MIGKEY}'), legacy: localStorage.getItem('${UPKEY}') }); })()`));
+const m1 = JSON.parse(await ev(`(async () => { const stored = await upGetAll(); const big = ${BIG_BUILDER};
+  const bp = stored ? stored['route-big'] : null;
+  const bigParity = !!bp && typeof bp.gen === 'string' && bp.gen.length > 0 && upCanon({ ...bp, gen: '' }) === upCanon({ ...big, id: 'route-big', gen: '' });
+  return JSON.stringify({ status: window.__userPacksStatus(), storeKeys: stored ? Object.keys(stored).sort() : null, bigParity,
+    aParity: !!stored && !!stored['route-small-a'] && stored['route-small-a'].name === 'Small A' && !!stored['route-small-a'].roads['Alpha Street'],
+    registered: ROUTE_PACKS.map(p => p.id).sort(), marker: localStorage.getItem('${MIGKEY}'), legacy: localStorage.getItem('${UPKEY}') }); })()`));
 ok('M1 the drain reports every route migrated (3 from legacy, 3 drained, marker earned, legacy deleted) | ' + JSON.stringify(m1.status),
   m1.status.fromLegacy === 3 && m1.status.drained === 3 && m1.status.migrated === true && m1.status.legacyDeleted === true);
 ok('M1b the store holds exactly the three routes, the large one content-equal to its legacy value | store=' + JSON.stringify(m1.storeKeys) + ' bigParity=' + m1.bigParity,
