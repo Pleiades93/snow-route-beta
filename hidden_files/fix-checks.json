@@ -4,12 +4,12 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "bbcc384084b0ba19d1279e8feee6935ceaeeb63486db799c4373a4d2f8291868",
+  "subset_sha256": "434b43217ad15afd78c761b4376c643b216a21d1980ce3b8d5eedaee82b8e394",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "included": 2292
+   "included": 2293
   }
  },
  "checks": [
@@ -20529,6 +20529,15 @@
    "fix_id": "leftovers-storage-1353",
    "id": "leftovers-storage-mint-landing-reconcile",
    "pattern": "if (adopted && (legacyRec || storeRec)) {",
+   "type": "grep_present"
+  },
+  {
+   "added": "2027-01-01",
+   "file": "parts/create-packs.js",
+   "fix": "Beta 1.353 (Codex P1 on PR #395, sixteenth review): retiredNote reads the standing record with a failure-distinguishing read and refuses the fold when that read throws - a failed read is never treated as an absent record and rebuilt from empty (suite R1.97).",
+   "fix_id": "leftovers-storage-1353",
+   "id": "leftovers-storage-retset-verified-read",
+   "pattern": "try { raw = localStorage.getItem(key); } catch (e) { return false; }",
    "type": "grep_present"
   }
  ]

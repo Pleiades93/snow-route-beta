@@ -3648,3 +3648,15 @@ test('R1.96 a legacy copy landing during the mint is reconciled: the anchored ge
   assert.equal(W.stale(), false, 'and reads as the live instance, not a stranger');
   assert.doesNotThrow(() => W.saveAll(), 'and stays writable');
 });
+
+test('R1.97 a failed retirement-record read refuses the fold: the standing record is never overwritten from an unverified start', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const W = makeRoutesWorld(shared);
+  shared.db.set('north', structuredClone(OLD_PACK));
+  shared.slots.set('snowroute.v2.retset.north', JSON.stringify(['g1']));
+  shared.slots.set('snowroute.v2.retired.' + JSON.stringify(['north', 'g2']), '1');
+  W.hook.failReadKeys = new Set(['snowroute.v2.retset.north']); // the record's own read throws this boot: unverifiable, never absent
+  await W.init();
+  assert.deepEqual(JSON.parse(shared.slots.get('snowroute.v2.retset.north')), ['g1'], 'the archived generation survives: the record was not rebuilt from an empty start');
+  assert.equal(shared.slots.get('snowroute.v2.retired.' + JSON.stringify(['north', 'g2'])), '1', 'and the unfolded scattered key still stands');
+});

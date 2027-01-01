@@ -41,7 +41,10 @@ cannot be read at launch is never treated as
 missing: the update waits for a later launch. A
 copy written by an older build during launch
 itself is brought onto the same generation
-before the launch finishes judging it.
+before the launch finishes judging it. A
+record that cannot be read at launch is left
+exactly as it stands, never rebuilt from a
+partial read.
 No new screens, layout changes or
 launch changes.
 

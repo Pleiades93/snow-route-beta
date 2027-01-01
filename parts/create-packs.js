@@ -157,7 +157,8 @@ function retiredHas(id, gen) { // a retired generation fences from the consolida
 /** @param {string} id @param {string} gen @returns {boolean} */
 function retiredNote(id, gen) { // the verified write into the route's retired record: true only when the generation reads back as a member
   const key = RETSET_PREFIX + id;
-  const raw = lsGet(key);
+  let raw = null;
+  try { raw = localStorage.getItem(key); } catch (e) { return false; } // a read that failed is not an absent record: the fold refuses rather than rebuild from empty
   let gens = [];
   if (raw !== null) { const cur = parseJ(raw, null); if (!Array.isArray(cur)) return false; gens = cur.filter(isStrVal); } // a record that cannot be read is never overwritten blind
   if (!gens.includes(gen)) gens.push(gen);
