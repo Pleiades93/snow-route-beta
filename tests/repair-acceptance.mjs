@@ -3627,3 +3627,24 @@ test('R1.95 an unreadable legacy home defers the backfill: nothing anchors or pu
   assert.ok(rec.gen, 'a later boot with a readable home backfills the route');
   assert.equal(JSON.parse(shared.slots.get('snowroute.v2.userpacks')).north.gen, rec.gen, 'with both homes on the same generation');
 });
+
+test('R1.96 a legacy copy landing during the mint is reconciled: the anchored generation reaches the newly standing home', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const W = makeRoutesWorld(shared);
+  shared.db.set('north', structuredClone(OLD_PACK));
+  const origGet = shared.slots.get.bind(shared.slots);
+  let reads = 0;
+  shared.slots.get = k => { const v = origGet(k);
+    if (k === 'snowroute.v2.userpacks') { reads++; if (reads === 2) shared.slots.set('snowroute.v2.userpacks', JSON.stringify({ north: structuredClone(OLD_PACK) })); } return v; };
+  // the second legacy read is the backfill's own: an older build's write lands just after it
+  await W.init();
+  shared.slots.get = origGet;
+  const rec = shared.db.get('north');
+  assert.ok(rec.gen, 'the store record gains its generation');
+  const legacy = JSON.parse(shared.slots.get('snowroute.v2.userpacks')).north;
+  assert.equal(legacy.gen, rec.gen, 'the legacy copy that landed during the boot carries the same generation');
+  await W.load('north'); await W.refresh(); await W.load('north');
+  assert.equal(W.getActive().id, 'north', 'the route loads');
+  assert.equal(W.stale(), false, 'and reads as the live instance, not a stranger');
+  assert.doesNotThrow(() => W.saveAll(), 'and stays writable');
+});

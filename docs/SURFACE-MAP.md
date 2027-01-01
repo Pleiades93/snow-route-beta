@@ -38,7 +38,10 @@ copy is never taken back out of the other on a
 guessed failure. A generation is only ever written
 onto the route it was verified on. A copy that
 cannot be read at launch is never treated as
-missing: the update waits for a later launch.
+missing: the update waits for a later launch. A
+copy written by an older build during launch
+itself is brought onto the same generation
+before the launch finishes judging it.
 No new screens, layout changes or
 launch changes.
 

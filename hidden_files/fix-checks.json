@@ -4,12 +4,12 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "e6742ade1bde95364849ade8cf4e98306bd3e981676c329e5ba205c07f60198e",
+  "subset_sha256": "bbcc384084b0ba19d1279e8feee6935ceaeeb63486db799c4373a4d2f8291868",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "included": 2291
+   "included": 2292
   }
  },
  "checks": [
@@ -20465,7 +20465,7 @@
    "fix": "Beta 1.353 (Codex P2 on PR #395, fifth review): when a concurrent boot wins the anchor, the mint arm reconciles the legacy copy to the adopted generation, so the two homes never stand with different generations for one route (suite R1.87).",
    "fix_id": "leftovers-storage-1353",
    "id": "leftovers-storage-backfill-reconcile-winner",
-   "pattern": "if (nl && typeof nl === 'object' && nl.gen !== adopted && !mirrorGen(id, adopted, legacyRec)) adopted = '';",
+   "pattern": "if (nl && typeof nl === 'object' && nl.gen !== adopted && !mirrorGen(id, adopted, legacyRec || storeRec)) adopted = '';",
    "type": "grep_present"
   },
   {
@@ -20520,6 +20520,15 @@
    "fix_id": "leftovers-storage-1353",
    "id": "leftovers-storage-backfill-legacy-unverified",
    "pattern": "if (freshLegacy === null) continue;",
+   "type": "grep_present"
+  },
+  {
+   "added": "2027-01-01",
+   "file": "parts/create-packs.js",
+   "fix": "Beta 1.353 (Codex P2 on PR #395, fourteenth review): the mint arm's reconcile-back also covers a legacy copy that landed during the boot - it judges the standing entry against the verified store instance when no legacy copy stood at the snapshot (suite R1.96).",
+   "fix_id": "leftovers-storage-1353",
+   "id": "leftovers-storage-mint-landing-reconcile",
+   "pattern": "if (adopted && (legacyRec || storeRec)) {",
    "type": "grep_present"
   }
  ]
