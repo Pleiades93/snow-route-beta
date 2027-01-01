@@ -28,7 +28,8 @@ launch reaches it is left alone until a later launch.
 Two launches racing the same older route settle on
 the one generation both copies carry. If the update
 cannot land in both copies, it is taken back out of
-the one it reached.
+the one it reached - and only out of the entry that
+launch itself wrote.
 No new screens, layout changes or
 launch changes.
 

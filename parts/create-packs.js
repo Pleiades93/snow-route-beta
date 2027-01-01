@@ -426,8 +426,9 @@ async function initUserPacks() { // migration + boot registration; never blocks 
         const mirrored = legacyRec ? mirrorGen(id, cand) : false; // a legacy copy that cannot take the generation leaves nothing anchored either
         if (legacyRec && !mirrored) adopted = '';
         else { adopted = (await upBackfillGen(id, cand, false)) || ''; // a concurrent boot may have won: reconcile the legacy copy to the adopted generation
-          if (!adopted && mirrored) { const packs = readUserPacks(); if (packs) { packs[id] = legacyRec; if (!lsSet(USERPACKS_KEY, JSON.stringify(packs))) adopted = '';
-            } } // the anchor failed after the mirror landed: restore the legacy copy
+          if (!adopted && mirrored) { const packs = readUserPacks(); const cur = packs ? packs[id] : null; // roll back only the entry this boot mirrored: a concurrent replacement is preserved
+            if (packs && cur && typeof cur === 'object' && cur.gen === cand && upCanonPack(id, { ...cur, gen: '' }) === upCanonPack(id, { ...legacyRec, gen: '' })) { packs[id] = legacyRec;
+              if (!lsSet(USERPACKS_KEY, JSON.stringify(packs))) adopted = ''; } } // the anchor failed after the mirror landed: restore the legacy copy
           else if (adopted && legacyRec) { const nowLegacy = readUserPacks(); const nl = (nowLegacy && Object.prototype.hasOwnProperty.call(nowLegacy, id)) ? nowLegacy[id] : null;
             if (nl && typeof nl === 'object' && nl.gen !== adopted && !mirrorGen(id, adopted)) adopted = ''; } } }
       else adopted = storeGen || legacyGen; // a single home already carrying a generation, or agreeing homes: nothing to write

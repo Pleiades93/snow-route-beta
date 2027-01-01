@@ -4,7 +4,7 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "a6fb602b14fd1b830c37d9fc936e15b1abfb79658a99152e934d4c3d607ea135",
+  "subset_sha256": "07c3bac513541ac64125c58ed102f57fac9e6d012ac7d5ca0095542dc4633837",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
@@ -20444,10 +20444,10 @@
   {
    "added": "2027-01-01",
    "file": "parts/create-packs.js",
-   "fix": "Beta 1.353 (Codex P2 on PR #395, sixth review): when the anchor fails after the mirror landed, the mint arm restores the legacy copy's previous record, so no half of the two-home update stands (suite R1.88).",
+   "fix": "Beta 1.353 (Codex P2 on PR #395, sixth review): when the anchor fails after the mirror landed, the mint arm restores the legacy copy's previous record, so no half of the two-home update stands (suite R1.88). The restore is guarded (seventh review): it lands only when the standing entry is still the one this boot mirrored, so a concurrent replacement is preserved (suite R1.89); the probe pattern pins that guard.",
    "fix_id": "leftovers-storage-1353",
    "id": "leftovers-storage-backfill-mirror-rollback",
-   "pattern": "packs[id] = legacyRec; if (!lsSet(USERPACKS_KEY, JSON.stringify(packs))) adopted = '';",
+   "pattern": "cur.gen === cand && upCanonPack(id, { ...cur, gen: '' }) === upCanonPack(id, { ...legacyRec, gen: '' })",
    "type": "grep_present"
   },
   {
