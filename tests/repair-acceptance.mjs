@@ -234,7 +234,7 @@ function makeRoutesWorld(shared = {}, opts = {}) {
     ${seg('app3', 'function isNoteEntry(', '/** @param {any} f')}
     ${seg('app5', 'function loadRoute(', 'function unloadRouteToBoot')}
     ${section('app5', 'function unloadRouteToBoot', 'function askDeleteRoute')}
-    return { remove: deleteRoute, refresh: refreshPickerFromStore, upPut, upDel, init: initUserPacks, load: loadRoute,
+    return { remove: deleteRoute, refresh: refreshPickerFromStore, upPut, upDel, upBackfillGen: typeof upBackfillGen === 'function' ? upBackfillGen : () => null, init: initUserPacks, load: loadRoute,
       flushCov: () => { PERSIST.markDirty('aux'); PERSIST.flush(true); },
       markAux: () => { PERSIST.markDirty('aux'); },
       setWritePending: v => { __writePending = v; },
@@ -2309,7 +2309,7 @@ test('R1.40 a generation-less route fences through the pending record exactly as
   assert.equal(A.stale(), true, 'the finished retirement still fences the session');
 });
 
-test('R1.41 marker rotation under failure: the archive failure alone fences through the fallback; archive + fallback failing fences through the pending record', async () => {
+test('R1.41 marker rotation under failure: a failed record write fences through the pending record; a failed tombstone write defers the rotation to the next launch', async () => {
   const rk = makeRoutesWorld().LS;
   const setup = async () => {
     const shared = { db: new Map(), slots: new Map(), routes: [] };
@@ -2330,22 +2330,13 @@ test('R1.41 marker rotation under failure: the archive failure alone fences thro
     A.hook.covSer = '{"stale":1}';
     return { shared, A, B };
   };
-  { // the archive write for the prior marker fails alone: the fallback still fences
+  { // the retired-record write fails: archive and fallback are one write now, so the pending record is the fence
     const { shared, A, B } = await setup();
-    B.hook.failKeys = new Set([retiredK('first')]);
-    await B.remove('north');
-    assert.equal(shared.slots.get(retiredK('second')), '1', 'the fallback retires the new generation when the archive cannot grow');
-    assert.equal(A.stale(), true, 'the fallback fence holds');
-    assert.equal(shared.slots.has(DELPEND_KEY), false, 'a verified fallback marker retires the pending record');
-    A.flushCov();
-    assert.equal(shared.slots.get(rk.cov) ?? null, null, 'the stale flush repopulates nothing');
-  }
-  { // archive and fallback both fail: the pending record is the fence
-    const { shared, A, B } = await setup();
-    B.hook.failKeys = new Set([retiredK('first'), retiredK('second'), TOMB_KEY]);
+    B.hook.failKeys = new Set([RETSET_KEY]);
     await B.remove('north');
     assert.equal(shared.db.has('north'), false, 'the definition is deleted');
     assert.equal(shared.slots.get(TOMB_KEY), 'first', 'the standing marker still names the first generation');
+    assert.equal(shared.slots.has(RETSET_KEY), false, 'the archive never landed');
     assert.equal(shared.slots.has(DELPEND_KEY), true, 'the pending record is retained as the fence');
     assert.equal(A.stale(), true, 'the pending record fences the second generation\'s session');
     const ra = A.saveAll();
@@ -2356,7 +2347,23 @@ test('R1.41 marker rotation under failure: the archive failure alone fences thro
     const C = makeRoutesWorld(shared);
     await C.init();
     assert.equal(shared.slots.get(TOMB_KEY), 'second', 'reconciliation completes the rotation');
-    assert.equal(shared.slots.get(retiredK('first')), '1', 'the prior marker is archived on completion');
+    assert.deepEqual(retsetGens(shared.slots), ['first'], 'the prior generation is archived into the record on completion');
+    assert.equal(shared.slots.has(DELPEND_KEY), false, 'the pending record is retired');
+    assert.equal(A.stale(), true, 'the completed rotation still fences the session');
+  }
+  { // the tombstone write fails alone: the archive lands in the record, the rotation defers to the next launch
+    const { shared, A, B } = await setup();
+    B.hook.failKeys = new Set([TOMB_KEY]);
+    await B.remove('north');
+    assert.equal(shared.db.has('north'), false, 'the definition is deleted');
+    assert.deepEqual(retsetGens(shared.slots), ['first'], 'the archive lands in the record');
+    assert.equal(shared.slots.get(TOMB_KEY), 'first', 'the tombstone could not rotate');
+    assert.equal(shared.slots.has(DELPEND_KEY), true, 'the pending record is retained: the marker cannot be verified');
+    assert.equal(A.stale(), true, 'the pending record fences the session');
+    B.hook.failKeys = null;
+    const C = makeRoutesWorld(shared);
+    await C.init();
+    assert.equal(shared.slots.get(TOMB_KEY), 'second', 'the next launch completes the rotation');
     assert.equal(shared.slots.has(DELPEND_KEY), false, 'the pending record is retired');
     assert.equal(A.stale(), true, 'the completed rotation still fences the session');
   }
@@ -2474,7 +2481,7 @@ test('R1.45 a new deletion preserves an unresolved earlier fence before overwrit
   shared2.routes.push(structuredClone(second2));
   const L2 = makeRoutesWorld(shared2);
   await L2.load('north');
-  C2.hook.failKeys = new Set(['snowroute.v2.retired.' + JSON.stringify(['north', 'gD'])]); // the preserve write fails
+  C2.hook.failKeys = new Set([RETSET_KEY]); // the preserve write fails
   await C2.remove('north');
   C2.hook.failKeys = null;
   assert.equal(shared2.db.has('north'), true, 'the replacement stands when its deletion cannot preserve the fence');
@@ -2620,6 +2627,7 @@ test('R1.49 a pending record naming a surviving generation is never retired by a
   assert.equal(shared.db.get('north').gen, 'second', 'the survivor definition stands');
   assert.equal(shared.slots.get('snowroute.v2.retired.' + JSON.stringify(['north', 'second'])) ?? null, null,
     'the surviving generation is not retired');
+  assert.equal(retsetGens(shared.slots).includes('second'), false, 'the surviving generation is not retired into the record either');
   assert.equal(JSON.parse(shared.slots.get(DELPEND_KEY)).gen, 'second', 'the survivor record stands untouched');
   // the next launch resolves the interrupted record beside its survivor; the survivor works again
   await C.init();
@@ -2695,11 +2703,11 @@ test('R1.52 a pending record replaced while settlement reads the homes is never 
   await E.remove('north');
   assert.equal(shared.db.has('north'), true, 'the deletion refuses when the standing record changed under its settlement');
   assert.equal(JSON.parse(shared.slots.get(DELPEND_KEY)).op, 'op-b', 'the newer record stands untouched');
-  assert.equal(shared.slots.has('snowroute.v2.retired.' + JSON.stringify(['north', 'first'])), false, 'the settled generation is not retired on a refused settlement');
+  assert.equal(retsetGens(shared.slots).includes('first'), false, 'the settled generation is not retired on a refused settlement');
   // with no interleaving, the same settlement completes: the gone generation retires and the deletion proceeds
   shared.slots.set(DELPEND_KEY, JSON.stringify({ gen: 'first', op: 'op-a', at: 1 }));
   await E.remove('north');
-  assert.equal(shared.slots.get('snowroute.v2.retired.' + JSON.stringify(['north', 'first'])), '1', 'the gone generation retires through its own key');
+  assert.equal(retsetGens(shared.slots).includes('first'), true, 'the gone generation retires into the record');
   assert.equal(shared.db.has('north'), false, 'the deletion completes after a clean settlement');
   assert.equal(shared.slots.get(TOMB_KEY), 'third', 'the deleted generation retires');
   assert.equal(shared.slots.has(DELPEND_KEY), false, 'the record clears against the verified tombstone');
@@ -3165,4 +3173,214 @@ test('R1.72 survival is derived from the final reads: a generation-less replacem
   assert.equal(shared.slots.has(DELPEND_KEY), true, 'the pending record stands: the replacement survives, so the fence is kept');
   const legacy = JSON.parse(shared.slots.get('snowroute.v2.userpacks') || '{}');
   assert.equal(legacy.north.name, 'North', 'the replacement definition is untouched');
+});
+
+// ================= Retired-record consolidation + generation backfill (leftovers PR 3) =================
+const RETSET_KEY = 'snowroute.v2.retset.north';
+const retsetGens = slots => JSON.parse(slots.get(RETSET_KEY) || '[]');
+
+test('R1.73 retired generations fold into one record per route: after a consolidation boot every retired generation stays fenced and the scattered keys are gone', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const A1 = makeRoutesWorld(shared), A2 = makeRoutesWorld(shared), B = makeRoutesWorld(shared), C = makeRoutesWorld(shared);
+  for (const gen of ['first', 'second', 'third']) {
+    const row = { ...structuredClone(OLD_PACK), gen };
+    shared.routes.push(structuredClone(row));
+    shared.db.set('north', structuredClone(row));
+    if (gen === 'first') await A1.load('north');
+    if (gen === 'second') await A2.load('north');
+    await B.remove('north');
+    assert.equal(shared.db.has('north'), false);
+  }
+  assert.equal(shared.slots.get(TOMB_KEY), 'third', 'the latest retirement stands in the tombstone slot');
+  await C.init();
+  assert.deepEqual(retsetGens(shared.slots).sort(), ['first', 'second'], 'one record names every archived generation');
+  assert.equal(shared.slots.has(retiredK('first')), false, 'the scattered keys are folded away');
+  assert.equal(shared.slots.has(retiredK('second')), false);
+  assert.equal([...shared.slots.keys()].filter(k => k.startsWith('snowroute.v2.retset.')).length, 1, 'one record key per route, not one key per retirement');
+  assert.equal(A1.stale(), true, 'a session holding the first generation is still fenced');
+  assert.equal(A2.stale(), true, 'a session holding the second generation is still fenced');
+  // a fresh route with no retirements gains no record and loses nothing
+  const fresh = { db: new Map(), slots: new Map(), routes: [] };
+  const F = makeRoutesWorld(fresh);
+  const fp = { ...structuredClone(OLD_PACK), gen: 'only' };
+  fresh.db.set('north', structuredClone(fp));
+  await F.init();
+  assert.equal(fresh.slots.has(RETSET_KEY), false, 'a route with no retirements gains no retired record');
+  assert.equal(fresh.db.get('north').gen, 'only');
+});
+
+test('R1.74 a store seeded with the old scattered-key layout folds at boot: every generation still fenced, an unparseable key left standing', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const S = makeRoutesWorld(shared), W = makeRoutesWorld(shared);
+  const cur = { ...structuredClone(OLD_PACK), gen: 'third' };
+  shared.db.set('north', structuredClone(cur));
+  const rowFirst = { ...structuredClone(OLD_PACK), gen: 'first' };
+  shared.routes.push(structuredClone(rowFirst)); // the stale tab's row is the first generation (the R1.71 staging shape)
+  shared.slots.set(retiredK('first'), '1');
+  shared.slots.set(retiredK('second'), '1');
+  shared.slots.set('snowroute.v2.retired.###notjson', '1'); // a key no lookup can construct: never deleted blind
+  const eastRetired = 'snowroute.v2.retired.' + JSON.stringify(['east', 'e1']);
+  shared.slots.set(eastRetired, '1');
+  shared.db.set('east', { ...structuredClone(OLD_PACK), id: 'east', gen: 'e2' });
+  await S.load('north');
+  assert.equal(S.stale(), true, 'the scattered key fences before the fold');
+  await W.init();
+  assert.deepEqual(retsetGens(shared.slots).sort(), ['first', 'second'], 'the scattered generations folded into the record');
+  assert.equal(shared.slots.has(retiredK('first')), false, 'the folded keys are gone');
+  assert.equal(shared.slots.has(retiredK('second')), false);
+  assert.deepEqual(JSON.parse(shared.slots.get('snowroute.v2.retset.east') || '[]'), ['e1'], 'the second route folds into its own record');
+  assert.equal(shared.slots.has(eastRetired), false);
+  assert.equal(shared.slots.get('snowroute.v2.retired.###notjson'), '1', 'the unparseable key is left standing');
+  assert.equal(S.stale(), true, 'the fence survives the fold: the session is fenced by the record now');
+});
+
+test('R1.75 a failed record write leaves the scattered keys exactly as they stand: the fences hold, and the next boot completes the fold', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const S = makeRoutesWorld(shared), W = makeRoutesWorld(shared), W2 = makeRoutesWorld(shared);
+  const cur = { ...structuredClone(OLD_PACK), gen: 'third' };
+  shared.db.set('north', structuredClone(cur));
+  const rowFirst = { ...structuredClone(OLD_PACK), gen: 'first' };
+  shared.routes.push(structuredClone(rowFirst));
+  shared.slots.set(retiredK('first'), '1');
+  shared.slots.set(retiredK('second'), '1');
+  await S.load('north');
+  assert.equal(S.stale(), true, 'the scattered key fences before the fold');
+  W.hook.failKeys = new Set([RETSET_KEY]); // the record write fails this boot
+  await W.init();
+  assert.equal(shared.slots.get(retiredK('first')), '1', 'a failed fold deletes nothing');
+  assert.equal(shared.slots.get(retiredK('second')), '1');
+  assert.equal(shared.slots.has(RETSET_KEY), false, 'no record is claimed');
+  assert.equal(S.stale(), true, 'the fence holds through the fallback arm');
+  await W2.init();
+  assert.deepEqual(retsetGens(shared.slots).sort(), ['first', 'second'], 'the next boot completes the fold');
+  assert.equal(shared.slots.has(retiredK('first')), false);
+  assert.equal(S.stale(), true, 'the fence survives the completed fold');
+});
+
+test('R1.76 a scattered key written after the fold (an older build) still fences, and folds in at the next boot', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const S = makeRoutesWorld(shared), W = makeRoutesWorld(shared), W2 = makeRoutesWorld(shared);
+  const cur = { ...structuredClone(OLD_PACK), gen: 'fourth' };
+  shared.db.set('north', structuredClone(cur));
+  shared.routes.push(structuredClone(cur));
+  await W.init(); // the consolidation boot: nothing to fold yet
+  assert.equal(shared.slots.has(RETSET_KEY), false);
+  await S.load('north');
+  assert.equal(S.stale(), false, 'the standing generation is not fenced');
+  shared.slots.set(retiredK('fourth'), '1'); // an older build archives the generation the scattered way
+  assert.equal(S.stale(), true, 'the scattered key fences through the fallback arm');
+  await W2.init();
+  assert.equal(shared.slots.has(retiredK('fourth')), false, 'the next boot folds the late key');
+  assert.deepEqual(retsetGens(shared.slots), ['fourth']);
+  assert.equal(S.stale(), true, 'the fence survives the fold');
+});
+
+test('R1.77 the generation-less class retires into the record: a generation-less session stays fenced after the tombstone rotates past it', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const A = makeRoutesWorld(shared), B = makeRoutesWorld(shared), C = makeRoutesWorld(shared);
+  shared.db.set('north', structuredClone(OLD_PACK)); // generation-less
+  shared.routes.push(structuredClone(OLD_PACK));
+  await A.load('north'); // a generation-less session
+  await B.remove('north'); // tombstone 'legacy'
+  assert.equal(shared.slots.get(TOMB_KEY), 'legacy');
+  const g1 = { ...structuredClone(OLD_PACK), gen: 'g1' };
+  shared.db.set('north', structuredClone(g1)); shared.routes.push(structuredClone(g1));
+  await B.remove('north'); // archives the generation-less class, tombstone 'g1'
+  const g2 = { ...structuredClone(OLD_PACK), gen: 'g2' };
+  shared.db.set('north', structuredClone(g2)); shared.routes.push(structuredClone(g2));
+  await B.remove('north'); // archives 'g1', tombstone 'g2'
+  await C.init();
+  const rec = retsetGens(shared.slots);
+  assert.ok(rec.includes(''), 'the generation-less class is a member of the record');
+  assert.ok(rec.includes('g1'), 'the rotated generation is a member of the record');
+  assert.equal(shared.slots.has(retiredK('')), false, 'no scattered key carries the generation-less class');
+  assert.equal(shared.slots.has(retiredK('g1')), false);
+  assert.equal(A.stale(), true, 'the generation-less session is fenced by the record after the tombstone rotated past it');
+});
+
+test('R1.78 a legacy route in the store gains a generation at boot: data untouched, the row gains it too, a second boot mints nothing', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const W = makeRoutesWorld(shared);
+  const before = structuredClone(OLD_PACK);
+  shared.db.set('north', structuredClone(OLD_PACK));
+  await W.init();
+  const rec = shared.db.get('north');
+  assert.ok(typeof rec.gen === 'string' && rec.gen.length > 0, 'the stored record gained a generation');
+  const { gen, ...rest } = rec;
+  assert.deepEqual(rest, before, 'every other field is untouched');
+  const row = shared.routes.find(p => p.id === 'north');
+  assert.equal(row.gen, rec.gen, 'the picker row gains the same generation');
+  assert.deepEqual(W.banners, [], 'the backfill is silent: no banner');
+  await W.init();
+  assert.equal(shared.db.get('north').gen, rec.gen, 'a second boot adopts the standing generation, never re-mints');
+});
+
+test('R1.79 a legacy route in the legacy home only is drained and backfilled in the same boot', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const W = makeRoutesWorld(shared);
+  shared.slots.set('snowroute.v2.userpacks', JSON.stringify({ north: structuredClone(OLD_PACK) }));
+  await W.init();
+  assert.equal(shared.slots.get('snowroute.v2.userpacks.migrated'), '1', 'the drain committed');
+  assert.equal(shared.slots.get('snowroute.v2.userpacks') ?? null, null, 'the legacy copy retired after verified parity');
+  const rec = shared.db.get('north');
+  assert.ok(rec && typeof rec.gen === 'string' && rec.gen.length > 0, 'the drained record gained a generation in the same boot');
+});
+
+test('R1.80 a standing pending record keeps the backfill out: reconciliation judges the route exactly as before, and the next boot backfills', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const W = makeRoutesWorld(shared), W2 = makeRoutesWorld(shared);
+  shared.db.set('north', structuredClone(OLD_PACK));
+  shared.routes.push(structuredClone(OLD_PACK));
+  shared.slots.set(DELPEND_KEY, JSON.stringify({ gen: '', op: 'op-crash', at: 1 })); // an interrupted generation-less deletion, long aged
+  await W.init();
+  assert.equal(shared.db.get('north').gen, undefined, 'no generation is minted under a standing fence');
+  assert.equal(shared.slots.has(DELPEND_KEY), false, 'reconciliation aborts the aged record against the standing original and clears it');
+  assert.equal(shared.db.has('north'), true, 'the route stands intact');
+  await W2.init();
+  assert.ok(typeof shared.db.get('north').gen === 'string', 'once the record has resolved, the next boot backfills');
+});
+
+test('R1.81 two tabs booting one legacy route converge on the first writer\'s generation; the anchor adopts and never overwrites', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const A = makeRoutesWorld(shared), B = makeRoutesWorld(shared);
+  shared.db.set('north', structuredClone(OLD_PACK));
+  await A.init();
+  const g = shared.db.get('north').gen;
+  assert.ok(typeof g === 'string' && g.length > 0, 'the first boot minted a generation');
+  await B.init();
+  assert.equal(shared.db.get('north').gen, g, 'the second boot adopts the standing generation');
+  const rowB = shared.routes.find(p => p.id === 'north');
+  assert.equal(rowB.gen, g, 'both tabs surface the route under the same generation');
+  await A.load('north');
+  assert.equal(A.stale(), false, 'the first tab\'s session is not fenced by the second boot');
+  // the anchor itself: a second candidate adopts the first writer's generation, never overwrites it; an absent record is refused
+  const unit = makeRoutesWorld({ db: new Map(), slots: new Map(), routes: [] });
+  assert.equal(await unit.upBackfillGen('north', 'cand-1'), null, 'an absent record is refused: the anchor never creates');
+  unit.db.set('north', structuredClone(OLD_PACK));
+  assert.equal(await unit.upBackfillGen('north', 'cand-1'), 'cand-1', 'the first writer\'s candidate lands');
+  assert.equal(await unit.upBackfillGen('north', 'cand-2'), 'cand-1', 'a second candidate adopts the first writer\'s generation');
+  assert.equal(unit.db.get('north').gen, 'cand-1', 'the stored generation is never overwritten');
+});
+
+test('R1.82 both homes disagree: a gen-less legacy copy gains the store generation by mirror, and a differing legacy generation wins the store', async () => {
+  // mirror arm: the store carries a generation, the standing legacy copy does not
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const W = makeRoutesWorld(shared);
+  const storedPack = { ...structuredClone(OLD_PACK), gen: 'storegen' };
+  shared.db.set('north', structuredClone(storedPack));
+  shared.slots.set('snowroute.v2.userpacks', JSON.stringify({ north: structuredClone(OLD_PACK) }));
+  await W.init();
+  const legacy = JSON.parse(shared.slots.get('snowroute.v2.userpacks') || '{}');
+  assert.equal(legacy.north.gen, 'storegen', 'the store generation is mirrored into the standing legacy copy: no new mint');
+  assert.equal(shared.db.get('north').gen, 'storegen', 'the store record is untouched');
+  // disagreement arm: both homes carry differing generations - the legacy copy is the surfaced instance, so its generation wins
+  const shared2 = { db: new Map(), slots: new Map(), routes: [] };
+  const W2 = makeRoutesWorld(shared2);
+  shared2.db.set('north', structuredClone(storedPack));
+  const legPack = { ...structuredClone(OLD_PACK), gen: 'leggen' };
+  shared2.slots.set('snowroute.v2.userpacks', JSON.stringify({ north: structuredClone(legPack) }));
+  await W2.init();
+  assert.equal(shared2.db.get('north').gen, 'leggen', 'the store is re-anchored to the legacy generation');
+  const legacy2 = JSON.parse(shared2.slots.get('snowroute.v2.userpacks') || '{}');
+  assert.equal(legacy2.north.gen, 'leggen', 'the legacy copy is untouched');
 });

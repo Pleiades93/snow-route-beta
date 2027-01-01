@@ -4,12 +4,12 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "94c7b6081aeec519649da7d0ac18448a33bf9e54bd4abfd923a0132c4e65742b",
+  "subset_sha256": "512336c1bd5f917bd66a85a8193806327ba27ef782e6274562e13c530ef96e96",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "included": 2274
+   "included": 2279
   }
  },
  "checks": [
@@ -20084,10 +20084,10 @@
   {
    "added": "2026-12-30",
    "file": "parts/create-packs.js",
-   "fix": "Beta 1.351 (Codex round on PR #391): delPendNote retires an earlier unresolved generation through its retired key before its record may be replaced; a failed preserve aborts the deletion, so a pending record is never overwritten blind.",
+   "fix": "Beta 1.351 (Codex round on PR #391): delPendNote retires an earlier unresolved generation through its retired key before its record may be replaced; a failed preserve aborts the deletion, so a pending record is never overwritten blind. Pattern re-pinned in Beta 1.353: the pinned line is settlePendConflict's kept judgement (this text named delPendNote; the line itself never lived there), and its scattered-key arm became retiredHas, the consolidated record read with the scattered key as fallback; the preserve judgement is unchanged.",
    "fix_id": "repair-guide-deletion-1351",
    "id": "repair-guide-deletion-preserve-prior",
-   "pattern": "const kept = instTombGen(id) === cur.gen || lsGet(retiredKey(id, cur.gen)) === '1';",
+   "pattern": "const kept = instTombGen(id) === cur.gen || retiredHas(id, cur.gen);",
    "type": "grep_present"
   },
   {
@@ -20102,10 +20102,10 @@
   {
    "added": "2026-12-30",
    "file": "parts/create-packs.js",
-   "fix": "Beta 1.351 (Codex cycle 2 on PR #391): reconciliation's replacement branch clears the pending record only against a verified retirement marker, never on the strength of an unchecked tombstone call.",
+   "fix": "Beta 1.351 (Codex cycle 2 on PR #391): reconciliation's replacement branch clears the pending record only against a verified retirement marker, never on the strength of an unchecked tombstone call. Pattern re-pinned in Beta 1.353: the scattered-key arm became retiredHas (the per-route record, with the scattered key kept as its fallback arm); the clear gate is unchanged.",
    "fix_id": "repair-guide-deletion-1351",
    "id": "repair-guide-deletion-stands-verified",
-   "pattern": "if (instTombGen(id) === pend.gen || lsGet(retiredKey(id, pend.gen)) === '1') delPendClear(id, pend.op);\n          continue;",
+   "pattern": "if (instTombGen(id) === pend.gen || retiredHas(id, pend.gen)) delPendClear(id, pend.op);",
    "type": "grep_present"
   },
   {
@@ -20363,10 +20363,55 @@
     "pr389-probes-g18-g19-r136"
    ],
    "file": "parts/create-packs.js",
-   "fix": "Beta 1.349 (PR #389): the instance witness treats a session whose generation stands under its retired marker as stale even after a newer generation takes the tombstone, so both retired generations of a twice-recreated route stay fenced (suite R1.36).",
+   "fix": "Beta 1.349 (PR #389): the instance witness treats a session whose generation stands under its retired marker as stale even after a newer generation takes the tombstone, so both retired generations of a twice-recreated route stay fenced (suite R1.36). Pattern re-pinned in Beta 1.353: the marker read became retiredHas, whose record arm is the consolidated per-route record and whose fallback arm is this probe's original scattered-key read; the fence is unchanged.",
    "fix_id": "pr389-beta-1349",
    "id": "pr389-retired-generation-fence",
-   "pattern": "if (lsGet(retiredKey(id, sessionRouteGen)) === '1') return true;",
+   "pattern": "if (retiredHas(id, sessionRouteGen)) return true;",
+   "type": "grep_present"
+  },
+  {
+   "added": "2027-01-01",
+   "file": "parts/create-packs.js",
+   "fix": "Beta 1.353 (leftovers storage round): retiredHas judges a generation retired from the one per-route record (snowroute.v2.retset.<id>) first, keeping the still-standing scattered key as its fallback arm, so consolidation never drops a fence (suite R1.73-R1.77).",
+   "fix_id": "leftovers-storage-1353",
+   "id": "leftovers-storage-retset-reader",
+   "pattern": "if (Array.isArray(rec) && rec.includes(gen)) return true;",
+   "type": "grep_present"
+  },
+  {
+   "added": "2027-01-01",
+   "file": "parts/create-packs.js",
+   "fix": "Beta 1.353 (leftovers storage round): retiredNote is the one verified retirement writer - it refuses to overwrite an unparseable standing record and returns its read-back membership verdict, the value every retirement gate in the deletion family already required (suite R1.41, R1.73-R1.77).",
+   "fix_id": "leftovers-storage-1353",
+   "id": "leftovers-storage-retset-writer-verified",
+   "pattern": "return Array.isArray(back) && back.includes(gen);",
+   "type": "grep_present"
+  },
+  {
+   "added": "2027-01-01",
+   "file": "parts/create-packs.js",
+   "fix": "Beta 1.353 (leftovers storage round): the boot migration deletes a route's scattered retired keys only after that route's fold into the record verifies whole; a failed fold leaves the route's keys exactly as they stand for the next launch (suite R1.74, R1.75).",
+   "fix_id": "leftovers-storage-1353",
+   "id": "leftovers-storage-retset-migration-verified",
+   "pattern": "if (!ok) continue; // a failed fold leaves this route's keys exactly as they stand",
+   "type": "grep_present"
+  },
+  {
+   "added": "2027-01-01",
+   "file": "parts/create-packs.js",
+   "fix": "Beta 1.353 (leftovers storage round): the generation backfill skips any id whose pending-deletion read is not exactly null, so the 1.351 reconciliation judgement stays in charge of a fenced route and the id backfills on a later boot (suite R1.80).",
+   "fix_id": "leftovers-storage-1353",
+   "id": "leftovers-storage-backfill-pending-skip",
+   "pattern": "if (delPendRead(id) !== null) continue; // a standing or unreadable pending record governs this id: reconciliation judges it, never the backfill",
+   "type": "grep_present"
+  },
+  {
+   "added": "2027-01-01",
+   "file": "parts/create-packs.js",
+   "fix": "Beta 1.353 (leftovers storage round): upBackfillGen anchors a generation in one readwrite transaction that adopts a generation already present - the first writer's wins and is never overwritten - so two tabs converge on one generation (suite R1.78-R1.82).",
+   "fix_id": "leftovers-storage-1353",
+   "id": "leftovers-storage-backfill-anchor-adopt",
+   "pattern": "if (cur && (cur === gen || !displace)) return; // a generation stands: it is adopted as-is",
    "type": "grep_present"
   }
  ]

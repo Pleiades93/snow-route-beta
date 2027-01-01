@@ -6,6 +6,20 @@ and the rule that governs it. Seeded from the snow surface census of
 surface change - briefs reference this map when a change touches a
 surface.
 
+Leftovers round (2027-01-01) - Beta 1.353 tidies the
+route-instance records below the surface: the archived
+generations a deletion retires now live in one record
+per route instead of one storage key per retirement,
+folded in at launch with every fence intact, so the
+key count stops growing while no retired generation
+loses its lock-out. Routes created before generations
+existed gain one at first launch through the creation
+mint itself - data untouched, two tabs converging on
+the first writer's generation - and a route whose
+deletion is still pending is skipped until that
+record resolves. No new screens, layout changes or
+launch changes.
+
 Leftovers round (2026-12-31) - Beta 1.352 restores the
 stop-then-resume shape below the surface: sparse travel
 confirmed at a point (a stop-arrival) and then continued

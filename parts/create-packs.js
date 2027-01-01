@@ -92,6 +92,23 @@ if (back === UP_READ_FAILED) return 'unverified';
 if (back === null) return seen || want === null ? 'deleted' : 'absent';
 return want !== null && upCanon(back) !== want ? 'changed' : 'failed';
 } // outcomes: deleted, changed, unverified, failed, absent - each names what the caller may claim happened
+/** @param {string} id @param {string} gen @param {boolean} [displace] @returns {Promise<string|null>} */
+async function upBackfillGen(id, gen, displace = false) { // one transaction: adopt the stored generation (first writer wins), refuse an absent record, write only the gen field
+  const w = await upTx('readwrite', st => {
+    const check = st.get(id);
+    check.onsuccess = () => {
+      const rec = check.result;
+      if (!rec || typeof rec !== 'object') return; // absent: the drain owns creation, the backfill never creates a record
+      const cur = typeof rec.gen === 'string' ? rec.gen : '';
+      if (cur && (cur === gen || !displace)) return; // a generation stands: it is adopted as-is
+      try { st.put({ ...rec, gen }); } catch (e) { return; }
+    };
+    return check;
+  });
+  if (w === UP_TX_FAILED) return null;
+  const back = await upGet(id);
+  return (back && back !== UP_READ_FAILED && typeof back.gen === 'string' && back.gen) ? back.gen : null;
+} // the read-back is the truth: the adopted generation is whatever the store now holds
 /** @returns {string} */
 function newRouteGen() { return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10); } // a creation generation: two instances of one route id never share one
 /** @param {string} id @param {any} a @param {any} b @returns {boolean} */
@@ -102,6 +119,7 @@ function packInstanceDiffers(id, a, b) { // generation decides when both instanc
 const INSTREG_KEY = 'snowroute.v2.instreg'; // the pre-1.347 whole-map witness key: read as a fallback only, never written again
 const INSTREG_PREFIX = 'snowroute.v2.instreg.'; // one key per route: announcements never read-modify-write a shared map across tabs
 const INSTOMB_PREFIX = 'snowroute.v2.instomb.'; // one key per route: the generation a verified delete retired ('legacy': generation-less)
+const RETSET_PREFIX = 'snowroute.v2.retset.'; // one key per route: every archived retired generation in a single record
 /** @param {string} key @returns {Record<string,any>} */
 function lsGetObj(key) { const o = parseJ(lsGet(key), {}); return (o && typeof o === 'object' && !Array.isArray(o)) ? o : {}; }
 /** @returns {Record<string,string>} */
@@ -119,14 +137,51 @@ function instRegNote(id, gen) { // a verified replacement announces itself here 
 function instTombNote(id, gen) { // a verified delete retires its generation here; stale writers cannot repopulate the slot
   if (!id) return;
   const previous = instTombGen(id);
-  if (previous !== null && previous !== gen && !lsSet(retiredKey(id, previous), '1')) {
-    lsSet(retiredKey(id, gen), '1') /* write-safe: retain the prior fence if the archive cannot grow */;
+  if (previous !== null && previous !== gen && !retiredNote(id, previous)) {
+    retiredNote(id, gen) /* write-safe: retain the prior fence if the archive cannot grow */;
     return;
   }
   lsSet(INSTOMB_PREFIX + id, gen || 'legacy') /* write-safe: keep the prior marker if storage fails */;
 }
 /** @param {string} id @param {string} gen @returns {string} */
 function retiredKey(id, gen) { return 'snowroute.v2.retired.' + JSON.stringify([id, gen]); }
+/** @param {string} id @param {string} gen @returns {boolean} */
+function retiredHas(id, gen) { // a retired generation fences from the consolidated record, or from a scattered key the migration has not folded yet
+  const rec = parseJ(lsGet(RETSET_PREFIX + id), null);
+  if (Array.isArray(rec) && rec.includes(gen)) return true;
+  return lsGet(retiredKey(id, gen)) === '1';
+}
+/** @param {string} id @param {string} gen @returns {boolean} */
+function retiredNote(id, gen) { // the verified write into the route's retired record: true only when the generation reads back as a member
+  const key = RETSET_PREFIX + id;
+  const raw = lsGet(key);
+  let gens = [];
+  if (raw !== null) { const cur = parseJ(raw, null); if (!Array.isArray(cur)) return false; gens = cur.filter(isStrVal); } // a record that cannot be read is never overwritten blind
+  if (!gens.includes(gen)) gens.push(gen);
+  if (!lsSet(key, JSON.stringify(gens))) return false;
+  const back = parseJ(lsGet(key), null);
+  return Array.isArray(back) && back.includes(gen);
+}
+function migrateRetiredKeys() { // fold scattered per-generation retired keys into one record per route; a route's keys go only after its record verifies
+  const RETIRED_PREFIX = 'snowroute.v2.retired.';
+  let keys = [];
+  try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith(RETIRED_PREFIX)) keys.push(k); } }
+  catch (e) { return; } // enumeration denied: the scattered keys still fence through retiredHas; a later boot retries
+  /** @type {Map<string, string[]>} */ const byId = new Map();
+  for (const k of keys) {
+    let pair = null;
+    try { pair = JSON.parse(k.slice(RETIRED_PREFIX.length)); } catch (e) { pair = null; }
+    if (!Array.isArray(pair) || typeof pair[0] !== 'string' || typeof pair[1] !== 'string') continue; // unparseable: left standing; it fences nothing a lookup can construct and is never deleted blind
+    if (!byId.has(pair[0])) byId.set(pair[0], []);
+    (byId.get(pair[0]) || []).push(pair[1]);
+  }
+  for (const [id, gens] of byId) {
+    let ok = true;
+    for (const gen of gens) { if (!retiredNote(id, gen)) { ok = false; break; } }
+    if (!ok) continue; // a failed fold leaves this route's keys exactly as they stand
+    for (const gen of gens) lsDel(retiredKey(id, gen)) /* write-safe: a surviving key still fences through the fallback arm */;
+  }
+}
 /** @param {string} id @returns {string|null} */
 function instTombGen(id) { const v = lsGet(INSTOMB_PREFIX + id); return v === null ? null : (v === 'legacy' ? '' : v); }
 const DELPEND_PREFIX = 'snowroute.v2.delpend.'; // one key per route: a deletion in flight or interrupted, written and verified before any destructive step
@@ -161,8 +216,8 @@ async function settlePendConflict(id, gen) { // another generation's record stan
   const storedGen = stored && typeof stored.gen === 'string' ? stored.gen : '';
   const legacyGen = legacyPack && typeof legacyPack.gen === 'string' ? legacyPack.gen : '';
   if ((stored && storedGen === cur.gen) || (legacyPack && legacyGen === cur.gen)) return null; // that generation lives: its fence is not this deletion's to retire or replace
-  const kept = instTombGen(id) === cur.gen || lsGet(retiredKey(id, cur.gen)) === '1';
-  if (!kept && (!lsSet(retiredKey(id, cur.gen), '1') || lsGet(retiredKey(id, cur.gen)) !== '1')) return null;
+  const kept = instTombGen(id) === cur.gen || retiredHas(id, cur.gen);
+  if (!kept && !retiredNote(id, cur.gen)) return null;
   return delPendWrite(id, gen);
 }
 /** @param {string} id @returns {{gen: string, op: string, at: number}|object|null} */
@@ -185,7 +240,7 @@ function finishPendingDeletion(id, pend) { // retire the pending generation and 
   instTombNote(id, pend.gen);
   const rk = routeKeys(id); let wiped = true; for (const k of Object.values(rk)) { if (!txDel(k).ok) wiped = false; }
   instRegForget(id);
-  if (wiped && (instTombGen(id) === pend.gen || lsGet(retiredKey(id, pend.gen)) === '1')) delPendClear(id, pend.op);
+  if (wiped && (instTombGen(id) === pend.gen || retiredHas(id, pend.gen))) delPendClear(id, pend.op);
 }
 /** @param {string} id @returns {void} */
 function instRegForget(id) { lsDel(INSTREG_PREFIX + id);
@@ -204,7 +259,7 @@ function activeInstanceStale() { // the loaded route's stored instance no longer
   if (pend === DELPEND_BAD) return true; // an ownership record that cannot be read blocks writes
   if (pend && pend.gen === sessionRouteGen) return true; // this instance's deletion is in flight or interrupted: its writers stay fenced
   const tomb = instTombGen(id);
-  if (lsGet(retiredKey(id, sessionRouteGen)) === '1') return true;
+  if (retiredHas(id, sessionRouteGen)) return true;
   if (tomb !== null && tomb === sessionRouteGen) return true; // this session's instance was deleted: nothing it buffers may repopulate the wiped slot
   const row = ROUTE_PACKS.find(idEq(id));
   if (row && row !== activeRoute && packInstanceDiffers(id, activeRoute, row)) return true;
@@ -332,6 +387,43 @@ async function initUserPacks() { // migration + boot registration; never blocks 
       }
     }
   } catch (e) { result.state = 'failed'; }
+  migrateRetiredKeys(); // the retired generations fold into one record per route before any judgement reads them this boot
+  if (stored) { // generation backfill: after the drain, before the witness reads - a legacy route gains the creation mint, its data untouched
+    const freshLegacy = readUserPacks();
+    /** @param {string} mid @param {string} gen @returns {boolean} */
+    const mirrorGen = (mid, gen) => { // the standing legacy copy gains the adopted generation, read back before it counts
+      const all = readUserPacks();
+      if (!all || !Object.prototype.hasOwnProperty.call(all, mid)) return false;
+      const rec = all[mid];
+      if (!rec || typeof rec !== 'object') return false;
+      all[mid] = { ...rec, gen };
+      if (!lsSet(USERPACKS_KEY, JSON.stringify(all))) return false;
+      const back = readUserPacks();
+      const bp = back ? back[mid] : null;
+      return !!(bp && typeof bp === 'object' && bp.gen === gen);
+    };
+    for (const id of Object.keys(userPackCache)) {
+      if (SHIPPED_PACK_IDS.has(id)) continue;
+      if (delPendRead(id) !== null) continue; // a standing or unreadable pending record governs this id: reconciliation judges it, never the backfill
+      const storeRec = Object.prototype.hasOwnProperty.call(stored, id) ? stored[id] : null;
+      const legacyRec = (freshLegacy && Object.prototype.hasOwnProperty.call(freshLegacy, id)) ? freshLegacy[id] : null;
+      const storeGen = (storeRec && typeof storeRec.gen === 'string') ? storeRec.gen : '';
+      const legacyGen = (legacyRec && typeof legacyRec.gen === 'string') ? legacyRec.gen : '';
+      let adopted = '';
+      if (storeGen && legacyGen && storeGen !== legacyGen) adopted = (await upBackfillGen(id, legacyGen, true)) || ''; // the legacy copy is the surfaced instance: its generation wins a disagreement
+      else if (legacyGen && !storeGen && storeRec) adopted = (await upBackfillGen(id, legacyGen, false)) || ''; // anchor the legacy generation into the store
+      else if (storeGen && !legacyGen && legacyRec) adopted = mirrorGen(id, storeGen) ? storeGen : ''; // the store generation mirrors into the standing legacy copy; no new mint
+      else if (!storeGen && !legacyGen && storeRec) { adopted = (await upBackfillGen(id, newRouteGen(), false)) || ''; // the creation mint itself, adopted through the anchor
+        if (adopted && legacyRec) mirrorGen(id, adopted); }
+      else adopted = storeGen || legacyGen; // a single home already carrying a generation, or agreeing homes: nothing to write
+      if (!adopted) continue; // a failed write leaves the route generation-less for this boot: today's behaviour, retried next boot
+      const cachePack = userPackCache[id];
+      if (cachePack && typeof cachePack === 'object' && !(typeof cachePack.gen === 'string' && cachePack.gen)) userPackCache[id] = { ...cachePack, gen: adopted };
+      // a row already carrying a generation is a different instance: the standing checks judge it, never overwritten here
+      const row = ROUTE_PACKS.find(idEq(id));
+      if (row && !(typeof (/** @type {any} */ (row).gen) === 'string' && (/** @type {any} */ (row).gen))) (/** @type {any} */ (row).gen) = adopted;
+    }
+  }
   { // the witness reconciles against a FRESH store read, never this run's earlier snapshot
     const regBefore = instReg();
     const readAt = Date.now(); // the fresh reads' moment: a record written at or after it postdates the snapshot and is re-judged last-word below
@@ -400,7 +492,7 @@ async function initUserPacks() { // migration + boot registration; never blocks 
             if (storeGen3 === null && legacyGen3 === null) { finishPendingDeletion(id, pend); continue; } // nothing stands on the last word: finish the retirement whole
           }
           instTombNote(id, pend.gen); // the named generation is gone from both homes and a replacement stands: retire only the old generation, wipe nothing
-          if (instTombGen(id) === pend.gen || lsGet(retiredKey(id, pend.gen)) === '1') delPendClear(id, pend.op);
+          if (instTombGen(id) === pend.gen || retiredHas(id, pend.gen)) delPendClear(id, pend.op);
           continue;
         }
         finishPendingDeletion(id, pend); // no definition in either home: finish the retirement
