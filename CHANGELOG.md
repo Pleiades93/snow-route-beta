@@ -197,6 +197,20 @@
   clip axis factory), and seven CSS rule pairs ride grouped
   selectors. No behaviour change.
 
+## Beta 1.353 — 2027-01-01
+
+- Retired route generations now live in one record
+  per route instead of a new storage key for every
+  retirement: every generation a deletion locked out
+  stays locked out, and the scattered keys from
+  earlier versions fold into the record at launch.
+- Routes created before generations existed gain
+  one at first launch: their data is untouched, two
+  tabs opening the same old route agree on the same
+  generation, and a route with a deletion still
+  pending is left to that deletion's own judgement
+  until it resolves.
+
 ## Beta 1.352 — 2026-12-31
 
 - A pause at a confirmed point no longer strands the

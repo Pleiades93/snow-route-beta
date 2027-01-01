@@ -6,6 +6,85 @@ and the rule that governs it. Seeded from the snow surface census of
 surface change - briefs reference this map when a change touches a
 surface.
 
+Leftovers round (2027-01-01) - Beta 1.353 tidies the
+route-instance records below the surface: the archived
+generations a deletion retires now live in one record
+per route instead of one storage key per retirement,
+folded in at launch with every fence intact, so the
+key count stops growing while no retired generation
+loses its lock-out. Routes created before generations
+existed gain one at first launch through the creation
+mint itself - data untouched, two tabs converging on
+the first writer's generation - and a route whose
+deletion is still pending is skipped until that
+record resolves. The gain is verified against the
+stored record first: a replacement landing during the
+launch read is never adopted onto the older copy, and
+two copies holding different routes never share one.
+A copy that cannot take the new generation keeps the
+route exactly as it was for that launch; the next
+launch retries. A route open on screen when the
+launch reaches it is left alone until a later launch.
+Two launches racing the same older route settle on
+the one generation both copies carry. If the update
+cannot land in both copies, it is taken back out of
+the one it reached - and only out of the entry that
+launch itself wrote. A route replaced by a newer
+one during that first pass is never given the older
+route's generation. A route opened during that
+first pass keeps working: it takes the new
+generation as its own. An update that landed in one
+copy is never taken back out of the other on a
+guessed failure. A generation is only ever written
+onto the route it was verified on. A copy that
+cannot be read at launch is never treated as
+missing: the update waits for a later launch. A
+copy written by an older build during launch
+itself is brought onto the same generation
+before the launch finishes judging it. A
+record that cannot be read at launch is left
+exactly as it stands, never rebuilt from a
+partial read. If a copy that arrived during
+launch cannot be brought onto the new
+generation, the update is undone instead of
+leaving the two copies disagreeing. The newest
+archived generation also keeps its own key, so a
+copy still running the older build keeps its
+lock-out for the latest retirement; each
+retirement moves that key forward. Every
+retirement is also kept beside the record under
+its own key, so a launch folding an older copy's
+record over a newer retirement cannot lose it:
+the next launch restores it to the record, and
+until then the separate copy still locks the
+route out. A launch whose final check on an
+older copy cannot be read asks once more before
+judging: a copy the second read can see is
+brought onto the anchored generation, and only
+a home that stays unreadable leaves the route
+without the new generation in that launch's
+hands. Where the generation also landed in the
+older copy it stays landed in both for the next
+launch to take up; where it never reached the
+older copy it is taken back out of the store
+copy, so the two never disagree. A
+retirement whose record cannot be written keeps
+the separate copy it already had: only a copy
+the retirement itself just made is taken back.
+A write to the older copy is judged the same
+way when its first check cannot see it: the
+check asks once more, and a write that landed
+still counts, so the launch finishes the update
+instead of leaving the two copies carrying
+different generations. A generation standing
+in a copy is only ever replaced by the one
+that launch verified: a route recreated during
+the launch read, however alike it looks, keeps
+its own generation in both copies and in the
+witness, and the older generation is never
+stamped over it. No new screens, layout changes or
+launch changes.
+
 Leftovers round (2026-12-31) - Beta 1.352 restores the
 stop-then-resume shape below the surface: sparse travel
 confirmed at a point (a stop-arrival) and then continued

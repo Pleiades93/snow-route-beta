@@ -140,7 +140,8 @@ function makeRoutesWorld(shared = {}, opts = {}) {
     let activeRoute = session.active, routeLoaded = session.loaded;
     const showBanner = (...args) => banners.push(args);
     const $ = () => ({ value: 'North', classList: { add(){}, remove(){} }, style: {} });
-    const lsSet = (k, v) => { if (hook.failKeys && hook.failKeys.has(k)) return false; slots.set(k, String(v)); return true; }, lsGet = k => slots.get(k) ?? null;
+    const fireLsSet = k => { if (hook.onLsSet && k.startsWith('snowroute.v2.retset.')) { const h = hook.onLsSet; hook.onLsSet = null; h(); } };
+    const lsSet = (k, v) => { if (hook.failKeys && hook.failKeys.has(k)) return false; fireLsSet(k); slots.set(k, String(v)); return true; }, lsGet = k => slots.get(k) ?? null;
     const lsDel = k => { if (hook.failDelKeys && hook.failDelKeys.has(k)) return false; slots.delete(k); return true; };
     const localStorage = { getItem: k => { if (hook.failReadKeys && hook.failReadKeys.has(k)) throw new Error('storage read denied');
         if (hook.arrival && k === 'snowroute.v2.userpacks') { const a = hook.arrival; hook.arrival = null; a(); }
@@ -185,7 +186,7 @@ function makeRoutesWorld(shared = {}, opts = {}) {
           if (hook.onGetAll && hook.getAllCount === 2) { const h = hook.onGetAll; hook.onGetAll = null; h(); }
           if (hook.failGetAllAt === hook.getAllCount) return null; return snap; },
         add: r => db.has(r.id) ? UP_TX_FAILED : db.set(r.id, r),
-        put: r => db.set(r.id, r),
+        put: r => { if (hook.failGenPut && r && typeof r.gen === 'string' && r.gen) throw new Error('injected anchor failure'); return db.set(r.id, r); },
         delete: k => { const r = db.delete(k); if (hook.onStoreDelete) { const h = hook.onStoreDelete; hook.onStoreDelete = null; queueMicrotask(h); } return r; },
         get: k => { lastKey = k; const r = mode === 'readwrite' ? { result: db.get(k) } : db.get(k); hook.getDone = true; hook.getCount = (hook.getCount || 0) + 1;
           if (hook.onGet) { const h = hook.onGet; hook.onGet = null; h(); } if (hook.onGetN && hook.getCount === hook.onGetAt) { const h = hook.onGetN; hook.onGetN = null; h(); } return r; }
@@ -234,7 +235,8 @@ function makeRoutesWorld(shared = {}, opts = {}) {
     ${seg('app3', 'function isNoteEntry(', '/** @param {any} f')}
     ${seg('app5', 'function loadRoute(', 'function unloadRouteToBoot')}
     ${section('app5', 'function unloadRouteToBoot', 'function askDeleteRoute')}
-    return { remove: deleteRoute, refresh: refreshPickerFromStore, upPut, upDel, init: initUserPacks, load: loadRoute,
+    return { remove: deleteRoute, refresh: refreshPickerFromStore, upPut, upDel, upBackfillGen: typeof upBackfillGen === 'function' ? upBackfillGen : () => null,
+      noteRetired: typeof retiredNote === 'function' ? retiredNote : () => false, init: initUserPacks, load: loadRoute,
       flushCov: () => { PERSIST.markDirty('aux'); PERSIST.flush(true); },
       markAux: () => { PERSIST.markDirty('aux'); },
       setWritePending: v => { __writePending = v; },
@@ -2309,7 +2311,7 @@ test('R1.40 a generation-less route fences through the pending record exactly as
   assert.equal(A.stale(), true, 'the finished retirement still fences the session');
 });
 
-test('R1.41 marker rotation under failure: the archive failure alone fences through the fallback; archive + fallback failing fences through the pending record', async () => {
+test('R1.41 marker rotation under failure: a failed record write fences through the pending record; a failed tombstone write defers the rotation to the next launch', async () => {
   const rk = makeRoutesWorld().LS;
   const setup = async () => {
     const shared = { db: new Map(), slots: new Map(), routes: [] };
@@ -2330,22 +2332,15 @@ test('R1.41 marker rotation under failure: the archive failure alone fences thro
     A.hook.covSer = '{"stale":1}';
     return { shared, A, B };
   };
-  { // the archive write for the prior marker fails alone: the fallback still fences
+  { // the retired-record write fails: archive and fallback are one write now, so the pending record is the fence
     const { shared, A, B } = await setup();
-    B.hook.failKeys = new Set([retiredK('first')]);
-    await B.remove('north');
-    assert.equal(shared.slots.get(retiredK('second')), '1', 'the fallback retires the new generation when the archive cannot grow');
-    assert.equal(A.stale(), true, 'the fallback fence holds');
-    assert.equal(shared.slots.has(DELPEND_KEY), false, 'a verified fallback marker retires the pending record');
-    A.flushCov();
-    assert.equal(shared.slots.get(rk.cov) ?? null, null, 'the stale flush repopulates nothing');
-  }
-  { // archive and fallback both fail: the pending record is the fence
-    const { shared, A, B } = await setup();
-    B.hook.failKeys = new Set([retiredK('first'), retiredK('second'), TOMB_KEY]);
+    B.hook.failKeys = new Set([RETSET_KEY]);
     await B.remove('north');
     assert.equal(shared.db.has('north'), false, 'the definition is deleted');
     assert.equal(shared.slots.get(TOMB_KEY), 'first', 'the standing marker still names the first generation');
+    assert.equal(shared.slots.has(RETSET_KEY), false, 'the archive never landed');
+    assert.equal(shared.slots.has('snowroute.v2.retarm.' + JSON.stringify(['north', 'first'])), false, 'a failed note leaves no durable arm behind either');
+    assert.equal(shared.slots.has('snowroute.v2.retarm.' + JSON.stringify(['north', 'second'])), false);
     assert.equal(shared.slots.has(DELPEND_KEY), true, 'the pending record is retained as the fence');
     assert.equal(A.stale(), true, 'the pending record fences the second generation\'s session');
     const ra = A.saveAll();
@@ -2356,7 +2351,23 @@ test('R1.41 marker rotation under failure: the archive failure alone fences thro
     const C = makeRoutesWorld(shared);
     await C.init();
     assert.equal(shared.slots.get(TOMB_KEY), 'second', 'reconciliation completes the rotation');
-    assert.equal(shared.slots.get(retiredK('first')), '1', 'the prior marker is archived on completion');
+    assert.deepEqual(retsetGens(shared.slots), ['first'], 'the prior generation is archived into the record on completion');
+    assert.equal(shared.slots.has(DELPEND_KEY), false, 'the pending record is retired');
+    assert.equal(A.stale(), true, 'the completed rotation still fences the session');
+  }
+  { // the tombstone write fails alone: the archive lands in the record, the rotation defers to the next launch
+    const { shared, A, B } = await setup();
+    B.hook.failKeys = new Set([TOMB_KEY]);
+    await B.remove('north');
+    assert.equal(shared.db.has('north'), false, 'the definition is deleted');
+    assert.deepEqual(retsetGens(shared.slots), ['first'], 'the archive lands in the record');
+    assert.equal(shared.slots.get(TOMB_KEY), 'first', 'the tombstone could not rotate');
+    assert.equal(shared.slots.has(DELPEND_KEY), true, 'the pending record is retained: the marker cannot be verified');
+    assert.equal(A.stale(), true, 'the pending record fences the session');
+    B.hook.failKeys = null;
+    const C = makeRoutesWorld(shared);
+    await C.init();
+    assert.equal(shared.slots.get(TOMB_KEY), 'second', 'the next launch completes the rotation');
     assert.equal(shared.slots.has(DELPEND_KEY), false, 'the pending record is retired');
     assert.equal(A.stale(), true, 'the completed rotation still fences the session');
   }
@@ -2474,7 +2485,7 @@ test('R1.45 a new deletion preserves an unresolved earlier fence before overwrit
   shared2.routes.push(structuredClone(second2));
   const L2 = makeRoutesWorld(shared2);
   await L2.load('north');
-  C2.hook.failKeys = new Set(['snowroute.v2.retired.' + JSON.stringify(['north', 'gD'])]); // the preserve write fails
+  C2.hook.failKeys = new Set([RETSET_KEY]); // the preserve write fails
   await C2.remove('north');
   C2.hook.failKeys = null;
   assert.equal(shared2.db.has('north'), true, 'the replacement stands when its deletion cannot preserve the fence');
@@ -2620,6 +2631,7 @@ test('R1.49 a pending record naming a surviving generation is never retired by a
   assert.equal(shared.db.get('north').gen, 'second', 'the survivor definition stands');
   assert.equal(shared.slots.get('snowroute.v2.retired.' + JSON.stringify(['north', 'second'])) ?? null, null,
     'the surviving generation is not retired');
+  assert.equal(retsetGens(shared.slots).includes('second'), false, 'the surviving generation is not retired into the record either');
   assert.equal(JSON.parse(shared.slots.get(DELPEND_KEY)).gen, 'second', 'the survivor record stands untouched');
   // the next launch resolves the interrupted record beside its survivor; the survivor works again
   await C.init();
@@ -2695,11 +2707,11 @@ test('R1.52 a pending record replaced while settlement reads the homes is never 
   await E.remove('north');
   assert.equal(shared.db.has('north'), true, 'the deletion refuses when the standing record changed under its settlement');
   assert.equal(JSON.parse(shared.slots.get(DELPEND_KEY)).op, 'op-b', 'the newer record stands untouched');
-  assert.equal(shared.slots.has('snowroute.v2.retired.' + JSON.stringify(['north', 'first'])), false, 'the settled generation is not retired on a refused settlement');
+  assert.equal(retsetGens(shared.slots).includes('first'), false, 'the settled generation is not retired on a refused settlement');
   // with no interleaving, the same settlement completes: the gone generation retires and the deletion proceeds
   shared.slots.set(DELPEND_KEY, JSON.stringify({ gen: 'first', op: 'op-a', at: 1 }));
   await E.remove('north');
-  assert.equal(shared.slots.get('snowroute.v2.retired.' + JSON.stringify(['north', 'first'])), '1', 'the gone generation retires through its own key');
+  assert.equal(retsetGens(shared.slots).includes('first'), true, 'the gone generation retires into the record');
   assert.equal(shared.db.has('north'), false, 'the deletion completes after a clean settlement');
   assert.equal(shared.slots.get(TOMB_KEY), 'third', 'the deleted generation retires');
   assert.equal(shared.slots.has(DELPEND_KEY), false, 'the record clears against the verified tombstone');
@@ -3165,4 +3177,707 @@ test('R1.72 survival is derived from the final reads: a generation-less replacem
   assert.equal(shared.slots.has(DELPEND_KEY), true, 'the pending record stands: the replacement survives, so the fence is kept');
   const legacy = JSON.parse(shared.slots.get('snowroute.v2.userpacks') || '{}');
   assert.equal(legacy.north.name, 'North', 'the replacement definition is untouched');
+});
+
+// ================= Retired-record consolidation + generation backfill (leftovers PR 3) =================
+const RETSET_KEY = 'snowroute.v2.retset.north';
+const retsetGens = slots => JSON.parse(slots.get(RETSET_KEY) || '[]');
+
+test('R1.73 retired generations fold into one record per route: after a consolidation boot every retired generation stays fenced and one scattered key survives for the newest archived generation', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const A1 = makeRoutesWorld(shared), A2 = makeRoutesWorld(shared), B = makeRoutesWorld(shared), C = makeRoutesWorld(shared);
+  for (const gen of ['first', 'second', 'third']) {
+    const row = { ...structuredClone(OLD_PACK), gen };
+    shared.routes.push(structuredClone(row));
+    shared.db.set('north', structuredClone(row));
+    if (gen === 'first') await A1.load('north');
+    if (gen === 'second') await A2.load('north');
+    await B.remove('north');
+    assert.equal(shared.db.has('north'), false);
+  }
+  assert.equal(shared.slots.get(TOMB_KEY), 'third', 'the latest retirement stands in the tombstone slot');
+  await C.init();
+  assert.deepEqual(retsetGens(shared.slots).sort(), ['first', 'second'], 'one record names every archived generation');
+  assert.equal(shared.slots.has(retiredK('first')), false, 'the older generation\'s scattered key is gone');
+  assert.equal(shared.slots.get(retiredK('second')), '1', 'the newest archived generation keeps its scattered key for old-build readers');
+  assert.equal([...shared.slots.keys()].filter(k => k.startsWith('snowroute.v2.retset.')).length, 1, 'one record key per route, not one key per retirement');
+  assert.equal(A1.stale(), true, 'a session holding the first generation is still fenced');
+  assert.equal(A2.stale(), true, 'a session holding the second generation is still fenced');
+  // a fresh route with no retirements gains no record and loses nothing
+  const fresh = { db: new Map(), slots: new Map(), routes: [] };
+  const F = makeRoutesWorld(fresh);
+  const fp = { ...structuredClone(OLD_PACK), gen: 'only' };
+  fresh.db.set('north', structuredClone(fp));
+  await F.init();
+  assert.equal(fresh.slots.has(RETSET_KEY), false, 'a route with no retirements gains no retired record');
+  assert.equal(fresh.db.get('north').gen, 'only');
+});
+
+test('R1.74 a store seeded with the old scattered-key layout folds at boot: every generation still fenced, an unparseable key left standing', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const S = makeRoutesWorld(shared), W = makeRoutesWorld(shared);
+  const cur = { ...structuredClone(OLD_PACK), gen: 'third' };
+  shared.db.set('north', structuredClone(cur));
+  const rowFirst = { ...structuredClone(OLD_PACK), gen: 'first' };
+  shared.routes.push(structuredClone(rowFirst)); // the stale tab's row is the first generation (the R1.71 staging shape)
+  shared.slots.set(retiredK('first'), '1');
+  shared.slots.set(retiredK('second'), '1');
+  shared.slots.set('snowroute.v2.retired.###notjson', '1'); // a key no lookup can construct: never deleted blind
+  const eastRetired = 'snowroute.v2.retired.' + JSON.stringify(['east', 'e1']);
+  shared.slots.set(eastRetired, '1');
+  shared.db.set('east', { ...structuredClone(OLD_PACK), id: 'east', gen: 'e2' });
+  await S.load('north');
+  assert.equal(S.stale(), true, 'the scattered key fences before the fold');
+  await W.init();
+  assert.deepEqual(retsetGens(shared.slots).sort(), ['first', 'second'], 'the scattered generations folded into the record');
+  assert.equal(shared.slots.has(retiredK('first')), false, 'the older folded key is gone');
+  assert.equal(shared.slots.get(retiredK('second')), '1', 'the newest folded generation keeps its scattered key');
+  assert.deepEqual(JSON.parse(shared.slots.get('snowroute.v2.retset.east') || '[]'), ['e1'], 'the second route folds into its own record');
+  assert.equal(shared.slots.get(eastRetired), '1', 'a route with one archived generation keeps that key: it is the newest');
+  assert.equal(shared.slots.get('snowroute.v2.retired.###notjson'), '1', 'the unparseable key is left standing');
+  assert.equal(S.stale(), true, 'the fence survives the fold: the session is fenced by the record now');
+});
+
+test('R1.75 a failed record write leaves the scattered keys exactly as they stand: the fences hold, and the next boot completes the fold', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const S = makeRoutesWorld(shared), W = makeRoutesWorld(shared), W2 = makeRoutesWorld(shared);
+  const cur = { ...structuredClone(OLD_PACK), gen: 'third' };
+  shared.db.set('north', structuredClone(cur));
+  const rowFirst = { ...structuredClone(OLD_PACK), gen: 'first' };
+  shared.routes.push(structuredClone(rowFirst));
+  shared.slots.set(retiredK('first'), '1');
+  shared.slots.set(retiredK('second'), '1');
+  await S.load('north');
+  assert.equal(S.stale(), true, 'the scattered key fences before the fold');
+  W.hook.failKeys = new Set([RETSET_KEY]); // the record write fails this boot
+  await W.init();
+  assert.equal(shared.slots.get(retiredK('first')), '1', 'a failed fold deletes nothing');
+  assert.equal(shared.slots.get(retiredK('second')), '1');
+  assert.equal(shared.slots.has(RETSET_KEY), false, 'no record is claimed');
+  assert.equal(S.stale(), true, 'the fence holds through the fallback arm');
+  await W2.init();
+  assert.deepEqual(retsetGens(shared.slots).sort(), ['first', 'second'], 'the next boot completes the fold');
+  assert.equal(shared.slots.has(retiredK('first')), false);
+  assert.equal(S.stale(), true, 'the fence survives the completed fold');
+});
+
+test('R1.76 a scattered key written after the fold (an older build) still fences, and folds in at the next boot', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const S = makeRoutesWorld(shared), W = makeRoutesWorld(shared), W2 = makeRoutesWorld(shared);
+  const cur = { ...structuredClone(OLD_PACK), gen: 'fourth' };
+  shared.db.set('north', structuredClone(cur));
+  shared.routes.push(structuredClone(cur));
+  await W.init(); // the consolidation boot: nothing to fold yet
+  assert.equal(shared.slots.has(RETSET_KEY), false);
+  await S.load('north');
+  assert.equal(S.stale(), false, 'the standing generation is not fenced');
+  shared.slots.set(retiredK('fourth'), '1'); // an older build archives the generation the scattered way
+  assert.equal(S.stale(), true, 'the scattered key fences through the fallback arm');
+  await W2.init();
+  assert.equal(shared.slots.get(retiredK('fourth')), '1', 'the next boot folds the late key into the record and keeps it standing as the kept key');
+  assert.deepEqual(retsetGens(shared.slots), ['fourth']);
+  assert.equal(S.stale(), true, 'the fence survives the fold');
+});
+
+test('R1.77 the generation-less class retires into the record: a generation-less session stays fenced after the tombstone rotates past it', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const A = makeRoutesWorld(shared), B = makeRoutesWorld(shared), C = makeRoutesWorld(shared);
+  shared.db.set('north', structuredClone(OLD_PACK)); // generation-less
+  shared.routes.push(structuredClone(OLD_PACK));
+  await A.load('north'); // a generation-less session
+  await B.remove('north'); // tombstone 'legacy'
+  assert.equal(shared.slots.get(TOMB_KEY), 'legacy');
+  const g1 = { ...structuredClone(OLD_PACK), gen: 'g1' };
+  shared.db.set('north', structuredClone(g1)); shared.routes.push(structuredClone(g1));
+  await B.remove('north'); // archives the generation-less class, tombstone 'g1'
+  const g2 = { ...structuredClone(OLD_PACK), gen: 'g2' };
+  shared.db.set('north', structuredClone(g2)); shared.routes.push(structuredClone(g2));
+  await B.remove('north'); // archives 'g1', tombstone 'g2'
+  await C.init();
+  const rec = retsetGens(shared.slots);
+  assert.ok(rec.includes(''), 'the generation-less class is a member of the record');
+  assert.ok(rec.includes('g1'), 'the rotated generation is a member of the record');
+  assert.equal(shared.slots.has(retiredK('')), false, 'no scattered key carries the generation-less class once a newer generation is archived');
+  assert.equal(shared.slots.get(retiredK('g1')), '1', 'the newest archived generation keeps its scattered key');
+  assert.equal(A.stale(), true, 'the generation-less session is fenced by the record after the tombstone rotated past it');
+});
+
+test('R1.78 a legacy route in the store gains a generation at boot: data untouched, the row gains it too, a second boot mints nothing', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const W = makeRoutesWorld(shared);
+  const before = structuredClone(OLD_PACK);
+  shared.db.set('north', structuredClone(OLD_PACK));
+  await W.init();
+  const rec = shared.db.get('north');
+  assert.ok(typeof rec.gen === 'string' && rec.gen.length > 0, 'the stored record gained a generation');
+  const { gen, ...rest } = rec;
+  assert.deepEqual(rest, before, 'every other field is untouched');
+  const row = shared.routes.find(p => p.id === 'north');
+  assert.equal(row.gen, rec.gen, 'the picker row gains the same generation');
+  assert.deepEqual(W.banners, [], 'the backfill is silent: no banner');
+  await W.init();
+  assert.equal(shared.db.get('north').gen, rec.gen, 'a second boot adopts the standing generation, never re-mints');
+});
+
+test('R1.79 a legacy route in the legacy home only is drained and backfilled in the same boot', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const W = makeRoutesWorld(shared);
+  shared.slots.set('snowroute.v2.userpacks', JSON.stringify({ north: structuredClone(OLD_PACK) }));
+  await W.init();
+  assert.equal(shared.slots.get('snowroute.v2.userpacks.migrated'), '1', 'the drain committed');
+  assert.equal(shared.slots.get('snowroute.v2.userpacks') ?? null, null, 'the legacy copy retired after verified parity');
+  const rec = shared.db.get('north');
+  assert.ok(rec && typeof rec.gen === 'string' && rec.gen.length > 0, 'the drained record gained a generation in the same boot');
+});
+
+test('R1.80 a standing pending record keeps the backfill out: reconciliation judges the route exactly as before, and the next boot backfills', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const W = makeRoutesWorld(shared), W2 = makeRoutesWorld(shared);
+  shared.db.set('north', structuredClone(OLD_PACK));
+  shared.routes.push(structuredClone(OLD_PACK));
+  shared.slots.set(DELPEND_KEY, JSON.stringify({ gen: '', op: 'op-crash', at: 1 })); // an interrupted generation-less deletion, long aged
+  await W.init();
+  assert.equal(shared.db.get('north').gen, undefined, 'no generation is minted under a standing fence');
+  assert.equal(shared.slots.has(DELPEND_KEY), false, 'reconciliation aborts the aged record against the standing original and clears it');
+  assert.equal(shared.db.has('north'), true, 'the route stands intact');
+  await W2.init();
+  assert.ok(typeof shared.db.get('north').gen === 'string', 'once the record has resolved, the next boot backfills');
+});
+
+test('R1.81 two tabs booting one legacy route converge on the first writer\'s generation; the anchor adopts and never overwrites', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const A = makeRoutesWorld(shared), B = makeRoutesWorld(shared);
+  shared.db.set('north', structuredClone(OLD_PACK));
+  await A.init();
+  const g = shared.db.get('north').gen;
+  assert.ok(typeof g === 'string' && g.length > 0, 'the first boot minted a generation');
+  await B.init();
+  assert.equal(shared.db.get('north').gen, g, 'the second boot adopts the standing generation');
+  const rowB = shared.routes.find(p => p.id === 'north');
+  assert.equal(rowB.gen, g, 'both tabs surface the route under the same generation');
+  await A.load('north');
+  assert.equal(A.stale(), false, 'the first tab\'s session is not fenced by the second boot');
+  // the anchor itself: a second candidate adopts the first writer's generation, never overwrites it; an absent record is refused
+  const unit = makeRoutesWorld({ db: new Map(), slots: new Map(), routes: [] });
+  assert.equal(await unit.upBackfillGen('north', 'cand-1'), null, 'an absent record is refused: the anchor never creates');
+  unit.db.set('north', structuredClone(OLD_PACK));
+  assert.equal(await unit.upBackfillGen('north', 'cand-1'), 'cand-1', 'the first writer\'s candidate lands');
+  assert.equal(await unit.upBackfillGen('north', 'cand-2'), 'cand-1', 'a second candidate adopts the first writer\'s generation');
+  assert.equal(unit.db.get('north').gen, 'cand-1', 'the stored generation is never overwritten');
+});
+
+test('R1.82 both homes disagree: a gen-less legacy copy gains the store generation by mirror, and a differing legacy generation wins the store', async () => {
+  // mirror arm: the store carries a generation, the standing legacy copy does not
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const W = makeRoutesWorld(shared);
+  const storedPack = { ...structuredClone(OLD_PACK), gen: 'storegen' };
+  shared.db.set('north', structuredClone(storedPack));
+  shared.slots.set('snowroute.v2.userpacks', JSON.stringify({ north: structuredClone(OLD_PACK) }));
+  await W.init();
+  const legacy = JSON.parse(shared.slots.get('snowroute.v2.userpacks') || '{}');
+  assert.equal(legacy.north.gen, 'storegen', 'the store generation is mirrored into the standing legacy copy: no new mint');
+  assert.equal(shared.db.get('north').gen, 'storegen', 'the store record is untouched');
+  // disagreement arm: both homes carry differing generations - the legacy copy is the surfaced instance, so its generation wins
+  const shared2 = { db: new Map(), slots: new Map(), routes: [] };
+  const W2 = makeRoutesWorld(shared2);
+  shared2.db.set('north', structuredClone(storedPack));
+  const legPack = { ...structuredClone(OLD_PACK), gen: 'leggen' };
+  shared2.slots.set('snowroute.v2.userpacks', JSON.stringify({ north: structuredClone(legPack) }));
+  await W2.init();
+  assert.equal(shared2.db.get('north').gen, 'leggen', 'the store is re-anchored to the legacy generation');
+  const legacy2 = JSON.parse(shared2.slots.get('snowroute.v2.userpacks') || '{}');
+  assert.equal(legacy2.north.gen, 'leggen', 'the legacy copy is untouched');
+});
+
+test('R1.83 a replacement landing during the boot read is never adopted onto the snapshot: the backfill verifies the stored instance before applying a generation', async () => {
+  const REPLACEMENT = { ...structuredClone(OLD_PACK), roads: { 'Replacement Rd': OLD_PACK.roads['Main St'] }, gen: 'replacement' };
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const W = makeRoutesWorld(shared);
+  shared.db.set('north', structuredClone(OLD_PACK));
+  W.hook.onGetAll1 = () => { shared.db.set('north', structuredClone(REPLACEMENT)); }; // the replacement lands while the boot snapshot is being read
+  await W.init();
+  const rec = shared.db.get('north');
+  assert.equal(rec.gen, 'replacement', 'the replacement record stands untouched');
+  assert.deepEqual(rec.roads, REPLACEMENT.roads, 'the replacement geometry stands');
+  const row = shared.routes.find(p => p.id === 'north');
+  assert.equal(row.gen, '', 'the snapshot row keeps its own generation: the replacement generation is never labelled onto the old geometry');
+  assert.ok(!('Replacement Rd' in row.roads), 'the row does not carry the replacement geometry');
+  assert.equal(Object.keys(row.roads).length, Object.keys(OLD_PACK.roads).length, 'the row still carries the snapshot geometry');
+  const shared2 = { db: new Map(), slots: new Map(), routes: [] };
+  const W2 = makeRoutesWorld(shared2);
+  shared2.db.set('north', structuredClone(OLD_PACK));
+  shared2.slots.set('snowroute.v2.userpacks', JSON.stringify({ north: structuredClone(OLD_PACK) }));
+  W2.hook.onGetAll1 = () => { shared2.db.set('north', structuredClone(REPLACEMENT)); };
+  await W2.init();
+  const legacy2 = JSON.parse(shared2.slots.get('snowroute.v2.userpacks')).north;
+  assert.ok(!(typeof legacy2.gen === 'string' && legacy2.gen), 'the legacy copy gains no generation from a replaced store record');
+  assert.equal(shared2.db.get('north').gen, 'replacement', 'the replacement stands in the second world too');
+});
+
+test('R1.84 two gen-less homes holding different instances share no generation: the backfill skips the id until the standing machinery converges them', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const W = makeRoutesWorld(shared);
+  shared.db.set('north', structuredClone(OLD_PACK));
+  shared.slots.set('snowroute.v2.userpacks', JSON.stringify({ north: structuredClone(NEW_PACK) }));
+  await W.init();
+  const rec = shared.db.get('north');
+  assert.ok(!(typeof rec.gen === 'string' && rec.gen), 'the store record gains no generation over a differing legacy instance');
+  const legacy = JSON.parse(shared.slots.get('snowroute.v2.userpacks')).north;
+  assert.ok(!(typeof legacy.gen === 'string' && legacy.gen), 'the legacy copy gains no generation over a differing store instance');
+  const shared2 = { db: new Map(), slots: new Map(), routes: [] };
+  const W2 = makeRoutesWorld(shared2);
+  shared2.db.set('north', structuredClone(OLD_PACK));
+  shared2.slots.set('snowroute.v2.userpacks', JSON.stringify({ north: structuredClone(OLD_PACK) }));
+  await W2.init();
+  const rec2 = shared2.db.get('north');
+  assert.ok(typeof rec2.gen === 'string' && rec2.gen.length > 0, 'identical homes: the store record gains the generation');
+  const raw2 = shared2.slots.get('snowroute.v2.userpacks');
+  if (raw2) assert.equal(JSON.parse(raw2).north.gen, rec2.gen, 'identical homes: a standing legacy copy shares the one generation');
+});
+
+test('R1.85 a legacy mirror that fails keeps the minted generation unpublished for the boot: the route stays writable, the next boot retries', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const W = makeRoutesWorld(shared);
+  shared.db.set('north', structuredClone(OLD_PACK));
+  shared.slots.set('snowroute.v2.userpacks', JSON.stringify({ north: structuredClone(OLD_PACK) }));
+  W.hook.failKeys = new Set(['snowroute.v2.userpacks.migrated', 'snowroute.v2.userpacks']); // the legacy writes are refused; IndexedDB still works
+  await W.init();
+  const rec = shared.db.get('north');
+  assert.ok(!(typeof rec.gen === 'string' && rec.gen), 'the store record gains no generation either: the two-home update lands whole or not at all');
+  const row = shared.routes.find(p => p.id === 'north');
+  assert.equal(row.gen, '', 'the row is not labelled with a generation the legacy copy could not take');
+  await W.load('north');
+  await W.refresh();
+  await W.load('north');
+  assert.ok(W.getActive(), 'the route is active after the settled load');
+  assert.equal(W.stale(), false, 'the loaded route stays writable, as on the parent build');
+  const legacy = JSON.parse(shared.slots.get('snowroute.v2.userpacks')).north;
+  assert.ok(!(typeof legacy.gen === 'string' && legacy.gen), 'the legacy copy stands generation-less this boot');
+});
+
+test('R1.86 a route loaded before the backfill reaches it keeps its session: the backfill defers to a later boot', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const W = makeRoutesWorld(shared);
+  shared.db.set('north', structuredClone(OLD_PACK));
+  shared.slots.set(DELPEND_KEY, JSON.stringify({ gen: '', op: 'op-hold', at: 1 })); // the first boot is reconciliation's: the backfill skips, the route stays generation-less
+  await W.init();
+  assert.ok(!(typeof shared.db.get('north').gen === 'string' && shared.db.get('north').gen), 'the route is still generation-less after the held boot');
+  await W.load('north');
+  await W.refresh();
+  await W.load('north');
+  assert.ok(W.getActive(), 'the route is active');
+  assert.equal(W.stale(), false, 'the loaded session is writable before the second boot');
+  await W.init(); // the backfill reaches the route while its session is live
+  assert.equal(W.stale(), false, 'the live session is never staled by its own backfill');
+  assert.ok(!(typeof shared.db.get('north').gen === 'string' && shared.db.get('north').gen), 'no generation is minted under the live session');
+  W.setActive(null, false);
+  await W.init();
+  assert.ok(typeof shared.db.get('north').gen === 'string' && shared.db.get('north').gen.length > 0, 'with no live session, the next boot backfills normally');
+});
+
+test('R1.87 two tabs booting one gen-less route concurrently converge on one generation in both homes', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const A = makeRoutesWorld(shared);
+  const B = makeRoutesWorld(shared);
+  shared.db.set('north', structuredClone(OLD_PACK));
+  shared.slots.set('snowroute.v2.userpacks', JSON.stringify({ north: structuredClone(OLD_PACK) }));
+  A.hook.failKeys = new Set(['snowroute.v2.userpacks.migrated']); // the drain cannot retire the legacy copy in either tab; the pack writes themselves succeed
+  B.hook.failKeys = new Set(['snowroute.v2.userpacks.migrated']);
+  await Promise.all([A.init(), B.init()]);
+  const rec = shared.db.get('north');
+  assert.ok(typeof rec.gen === 'string' && rec.gen.length > 0, 'the store record gained a generation');
+  const legacy = JSON.parse(shared.slots.get('snowroute.v2.userpacks')).north;
+  assert.equal(legacy.gen, rec.gen, 'the legacy copy carries the adopted generation, not a losing candidate');
+});
+
+test('R1.88 a mirror that lands before a failed anchor is rolled back, leaving no half of the update standing', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const W = makeRoutesWorld(shared);
+  shared.db.set('north', structuredClone(OLD_PACK));
+  shared.slots.set('snowroute.v2.userpacks', JSON.stringify({ north: structuredClone(OLD_PACK) }));
+  W.hook.failKeys = new Set(['snowroute.v2.userpacks.migrated']); // the legacy copy stands for this boot
+  W.hook.failGenPut = true; // the anchor's generation write fails; the mirror (a local write) already landed
+  await W.init();
+  const legacy = JSON.parse(shared.slots.get('snowroute.v2.userpacks')).north;
+  assert.ok(!legacy.gen, 'the legacy copy is back to generation-less: the failed anchor took its mirror with it');
+  assert.ok(!shared.db.get('north').gen, 'the store record stayed generation-less');
+  W.hook.failGenPut = false;
+  await W.init();
+  const rec = shared.db.get('north');
+  assert.ok(rec.gen, 'a later healthy boot backfills the route');
+  assert.equal(JSON.parse(shared.slots.get('snowroute.v2.userpacks')).north.gen, rec.gen, 'and both homes carry the same generation');
+});
+
+test('R1.89 the mirror rollback never overwrites a legacy replacement that landed during the anchor', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const W = makeRoutesWorld(shared);
+  shared.db.set('north', structuredClone(OLD_PACK));
+  shared.slots.set('snowroute.v2.userpacks', JSON.stringify({ north: structuredClone(OLD_PACK) }));
+  W.hook.failKeys = new Set(['snowroute.v2.userpacks.migrated']); // the legacy copy stands for this boot
+  W.hook.failGenPut = true; // the anchor fails after the mirror lands
+  W.hook.onGetN = () => { // the replacement lands inside the anchor's own read, after the mirror
+    shared.slots.set('snowroute.v2.userpacks', JSON.stringify({ north: { ...structuredClone(NEW_PACK), gen: 'replacement' } }));
+  };
+  W.hook.onGetAt = 2; // the anchor transaction's read (the verification read is the first)
+  await W.init();
+  const legacy = JSON.parse(shared.slots.get('snowroute.v2.userpacks')).north;
+  assert.equal(legacy.gen, 'replacement', 'the concurrent replacement survives the rollback untouched');
+  assert.equal(legacy.name, NEW_PACK.name, 'with its own definition');
+  assert.ok(!shared.db.get('north').gen, 'the store record stayed generation-less: the anchor still failed');
+});
+
+test('R1.90 the reconcile-back never stamps the adopted generation onto a legacy replacement', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const W = makeRoutesWorld(shared);
+  shared.db.set('north', structuredClone(OLD_PACK));
+  shared.slots.set('snowroute.v2.userpacks', JSON.stringify({ north: structuredClone(OLD_PACK) }));
+  W.hook.failKeys = new Set(['snowroute.v2.userpacks.migrated']); // the legacy copy stands for this boot
+  W.hook.onGetN = () => { // the replacement lands inside the anchor's read, after the mirror
+    shared.slots.set('snowroute.v2.userpacks', JSON.stringify({ north: structuredClone(NEW_PACK) }));
+  };
+  W.hook.onGetAt = 2; // the anchor transaction's read (the verification read is the first)
+  await W.init();
+  const legacy = JSON.parse(shared.slots.get('snowroute.v2.userpacks')).north;
+  assert.equal(legacy.name, NEW_PACK.name, 'the replacement keeps its own definition');
+  assert.ok(!legacy.gen, 'and never gains the old instance generation');
+  assert.ok(typeof shared.db.get('north').gen === 'string' && shared.db.get('north').gen.length > 0, 'the anchor itself still landed for the stored instance');
+});
+
+test('R1.91 a session opened while the backfill is underway keeps its identity: the boot does not publish over it', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const W = makeRoutesWorld(shared);
+  shared.db.set('north', structuredClone(OLD_PACK));
+  shared.routes.push(structuredClone(OLD_PACK));
+  let loadP = null;
+  W.hook.onGetN = () => { loadP = W.load('north'); }; // the user opens the route inside the verification read
+  W.hook.onGetAt = 1;
+  await W.init();
+  if (loadP) await loadP;
+  assert.equal(W.getActive() && W.getActive().id, 'north', 'the route is open');
+  assert.equal(W.stale(), false, 'the session is not staled by its own boot');
+});
+
+test('R1.92 a store replacement landing between the verification read and the anchor is never adopted onto the snapshot', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const W = makeRoutesWorld(shared);
+  shared.db.set('north', structuredClone(OLD_PACK));
+  shared.routes.push(structuredClone(OLD_PACK));
+  W.hook.onGetN = () => { // the replacement lands inside the verification read: that read still returns the snapshot record
+    shared.db.set('north', { ...structuredClone(NEW_PACK), gen: 'replacement' });
+  };
+  W.hook.onGetAt = 1;
+  await W.init();
+  const row = W.routes.find(r => r.id === 'north');
+  assert.notEqual(row.gen, 'replacement', 'the snapshot row never takes the replacement generation');
+  const rec = shared.db.get('north');
+  assert.equal(rec.gen, 'replacement', 'the replacement itself stands untouched');
+  assert.equal(rec.name, NEW_PACK.name, 'with its own definition');
+});
+
+test('R1.93 an anchor whose commit lands but whose read-back fails keeps its mirror: the homes stay on one generation', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const W = makeRoutesWorld(shared);
+  shared.db.set('north', structuredClone(OLD_PACK));
+  shared.slots.set('snowroute.v2.userpacks', JSON.stringify({ north: structuredClone(OLD_PACK) }));
+  W.hook.failKeys = new Set(['snowroute.v2.userpacks.migrated']); // the legacy copy stands for this boot
+  const origGet = shared.db.get.bind(shared.db);
+  let gets = 0;
+  shared.db.get = k => { gets++; if (k === 'north' && gets === 3) return undefined; return origGet(k); }; // only the anchor's read-back misses: the commit itself landed
+  await W.init();
+  shared.db.get = origGet;
+  const rec = shared.db.get('north');
+  assert.ok(typeof rec.gen === 'string' && rec.gen.length > 0, 'the store record kept the anchored generation');
+  const legacy = JSON.parse(shared.slots.get('snowroute.v2.userpacks')).north;
+  assert.equal(legacy.gen, rec.gen, 'the mirror was not undone: both homes carry the anchored generation');
+  await W.load('north'); await W.refresh(); await W.load('north');
+  assert.ok(W.getActive(), 'the route loads');
+  assert.equal(W.stale(), false, 'and the loaded session is writable');
+});
+
+test('R1.94 the mirror-only arm revalidates the stored instance before publishing the snapshot generation', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const W = makeRoutesWorld(shared);
+  shared.db.set('north', { ...structuredClone(OLD_PACK), gen: 'snap-gen' });
+  shared.routes.push({ ...structuredClone(OLD_PACK), gen: 'snap-gen' });
+  shared.slots.set('snowroute.v2.userpacks', JSON.stringify({ north: structuredClone(OLD_PACK) }));
+  W.hook.failKeys = new Set(['snowroute.v2.userpacks.migrated']); // the legacy copy stands for this boot
+  W.hook.onGetN = () => { // the replacement lands inside the verification read: that read still returns the snapshot record
+    shared.db.set('north', { ...structuredClone(NEW_PACK), gen: 'replacement' });
+  };
+  W.hook.onGetAt = 1;
+  await W.init();
+  const legacy = JSON.parse(shared.slots.get('snowroute.v2.userpacks')).north;
+  assert.ok(!legacy.gen, 'the legacy copy is never stamped with the snapshot generation');
+  const rec = shared.db.get('north');
+  assert.equal(rec.gen, 'replacement', 'the replacement itself stands untouched');
+});
+
+test('R1.95 an unreadable legacy home defers the backfill: nothing anchors or publishes on an unverified home', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const W = makeRoutesWorld(shared);
+  shared.db.set('north', structuredClone(OLD_PACK));
+  shared.slots.set('snowroute.v2.userpacks', JSON.stringify({ north: structuredClone(OLD_PACK) }));
+  W.hook.failKeys = new Set(['snowroute.v2.userpacks.migrated']); // the legacy copy stands for this boot
+  const origGet = shared.slots.get.bind(shared.slots);
+  let reads = 0;
+  shared.slots.get = k => { if (k === 'snowroute.v2.userpacks') { reads++; if (reads === 2) return 'not json'; } return origGet(k); }; // only the backfill's legacy read fails
+  await W.init();
+  shared.slots.get = origGet;
+  assert.ok(!shared.db.get('north').gen, 'no generation is anchored on an unverified legacy home');
+  const legacy = JSON.parse(shared.slots.get('snowroute.v2.userpacks')).north;
+  assert.ok(!legacy.gen, 'the legacy copy is untouched');
+  await W.init();
+  const rec = shared.db.get('north');
+  assert.ok(rec.gen, 'a later boot with a readable home backfills the route');
+  assert.equal(JSON.parse(shared.slots.get('snowroute.v2.userpacks')).north.gen, rec.gen, 'with both homes on the same generation');
+});
+
+test('R1.96 a legacy copy landing during the mint is reconciled: the anchored generation reaches the newly standing home', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const W = makeRoutesWorld(shared);
+  shared.db.set('north', structuredClone(OLD_PACK));
+  const origGet = shared.slots.get.bind(shared.slots);
+  let reads = 0;
+  shared.slots.get = k => { const v = origGet(k);
+    if (k === 'snowroute.v2.userpacks') { reads++; if (reads === 2) shared.slots.set('snowroute.v2.userpacks', JSON.stringify({ north: structuredClone(OLD_PACK) })); } return v; };
+  // the second legacy read is the backfill's own: an older build's write lands just after it
+  await W.init();
+  shared.slots.get = origGet;
+  const rec = shared.db.get('north');
+  assert.ok(rec.gen, 'the store record gains its generation');
+  const legacy = JSON.parse(shared.slots.get('snowroute.v2.userpacks')).north;
+  assert.equal(legacy.gen, rec.gen, 'the legacy copy that landed during the boot carries the same generation');
+  await W.load('north'); await W.refresh(); await W.load('north');
+  assert.equal(W.getActive().id, 'north', 'the route loads');
+  assert.equal(W.stale(), false, 'and reads as the live instance, not a stranger');
+  assert.doesNotThrow(() => W.saveAll(), 'and stays writable');
+});
+
+test('R1.97 a failed retirement-record read refuses the fold: the standing record is never overwritten from an unverified start', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const W = makeRoutesWorld(shared);
+  shared.db.set('north', structuredClone(OLD_PACK));
+  shared.slots.set('snowroute.v2.retset.north', JSON.stringify(['g1']));
+  shared.slots.set('snowroute.v2.retired.' + JSON.stringify(['north', 'g2']), '1');
+  W.hook.failReadKeys = new Set(['snowroute.v2.retset.north']); // the record's own read throws this boot: unverifiable, never absent
+  await W.init();
+  assert.deepEqual(JSON.parse(shared.slots.get('snowroute.v2.retset.north')), ['g1'], 'the archived generation survives: the record was not rebuilt from an empty start');
+  assert.equal(shared.slots.get('snowroute.v2.retired.' + JSON.stringify(['north', 'g2'])), '1', 'and the unfolded scattered key still stands');
+});
+
+test('R1.98 a landed legacy copy whose mirror is refused rolls the anchor back: the route stays generation-less and writable this boot', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const W = makeRoutesWorld(shared);
+  shared.db.set('north', structuredClone(OLD_PACK));
+  const origGet = shared.slots.get.bind(shared.slots);
+  let reads = 0;
+  shared.slots.get = k => { const v = origGet(k);
+    if (k === 'snowroute.v2.userpacks') { reads++; if (reads === 2) shared.slots.set('snowroute.v2.userpacks', JSON.stringify({ north: structuredClone(OLD_PACK) })); } return v; };
+  // the second legacy read is the backfill's own: the copy lands just after it, its mirror refused below
+  W.hook.failKeys = new Set(['snowroute.v2.userpacks']); // and its mirror write is refused this boot
+  await W.init();
+  shared.slots.get = origGet;
+  W.hook.failKeys = new Set();
+  const rec = shared.db.get('north');
+  assert.ok(!rec.gen, 'the committed anchor is rolled back when the landed copy cannot be reconciled');
+  const legacy = JSON.parse(shared.slots.get('snowroute.v2.userpacks')).north;
+  assert.ok(!legacy.gen, 'the legacy copy stays generation-less too: the homes agree');
+  await W.load('north'); await W.refresh(); await W.load('north');
+  assert.equal(W.getActive().id, 'north', 'the route loads');
+  assert.equal(W.stale(), false, 'and reads as the live instance, not a stranger');
+  assert.doesNotThrow(() => W.saveAll(), 'and stays writable in the same boot');
+});
+
+test('R1.99 the middle path: the fold keeps the newest archived generation\'s scattered key for old-build readers, and the kept key rotates with the next retirement', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const W = makeRoutesWorld(shared), B = makeRoutesWorld(shared);
+  const cur = { ...structuredClone(OLD_PACK), gen: 'fourth' };
+  shared.db.set('north', structuredClone(cur));
+  shared.routes.push(structuredClone(cur));
+  shared.slots.set(TOMB_KEY, 'third');
+  shared.slots.set(retiredK('first'), '1'); // retirement order: first, then second
+  shared.slots.set(retiredK('second'), '1');
+  const oldFence = gen => shared.slots.get(TOMB_KEY) === gen || shared.slots.get(retiredK(gen)) === '1'; // the previous build's whole fence: the tombstone or a scattered key
+  await W.init();
+  assert.deepEqual(retsetGens(shared.slots).sort(), ['first', 'second'], 'both generations folded into the record');
+  assert.equal(shared.slots.get(retiredK('second')), '1', 'the newest archived generation keeps its scattered key');
+  assert.equal(shared.slots.has(retiredK('first')), false, 'the older generation\'s scattered key is gone');
+  assert.equal(oldFence('second'), true, 'an old-build tab holding the newest archived generation stays fenced');
+  assert.equal(oldFence('first'), false, 'an old-build tab holding an older generation loses its fence: the ruled trade');
+  const fifth = { ...structuredClone(OLD_PACK), gen: 'fifth' };
+  shared.db.set('north', structuredClone(fifth)); shared.routes.push(structuredClone(fifth));
+  await B.remove('north'); // retires 'fifth' and archives 'third', the standing tombstone generation
+  assert.equal(shared.slots.get(retiredK('third')), '1', 'the kept key rotates to the newly archived generation');
+  assert.equal(shared.slots.has(retiredK('second')), false, 'the previously kept key is released');
+  assert.equal(oldFence('third'), true, 'the old-build fence follows the rotation');
+});
+
+test('R1.100 a retirement clobbered by a stale fold write survives on its durable arm and is recovered into the record at the next boot', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const A = makeRoutesWorld(shared), B = makeRoutesWorld(shared), S = makeRoutesWorld(shared), W2 = makeRoutesWorld(shared);
+  const cur = { ...structuredClone(OLD_PACK), gen: 'live' };
+  shared.db.set('north', structuredClone(cur));
+  const vp = { ...structuredClone(OLD_PACK), gen: 'victim' };
+  shared.routes.push(structuredClone(vp)); // the victim tab's row: its session loads the generation the deletion will retire
+  shared.slots.set(RETSET_KEY, JSON.stringify(['base']));
+  shared.slots.set(retiredK('folded'), '1'); // the migration's fold target this boot
+  await S.load('north');
+  assert.equal(S.getActive().gen, 'victim', 'the session holds the victim generation');
+  A.hook.onLsSet = () => { B.noteRetired('north', 'victim'); B.noteRetired('north', 'after'); }; // inside the fold's record write, the other tab retires two generations and verifies both
+  await A.init();
+  assert.deepEqual(retsetGens(shared.slots), ['base', 'folded'], 'the stale fold write really landed: the victim is gone from the record');
+  const armK = 'snowroute.v2.retarm.' + JSON.stringify(['north', 'victim']);
+  assert.equal(shared.slots.get(armK), '1', 'the victim\'s durable arm stands beside the record');
+  assert.equal(shared.slots.has(retiredK('victim')), false, 'and no scattered key carries it: the arm is its only fence');
+  assert.equal(S.stale(), true, 'a session holding the clobbered generation is still fenced, through the arm alone');
+  await W2.init();
+  assert.ok(retsetGens(shared.slots).includes('victim'), 'the next boot folds the arm back into the record');
+  assert.equal(shared.slots.has(armK), false, 'the arm key is pruned once its generation verifies in the record');
+  assert.equal(S.stale(), true, 'the recovered generation stays fenced');
+});
+
+test('R1.101 a post-anchor legacy read that fails is retried: the landed copy is reconciled onto the anchored generation', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const W = makeRoutesWorld(shared), W2 = makeRoutesWorld(shared);
+  shared.db.set('north', structuredClone(OLD_PACK));
+  const origGet = shared.slots.get.bind(shared.slots);
+  let reads = 0;
+  shared.slots.get = k => { if (k === 'snowroute.v2.userpacks') { reads++;
+      if (reads === 2) { const v = origGet(k); shared.slots.set('snowroute.v2.userpacks', JSON.stringify({ north: structuredClone(OLD_PACK) })); return v; }
+      if (reads === 3) throw new Error('transient read failure'); } return origGet(k); };
+  // the backfill's own read is second: a copy lands just after it; the third, the post-anchor check, fails once
+  await W.init();
+  shared.slots.get = origGet;
+  const rec = shared.db.get('north');
+  assert.ok(rec.gen, 'the anchor stands: the retry verified the legacy home against it');
+  const legacy = JSON.parse(shared.slots.get('snowroute.v2.userpacks')).north;
+  assert.equal(legacy.gen, rec.gen, 'the landed copy is brought onto the anchored generation: the homes agree');
+  await W.load('north'); await W.refresh(); await W.load('north');
+  assert.equal(W.getActive().id, 'north', 'the route loads');
+  assert.equal(W.stale(), false, 'and reads as the live instance, not a stranger');
+  assert.doesNotThrow(() => W.saveAll(), 'and stays writable in the same boot');
+  await W2.init();
+  const rec2 = shared.db.get('north');
+  assert.equal(rec2.gen, rec.gen, 'the next boot inherits the settled generation');
+});
+
+test('R1.102 a post-anchor legacy read that fails twice leaves the landed mint standing in both homes, unpublished', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const W = makeRoutesWorld(shared);
+  shared.db.set('north', structuredClone(OLD_PACK));
+  shared.slots.set('snowroute.v2.userpacks', JSON.stringify({ north: structuredClone(OLD_PACK) }));
+  W.hook.failKeys = new Set(['snowroute.v2.userpacks.migrated']); // the drain's marker is refused: the legacy copy survives as a home
+  const origGet = shared.slots.get.bind(shared.slots);
+  let reads = 0;
+  shared.slots.get = k => { if (k === 'snowroute.v2.userpacks') { reads++;
+      if (reads === 5 || reads === 6) throw new Error('transient read failure'); } return origGet(k); };
+  // the mirror's reads are third and fourth; the fifth, the post-anchor check, and its retry both fail
+  await W.init();
+  shared.slots.get = origGet;
+  W.hook.failKeys = null;
+  const rec = shared.db.get('north');
+  assert.ok(rec.gen, 'the landed anchor is not taken back out on an unverified home');
+  const legacy = JSON.parse(shared.slots.get('snowroute.v2.userpacks')).north;
+  assert.equal(legacy.gen, rec.gen, 'the mirrored copy keeps the same generation: the homes never disagree');
+  await W.load('north'); await W.refresh(); await W.load('north');
+  assert.equal(W.getActive().gen, rec.gen, 'after recovery the route loads on the landed generation');
+  assert.equal(W.stale(), false, 'and reads as the live instance, not a stranger');
+});
+
+test('R1.103 a fold that cannot write the record leaves a pre-existing arm standing as the only fence', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const W = makeRoutesWorld(shared), S = makeRoutesWorld(shared);
+  const vp = { ...structuredClone(OLD_PACK), gen: 'victim' };
+  shared.db.set('north', structuredClone(vp));
+  shared.routes.push(structuredClone(vp)); // the victim tab's row: its session loads the generation the arm fences
+  shared.slots.set(RETSET_KEY, JSON.stringify(['base']));
+  const armK = 'snowroute.v2.retarm.' + JSON.stringify(['north', 'victim']);
+  shared.slots.set(armK, '1');
+  await S.load('north');
+  assert.equal(S.getActive().gen, 'victim', 'the session holds the victim generation');
+  assert.equal(S.stale(), true, 'and is fenced by the pre-existing arm before the fold runs');
+  W.hook.failKeys = new Set([RETSET_KEY]);
+  await W.init();
+  W.hook.failKeys = null;
+  assert.equal(shared.slots.get(armK), '1', 'the pre-existing arm survives the failed fold');
+  assert.deepEqual(retsetGens(shared.slots), ['base'], 'and the record is untouched');
+  assert.equal(shared.slots.has(retiredK('victim')), false, 'and no scattered key carries it: the arm is its only fence');
+  assert.equal(S.stale(), true, 'the victim session stays fenced, through the arm alone');
+});
+
+test('R1.104 a store-only mint whose legacy home stays unreadable is recovered: the anchor is undone, the homes agree', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const W = makeRoutesWorld(shared);
+  shared.db.set('north', structuredClone(OLD_PACK));
+  const origGet = shared.slots.get.bind(shared.slots);
+  let reads = 0;
+  shared.slots.get = k => { if (k === 'snowroute.v2.userpacks') { reads++;
+      if (reads === 3) { shared.slots.set('snowroute.v2.userpacks', JSON.stringify({ north: structuredClone(OLD_PACK) })); throw new Error('transient read failure'); }
+      if (reads === 4) throw new Error('transient read failure'); } return origGet(k); };
+  // no legacy copy stands at the backfill's reads: one lands during the anchor; both post-anchor reads fail
+  await W.init();
+  shared.slots.get = origGet;
+  const rec = shared.db.get('north');
+  assert.ok(!rec.gen, 'the store-only anchor is undone: no mirrored copy holds the generation, so recovery restores the pre-mint state');
+  const legacy = JSON.parse(shared.slots.get('snowroute.v2.userpacks')).north;
+  assert.ok(!legacy.gen, 'the landed copy stays generation-less too: the homes agree');
+  await W.load('north'); await W.refresh(); await W.load('north');
+  assert.equal(W.getActive().id, 'north', 'the route loads');
+  assert.equal(W.stale(), false, 'and reads as the live instance after recovery, not a stranger');
+  assert.doesNotThrow(() => W.saveAll(), 'and stays writable in the same boot');
+});
+
+test('R1.105 a mirror whose read-back fails once is judged on a retry read: the landed mirror counts and the homes agree', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const W = makeRoutesWorld(shared);
+  shared.db.set('north', structuredClone(OLD_PACK));
+  shared.slots.set('snowroute.v2.userpacks', JSON.stringify({ north: structuredClone(OLD_PACK) }));
+  W.hook.failKeys = new Set(['snowroute.v2.userpacks.migrated']); // the legacy copy stands for this boot
+  const origGet = shared.slots.get.bind(shared.slots);
+  let reads = 0;
+  shared.slots.get = k => { if (k === 'snowroute.v2.userpacks') { reads++; if (reads === 4) throw new Error('transient read failure'); } return origGet(k); };
+  // the mirror's reads are third (before its write) and fourth (the read-back): only the read-back fails, the write itself landed
+  await W.init();
+  shared.slots.get = origGet;
+  const rec = shared.db.get('north');
+  assert.ok(typeof rec.gen === 'string' && rec.gen.length > 0, 'the store record gained the anchored generation: the landed mirror was not abandoned on one failed read');
+  const legacy = JSON.parse(shared.slots.get('snowroute.v2.userpacks')).north;
+  assert.equal(legacy.gen, rec.gen, 'the legacy copy carries the same generation: the homes agree');
+  await W.load('north'); await W.refresh(); await W.load('north');
+  assert.equal(W.getActive().id, 'north', 'the route loads');
+  assert.equal(W.stale(), false, 'and the loaded session is writable: the two homes hold one instance');
+});
+
+test('R1.106 a same-geometry recreation landing during the disagreement anchor is never displaced by the obsolete legacy generation', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const W = makeRoutesWorld(shared);
+  shared.db.set('north', { ...structuredClone(OLD_PACK), gen: 'stored-old' });
+  shared.slots.set('snowroute.v2.userpacks', JSON.stringify({ north: { ...structuredClone(OLD_PACK), gen: 'legacy-old' } }));
+  W.hook.failKeys = new Set(['snowroute.v2.userpacks.migrated']); // the legacy copy stands for this boot
+  W.hook.onGetAt = 1; // the backfill's verification read: the recreation lands inside it
+  W.hook.onGetN = () => { shared.db.set('north', { ...structuredClone(OLD_PACK), gen: 'replacement' });
+    shared.slots.set('snowroute.v2.userpacks', JSON.stringify({}));
+    shared.slots.set('snowroute.v2.instreg.north', 'replacement'); };
+  await W.init();
+  const rec = shared.db.get('north');
+  assert.equal(rec.gen, 'replacement', 'the recreation keeps its own generation: the obsolete legacy generation never displaces it');
+  assert.equal(shared.slots.get('snowroute.v2.instreg.north'), 'replacement', 'the witness keeps the recreation announcement');
+  const legacy = JSON.parse(shared.slots.get('snowroute.v2.userpacks') || '{}');
+  assert.ok(!('north' in legacy), 'the removed legacy home stays removed');
+});
+
+test('R1.107 a same-geometry recreation landing in the legacy home during the mirror is never stamped with the stored generation', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const W = makeRoutesWorld(shared);
+  shared.db.set('north', { ...structuredClone(OLD_PACK), gen: 'stored-old' });
+  shared.slots.set('snowroute.v2.userpacks', JSON.stringify({ north: structuredClone(OLD_PACK) }));
+  W.hook.failKeys = new Set(['snowroute.v2.userpacks.migrated']); // the legacy copy stands for this boot
+  W.hook.onGetAt = 1; // the mirror arm's verification read: the recreation lands in the legacy home inside it
+  W.hook.onGetN = () => { shared.slots.set('snowroute.v2.userpacks', JSON.stringify({ north: { ...structuredClone(OLD_PACK), gen: 'replacement' } }));
+    shared.slots.set('snowroute.v2.instreg.north', 'replacement'); };
+  await W.init();
+  const legacy = JSON.parse(shared.slots.get('snowroute.v2.userpacks')).north;
+  assert.equal(legacy.gen, 'replacement', 'the legacy recreation keeps its own generation: the stored generation is never stamped over it');
+  assert.equal(shared.db.get('north').gen, 'stored-old', 'the store record stands untouched');
+  assert.equal(shared.slots.get('snowroute.v2.instreg.north'), 'replacement', 'the witness keeps the recreation announcement');
 });

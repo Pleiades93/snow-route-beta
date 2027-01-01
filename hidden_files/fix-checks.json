@@ -4,12 +4,12 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "94c7b6081aeec519649da7d0ac18448a33bf9e54bd4abfd923a0132c4e65742b",
+  "subset_sha256": "2c3861e7a029fd4fecb2d282a906fe2e72eb9b616873f358c09b4e5f73236f12",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "included": 2274
+   "included": 2304
   }
  },
  "checks": [
@@ -148,10 +148,10 @@
   {
    "added": "2026-11-19",
    "file": "tests/browser/fixtures/foreign-writes-census.json",
-   "fix": "Arch-2 (PR #132, merge 7f0d13b0; no version bump - the page stays Beta 1.248). The route board module: BOARD in parts/app1.js is the one owner of the board state (pieces, pieceTimes, doneSet, doneTimes, doneVia, coveredIdx) - capture, snapshot serialisation, restore, validateSnap (moved verbatim from app3, kept a top-level function), the journal-fallback revert, zeroing, emptying and the load segments. Callers in app3/app4/app5 go through the interface; the foreign-write census fell 58 -> 30 expressions (the 28 board sites outside app1 are gone). Proof: the round's old-vs-new round-trip harness (38/38 byte-identical) and tests/browser/selftest-board.mjs in CI. If a probe here fails, the module boundary has regressed - restore the shipped form. Re-pinned at Beta 1.271 (MENUS round): the census regenerated 30 -> 28 when the suggestion removal deleted app1 completeFinishCleanup's two foreign writes. Re-pinned at Beta 1.272 (arch-#2): the census regenerated 28 -> 26, the delta exactly the two history writes the HIST extraction retired (finishRun + unloadRouteToBoot). Re-pinned at Beta 1.277 (arch-#5): the census regenerated 22 -> 21, the delta exactly the run-transition owner move (three caller runStart writes become RUN.begin/RUN.end). Beta 1.286 repoint (issue #180): the Locate fix adjudicated one new foreign-write site (app5 loadRoute writes app3's gpsFromRun to clear the recording face on a switch to an idle route), census 21 -> 22 expressions. Re-pinned at Beta 1.312 (audit fixes Phase 2): the census regenerated 22 -> 24, the delta exactly the two adjudicated notesAside clears (finishRun in app3, unloadRouteToBoot in app5) added by the #268 finish-clear fix on PR #294. Re-pinned at Beta 1.347 (repair-plan rework 2): the census regenerated 24 -> 28, the delta exactly the four adjudicated photoReclaimPass sites (upStoreComplete x2, userPackCache x2 -> create.js): the reclaim pass performs the same full dual-store read as the owner's refreshPickerFromStore and writes both bindings in the owner's own pattern - a failed read revokes completeness, a landed read certifies it and rebuilds the cache with the legacy-wins merge, and the inventory-change arm moves cache and canon together; the owners scan enumerates userPackCache, so the cache must equal the inventory the pass proved. Adjudication recorded in the round's RECORD.md (REWORK 2, ITEM 2).",
+   "fix": "Arch-2 (PR #132, merge 7f0d13b0; no version bump - the page stays Beta 1.248). The route board module: BOARD in parts/app1.js is the one owner of the board state (pieces, pieceTimes, doneSet, doneTimes, doneVia, coveredIdx) - capture, snapshot serialisation, restore, validateSnap (moved verbatim from app3, kept a top-level function), the journal-fallback revert, zeroing, emptying and the load segments. Callers in app3/app4/app5 go through the interface; the foreign-write census fell 58 -> 30 expressions (the 28 board sites outside app1 are gone). Proof: the round's old-vs-new round-trip harness (38/38 byte-identical) and tests/browser/selftest-board.mjs in CI. If a probe here fails, the module boundary has regressed - restore the shipped form. Re-pinned at Beta 1.271 (MENUS round): the census regenerated 30 -> 28 when the suggestion removal deleted app1 completeFinishCleanup's two foreign writes. Re-pinned at Beta 1.272 (arch-#2): the census regenerated 28 -> 26, the delta exactly the two history writes the HIST extraction retired (finishRun + unloadRouteToBoot). Re-pinned at Beta 1.277 (arch-#5): the census regenerated 22 -> 21, the delta exactly the run-transition owner move (three caller runStart writes become RUN.begin/RUN.end). Beta 1.286 repoint (issue #180): the Locate fix adjudicated one new foreign-write site (app5 loadRoute writes app3's gpsFromRun to clear the recording face on a switch to an idle route), census 21 -> 22 expressions. Re-pinned at Beta 1.312 (audit fixes Phase 2): the census regenerated 22 -> 24, the delta exactly the two adjudicated notesAside clears (finishRun in app3, unloadRouteToBoot in app5) added by the #268 finish-clear fix on PR #294. Re-pinned at Beta 1.347 (repair-plan rework 2): the census regenerated 24 -> 28, the delta exactly the four adjudicated photoReclaimPass sites (upStoreComplete x2, userPackCache x2 -> create.js): the reclaim pass performs the same full dual-store read as the owner's refreshPickerFromStore and writes both bindings in the owner's own pattern - a failed read revokes completeness, a landed read certifies it and rebuilds the cache with the legacy-wins merge, and the inventory-change arm moves cache and canon together; the owners scan enumerates userPackCache, so the cache must equal the inventory the pass proved. Adjudication recorded in the round's RECORD.md (REWORK 2, ITEM 2). Re-pinned at Beta 1.353 (leftovers-storage): the census regenerated 28 -> 29, the delta exactly the one adjudicated session-adoption write (the backfill rebinds the live session's pack with its anchored generation; Codex P1, ninth review on PR #395).",
    "fix_id": "arch2-board",
    "id": "arch2-board-census-30",
-   "pattern": "\"expressions\": 28",
+   "pattern": "\"expressions\": 29",
    "type": "grep_present"
   },
   {
@@ -16780,10 +16780,10 @@
     "arch5-census-rekey"
    ],
    "file": "tests/browser/fixtures/foreign-writes-census.json",
-   "fix": "Beta 1.148 (Tranche 5, A4): the foreign-writes census pin was deliberately regenerated (analyzer --write) after the A4 conversion removed exactly the 16 converted app4 sites (13 resetSwitchSession writes + 3 swallowClickUntil writes) and nothing else moved - 68 expressions / 32 lines -> 52 expressions / 21 lines. Beta 1.170 repoint: Beta 1.169 (B-11) deliberately raised the census 52 -> 53 (one new adjudicated write: app1's completeFinishCleanup also rebinds app3's sugQueue); the pin follows the current deliberate total. Re-pinned 2026-11-16 (Monday prune): the census regenerated 53 -> 55 -> 57 across documented landings (fixture header records the history); count followed. Rolled by the parent post-Arch-1 (registry-pin-rolls-arch1): the app4 split surfaced one genuine cross-part write (app5.js:116 storagePersist), moving the census 57 -> 58 expressions (25 lines); pattern re-pinned to the regenerated census. Arch-5 note (2026-11-19, PR #126): the census sites were re-keyed from line numbers to enclosing function + target + occurrence within the function; the totals are unchanged (58 expressions), so this pin stands as-is - the re-key is exactly the change that stops this probe needing a roll on every line-shifting round. Arch-2 repin (2026-11-19, PR #132): the census was deliberately regenerated (analyzer --write) after the board-module consolidation removed exactly the 28 board-binding sites outside app1 (58 -> 30 expressions); every removed site is explained by the round's census table and the remaining 30 are non-board bindings. The A4 history above stands. Re-pinned at Beta 1.271 (MENUS round): the census regenerated again (30 -> 28) when the suggestion removal deleted app1 completeFinishCleanup's two foreign writes (suggested, sugQueue). Re-pinned at Beta 1.272 (arch-#2): the census regenerated 28 -> 26, the delta exactly the two history writes the HIST extraction retired (finishRun + unloadRouteToBoot). Re-pinned at Beta 1.277 (arch-#5): the census regenerated 22 -> 21 when the run transitions moved into RUN - the three caller-side runStart writes (startClean, cancelStart, finishRun) became the owner's two (begin, end); member/storage/IDB totals unchanged. Beta 1.286 repoint (issue #180): the Locate fix adjudicated one new foreign-write site (app5 loadRoute writes app3's gpsFromRun to clear the recording face on a switch to an idle route), census 21 -> 22 expressions. Re-pinned at Beta 1.312 (audit fixes Phase 2): the census regenerated 22 -> 24, the delta exactly the two adjudicated notesAside clears (finishRun in app3, unloadRouteToBoot in app5) added by the #268 finish-clear fix on PR #294. Re-pinned at Beta 1.347 (repair-plan rework 2): the census regenerated 24 -> 28, the delta exactly the four adjudicated photoReclaimPass sites (upStoreComplete x2, userPackCache x2 -> create.js): the reclaim pass performs the same full dual-store read as the owner's refreshPickerFromStore and writes both bindings in the owner's own pattern - a failed read revokes completeness, a landed read certifies it and rebuilds the cache with the legacy-wins merge, and the inventory-change arm moves cache and canon together; the owners scan enumerates userPackCache, so the cache must equal the inventory the pass proved. Adjudication recorded in the round's RECORD.md (REWORK 2, ITEM 2).",
+   "fix": "Beta 1.148 (Tranche 5, A4): the foreign-writes census pin was deliberately regenerated (analyzer --write) after the A4 conversion removed exactly the 16 converted app4 sites (13 resetSwitchSession writes + 3 swallowClickUntil writes) and nothing else moved - 68 expressions / 32 lines -> 52 expressions / 21 lines. Beta 1.170 repoint: Beta 1.169 (B-11) deliberately raised the census 52 -> 53 (one new adjudicated write: app1's completeFinishCleanup also rebinds app3's sugQueue); the pin follows the current deliberate total. Re-pinned 2026-11-16 (Monday prune): the census regenerated 53 -> 55 -> 57 across documented landings (fixture header records the history); count followed. Rolled by the parent post-Arch-1 (registry-pin-rolls-arch1): the app4 split surfaced one genuine cross-part write (app5.js:116 storagePersist), moving the census 57 -> 58 expressions (25 lines); pattern re-pinned to the regenerated census. Arch-5 note (2026-11-19, PR #126): the census sites were re-keyed from line numbers to enclosing function + target + occurrence within the function; the totals are unchanged (58 expressions), so this pin stands as-is - the re-key is exactly the change that stops this probe needing a roll on every line-shifting round. Arch-2 repin (2026-11-19, PR #132): the census was deliberately regenerated (analyzer --write) after the board-module consolidation removed exactly the 28 board-binding sites outside app1 (58 -> 30 expressions); every removed site is explained by the round's census table and the remaining 30 are non-board bindings. The A4 history above stands. Re-pinned at Beta 1.271 (MENUS round): the census regenerated again (30 -> 28) when the suggestion removal deleted app1 completeFinishCleanup's two foreign writes (suggested, sugQueue). Re-pinned at Beta 1.272 (arch-#2): the census regenerated 28 -> 26, the delta exactly the two history writes the HIST extraction retired (finishRun + unloadRouteToBoot). Re-pinned at Beta 1.277 (arch-#5): the census regenerated 22 -> 21 when the run transitions moved into RUN - the three caller-side runStart writes (startClean, cancelStart, finishRun) became the owner's two (begin, end); member/storage/IDB totals unchanged. Beta 1.286 repoint (issue #180): the Locate fix adjudicated one new foreign-write site (app5 loadRoute writes app3's gpsFromRun to clear the recording face on a switch to an idle route), census 21 -> 22 expressions. Re-pinned at Beta 1.312 (audit fixes Phase 2): the census regenerated 22 -> 24, the delta exactly the two adjudicated notesAside clears (finishRun in app3, unloadRouteToBoot in app5) added by the #268 finish-clear fix on PR #294. Re-pinned at Beta 1.347 (repair-plan rework 2): the census regenerated 24 -> 28, the delta exactly the four adjudicated photoReclaimPass sites (upStoreComplete x2, userPackCache x2 -> create.js): the reclaim pass performs the same full dual-store read as the owner's refreshPickerFromStore and writes both bindings in the owner's own pattern - a failed read revokes completeness, a landed read certifies it and rebuilds the cache with the legacy-wins merge, and the inventory-change arm moves cache and canon together; the owners scan enumerates userPackCache, so the cache must equal the inventory the pass proved. Adjudication recorded in the round's RECORD.md (REWORK 2, ITEM 2). Re-pinned at Beta 1.353 (leftovers-storage): the census regenerated 28 -> 29, the delta exactly the one adjudicated session-adoption write (the backfill rebinds the live session's pack with its anchored generation; Codex P1, ninth review on PR #395).",
    "fix_id": "tranche5-a4-reset-hooks",
    "id": "tranche5-a4-census-repin",
-   "pattern": "\"expressions\": 28,",
+   "pattern": "\"expressions\": 29,",
    "type": "grep_present"
   },
   {
@@ -19976,118 +19976,118 @@
   {
    "added": "2026-12-30",
    "file": "parts/app3.js",
+   "fix": "Beta 1.350 (repair guide Commit 2): a sparse candidate is confirmed as a corner by a credible following reading (agreement, onward motion, or arrival back at the anchor) instead of opening a segment (suite G1.12/G1.14).",
    "fix_id": "repair-guide-gps-1350",
    "id": "repair-guide-gps-corner-confirmation",
    "pattern": "const corner = !through && startAtCand",
-   "type": "grep_present",
-   "fix": "Beta 1.350 (repair guide Commit 2): a sparse candidate is confirmed as a corner by a credible following reading (agreement, onward motion, or arrival back at the anchor) instead of opening a segment (suite G1.12/G1.14)."
+   "type": "grep_present"
   },
   {
    "added": "2026-12-30",
    "file": "parts/app3.js",
+   "fix": "Beta 1.350 (repair guide Commit 2): a return to the anchor with a sparse candidate and a plausible return leg is a boundary (an out-and-back pass), not a cancellation (suite G1.13).",
    "fix_id": "repair-guide-gps-1350",
    "id": "repair-guide-gps-credible-return",
    "pattern": "recCand.sparseAt !== undefined && stamp - recCand.stamp >= GPS_CONFIRM_MS",
-   "type": "grep_present",
-   "fix": "Beta 1.350 (repair guide Commit 2): a return to the anchor with a sparse candidate and a plausible return leg is a boundary (an out-and-back pass), not a cancellation (suite G1.13)."
+   "type": "grep_present"
   },
   {
    "added": "2026-12-30",
    "file": "parts/app3.js",
+   "fix": "Beta 1.350 (repair guide GPS-07): a failed segment save leaves the candidate pending and the anchor unmoved; the boundary lands exactly once on retry (suite G1.15).",
    "fix_id": "repair-guide-gps-1350",
    "id": "repair-guide-gps-boundary-retry",
    "pattern": "if (!saveSess(sec).ok) return;",
-   "type": "grep_present",
-   "fix": "Beta 1.350 (repair guide GPS-07): a failed segment save leaves the candidate pending and the anchor unmoved; the boundary lands exactly once on retry (suite G1.15)."
+   "type": "grep_present"
   },
   {
    "added": "2026-12-30",
    "file": "parts/app3.js",
+   "fix": "Beta 1.350 (repair guide Commit 2, Codex fix round): the credible-return gate fires only inside the gap window and never for a candidate that reported itself stopped (suite G1.17/G1.18).",
    "fix_id": "repair-guide-gps-1350",
    "id": "repair-guide-gps-return-window",
    "pattern": "stamp - recCand.stamp < GPS_GAP_MS",
-   "type": "grep_present",
-   "fix": "Beta 1.350 (repair guide Commit 2, Codex fix round): the credible-return gate fires only inside the gap window and never for a candidate that reported itself stopped (suite G1.17/G1.18)."
+   "type": "grep_present"
   },
   {
    "added": "2026-12-31",
    "file": "parts/app3.js",
+   "fix": "Beta 1.352 (leftovers): a stop-arrival corner confirmation hands the leg into the candidate forward as the continuity evidence, so a pause at the confirmed point no longer strands the onward leg (suite G1.19/G1.20).",
    "fix_id": "leftovers-gps-resume-1352",
    "id": "leftovers-gps-resume-agreement-handoff",
    "pattern": "corner && agreed && lastGood && distM(lastGood.ll, ll) > acc + lastGoodAcc",
-   "type": "grep_present",
-   "fix": "Beta 1.352 (leftovers): a stop-arrival corner confirmation hands the leg into the candidate forward as the continuity evidence, so a pause at the confirmed point no longer strands the onward leg (suite G1.19/G1.20)."
+   "type": "grep_present"
   },
   {
    "added": "2026-12-31",
    "file": "parts/app3.js",
+   "fix": "Beta 1.352 (leftovers): continuity evidence carries the prior leg's measured travel interval (legMs), so dwell time at the anchor cannot inflate the through test's first interval (suite G1.19).",
    "fix_id": "leftovers-gps-resume-1352",
    "id": "leftovers-gps-resume-leg-interval",
    "pattern": "prior.legMs ?? lastGoodTs - prior.stamp",
-   "type": "grep_present",
-   "fix": "Beta 1.352 (leftovers): continuity evidence carries the prior leg's measured travel interval (legMs), so dwell time at the anchor cannot inflate the through test's first interval (suite G1.19)."
+   "type": "grep_present"
   },
   {
    "added": "2026-12-31",
    "file": "parts/app3.js",
+   "fix": "Beta 1.352 (leftovers): an in-envelope fix at the anchor restores standing continuity evidence instead of consuming it - a pause is not a judgement (suite G1.20).",
    "fix_id": "leftovers-gps-resume-1352",
    "id": "leftovers-gps-resume-dwell-preservation",
    "pattern": "if (prior) sparseFrom = prior;",
-   "type": "grep_present",
-   "fix": "Beta 1.352 (leftovers): an in-envelope fix at the anchor restores standing continuity evidence instead of consuming it - a pause is not a judgement (suite G1.20)."
+   "type": "grep_present"
   },
   {
    "added": "2026-12-31",
    "file": "parts/app3.js",
+   "fix": "Beta 1.352 (leftovers): the decision block's continuity arm refuses a fix that reports itself stopped, so stopped wander past a confirmed point routes nowhere and never moves the anchor (suite G1.21).",
    "fix_id": "leftovers-gps-resume-1352",
    "id": "leftovers-gps-resume-stopped-guard",
    "pattern": "!(spd != null && spd < GPS_STILL_MPS)",
-   "type": "grep_present",
-   "fix": "Beta 1.352 (leftovers): the decision block's continuity arm refuses a fix that reports itself stopped, so stopped wander past a confirmed point routes nowhere and never moves the anchor (suite G1.21)."
+   "type": "grep_present"
   },
   {
    "added": "2026-12-30",
    "file": "parts/create-packs.js",
+   "fix": "Beta 1.351 (repair guide Commit 3): a deletion's pending record is written and read back strictly before any destructive step; a failed preparation aborts the delete with the route intact (suite R1.38).",
    "fix_id": "repair-guide-deletion-1351",
    "id": "repair-guide-deletion-pending-note",
-   "fix": "Beta 1.351 (repair guide Commit 3): a deletion's pending record is written and read back strictly before any destructive step; a failed preparation aborts the delete with the route intact (suite R1.38).",
    "pattern": "if (!lsSet(DELPEND_PREFIX + id, JSON.stringify({ gen, op, at: Date.now() }))) return null;",
    "type": "grep_present"
   },
   {
    "added": "2026-12-30",
    "file": "parts/create-packs.js",
+   "fix": "Beta 1.351 (repair guide Commit 3): the stale-instance witness fences a session whose generation has a deletion pending, so a failed tombstone write can no longer unfence the deleted instance (suite R1.37, R1.40-R1.43).",
    "fix_id": "repair-guide-deletion-1351",
    "id": "repair-guide-deletion-fence-arm",
-   "fix": "Beta 1.351 (repair guide Commit 3): the stale-instance witness fences a session whose generation has a deletion pending, so a failed tombstone write can no longer unfence the deleted instance (suite R1.37, R1.40-R1.43).",
    "pattern": "if (pend && pend.gen === sessionRouteGen) return true;",
    "type": "grep_present"
   },
   {
    "added": "2026-12-30",
    "file": "parts/app5.js",
+   "fix": "Beta 1.351 (Codex round on PR #391): deleteRoute's first act is delPendNote, settling a deferred conflict before deleteRouteFlow runs; the flow only runs with a verified operation id in hand.",
    "fix_id": "repair-guide-deletion-1351",
    "id": "repair-guide-deletion-prepare-first",
-   "fix": "Beta 1.351 (Codex round on PR #391): deleteRoute's first act is delPendNote, settling a deferred conflict before deleteRouteFlow runs; the flow only runs with a verified operation id in hand.",
    "pattern": "let op = delPendNote(id, gen);",
    "type": "grep_present"
   },
   {
    "added": "2026-12-30",
    "file": "parts/create-packs.js",
+   "fix": "Beta 1.351 (repair guide Commit 3): startup reconciliation resolves every pending deletion record against fresh store and legacy reads - finish, abort, or retire only the old generation beside a replacement (suite R1.39, R1.42).",
    "fix_id": "repair-guide-deletion-1351",
    "id": "repair-guide-deletion-reconciliation",
-   "fix": "Beta 1.351 (repair guide Commit 3): startup reconciliation resolves every pending deletion record against fresh store and legacy reads - finish, abort, or retire only the old generation beside a replacement (suite R1.39, R1.42).",
    "pattern": "if (k && k.startsWith(DELPEND_PREFIX)) pendIds.push(k.slice(DELPEND_PREFIX.length));",
    "type": "grep_present"
   },
   {
    "added": "2026-12-30",
    "file": "parts/create-packs.js",
-   "fix": "Beta 1.351 (Codex round on PR #391): delPendNote retires an earlier unresolved generation through its retired key before its record may be replaced; a failed preserve aborts the deletion, so a pending record is never overwritten blind.",
+   "fix": "Beta 1.351 (Codex round on PR #391): delPendNote retires an earlier unresolved generation through its retired key before its record may be replaced; a failed preserve aborts the deletion, so a pending record is never overwritten blind. Pattern re-pinned in Beta 1.353: the pinned line is settlePendConflict's kept judgement (this text named delPendNote; the line itself never lived there), and its scattered-key arm became retiredHas, the consolidated record read with the scattered key as fallback; the preserve judgement is unchanged.",
    "fix_id": "repair-guide-deletion-1351",
    "id": "repair-guide-deletion-preserve-prior",
-   "pattern": "const kept = instTombGen(id) === cur.gen || lsGet(retiredKey(id, cur.gen)) === '1';",
+   "pattern": "const kept = instTombGen(id) === cur.gen || retiredHas(id, cur.gen);",
    "type": "grep_present"
   },
   {
@@ -20102,10 +20102,10 @@
   {
    "added": "2026-12-30",
    "file": "parts/create-packs.js",
-   "fix": "Beta 1.351 (Codex cycle 2 on PR #391): reconciliation's replacement branch clears the pending record only against a verified retirement marker, never on the strength of an unchecked tombstone call.",
+   "fix": "Beta 1.351 (Codex cycle 2 on PR #391): reconciliation's replacement branch clears the pending record only against a verified retirement marker, never on the strength of an unchecked tombstone call. Pattern re-pinned in Beta 1.353: the scattered-key arm became retiredHas (the per-route record, with the scattered key kept as its fallback arm); the clear gate is unchanged.",
    "fix_id": "repair-guide-deletion-1351",
    "id": "repair-guide-deletion-stands-verified",
-   "pattern": "if (instTombGen(id) === pend.gen || lsGet(retiredKey(id, pend.gen)) === '1') delPendClear(id, pend.op);\n          continue;",
+   "pattern": "if (instTombGen(id) === pend.gen || retiredHas(id, pend.gen)) delPendClear(id, pend.op);",
    "type": "grep_present"
   },
   {
@@ -20363,11 +20363,286 @@
     "pr389-probes-g18-g19-r136"
    ],
    "file": "parts/create-packs.js",
-   "fix": "Beta 1.349 (PR #389): the instance witness treats a session whose generation stands under its retired marker as stale even after a newer generation takes the tombstone, so both retired generations of a twice-recreated route stay fenced (suite R1.36).",
+   "fix": "Beta 1.349 (PR #389): the instance witness treats a session whose generation stands under its retired marker as stale even after a newer generation takes the tombstone, so both retired generations of a twice-recreated route stay fenced (suite R1.36). Pattern re-pinned in Beta 1.353: the marker read became retiredHas, whose record arm is the consolidated per-route record and whose fallback arm is this probe's original scattered-key read; the fence is unchanged.",
    "fix_id": "pr389-beta-1349",
    "id": "pr389-retired-generation-fence",
-   "pattern": "if (lsGet(retiredKey(id, sessionRouteGen)) === '1') return true;",
+   "pattern": "if (retiredHas(id, sessionRouteGen)) return true;",
    "type": "grep_present"
+  },
+  {
+   "added": "2027-01-01",
+   "file": "parts/create-packs.js",
+   "fix": "Beta 1.353 (leftovers storage round): retiredHas judges a generation retired from the one per-route record (snowroute.v2.retset.<id>) first, keeping the still-standing scattered key as its fallback arm, so consolidation never drops a fence (suite R1.73-R1.77).",
+   "fix_id": "leftovers-storage-1353",
+   "id": "leftovers-storage-retset-reader",
+   "pattern": "if (Array.isArray(rec) && rec.includes(gen)) return true;",
+   "type": "grep_present"
+  },
+  {
+   "added": "2027-01-01",
+   "file": "parts/create-packs.js",
+   "fix": "Beta 1.353 (leftovers storage round): retiredNote is the one verified retirement writer - it refuses to overwrite an unparseable standing record and returns its read-back membership verdict, the value every retirement gate in the deletion family already required (suite R1.41, R1.73-R1.77). Re-pinned at the finisher push (2027-01-01): the success path now runs the scatter sync before returning true, so the verdict line is the guard form; the pinned claim - success only on read-back membership - is unchanged.",
+   "fix_id": "leftovers-storage-1353",
+   "id": "leftovers-storage-retset-writer-verified",
+   "pattern": "if (!(Array.isArray(back) && back.includes(gen))) return false;",
+   "type": "grep_present"
+  },
+  {
+   "added": "2027-01-01",
+   "file": "parts/create-packs.js",
+   "fix": "Beta 1.353 (leftovers storage round): the boot migration folds a route's scattered retired keys and durable-arm generations into the per-route record, and only after the fold verifies whole does the scatter sync release the older generations' scattered keys (the newest keeps its key, Andrew's middle-path ruling on Finding 2); a failed fold leaves the route's un-folded keys exactly as they stand for the next launch (suite R1.74, R1.75, R1.99, R1.100). Re-pinned at the finisher push (2027-01-01) for the arm fold and the middle-path release.",
+   "fix_id": "leftovers-storage-1353",
+   "id": "leftovers-storage-retset-migration-verified",
+   "pattern": "if (!ok) continue; // a failed fold leaves this route's un-folded keys exactly as they stand",
+   "type": "grep_present"
+  },
+  {
+   "added": "2027-01-01",
+   "file": "parts/create-packs.js",
+   "fix": "Beta 1.353 (leftovers storage round): the generation backfill skips any id whose pending-deletion read is not exactly null, so the 1.351 reconciliation judgement stays in charge of a fenced route and the id backfills on a later boot (suite R1.80).",
+   "fix_id": "leftovers-storage-1353",
+   "id": "leftovers-storage-backfill-pending-skip",
+   "pattern": "if (delPendRead(id) !== null) continue; // a standing or unreadable pending record governs this id: reconciliation judges it, never the backfill",
+   "type": "grep_present"
+  },
+  {
+   "added": "2027-01-01",
+   "file": "parts/create-packs.js",
+   "fix": "Beta 1.353 (leftovers storage round): upBackfillGen anchors a generation in one readwrite transaction that adopts a generation already present - the first writer's wins and is never overwritten - so two tabs converge on one generation (suite R1.78-R1.82).",
+   "fix_id": "leftovers-storage-1353",
+   "id": "leftovers-storage-backfill-anchor-adopt",
+   "pattern": "if (cur && (cur === gen || !displace)) return; // a generation stands: it is adopted as-is",
+   "type": "grep_present"
+  },
+  {
+   "added": "2027-01-01",
+   "file": "parts/create-packs.js",
+   "fix": "Beta 1.353 (Codex P1 on PR #395): the backfill verifies the stored record still matches the boot snapshot's instance before it anchors, mirrors or applies a generation, so a replacement landing during the boot read is never adopted onto the snapshot geometry (suite R1.83).",
+   "fix_id": "leftovers-storage-1353",
+   "id": "leftovers-storage-backfill-verify-instance",
+   "pattern": "upCanonPack(id, { ...fresh, gen: '' }) !== upCanonPack(id, { ...ref, gen: '' })",
+   "type": "grep_present"
+  },
+  {
+   "added": "2027-01-01",
+   "file": "parts/create-packs.js",
+   "fix": "Beta 1.353 (Codex P1 on PR #395, second review): the backfill shares a generation across the two homes only when their content (generation aside) is canonically the same instance; divergent gen-less homes are skipped until the standing machinery converges them (suite R1.84).",
+   "fix_id": "leftovers-storage-1353",
+   "id": "leftovers-storage-backfill-same-instance",
+   "pattern": "upCanonPack(id, { ...storeRec, gen: '' }) !== upCanonPack(id, { ...legacyRec, gen: '' })",
+   "type": "grep_present"
+  },
+  {
+   "added": "2027-01-01",
+   "file": "parts/create-packs.js",
+   "fix": "Beta 1.353 (Codex P2 on PR #395, third review): a minted generation whose legacy mirror fails is not published to the cache or picker row for that boot, so the route stays writable exactly as on the parent build and the next boot retries (suite R1.85). Pattern re-pinned in the fourth review round: the mint arm now mirrors the candidate into the legacy copy BEFORE anchoring, so a failed mirror leaves nothing anchored either - the two-home update lands whole or not at all; R1.85's settled-load writability check (strengthened on Codex's own P1 against its first form) verifies the outcome. Pattern re-pinned again in the sixth review round: the mirror result is held in a variable so the anchor-failure rollback (sibling probe) can read it.",
+   "fix_id": "leftovers-storage-1353",
+   "id": "leftovers-storage-backfill-mirror-unpublished",
+   "pattern": "if (legacyRec && !mirrored) adopted = '';",
+   "type": "grep_present"
+  },
+  {
+   "added": "2027-01-01",
+   "file": "parts/create-packs.js",
+   "fix": "Beta 1.353 (Codex P2 on PR #395, sixth review): when the anchor fails after the mirror landed, the mint arm restores the legacy copy's previous record, so no half of the two-home update stands (suite R1.88). The restore is guarded (seventh review): it lands only when the standing entry is still the one this boot mirrored, so a concurrent replacement is preserved (suite R1.89); the probe pattern pins that guard.",
+   "fix_id": "leftovers-storage-1353",
+   "id": "leftovers-storage-backfill-mirror-rollback",
+   "pattern": "cur.gen === cand && upCanonPack(id, { ...cur, gen: '' }) === upCanonPack(id, { ...legacyRec, gen: '' })",
+   "type": "grep_present"
+  },
+  {
+   "added": "2027-01-01",
+   "file": "parts/create-packs.js",
+   "fix": "Beta 1.353 (Codex P1 on PR #395, fourth review): the backfill defers any route this tab has loaded - a live session keeps the identity it loaded under, and the route backfills on a later boot with no session live (suite R1.86).",
+   "fix_id": "leftovers-storage-1353",
+   "id": "leftovers-storage-backfill-session-defer",
+   "pattern": "if (routeLoaded && activeRoute && activeRoute.id === id) continue;",
+   "type": "grep_present"
+  },
+  {
+   "added": "2027-01-01",
+   "file": "parts/create-packs.js",
+   "fix": "Beta 1.353 (Codex P2 on PR #395, fifth review): when a concurrent boot wins the anchor, the mint arm reconciles the legacy copy to the adopted generation, so the two homes never stand with different generations for one route (suite R1.87).",
+   "fix_id": "leftovers-storage-1353",
+   "id": "leftovers-storage-backfill-reconcile-winner",
+   "pattern": "if (nl && typeof nl === 'object' && nl.gen !== adopted && !mirrorGen(id, adopted, legacyRec || storeRec)) { // a landed copy of this instance that cannot take the generation undoes this boot's mint instead",
+   "type": "grep_present"
+  },
+  {
+   "added": "2027-01-01",
+   "file": "parts/create-packs.js",
+   "fix": "Beta 1.353 (Codex P1 on PR #395, eighth review): mirrorGen takes the instance it judged and refuses to stamp a generation onto a legacy entry whose content no longer matches it, at every call site - the store-mirror arm, the mint mirror, and the reconcile-back - so a replacement landing mid-backfill is never given the old instance's generation (suite R1.90).",
+   "fix_id": "leftovers-storage-1353",
+   "id": "leftovers-storage-backfill-mirror-instance-guard",
+   "pattern": "if (expect && upCanonPack(mid, { ...rec, gen: '' }) !== upCanonPack(mid, { ...expect, gen: '' })) return false;",
+   "type": "grep_present"
+  },
+  {
+   "added": "2027-01-01",
+   "file": "parts/create-packs.js",
+   "fix": "Beta 1.353 (Codex P1 on PR #395, ninth review): the generation anchor takes the verified instance and refuses adoption when the record inside the transaction - or on read-back - is no longer that instance, so a store replacement landing after the verification read is never adopted onto the snapshot (suite R1.92).",
+   "fix_id": "leftovers-storage-1353",
+   "id": "leftovers-storage-anchor-instance-expect",
+   "pattern": "if (expect && upCanonPack(id, { ...rec, gen: '' }) !== upCanonPack(id, { ...expect, gen: '' })) { refused = true; return; }",
+   "type": "grep_present"
+  },
+  {
+   "added": "2027-01-01",
+   "file": "parts/create-packs.js",
+   "fix": "Beta 1.353 (Codex P1 on PR #395, ninth review): a session opened while its route's backfill is underway takes the anchored generation as its own when it loaded that very instance generation-less; any other mid-boot session defers the publish to a later boot (suite R1.91).",
+   "fix_id": "leftovers-storage-1353",
+   "id": "leftovers-storage-backfill-session-adopt",
+   "pattern": "activeRoute = { ...activeRoute, gen: adopted }; noteSessionRouteGen(adopted);",
+   "type": "grep_present"
+  },
+  {
+   "added": "2027-01-01",
+   "file": "parts/create-packs.js",
+   "fix": "Beta 1.353 (Codex P2 on PR #395, tenth review): before undoing a mirror, the mint arm re-reads the store - an anchor whose commit landed but whose read-back failed reconciles to the stored generation instead of rolling back, so the two homes never split over an unverified commit (suite R1.93).",
+   "fix_id": "leftovers-storage-1353",
+   "id": "leftovers-storage-anchor-landed-reconcile",
+   "pattern": "if (ng && upCanonPack(id, { ...now, gen: '' }) === upCanonPack(id, { ...storeRec, gen: '' })) adopted = ng;",
+   "type": "grep_present"
+  },
+  {
+   "added": "2027-01-01",
+   "file": "parts/create-packs.js",
+   "fix": "Beta 1.353 (Codex P1 on PR #395, eleventh review): the mirror-only arm re-reads the store and publishes the snapshot generation only while the stored instance and its generation still stand, so a replacement landing during the verification read is never mirrored over (suite R1.94).",
+   "fix_id": "leftovers-storage-1353",
+   "id": "leftovers-storage-mirror-arm-revalidate",
+   "pattern": "now.gen === storeGen && upCanonPack(id, { ...now, gen: '' }) === upCanonPack(id, { ...storeRec, gen: '' })",
+   "type": "grep_present"
+  },
+  {
+   "added": "2027-01-01",
+   "file": "parts/create-packs.js",
+   "fix": "Beta 1.353 (Codex P2 on PR #395, twelfth review): the backfill defers every route when the legacy home could not be read this boot - an unreadable home is never treated as an absent one, so nothing anchors or publishes against it (suite R1.95).",
+   "fix_id": "leftovers-storage-1353",
+   "id": "leftovers-storage-backfill-legacy-unverified",
+   "pattern": "if (freshLegacy === null) continue;",
+   "type": "grep_present"
+  },
+  {
+   "added": "2027-01-01",
+   "file": "parts/create-packs.js",
+   "fix": "Beta 1.353 (Codex P2 on PR #395, fourteenth review): the mint arm's reconcile-back also covers a legacy copy that landed during the boot - it judges the standing entry against the verified store instance when no legacy copy stood at the snapshot (suite R1.96).",
+   "fix_id": "leftovers-storage-1353",
+   "id": "leftovers-storage-mint-landing-reconcile",
+   "pattern": "if (adopted && (legacyRec || storeRec)) {",
+   "type": "grep_present"
+  },
+  {
+   "added": "2027-01-01",
+   "file": "parts/create-packs.js",
+   "fix": "Beta 1.353 (Codex P1 on PR #395, sixteenth review): retiredNote reads the standing record with a failure-distinguishing read and refuses the fold when that read throws - a failed read is never treated as an absent record and rebuilt from empty (suite R1.97).",
+   "fix_id": "leftovers-storage-1353",
+   "id": "leftovers-storage-retset-verified-read",
+   "pattern": "try { raw = localStorage.getItem(key); } catch (e) { return false; }",
+   "type": "grep_present"
+  },
+  {
+   "added": "2027-01-01",
+   "file": "parts/create-packs.js",
+   "fix": "Beta 1.353 (Codex P2 on PR #395, seventeenth review): when a legacy copy of the verified instance lands during the mint and its mirror write is refused, the boot rolls its own anchor back (upUnanchorGen clears only this boot's mint on the verified instance) so the route stays generation-less and writable instead of stale until the next boot (suite R1.98).",
+   "fix_id": "leftovers-storage-1353",
+   "id": "leftovers-storage-anchor-rollback",
+   "pattern": "async function upUnanchorGen(id, gen, expect)",
+   "type": "grep_present"
+  },
+  {
+   "added": "2027-01-01",
+   "file": "parts/create-packs.js",
+   "fix": "Beta 1.353 (leftovers storage round, Finding 2 - Andrew's middle-path ruling): retiredScatterSync runs at the end of every verified retiredNote and every successful migration fold - the newest archived generation's scattered key is written and stands, so a tab running the previous build keeps its fence for the common single-rotation case, while the older generations' keys are released and growth stays at one scattered key per route (suite R1.99; R1.73-R1.77 re-staged to the ruled shape).",
+   "fix_id": "leftovers-storage-1353",
+   "id": "leftovers-storage-retset-keep-key",
+   "pattern": "if (keep !== null) lsSet(retiredKey(id, keep), '1')",
+   "type": "grep_present"
+  },
+  {
+   "added": "2027-01-01",
+   "file": "parts/create-packs.js",
+   "fix": "Beta 1.353 (leftovers storage round, Finding 4 - Andrew's durable-arm ruling): retiredNote writes the generation's per-generation arm key before the record write, so a retirement is durably recorded in a form a concurrent tab's stale record write cannot clobber; if the record write itself fails the arm is rolled back, because the arm protects a landed write and a retirement that never landed leaves nothing standing (suite R1.100, R1.41).",
+   "fix_id": "leftovers-storage-1353",
+   "id": "leftovers-storage-retarm-writer",
+   "pattern": "lsSet(retArmKey(id, gen), '1') /* write-safe: the durable arm stands before the record write",
+   "type": "grep_present"
+  },
+  {
+   "added": "2027-01-01",
+   "file": "parts/create-packs.js",
+   "fix": "Beta 1.353 (leftovers storage round, Finding 4): retiredHas fences a generation from its durable arm key beside the record, so a session holding a generation whose record entry was clobbered by a stale cross-tab write is still fenced in the same boot, before any recovery fold (suite R1.100).",
+   "fix_id": "leftovers-storage-1353",
+   "id": "leftovers-storage-retarm-reader",
+   "pattern": "if (lsGet(retArmKey(id, gen)) === '1') return true;",
+   "type": "grep_present"
+  },
+  {
+   "added": "2027-01-01",
+   "file": "parts/create-packs.js",
+   "fix": "Beta 1.353 (leftovers storage round, Finding 4): the boot migration folds arm generations into the record through the same verified fold as the scattered keys and deletes an arm key only once its generation verifies in the record - a clobbered record entry is recovered at the next boot, never lost, and arm keys stay bounded by the retirements since the last boot (suite R1.100).",
+   "fix_id": "leftovers-storage-1353",
+   "id": "leftovers-storage-retarm-migration-fold",
+   "pattern": "for (const gen of armById.get(id) || []) lsDel(retArmKey(id, gen))",
+   "type": "grep_present"
+  },
+  {
+   "added": "2027-01-01",
+   "file": "parts/create-packs.js",
+   "fix": "Beta 1.353 (leftovers storage round, Finding 22): when the backfill mint's post-anchor legacy read fails, the landed copy is unverified, so this boot's own anchor is undone and the adoption unpublished - the route stays generation-less and writable this boot and the next boot completes the backfill, instead of leaving a standing gen-less copy to stale the settled session (suite R1.101). Re-pinned at the F24 fix (same round): the branch was restructured around a single retry of the post-anchor read; the still-unverifiable line is now the unpublish-only residue, and the retry itself is pinned by leftovers-storage-anchor-retry-read. Re-pinned at the F26 fix (same round): the still-unverifiable branch now recovers a store-only mint (no mirrored copy stands) by undoing the anchor, while a mirrored mint stands in both homes; the pinned line is that recovery.",
+   "fix_id": "leftovers-storage-1353",
+   "id": "leftovers-storage-anchor-unverified-read",
+   "pattern": "if (adopted === cand && !legacyRec) await upUnanchorGen(id, cand, storeRec);",
+   "type": "grep_present"
+  },
+  {
+   "id": "leftovers-storage-retarm-rollback-own",
+   "fix_id": "leftovers-storage-1353",
+   "fix": "Finding 23 (Codex, PR #395 finisher push): retiredNote's failed-record-write rollback deleted the durable arm unconditionally, so a pre-existing arm that was a generation's only fence (record already clobbered) was destroyed by a later boot whose fold could not write the record, and the deleted session turned writable. The rollback now removes only an arm the note itself created (armHad), leaving pre-existing arms standing.",
+   "file": "parts/create-packs.js",
+   "pattern": "if (!armHad) lsDel(retArmKey(id, gen))",
+   "expect": "present",
+   "type": "grep_present",
+   "added": "2027-01-01"
+  },
+  {
+   "id": "leftovers-storage-anchor-retry-read",
+   "fix_id": "leftovers-storage-1353",
+   "fix": "Finding 24 (Codex, PR #395 finisher push): the F22 unverified-read undo cleared only the IndexedDB anchor while the mirrored legacy copy kept the minted generation, leaving the two homes disagreeing (deletion of the route stayed refused). The post-anchor legacy read is now retried once and judged on a read: a verified landed copy is reconciled onto the anchored generation, and a still-unverifiable home leaves the landed mint standing in both homes, unpublished for that boot, instead of undoing one home.",
+   "file": "parts/create-packs.js",
+   "pattern": "if (nowLegacy === null) nowLegacy = readUserPacks();",
+   "expect": "present",
+   "type": "grep_present",
+   "added": "2027-01-01"
+  },
+  {
+   "id": "leftovers-storage-mirror-readback-retry",
+   "fix_id": "leftovers-storage-1353",
+   "fix": "Finding 27 (Codex, PR #395 ship review): mirrorGen treated a transient read-back failure after a landed mirror write as a rejected mirror, so the backfill abandoned the mint with the legacy copy carrying the candidate generation and the store record generation-less - the two homes disagreed and the loaded route's deletion stayed refused. The mirror's read-back verdict is now made on a retry read: a landed mirror counts and the mint proceeds; a write that truly never landed still abandons the mint for the boot.",
+   "file": "parts/create-packs.js",
+   "pattern": "return verified() || verified();",
+   "expect": "present",
+   "type": "grep_present",
+   "added": "2027-01-01"
+  },
+  {
+   "id": "leftovers-storage-displace-verified-gen",
+   "fix_id": "leftovers-storage-1353",
+   "fix": "Finding 28 (Codex, PR #395 ship review): the disagreement anchor's in-transaction comparison removed the generation, so a same-geometry recreation landing during the verification read was displaced by the obsolete legacy generation - the store and the witness both reverted to it and the obsolete session turned writable. upBackfillGen now refuses to displace any standing generation other than the verified snapshot's own.",
+   "file": "parts/create-packs.js",
+   "pattern": "if (displace && expect && cur && cur !== (typeof expect.gen === 'string' ? expect.gen : '')) { refused = true; return; }",
+   "expect": "present",
+   "type": "grep_present",
+   "added": "2027-01-01"
+  },
+  {
+   "id": "leftovers-storage-mirror-gen-identity",
+   "fix_id": "leftovers-storage-1353",
+   "fix": "Finding 29 (Codex, PR #395 ship review): mirrorGen's expected-instance comparison removed the generation, so a same-geometry recreation landing in the legacy home during the mirror was stamped with the stored generation and the witness reverted to it. mirrorGen now refuses any entry whose standing generation differs from the verified snapshot's, however equal its geometry.",
+   "file": "parts/create-packs.js",
+   "pattern": "if (expect && (typeof rec.gen === 'string' ? rec.gen : '') !== (typeof expect.gen === 'string' ? expect.gen : '')) return false;",
+   "expect": "present",
+   "type": "grep_present",
+   "added": "2027-01-01"
   }
  ]
 }

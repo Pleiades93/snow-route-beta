@@ -543,10 +543,10 @@ async function deleteRoute(id) { // the pending fence is written and verified be
     if (op === null || op === 'deferred') { showBanner('Route not deleted', 'It stays in your list'); return; }
     const outcome = await deleteRouteFlow(id, pack);
     if (outcome === 'done') { // the retirement marker is verified before the fence comes down; unverified, the pending record stays as the fence
-      if (instTombGen(id) === gen || lsGet(retiredKey(id, gen)) === '1') delPendClear(id, op);
+      if (instTombGen(id) === gen || retiredHas(id, gen)) delPendClear(id, op);
       else delPendNote(id, gen); // another launch's recovery may have cleared the record mid-operation: re-establish the fence
     } else if (outcome === 'replaced') { // the original was deleted and its retirement attempted: the fence comes down only against the verified marker
-      if (instTombGen(id) === gen || lsGet(retiredKey(id, gen)) === '1') delPendClear(id, op);
+      if (instTombGen(id) === gen || retiredHas(id, gen)) delPendClear(id, op);
     } else if (outcome === 'intact') delPendClear(id, op);
     // an ambiguous outcome keeps the pending record: startup reconciliation resolves it
   } finally { deletingRouteIds.delete(id); }
