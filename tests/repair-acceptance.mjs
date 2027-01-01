@@ -3409,3 +3409,24 @@ test('R1.83 a replacement landing during the boot read is never adopted onto the
   assert.ok(!(typeof legacy2.gen === 'string' && legacy2.gen), 'the legacy copy gains no generation from a replaced store record');
   assert.equal(shared2.db.get('north').gen, 'replacement', 'the replacement stands in the second world too');
 });
+
+test('R1.84 two gen-less homes holding different instances share no generation: the backfill skips the id until the standing machinery converges them', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const W = makeRoutesWorld(shared);
+  shared.db.set('north', structuredClone(OLD_PACK));
+  shared.slots.set('snowroute.v2.userpacks', JSON.stringify({ north: structuredClone(NEW_PACK) }));
+  await W.init();
+  const rec = shared.db.get('north');
+  assert.ok(!(typeof rec.gen === 'string' && rec.gen), 'the store record gains no generation over a differing legacy instance');
+  const legacy = JSON.parse(shared.slots.get('snowroute.v2.userpacks')).north;
+  assert.ok(!(typeof legacy.gen === 'string' && legacy.gen), 'the legacy copy gains no generation over a differing store instance');
+  const shared2 = { db: new Map(), slots: new Map(), routes: [] };
+  const W2 = makeRoutesWorld(shared2);
+  shared2.db.set('north', structuredClone(OLD_PACK));
+  shared2.slots.set('snowroute.v2.userpacks', JSON.stringify({ north: structuredClone(OLD_PACK) }));
+  await W2.init();
+  const rec2 = shared2.db.get('north');
+  assert.ok(typeof rec2.gen === 'string' && rec2.gen.length > 0, 'identical homes: the store record gains the generation');
+  const raw2 = shared2.slots.get('snowroute.v2.userpacks');
+  if (raw2) assert.equal(JSON.parse(raw2).north.gen, rec2.gen, 'identical homes: a standing legacy copy shares the one generation');
+});

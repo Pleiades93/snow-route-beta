@@ -415,6 +415,7 @@ async function initUserPacks() { // migration + boot registration; never blocks 
         const fresh = await upGet(id);
         if (!ref || !fresh || fresh === UP_READ_FAILED || typeof fresh !== 'object') continue;
         if (upCanonPack(id, { ...fresh, gen: '' }) !== upCanonPack(id, { ...ref, gen: '' })) continue; // unverified or replaced since the snapshot: this boot writes nothing for the id
+        if (storeRec && legacyRec && upCanonPack(id, { ...storeRec, gen: '' }) !== upCanonPack(id, { ...legacyRec, gen: '' })) continue; // the two homes hold different instances: no generation is shared across them
       }
       let adopted = '';
       if (storeGen && legacyGen && storeGen !== legacyGen) adopted = (await upBackfillGen(id, legacyGen, true)) || ''; // the legacy copy is the surfaced instance: its generation wins a disagreement

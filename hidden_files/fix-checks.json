@@ -4,12 +4,12 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "ce7baffebcd0a6827e04b2e86ecd0fd6c95bcf955433f63edaf227a9ecaffaf6",
+  "subset_sha256": "2165fd37f1ba49f2fcb41d047837c3aafea2b8f8b4547c2220624de192414c8a",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "included": 2280
+   "included": 2281
   }
  },
  "checks": [
@@ -20421,6 +20421,15 @@
    "fix_id": "leftovers-storage-1353",
    "id": "leftovers-storage-backfill-verify-instance",
    "pattern": "upCanonPack(id, { ...fresh, gen: '' }) !== upCanonPack(id, { ...ref, gen: '' })",
+   "type": "grep_present"
+  },
+  {
+   "added": "2027-01-01",
+   "file": "parts/create-packs.js",
+   "fix": "Beta 1.353 (Codex P1 on PR #395, second review): the backfill shares a generation across the two homes only when their content (generation aside) is canonically the same instance; divergent gen-less homes are skipped until the standing machinery converges them (suite R1.84).",
+   "fix_id": "leftovers-storage-1353",
+   "id": "leftovers-storage-backfill-same-instance",
+   "pattern": "upCanonPack(id, { ...storeRec, gen: '' }) !== upCanonPack(id, { ...legacyRec, gen: '' })",
    "type": "grep_present"
   }
  ]

@@ -19,7 +19,8 @@ the first writer's generation - and a route whose
 deletion is still pending is skipped until that
 record resolves. The gain is verified against the
 stored record first: a replacement landing during the
-launch read is never adopted onto the older copy.
+launch read is never adopted onto the older copy, and
+two copies holding different routes never share one.
 No new screens, layout changes or
 launch changes.
 

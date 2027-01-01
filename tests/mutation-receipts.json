@@ -14499,6 +14499,136 @@
    "red": "R1.83 fails only: the snapshot row and the legacy copy are labelled with the replacement's generation.",
    "green": "The named cases pass and the repair-acceptance suite runs 132/132 on the fixed tree.",
    "issued": "2027-01-01 leftovers-storage-1353"
+  },
+  {
+   "id": "leftovers-storage-retset-reader-mutation-r5",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/repair-acceptance.mjs": "08af777a04a9e8d012fef9605529184ca4da66e69a09957728ca36c5c25d45f5",
+    "parts/create-packs.js": "7de3f37f3a6673a6d08b9349b3df73b88468524e86945a5327aed2cae3d08f0e"
+   },
+   "mutation": "Kill retiredHas's record arm (rec.includes(gen) becomes false): a retired generation fences only through a still-standing scattered key.",
+   "red": "R1.73, R1.76 and R1.77 fail (the folded generations no longer fence), and R1.35, R1.36, R1.45, R1.46, R1.48 and R1.57 fail with them: their boots fold the scattered keys, so the record arm is the only fence left.",
+   "green": "The named cases pass and the repair-acceptance suite runs 133/133 on the fixed tree.",
+   "issued": "2027-01-01 leftovers-storage-1353"
+  },
+  {
+   "id": "leftovers-storage-migration-gate-mutation-r5",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/repair-acceptance.mjs": "08af777a04a9e8d012fef9605529184ca4da66e69a09957728ca36c5c25d45f5",
+    "parts/create-packs.js": "7de3f37f3a6673a6d08b9349b3df73b88468524e86945a5327aed2cae3d08f0e"
+   },
+   "mutation": "Drop migrateRetiredKeys' verified-fold gate (if (!ok) continue becomes if (false) continue): a route's scattered keys are deleted even when its record write failed.",
+   "red": "R1.75 fails only: the failed fold deletes the keys and the retired generations lose their fence.",
+   "green": "The named cases pass and the repair-acceptance suite runs 133/133 on the fixed tree.",
+   "issued": "2027-01-01 leftovers-storage-1353"
+  },
+  {
+   "id": "leftovers-storage-rotation-gate-mutation-r5",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/repair-acceptance.mjs": "08af777a04a9e8d012fef9605529184ca4da66e69a09957728ca36c5c25d45f5",
+    "parts/create-packs.js": "7de3f37f3a6673a6d08b9349b3df73b88468524e86945a5327aed2cae3d08f0e"
+   },
+   "mutation": "Drop instTombNote's archive gate (the rotation proceeds to the tombstone write even when retiredNote reports the archive failed).",
+   "red": "R1.41 fails (the tombstone rotates on a failed archive), with R1.35, R1.36, R1.48, R1.73 and R1.77: the rotation's verified archive is load-bearing across the family.",
+   "green": "The named cases pass and the repair-acceptance suite runs 133/133 on the fixed tree.",
+   "issued": "2027-01-01 leftovers-storage-1353"
+  },
+  {
+   "id": "leftovers-storage-backfill-skip-mutation-r5",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/repair-acceptance.mjs": "08af777a04a9e8d012fef9605529184ca4da66e69a09957728ca36c5c25d45f5",
+    "parts/create-packs.js": "7de3f37f3a6673a6d08b9349b3df73b88468524e86945a5327aed2cae3d08f0e"
+   },
+   "mutation": "Drop the backfill block's pending-record skip (the delPendRead guard becomes if (false) continue): the backfill judges ids a pending deletion governs.",
+   "red": "R1.80 fails (a generation is minted under the fence) and R1.60 fails with it: the unskipped backfill rewrites the legacy evidence reconciliation judges from.",
+   "green": "The named cases pass and the repair-acceptance suite runs 133/133 on the fixed tree.",
+   "issued": "2027-01-01 leftovers-storage-1353"
+  },
+  {
+   "id": "leftovers-storage-anchor-adopt-mutation-r5",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/repair-acceptance.mjs": "08af777a04a9e8d012fef9605529184ca4da66e69a09957728ca36c5c25d45f5",
+    "parts/create-packs.js": "7de3f37f3a6673a6d08b9349b3df73b88468524e86945a5327aed2cae3d08f0e"
+   },
+   "mutation": "Drop upBackfillGen's adopt arm (the standing-generation return becomes if (false) return): a second candidate overwrites the first writer's generation.",
+   "red": "R1.81 fails only: the two tabs no longer converge on the first writer's generation.",
+   "green": "The named cases pass and the repair-acceptance suite runs 133/133 on the fixed tree.",
+   "issued": "2027-01-01 leftovers-storage-1353"
+  },
+  {
+   "id": "leftovers-storage-anchor-write-mutation-r5",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/repair-acceptance.mjs": "08af777a04a9e8d012fef9605529184ca4da66e69a09957728ca36c5c25d45f5",
+    "parts/create-packs.js": "7de3f37f3a6673a6d08b9349b3df73b88468524e86945a5327aed2cae3d08f0e"
+   },
+   "mutation": "Drop the gen field from upBackfillGen's write (st.put({ ...rec, gen }) becomes st.put({ ...rec })): the transaction lands without anchoring anything.",
+   "red": "R1.78, R1.79, R1.80, R1.81 and R1.82 all fail: no route gains its generation.",
+   "green": "The named cases pass and the repair-acceptance suite runs 133/133 on the fixed tree.",
+   "issued": "2027-01-01 leftovers-storage-1353"
+  },
+  {
+   "id": "leftovers-storage-mirror-mutation-r5",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/repair-acceptance.mjs": "08af777a04a9e8d012fef9605529184ca4da66e69a09957728ca36c5c25d45f5",
+    "parts/create-packs.js": "7de3f37f3a6673a6d08b9349b3df73b88468524e86945a5327aed2cae3d08f0e"
+   },
+   "mutation": "Make mirrorGen never write (its verified lsSet becomes if (true) return false): a standing gen-less legacy copy never gains the store generation.",
+   "red": "R1.82 fails only, on its mirror arm: the legacy copy stays generation-less.",
+   "green": "The named cases pass and the repair-acceptance suite runs 133/133 on the fixed tree.",
+   "issued": "2027-01-01 leftovers-storage-1353"
+  },
+  {
+   "id": "leftovers-storage-displace-mutation-r5",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/repair-acceptance.mjs": "08af777a04a9e8d012fef9605529184ca4da66e69a09957728ca36c5c25d45f5",
+    "parts/create-packs.js": "7de3f37f3a6673a6d08b9349b3df73b88468524e86945a5327aed2cae3d08f0e"
+   },
+   "mutation": "Make upBackfillGen never displace (the adopt condition becomes if (cur) return): a differing legacy generation can no longer win the store.",
+   "red": "R1.82 fails only, on its disagreement arm: the store keeps its own generation against the legacy copy's.",
+   "green": "The named cases pass and the repair-acceptance suite runs 133/133 on the fixed tree.",
+   "issued": "2027-01-01 leftovers-storage-1353"
+  },
+  {
+   "id": "leftovers-storage-verify-mutation-r3",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/repair-acceptance.mjs": "08af777a04a9e8d012fef9605529184ca4da66e69a09957728ca36c5c25d45f5",
+    "parts/create-packs.js": "7de3f37f3a6673a6d08b9349b3df73b88468524e86945a5327aed2cae3d08f0e"
+   },
+   "mutation": "Drop the backfill block's snapshot verification (the wouldAct guard becomes if (false)): a replacement landing during the boot read is adopted onto the snapshot geometry.",
+   "red": "R1.83 fails only: the snapshot row and the legacy copy are labelled with the replacement's generation.",
+   "green": "The named cases pass and the repair-acceptance suite runs 133/133 on the fixed tree.",
+   "issued": "2027-01-01 leftovers-storage-1353"
+  },
+  {
+   "id": "leftovers-storage-same-instance-mutation",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/repair-acceptance.mjs": "08af777a04a9e8d012fef9605529184ca4da66e69a09957728ca36c5c25d45f5",
+    "parts/create-packs.js": "7de3f37f3a6673a6d08b9349b3df73b88468524e86945a5327aed2cae3d08f0e"
+   },
+   "mutation": "Drop the backfill block's cross-home content gate (the storeRec/legacyRec comparison becomes if (false && ...)): divergent gen-less homes share a freshly minted generation.",
+   "red": "R1.84 fails only: the two different instances are declared one by a shared generation.",
+   "green": "The named cases pass and the repair-acceptance suite runs 133/133 on the fixed tree.",
+   "issued": "2027-01-01 leftovers-storage-1353"
   }
  ]
 }
