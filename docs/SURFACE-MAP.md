@@ -25,6 +25,8 @@ A copy that cannot take the new generation keeps the
 route exactly as it was for that launch; the next
 launch retries. A route open on screen when the
 launch reaches it is left alone until a later launch.
+Two launches racing the same older route settle on
+the one generation both copies carry.
 No new screens, layout changes or
 launch changes.
 

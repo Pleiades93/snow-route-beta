@@ -4,12 +4,12 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "0461aa471a0914d34cf7c93c0423cceecda0d12d47f69a82e8531f9aa7fa33cb",
+  "subset_sha256": "39ae310c1d442e171674ae993113a01340a6ac51117de83d8e135f67f1965a47",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "included": 2283
+   "included": 2284
   }
  },
  "checks": [
@@ -20448,6 +20448,15 @@
    "fix_id": "leftovers-storage-1353",
    "id": "leftovers-storage-backfill-session-defer",
    "pattern": "if (routeLoaded && activeRoute && activeRoute.id === id) continue;",
+   "type": "grep_present"
+  },
+  {
+   "added": "2027-01-01",
+   "file": "parts/create-packs.js",
+   "fix": "Beta 1.353 (Codex P2 on PR #395, fifth review): when a concurrent boot wins the anchor, the mint arm reconciles the legacy copy to the adopted generation, so the two homes never stand with different generations for one route (suite R1.87).",
+   "fix_id": "leftovers-storage-1353",
+   "id": "leftovers-storage-backfill-reconcile-winner",
+   "pattern": "if (nl && typeof nl === 'object' && nl.gen !== adopted && !mirrorGen(id, adopted)) adopted = '';",
    "type": "grep_present"
   }
  ]

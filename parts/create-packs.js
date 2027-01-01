@@ -424,7 +424,9 @@ async function initUserPacks() { // migration + boot registration; never blocks 
       else if (storeGen && !legacyGen && legacyRec) adopted = mirrorGen(id, storeGen) ? storeGen : ''; // the store generation mirrors into the standing legacy copy; no new mint
       else if (!storeGen && !legacyGen && storeRec) { const cand = newRouteGen(); // the creation mint itself: mirrored into a standing legacy copy first, anchored only once both homes can hold it
         if (legacyRec && !mirrorGen(id, cand)) adopted = ''; // a legacy copy that could not take the generation keeps this boot unpublished: nothing anchors either
-        else adopted = (await upBackfillGen(id, cand, false)) || ''; }
+        else { adopted = (await upBackfillGen(id, cand, false)) || ''; // a concurrent boot may have won the anchor: the legacy copy is then reconciled to the adopted generation
+          if (adopted && legacyRec) { const nowLegacy = readUserPacks(); const nl = (nowLegacy && Object.prototype.hasOwnProperty.call(nowLegacy, id)) ? nowLegacy[id] : null;
+            if (nl && typeof nl === 'object' && nl.gen !== adopted && !mirrorGen(id, adopted)) adopted = ''; } } }
       else adopted = storeGen || legacyGen; // a single home already carrying a generation, or agreeing homes: nothing to write
       if (!adopted) continue; // a failed write leaves the route generation-less for this boot: today's behaviour, retried next boot
       const cachePack = userPackCache[id];

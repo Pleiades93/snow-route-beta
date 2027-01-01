@@ -3470,3 +3470,18 @@ test('R1.86 a route loaded before the backfill reaches it keeps its session: the
   await W.init();
   assert.ok(typeof shared.db.get('north').gen === 'string' && shared.db.get('north').gen.length > 0, 'with no live session, the next boot backfills normally');
 });
+
+test('R1.87 two tabs booting one gen-less route concurrently converge on one generation in both homes', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const A = makeRoutesWorld(shared);
+  const B = makeRoutesWorld(shared);
+  shared.db.set('north', structuredClone(OLD_PACK));
+  shared.slots.set('snowroute.v2.userpacks', JSON.stringify({ north: structuredClone(OLD_PACK) }));
+  A.hook.failKeys = new Set(['snowroute.v2.userpacks.migrated']); // the drain cannot retire the legacy copy in either tab; the pack writes themselves succeed
+  B.hook.failKeys = new Set(['snowroute.v2.userpacks.migrated']);
+  await Promise.all([A.init(), B.init()]);
+  const rec = shared.db.get('north');
+  assert.ok(typeof rec.gen === 'string' && rec.gen.length > 0, 'the store record gained a generation');
+  const legacy = JSON.parse(shared.slots.get('snowroute.v2.userpacks')).north;
+  assert.equal(legacy.gen, rec.gen, 'the legacy copy carries the adopted generation, not a losing candidate');
+});
