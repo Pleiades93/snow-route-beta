@@ -422,7 +422,7 @@ async function initUserPacks() { // migration + boot registration; never blocks 
       else if (legacyGen && !storeGen && storeRec) adopted = (await upBackfillGen(id, legacyGen, false)) || ''; // anchor the legacy generation into the store
       else if (storeGen && !legacyGen && legacyRec) adopted = mirrorGen(id, storeGen) ? storeGen : ''; // the store generation mirrors into the standing legacy copy; no new mint
       else if (!storeGen && !legacyGen && storeRec) { adopted = (await upBackfillGen(id, newRouteGen(), false)) || ''; // the creation mint itself, adopted through the anchor
-        if (adopted && legacyRec) mirrorGen(id, adopted); }
+        if (adopted && legacyRec && !mirrorGen(id, adopted)) adopted = ''; } // a legacy copy that could not take the generation keeps this boot unpublished
       else adopted = storeGen || legacyGen; // a single home already carrying a generation, or agreeing homes: nothing to write
       if (!adopted) continue; // a failed write leaves the route generation-less for this boot: today's behaviour, retried next boot
       const cachePack = userPackCache[id];

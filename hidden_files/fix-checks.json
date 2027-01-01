@@ -4,12 +4,12 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "2165fd37f1ba49f2fcb41d047837c3aafea2b8f8b4547c2220624de192414c8a",
+  "subset_sha256": "5beae103aeb18c12bdcb13b2ba9e84422ab35daa09e4c2a82be4b0df6f774840",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "included": 2281
+   "included": 2282
   }
  },
  "checks": [
@@ -20430,6 +20430,15 @@
    "fix_id": "leftovers-storage-1353",
    "id": "leftovers-storage-backfill-same-instance",
    "pattern": "upCanonPack(id, { ...storeRec, gen: '' }) !== upCanonPack(id, { ...legacyRec, gen: '' })",
+   "type": "grep_present"
+  },
+  {
+   "added": "2027-01-01",
+   "file": "parts/create-packs.js",
+   "fix": "Beta 1.353 (Codex P2 on PR #395, third review): a minted generation whose legacy mirror fails is not published to the cache or picker row for that boot, so the route stays writable exactly as on the parent build and the next boot retries (suite R1.85).",
+   "fix_id": "leftovers-storage-1353",
+   "id": "leftovers-storage-backfill-mirror-unpublished",
+   "pattern": "if (adopted && legacyRec && !mirrorGen(id, adopted)) adopted = '';",
    "type": "grep_present"
   }
  ]

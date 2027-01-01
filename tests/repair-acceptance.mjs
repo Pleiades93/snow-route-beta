@@ -3430,3 +3430,20 @@ test('R1.84 two gen-less homes holding different instances share no generation: 
   const raw2 = shared2.slots.get('snowroute.v2.userpacks');
   if (raw2) assert.equal(JSON.parse(raw2).north.gen, rec2.gen, 'identical homes: a standing legacy copy shares the one generation');
 });
+
+test('R1.85 a legacy mirror that fails keeps the minted generation unpublished for the boot: the route stays writable, the next boot retries', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const W = makeRoutesWorld(shared);
+  shared.db.set('north', structuredClone(OLD_PACK));
+  shared.slots.set('snowroute.v2.userpacks', JSON.stringify({ north: structuredClone(OLD_PACK) }));
+  W.hook.failKeys = new Set(['snowroute.v2.userpacks.migrated', 'snowroute.v2.userpacks']); // the legacy writes are refused; IndexedDB still works
+  await W.init();
+  const rec = shared.db.get('north');
+  assert.ok(typeof rec.gen === 'string' && rec.gen.length > 0, 'the anchor still lands in the store');
+  const row = shared.routes.find(p => p.id === 'north');
+  assert.equal(row.gen, '', 'the row is not labelled with a generation the legacy copy could not take');
+  W.load('north');
+  assert.equal(W.stale(), false, 'the loaded route stays writable, as on the parent build');
+  const legacy = JSON.parse(shared.slots.get('snowroute.v2.userpacks')).north;
+  assert.ok(!(typeof legacy.gen === 'string' && legacy.gen), 'the legacy copy stands generation-less this boot');
+});

@@ -21,6 +21,9 @@ record resolves. The gain is verified against the
 stored record first: a replacement landing during the
 launch read is never adopted onto the older copy, and
 two copies holding different routes never share one.
+A copy that cannot take the new generation keeps the
+route exactly as it was for that launch; the next
+launch retries.
 No new screens, layout changes or
 launch changes.
 
