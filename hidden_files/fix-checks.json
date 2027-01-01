@@ -4,12 +4,12 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "b10c8df276ebde7a94dad2b6a19d6628ee91dd2ea33798fbdb5a3cca15540398",
+  "subset_sha256": "e6742ade1bde95364849ade8cf4e98306bd3e981676c329e5ba205c07f60198e",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "included": 2290
+   "included": 2291
   }
  },
  "checks": [
@@ -20511,6 +20511,15 @@
    "fix_id": "leftovers-storage-1353",
    "id": "leftovers-storage-mirror-arm-revalidate",
    "pattern": "now.gen === storeGen && upCanonPack(id, { ...now, gen: '' }) === upCanonPack(id, { ...storeRec, gen: '' })",
+   "type": "grep_present"
+  },
+  {
+   "added": "2027-01-01",
+   "file": "parts/create-packs.js",
+   "fix": "Beta 1.353 (Codex P2 on PR #395, twelfth review): the backfill defers every route when the legacy home could not be read this boot - an unreadable home is never treated as an absent one, so nothing anchors or publishes against it (suite R1.95).",
+   "fix_id": "leftovers-storage-1353",
+   "id": "leftovers-storage-backfill-legacy-unverified",
+   "pattern": "if (freshLegacy === null) continue;",
    "type": "grep_present"
   }
  ]

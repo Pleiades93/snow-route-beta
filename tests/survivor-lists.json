@@ -27176,6 +27176,85 @@
     "parts/whatsnew.js": "ceaf9f5244dbd757a4053acd0b4f74c1944474f0d765148acc755c89fbdc4617"
    },
    "issued": "2027-01-01 leftovers-storage-1353"
+  },
+  {
+   "id": "leftovers-storage-c19",
+   "kind": "cut",
+   "surface": "Route-instance storage: retired-generation markers and generation presence",
+   "cut": "The scattered per-generation retired keys fold into one record per route behind retiredHas/retiredNote with a verified boot migration; pre-generation routes gain a generation at boot through a transactional anchor",
+   "changed": [
+    "parts/app5.js",
+    "parts/create-packs.js",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "behaviour": "Both retired generations stay fenced after a double recreation",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "R1.36 both retired user route generations stay fenced after double recreation",
+     "observes": "R1.36 in the repair acceptance suite checks two successive retirements both keep fencing their sessions; after this round both generations sit in the one per-route record and the case runs unmodified."
+    },
+    {
+     "behaviour": "A failed tombstone write never unfences the deleted instance; the pending record fences until reconciliation finishes the retirement",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "R1.37 a failed tombstone write no longer unfences the deleted instance",
+     "observes": "R1.37 checks the pending record carries the fence when the tombstone write fails; instTombNote's verified-retirement gate is unchanged and the case runs unmodified."
+    },
+    {
+     "behaviour": "Marker rotation under failure never loses the fence",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "R1.41 marker rotation under failure: a failed record write fences",
+     "observes": "R1.41 was re-armed for the consolidated write surface: a failed record write fences through the pending record; a failed tombstone write defers the rotation to the next launch."
+    },
+    {
+     "behaviour": "An interrupted deletion fences before any launch and reconciles idempotently",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "R1.42 an interrupted deletion fences before any launch and reconciles",
+     "observes": "R1.42 checks startup reconciliation finishing a deletion whose destructive steps landed; its clear gate now reads the record through retiredHas and the case runs unmodified."
+    },
+    {
+     "behaviour": "A new deletion preserves an unresolved earlier fence before overwriting the record",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "R1.45 a new deletion preserves an unresolved earlier fence before",
+     "observes": "R1.45 checks the settlement preserves the earlier generation before retiring its own or aborts; the preserve write now targets the record and the failure injection was re-targeted to the record key."
+    },
+    {
+     "behaviour": "Reconciliation clears the pending record beside a replacement only against a verified retirement",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "R1.46 reconciliation clears the pending record beside a replacement",
+     "observes": "R1.46 checks the pending record survives an unverified retirement; the gate now reads retiredHas and the case runs unmodified."
+    },
+    {
+     "behaviour": "A pending record naming a surviving generation is never retired by another deletion",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "R1.49 a pending record naming a surviving generation is never",
+     "observes": "R1.49 checks the surviving generation is not retired by another route's deletion; this round added the record-side twin of its not-retired assertion."
+    },
+    {
+     "behaviour": "A pending record replaced while settlement reads the homes is never overwritten by the settlement",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "R1.52 a pending record replaced while settlement reads the homes",
+     "observes": "R1.52 checks the settlement's abort and clear discipline; its retirement assertions were re-pinned from the scattered key to record membership."
+    },
+    {
+     "behaviour": "A generation-less replacement arriving during the recheck is never retired over",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "R1.72 survival is derived from the final reads: a generation-less",
+     "observes": "R1.72 checks the retired-marker guard for generation-less instances; instTombNote's guard is unchanged and the retirement now also records the generation-less class in the record (R1.77)."
+    },
+    {
+     "behaviour": "Legacy migration drains once with parity and is idempotent",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "R2.3 legacy migration drains once with parity, is idempotent",
+     "observes": "R2.3 checks the legacy drain; the backfill block runs after the drain in the same boot and the case runs unmodified, its second boot now also spanning the adopted generation."
+    }
+   ],
+   "files": {
+    "parts/app5.js": "d638c61b8c500a6491c038f29616aedd606c8d038b548a077bb925e3b90c2a81",
+    "parts/create-packs.js": "f716f217e8cb353db7b04f59f6647871aecde19331b17e7d2536d93563cedde0",
+    "parts/whatsnew.js": "ceaf9f5244dbd757a4053acd0b4f74c1944474f0d765148acc755c89fbdc4617"
+   },
+   "issued": "2027-01-01 leftovers-storage-1353"
   }
  ]
 }

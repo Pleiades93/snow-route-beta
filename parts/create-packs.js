@@ -407,6 +407,7 @@ async function initUserPacks() { // migration + boot registration; never blocks 
       return !!(bp && typeof bp === 'object' && bp.gen === gen);
     };
     for (const id of Object.keys(userPackCache)) {
+      if (freshLegacy === null) continue; // the legacy home could not be read this boot: nothing is judged or anchored against an unverified home
       if (SHIPPED_PACK_IDS.has(id)) continue;
       if (delPendRead(id) !== null) continue; // a standing or unreadable pending record governs this id: reconciliation judges it, never the backfill
       if (routeLoaded && activeRoute && activeRoute.id === id) continue; // a live session holds this route under its loaded identity: the backfill defers to a later boot

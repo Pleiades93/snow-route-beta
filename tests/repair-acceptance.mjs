@@ -3607,3 +3607,23 @@ test('R1.94 the mirror-only arm revalidates the stored instance before publishin
   const rec = shared.db.get('north');
   assert.equal(rec.gen, 'replacement', 'the replacement itself stands untouched');
 });
+
+test('R1.95 an unreadable legacy home defers the backfill: nothing anchors or publishes on an unverified home', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const W = makeRoutesWorld(shared);
+  shared.db.set('north', structuredClone(OLD_PACK));
+  shared.slots.set('snowroute.v2.userpacks', JSON.stringify({ north: structuredClone(OLD_PACK) }));
+  W.hook.failKeys = new Set(['snowroute.v2.userpacks.migrated']); // the legacy copy stands for this boot
+  const origGet = shared.slots.get.bind(shared.slots);
+  let reads = 0;
+  shared.slots.get = k => { if (k === 'snowroute.v2.userpacks') { reads++; if (reads === 2) return 'not json'; } return origGet(k); }; // only the backfill's legacy read fails
+  await W.init();
+  shared.slots.get = origGet;
+  assert.ok(!shared.db.get('north').gen, 'no generation is anchored on an unverified legacy home');
+  const legacy = JSON.parse(shared.slots.get('snowroute.v2.userpacks')).north;
+  assert.ok(!legacy.gen, 'the legacy copy is untouched');
+  await W.init();
+  const rec = shared.db.get('north');
+  assert.ok(rec.gen, 'a later boot with a readable home backfills the route');
+  assert.equal(JSON.parse(shared.slots.get('snowroute.v2.userpacks')).north.gen, rec.gen, 'with both homes on the same generation');
+});

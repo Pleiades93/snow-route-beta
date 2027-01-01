@@ -36,7 +36,9 @@ first pass keeps working: it takes the new
 generation as its own. An update that landed in one
 copy is never taken back out of the other on a
 guessed failure. A generation is only ever written
-onto the route it was verified on.
+onto the route it was verified on. A copy that
+cannot be read at launch is never treated as
+missing: the update waits for a later launch.
 No new screens, layout changes or
 launch changes.
 
