@@ -3569,3 +3569,23 @@ test('R1.92 a store replacement landing between the verification read and the an
   assert.equal(rec.gen, 'replacement', 'the replacement itself stands untouched');
   assert.equal(rec.name, NEW_PACK.name, 'with its own definition');
 });
+
+test('R1.93 an anchor whose commit lands but whose read-back fails keeps its mirror: the homes stay on one generation', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const W = makeRoutesWorld(shared);
+  shared.db.set('north', structuredClone(OLD_PACK));
+  shared.slots.set('snowroute.v2.userpacks', JSON.stringify({ north: structuredClone(OLD_PACK) }));
+  W.hook.failKeys = new Set(['snowroute.v2.userpacks.migrated']); // the legacy copy stands for this boot
+  const origGet = shared.db.get.bind(shared.db);
+  let gets = 0;
+  shared.db.get = k => { gets++; if (k === 'north' && gets === 3) return undefined; return origGet(k); }; // only the anchor's read-back misses: the commit itself landed
+  await W.init();
+  shared.db.get = origGet;
+  const rec = shared.db.get('north');
+  assert.ok(typeof rec.gen === 'string' && rec.gen.length > 0, 'the store record kept the anchored generation');
+  const legacy = JSON.parse(shared.slots.get('snowroute.v2.userpacks')).north;
+  assert.equal(legacy.gen, rec.gen, 'the mirror was not undone: both homes carry the anchored generation');
+  await W.load('north'); await W.refresh(); await W.load('north');
+  assert.ok(W.getActive(), 'the route loads');
+  assert.equal(W.stale(), false, 'and the loaded session is writable');
+});

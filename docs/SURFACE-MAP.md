@@ -33,7 +33,9 @@ launch itself wrote. A route replaced by a newer
 one during that first pass is never given the older
 route's generation. A route opened during that
 first pass keeps working: it takes the new
-generation as its own.
+generation as its own. An update that landed in one
+copy is never taken back out of the other on a
+guessed failure.
 No new screens, layout changes or
 launch changes.
 

@@ -4,12 +4,12 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "cabc55938b0920ddc4a308da72ecd846f20851cff839a7098def2d661d39f042",
+  "subset_sha256": "2bf5061cd2b802d1c2cfc548ddf0c98c529b02b95b191aa2a878f3c642eaad8d",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "included": 2288
+   "included": 2289
   }
  },
  "checks": [
@@ -20493,6 +20493,15 @@
    "fix_id": "leftovers-storage-1353",
    "id": "leftovers-storage-backfill-session-adopt",
    "pattern": "activeRoute = { ...activeRoute, gen: adopted }; noteSessionRouteGen(adopted);",
+   "type": "grep_present"
+  },
+  {
+   "added": "2027-01-01",
+   "file": "parts/create-packs.js",
+   "fix": "Beta 1.353 (Codex P2 on PR #395, tenth review): before undoing a mirror, the mint arm re-reads the store - an anchor whose commit landed but whose read-back failed reconciles to the stored generation instead of rolling back, so the two homes never split over an unverified commit (suite R1.93).",
+   "fix_id": "leftovers-storage-1353",
+   "id": "leftovers-storage-anchor-landed-reconcile",
+   "pattern": "if (ng && upCanonPack(id, { ...now, gen: '' }) === upCanonPack(id, { ...storeRec, gen: '' })) adopted = ng;",
    "type": "grep_present"
   }
  ]
