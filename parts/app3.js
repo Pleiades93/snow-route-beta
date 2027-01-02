@@ -2252,6 +2252,7 @@ function acceptFix(pos) {
         const prior = sparseFrom;
         if (!redelivered) sparseFrom = null; // only a genuinely newer measurement consumes the continuity evidence
         if (dtA <= 0 && dA <= envelope) pending = true; // duplicate uncertainty cannot advance the anchor or recording filter
+        else if (prior && redelivered) pending = true; // a conflicting stamp cannot split an established leg
         else if (recCand) {
           if (stamp <= recCand.stamp) pending = true; // a stamp no newer than the candidate's confirms nothing, cancels nothing, replaces nothing
           else if (dA <= envelope) {

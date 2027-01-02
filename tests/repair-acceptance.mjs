@@ -3881,3 +3881,14 @@ test('R1.107 a same-geometry recreation landing in the legacy home during the mi
   assert.equal(shared.db.get('north').gen, 'stored-old', 'the store record stands untouched');
   assert.equal(shared.slots.get('snowroute.v2.instreg.north'), 'replacement', 'the witness keeps the recreation announcement');
 });
+
+test('G1.22 conflicting coordinates cannot interrupt a confirmed sparse run at the anchor timestamp', () => {
+  const points = [0, 40, 80, 120].map((m, i) => [6000 * i, 44 + m / 111320, 5, 6.67]);
+  const base = gpsRun(points, 44.01);
+  for (const m of [0, 120, 500]) {
+    const replay = [...points];
+    replay.splice(3, 0, [12050, 44 + m / 111320, 5, 6.67, 12000]);
+    const r = gpsRun(replay, 44.01);
+    for (const k of ['meters', 'restored', 'trail', 'saved', 'coveredIdx']) assert.deepEqual(r[k], base[k], k);
+  }
+});
