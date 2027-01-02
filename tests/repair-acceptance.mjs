@@ -4041,6 +4041,46 @@ test('R1.110 stale start, cancel and GPS callbacks cannot reach direct writers',
   }
 });
 
+test('P1.11 legacy live and archived photo references require disclosure before restore', async () => {
+  const notes = JSON.parse(JSON.parse(plainBackup('lost')).routes.north.notes);
+  for (const data of [{ 'snowroute.v4.notes': JSON.stringify(notes) }, { 'snowroute.v2.history': JSON.stringify([{ notes }]) }]) {
+    const w = makeImportWorld();
+    const file = new Blob([JSON.stringify({ app: 'snowroute-backup', v: 1, data })]);
+    await w.importBackup(file);
+    assert.equal(w.confirms.length, 1);
+    assert.equal(w.restores.length, 0);
+    w.confirms[0].onKeep();
+    assert.equal(w.restores.length, 0);
+    w.store.set('lost', { blob: new Blob(['valid-image']) });
+    await w.importBackup(file);
+    assert.equal(w.restores.length, 1);
+    assert.equal(w.restores[0][5].has('lost'), true);
+  }
+});
+
+test('P1.12 export discloses unreadable photos while round-tripping good bytes', async () => {
+  const world = Function('phGet', `
+    const UP_READ_FAILED = {}, parseJ = JSON.parse;
+    const decodePhoto = async b => {
+      const value = await b.text();
+      if (value === 'throws') throw Error('decode failed');
+      return value === 'good' ? {src:{}} : null;
+    };
+    ${extractFn(app4src,'function backupPhotoIds(')}
+    ${extractFn(app4src,'function photoRecordUsable(')}
+    ${extractFn(app4src,'async function photoBlobUsable(')}
+    ${seg('app4','async function buildBackupPackage(', 'function backupObj(')}
+    return {buildBackupPackage,zipRead};
+  `)(async id => ({blob:new Blob([id === 'zero' ? '' : id])}));
+  const refs = ['broken','zero','throws','good'].map(id => ({k:'photo',id}));
+  const json = JSON.stringify({v:2,routes:{north:{notes:JSON.stringify({Main:refs})}}});
+  const pkg = await world.buildBackupPackage(json);
+  assert.equal(pkg.missing, 3);
+  const files = await world.zipRead(pkg.blob);
+  assert.deepEqual([...files.keys()], ['snowroute-backup.json','photos/good.jpg']);
+  assert.equal(await files.get('photos/good.jpg').text(), 'good');
+});
+
 test('G1.27 seeded delayed and duplicate GPS callbacks preserve motion on arbitrary bearings', () => {
   let seed = 1356;
   const random = () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296;
