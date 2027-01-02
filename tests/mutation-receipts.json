@@ -18704,6 +18704,18 @@
    "red": "Delayed response replaced the updated shell. Cache denial rejected navigation without a network request.",
    "green": "Both refresh orders retain expected bytes, and cache failures still allow validated online responses.",
    "issued": "2027-01-01"
+  },
+  {
+   "id": "proof-1356",
+   "check": "tests/proof/proof-audit-04.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/proof/proof-audit-04.mjs": "377a198cd56e43aacd3375d6c1436ebff90921ae6d0bb42354c43e38c1b3c876"
+   },
+   "mutation": "Run the GPS recovery and cancel proof without the new persistence and ownership guards in the isolated fixture.",
+   "red": "PERSIST.fenced is not a function. With that supplied, activeInstanceStale is not defined.",
+   "green": "All five groups pass with an unfenced current run in the fixture, including cross-run isolation and cancellation.",
+   "issued": "2027-01-02"
   }
  ]
 }
