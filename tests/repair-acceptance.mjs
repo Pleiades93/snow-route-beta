@@ -3906,3 +3906,28 @@ test('G1.23 frequent fixes retain measured reversing distance and survive adopti
     assert.deepEqual(r.saved, []);
   }
 });
+
+test('R1.108 a previous-build writer sees a changed registration after three deletes, and the replacement stays writable', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const B = makeRoutesWorld(shared);
+  const key = 'snowroute.v2.instreg.north';
+  for (const gen of ['first', 'second', 'third', 'fourth']) {
+    const row = { ...structuredClone(OLD_PACK), gen };
+    shared.routes.push(row);
+    shared.db.set('north', structuredClone(row));
+    shared.slots.set(key, gen);
+    if (gen === 'fourth') break;
+    await B.remove('north');
+    assert.equal(shared.db.has('north'), false);
+    assert.equal(shared.slots.get(TOMB_KEY), gen);
+    if (gen === 'third') {
+      assert.equal(shared.slots.has(retiredK('first')), false);
+      const reg = shared.slots.get(key);
+      assert.ok(reg && !['first', 'second', 'third'].includes(reg), 'a previous build must reject the old writer');
+    }
+  }
+  const C = makeRoutesWorld(shared);
+  await C.load('north');
+  assert.equal(C.stale(), false);
+  assert.equal(C.getActive().gen, 'fourth');
+});

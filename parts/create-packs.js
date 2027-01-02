@@ -287,7 +287,9 @@ function finishPendingDeletion(id, pend) { // retire the pending generation and 
   if (wiped && (instTombGen(id) === pend.gen || retiredHas(id, pend.gen))) delPendClear(id, pend.op);
 }
 /** @param {string} id @returns {void} */
-function instRegForget(id) { lsDel(INSTREG_PREFIX + id);
+function instRegForget(id) {
+  if (!SHIPPED_PACK_IDS.has(id) && instTombGen(id) !== null) instRegNote(id, '!deleted'); // older tabs check registration even after their individual retirement keys rotate out
+  else lsDel(INSTREG_PREFIX + id);
   const all = lsGetObj(INSTREG_KEY); if (!(id in all)) return; delete all[id]; // the legacy map residue goes too, so the fallback can never resurrect the instance
   if (Object.keys(all).length) { if (!lsSet(INSTREG_KEY, JSON.stringify(all))) { /* boot reconciliation rewrites the witness */ } } else lsDel(INSTREG_KEY); }
 let sessionRouteGen = ''; // the generation this session loaded its route under: the witness compares against it
