@@ -198,7 +198,8 @@ function retiredNote(id, gen, fold) { // the verified write into the route's ret
       lsSet(retArmKey(id, gen), '1') /* write-safe: the durable arm stands before the record write; existing fences survive a failed fold */;
     }
     if (!lsSet(key, JSON.stringify([...merged]))) {
-      if (!fold && added.length && !armHad) lsDel(retArmKey(id, gen)) /* write-safe: this retirement never landed */;
+      if (fold) return false; // migration keys still describe previously retired generations
+      if (!armHad) lsDel(retArmKey(id, gen)) /* write-safe: the record write failed before retirement */;
       return false;
     }
     const back = parseJ(lsGet(key), null);

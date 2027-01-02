@@ -197,6 +197,14 @@
   clip axis factory), and seven CSS rule pairs ride grouped
   selectors. No behaviour change.
 
+## Beta 1.354 — 2027-01-01
+
+- Preserve established motion across conflicting GPS timestamps.
+- Reseed the recording filter on speed-confirmed reversals.
+- Keep older tabs fenced across repeated route deletions.
+- Consolidate retirement records once per route and skip settled boots.
+- Plus 0 maintenance PRs since Beta 1.353.
+
 ## Beta 1.353 — 2027-01-01
 
 - Retired route generations now live in one record

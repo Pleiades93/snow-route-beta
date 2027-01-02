@@ -6,6 +6,10 @@ and the rule that governs it. Seeded from the snow surface census of
 surface change - briefs reference this map when a change touches a
 surface.
 
+Beta 1.354 (2027-01-01) changes recorded distances, route registration
+after deletion and retirement migration. The live dot, launch, snow,
+menus and layout stay unchanged. About shows the updated release notes.
+
 Leftovers round (2027-01-01) - Beta 1.353 tidies the
 route-instance records below the surface: the archived
 generations a deletion retires now live in one record
