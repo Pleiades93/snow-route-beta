@@ -540,7 +540,12 @@ const HIST = { // the history repository: the one owner of the record's load, pr
   /** @returns {void} */
   unload() { this.stored = null; this.pending = false; history = []; this._rawList = null; this._rawView = null; },
 };
-/** @returns {StorageOutcome} */ function saveStart() { const ok = runStart ? lsSet(LS.start, String(runStart)) : lsDel(LS.start); if (ok) markClean('start'); else markDirty('start'); return ok ? storeOk() : storeFail('start', true); } // Beta 1.57: reports its result like every other write, for the saveAll contract. Beta 1.275 (architecture #3): the flag itself is PERSIST's now (below) - this writer arms/clears it through the doorway like every other file; its retry rationale (1.92 F05: a stale start key must never resurrect a finished run) lives in the PERSIST header
+/** @returns {StorageOutcome} */ function saveStart() {
+  const ok = runStart ? lsSet(LS.start, String(runStart)) : lsDel(LS.start);
+  if (ok) { slotStartSeen = runStart || 0; markClean('start'); }
+  else markDirty('start');
+  return ok ? storeOk() : storeFail('start', true);
+}
 /** @param {string} n @returns {boolean} */ function streetComplete(n) { const p = pieces[n]; if (!Array.isArray(p)) return doneSet.has(n); return p.every(v => v === 3); }
 // only [stringOrNull, stringOrNull] pairs survive; indexes are bounded by the street's real stretch count
 /** @param {*} raw @param {number} count @returns {PieceTimePair[]} */ function sanitizePieceTimes(raw, count) {
@@ -739,9 +744,8 @@ else notes[n] = notes[n].filter(f => f && typeof f === 'object' && typeof f.k ==
   && (f.text === undefined || typeof f.text === 'string') && (f.at === undefined || (typeof f.at === 'string' && !isNaN(Date.parse(f.at))))); });
 const rawHistory = HIST.loadFrom(lsGet(LS.hist)); // the repository parses, sanitizes and snapshots; the raw parse it returns is reconcileInterruptedFinish's judge
 // Run start (production): epoch milliseconds, stored as a bare digit string (NOT JSON).
-runStart = 0;
-// the start parses strictly (digit string, epoch-ms band): a crafted '1' once became a phantom run
-try { const s = lsGet(LS.start); runStart = (typeof s === 'string' && /^\d+$/.test(s) && isFinite(+s) && +s >= 946684800000 && +s <= 4102444800000) ? +s : 0; } catch (e) { runStart = 0; }
+runStart = storedRunStart(lsGet(LS.start));
+slotStartSeen = runStart;
 trail = parseJ(lsGet(LS.trail), []);
 trailSessions = parseJ(lsGet(LS.sess), []); // epoch-second starts of cleans and confirmed GPS segments: the session identity exports split cleans by
 trailSessions = Array.isArray(trailSessions) ? [...new Set(trailSessions.filter(t => Number.isFinite(t) && t >= 946684800 && t <= 4102444800))].sort(cmpAsc) : [];
@@ -869,6 +873,11 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
   return s; }
 /** @returns {number} */ function totalWorkM() { let s = 0; for (const n of STREETNAMES) s += STRETCH[n].total * 2; return s; }
 /** @returns {string} */ function serialiseNotes() { return JSON.stringify({ ...notesAside, ...notes }); }
+/** @param {unknown} s @returns {number} */
+function storedRunStart(s) {
+  return typeof s === 'string' && /^\d+$/.test(s) && isFinite(+s) && +s >= 946684800000 && +s <= 4102444800000 ? +s : 0;
+}
+let slotStartSeen = 0; // Last run loaded or successfully saved, including the idle state.
 let slotRevSeen = 0; // the revision this session loaded: saveAll writes only on top of it
 /** @type {Record<string,any>} */ let slotBaseNotes = {}; // the load-time notes: the merge base for conflicts
 /** @type {Record<string,any>|null} */ let slotUnackedNotes = null; // notes this session landed without the revision that acknowledges them

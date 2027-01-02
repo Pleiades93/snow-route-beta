@@ -23,13 +23,14 @@ const app1src = readFileSync('parts/app1.js', 'utf8');
 const app4src = readFileSync('parts/app4.js', 'utf8');
 const gpsConstants = ['MLAT', 'GPS_ACCURACY_M', 'GPS_STILL_MPS', 'TRAIL_WINDOW_S', 'COV_RADIUS_M']
   .map(k => app1src.split('\n').find(l => l.startsWith('const ' + k + ' ='))).join('\n');
-const gpsRun = Function('points', 'sideLat', 'failLeft', gpsConstants + '\n'
+const gpsRun = Function('points', 'sideLat', 'failLeft', 'activeInstanceStale = () => false', gpsConstants + '\n'
   + extractFn(app1src, 'function distM(') + extractFn(app1src, 'function trailSegments(') + extractFn(app1src, 'function saveSess(')
   + extractFn(app3src, 'function trailKm(') + extractFn(app3src, 'function buildSnap(') + extractFn(app4src, 'function buildGpx(')
   + app3src.slice(app3src.indexOf('let kf = null'), app3src.indexOf('let facingDeg'))
   + app3src.slice(app3src.indexOf('let covSetsFor'), app3src.indexOf('let weakToastAt'))
   + extractFn(app3src, 'function acceptFix(') + `
-const noop=()=>{},fixLogRaw=noop,fixLogOut=noop,renderTick=noop,startRenderLoop=noop,updateHeading=noop,dispHoldFix=noop,snapFix=noop,setSpdNum=noop,map=null,routeBox=null,PERSIST={flush:noop},markDirty=noop,streetComplete=()=>false;
+const noop=()=>{},fixLogRaw=noop,fixLogOut=noop,stopGps=noop,showBanner=noop,
+  renderTick=noop,startRenderLoop=noop,updateHeading=noop,dispHoldFix=noop,snapFix=noop,setSpdNum=noop,map=null,routeBox=null,PERSIST={flush:noop,fenced:()=>false},markDirty=noop,streetComplete=()=>false;
 let lastFixTs=0,lastGood,lastFixAt,gpsAccM,gpsDenied,lastFixSpd,gpsPos,dispPos,dispOff,offRouteArmed,runStart=1000000,gpsFromRun=true,trail=[],coveredIdx={},STREETNAMES=['Main','Side'],SAMPLES={Main:[[44,-79]],Side:[[sideLat,-79]]};
 let clock=runStart; class Date extends globalThis.Date {static now(){return clock;}}
 let trailSessions=[],saved=[],attempts=0;
@@ -174,7 +175,13 @@ function makeRoutesWorld(shared = {}, opts = {}) {
     const northUp = noop, stopGps = noop, deselect = noop, finishChange = noop, onFinishFeedback = noop;
     const buildSnap = () => hook.snap || { streets: {} };
     const willArchiveClean = () => true;
-    const RUN = { end: noop };
+    const RUN = { end: () => { calls.push('end'); }, begin: () => { calls.push('begin'); } };
+    let trailSessions = [], runSnap = {};
+    BOARD.restore = noop;
+    const renderPanel = noop, renderStreets = noop, updateCount = noop;
+    const snapReset = noop;
+    ${extractFn(app3src, 'function startClean(')}
+    ${extractFn(app3src, 'function cancelStart(')}
     let trail = [];
     const saveStart = () => ({ ok: true });
     const markDirty = k => PERSIST.markDirty(k), markClean = k => PERSIST.markClean(k);
@@ -235,7 +242,8 @@ function makeRoutesWorld(shared = {}, opts = {}) {
     ${seg('app3', 'function isNoteEntry(', '/** @param {any} f')}
     ${seg('app5', 'function loadRoute(', 'function unloadRouteToBoot')}
     ${section('app5', 'function unloadRouteToBoot', 'function askDeleteRoute')}
-    return { remove: deleteRoute, refresh: refreshPickerFromStore, upPut, upDel, upBackfillGen: typeof upBackfillGen === 'function' ? upBackfillGen : () => null,
+    return { startClean, cancelStart, resume: ms => { runStart = slotStartSeen = ms; },
+      remove: deleteRoute, refresh: refreshPickerFromStore, upPut, upDel, upBackfillGen: typeof upBackfillGen === 'function' ? upBackfillGen : () => null,
       noteRetired: typeof retiredNote === 'function' ? retiredNote : () => false, init: initUserPacks, load: loadRoute,
       flushCov: () => { PERSIST.markDirty('aux'); PERSIST.flush(true); },
       markAux: () => { PERSIST.markDirty('aux'); },
@@ -4002,6 +4010,34 @@ test('G1.26 conflicting repeats cannot move either filter during small steps or 
     if (pace >= 3) assert.ok(clean.meters > pace * 12);
     else if (!pace) assert.equal(clean.meters, 0);
     assert.deepEqual(replay, clean, [pace, acc, speed].join('/'));
+  }
+});
+
+test('R1.110 stale start, cancel and GPS callbacks cannot reach direct writers', async () => {
+  for (const mode of ['generation', 'run', 'ended', 'unreadable']) {
+    const w = makeRoutesWorld(), row = { ...structuredClone(OLD_PACK), gen: 'one' };
+    const reg = 'snowroute.v2.instreg.north', run = 1700000000000;
+    w.db.set('north', row); w.routes.push(row); w.slots.set(reg, 'one');
+    await w.load('north');
+    const rk = w.LSactual();
+    w.slots.set(rk.start, String(run)); w.resume(run);
+    assert.equal(w.stale(), false);
+    const fixes = [[0,44,5,8],[15000,44.002,5,8],[17000,44.0021,5,8]];
+    assert.ok(gpsRun(fixes, 44.01, 0, w.stale).saved.length);
+    if (mode === 'generation') w.slots.set(reg, 'two');
+    if (mode === 'run') w.slots.set(rk.start, String(run + 3000));
+    if (mode === 'ended') w.slots.delete(rk.start);
+    if (mode === 'unreadable') w.hook.failReadKeys = new Set([rk.start]);
+    for (const k of [rk.snap, rk.rundist, rk.rundist2, rk.sess]) w.slots.set(k, 'replacement');
+    const before = new Map(w.slots);
+    assert.equal(w.stale(), true);
+    w.cancelStart();
+    assert.ok(!w.calls.includes('end'));
+    w.startClean();
+    const blocked = gpsRun(fixes, 44.01, 0, w.stale);
+    assert.deepEqual(blocked.saved, []); assert.deepEqual(blocked.trail, []);
+    assert.ok(!w.calls.includes('begin'));
+    assert.deepEqual(w.slots, before);
   }
 });
 

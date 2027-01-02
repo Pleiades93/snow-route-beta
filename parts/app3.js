@@ -483,12 +483,14 @@ const RUN = {
 // Start is a hard exit: the shown point is back on the true position before the first fix
 /** @returns {void} */
 function startClean() { snapReset();
+  if (PERSIST.fenced() || activeInstanceStale()) { showBanner('Start stopped', 'Reopen the route before starting'); return; }
   RUN.begin(); const trailAtStart = trail.length; trail = trailWindow(trail, runStart); if (trail.length !== trailAtStart) markDirty('trail');
   saveSnap() /* write-safe: the writer arms its own retry flag on failure */; noteSessionStart(); const okStart = saveAllWarned(); startGps(true); updateCount(); syncWake();
   if (!okStart.ok) showBanner('This clean is not saving', 'Storage problem - keep a backup of your marks'); checkStale(); } // the clean still starts; the marker and snapshot saves ride silently
 // Cancel start erases everything the run recorded and stores nothing: only Finish keeps history
 /** @returns {void} */
 function cancelStart() {
+  if (PERSIST.fenced() || activeInstanceStale()) { showBanner('Cancel stopped', 'Reopen the route before cancelling'); return; }
   const wasRunGps = gpsFromRun;
   const startSec = runStart ? Math.floor(runStart / 1000) : 0;
   if (runStart) {
@@ -2254,6 +2256,9 @@ function acceptFix(pos) {
   const spd = typeof speed === 'number' && Number.isFinite(speed) && speed >= 0 ? speed : null; // the fix's own motion report, normalized: candidates carry it as their evidence
   const redelivered = stamp <= lastFixTs; // a stamp no newer than the last delivery: the same measurement again, or a conflict at its stamp
   const recording = runStart && gpsFromRun;
+  // GPS writes distance and segment markers directly, before the buffered flush.
+  if (recording && PERSIST.fenced()) return;
+  if (recording && activeInstanceStale()) { stopGps(true); showBanner('Recording stopped', 'Reopen the route before recording'); return; }
   if (!recording) { sparseFrom = null; recCand = null; recUnc = false; } // pending evidence belongs to a run: outside one it lapses, never into the next
   if (recording && gpsRunSeen !== runStart) { gpsRecReset(); lastGood = null; gpsRunSeen = runStart; } // a new run starts clean: the old run's anchor and pending evidence judge nothing in it
   // Ignore repeated measurements before either filter. Keep the first-anchor relocation rule.
