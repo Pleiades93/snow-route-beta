@@ -1735,6 +1735,7 @@ test('R1.35 a verified delete retires its generation: the stale session can neit
 
 test('G1.5 a fix carrying the anchor\'s own stamp never commits at a new position; the same stamp at the anchor, and a later-confirmed relocation, behave as before', () => {
   const dLat = 44 + 35 / 111317; // the audit's 35 m duplicate-stamp shape
+  assert.deepEqual(gpsRun([START, [50, dLat, 5, null, 0]], dLat).gpsPos, gpsRun([START], dLat).gpsPos);
   const dup = gpsRun([START, [12000, dLat, 5, null, 0], [13000, 44, 5, null, 1000]], dLat);
   assert.equal(+dup.meters.toFixed(2), 0, 'the duplicate-stamp displacement prices nothing');
   assert.equal(side(dup), false, 'no Side credit from the duplicate stamp');
@@ -3985,5 +3986,53 @@ test('G1.25 a repeat cannot move the live estimate or split motion when speed va
       const r = gpsRun([...injected, pts[3]], 44.01);
       for (const k of ['meters', 'restored', 'trail', 'saved', 'coveredIdx', 'gpsPos']) assert.deepEqual(r[k], base[k], k);
     }
+  }
+});
+
+test('G1.26 conflicting repeats cannot move either filter during small steps or a pause', () => {
+  for (const pace of [0, 1, 3, 4, 6, 8]) for (const acc of [3, 5, 10, 20]) for (const speed of [pace, null]) {
+    const fix = i => [i * 1000, 44 + pace * i / 111320, acc, speed];
+    const first = Array.from({ length: 11 }, (_, i) => fix(i));
+    const rest = [13, 14, 15, 16].map(fix);
+    const conflict = [10020, 44 + 500 / 111320, acc, speed, 10000];
+    const injected = [...first, conflict];
+    const a = gpsRun(first, 44.01), b = gpsRun(injected, 44.01);
+    assert.deepEqual(b.gpsPos, a.gpsPos);
+    const clean = gpsRun(first.concat(rest), 44.01), replay = gpsRun(injected.concat(rest), 44.01);
+    if (pace >= 3) assert.ok(clean.meters > pace * 12);
+    else if (!pace) assert.equal(clean.meters, 0);
+    assert.deepEqual(replay, clean, [pace, acc, speed].join('/'));
+  }
+});
+
+test('G1.27 seeded delayed and duplicate GPS callbacks preserve motion on arbitrary bearings', () => {
+  let seed = 1356;
+  const random = () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296;
+  for (let n = 0; n < 128; n++) {
+    const angle = random() * 2 * Math.PI, pace = 0.6 + random() * 9;
+    const interval = 500 + Math.floor(random() * 1300);
+    const pts = Array.from({length: 19}, (_, i) => {
+      const t = i * interval, m = (6 - Math.abs(i % 12 - 6)) * pace * interval / 1000;
+      const [lat, lng] = guidePt(m * Math.sin(angle), m * Math.cos(angle));
+      return [t + Math.floor(random() * 300), lat, 3 + random() * 15, random() < 0.4 ? null : pace, t, lng];
+    });
+    const injected = pts.flatMap((p, i) => i < 2 || i % 3 ? [p] : [p, [p[0] + 20, 44.005, 4, 0, p[4], -79]]);
+    assert.deepEqual(gpsRun(injected, 44.01), gpsRun(pts, 44.01), 'seed 1356 case ' + n);
+  }
+});
+
+test('G1.28 ten 40 m passes retain distance when steps fall inside the accuracy radius', () => {
+  for (const axis of [0, 1]) for (const speed of [1, 2, 4, 8]) for (const acc of [5, 10, 15]) for (const reported of [speed, null]) {
+    const steps = 40 / speed;
+    const points = Array.from({ length: 10 * steps + 1 }, (_, i) => {
+      const p = [0, 0];
+      p[axis] = (steps - Math.abs(i % (2 * steps) - steps)) * speed;
+      const [lat, lng] = guidePt(...p);
+      return [i * 1000 + (i % 2) * 200, lat, acc, reported, i * 1000, lng];
+    });
+    const r = gpsRun(points, 44.01);
+    assert.ok(Math.abs(r.meters - 400) <= 40, [axis, speed, acc, reported, r.meters].join('/'));
+    assert.equal(r.meters, r.restored);
+    assert.deepEqual(r.saved, []);
   }
 });
