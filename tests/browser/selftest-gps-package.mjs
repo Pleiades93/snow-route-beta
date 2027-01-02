@@ -153,7 +153,7 @@ function makeTrailHarness() {
   const state = { trail: [], trailSessions: [] };
   const factory = new Function('state', 'calls', 'env', `
     const GPS_STILL_MPS = 0.5, TRAIL_WINDOW_S = 3600; // Beta 1.193: the shipped block's window eviction names the app1 constant - the harness stubs it at its shipped value
-    const MLAT = env.MLAT, MLNG = env.MLNG, GPS_JUMP_M = 75;
+    const MLAT = env.MLAT, MLNG = env.MLNG, GPS_JUMP_M = 75, GPS_SPEED_MPS = 30;
     const runStart = 1000000, trail = state.trail, trailSessions = state.trailSessions;
     const distM = env.distM, trailKm = () => 0, markDirty = k => calls.dirty.push(k),
       PERSIST = { flush: () => calls.flush++ }, drawTrail = () => calls.draw++, coverFix = () => calls.cover++;

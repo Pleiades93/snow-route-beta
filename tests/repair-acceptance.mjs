@@ -2020,7 +2020,7 @@ test('G1.12 a change in motion is not a loss of signal: the guide turn, brake an
 
 test('G1.13 credible reversals price both legs past the half-gap line; an impossible return still cancels, and a weak fix still costs its passes', () => {
   const base = guideRun(GUIDE_REVERSE, 5000);
-  assert.equal(+base.meters.toFixed(2), 291.88, 'the 5,000 ms reversal baseline (the filter residue is standing, at every cadence)');
+  assert.ok(Math.abs(base.meters - 400) <= 40, 'ten 40 m passes stay within 10% of surveyed distance: ' + base.meters);
   for (const dt of [5001, 6000]) {
     const r = guideRun(GUIDE_REVERSE, dt);
     assert.ok(Math.abs(r.meters - base.meters) <= 2, 'reversals at ' + dt + ' ms within 2 m of the 5,000 ms value: ' + r.meters);
@@ -3890,5 +3890,19 @@ test('G1.22 conflicting coordinates cannot interrupt a confirmed sparse run at t
     replay.splice(3, 0, [12050, 44 + m / 111320, 5, 6.67, 12000]);
     const r = gpsRun(replay, 44.01);
     for (const k of ['meters', 'restored', 'trail', 'saved', 'coveredIdx']) assert.deepEqual(r[k], base[k], k);
+  }
+});
+
+test('G1.23 frequent fixes retain measured reversing distance and survive adoption', () => {
+  for (const axis of [0, 1]) {
+    const path = Array.from({ length: 61 }, (_, i) => {
+      const p = [0, 0];
+      p[axis] = (6 - Math.abs(i % 12 - 6)) * 40 / 6;
+      return p;
+    });
+    const r = guideRun(path, 1000);
+    assert.ok(Math.abs(r.meters - 400) <= 40, 'ten passes within 10%: ' + r.meters);
+    assert.equal(r.meters, r.restored);
+    assert.deepEqual(r.saved, []);
   }
 });
