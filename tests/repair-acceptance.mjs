@@ -3951,3 +3951,39 @@ test('R1.109 migration writes one record per route and settled boots leave stora
   assert.deepEqual([...writes, ...removals].filter(k => k.startsWith('snowroute.v2.ret')), []);
   assert.deepEqual(retsetGens(slots), generations);
 });
+
+test('G1.24 reversing distance follows measurement time under delayed callbacks', () => {
+  for (const axis of [0, 1]) for (const dt of [1000, 5000, 6000]) {
+    const steps = dt === 1000 ? 6 : 1;
+    const points = Array.from({ length: 10 * steps + 1 }, (_, i) => {
+      const p = [0, 0];
+      p[axis] = (steps - Math.abs(i % (2 * steps) - steps)) * 40 / steps;
+      const [lat, lng] = guidePt(...p);
+      return [i * dt, lat, 5, i ? 40000 / steps / dt : null, i * dt, lng];
+    });
+    const base = gpsRun(points, 44.01);
+    assert.ok(Math.abs(base.meters - 400) <= 40);
+    for (const delay of [50, 200, 900]) {
+      const r = gpsRun(points.map(([t, ...rest], i) => [t + (i % 2) * delay, ...rest]), 44.01);
+      assert.equal(r.meters, base.meters, axis + '/' + dt + '/' + delay);
+      assert.equal(r.restored, r.meters);
+      assert.deepEqual(r.saved, []);
+      assert.deepEqual(r.coveredIdx, base.coveredIdx);
+    }
+  }
+});
+
+test('G1.25 a repeat cannot move the live estimate or split motion when speed varies or is absent', () => {
+  for (const speed of [8, null, 6.8]) for (const dt of [5000, 6000]) {
+    const pts = [0, 40, 80, 120].map((m, i) => [dt * i, 44 + m / 111320, 5, speed]);
+    const before = pts.slice(0, 3);
+    const base = gpsRun(pts, 44.01);
+    assert.ok(base.meters > 110);
+    for (const acc of [3, 5, 180]) {
+      const injected = [...before, [dt * 2 + 50, 44 + 500 / 111320, acc, 0, dt * 2]];
+      assert.deepEqual(gpsRun(injected, 44.01).gpsPos, gpsRun(before, 44.01).gpsPos);
+      const r = gpsRun([...injected, pts[3]], 44.01);
+      for (const k of ['meters', 'restored', 'trail', 'saved', 'coveredIdx', 'gpsPos']) assert.deepEqual(r[k], base[k], k);
+    }
+  }
+});

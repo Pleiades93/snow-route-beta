@@ -28205,6 +28205,47 @@
     "parts/whatsnew.js": "8a9011bac62a8616bd1611918d8bb8803a542b93b0319aae1b678cd3d10a2888"
    },
    "issued": "2027-01-01"
+  },
+  {
+   "id": "gps-1355",
+   "kind": "cut",
+   "surface": "Recorded GPS trail and live estimate",
+   "cut": "Remove callback timing from recording filter and reject repeated motion anchors before either filter",
+   "changed": [
+    "parts/app3.js",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "behaviour": "Preserve timing of reversing passes",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "G1.24 reversing distance",
+     "observes": "Both axes and sparse callbacks retain distance and coverage after delivery jitter."
+    },
+    {
+     "behaviour": "Ignore conflicts during steady motion",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "G1.25 a repeat",
+     "observes": "Compare the live estimate before the next callback and trail, coverage, distance and restored state after it."
+    },
+    {
+     "behaviour": "Allow initial relocation confirmation",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "G1.5 a fix",
+     "observes": "Only later fresh movement earns distance after confirmation."
+    },
+    {
+     "behaviour": "Avoid impossible reversal credit",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "G1.13 credible",
+     "observes": "The 40 metre return in one second scores zero."
+    }
+   ],
+   "files": {
+    "parts/app3.js": "c033ac203800f9f13e9c7c61a4d55b12279551b1b555d949203b1591ff6ef75f",
+    "parts/whatsnew.js": "9b628d3a75cea6778c06aca93755f0ee4eefa4eb49fb946e01a3eb0c51ce331c"
+   },
+   "issued": "2027-01-01"
   }
  ]
 }

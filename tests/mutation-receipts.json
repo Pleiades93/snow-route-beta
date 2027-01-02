@@ -18661,6 +18661,20 @@
    "red": "G1.13 and G1.23 measured 291.88 and 313.59 m, G1.22 measured 80.04 m, R1.108 lacked a registration and R1.109 counted 100 record writes.",
    "green": "160 repair tests pass including distance, readback, compatibility and operation count assertions.",
    "issued": "2027-01-01"
+  },
+  {
+   "id": "gps-1355",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/repair-acceptance.mjs": "cdd2c3863cf7d145e3150ceb0c42984955a6896225840e7e083aeae06751234b",
+    "tests/browser/selftest-gps-package.mjs": "dec5b2b5acd24be58305582f1ffe2942f4b8a18bd9f73658851ed5d76151feb3",
+    "parts/app3.js": "c033ac203800f9f13e9c7c61a4d55b12279551b1b555d949203b1591ff6ef75f"
+   },
+   "mutation": "Replay G1.24 and G1.25 against Beta 1.354 before applying the recording clock and duplicate guards.",
+   "red": "G1.24 measured 315.26 instead of 394.74 m and G1.25 moved the live estimate from 80 to 500 m.",
+   "green": "All 162 repair entries and the 23 GPS package assertions passed.",
+   "issued": "2027-01-01"
   }
  ]
 }

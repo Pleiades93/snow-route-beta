@@ -197,6 +197,12 @@
   clip axis factory), and seven CSS rule pairs ride grouped
   selectors. No behaviour change.
 
+## Beta 1.355 — 2027-01-01
+
+- Use GPS measurement time for reversing passes and buffered fixes.
+- Ignore conflicting repeats during established movement in both the live position and recording.
+- Plus 0 maintenance PRs since Beta 1.354.
+
 ## Beta 1.354 — 2027-01-01
 
 - Preserve established motion across conflicting GPS timestamps.
