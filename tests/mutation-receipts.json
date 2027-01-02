@@ -18716,6 +18716,18 @@
    "red": "PERSIST.fenced is not a function. With that supplied, activeInstanceStale is not defined.",
    "green": "All five groups pass with an unfenced current run in the fixture, including cross-run isolation and cancellation.",
    "issued": "2027-01-02"
+  },
+  {
+   "id": "restore-ownership-1356",
+   "check": "tests/browser/drive169.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/browser/drive169.mjs": "4036791e54694bded16d144fc33955cc31b7c966732d06bb23182efa2f58a28e"
+   },
+   "mutation": "Stage only the stored run start with the page still idle in drive169.",
+   "red": "CI 53252708361 failed four checks. The post-rollback flush correctly rejects that mismatched owner.",
+   "green": "Local ownership staging reproduces the stale result and accepts the matching run. R1.110 passes. The browser setup now asserts current ownership before testing both rollback retries.",
+   "issued": "2027-01-02"
   }
  ]
 }
