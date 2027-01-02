@@ -695,7 +695,8 @@ function buildSnap() {
     notes: JSON.parse(JSON.stringify(notes)),
     sides: BOARD.sidesCopy(),
     km: startMs ? +(((rdM != null) ? rdM / 1000 : trailKm(startMs, trailSessions))).toFixed(1) : 0,
-    startedAt: startMs ? new Date(startMs).toISOString() : null });
+    startedAt: startMs ? new Date(startMs).toISOString() : null,
+    routeName: activeRoute ? activeRoute.name : 'Snow Route' }); // the archive carries its route's name: a later summary heads with it, not the then-active route
   doneSet.forEach(n => { snap.items[n] = doneTimes[n] || null; });
   // the run's figures bake into the entry (cleanWorkM prefers them): workM sums stamps inside [Start, Finish] only
 
@@ -1168,11 +1169,15 @@ async function photoPdfImage(ref) { // the stored file as a data URL at its natu
   cx.drawImage(dec.src, 0, 0); if (dec.src.close) dec.src.close();
   return { url: cv.toDataURL('image/jpeg', 0.92), w: dec.w, h: dec.h };
 }
+/** @param {ArchiveSnap} h @returns {string} */
+function cleanRouteName(h) { // the record's own name wins; unstamped records fall back to the active route
+  return (h && typeof h.routeName === 'string' && h.routeName) ? h.routeName : (activeRoute ? activeRoute.name : 'Snow Route');
+}
 /** @param {HistoryEntry} h @returns {Promise<any>} */
 async function buildCleanPdf(h) {
   if (!(await jsPdfReady())) return null;
   const pd = CLEAN.detail(h), f = CLEAN.facts(h);
-  const routeName = activeRoute ? activeRoute.name : 'Snow Route';
+  const routeName = cleanRouteName(/** @type {ArchiveSnap} */ (h));
   // every photo resolves first: the facts line counts what the document actually embeds, never what it hopes to
   /** @type {Map<string, {url: string, w: number, h: number}|null>} */
   const imgs = new Map();
@@ -1256,7 +1261,7 @@ async function shareCleanPdf(h) { // the backup's own ladder: the system share s
     const doc = await buildCleanPdf(h);
     if (!doc) { showBanner('Share summary failed', 'The PDF maker could not load'); return; }
     const blob = doc.output('blob');
-    const fname = (activeRoute ? activeRoute.name : 'Snow Route') + ' - ' + fmtDate3(h.at) + ' clean summary.pdf';
+    const fname = cleanRouteName(/** @type {ArchiveSnap} */ (h)) + ' - ' + fmtDate3(h.at) + ' clean summary.pdf';
     const file = new File([blob], fname, { type: 'application/pdf' });
     if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: fname }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fname;
@@ -1290,7 +1295,7 @@ function buildSeedEntry() { // the samples' night, in buildSnap's own shape: the
     Velmar: [{ k: 'note', at: '2026-12-06T23:42:00-05:00', text: 'Driveway at #12 could not be cleaned - car blocking the end.' }],
   });
   for (const sp of SEED_PHOTO_FILES) notes[sp.street].push({ k: 'photo', id: sp.id, at: sp.at, gps: null }); // no fix is claimed for staged photos
-  return /** @type {HistoryEntry} */ ({ at: new Date(fin).toISOString(), items, via, notes, sides: { p, t }, km: 16.3,
+  return /** @type {HistoryEntry} */ ({ at: new Date(fin).toISOString(), items, via, notes, sides: { p, t }, km: 16.3, routeName: 'Route 5W',
     startedAt: new Date(start).toISOString(), runId: start, workM: Math.round(totalWorkM()), totalWorkM: Math.round(totalWorkM()), geoFP: geoFingerprint() });
 }
 /** @returns {Promise<void>} */

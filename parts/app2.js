@@ -829,7 +829,9 @@ function renderStreets() { // tap a street's name area to open its note editor (
     if (NOTEEDIT.openFor === n) {
       const ed = document.createElement('div');
       ed.className = 'noteEd';
-      ed.innerHTML = '<div class="nedLbl"></div><textarea placeholder="Note for this street. E.g. driveway at #12 could not be cleaned, car blocking"></textarea><div class="nedActs"><button class="nedSave">Save note</button><button class="nedDone">Done</button><div class="nhint">Saves automatically</div></div>'; // Beta 1.184: the redesign editor furniture - a Note label and explicit Save/Done actions over the SAME autosave mechanism (Save flushes the same setNoteText call now; Done closes the editor, like tapping the row again)
+      // the redesign editor furniture: a Note label and explicit Save/Done over the same autosave
+      ed.innerHTML = '<div class="nedLbl"></div><textarea placeholder="Note for this street (e.g. driveway blocked at #12)"></textarea>'
+        + '<div class="nedActs"><button class="nedSave">Save note</button><button class="nedDone">Done</button><div class="nhint">Saves automatically</div></div>';
       ed.querySelector('.nedLbl').textContent = 'Note'; // the street's name already heads its row: inside its own editor the label just says Note (Andrew's ruling)
       ed.insertBefore(buildPhotoSection(n), ed.querySelector('.nedActs')); // the photo section (app3's one builder) sits between the note text and the actions, as in the pop-up seat
       const ta = ed.querySelector('textarea');

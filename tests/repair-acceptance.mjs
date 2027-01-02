@@ -47,7 +47,7 @@ for(const st of points){
 trailSessions=saved;
 const meters=RUNDIST.cur.m;
 RUNDIST.adopt();
-const doneSet=new Set(['Main']),doneTsSorted=()=>[],doneVia={},doneTimes={},notes={},BOARD={sidesCopy:()=>({p:{}})},totalWorkM=()=>0,geoFingerprint=()=>'',gpsGapRuns=new Map();
+const doneSet=new Set(['Main']),doneTsSorted=()=>[],doneVia={},doneTimes={},notes={},BOARD={sidesCopy:()=>({p:{}})},totalWorkM=()=>0,geoFingerprint=()=>'',gpsGapRuns=new Map(),activeRoute=null;
 return {trail,meters,coveredIdx,gpsPos,restored:RUNDIST.cur.m,gpx:buildGpx(),archive:buildSnap().km,saved};`);
 const START = [0, 44, 5];
 const side = r => !!(r.coveredIdx.Side && r.coveredIdx.Side.length);

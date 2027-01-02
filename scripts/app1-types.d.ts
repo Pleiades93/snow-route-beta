@@ -188,8 +188,8 @@ type FixLogEntry = [
   run: number,
 ];
 
-/** A finished clean as buildSnap (app3) bakes it: a history entry plus its GPS-gap flag. */
-type ArchiveSnap = HistoryEntry & { gpsGap?: boolean };
+/** A finished clean as buildSnap (app3) bakes it: a history entry plus its GPS-gap flag and stamped route name. */
+type ArchiveSnap = HistoryEntry & { gpsGap?: boolean, routeName?: string };
 
 /** CLEAN.summary's projection (app3): the Pace surfaces' read of one clean. */
 type CleanSummary = { count: number, dur: { count: number, durMs: number, start: number } | null, workM: number, paceKm: string | null };

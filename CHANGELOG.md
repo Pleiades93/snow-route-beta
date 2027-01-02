@@ -197,6 +197,11 @@
   clip axis factory), and seven CSS rule pairs ride grouped
   selectors. No behaviour change.
 
+## Beta 1.356 — 2027-01-01
+
+- Shorten the note editor's placeholder text.
+- Stamp each archived clean with its route's name; the summary PDF heads with the record's own name.
+
 ## Beta 1.355 — 2027-01-01
 
 - Use GPS measurement time for reversing passes and buffered fixes.

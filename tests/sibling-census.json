@@ -65637,6 +65637,274 @@
     "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
    },
    "issued": "2027-01-01"
+  },
+  {
+   "id": "small-rulings-1356",
+   "kind": "app",
+   "anchors": {
+    "functions": [
+     "renderStreets",
+     "cleanRouteName",
+     "buildSnap",
+     "buildSeedEntry",
+     "buildCleanPdf",
+     "shareCleanPdf"
+    ],
+    "elements": [],
+    "guards": []
+   },
+   "changed": [
+    "parts/app2.js",
+    "parts/app3.js"
+   ],
+   "rows": [
+    {
+     "id": "caller:buildCleanPdf:parts/app3.js:shareCleanPdf",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - buildCleanPdf() is called from shareCleanPdf in parts/app3.js",
+     "status": "covered",
+     "note": "drive254's share seats call buildCleanPdf through shareCleanPdf and read the built PDF from the captured blob; R3/R4 pin the heading the builder writes."
+    },
+    {
+     "id": "caller:buildSeedEntry:parts/app3.js:maybeSeedDemoClean",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - buildSeedEntry() is called from maybeSeedDemoClean in parts/app3.js",
+     "status": "covered",
+     "note": "drive254 R1: the demo seed entry carries routeName 'Route 5W' on its record."
+    },
+    {
+     "id": "caller:buildSnap:parts/app3.js:finishRun",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - buildSnap() is called from finishRun in parts/app3.js",
+     "status": "covered",
+     "note": "drive254 R2 runs the real finish through finishRun and reads the stamp in the view entry and in storage."
+    },
+    {
+     "id": "caller:cleanRouteName:parts/app3.js:buildCleanPdf",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - cleanRouteName() is called from buildCleanPdf in parts/app3.js",
+     "status": "covered",
+     "note": "drive254 R3 (the record's name wins under a different active route) and R4 (an unstamped record falls back to the active route)."
+    },
+    {
+     "id": "caller:cleanRouteName:parts/app3.js:shareCleanPdf",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - cleanRouteName() is called from shareCleanPdf in parts/app3.js",
+     "status": "na",
+     "note": "The share file name is not observable in the harness: the seats capture the PDF blob, not the download name, and the native share sheet is unavailable. The helper this caller reads is pinned at its buildCleanPdf call site (R3/R4) and by the helper-revert mutation, which reddens R3 alone."
+    },
+    {
+     "id": "caller:renderStreets:parts/app2.js:collapseNoteEditor",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderStreets() is called from collapseNoteEditor in parts/app2.js",
+     "status": "na",
+     "note": "This round's app2 change is the placeholder literal inside the editor markup renderStreets builds; the collapse path's behaviour is unchanged, and the editor's open/save/close flows are exercised by the note drives (drive212 family)."
+    },
+    {
+     "id": "caller:renderStreets:parts/app2.js:finishChange",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderStreets() is called from finishChange in parts/app2.js",
+     "status": "na",
+     "note": "Placeholder-literal change only; the finishChange re-render path's behaviour is unchanged (see the collapseNoteEditor row for the editor coverage)."
+    },
+    {
+     "id": "caller:renderStreets:parts/app2.js:refreshAll",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderStreets() is called from refreshAll in parts/app2.js",
+     "status": "na",
+     "note": "Placeholder-literal change only; the refreshAll re-render path's behaviour is unchanged (see the collapseNoteEditor row for the editor coverage)."
+    },
+    {
+     "id": "caller:renderStreets:parts/app2.js:selBtn:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderStreets() is called from selBtn:click in parts/app2.js",
+     "status": "na",
+     "note": "Placeholder-literal change only; the selection button's re-render path's behaviour is unchanged (see the collapseNoteEditor row for the editor coverage)."
+    },
+    {
+     "id": "caller:renderStreets:parts/app3.js:cancelStart",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderStreets() is called from cancelStart in parts/app3.js",
+     "status": "na",
+     "note": "Placeholder-literal change only; the cancel-start re-render path's behaviour is unchanged (see the collapseNoteEditor row for the editor coverage)."
+    },
+    {
+     "id": "caller:renderStreets:parts/app3.js:noteYes:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderStreets() is called from noteYes:click in parts/app3.js",
+     "status": "na",
+     "note": "Placeholder-literal change only; the note-confirm door's re-render path's behaviour is unchanged (see the collapseNoteEditor row for the editor coverage)."
+    },
+    {
+     "id": "caller:shareCleanPdf:parts/app3.js:createCleanShareControl",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - shareCleanPdf() is called from createCleanShareControl in parts/app3.js",
+     "status": "covered",
+     "note": "drive254 clicks the clean view's share control (built by createCleanShareControl) and reads the PDF from the captured blob; P2 compares both seats' PDFs."
+    },
+    {
+     "id": "caller:shareCleanPdf:parts/app3.js:sumShare:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - shareCleanPdf() is called from sumShare:click in parts/app3.js",
+     "status": "covered",
+     "note": "drive254 clicks #sumShare in the summary pop-up and reads the PDF from the captured blob (P section)."
+    }
+   ],
+   "files": {
+    "parts/app1.js": "ef738e031be7b6a45e534b033bc80d00bada115f33c77d3b9664d656f92c60bf",
+    "parts/app2.js": "74aa461c3defa1de3ab6d5b83a2e51759c7aed1174d24a09991ad6ef210d6679",
+    "parts/app3.js": "a95e2fcdbf76f35e6164924ce5625e82650266b9e75e15fe2206e38d51a4cba7",
+    "parts/app4.js": "6d642ccbec6109885ffb68b17845c3e8e49413ef171dfe7c48f148fff2223ba1",
+    "parts/app5.js": "d638c61b8c500a6491c038f29616aedd606c8d038b548a077bb925e3b90c2a81",
+    "parts/brand-snow.js": "d7dcfb02c2c72c64cfcf85b1d49b0acd52a9a98f8ac956d4faa5969527cbc42e",
+    "parts/create-cache.js": "8d0e79fe4756db53410a9e1ba75e3a95265630b2a0c919b41fa1f5ec905e5f23",
+    "parts/create-citydata.js": "b674f7b1b2066d46ac79cdf20658d5ba71ec4b5e0616f0ef92853486080248e1",
+    "parts/create-fetch.js": "74f049d7f8163aad48c7c4fc0e3e7112fddfa7be827b038a9a6ececf4a1203be",
+    "parts/create-packs.js": "885e9b4e4ced9d17b071d228f237835bea9d9547cab0fb99a6489ff0dce07fa4",
+    "parts/create-pick.js": "743de2b6f89613fdf49340cee6bd94e428a1a96abde3fa7e0b46f996f704b935",
+    "parts/create-save.js": "fa9625bfbaadde5086b8f7d3674cf893254f5d7fe2f87b156d7666493a64e12f",
+    "parts/data.js": "5dacad451e9a92b127cfa7a9c77c757edb0b8e6fe6e2f1150c08f08701a5016a",
+    "parts/engine.js": "34b83cf2e246ea353c1d0c68ccbc380bf8a3d5ddbc6398f75d86350445f823c4",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "9b628d3a75cea6778c06aca93755f0ee4eefa4eb49fb946e01a3eb0c51ce331c",
+    "parts/head.html": "6392483386a89e498009fbd9f1574e80bf02eaf3e21d7ed51d393a6ea1c798b2",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2027-01-01"
+  },
+  {
+   "id": "small-rulings-1356-r2",
+   "kind": "app",
+   "anchors": {
+    "functions": [
+     "renderStreets",
+     "cleanRouteName",
+     "buildSnap",
+     "buildSeedEntry",
+     "buildCleanPdf",
+     "shareCleanPdf"
+    ],
+    "elements": [],
+    "guards": []
+   },
+   "changed": [
+    "parts/app2.js",
+    "parts/app3.js"
+   ],
+   "rows": [
+    {
+     "id": "caller:buildCleanPdf:parts/app3.js:shareCleanPdf",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - buildCleanPdf() is called from shareCleanPdf in parts/app3.js",
+     "status": "covered",
+     "note": "drive254's share seats call buildCleanPdf through shareCleanPdf and read the built PDF from the captured blob; R3/R4 pin the heading the builder writes."
+    },
+    {
+     "id": "caller:buildSeedEntry:parts/app3.js:maybeSeedDemoClean",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - buildSeedEntry() is called from maybeSeedDemoClean in parts/app3.js",
+     "status": "covered",
+     "note": "drive254 R1: the demo seed entry carries routeName 'Route 5W' on its record."
+    },
+    {
+     "id": "caller:buildSnap:parts/app3.js:finishRun",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - buildSnap() is called from finishRun in parts/app3.js",
+     "status": "covered",
+     "note": "drive254 R2 runs the real finish through finishRun and reads the stamp in the view entry and in storage."
+    },
+    {
+     "id": "caller:cleanRouteName:parts/app3.js:buildCleanPdf",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - cleanRouteName() is called from buildCleanPdf in parts/app3.js",
+     "status": "covered",
+     "note": "drive254 R3 (the record's name wins under a different active route) and R4 (an unstamped record falls back to the active route)."
+    },
+    {
+     "id": "caller:cleanRouteName:parts/app3.js:shareCleanPdf",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - cleanRouteName() is called from shareCleanPdf in parts/app3.js",
+     "status": "na",
+     "note": "The share file name is not observable in the harness: the seats capture the PDF blob, not the download name, and the native share sheet is unavailable. The helper this caller reads is pinned at its buildCleanPdf call site (R3/R4) and by the helper-revert mutation, which reddens R3 alone."
+    },
+    {
+     "id": "caller:renderStreets:parts/app2.js:collapseNoteEditor",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderStreets() is called from collapseNoteEditor in parts/app2.js",
+     "status": "na",
+     "note": "This round's app2 change is the placeholder literal inside the editor markup renderStreets builds; the collapse path's behaviour is unchanged, and the editor's open/save/close flows are exercised by the note drives (drive212 family)."
+    },
+    {
+     "id": "caller:renderStreets:parts/app2.js:finishChange",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderStreets() is called from finishChange in parts/app2.js",
+     "status": "na",
+     "note": "Placeholder-literal change only; the finishChange re-render path's behaviour is unchanged (see the collapseNoteEditor row for the editor coverage)."
+    },
+    {
+     "id": "caller:renderStreets:parts/app2.js:refreshAll",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderStreets() is called from refreshAll in parts/app2.js",
+     "status": "na",
+     "note": "Placeholder-literal change only; the refreshAll re-render path's behaviour is unchanged (see the collapseNoteEditor row for the editor coverage)."
+    },
+    {
+     "id": "caller:renderStreets:parts/app2.js:selBtn:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderStreets() is called from selBtn:click in parts/app2.js",
+     "status": "na",
+     "note": "Placeholder-literal change only; the selection button's re-render path's behaviour is unchanged (see the collapseNoteEditor row for the editor coverage)."
+    },
+    {
+     "id": "caller:renderStreets:parts/app3.js:cancelStart",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderStreets() is called from cancelStart in parts/app3.js",
+     "status": "na",
+     "note": "Placeholder-literal change only; the cancel-start re-render path's behaviour is unchanged (see the collapseNoteEditor row for the editor coverage)."
+    },
+    {
+     "id": "caller:renderStreets:parts/app3.js:noteYes:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - renderStreets() is called from noteYes:click in parts/app3.js",
+     "status": "na",
+     "note": "Placeholder-literal change only; the note-confirm door's re-render path's behaviour is unchanged (see the collapseNoteEditor row for the editor coverage)."
+    },
+    {
+     "id": "caller:shareCleanPdf:parts/app3.js:createCleanShareControl",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - shareCleanPdf() is called from createCleanShareControl in parts/app3.js",
+     "status": "covered",
+     "note": "drive254 clicks the clean view's share control (built by createCleanShareControl) and reads the PDF from the captured blob; P2 compares both seats' PDFs."
+    },
+    {
+     "id": "caller:shareCleanPdf:parts/app3.js:sumShare:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - shareCleanPdf() is called from sumShare:click in parts/app3.js",
+     "status": "covered",
+     "note": "drive254 clicks #sumShare in the summary pop-up and reads the PDF from the captured blob (P section)."
+    }
+   ],
+   "files": {
+    "parts/app1.js": "ef738e031be7b6a45e534b033bc80d00bada115f33c77d3b9664d656f92c60bf",
+    "parts/app2.js": "4ccd0b17b93090db777ee3a69f1d9b759c9610646d79e7dfbeea113cd3a11073",
+    "parts/app3.js": "a95e2fcdbf76f35e6164924ce5625e82650266b9e75e15fe2206e38d51a4cba7",
+    "parts/app4.js": "6d642ccbec6109885ffb68b17845c3e8e49413ef171dfe7c48f148fff2223ba1",
+    "parts/app5.js": "d638c61b8c500a6491c038f29616aedd606c8d038b548a077bb925e3b90c2a81",
+    "parts/brand-snow.js": "d7dcfb02c2c72c64cfcf85b1d49b0acd52a9a98f8ac956d4faa5969527cbc42e",
+    "parts/create-cache.js": "8d0e79fe4756db53410a9e1ba75e3a95265630b2a0c919b41fa1f5ec905e5f23",
+    "parts/create-citydata.js": "b674f7b1b2066d46ac79cdf20658d5ba71ec4b5e0616f0ef92853486080248e1",
+    "parts/create-fetch.js": "74f049d7f8163aad48c7c4fc0e3e7112fddfa7be827b038a9a6ececf4a1203be",
+    "parts/create-packs.js": "885e9b4e4ced9d17b071d228f237835bea9d9547cab0fb99a6489ff0dce07fa4",
+    "parts/create-pick.js": "743de2b6f89613fdf49340cee6bd94e428a1a96abde3fa7e0b46f996f704b935",
+    "parts/create-save.js": "fa9625bfbaadde5086b8f7d3674cf893254f5d7fe2f87b156d7666493a64e12f",
+    "parts/data.js": "5dacad451e9a92b127cfa7a9c77c757edb0b8e6fe6e2f1150c08f08701a5016a",
+    "parts/engine.js": "34b83cf2e246ea353c1d0c68ccbc380bf8a3d5ddbc6398f75d86350445f823c4",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "9b628d3a75cea6778c06aca93755f0ee4eefa4eb49fb946e01a3eb0c51ce331c",
+    "parts/head.html": "6392483386a89e498009fbd9f1574e80bf02eaf3e21d7ed51d393a6ea1c798b2",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2027-01-01"
   }
  ]
 }
