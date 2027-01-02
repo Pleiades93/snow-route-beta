@@ -197,6 +197,15 @@
   clip axis factory), and seven CSS rule pairs ride grouped
   selectors. No behaviour change.
 
+## Beta 1.356 — 2027-01-01
+
+- Reject conflicting GPS repeats during slow movement and pauses.
+- Track reversals after steady short steps, including fixes without speed.
+- Protect runs from stale starts, cancellations and recording callbacks.
+- Order offline page updates and keep online access when cache storage fails.
+- Check exported photos and disclose missing legacy photo references.
+- Plus 0 maintenance PRs since Beta 1.355.
+
 ## Beta 1.355 — 2027-01-01
 
 - Use GPS measurement time for reversing passes and buffered fixes.

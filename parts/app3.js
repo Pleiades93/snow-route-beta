@@ -483,12 +483,14 @@ const RUN = {
 // Start is a hard exit: the shown point is back on the true position before the first fix
 /** @returns {void} */
 function startClean() { snapReset();
+  if (PERSIST.fenced() || activeInstanceStale()) { showBanner('Start stopped', 'Reopen the route before starting'); return; }
   RUN.begin(); const trailAtStart = trail.length; trail = trailWindow(trail, runStart); if (trail.length !== trailAtStart) markDirty('trail');
   saveSnap() /* write-safe: the writer arms its own retry flag on failure */; noteSessionStart(); const okStart = saveAllWarned(); startGps(true); updateCount(); syncWake();
   if (!okStart.ok) showBanner('This clean is not saving', 'Storage problem - keep a backup of your marks'); checkStale(); } // the clean still starts; the marker and snapshot saves ride silently
 // Cancel start erases everything the run recorded and stores nothing: only Finish keeps history
 /** @returns {void} */
 function cancelStart() {
+  if (PERSIST.fenced() || activeInstanceStale()) { showBanner('Cancel stopped', 'Reopen the route before cancelling'); return; }
   const wasRunGps = gpsFromRun;
   const startSec = runStart ? Math.floor(runStart / 1000) : 0;
   if (runStart) {
@@ -1787,7 +1789,7 @@ function northUp() { smHeading = null; camBVel = 0; if (!map) return; if (Math.a
 // ===== POSITION FILTER ===== a Kalman filter (position plus velocity) weighing fixes by accuracy: wander discounted, steady motion tracked
 /** @type {KfState|null} */
 let kf = null; // {ox, oy, at, x:{p,v,a,b,c}, y:{...}} - a/b/c are the axis covariance terms
-/** @typedef {KfState & {sample?:number[], leg?:number[], established?:boolean}} RecordingState */
+/** @typedef {KfState & {sample?:number[], leg?:number[], span?:number, pace?:number, resolved?:boolean, established?:boolean}} RecordingState */
 /** @type {RecordingState|null} */
 let kfRec = null; // the recording filter: fed only by committed fixes, so a rejected point can never leak into a recorded one
 const GPS_JUMP_M = 75;
@@ -1839,25 +1841,35 @@ function kfStep(st, ll, acc, now) { // one filter step over a caller-held state:
 }
 /** @param {RecordingState|null} st @param {number[]} ll @param {number} acc @param {number} now @param {number|null|undefined} speed */
 function recordStep(st, ll, acc, now, speed) {
-  let dx = 0, dy = 0, reverse = false;
-  if (st && st.sample && speed != null && speed >= GPS_STILL_MPS && speed <= GPS_SPEED_MPS) {
+  let dx = 0, dy = 0, span = 0, reverse = false, pace = 0, resolved = false;
+  if (st && st.sample && (speed == null || (speed >= GPS_STILL_MPS && speed <= GPS_SPEED_MPS))) {
     const dt = (now - st.at) / 1000;
     dx = (ll[1] - st.sample[1]) * MLNG;
     dy = (ll[0] - st.sample[0]) * MLAT;
     const leg = Math.hypot(dx, dy);
-    // Require two resolved moving legs whose displacement agrees with reported speed.
-    if (dt >= 1 && dt < 10 && leg > acc && Math.abs(leg - speed * dt) <= acc) {
+    resolved = speed != null && dt >= 1 && leg > acc && Math.abs(leg - speed * dt) <= acc;
+    // Short steps need consistent pace and a sustained approach before a turn can reset the filter.
+    const consistent = leg >= GPS_STILL_MPS * dt && (speed == null || Math.abs(leg - speed * dt) <= leg * 0.25);
+    if (dt >= 0.5 && dt < 10 && leg <= GPS_SPEED_MPS * dt && (resolved || consistent)) {
       dx /= leg; dy /= leg;
-      reverse = !!st.leg && dx * st.leg[0] + dy * st.leg[1] < -0.8;
+      pace = speed ?? leg / dt;
+      const alignment = st.leg ? dx * st.leg[0] + dy * st.leg[1] : 0;
+      const prior = st.span ?? 0;
+      const steady = st.pace && Math.abs(leg / dt - st.pace) <= st.pace * 0.25;
+      const approach = steady && prior >= 2 * acc && prior > 2 * leg;
+      reverse = alignment < -0.8 && !!((resolved && st.resolved) || approach);
+      span = leg + (steady && alignment > 0.9 ? prior : 0);
     } else { dx = 0; dy = 0; }
   }
+  // Two distinct committed measurements settle the timestamp even when every step is smaller than the accuracy radius.
+  const established = !!st && (st.established === true || now > st.at);
   const rec = kfStep(reverse ? null : st, ll, acc, now);
   const state = /** @type {RecordingState} */ (rec.st);
-  // A resolved leg establishes motion even without a speed reading.
-  state.established = !!st?.sample && (st.established || distM(st.sample, ll) > acc);
+  state.established = established;
   state.sample = ll;
   state.leg = dx || dy ? [dx, dy] : undefined;
-  if (reverse && speed != null) { state.x.v = speed * dx; state.y.v = speed * dy; }
+  state.span = span; state.pace = pace; state.resolved = span > 0 && resolved;
+  if (reverse) { state.x.v = pace * dx; state.y.v = pace * dy; }
   return rec;
 }
 /** @param {number[]} ll @param {number} acc @param {number} now @returns {{est: number[], snap: boolean}} */
@@ -2244,10 +2256,14 @@ function acceptFix(pos) {
   const spd = typeof speed === 'number' && Number.isFinite(speed) && speed >= 0 ? speed : null; // the fix's own motion report, normalized: candidates carry it as their evidence
   const redelivered = stamp <= lastFixTs; // a stamp no newer than the last delivery: the same measurement again, or a conflict at its stamp
   const recording = runStart && gpsFromRun;
+  // GPS writes distance and segment markers directly, before the buffered flush.
+  if (recording && PERSIST.fenced()) return;
+  if (recording && activeInstanceStale()) { stopGps(true); showBanner('Recording stopped', 'Reopen the route before recording'); return; }
   if (!recording) { sparseFrom = null; recCand = null; recUnc = false; } // pending evidence belongs to a run: outside one it lapses, never into the next
   if (recording && gpsRunSeen !== runStart) { gpsRecReset(); lastGood = null; gpsRunSeen = runStart; } // a new run starts clean: the old run's anchor and pending evidence judge nothing in it
-  // Once moving, a repeated anchor timestamp cannot change either filter.
+  // Ignore repeated measurements before either filter. Keep the first-anchor relocation rule.
   if (recording && redelivered && stamp === lastGoodTs && (sparseFrom || kfRec?.established)) return;
+  if (recording && redelivered && recCand) return;
   if (acc > GPS_ACCURACY_M && recording) { // a weak fix raises uncertainty even when the display suppression below drops it: the doubt is real either way
     if (RUNDIST.cur.run !== runStart) RUNDIST.adopt();
     if (!redelivered) { // a redelivery raises no new doubt: the standing evidence survives it whole
@@ -2313,6 +2329,8 @@ function acceptFix(pos) {
       }
     }
   }
+  // A first-anchor relocation can await confirmation without moving the dot.
+  if (recording && redelivered && pending) return;
   // a live fix clears any earlier denial; the tracked-speed credit refreshes here, past every refusal return
   lastFixAt = now; if (typeof pos.timestamp === 'number') lastFixTs = pos.timestamp; gpsAccM = acc; gpsDenied = false; if (typeof speed === 'number' && isFinite(speed) && speed >= 0) lastFixSpd = speed;
   // advance the display to now on the old track first: re-anchoring stale makes the dot chase leftovers

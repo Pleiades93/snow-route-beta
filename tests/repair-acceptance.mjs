@@ -23,13 +23,14 @@ const app1src = readFileSync('parts/app1.js', 'utf8');
 const app4src = readFileSync('parts/app4.js', 'utf8');
 const gpsConstants = ['MLAT', 'GPS_ACCURACY_M', 'GPS_STILL_MPS', 'TRAIL_WINDOW_S', 'COV_RADIUS_M']
   .map(k => app1src.split('\n').find(l => l.startsWith('const ' + k + ' ='))).join('\n');
-const gpsRun = Function('points', 'sideLat', 'failLeft', gpsConstants + '\n'
+const gpsRun = Function('points', 'sideLat', 'failLeft', 'activeInstanceStale = () => false', gpsConstants + '\n'
   + extractFn(app1src, 'function distM(') + extractFn(app1src, 'function trailSegments(') + extractFn(app1src, 'function saveSess(')
   + extractFn(app3src, 'function trailKm(') + extractFn(app3src, 'function buildSnap(') + extractFn(app4src, 'function buildGpx(')
   + app3src.slice(app3src.indexOf('let kf = null'), app3src.indexOf('let facingDeg'))
   + app3src.slice(app3src.indexOf('let covSetsFor'), app3src.indexOf('let weakToastAt'))
   + extractFn(app3src, 'function acceptFix(') + `
-const noop=()=>{},fixLogRaw=noop,fixLogOut=noop,renderTick=noop,startRenderLoop=noop,updateHeading=noop,dispHoldFix=noop,snapFix=noop,setSpdNum=noop,map=null,routeBox=null,PERSIST={flush:noop},markDirty=noop,streetComplete=()=>false;
+const noop=()=>{},fixLogRaw=noop,fixLogOut=noop,stopGps=noop,showBanner=noop,
+  renderTick=noop,startRenderLoop=noop,updateHeading=noop,dispHoldFix=noop,snapFix=noop,setSpdNum=noop,map=null,routeBox=null,PERSIST={flush:noop,fenced:()=>false},markDirty=noop,streetComplete=()=>false;
 let lastFixTs=0,lastGood,lastFixAt,gpsAccM,gpsDenied,lastFixSpd,gpsPos,dispPos,dispOff,offRouteArmed,runStart=1000000,gpsFromRun=true,trail=[],coveredIdx={},STREETNAMES=['Main','Side'],SAMPLES={Main:[[44,-79]],Side:[[sideLat,-79]]};
 let clock=runStart; class Date extends globalThis.Date {static now(){return clock;}}
 let trailSessions=[],saved=[],attempts=0;
@@ -174,7 +175,13 @@ function makeRoutesWorld(shared = {}, opts = {}) {
     const northUp = noop, stopGps = noop, deselect = noop, finishChange = noop, onFinishFeedback = noop;
     const buildSnap = () => hook.snap || { streets: {} };
     const willArchiveClean = () => true;
-    const RUN = { end: noop };
+    const RUN = { end: () => { calls.push('end'); }, begin: () => { calls.push('begin'); } };
+    let trailSessions = [], runSnap = {};
+    BOARD.restore = noop;
+    const renderPanel = noop, renderStreets = noop, updateCount = noop;
+    const snapReset = noop;
+    ${extractFn(app3src, 'function startClean(')}
+    ${extractFn(app3src, 'function cancelStart(')}
     let trail = [];
     const saveStart = () => ({ ok: true });
     const markDirty = k => PERSIST.markDirty(k), markClean = k => PERSIST.markClean(k);
@@ -235,7 +242,8 @@ function makeRoutesWorld(shared = {}, opts = {}) {
     ${seg('app3', 'function isNoteEntry(', '/** @param {any} f')}
     ${seg('app5', 'function loadRoute(', 'function unloadRouteToBoot')}
     ${section('app5', 'function unloadRouteToBoot', 'function askDeleteRoute')}
-    return { remove: deleteRoute, refresh: refreshPickerFromStore, upPut, upDel, upBackfillGen: typeof upBackfillGen === 'function' ? upBackfillGen : () => null,
+    return { startClean, cancelStart, resume: ms => { runStart = slotStartSeen = ms; },
+      remove: deleteRoute, refresh: refreshPickerFromStore, upPut, upDel, upBackfillGen: typeof upBackfillGen === 'function' ? upBackfillGen : () => null,
       noteRetired: typeof retiredNote === 'function' ? retiredNote : () => false, init: initUserPacks, load: loadRoute,
       flushCov: () => { PERSIST.markDirty('aux'); PERSIST.flush(true); },
       markAux: () => { PERSIST.markDirty('aux'); },
@@ -1735,6 +1743,7 @@ test('R1.35 a verified delete retires its generation: the stale session can neit
 
 test('G1.5 a fix carrying the anchor\'s own stamp never commits at a new position; the same stamp at the anchor, and a later-confirmed relocation, behave as before', () => {
   const dLat = 44 + 35 / 111317; // the audit's 35 m duplicate-stamp shape
+  assert.deepEqual(gpsRun([START, [50, dLat, 5, null, 0]], dLat).gpsPos, gpsRun([START], dLat).gpsPos);
   const dup = gpsRun([START, [12000, dLat, 5, null, 0], [13000, 44, 5, null, 1000]], dLat);
   assert.equal(+dup.meters.toFixed(2), 0, 'the duplicate-stamp displacement prices nothing');
   assert.equal(side(dup), false, 'no Side credit from the duplicate stamp');
@@ -3985,5 +3994,121 @@ test('G1.25 a repeat cannot move the live estimate or split motion when speed va
       const r = gpsRun([...injected, pts[3]], 44.01);
       for (const k of ['meters', 'restored', 'trail', 'saved', 'coveredIdx', 'gpsPos']) assert.deepEqual(r[k], base[k], k);
     }
+  }
+});
+
+test('G1.26 conflicting repeats cannot move either filter during small steps or a pause', () => {
+  for (const pace of [0, 1, 3, 4, 6, 8]) for (const acc of [3, 5, 10, 20]) for (const speed of [pace, null]) {
+    const fix = i => [i * 1000, 44 + pace * i / 111320, acc, speed];
+    const first = Array.from({ length: 11 }, (_, i) => fix(i));
+    const rest = [13, 14, 15, 16].map(fix);
+    const conflict = [10020, 44 + 500 / 111320, acc, speed, 10000];
+    const injected = [...first, conflict];
+    const a = gpsRun(first, 44.01), b = gpsRun(injected, 44.01);
+    assert.deepEqual(b.gpsPos, a.gpsPos);
+    const clean = gpsRun(first.concat(rest), 44.01), replay = gpsRun(injected.concat(rest), 44.01);
+    if (pace >= 3) assert.ok(clean.meters > pace * 12);
+    else if (!pace) assert.equal(clean.meters, 0);
+    assert.deepEqual(replay, clean, [pace, acc, speed].join('/'));
+  }
+});
+
+test('R1.110 stale start, cancel and GPS callbacks cannot reach direct writers', async () => {
+  for (const mode of ['generation', 'run', 'ended', 'unreadable']) {
+    const w = makeRoutesWorld(), row = { ...structuredClone(OLD_PACK), gen: 'one' };
+    const reg = 'snowroute.v2.instreg.north', run = 1700000000000;
+    w.db.set('north', row); w.routes.push(row); w.slots.set(reg, 'one');
+    await w.load('north');
+    const rk = w.LSactual();
+    w.slots.set(rk.start, String(run)); w.resume(run);
+    assert.equal(w.stale(), false);
+    const fixes = [[0,44,5,8],[15000,44.002,5,8],[17000,44.0021,5,8]];
+    assert.ok(gpsRun(fixes, 44.01, 0, w.stale).saved.length);
+    if (mode === 'generation') w.slots.set(reg, 'two');
+    if (mode === 'run') w.slots.set(rk.start, String(run + 3000));
+    if (mode === 'ended') w.slots.delete(rk.start);
+    if (mode === 'unreadable') w.hook.failReadKeys = new Set([rk.start]);
+    for (const k of [rk.snap, rk.rundist, rk.rundist2, rk.sess]) w.slots.set(k, 'replacement');
+    const before = new Map(w.slots);
+    assert.equal(w.stale(), true);
+    w.cancelStart();
+    assert.ok(!w.calls.includes('end'));
+    w.startClean();
+    const blocked = gpsRun(fixes, 44.01, 0, w.stale);
+    assert.deepEqual(blocked.saved, []); assert.deepEqual(blocked.trail, []);
+    assert.ok(!w.calls.includes('begin'));
+    assert.deepEqual(w.slots, before);
+  }
+});
+
+test('P1.11 legacy live and archived photo references require disclosure before restore', async () => {
+  const notes = JSON.parse(JSON.parse(plainBackup('lost')).routes.north.notes);
+  for (const data of [{ 'snowroute.v4.notes': JSON.stringify(notes) }, { 'snowroute.v2.history': JSON.stringify([{ notes }]) }]) {
+    const w = makeImportWorld();
+    const file = new Blob([JSON.stringify({ app: 'snowroute-backup', v: 1, data })]);
+    await w.importBackup(file);
+    assert.equal(w.confirms.length, 1);
+    assert.equal(w.restores.length, 0);
+    w.confirms[0].onKeep();
+    assert.equal(w.restores.length, 0);
+    w.store.set('lost', { blob: new Blob(['valid-image']) });
+    await w.importBackup(file);
+    assert.equal(w.restores.length, 1);
+    assert.equal(w.restores[0][5].has('lost'), true);
+  }
+});
+
+test('P1.12 export discloses unreadable photos while round-tripping good bytes', async () => {
+  const world = Function('phGet', `
+    const UP_READ_FAILED = {}, parseJ = JSON.parse;
+    const decodePhoto = async b => {
+      const value = await b.text();
+      if (value === 'throws') throw Error('decode failed');
+      return value === 'good' ? {src:{}} : null;
+    };
+    ${extractFn(app4src,'function backupPhotoIds(')}
+    ${extractFn(app4src,'function photoRecordUsable(')}
+    ${extractFn(app4src,'async function photoBlobUsable(')}
+    ${seg('app4','async function buildBackupPackage(', 'function backupObj(')}
+    return {buildBackupPackage,zipRead};
+  `)(async id => ({blob:new Blob([id === 'zero' ? '' : id])}));
+  const refs = ['broken','zero','throws','good'].map(id => ({k:'photo',id}));
+  const json = JSON.stringify({v:2,routes:{north:{notes:JSON.stringify({Main:refs})}}});
+  const pkg = await world.buildBackupPackage(json);
+  assert.equal(pkg.missing, 3);
+  const files = await world.zipRead(pkg.blob);
+  assert.deepEqual([...files.keys()], ['snowroute-backup.json','photos/good.jpg']);
+  assert.equal(await files.get('photos/good.jpg').text(), 'good');
+});
+
+test('G1.27 seeded delayed and duplicate GPS callbacks preserve motion on arbitrary bearings', () => {
+  let seed = 1356;
+  const random = () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296;
+  for (let n = 0; n < 128; n++) {
+    const angle = random() * 2 * Math.PI, pace = 0.6 + random() * 9;
+    const interval = 500 + Math.floor(random() * 1300);
+    const pts = Array.from({length: 19}, (_, i) => {
+      const t = i * interval, m = (6 - Math.abs(i % 12 - 6)) * pace * interval / 1000;
+      const [lat, lng] = guidePt(m * Math.sin(angle), m * Math.cos(angle));
+      return [t + Math.floor(random() * 300), lat, 3 + random() * 15, random() < 0.4 ? null : pace, t, lng];
+    });
+    const injected = pts.flatMap((p, i) => i < 2 || i % 3 ? [p] : [p, [p[0] + 20, 44.005, 4, 0, p[4], -79]]);
+    assert.deepEqual(gpsRun(injected, 44.01), gpsRun(pts, 44.01), 'seed 1356 case ' + n);
+  }
+});
+
+test('G1.28 ten 40 m passes retain distance when steps fall inside the accuracy radius', () => {
+  for (const axis of [0, 1]) for (const speed of [1, 2, 4, 8]) for (const acc of [5, 10, 15]) for (const reported of [speed, null]) {
+    const steps = 40 / speed;
+    const points = Array.from({ length: 10 * steps + 1 }, (_, i) => {
+      const p = [0, 0];
+      p[axis] = (steps - Math.abs(i % (2 * steps) - steps)) * speed;
+      const [lat, lng] = guidePt(...p);
+      return [i * 1000 + (i % 2) * 200, lat, acc, reported, i * 1000, lng];
+    });
+    const r = gpsRun(points, 44.01);
+    assert.ok(Math.abs(r.meters - 400) <= 40, [axis, speed, acc, reported, r.meters].join('/'));
+    assert.equal(r.meters, r.restored);
+    assert.deepEqual(r.saved, []);
   }
 });

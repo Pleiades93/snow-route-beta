@@ -14,7 +14,9 @@ const run = Function('points','failMarker=false','anchor=null', constants + '\n'
   src.slice(src.indexOf('let kf = null'),src.indexOf('let facingDeg')) +
   src.slice(src.indexOf('let covSetsFor'),src.indexOf('let weakToastAt')) +
   accept + `
-const noop=()=>{},fixLogRaw=noop,fixLogOut=noop,renderTick=noop,startRenderLoop=noop,updateHeading=noop,dispHoldFix=noop,snapFix=noop,setSpdNum=noop,map=null,routeBox=null,PERSIST={flush:noop},markDirty=noop,streetComplete=()=>false;
+const activeInstanceStale=()=>false;
+const noop=()=>{},fixLogRaw=noop,fixLogOut=noop,renderTick=noop,startRenderLoop=noop,updateHeading=noop,dispHoldFix=noop,snapFix=noop,setSpdNum=noop,map=null,routeBox=null,
+PERSIST={flush:noop,fenced:()=>false},markDirty=noop,streetComplete=()=>false;
 let lastFixTs=0,lastGood,lastFixAt,gpsAccM,gpsDenied,lastFixSpd,gpsPos,dispPos,dispOff,offRouteArmed,runStart=1000000,gpsFromRun=true,trail=[],coveredIdx={},STREETNAMES=['Main','Side'],SAMPLES={Main:[[44,-79]],Side:[[44.001,-79]]};
 let clock=runStart; class Date extends globalThis.Date {static now(){return clock;}}
 let trailSessions=[],saved=[],attempts=0;
@@ -125,9 +127,10 @@ console.log('PASS: recovery state does not leak across runs or route switches');
 // (iii) cancelStart drops session markers at/after the run start.
 const runCancel = Function(constants + '\n' + extractFn(app,'function distM(') + extractFn(app,'function trailSegments(') +
   extractFn(src,'function cancelStart(') + `
+const activeInstanceStale=()=>false;
 const noop=()=>{};
 let runStart=1000000,gpsFromRun=true,runSnap=null,trail=[[43.999,-79,900],[44,-79,1000],[44.001,-79,1013]],trailSessions=[900,1000,1012];
-const BOARD={restore:noop,revertRunMarks:noop},RUN={end:()=>{runStart=0;}},PERSIST={flush:noop};
+const BOARD={restore:noop,revertRunMarks:noop},RUN={end:()=>{runStart=0;}},PERSIST={flush:noop,fenced:()=>false};
 const parseJ=(s,d)=>d,lsGet=()=>null,LS={snap:'snap'},validateSnap=()=>null,markDirty=noop,saveAllWarned=()=>({ok:true}),stopGps=noop,renderPanel=noop,renderStreets=noop,updateCount=noop,syncWake=noop,window={};
 cancelStart();
 return {trail,trailSessions,segs:trailSegments(trail,trailSessions).length};`);

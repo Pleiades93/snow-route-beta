@@ -28246,6 +28246,77 @@
     "parts/whatsnew.js": "9b628d3a75cea6778c06aca93755f0ee4eefa4eb49fb946e01a3eb0c51ce331c"
    },
    "issued": "2027-01-01"
+  },
+  {
+   "id": "audit-1356",
+   "kind": "cut",
+   "surface": "GPS recording, run ownership and backup photos",
+   "cut": "Use independent timestamp and turn evidence, block stale runs and exclude undecodable images",
+   "changed": [
+    "parts/app1.js",
+    "parts/app3.js",
+    "parts/app4.js",
+    "parts/create-packs.js",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "behaviour": "Reject jitter",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "G1.3 trace families",
+     "observes": "Alternating noise does not turn into a series of credited reversals."
+    },
+    {
+     "behaviour": "Initial relocation remains possible",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "G1.5 a fix",
+     "observes": "Fresh confirmation still allows travel after a conflicting first timestamp."
+    },
+    {
+     "behaviour": "Small steps and pauses",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "G1.26 conflicting",
+     "observes": "Compare the live estimate and full recording against a clean run."
+    },
+    {
+     "behaviour": "Repeat tolerance",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "G1.27 seeded",
+     "observes": "128 generated paths compare both runs under callback delays."
+    },
+    {
+     "behaviour": "Measured distance",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "G1.28 ten",
+     "observes": "48 combinations stay within ten percent over 400 m."
+    },
+    {
+     "behaviour": "Replacement ownership",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "R1.110 stale",
+     "observes": "Stale sessions cannot reach begin, end, trail or boundary writers."
+    },
+    {
+     "behaviour": "Legacy disclosure",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "P1.11 legacy",
+     "observes": "No restore call before consent and cancel releases the lock."
+    },
+    {
+     "behaviour": "Good photo retention",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "P1.12 export",
+     "observes": "Only decodable images export and healthy bytes round-trip unchanged."
+    }
+   ],
+   "files": {
+    "parts/app1.js": "44320ad42e3dd0bf251adb85a5c5ef423649348b44bf60f9065d6af57034d19e",
+    "parts/app3.js": "52fef171544ee6527cbb1249aa8aa85c047d317d7a4ef12a85cc55add85034bf",
+    "parts/app4.js": "cf92eec04896b34ec46f5fbf67de026a7a18e5f52831f24ec9c5d257c729ff0f",
+    "parts/create-packs.js": "3e3e16fd49f342ec23c8f174a72927cfeff4645e145fc8e4a04850896e57340d",
+    "parts/whatsnew.js": "be5ed6b64ece68d97f59b66727cdeff76f5cdcde9e3f32952fc319b4d94ebd98"
+   },
+   "issued": "2027-01-01"
   }
  ]
 }

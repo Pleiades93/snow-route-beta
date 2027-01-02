@@ -191,12 +191,18 @@ function backupPhotoIds(o) { // every photo id the built backup references, read
   /** @param {any} v */
   const scan = v => { const parsed = typeof v === 'string' ? parseJ(v, null) : v; if (!parsed || typeof parsed !== 'object') return;
     for (const n of Object.keys(parsed)) { const arr = parsed[n]; if (Array.isArray(arr)) for (const e of arr) if (e && e.k === 'photo' && typeof e.id === 'string') ids.add(e.id); } };
-  if (o && o.routes) for (const rid of Object.keys(o.routes)) { const d = o.routes[rid]; if (!d) continue; scan(d.notes);
-    const hist = typeof d.hist === 'string' ? parseJ(d.hist, []) : []; if (Array.isArray(hist)) for (const h of hist) scan(h && h.notes); }
+  /** @param {any} notes @param {any} hist */
+  const scanRoute = (notes, hist) => {
+    scan(notes);
+    const rows = typeof hist === 'string' ? parseJ(hist, []) : [];
+    if (Array.isArray(rows)) for (const h of rows) scan(h && h.notes);
+  };
+  if (o && o.v === 1 && o.data) scanRoute(o.data[LEGACY_KEYS.notes], o.data[LEGACY_KEYS.hist]);
+  else if (o && o.routes) for (const d of Object.values(o.routes)) if (d) scanRoute(d.notes, d.hist);
   return [...ids];
 }
 /** @param {any} rec @returns {boolean} */
-function photoRecordUsable(rec) { // one judgement for export and import: a photo counts as present only as a readable record holding a non-empty file
+function photoRecordUsable(rec) { // Nonempty bytes still need a decode before use.
   return !!rec && rec !== UP_READ_FAILED && !!rec.blob && rec.blob.size > 0;
 }
 /** @param {any} blob @returns {Promise<boolean>} */
@@ -273,7 +279,16 @@ async function buildBackupPackage(json) { // null when the backup references no 
   if (!ids.length) return null;
   const members = [{ name: 'snowroute-backup.json', data: new Blob([json], { type: 'application/json' }) }];
   let missing = 0;
-  for (const id of ids) { const rec = await phGet(id); if (photoRecordUsable(rec)) members.push({ name: 'photos/' + id + '.jpg', data: rec.blob }); else missing++; }
+  for (const id of ids) {
+    const rec = await phGet(id);
+    try {
+      if (photoRecordUsable(rec) && await photoBlobUsable(rec.blob)) {
+        members.push({ name: 'photos/' + id + '.jpg', data: rec.blob });
+        continue;
+      }
+    } catch (e) { /* A failed decode leaves the other photos exportable. */ }
+    missing++;
+  }
   return { blob: await zipWrite(members), missing }; // a referenced photo whose file is gone is counted and reported, never silently dropped
 }
 const ZIP_CRC_TABLE = (() => { const t = []; for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1); t[n] = c >>> 0; } return t; })();
@@ -341,7 +356,7 @@ async function downloadBackup() { const b = buildBackup(); if (!b) { shareRecove
   dl(new Blob([b], { type: 'application/json' }), 'snowroute-backup.json'); noteExported(); }
 /** @param {number} missing @returns {void} */
 function noteMissingPhotos(missing) { if (missing) showBanner('Backup saved',
-  missing + (missing === 1 ? ' photo is' : ' photos are') + ' no longer stored on this phone - not in this backup'); } // a referenced photo with no file is reported, never silently dropped
+  missing + (missing === 1 ? ' photo is' : ' photos are') + ' missing or unreadable and excluded from this backup'); } // a referenced photo with no file is reported, never silently dropped
 function clearTrailAll() { // the clearing stays as a callable piece (guard, storage honesty intact) so a re-homed button wires to it
   trail = []; trailSessions = []; const okSessClr = saveSess().ok; if (!okSessClr) markDirty('sess'); // the markers describe this trail - clearing the trail clears them; the marker write is CHECKED like the trail write
   const okTrailClr = saveTrail().ok;

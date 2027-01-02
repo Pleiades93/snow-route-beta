@@ -56,68 +56,73 @@ async function checkedShell(res) {
       !page.trimEnd().endsWith('</script></body></html>')) throw Error('incomplete shell');
   return res;
 }
-async function netFirst(r, cacheName, ev) {   // fresh when the network answers fast, cached otherwise
-  const c = await caches.open(cacheName);
+// Runtime cache errors are misses. Installation still requires the complete offline set.
+async function tryCache(read) {
+  try { return await read(); } catch { return undefined; }
+}
+let shellOrder = 0, committedOrder = 0, shellQueue = Promise.resolve();
+const directShell = new WeakSet();
+function publishShell(c, response, order) {
+  // Serialize both aliases. A delayed older navigation cannot undo a newer successful update.
+  shellQueue = shellQueue.then(async () => {
+    if (!c || order < committedOrder) { directShell.add(response); return; }
+    const scope = self.registration.scope;
+    const writes = await Promise.allSettled([scope, scope + 'index.html'].map(async key => c.put(key, response.clone())));
+    if (writes.some(w => w.status === 'fulfilled')) committedOrder = order;
+    if (writes[0].status !== 'fulfilled') directShell.add(response);
+  });
+  return shellQueue;
+}
+async function netFirst(r, cacheName, ev) {
   const scope = self.registration.scope;
   // only the app's own navigation is the shell; other in-scope pages never overwrite the canonical keys
   const shell = cacheName === CACHE && r.mode === 'navigate' && (bare(r.url) === scope || bare(r.url) === scope + 'index.html') ? scope : null;
+  const order = shell ? ++shellOrder : 0;
+  const c = await tryCache(() => caches.open(cacheName));
   const matchCached = () => shell ? c.match(shell) : c.match(r, { ignoreSearch: true });
-  const storeShell = res => Promise.all([
-    c.put(shell, res.clone()).catch(() => {}),
-    c.put(shell + 'index.html', res.clone()).catch(() => {})
-  ]);
+  const storeShell = res => publishShell(c, res, order);
   let fp; try { fp = fetch(r); } catch (e) { fp = Promise.reject(e); }   // a synchronous throw becomes a rejection the fallback below already handles
   if (shell) fp = fp.then(checkedShell);
-  let res = null, netErr = false, timedOut = false;
+  let res = null, timedOut = false;
   const TIMEOUT = Symbol('timeout');
   try { const w = await Promise.race([fp, new Promise(done => setTimeout(() => done(TIMEOUT), 2000))]); if (w === TIMEOUT) timedOut = true; else res = w; }
-  catch (e) { netErr = true; }   // the network answered with a rejection (offline, DNS, reset): straight to the cache fallback below, as before
+  catch { /* Try the cached response. */ }
   if (timedOut && shell) {
     // Beta 1.221 (webperf piece 6): a NAVIGATION that has not answered in 2 s checks the cache NOW instead of waiting out the old second race (3.5 s + 5 s = ~8.5 s before an installed app opened on a hanging connection). A cached shell is served at once and the SAME fetch keeps running in the background - bound to the fetch event's lifetime where the caller passed it - so a genuinely new version still lands in the cache for the next launch, and the page's own update check (network-only probe + forced reload) is untouched. With NOTHING cached there is no shell to serve, so the bounded wait stays: a further 5 s for the real answer (SEC-7's slow-network respect, ~7 s worst case, down from ~8.5 s).
     // Beta 1.285 (issue #171): the shortcut matches the scope key EXACTLY - the old ignoreSearch lookup returned the first insertion-order match, so an older query-keyed entry won over the current shell.
-    const early = await matchCached().catch(() => undefined);
+    const early = c && await tryCache(matchCached);
     if (early) {
       const bg = fp.then(late => { if (late && late.ok) return storeShell(late); }).catch(() => {}); // Beta 1.221 gate fix (Codex P2, PR #98): the refresh lands under the CANONICAL shell keys (the install's two), so a query-bearing launch refreshes the shell the next launch reads
       if (ev) { try { ev.waitUntil(bg); } catch (err) {} }
       return early;
     }
-    try { res = await Promise.race([fp, new Promise((_, j) => setTimeout(() => j(new Error('stalled')), 5000))]); } catch (e2) { netErr = true; }
+    try { res = await Promise.race([fp, new Promise((_, j) => setTimeout(() => j(new Error('stalled')), 5000))]); } catch (e2) { /* Fall back to cache. */ }
   } else if (timedOut) {   // Beta 1.64 (audit F09): non-navigations keep their bounded wait - 8 s still honours a slow-but-working network before the cache fallback engages; a never-settling fetch used to hang a map JSON request forever despite a cached copy
-    try { res = await Promise.race([fp, new Promise((_, j) => setTimeout(() => j(new Error('stalled')), 8000))]); } catch (e2) { netErr = true; }
+    try { res = await Promise.race([fp, new Promise((_, j) => setTimeout(() => j(new Error('stalled')), 8000))]); } catch (e2) { /* Fall back to cache. */ }
   }
-  try {
-    if (res && res.ok) {
-      // Beta 1.285 (issue #171): a fast shell navigation refreshes BOTH canonical keys and never stores under its own URL - the old put under the request URL is what created the query-keyed entries (a launch carrying ?share=, ?utm… froze that build into the cache).
-      try {
-        if (shell) await storeShell(res);
-        else if (cacheName !== CACHE || (bare(r.url) !== scope && bare(r.url) !== scope + 'index.html')) await c.put(r, res.clone());
-      } catch (e) {}   // NEW-02 (audit 5): a failed cache write must never sink a good response or escape as an unhandled rejection
-      return res;
+  if (res && res.ok) {
+    if (shell) await storeShell(res);
+    else if (c && (cacheName !== CACHE || (bare(r.url) !== scope && bare(r.url) !== scope + 'index.html'))) {
+      await tryCache(() => c.put(r, res.clone()));
     }
-    // Server answered with an error status (503 etc.): prefer a good cached copy
-    // (BUG-03, ChatGPT audit #2) - surface the error only when nothing is cached.
-    // The app-shell fallback applies ONLY to page navigations (ISSUE-03,
-    // audit #2): a map style or data request must never be handed HTML.
-    // Beta 1.285 (issue #171): the error fallback reads the exact scope key for a shell navigation - it answers query-bearing and explicit-file launches alike and no stale variant can be picked. (Beta 1.170's C-07 ignoreSearch scope match is superseded: exact matching is safe now because install and every refresh write the canonical keys.)
-    const hitErr = await matchCached();
-    return hitErr || res || Response.error();   // res is null exactly when the network failed outright (netErr) and nothing is cached
-  } catch (e) {
-    const hit = await matchCached();
-    return hit || Response.error();
+    return res;
   }
+  const hit = c && await tryCache(matchCached);
+  return hit || res || Response.error();
 }
 async function updNav(r, cacheName) {   // Beta 1.221 gate fix (Codex P2, PR #98): the Settings Update reload's OWN path. The probe has already confirmed a newer version on the server; the reload navigation must LOAD it, not race it - under netFirst's 2 s navigation shortcut a slower answer served the OLD cached shell for that launch, and the background refresh stored the new one under the timestamped ?v= key, leaving the canonical shell stale. An updnav navigation waits for the network (bounded at 10 s), stores the answer under the canonical shell keys (the install's two), and only a failed or errored network falls back to the cached shell - an update reload must never strand him on a browser error page.
-  const c = await caches.open(cacheName);
+  const order = ++shellOrder;
+  const c = await tryCache(() => caches.open(cacheName));
   try {
     const res = await Promise.race([fetch(r).then(checkedShell), new Promise((_, j) => setTimeout(() => j(new Error('updnav stalled')), 10000))]);
     if (res && res.ok) {
-      try { await c.put(self.registration.scope, res.clone()); await c.put(self.registration.scope + 'index.html', res.clone()); } catch (e) {}   // a failed cache write must not sink the fresh shell he is about to run
+      await publishShell(c, res, order);
       return res;
     }
-    const hit = await c.match(self.registration.scope).catch(() => undefined);   // BUG-03 discipline: an error status prefers the cached shell
+    const hit = await tryCache(() => c?.match(self.registration.scope));   // BUG-03 discipline: an error status prefers the cached shell
     return hit || res;
   } catch (e) {
-    const hit = await c.match(self.registration.scope).catch(() => undefined);
+    const hit = await tryCache(() => c?.match(self.registration.scope));
     return hit || Response.error();
   }
 }
@@ -131,9 +136,10 @@ async function bumpTileCount(c) { // Beta 1.57 (second audit, item 2): the 1.50 
   }
 }
 async function cacheFirst(r, cacheName, e) {
-  const c = await caches.open(cacheName);
-  const hit = await c.match(r.url || r);
+  const c = await tryCache(() => caches.open(cacheName));
+  const hit = await tryCache(() => c?.match(r.url || r));
   if (hit) return hit;
+  if (!c) { try { return await fetch(r); } catch { return Response.error(); } }
   if (cacheName === TILES) {
     // SEC-6d: refetch map data with CORS so the status is VISIBLE - an error
     // page must never be cached as if it were a tile (opaque no-cors responses
@@ -168,17 +174,16 @@ async function cacheFirst(r, cacheName, e) {
   }
 }
 async function staleWhileRevalidate(r, cacheName, e) {   // Beta 1.41: answer from cache at once, refresh it in the background - for assets whose URL is not versioned (the sprite sheets), where pure cache-first would freeze them forever and netFirst makes a theme flip wait out a network race
-  const c = await caches.open(cacheName);
-  const hit = await c.match(r);
-  const np = fetch(r).then(res => { if (res && res.ok) c.put(r, res.clone()).catch(() => {}); return res; }).catch(() => null);
+  const c = await tryCache(() => caches.open(cacheName));
+  const hit = await tryCache(() => c?.match(r));
+  const np = fetch(r).then(res => { if (c && res && res.ok) c.put(r, res.clone()).catch(() => {}); return res; }).catch(() => null);
   if (hit) { if (e) { try { e.waitUntil(np); } catch (err) {} } return hit; } // Beta 1.48 (audit B07): bind the background refresh to the fetch event's lifetime - unbound, the worker may sleep before the cache update lands
   const res = await np;
   return res || Response.error();
 }
 async function mapFetch(r, e) { // Beta 1.94 (audit F-03): map data is served from the offline pack cache FIRST - a pack hit needs no network and no strategy race. Only a pack miss falls through to the per-kind strategies in the browsing cache, exactly as before 1.94.
   if (r.cache === 'reload') { try { return await fetch(r); } catch (err) { return Response.error(); } } // Beta 1.96 (audit-2, N-2): a reload-mode request (the Download button's deliberate re-download fetches with cache:'reload') bypasses the pack AND the browsing strategies and goes straight to the network - otherwise a re-download re-stores the pack's own responses and the pack can never refresh. No cache write here: the downloading page stores the fresh response into the pack itself
-  const oc = await caches.open(OFFLINE);
-  const pack = await oc.match(r.url || r);
+  const pack = await tryCache(async () => (await caches.open(OFFLINE)).match(r.url || r));
   if (pack) { // a pack entry serves only when not visibly a maintenance page: declared or sniffed HTML never serves
     const ct = (pack.headers.get('content-type') || '').toLowerCase();
     if (!ct.includes('text/html')) {
@@ -253,7 +258,7 @@ async function startOnBlue() {
 
 // Keep the original CSP hashes and permit only the extra launcher and its background.
 async function blueLaunch(response) {
-  if (!response.ok || response.redirected || !response.headers.get('content-type')?.includes('text/html')) return response;
+  if (directShell.has(response) || !response.ok || response.redirected || !response.headers.get('content-type')?.includes('text/html')) return response;
   try {
     const bytes = await response.clone().arrayBuffer();
     const page = new TextDecoder().decode(bytes);

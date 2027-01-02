@@ -315,6 +315,11 @@ function noteSessionRouteGen(gen) { sessionRouteGen = gen; } // the witness stat
 function activeInstanceStale() { // the loaded route's stored instance no longer matches the instance this session loaded: its saves must not land
   if (!routeLoaded || !activeRoute) return false;
   const id = /** @type {string} */ (activeRoute.id);
+  // Accept a local transition while its start write is pending, never a different tab's run.
+  const start = rawRead(LS.start);
+  if (start === RAW_READ_FAILED) return true;
+  const stored = storedRunStart(start);
+  if (stored !== slotStartSeen && stored !== runStart) return true;
   const reg = instReg()[id];
   if (typeof reg === 'string' && reg !== sessionRouteGen) return true; // a replacement registered synchronously: stale in the same tick it landed, before any async store read could notice
   const pend = delPendRead(id);

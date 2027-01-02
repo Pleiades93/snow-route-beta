@@ -507,6 +507,41 @@ fetchImpl = async () => { throw new Error('offline'); };
 r = await netFirst(navReq, shellCacheName);
 check('#263 offline launch after in-scope navigations serves the app shell', (await r.text()) === 'APP-SHELL');
 
+// The background refresh and Settings share the same two offline entries.
+{
+  for (const succeeds of [true, false]) {
+    let resolveOld, refresh;
+    const older = build('older'), newer = build('newer');
+    await cacheMock.put(req.url, html(page));
+    fetchImpl = () => new Promise(resolve => { resolveOld = resolve; });
+    const slow = netFirst(navReq, shellCacheName, { waitUntil(p) { refresh = p; } });
+    await advance(2100);
+    const early = await slow;
+    check('late shell race starts with a cached response', (await early.text()) === page && !!refresh);
+    fetchImpl = async () => succeeds ? html(newer) : new Response('unavailable', { status: 503 });
+    await updNav({ ...navReq, url: req.url + '?updnav=1' }, shellCacheName);
+    resolveOld(html(older));
+    await refresh;
+    const expected = succeeds ? newer : older;
+    fetchImpl = async () => { throw Error('offline'); };
+    check('late refresh respects Settings success=' + succeeds,
+      (await (await netFirst(navReq, shellCacheName)).text()) === expected &&
+      (await store.get(req.url + 'index.html').clone().text()) === expected);
+  }
+  for (const failure of ['open', 'match']) {
+    const deny = async () => { throw Error('storage denied'); };
+    globalThis.caches = { open: failure === 'open' ? deny : async () => ({ ...cacheMock, match: deny }) };
+    fetchImpl = async () => html(page);
+    check('online launch survives cache ' + failure, (await (await netFirst(navReq, shellCacheName)).text()) === page);
+    check('explicit update survives cache ' + failure, (await (await updNav(navReq, shellCacheName)).text()) === page);
+    fetchImpl = async () => new Response('live');
+    check('tile survives cache ' + failure, (await (await mapFetch(packTile, null)).text()) === 'live');
+    fetchImpl = async () => html('<html>portal</html>');
+    check('cache denial preserves shell validation ' + failure, !(await netFirst(navReq, shellCacheName)).ok);
+  }
+  globalThis.caches = { async open() { return cacheMock; } };
+}
+
 let fail = 0;
 for (const [n, ok] of results) { console.log((ok ? 'PASS' : 'FAIL') + '  ' + n); if (!ok) fail++; }
 process.exit(fail ? 1 : 0);
