@@ -176,19 +176,37 @@ function retiredHas(id, gen) { // a retired generation fences from the record, i
   if (lsGet(retArmKey(id, gen)) === '1') return true;
   return lsGet(retiredKey(id, gen)) === '1';
 }
-/** @param {string} id @param {string} gen @returns {boolean} */
-function retiredNote(id, gen) { // the verified write into the route's retired record: true only when the generation reads back as a member
+/** @param {string} id @param {string} gen @param {string[]} [fold] @returns {boolean} */
+function retiredNote(id, gen, fold) { // the verified write into the route's retired record: true only when the generation reads back as a member
   const key = RETSET_PREFIX + id;
   let raw = null;
   try { raw = localStorage.getItem(key); } catch (e) { return false; } // a read that failed is not an absent record: the fold refuses rather than rebuild from empty
   let gens = [];
   if (raw !== null) { const cur = parseJ(raw, null); if (!Array.isArray(cur)) return false; gens = cur.filter(isStrVal); } // a record that cannot be read is never overwritten blind
-  const armHad = lsGet(retArmKey(id, gen)) === '1';
-  lsSet(retArmKey(id, gen), '1') /* write-safe: the durable arm stands before the record write, so a stale cross-tab write cannot lose this retirement */;
-  if (!gens.includes(gen)) gens.push(gen);
-  if (!lsSet(key, JSON.stringify(gens))) { if (!armHad) lsDel(retArmKey(id, gen)) /* write-safe: the arm protects a landed write; this retirement never landed */; return false; }
-  const back = parseJ(lsGet(key), null);
-  if (!(Array.isArray(back) && back.includes(gen))) return false;
+  const armHad = !fold && lsGet(retArmKey(id, gen)) === '1';
+  const merged = new Set(gens);
+  const added = [];
+  for (const g of fold || [gen]) {
+    if (merged.has(g)) continue;
+    merged.add(g);
+    added.push(g);
+  }
+  if (fold && !added.length && fold.length === 1 && gens[gens.length - 1] === gen && lsGet(retiredKey(id, gen)) === '1') return true;
+  if (added.length || !fold) {
+    const arms = fold ? added : [gen];
+    for (const gen of arms) {
+      lsSet(retArmKey(id, gen), '1') /* write-safe: the durable arm stands before the record write; existing fences survive a failed fold */;
+    }
+    if (!lsSet(key, JSON.stringify([...merged]))) {
+      if (fold) return false; // migration keys still describe previously retired generations
+      if (!armHad) lsDel(retArmKey(id, gen)) /* write-safe: the record write failed before retirement */;
+      return false;
+    }
+    const back = parseJ(lsGet(key), null);
+    if (!(Array.isArray(back) && back.includes(gen))) return false;
+    const verified = new Set(back);
+    for (const g of merged) if (!verified.has(g)) return false;
+  }
   retiredScatterSync(id);
   return true;
 }
@@ -219,10 +237,8 @@ function migrateRetiredKeys() { // fold scattered and arm keys into one record p
   }
   for (const id of new Set([...byId.keys(), ...armById.keys()])) {
     const gens = [...(byId.get(id) || []), ...(armById.get(id) || [])];
-    let ok = true;
-    for (const gen of gens) { if (!retiredNote(id, gen)) { ok = false; break; } }
+    const ok = retiredNote(id, gens[0], gens);
     if (!ok) continue; // a failed fold leaves this route's un-folded keys exactly as they stand
-    retiredScatterSync(id); // the newest archived generation keeps its scattered key: old-build readers keep that one fence
     for (const gen of armById.get(id) || []) lsDel(retArmKey(id, gen)) /* write-safe: the generation verifies in the record now; the arm has done its work */;
   }
 }
@@ -287,7 +303,9 @@ function finishPendingDeletion(id, pend) { // retire the pending generation and 
   if (wiped && (instTombGen(id) === pend.gen || retiredHas(id, pend.gen))) delPendClear(id, pend.op);
 }
 /** @param {string} id @returns {void} */
-function instRegForget(id) { lsDel(INSTREG_PREFIX + id);
+function instRegForget(id) {
+  if (!SHIPPED_PACK_IDS.has(id) && instTombGen(id) !== null) instRegNote(id, '!deleted'); // older tabs check registration even after their individual retirement keys rotate out
+  else lsDel(INSTREG_PREFIX + id);
   const all = lsGetObj(INSTREG_KEY); if (!(id in all)) return; delete all[id]; // the legacy map residue goes too, so the fallback can never resurrect the instance
   if (Object.keys(all).length) { if (!lsSet(INSTREG_KEY, JSON.stringify(all))) { /* boot reconciliation rewrites the witness */ } } else lsDel(INSTREG_KEY); }
 let sessionRouteGen = ''; // the generation this session loaded its route under: the witness compares against it

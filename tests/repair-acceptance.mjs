@@ -2020,7 +2020,7 @@ test('G1.12 a change in motion is not a loss of signal: the guide turn, brake an
 
 test('G1.13 credible reversals price both legs past the half-gap line; an impossible return still cancels, and a weak fix still costs its passes', () => {
   const base = guideRun(GUIDE_REVERSE, 5000);
-  assert.equal(+base.meters.toFixed(2), 291.88, 'the 5,000 ms reversal baseline (the filter residue is standing, at every cadence)');
+  assert.ok(Math.abs(base.meters - 400) <= 40, 'ten 40 m passes stay within 10% of surveyed distance: ' + base.meters);
   for (const dt of [5001, 6000]) {
     const r = guideRun(GUIDE_REVERSE, dt);
     assert.ok(Math.abs(r.meters - base.meters) <= 2, 'reversals at ' + dt + ' ms within 2 m of the 5,000 ms value: ' + r.meters);
@@ -3880,4 +3880,74 @@ test('R1.107 a same-geometry recreation landing in the legacy home during the mi
   assert.equal(legacy.gen, 'replacement', 'the legacy recreation keeps its own generation: the stored generation is never stamped over it');
   assert.equal(shared.db.get('north').gen, 'stored-old', 'the store record stands untouched');
   assert.equal(shared.slots.get('snowroute.v2.instreg.north'), 'replacement', 'the witness keeps the recreation announcement');
+});
+
+test('G1.22 conflicting coordinates cannot interrupt a confirmed sparse run at the anchor timestamp', () => {
+  for (const dt of [5000, 6000]) {
+    const points = [0, 40, 80, 120].map((m, i) => [dt * i, 44 + m / 111320, 5, 40000 / dt]);
+    const base = gpsRun(points, 44.01);
+    for (const m of [0, 120, 500]) {
+      const replay = [...points];
+      replay.splice(3, 0, [2 * dt + 50, 44 + m / 111320, 5, 40000 / dt, 2 * dt]);
+      const r = gpsRun(replay, 44.01);
+      for (const k of ['meters', 'restored', 'trail', 'saved', 'coveredIdx']) assert.deepEqual(r[k], base[k], k);
+    }
+  }
+});
+
+test('G1.23 frequent fixes retain measured reversing distance and survive adoption', () => {
+  for (const axis of [0, 1]) {
+    const path = Array.from({ length: 61 }, (_, i) => {
+      const p = [0, 0];
+      p[axis] = (6 - Math.abs(i % 12 - 6)) * 40 / 6;
+      return p;
+    });
+    const r = guideRun(path, 1000);
+    assert.ok(Math.abs(r.meters - 400) <= 40, 'ten passes within 10%: ' + r.meters);
+    assert.equal(r.meters, r.restored);
+    assert.deepEqual(r.saved, []);
+  }
+});
+
+test('R1.108 a previous-build writer sees a changed registration after three deletes, and the replacement stays writable', async () => {
+  const shared = { db: new Map(), slots: new Map(), routes: [] };
+  const B = makeRoutesWorld(shared);
+  const key = 'snowroute.v2.instreg.north';
+  for (const gen of ['first', 'second', 'third', 'fourth']) {
+    const row = { ...structuredClone(OLD_PACK), gen };
+    shared.routes.push(row);
+    shared.db.set('north', structuredClone(row));
+    shared.slots.set(key, gen);
+    if (gen === 'fourth') break;
+    await B.remove('north');
+    assert.equal(shared.db.has('north'), false);
+    assert.equal(shared.slots.get(TOMB_KEY), gen);
+    if (gen === 'third') {
+      assert.equal(shared.slots.has(retiredK('first')), false);
+      const reg = shared.slots.get(key);
+      assert.ok(reg && !['first', 'second', 'third'].includes(reg), 'a previous build must reject the old writer');
+    }
+  }
+  const C = makeRoutesWorld(shared);
+  await C.load('north');
+  assert.equal(C.stale(), false);
+  assert.equal(C.getActive().gen, 'fourth');
+});
+
+test('R1.109 migration writes one record per route and settled boots leave storage alone', async () => {
+  const slots = new Map(), shared = { db: new Map(), slots, routes: [] };
+  const generations = Array.from({ length: 100 }, (_, i) => 'copy-' + i);
+  for (const g of generations) slots.set(retiredK(g), '1');
+  const writes = [], removals = [];
+  slots.set = (k, v) => { writes.push(k); return Map.prototype.set.call(slots, k, v); };
+  slots.delete = k => { removals.push(k); return Map.prototype.delete.call(slots, k); };
+  await makeRoutesWorld(shared).init();
+  assert.deepEqual(retsetGens(slots), generations);
+  assert.equal(writes.filter(k => k === RETSET_KEY).length, 1);
+  assert.ok(removals.length <= generations.length * 2);
+  await makeRoutesWorld(shared).init();
+  writes.length = removals.length = 0;
+  await makeRoutesWorld(shared).init();
+  assert.deepEqual([...writes, ...removals].filter(k => k.startsWith('snowroute.v2.ret')), []);
+  assert.deepEqual(retsetGens(slots), generations);
 });

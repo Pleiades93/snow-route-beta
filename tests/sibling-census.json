@@ -65404,6 +65404,151 @@
     "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
    },
    "issued": "2027-01-01 leftovers-storage-1353 ship push 2 (F28/F29 fixes)"
+  },
+  {
+   "id": "audit-1354",
+   "kind": "app",
+   "anchors": {
+    "functions": [
+     "acceptFix",
+     "recordStep",
+     "kfStep",
+     "instRegForget",
+     "instRegNote",
+     "retiredNote",
+     "migrateRetiredKeys",
+     "retiredScatterSync",
+     "WHATSNEW"
+    ],
+    "guards": [],
+    "elements": []
+   },
+   "changed": [
+    "parts/app3.js",
+    "parts/create-packs.js",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "id": "caller:acceptFix:parts/app3.js:startGps",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - acceptFix() is called from startGps in parts/app3.js",
+     "status": "covered",
+     "note": "startGps uses acceptFix. G1.13, G1.15 and G1.22-23 check direction, failed boundaries and timestamps. The shared display filter is unchanged and the GPS package exercises it."
+    },
+    {
+     "id": "caller:instRegForget:parts/app5.js:deleteRouteFlow",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - instRegForget() is called from deleteRouteFlow in parts/app5.js",
+     "status": "covered",
+     "note": "deleteRouteFlow uses instRegForget. R1.108 and the mixed browser replay exercise retirement and recreation. Creation and restore still announce the replacement through the same unchanged writer."
+    },
+    {
+     "id": "caller:instRegForget:parts/create-packs.js:finishPendingDeletion",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - instRegForget() is called from finishPendingDeletion in parts/create-packs.js",
+     "status": "covered",
+     "note": "finishPendingDeletion uses instRegForget. R1.108 and the mixed browser replay exercise retirement and recreation. Creation and restore still announce the replacement through the same unchanged writer."
+    },
+    {
+     "id": "caller:instRegNote:parts/app4.js:top-level",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - instRegNote() is called from top-level in parts/app4.js",
+     "status": "covered",
+     "note": "top-level uses instRegNote. R1.108 and the mixed browser replay exercise retirement and recreation. Creation and restore still announce the replacement through the same unchanged writer."
+    },
+    {
+     "id": "caller:instRegNote:parts/create-packs.js:instRegForget",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - instRegNote() is called from instRegForget in parts/create-packs.js",
+     "status": "covered",
+     "note": "instRegForget uses instRegNote. R1.108 and the mixed browser replay exercise retirement and recreation. Creation and restore still announce the replacement through the same unchanged writer."
+    },
+    {
+     "id": "caller:instRegNote:parts/create-save.js:crSaveBtn:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - instRegNote() is called from crSaveBtn:click in parts/create-save.js",
+     "status": "covered",
+     "note": "crSaveBtn:click uses instRegNote. R1.108 and the mixed browser replay exercise retirement and recreation. Creation and restore still announce the replacement through the same unchanged writer."
+    },
+    {
+     "id": "caller:kfStep:parts/app3.js:kfUpdate",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - kfStep() is called from kfUpdate in parts/app3.js",
+     "status": "covered",
+     "note": "kfUpdate uses kfStep. G1.13, G1.15 and G1.22-23 check direction, failed boundaries and timestamps. The shared display filter is unchanged and the GPS package exercises it."
+    },
+    {
+     "id": "caller:kfStep:parts/app3.js:recordStep",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - kfStep() is called from recordStep in parts/app3.js",
+     "status": "covered",
+     "note": "recordStep uses kfStep. G1.13, G1.15 and G1.22-23 check direction, failed boundaries and timestamps. The shared display filter is unchanged and the GPS package exercises it."
+    },
+    {
+     "id": "caller:migrateRetiredKeys:parts/create-packs.js:initUserPacks",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - migrateRetiredKeys() is called from initUserPacks in parts/create-packs.js",
+     "status": "covered",
+     "note": "initUserPacks uses migrateRetiredKeys. R1.74, R1.100, R1.103 and R1.109 cover partial writes, overlapping folds and settled boot. R1.45 covers pending settlement."
+    },
+    {
+     "id": "caller:recordStep:parts/app3.js:acceptFix",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - recordStep() is called from acceptFix in parts/app3.js",
+     "status": "covered",
+     "note": "acceptFix uses recordStep. G1.13, G1.15 and G1.22-23 check direction, failed boundaries and timestamps. The shared display filter is unchanged and the GPS package exercises it."
+    },
+    {
+     "id": "caller:retiredNote:parts/create-packs.js:instTombNote",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - retiredNote() is called from instTombNote in parts/create-packs.js",
+     "status": "covered",
+     "note": "instTombNote uses retiredNote. R1.74, R1.100, R1.103 and R1.109 cover partial writes, overlapping folds and settled boot. R1.45 covers pending settlement."
+    },
+    {
+     "id": "caller:retiredNote:parts/create-packs.js:migrateRetiredKeys",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - retiredNote() is called from migrateRetiredKeys in parts/create-packs.js",
+     "status": "covered",
+     "note": "migrateRetiredKeys uses retiredNote. R1.74, R1.100, R1.103 and R1.109 cover partial writes, overlapping folds and settled boot. R1.45 covers pending settlement."
+    },
+    {
+     "id": "caller:retiredNote:parts/create-packs.js:settlePendConflict",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - retiredNote() is called from settlePendConflict in parts/create-packs.js",
+     "status": "covered",
+     "note": "settlePendConflict uses retiredNote. R1.74, R1.100, R1.103 and R1.109 cover partial writes, overlapping folds and settled boot. R1.45 covers pending settlement."
+    },
+    {
+     "id": "caller:retiredScatterSync:parts/create-packs.js:retiredNote",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - retiredScatterSync() is called from retiredNote in parts/create-packs.js",
+     "status": "covered",
+     "note": "retiredNote uses retiredScatterSync. R1.74, R1.100, R1.103 and R1.109 cover partial writes, overlapping folds and settled boot. R1.45 covers pending settlement."
+    }
+   ],
+   "files": {
+    "parts/app1.js": "ef738e031be7b6a45e534b033bc80d00bada115f33c77d3b9664d656f92c60bf",
+    "parts/app2.js": "77ad77b1bbdf142d9ff8413927e53f0afa0118d748a469bf56362baafc0346d2",
+    "parts/app3.js": "7d1626bd702a5caaa692bc5365787b481ff905f40c4dff9e3ed2bfdd94be20b4",
+    "parts/app4.js": "6d642ccbec6109885ffb68b17845c3e8e49413ef171dfe7c48f148fff2223ba1",
+    "parts/app5.js": "d638c61b8c500a6491c038f29616aedd606c8d038b548a077bb925e3b90c2a81",
+    "parts/brand-snow.js": "d7dcfb02c2c72c64cfcf85b1d49b0acd52a9a98f8ac956d4faa5969527cbc42e",
+    "parts/create-cache.js": "8d0e79fe4756db53410a9e1ba75e3a95265630b2a0c919b41fa1f5ec905e5f23",
+    "parts/create-citydata.js": "b674f7b1b2066d46ac79cdf20658d5ba71ec4b5e0616f0ef92853486080248e1",
+    "parts/create-fetch.js": "74f049d7f8163aad48c7c4fc0e3e7112fddfa7be827b038a9a6ececf4a1203be",
+    "parts/create-packs.js": "885e9b4e4ced9d17b071d228f237835bea9d9547cab0fb99a6489ff0dce07fa4",
+    "parts/create-pick.js": "743de2b6f89613fdf49340cee6bd94e428a1a96abde3fa7e0b46f996f704b935",
+    "parts/create-save.js": "fa9625bfbaadde5086b8f7d3674cf893254f5d7fe2f87b156d7666493a64e12f",
+    "parts/data.js": "5dacad451e9a92b127cfa7a9c77c757edb0b8e6fe6e2f1150c08f08701a5016a",
+    "parts/engine.js": "34b83cf2e246ea353c1d0c68ccbc380bf8a3d5ddbc6398f75d86350445f823c4",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "8a9011bac62a8616bd1611918d8bb8803a542b93b0319aae1b678cd3d10a2888",
+    "parts/head.html": "6392483386a89e498009fbd9f1574e80bf02eaf3e21d7ed51d393a6ea1c798b2",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2027-01-01"
   }
  ]
 }

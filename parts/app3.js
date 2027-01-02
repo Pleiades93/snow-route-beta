@@ -1787,7 +1787,8 @@ function northUp() { smHeading = null; camBVel = 0; if (!map) return; if (Math.a
 // ===== POSITION FILTER ===== a Kalman filter (position plus velocity) weighing fixes by accuracy: wander discounted, steady motion tracked
 /** @type {KfState|null} */
 let kf = null; // {ox, oy, at, x:{p,v,a,b,c}, y:{...}} - a/b/c are the axis covariance terms
-/** @type {KfState|null} */
+/** @typedef {KfState & {sample?:number[], leg?:number[]}} RecordingState */
+/** @type {RecordingState|null} */
 let kfRec = null; // the recording filter: fed only by committed fixes, so a rejected point can never leak into a recorded one
 const GPS_JUMP_M = 75;
 const GPS_CONFIRM_MS = 1000; // a confirming fix must be measured at least this long after the candidate: one measurement delivered twice confirms nothing
@@ -1835,6 +1836,27 @@ function kfStep(st, ll, acc, now) { // one filter step over a caller-held state:
   st.atF = performance.now();
   const est = [(st.oy + st.y.p) / MLAT, (st.ox + st.x.p) / MLNG];
   return { st, est, snap: false };
+}
+/** @param {RecordingState|null} st @param {number[]} ll @param {number} acc @param {number} now @param {number|null|undefined} speed */
+function recordStep(st, ll, acc, now, speed) {
+  let dx = 0, dy = 0, reverse = false;
+  if (st && st.sample && speed != null && speed >= GPS_STILL_MPS && speed <= GPS_SPEED_MPS) {
+    const dt = (now - st.at) / 1000;
+    dx = (ll[1] - st.sample[1]) * MLNG;
+    dy = (ll[0] - st.sample[0]) * MLAT;
+    const leg = Math.hypot(dx, dy);
+    // Require two resolved moving legs whose displacement agrees with reported speed.
+    if (dt >= 1 && dt < 10 && leg > acc && Math.abs(leg - speed * dt) <= acc) {
+      dx /= leg; dy /= leg;
+      reverse = !!st.leg && dx * st.leg[0] + dy * st.leg[1] < -0.8;
+    } else { dx = 0; dy = 0; }
+  }
+  const rec = kfStep(reverse ? null : st, ll, acc, now);
+  const state = /** @type {RecordingState} */ (rec.st);
+  state.sample = ll;
+  state.leg = dx || dy ? [dx, dy] : undefined;
+  if (reverse && speed != null) { state.x.v = speed * dx; state.y.v = speed * dy; }
+  return rec;
 }
 /** @param {number[]} ll @param {number} acc @param {number} now @returns {{est: number[], snap: boolean}} */
 function kfUpdate(ll, acc, now) { const r = kfStep(kf, ll, acc, now); kf = r.st; return { est: r.est, snap: r.snap }; }
@@ -2252,6 +2274,7 @@ function acceptFix(pos) {
         const prior = sparseFrom;
         if (!redelivered) sparseFrom = null; // only a genuinely newer measurement consumes the continuity evidence
         if (dtA <= 0 && dA <= envelope) pending = true; // duplicate uncertainty cannot advance the anchor or recording filter
+        else if (redelivered && (prior || kfRec?.leg)) pending = true; // a conflicting stamp cannot split an established leg
         else if (recCand) {
           if (stamp <= recCand.stamp) pending = true; // a stamp no newer than the candidate's confirms nothing, cancels nothing, replaces nothing
           else if (dA <= envelope) {
@@ -2350,14 +2373,14 @@ function acceptFix(pos) {
       recCand = null; recUnc = false;
       lastGood = { ll, at: now }; lastGoodTs = stamp; lastGoodAcc = acc; // the deferred commit: the anchor moves only with the saved boundary behind it
       if (startAtCand) {
-        const crec = kfStep(kfRec, cand.ll, cand.acc, cand.sparseAt ?? cand.stamp);
+        const crec = recordStep(kfRec, cand.ll, cand.acc, cand.sparseAt ?? cand.stamp, cand.spd);
         kfRec = crec.st;
         const cPt = /** @type {TrailPoint} */ ([+crec.est[0].toFixed(6), +crec.est[1].toFixed(6), sec]);
         RUNDIST.record(cPt); trail.push(cPt); markDirty('trail'); coverFix(crec.est);
       }
     }
     // the recording filter is fed only by committed fixes: every recording consumer reads the same accepted decision
-    const rec = kfStep(kfRec, recLL, acc, now); kfRec = rec.st;
+    const rec = recordStep(kfRec, recLL, acc, now, speed); kfRec = rec.st;
     if (!stillFix) {
       const newPt = /** @type {TrailPoint} */ ([+rec.est[0].toFixed(6), +rec.est[1].toFixed(6), Math.floor(now / 1000)]);
       // the counter's half is the owner's (RUNDIST.record); the trail append stays in acceptFix, eviction following it

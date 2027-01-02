@@ -28138,6 +28138,73 @@
     "parts/whatsnew.js": "ceaf9f5244dbd757a4053acd0b4f74c1944474f0d765148acc755c89fbdc4617"
    },
    "issued": "2027-01-01 leftovers-storage-1353 ship push 2 (F28/F29 fixes)"
+  },
+  {
+   "id": "audit-1354",
+   "kind": "cut",
+   "surface": "Recording filter and retired route protection",
+   "cut": "Preserve movement across conflicts and reversals, replace per-key migration writes with one verified route batch",
+   "changed": [
+    "parts/app3.js",
+    "parts/create-packs.js",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "behaviour": "Credible reversals retain distance without pricing impossible returns",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "G1.13 credible reversals price both legs past the half-gap li",
+     "observes": "G1.13 in the repair acceptance suite checks the observable state."
+    },
+    {
+     "behaviour": "Conflicting stamps do not interrupt recorded movement",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "G1.22 conflicting coordinates cannot interrupt a confirmed sp",
+     "observes": "G1.22 in the repair acceptance suite checks the observable state."
+    },
+    {
+     "behaviour": "Frequent reversals retain distance after adoption",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "G1.23 frequent fixes retain measured reversing distance and s",
+     "observes": "G1.23 in the repair acceptance suite checks the observable state."
+    },
+    {
+     "behaviour": "Older builds see a different registration and the replacement loads",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "R1.108 a previous-build writer sees a changed registration aft",
+     "observes": "R1.108 in the repair acceptance suite checks the observable state."
+    },
+    {
+     "behaviour": "One batch per route and no retirement writes at steady state",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "R1.109 migration writes one record per route and settled boots",
+     "observes": "R1.109 in the repair acceptance suite checks the observable state."
+    },
+    {
+     "behaviour": "Concurrent retirements survive a conflicting record write",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "R1.100 a retirement clobbered by a stale fold write survives o",
+     "observes": "R1.100 in the repair acceptance suite checks the observable state."
+    },
+    {
+     "behaviour": "A failed fold keeps its existing backup",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "R1.103 a fold that cannot write the record leaves a pre-existi",
+     "observes": "R1.103 in the repair acceptance suite checks the observable state."
+    },
+    {
+     "behaviour": "Boundary storage failure leaves the candidate retryable",
+     "check": "tests/repair-acceptance.mjs",
+     "case": "G1.15 a failed segment save leaves the candidate pending and ",
+     "observes": "G1.15 in the repair acceptance suite checks the observable state."
+    }
+   ],
+   "files": {
+    "parts/app3.js": "7d1626bd702a5caaa692bc5365787b481ff905f40c4dff9e3ed2bfdd94be20b4",
+    "parts/create-packs.js": "885e9b4e4ced9d17b071d228f237835bea9d9547cab0fb99a6489ff0dce07fa4",
+    "parts/whatsnew.js": "8a9011bac62a8616bd1611918d8bb8803a542b93b0319aae1b678cd3d10a2888"
+   },
+   "issued": "2027-01-01"
   }
  ]
 }
