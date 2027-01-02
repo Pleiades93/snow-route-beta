@@ -18675,6 +18675,58 @@
    "red": "G1.24 measured 315.26 instead of 394.74 m and G1.25 moved the live estimate from 80 to 500 m.",
    "green": "All 162 repair entries and the 23 GPS package assertions passed.",
    "issued": "2027-01-01"
+  },
+  {
+   "id": "beta-1356-record-route-name",
+   "check": "tests/browser/drive254.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive254.mjs": "ef9c9c7108bcab5469d29a3fab9ea7664b0a794ded8896889e65729c8abe7430",
+    "parts/app3.js": "a95e2fcdbf76f35e6164924ce5625e82650266b9e75e15fe2206e38d51a4cba7"
+   },
+   "mutation": "cleanRouteName reverted to the pre-1.356 active-route-only expression (the record's stamped name ignored)",
+   "red": "drive254 27/28: R3 fails - the archived clean's PDF, generated while route B is active, heads with the active route's name instead of the record's Route 5W",
+   "green": "drive254 28/28 on the shipped code; a second mutation (the buildSnap routeName stamp removed) fails R2 and R3, 26/28",
+   "issued": "small-rulings-2027-01-01"
+  },
+  {
+   "id": "beta-1356-audit04-harness-stub",
+   "check": "tests/proof/proof-audit-04.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/proof/proof-audit-04.mjs": "18046e8a947eb42e71d97f46d4bf5eb8ca7b1e5feb2efc0a7eadf56e65be0cc2",
+    "parts/app3.js": "a95e2fcdbf76f35e6164924ce5625e82650266b9e75e15fe2206e38d51a4cba7"
+   },
+   "mutation": "Remove the activeRoute stub from the proof's extracted GPS world (reverting the Beta 1.356 harness completion): buildSnap, which since 1.356 reads the activeRoute global for its routeName stamp, is left without the global the real app provides",
+   "red": "exit 1: ReferenceError: activeRoute is not defined, thrown from the extracted buildSnap",
+   "green": "proof-audit-04 passes with exit 0 on the restored tree (all PASS lines, incl. recovery state and cancelStart rows)",
+   "issued": "2027-01-01 small-rulings (Beta 1.356)"
+  },
+  {
+   "id": "beta-1356-record-route-name-r2",
+   "check": "tests/browser/drive254.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive254.mjs": "a7490e721e80888b512d35ffe7322ff8b4161fbdd114c5375f4394eb08cbe746",
+    "parts/app3.js": "a95e2fcdbf76f35e6164924ce5625e82650266b9e75e15fe2206e38d51a4cba7"
+   },
+   "mutation": "cleanRouteName reverted to the pre-1.356 active-route-only expression (the record's stamped name ignored), re-observed after the round's comment/line trims changed the check file",
+   "red": "drive254 27/28: R3 fails alone - the archived clean's PDF, generated while route B is active, heads with Route B instead of the record's Route 5W",
+   "green": "drive254 28/28 on the restored tree (app3.js sha256 verified identical before and after the mutation)",
+   "issued": "2027-01-01 small-rulings (Beta 1.356)"
+  },
+  {
+   "id": "beta-1356-record-route-name-r3",
+   "check": "tests/browser/drive254.mjs",
+   "kind": "mutation",
+   "files": {
+    "tests/browser/drive254.mjs": "7c41eb076b293de967b92d0bc8055919278885f075187bef889c0ab3d4281bfb",
+    "parts/app3.js": "a95e2fcdbf76f35e6164924ce5625e82650266b9e75e15fe2206e38d51a4cba7"
+   },
+   "mutation": "cleanRouteName reverted to the pre-1.356 active-route-only expression (the record's stamped name ignored), re-observed after the check file's header comment was trimmed for the line/comment limits",
+   "red": "drive254 27/28: R3 fails alone - the archived clean's PDF, generated while route B is active, heads with Route B instead of the record's Route 5W",
+   "green": "drive254 28/28 on the restored tree (app3.js sha256 verified identical before and after the mutation)",
+   "issued": "2027-01-01 small-rulings (Beta 1.356)"
   }
  ]
 }

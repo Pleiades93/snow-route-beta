@@ -4,12 +4,12 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "ef904892f1afe8001ab02dc63116338530826b0ed2b329468ed024dfb2bd3935",
+  "subset_sha256": "3435daabf4dc0794783c38a77227905ebc7889956d063543a7a40e4958c150c0",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "included": 2308
+   "included": 2310
   }
  },
  "checks": [
@@ -18753,8 +18753,8 @@
   },
   {
    "added": "2026-12-21",
-   "command": "cd . && python3 -c \"import re,hashlib,sys; n=re.findall(r\\\"ok\\('([^']*)'\\\", open('tests/browser/drive254.mjs').read()); sys.exit(0 if len(n)==23 and hashlib.sha256('\\n'.join(n).encode()).hexdigest()=='04b90d3fff06ac592a64981e59990794a3641c7cfc2fcd5a2323e786745872e6' else 1)\"",
-   "fix": "drive254 sleep-to-poll hardening (2026-12-21): the conversion changed ONLY waiting mechanisms - this probe pins drive254's 23 check-name literals (sha256 of the ok('...') first arguments in file order). Any renamed, added or dropped check fails it; re-pin only with a deliberate check change carrying its own receipt.",
+   "command": "cd . && python3 -c \"import re,hashlib,sys; n=re.findall(r\\\"ok\\('([^']*)'\\\", open('tests/browser/drive254.mjs').read()); sys.exit(0 if len(n)==28 and hashlib.sha256('\\n'.join(n).encode()).hexdigest()=='74c0fc1c7671f3fd684e0fcfabe97c1b851706d3e9cfbb6b84eb68605452166c' else 1)\"",
+   "fix": "drive254 sleep-to-poll hardening (2026-12-21): the conversion changed ONLY waiting mechanisms - this probe pins drive254's check-name literals (sha256 of the ok('...') first arguments in file order). Any renamed, added or dropped check fails it; re-pin only with a deliberate check change carrying its own receipt. RE-PINNED 2027-01-01 (Beta 1.356): the deliberate change is drive254's R section (five checks: the record route-name stamp and the record-first PDF heading), 23 names to 28, carrying this round's mutation receipt.",
    "fix_id": "drive254-poll-hardening-2026-12-21",
    "id": "drive254-check-names-pin",
    "type": "command_exit0"
@@ -20686,6 +20686,26 @@
    "fix": "Beta 1.354 (PR #396): the boot migration folds every retired generation of a route into its consolidated record in one verified write (retiredNote's fold arm) instead of one write per generation - 100 archived generations cost 1 record write and 99 removal attempts, all 100 land in the record, and a settled route's storage is untouched by the third boot (suite R1.109).",
    "file": "parts/create-packs.js",
    "pattern": "const ok = retiredNote(id, gens[0], gens);",
+   "expect": "present",
+   "type": "grep_present",
+   "added": "2027-01-01"
+  },
+  {
+   "id": "beta-1356-archive-route-name-stamp",
+   "fix_id": "beta-1356-small-rulings",
+   "fix": "Beta 1.356 (small rulings round): buildSnap stamps the active route's name onto every archived clean record, so the record carries the name of the route it belongs to from the moment it is written (drive254 R2: the stamp is on the record in the view and in storage).",
+   "file": "parts/app3.js",
+   "pattern": "routeName: activeRoute ? activeRoute.name : 'Snow Route'",
+   "expect": "present",
+   "type": "grep_present",
+   "added": "2027-01-01"
+  },
+  {
+   "id": "beta-1356-pdf-record-route-name",
+   "fix_id": "beta-1356-small-rulings",
+   "fix": "Beta 1.356 (small rulings round): the summary PDF's route name resolves record-first - cleanRouteName returns the archived record's own stamped name, so a summary generated while another route is active heads with the clean's own route; unstamped pre-1.356 records fall back to the active route's name, exactly the old behaviour (drive254 R3, R4).",
+   "file": "parts/app3.js",
+   "pattern": "return (h && typeof h.routeName === 'string' && h.routeName) ? h.routeName : (activeRoute ? activeRoute.name : 'Snow Route');",
    "expect": "present",
    "type": "grep_present",
    "added": "2027-01-01"

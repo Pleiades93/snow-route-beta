@@ -6,6 +6,11 @@ and the rule that governs it. Seeded from the snow surface census of
 surface change - briefs reference this map when a change touches a
 surface.
 
+Beta 1.356 (2027-01-01) shortens the note editor's placeholder text
+and stamps each archived clean with its route's name, so the summary
+PDF heads with the record's own name instead of the active route's.
+Launch, snow, menus and layout stay unchanged.
+
 Beta 1.355 (2027-01-01) uses measurement time for recorded movement
 and keeps conflicting repeats from moving the live dot during travel.
 Launch, snow, menus and layout stay unchanged.

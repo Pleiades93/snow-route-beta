@@ -28246,6 +28246,34 @@
     "parts/whatsnew.js": "9b628d3a75cea6778c06aca93755f0ee4eefa4eb49fb946e01a3eb0c51ce331c"
    },
    "issued": "2027-01-01"
+  },
+  {
+   "id": "small-rulings-1356",
+   "kind": "no-cut",
+   "reason": "Beta 1.356 cuts nothing: app2 changes only the placeholder literal; app3 adds the routeName stamp at both creation sites and reads it via cleanRouteName, whose fallback keeps pre-change behaviour (drive254 R4).",
+   "changed": [
+    "parts/app2.js",
+    "parts/app3.js"
+   ],
+   "files": {
+    "parts/app2.js": "74aa461c3defa1de3ab6d5b83a2e51759c7aed1174d24a09991ad6ef210d6679",
+    "parts/app3.js": "a95e2fcdbf76f35e6164924ce5625e82650266b9e75e15fe2206e38d51a4cba7"
+   },
+   "issued": "2027-01-01"
+  },
+  {
+   "id": "small-rulings-1356-r2",
+   "kind": "no-cut",
+   "reason": "Beta 1.356 cuts nothing: app2 changes only the placeholder literal; app3 adds the routeName stamp at both creation sites and reads it via cleanRouteName, whose fallback keeps pre-change behaviour (drive254 R4).",
+   "changed": [
+    "parts/app2.js",
+    "parts/app3.js"
+   ],
+   "files": {
+    "parts/app2.js": "4ccd0b17b93090db777ee3a69f1d9b759c9610646d79e7dfbeea113cd3a11073",
+    "parts/app3.js": "a95e2fcdbf76f35e6164924ce5625e82650266b9e75e15fe2206e38d51a4cba7"
+   },
+   "issued": "2027-01-01"
   }
  ]
 }

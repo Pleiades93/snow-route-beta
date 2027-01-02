@@ -259,4 +259,38 @@ const P8 = await JA(`(async () => { const t = new Date().toISOString();
 ok('P8 a 60-character route name wraps inside the heading instead of running off the page | ' + JSON.stringify(P8),
   P8.whole === false && P8.joined === true);
 
+// ---------- R: record route name ----------
+const nameA = await J(`activeRoute && activeRoute.name`);
+const seedName = await J(`buildSeedEntry().routeName || null`);
+ok('R1 premise + seed: the active route is Route 5W and the demo seed entry carries that name on its record | ' + JSON.stringify({ nameA, seedName }),
+  nameA === 'Route 5W' && seedName === 'Route 5W');
+await ev(`(() => { runStart = Date.now() - 3600000; saveStart(); markDone('Velmar', 'tap'); markDone('Mellings', 'tap'); markDone('Astona', 'tap'); return true; })()`);
+await ev(`$('resetBtn').click(); true`);
+await poll(`!$('finModal').classList.contains('hidden')`, 10000);
+await ev(`$('finYes').click(); true`);
+await poll(`!$('sumModal').classList.contains('hidden')`, 10000);
+const R2 = await J(`(() => { const mine = history.filter(h => h.items && h.items.Velmar && h.items.Mellings && h.items.Astona); const rec = mine[mine.length - 1];
+  window.__recA = rec; const stored = JSON.parse(lsGet(LS.hist) || '[]').filter(h => h.items && h.items.Velmar && h.items.Mellings && h.items.Astona);
+  return { view: rec ? (rec.routeName || null) : null, stored: stored.length ? (stored[stored.length - 1].routeName || null) : null, n: mine.length }; })()`);
+ok('R2 the finish archives the record stamped with its route name, in the view and in storage | ' + JSON.stringify(R2),
+  R2.view === 'Route 5W' && R2.stored === 'Route 5W' && R2.n >= 1);
+await ev(`$('sumClose').click(); true`);
+await poll(`$('sumModal').classList.contains('hidden')`, 10000);
+await JA(`(async () => { await upPut('routeb', { id: 'routeb', name: 'Route B', roads: { 'Main St': [[[43, -79], [43.001, -79]]] }, gen: 'genB' }); await refreshPickerFromStore(); loadRoute('routeb'); return true; })()`);
+await poll(`activeRoute && activeRoute.name === 'Route B'`, 15000).catch(() => {});
+const nameB = await J(`activeRoute && activeRoute.name`);
+ok('R3 setup: the active route is now Route B | ' + JSON.stringify(nameB), nameB === 'Route B');
+const R3 = await JA(`(async () => { const doc = await buildCleanPdf(window.__recA); const bytes = new Uint8Array(doc.output('arraybuffer'));
+  const text = await (${pdfTextOf})(bytes);
+  return { hasA: text.includes('Route 5W'), hasB: text.includes('Route B'), headFirst: text.indexOf('Route 5W') >= 0 && text.indexOf('Route 5W') < text.indexOf('Clean summary') }; })()`);
+ok('R3 the archived clean\'s PDF, generated under route B, heads with the record\'s own name (Route 5W, first, and no Route B anywhere) | ' + JSON.stringify(R3),
+  R3.hasA === true && R3.hasB === false && R3.headFirst === true);
+const R4 = await JA(`(async () => { const t = new Date().toISOString();
+  const e = { at: t, startedAt: t, km: 0, via: {}, sides: { p: {}, t: {} }, items: { Velmar: t }, notes: {} };
+  const doc = await buildCleanPdf(e); const bytes = new Uint8Array(doc.output('arraybuffer'));
+  const text = await (${pdfTextOf})(bytes);
+  return { hasB: text.includes('Route B'), headFirst: text.indexOf('Route B') >= 0 && text.indexOf('Route B') < text.indexOf('Clean summary') }; })()`);
+ok('R4 an unstamped (pre-1.356) record still falls back to the active route\'s name in the heading | ' + JSON.stringify(R4),
+  R4.hasB === true && R4.headFirst === true);
+
 finish(R, proc);
