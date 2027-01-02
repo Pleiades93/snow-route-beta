@@ -65549,6 +65549,94 @@
     "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
    },
    "issued": "2027-01-01"
+  },
+  {
+   "id": "gps-1355",
+   "kind": "app",
+   "anchors": {
+    "functions": [
+     "acceptFix",
+     "recordStep",
+     "kfStep",
+     "gpsRecReset"
+    ]
+   },
+   "changed": [
+    "parts/app3.js",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "id": "caller:acceptFix:parts/app3.js:startGps",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - acceptFix() is called from startGps in parts/app3.js",
+     "status": "covered",
+     "note": "G1.24 and G1.25 replay the acceptFix callback with delayed and repeated fixes. Watch ownership is unchanged."
+    },
+    {
+     "id": "caller:gpsRecReset:parts/app3.js:acceptFix",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - gpsRecReset() is called from acceptFix in parts/app3.js",
+     "status": "covered",
+     "note": "G1.24 and G1.25 exercise new-run reset and both direct and buffered recording paths."
+    },
+    {
+     "id": "caller:gpsRecReset:parts/app3.js:gpsGapRuns",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - gpsRecReset() is called from gpsGapRuns in parts/app3.js",
+     "status": "na",
+     "note": "Existing route reset clears kfRec including its motion flag. The reset caller is unchanged."
+    },
+    {
+     "id": "caller:gpsRecReset:parts/app3.js:stopGps",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - gpsRecReset() is called from stopGps in parts/app3.js",
+     "status": "na",
+     "note": "Existing stop resets kfRec as a unit. No separate state survives the filter."
+    },
+    {
+     "id": "caller:kfStep:parts/app3.js:kfUpdate",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - kfStep() is called from kfUpdate in parts/app3.js",
+     "status": "covered",
+     "note": "G1.25 checks live position both immediately and after a fresh fix."
+    },
+    {
+     "id": "caller:kfStep:parts/app3.js:recordStep",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - kfStep() is called from recordStep in parts/app3.js",
+     "status": "covered",
+     "note": "G1.24 compares measured reversal distances at three cadences and two axes."
+    },
+    {
+     "id": "caller:recordStep:parts/app3.js:acceptFix",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - recordStep() is called from acceptFix in parts/app3.js",
+     "status": "covered",
+     "note": "G1.24 and G1.25 exercise new-run reset and both direct and buffered recording paths."
+    }
+   ],
+   "files": {
+    "parts/app1.js": "ef738e031be7b6a45e534b033bc80d00bada115f33c77d3b9664d656f92c60bf",
+    "parts/app2.js": "77ad77b1bbdf142d9ff8413927e53f0afa0118d748a469bf56362baafc0346d2",
+    "parts/app3.js": "c033ac203800f9f13e9c7c61a4d55b12279551b1b555d949203b1591ff6ef75f",
+    "parts/app4.js": "6d642ccbec6109885ffb68b17845c3e8e49413ef171dfe7c48f148fff2223ba1",
+    "parts/app5.js": "d638c61b8c500a6491c038f29616aedd606c8d038b548a077bb925e3b90c2a81",
+    "parts/brand-snow.js": "d7dcfb02c2c72c64cfcf85b1d49b0acd52a9a98f8ac956d4faa5969527cbc42e",
+    "parts/create-cache.js": "8d0e79fe4756db53410a9e1ba75e3a95265630b2a0c919b41fa1f5ec905e5f23",
+    "parts/create-citydata.js": "b674f7b1b2066d46ac79cdf20658d5ba71ec4b5e0616f0ef92853486080248e1",
+    "parts/create-fetch.js": "74f049d7f8163aad48c7c4fc0e3e7112fddfa7be827b038a9a6ececf4a1203be",
+    "parts/create-packs.js": "885e9b4e4ced9d17b071d228f237835bea9d9547cab0fb99a6489ff0dce07fa4",
+    "parts/create-pick.js": "743de2b6f89613fdf49340cee6bd94e428a1a96abde3fa7e0b46f996f704b935",
+    "parts/create-save.js": "fa9625bfbaadde5086b8f7d3674cf893254f5d7fe2f87b156d7666493a64e12f",
+    "parts/data.js": "5dacad451e9a92b127cfa7a9c77c757edb0b8e6fe6e2f1150c08f08701a5016a",
+    "parts/engine.js": "34b83cf2e246ea353c1d0c68ccbc380bf8a3d5ddbc6398f75d86350445f823c4",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "9b628d3a75cea6778c06aca93755f0ee4eefa4eb49fb946e01a3eb0c51ce331c",
+    "parts/head.html": "6392483386a89e498009fbd9f1574e80bf02eaf3e21d7ed51d393a6ea1c798b2",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2027-01-01"
   }
  ]
 }

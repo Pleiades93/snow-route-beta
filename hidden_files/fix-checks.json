@@ -4,7 +4,7 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "0d2eb55a7c69d6ed50e5f4f202ed4b97c78ce59357abc3ff16e0e6d22d6361ea",
+  "subset_sha256": "ef904892f1afe8001ab02dc63116338530826b0ed2b329468ed024dfb2bd3935",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
@@ -19985,10 +19985,13 @@
   {
    "added": "2026-12-30",
    "file": "parts/app3.js",
-   "fix": "Beta 1.350 (repair guide Commit 2): a return to the anchor with a sparse candidate and a plausible return leg is a boundary (an out-and-back pass), not a cancellation (suite G1.13).",
+   "fix": "Beta 1.350 (repair guide Commit 2): a return to the anchor with a sparse candidate and a plausible return leg is a boundary (an out-and-back pass), not a cancellation (suite G1.13). RE-PINNED 2027-01-01 (PR #398 landing): Beta 1.355 converts the candidate's sparseAt timestamp to the boolean sparse flag - sparseAt was only ever presence-tested, and its one value-use (feeding callback time into the deferred commit) is exactly what 1.355 replaces with the measurement stamp; the guard's remaining conditions are unchanged, so the pin moves to the new form of the same line.",
    "fix_id": "repair-guide-gps-1350",
+   "also_fix_ids": [
+    "pr398-beta-1355"
+   ],
    "id": "repair-guide-gps-credible-return",
-   "pattern": "recCand.sparseAt !== undefined && stamp - recCand.stamp >= GPS_CONFIRM_MS",
+   "pattern": "recCand.sparse && stamp - recCand.stamp >= GPS_CONFIRM_MS",
    "type": "grep_present"
   },
   {
@@ -20657,9 +20660,12 @@
   {
    "id": "pr396-gps-conflict-established-leg",
    "fix_id": "pr396-beta-1354",
-   "fix": "Beta 1.354 (PR #396): a redelivered fix with conflicting coordinates at the anchor's own timestamp pends while continuity evidence or an established recording leg stands, so it cannot split the leg or cancel the candidate - the run records the full 120.34 m control result (suite G1.22).",
+   "fix": "Beta 1.354 (PR #396): a redelivered fix with conflicting coordinates at the anchor's own timestamp pends while continuity evidence or an established recording leg stands, so it cannot split the leg or cancel the candidate - the run records the full 120.34 m control result (suite G1.22). RE-PINNED 2027-01-01 (PR #398 landing): Beta 1.355 deletes that pend arm and upholds the behaviour with a stronger, earlier guard - a redelivered fix at the anchor's own timestamp returns outright before either filter once motion is established (suites G1.22, G1.25) - so the pin moves to the guard line that upholds the behaviour today.",
    "file": "parts/app3.js",
-   "pattern": "else if (redelivered && (prior || kfRec?.leg)) pending = true;",
+   "pattern": "if (recording && redelivered && stamp === lastGoodTs && (sparseFrom || kfRec?.established)) return;",
+   "also_fix_ids": [
+    "pr398-beta-1355"
+   ],
    "expect": "present",
    "type": "grep_present",
    "added": "2027-01-01"
