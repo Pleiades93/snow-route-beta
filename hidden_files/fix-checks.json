@@ -4,12 +4,12 @@
  "provenance": {
   "generated_by": "scripts/sync-fix-checks.py - do not hand-edit",
   "canonical_registry": "/home/hatch/workspace/goals/snow-route-5w-tracker-rebuild/hidden_files/fix-checks.json",
-  "subset_sha256": "2c3861e7a029fd4fecb2d282a906fe2e72eb9b616873f358c09b4e5f73236f12",
+  "subset_sha256": "ef904892f1afe8001ab02dc63116338530826b0ed2b329468ed024dfb2bd3935",
   "canonical_runner": "/home/hatch/workspace/tools/fix-checks/run_fix_checks.py",
   "canonical_runner_sha256": "6ee8cf0509aae65a5d1b5610f9702c6e5820383a5aeb3d138c7270bfc3fcaa0d",
   "subset_rule": "v1: every target the probe names lives inside the repo tree (see sync-fix-checks.py)",
   "counts": {
-   "included": 2304
+   "included": 2308
   }
  },
  "checks": [
@@ -19985,10 +19985,13 @@
   {
    "added": "2026-12-30",
    "file": "parts/app3.js",
-   "fix": "Beta 1.350 (repair guide Commit 2): a return to the anchor with a sparse candidate and a plausible return leg is a boundary (an out-and-back pass), not a cancellation (suite G1.13).",
+   "fix": "Beta 1.350 (repair guide Commit 2): a return to the anchor with a sparse candidate and a plausible return leg is a boundary (an out-and-back pass), not a cancellation (suite G1.13). RE-PINNED 2027-01-01 (PR #398 landing): Beta 1.355 converts the candidate's sparseAt timestamp to the boolean sparse flag - sparseAt was only ever presence-tested, and its one value-use (feeding callback time into the deferred commit) is exactly what 1.355 replaces with the measurement stamp; the guard's remaining conditions are unchanged, so the pin moves to the new form of the same line.",
    "fix_id": "repair-guide-gps-1350",
+   "also_fix_ids": [
+    "pr398-beta-1355"
+   ],
    "id": "repair-guide-gps-credible-return",
-   "pattern": "recCand.sparseAt !== undefined && stamp - recCand.stamp >= GPS_CONFIRM_MS",
+   "pattern": "recCand.sparse && stamp - recCand.stamp >= GPS_CONFIRM_MS",
    "type": "grep_present"
   },
   {
@@ -20640,6 +20643,49 @@
    "fix": "Finding 29 (Codex, PR #395 ship review): mirrorGen's expected-instance comparison removed the generation, so a same-geometry recreation landing in the legacy home during the mirror was stamped with the stored generation and the witness reverted to it. mirrorGen now refuses any entry whose standing generation differs from the verified snapshot's, however equal its geometry.",
    "file": "parts/create-packs.js",
    "pattern": "if (expect && (typeof rec.gen === 'string' ? rec.gen : '') !== (typeof expect.gen === 'string' ? expect.gen : '')) return false;",
+   "expect": "present",
+   "type": "grep_present",
+   "added": "2027-01-01"
+  },
+  {
+   "id": "pr396-gps-reversal-reseed",
+   "fix_id": "pr396-beta-1354",
+   "fix": "Beta 1.354 (PR #396): the recording filter reseeds on a credible reversal - recordStep steps a fresh filter when two resolved moving legs reverse direction with speed-consistent displacement, so a 400 m out-and-back records 390.96 m at 5,000/5,001/6,000 ms instead of the 291.88 m undercount the standing filter residue produced (suites G1.13, G1.23).",
+   "file": "parts/app3.js",
+   "pattern": "const rec = kfStep(reverse ? null : st, ll, acc, now);",
+   "expect": "present",
+   "type": "grep_present",
+   "added": "2027-01-01"
+  },
+  {
+   "id": "pr396-gps-conflict-established-leg",
+   "fix_id": "pr396-beta-1354",
+   "fix": "Beta 1.354 (PR #396): a redelivered fix with conflicting coordinates at the anchor's own timestamp pends while continuity evidence or an established recording leg stands, so it cannot split the leg or cancel the candidate - the run records the full 120.34 m control result (suite G1.22). RE-PINNED 2027-01-01 (PR #398 landing): Beta 1.355 deletes that pend arm and upholds the behaviour with a stronger, earlier guard - a redelivered fix at the anchor's own timestamp returns outright before either filter once motion is established (suites G1.22, G1.25) - so the pin moves to the guard line that upholds the behaviour today.",
+   "file": "parts/app3.js",
+   "pattern": "if (recording && redelivered && stamp === lastGoodTs && (sparseFrom || kfRec?.established)) return;",
+   "also_fix_ids": [
+    "pr398-beta-1355"
+   ],
+   "expect": "present",
+   "type": "grep_present",
+   "added": "2027-01-01"
+  },
+  {
+   "id": "pr396-registration-deleted-marker",
+   "fix_id": "pr396-beta-1354",
+   "fix": "Beta 1.354 (PR #396): deleting a user route whose tombstone stands leaves a '!deleted' registration instead of deleting the registration outright, so a previous-build writer still sees the instance as changed after its per-generation retirement keys rotate out; the replacement route announces its own generation and stays writable (suite R1.108).",
+   "file": "parts/create-packs.js",
+   "pattern": "if (!SHIPPED_PACK_IDS.has(id) && instTombGen(id) !== null) instRegNote(id, '!deleted');",
+   "expect": "present",
+   "type": "grep_present",
+   "added": "2027-01-01"
+  },
+  {
+   "id": "pr396-migration-single-fold",
+   "fix_id": "pr396-beta-1354",
+   "fix": "Beta 1.354 (PR #396): the boot migration folds every retired generation of a route into its consolidated record in one verified write (retiredNote's fold arm) instead of one write per generation - 100 archived generations cost 1 record write and 99 removal attempts, all 100 land in the record, and a settled route's storage is untouched by the third boot (suite R1.109).",
+   "file": "parts/create-packs.js",
+   "pattern": "const ok = retiredNote(id, gens[0], gens);",
    "expect": "present",
    "type": "grep_present",
    "added": "2027-01-01"
