@@ -3931,3 +3931,21 @@ test('R1.108 a previous-build writer sees a changed registration after three del
   assert.equal(C.stale(), false);
   assert.equal(C.getActive().gen, 'fourth');
 });
+
+test('R1.109 migration writes one record per route and settled boots leave storage alone', async () => {
+  const slots = new Map(), shared = { db: new Map(), slots, routes: [] };
+  const generations = Array.from({ length: 100 }, (_, i) => 'copy-' + i);
+  for (const g of generations) slots.set(retiredK(g), '1');
+  const writes = [], removals = [];
+  slots.set = (k, v) => { writes.push(k); return Map.prototype.set.call(slots, k, v); };
+  slots.delete = k => { removals.push(k); return Map.prototype.delete.call(slots, k); };
+  await makeRoutesWorld(shared).init();
+  assert.deepEqual(retsetGens(slots), generations);
+  assert.equal(writes.filter(k => k === RETSET_KEY).length, 1);
+  assert.ok(removals.length <= generations.length * 2);
+  await makeRoutesWorld(shared).init();
+  writes.length = removals.length = 0;
+  await makeRoutesWorld(shared).init();
+  assert.deepEqual([...writes, ...removals].filter(k => k.startsWith('snowroute.v2.ret')), []);
+  assert.deepEqual(retsetGens(slots), generations);
+});
