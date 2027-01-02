@@ -65637,6 +65637,283 @@
     "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
    },
    "issued": "2027-01-01"
+  },
+  {
+   "id": "audit-1356",
+   "kind": "app",
+   "anchors": {
+    "functions": [
+     "acceptFix",
+     "recordStep",
+     "gpsRecReset",
+     "activeInstanceStale",
+     "storedRunStart",
+     "saveStart",
+     "startClean",
+     "cancelStart",
+     "backupPhotoIds",
+     "photoBlobUsable",
+     "buildBackupPackage",
+     "noteMissingPhotos",
+     "WHATSNEW"
+    ],
+    "guards": [],
+    "elements": []
+   },
+   "changed": [
+    "parts/app1.js",
+    "parts/app3.js",
+    "parts/app4.js",
+    "parts/create-packs.js",
+    "parts/whatsnew.js"
+   ],
+   "rows": [
+    {
+     "id": "caller:acceptFix:parts/app3.js:startGps",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - acceptFix() is called from startGps in parts/app3.js",
+     "status": "covered",
+     "note": "G1.24\u201328 compare delays, repeated stamps, missing speed, both axes and measured reversal distance."
+    },
+    {
+     "id": "caller:activeInstanceStale:parts/app1.js:f",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - activeInstanceStale() is called from f in parts/app1.js",
+     "status": "covered",
+     "note": "R1.110 checks blocked lifecycle entry and GPS for stale generations, changed starts, ended runs and failed reads. R1.35 covers stale save and flush."
+    },
+    {
+     "id": "caller:activeInstanceStale:parts/app1.js:saveAll",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - activeInstanceStale() is called from saveAll in parts/app1.js",
+     "status": "covered",
+     "note": "R1.110 checks blocked lifecycle entry and GPS for stale generations, changed starts, ended runs and failed reads. R1.35 covers stale save and flush."
+    },
+    {
+     "id": "caller:activeInstanceStale:parts/app1.js:top-level",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - activeInstanceStale() is called from top-level in parts/app1.js",
+     "status": "covered",
+     "note": "R1.110 checks blocked lifecycle entry and GPS for stale generations, changed starts, ended runs and failed reads. R1.35 covers stale save and flush."
+    },
+    {
+     "id": "caller:activeInstanceStale:parts/app3.js:acceptFix",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - activeInstanceStale() is called from acceptFix in parts/app3.js",
+     "status": "covered",
+     "note": "R1.110 checks blocked lifecycle entry and GPS for stale generations, changed starts, ended runs and failed reads. R1.35 covers stale save and flush."
+    },
+    {
+     "id": "caller:activeInstanceStale:parts/app3.js:cancelStart",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - activeInstanceStale() is called from cancelStart in parts/app3.js",
+     "status": "covered",
+     "note": "R1.110 checks blocked lifecycle entry and GPS for stale generations, changed starts, ended runs and failed reads. R1.35 covers stale save and flush."
+    },
+    {
+     "id": "caller:activeInstanceStale:parts/app3.js:finishRun",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - activeInstanceStale() is called from finishRun in parts/app3.js",
+     "status": "covered",
+     "note": "R1.110 checks blocked lifecycle entry and GPS for stale generations, changed starts, ended runs and failed reads. R1.35 covers stale save and flush."
+    },
+    {
+     "id": "caller:activeInstanceStale:parts/app3.js:setNoteText",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - activeInstanceStale() is called from setNoteText in parts/app3.js",
+     "status": "covered",
+     "note": "R1.110 checks blocked lifecycle entry and GPS for stale generations, changed starts, ended runs and failed reads. R1.35 covers stale save and flush."
+    },
+    {
+     "id": "caller:activeInstanceStale:parts/app3.js:startClean",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - activeInstanceStale() is called from startClean in parts/app3.js",
+     "status": "covered",
+     "note": "R1.110 checks blocked lifecycle entry and GPS for stale generations, changed starts, ended runs and failed reads. R1.35 covers stale save and flush."
+    },
+    {
+     "id": "caller:activeInstanceStale:parts/app5.js:loadRoute",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - activeInstanceStale() is called from loadRoute in parts/app5.js",
+     "status": "covered",
+     "note": "R1.110 checks blocked lifecycle entry and GPS for stale generations, changed starts, ended runs and failed reads. R1.35 covers stale save and flush."
+    },
+    {
+     "id": "caller:backupPhotoIds:parts/app4.js:buildBackupPackage",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - backupPhotoIds() is called from buildBackupPackage in parts/app4.js",
+     "status": "covered",
+     "note": "P1.12 verifies the shared ZIP builder and missing count for all three handoff paths. The share dialogs are unchanged."
+    },
+    {
+     "id": "caller:backupPhotoIds:parts/app4.js:importBackup",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - backupPhotoIds() is called from importBackup in parts/app4.js",
+     "status": "covered",
+     "note": "P1.11 checks both legacy keys before confirmation and with a valid local copy."
+    },
+    {
+     "id": "caller:buildBackupPackage:parts/app4.js:downloadBackup",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - buildBackupPackage() is called from downloadBackup in parts/app4.js",
+     "status": "covered",
+     "note": "P1.12 verifies the shared ZIP builder and missing count for all three handoff paths. The share dialogs are unchanged."
+    },
+    {
+     "id": "caller:buildBackupPackage:parts/app4.js:shareBackup",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - buildBackupPackage() is called from shareBackup in parts/app4.js",
+     "status": "covered",
+     "note": "P1.12 verifies the shared ZIP builder and missing count for all three handoff paths. The share dialogs are unchanged."
+    },
+    {
+     "id": "caller:buildBackupPackage:parts/app4.js:shareRecovery",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - buildBackupPackage() is called from shareRecovery in parts/app4.js",
+     "status": "covered",
+     "note": "P1.12 verifies the shared ZIP builder and missing count for all three handoff paths. The share dialogs are unchanged."
+    },
+    {
+     "id": "caller:cancelStart:parts/app3.js:askCancelStart",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - cancelStart() is called from askCancelStart in parts/app3.js",
+     "status": "covered",
+     "note": "R1.110 checks blocked lifecycle entry and GPS for stale generations, changed starts, ended runs and failed reads. R1.35 covers stale save and flush."
+    },
+    {
+     "id": "caller:gpsRecReset:parts/app3.js:acceptFix",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - gpsRecReset() is called from acceptFix in parts/app3.js",
+     "status": "covered",
+     "note": "G1.26 and G1.27 start each run with fresh state, G1.15 covers a failed segment save."
+    },
+    {
+     "id": "caller:gpsRecReset:parts/app3.js:gpsGapRuns",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - gpsRecReset() is called from gpsGapRuns in parts/app3.js",
+     "status": "na",
+     "note": "Reset already drops the whole filter and its per-leg evidence. No new state lives outside that filter."
+    },
+    {
+     "id": "caller:gpsRecReset:parts/app3.js:stopGps",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - gpsRecReset() is called from stopGps in parts/app3.js",
+     "status": "na",
+     "note": "Reset already drops the whole filter and its per-leg evidence. No new state lives outside that filter."
+    },
+    {
+     "id": "caller:noteMissingPhotos:parts/app4.js:downloadBackup",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - noteMissingPhotos() is called from downloadBackup in parts/app4.js",
+     "status": "covered",
+     "note": "P1.12 verifies the shared ZIP builder and missing count for all three handoff paths. The share dialogs are unchanged."
+    },
+    {
+     "id": "caller:noteMissingPhotos:parts/app4.js:shareBackup",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - noteMissingPhotos() is called from shareBackup in parts/app4.js",
+     "status": "covered",
+     "note": "P1.12 verifies the shared ZIP builder and missing count for all three handoff paths. The share dialogs are unchanged."
+    },
+    {
+     "id": "caller:noteMissingPhotos:parts/app4.js:shareRecovery",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - noteMissingPhotos() is called from shareRecovery in parts/app4.js",
+     "status": "covered",
+     "note": "P1.12 verifies the shared ZIP builder and missing count for all three handoff paths. The share dialogs are unchanged."
+    },
+    {
+     "id": "caller:photoBlobUsable:parts/app4.js:assessPackBody",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - photoBlobUsable() is called from assessPackBody in parts/app4.js",
+     "status": "covered",
+     "note": "R3.5 exercises decode rejection for map resources. The shared decoder stays unchanged."
+    },
+    {
+     "id": "caller:photoBlobUsable:parts/app4.js:buildBackupPackage",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - photoBlobUsable() is called from buildBackupPackage in parts/app4.js",
+     "status": "covered",
+     "note": "P1.12 verifies the shared ZIP builder and missing count for all three handoff paths. The share dialogs are unchanged."
+    },
+    {
+     "id": "caller:photoBlobUsable:parts/app4.js:planRestorePhotos",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - photoBlobUsable() is called from planRestorePhotos in parts/app4.js",
+     "status": "covered",
+     "note": "P1.4 and P1.10 verify occupied photos and the missing-file decision."
+    },
+    {
+     "id": "caller:photoBlobUsable:parts/app4.js:top-level",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - photoBlobUsable() is called from top-level in parts/app4.js",
+     "status": "covered",
+     "note": "P1.4 and P1.10 verify occupied photos and the missing-file decision."
+    },
+    {
+     "id": "caller:recordStep:parts/app3.js:acceptFix",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - recordStep() is called from acceptFix in parts/app3.js",
+     "status": "covered",
+     "note": "G1.24\u201328 compare delays, repeated stamps, missing speed, both axes and measured reversal distance."
+    },
+    {
+     "id": "caller:saveStart:parts/app1.js:f",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - saveStart() is called from f in parts/app1.js",
+     "status": "covered",
+     "note": "R1.110 checks blocked lifecycle entry and GPS for stale generations, changed starts, ended runs and failed reads. R1.35 covers stale save and flush."
+    },
+    {
+     "id": "caller:saveStart:parts/app1.js:saveAll",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - saveStart() is called from saveAll in parts/app1.js",
+     "status": "covered",
+     "note": "R1.110 checks blocked lifecycle entry and GPS for stale generations, changed starts, ended runs and failed reads. R1.35 covers stale save and flush."
+    },
+    {
+     "id": "caller:startClean:parts/app3.js:startBtn:click",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - startClean() is called from startBtn:click in parts/app3.js",
+     "status": "covered",
+     "note": "R1.110 checks blocked lifecycle entry and GPS for stale generations, changed starts, ended runs and failed reads. R1.35 covers stale save and flush."
+    },
+    {
+     "id": "caller:storedRunStart:parts/app1.js:loadRouteState",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - storedRunStart() is called from loadRouteState in parts/app1.js",
+     "status": "covered",
+     "note": "R1.110 checks blocked lifecycle entry and GPS for stale generations, changed starts, ended runs and failed reads. R1.35 covers stale save and flush."
+    },
+    {
+     "id": "caller:storedRunStart:parts/create-packs.js:activeInstanceStale",
+     "kind": "caller",
+     "source": "derived: call-site scan of parts/ - storedRunStart() is called from activeInstanceStale in parts/create-packs.js",
+     "status": "covered",
+     "note": "R1.110 checks blocked lifecycle entry and GPS for stale generations, changed starts, ended runs and failed reads. R1.35 covers stale save and flush."
+    }
+   ],
+   "files": {
+    "parts/app1.js": "44320ad42e3dd0bf251adb85a5c5ef423649348b44bf60f9065d6af57034d19e",
+    "parts/app2.js": "77ad77b1bbdf142d9ff8413927e53f0afa0118d748a469bf56362baafc0346d2",
+    "parts/app3.js": "52fef171544ee6527cbb1249aa8aa85c047d317d7a4ef12a85cc55add85034bf",
+    "parts/app4.js": "cf92eec04896b34ec46f5fbf67de026a7a18e5f52831f24ec9c5d257c729ff0f",
+    "parts/app5.js": "d638c61b8c500a6491c038f29616aedd606c8d038b548a077bb925e3b90c2a81",
+    "parts/brand-snow.js": "d7dcfb02c2c72c64cfcf85b1d49b0acd52a9a98f8ac956d4faa5969527cbc42e",
+    "parts/create-cache.js": "8d0e79fe4756db53410a9e1ba75e3a95265630b2a0c919b41fa1f5ec905e5f23",
+    "parts/create-citydata.js": "b674f7b1b2066d46ac79cdf20658d5ba71ec4b5e0616f0ef92853486080248e1",
+    "parts/create-fetch.js": "74f049d7f8163aad48c7c4fc0e3e7112fddfa7be827b038a9a6ececf4a1203be",
+    "parts/create-packs.js": "3e3e16fd49f342ec23c8f174a72927cfeff4645e145fc8e4a04850896e57340d",
+    "parts/create-pick.js": "743de2b6f89613fdf49340cee6bd94e428a1a96abde3fa7e0b46f996f704b935",
+    "parts/create-save.js": "fa9625bfbaadde5086b8f7d3674cf893254f5d7fe2f87b156d7666493a64e12f",
+    "parts/data.js": "5dacad451e9a92b127cfa7a9c77c757edb0b8e6fe6e2f1150c08f08701a5016a",
+    "parts/engine.js": "34b83cf2e246ea353c1d0c68ccbc380bf8a3d5ddbc6398f75d86350445f823c4",
+    "parts/pmstyles.js": "f3501db9c16dbc6a5fa8c901089101e4913772384de1f069accb23a614bb90fc",
+    "parts/whatsnew.js": "be5ed6b64ece68d97f59b66727cdeff76f5cdcde9e3f32952fc319b4d94ebd98",
+    "parts/head.html": "6392483386a89e498009fbd9f1574e80bf02eaf3e21d7ed51d393a6ea1c798b2",
+    "scripts/check-census.py": "8e7b3058e57996be88f9286ff2d956d7598f202f2ee6526008061746366a5610"
+   },
+   "issued": "2027-01-01"
   }
  ]
 }

@@ -6,6 +6,11 @@ and the rule that governs it. Seeded from the snow surface census of
 surface change - briefs reference this map when a change touches a
 surface.
 
+Beta 1.356 (2027-01-01) rejects conflicting GPS repeats at low speed,
+warns when an old tab loses run ownership and reports unreadable photos.
+A launch can serve the full page directly if the cache is unavailable.
+Snow, menu layout and map styling stay unchanged.
+
 Beta 1.355 (2027-01-01) uses measurement time for recorded movement
 and keeps conflicting repeats from moving the live dot during travel.
 Launch, snow, menus and layout stay unchanged.

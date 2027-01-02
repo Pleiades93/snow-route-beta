@@ -18675,6 +18675,35 @@
    "red": "G1.24 measured 315.26 instead of 394.74 m and G1.25 moved the live estimate from 80 to 500 m.",
    "green": "All 162 repair entries and the 23 GPS package assertions passed.",
    "issued": "2027-01-01"
+  },
+  {
+   "id": "run-gps-photo-1356",
+   "check": "tests/repair-acceptance.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/repair-acceptance.mjs": "860c174398e2c404d8cbea6160bf87ebac56f9c9740604345e0536b76c372305",
+    "parts/app1.js": "44320ad42e3dd0bf251adb85a5c5ef423649348b44bf60f9065d6af57034d19e",
+    "parts/app3.js": "52fef171544ee6527cbb1249aa8aa85c047d317d7a4ef12a85cc55add85034bf",
+    "parts/app4.js": "cf92eec04896b34ec46f5fbf67de026a7a18e5f52831f24ec9c5d257c729ff0f",
+    "parts/create-packs.js": "3e3e16fd49f342ec23c8f174a72927cfeff4645e145fc8e4a04850896e57340d"
+   },
+   "mutation": "Run G1.26\u201328, R1.110 and P1.11\u201312 against 1.355.",
+   "red": "All six failed assertions including a moved dot, stale cancellation reaching teardown and missing image disclosure.",
+   "green": "All six pass in the 215-entry local run. Seven independent diagnostic cases pass.",
+   "issued": "2027-01-01"
+  },
+  {
+   "id": "sw-1356",
+   "check": "tests/sw.test.mjs",
+   "kind": "historical",
+   "files": {
+    "tests/sw.test.mjs": "b90cbc8dc7411590c9dd33cd4541132e183a75774875babbed4ba59aa4fd14bd",
+    "src/sw.js": "ad59e82d6d95604c9b53a38b9b3a29b43c055b71fc51bb131c67e12390278ca5"
+   },
+   "mutation": "Delay an older response past Settings and reject cache access on the previous worker.",
+   "red": "Delayed response replaced the updated shell. Cache denial rejected navigation without a network request.",
+   "green": "Both refresh orders retain expected bytes, and cache failures still allow validated online responses.",
+   "issued": "2027-01-01"
   }
  ]
 }
